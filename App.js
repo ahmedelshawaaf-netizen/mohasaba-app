@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { WebView } from 'react-native-webview';
 
 const LESSONS = [
   { id: 'l1', title: '1) المعادلة المحاسبية', body: 'الأصول = الخصوم + حقوق الملكية. دي مش معادلة للحفظ، دي قانون: كل جنيه في الشركة مصدره يا دين يا مالك.\n\nأمثلة:\n• اشتريت بضاعة 10,000 على الحساب: مخزون +10,000، موردين +10,000.\n• قبضت من عميل 7,000: نقدية +7,000، عملاء -7,000. الأصول ثابتة في المجموع، اتنقلت بس.\n• دفعت إيجار 2,000: نقدية -2,000، وحقوق الملكية -2,000 (مصروف بيقلل الربح).\n\nغلطة شائعة: اعتبار القرض إيراد. القرض خصم، مش دخل.\nفي المقابلة: لو سألوك أثر عملية على المعادلة، جاوب بثلاثة: أصول؟ خصوم؟ حقوق ملكية؟' },
@@ -1065,6 +1066,12 @@ export default function App() {
         {tab === 'lesson' && openLesson && (() => { const l = openLesson; return (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{l.title}</Text>
+            {!l.id.startsWith('c') && (
+              <View style={{ height: 220, borderRadius: 16, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
+                <WebView source={{ uri: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />
+              </View>
+            )}
+            {!l.id.startsWith('c') && <Text style={styles.meta}>{'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
               <View>
                 {l.body.split('\n').filter(x => x.trim() !== '').map((line, i) => (
                   /^(🧩|🎯|⚠️|✅|أمثلة|غلطة|في المقابلة)/.test(line.trim())
