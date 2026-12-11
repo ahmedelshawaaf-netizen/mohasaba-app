@@ -806,9 +806,6 @@ export default function App() {
           <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800', marginTop: 18 }}>{lang === 'ar' ? 'أهلاً، ' + (user ? user.name : 'Ahmed') + ' 👋' : 'Hello, ' + (user ? user.name : 'Ahmed') + ' 👋'}</Text>
           <Text style={{ color: '#ddd6fe', marginTop: 4 }}>{lang === 'ar' ? 'خلصت ' : 'Finished '}{doneCount}{lang === 'ar' ? ' من ' : ' of '}{L.length}{lang === 'ar' ? ' درس' : ' lessons'} ({pct}%)</Text>
           <View style={{ height: 10, backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 999, marginTop: 10, overflow: 'hidden' }}><View style={{ height: 10, width: pct + '%', backgroundColor: '#fbbf24', borderRadius: 999 }} /></View>
-          <TouchableOpacity style={{ backgroundColor: '#fbbf24', borderRadius: 14, padding: 14, alignItems: 'center', marginTop: 16 }} onPress={() => setTab('lessons')}>
-            <Text style={{ color: '#451a03', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? '▶️ كمّل مذاكرة' : '▶️ Continue learning'}</Text>
-          </TouchableOpacity>
         </View></FadeIn>
       )}
 
