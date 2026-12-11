@@ -639,7 +639,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#111827' }]}>
-      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      <ScrollView style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1191,7 +1191,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, height: '100%', maxHeight: '100%', backgroundColor: '#f4f2fb', padding: 16, paddingTop: 54 },
+  container: { flex: 1,  backgroundColor: '#f4f2fb', padding: 16, paddingTop: 54 },
   title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: '#14532d' },
   sub: { textAlign: 'center', color: '#4b5563', marginTop: 6, fontSize: 15 },
   barBg: { height: 10, backgroundColor: '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
