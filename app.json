@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "محاسبة على قدّي",
+    "slug": "mohasaba-ala-addi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#f5f3ff" },
+    "android": { "package": "com.ahmed.mohasaba", "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#f5f3ff" } },
+    "ios": { "bundleIdentifier": "com.ahmed.mohasaba", "supportsTablet": true }
+  }
+}
