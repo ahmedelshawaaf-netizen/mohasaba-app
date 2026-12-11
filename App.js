@@ -1040,6 +1040,11 @@ export default function App() {
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
   const [compCat, setCompCat] = useState('الكل');
+  const [smart, setSmart] = useState({ mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: [] }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: [] } });
+  const [smartCo, setSmartCo] = useState('mohasabak');
+  const [smartTask, setSmartTask] = useState('');
+  const [smartEmp, setSmartEmp] = useState('ceo');
+  const saveSmart = (next) => { setSmart(next); AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next)); };
   const [lessonEx, setLessonEx] = useState(null);
   // Current screen identity: calculator detail is a sub-screen of the calc list.
   const screenKey = tab === 'calc' && calc ? 'calc:' + calc : tab;
@@ -1071,6 +1076,7 @@ export default function App() {
     AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
     AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaSmartCompany').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.mohasabak && sv.jisr) setSmart(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
   }, []);
 
@@ -1503,6 +1509,11 @@ export default function App() {
             <Text style={styles.homeIcon}>{'💼'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'الوظائف المتاحة' : 'Available Jobs'}</Text>
             <Text style={styles.homeSub}>{'مرجان • بيت • لينكدإن • إنديد'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('smart')}>
+            <Text style={styles.homeIcon}>{'🏢'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'شركتي الذكية' : 'My AI Company'}</Text>
+            <Text style={styles.homeSub}>{'محاسبك • جسر الشحن • فريق ذكاء اصطناعي'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3', borderWidth: 0 }]} onPress={() => setTab('companies')}>
             <Text style={styles.homeIcon}>{'📧'}</Text>
@@ -2106,6 +2117,91 @@ export default function App() {
               </View>
             ))}
             {companies.length === 0 && <Text style={styles.body}>{'مفيش شركات مطابقة لبحثك.'}</Text>}
+          </View>
+          );
+        })()}
+
+        {tab === 'smart' && (() => {
+          const EMP = [
+            { id: 'ceo', icon: '👔', role: 'مدير تنفيذي', desc: 'بيوزع المهام ويتابع الشغل ويعرض عليك القرارات المهمة' },
+            { id: 'dev', icon: '💻', role: 'مبرمج', desc: 'بيبني ويصلح البرنامج ويضيف المزايا الجديدة' },
+            { id: 'design', icon: '🎨', role: 'مصمم', desc: 'الواجهات والشعارات والصور ومنشورات السوشيال' },
+            { id: 'marketing', icon: '📣', role: 'مسوق', desc: 'خطط تسويق ومحتوى وإعلانات وجذب عملاء' },
+            { id: 'support', icon: '🧮', role: 'محاسب / خدمة عملاء', desc: 'متابعة حسابات وردود عملاء وتنظيم الطلبات' },
+          ];
+          const STATUSES = ['جديدة', 'شغالة', 'مستنية موافقة', 'خلصت'];
+          const COS = [{ id: 'mohasabak', name: '📚 محاسبك' }, { id: 'jisr', name: '🚢 جسر الشحن' }];
+          const co = smart[smartCo] || { goal: '', budgets: {}, tasks: [] };
+          const allTasks = (smart.mohasabak.tasks || []).concat(smart.jisr.tasks || []);
+          const upd = (patch) => saveSmart({ ...smart, [smartCo]: { ...co, ...patch } });
+          const budgetTotal = EMP.reduce((a, e) => a + (parseFloat(co.budgets[e.id]) || 0), 0);
+          return (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🏢 شركتي الذكية'}</Text>
+            <Text style={styles.meta}>{'انت مجلس الإدارة، والفريق ذكاء اصطناعي بيشتغل على هدفك'}</Text>
+            <View style={{ backgroundColor: '#4c1d95', borderRadius: 20, padding: 16, marginBottom: 12 }}>
+              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, textAlign: 'right' }}>{'📊 لوحة المتابعة'}</Text>
+              <Text style={{ color: '#ddd6fe', marginTop: 8, textAlign: 'right', lineHeight: 24 }}>{'إجمالي المهام: ' + allTasks.length + '  •  جديدة: ' + allTasks.filter(t => t.status === 'جديدة').length + '  •  شغالة: ' + allTasks.filter(t => t.status === 'شغالة').length + '\nمستنية موافقتك: ' + allTasks.filter(t => t.status === 'مستنية موافقة').length + '  •  خلصت: ' + allTasks.filter(t => t.status === 'خلصت').length}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+              {COS.map(c => (
+                <TouchableOpacity key={c.id} style={[styles.chip, smartCo === c.id && styles.chipActive, { flex: 1, alignItems: 'center' }]} onPress={() => setSmartCo(c.id)}>
+                  <Text style={[styles.chipTxt, smartCo === c.id && styles.chipTxtActive]}>{c.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.cardTitle}>{'🎯 هدف الشركة'}</Text>
+            <TextInput style={styles.input} placeholder={'اكتب هدف الشركة...'} value={co.goal} onChangeText={(v) => upd({ goal: v })} />
+            <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'👥 فريق الذكاء الاصطناعي'}</Text>
+            <Text style={styles.meta}>{'الميزانية الشهرية للفريق: ' + budgetTotal.toLocaleString() + ' ريال'}</Text>
+            {EMP.map(e => (
+              <View key={e.id} style={styles.card}>
+                <Text style={styles.cardTitle}>{e.icon + ' ' + e.role}</Text>
+                <Text style={styles.body}>{e.desc}</Text>
+                <Text style={styles.meta}>{'مهامه: ' + co.tasks.filter(t => t.emp === e.id).length + '  •  خلص: ' + co.tasks.filter(t => t.emp === e.id && t.status === 'خلصت').length}</Text>
+                <TextInput style={styles.input} placeholder={'الميزانية الشهرية (ريال)'} keyboardType='numeric' value={String(co.budgets[e.id] || '')} onChangeText={(v) => upd({ budgets: { ...co.budgets, [e.id]: v.replace(/[^0-9.]/g, '') } })} />
+              </View>
+            ))}
+            <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'➕ مهمة جديدة'}</Text>
+            <TextInput style={styles.input} placeholder={'اكتب المهمة... مثال: صمم منشور تعريفي'} value={smartTask} onChangeText={setSmartTask} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {EMP.map(e => (
+                  <TouchableOpacity key={e.id} style={[styles.chip, smartEmp === e.id && styles.chipActive]} onPress={() => setSmartEmp(e.id)}>
+                    <Text style={[styles.chipTxt, smartEmp === e.id && styles.chipTxtActive]}>{e.icon + ' ' + e.role}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => { if (!smartTask.trim()) return; upd({ tasks: [{ id: Date.now(), title: smartTask.trim(), emp: smartEmp, status: 'جديدة' }].concat(co.tasks) }); setSmartTask(''); }}>
+              <Text style={styles.btnTxt}>{'ضيف المهمة'}</Text>
+            </TouchableOpacity>
+            <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'📋 مهام ' + (smartCo === 'mohasabak' ? 'محاسبك' : 'جسر الشحن')}</Text>
+            {co.tasks.length === 0 && <Text style={styles.body}>{'لسه مفيش مهام، ضيف أول مهمة لفريقك.'}</Text>}
+            {co.tasks.map(t => (
+              <View key={t.id} style={styles.card}>
+                <Text style={styles.cardTitle}>{t.title}</Text>
+                <Text style={styles.meta}>{(EMP.find(e => e.id === t.emp) || {}).icon + ' ' + ((EMP.find(e => e.id === t.emp) || {}).role || '') + '  •  الحالة: ' + t.status}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                  {STATUSES.map(st => (
+                    <TouchableOpacity key={st} style={[styles.chip, t.status === st && styles.chipActive]} onPress={() => upd({ tasks: co.tasks.map(x => x.id === t.id ? { ...x, status: st } : x) })}>
+                      <Text style={[styles.chipTxt, t.status === st && styles.chipTxtActive]}>{st}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                  {t.status === 'مستنية موافقة' && (
+                    <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#059669' }]} onPress={() => upd({ tasks: co.tasks.map(x => x.id === t.id ? { ...x, status: 'خلصت' } : x) })}>
+                      <Text style={styles.btnTxt}>{'✅ موافق — خلصت'}</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#dc2626' }]} onPress={() => upd({ tasks: co.tasks.filter(x => x.id !== t.id) })}>
+                    <Text style={styles.btnTxt}>{'🗑️ احذف'}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+            <Text style={[styles.body, { color: '#6b7280', marginTop: 14 }]}>{'ملحوظة بصراحة: المهام هنا بتتسجل وتتابع، وتنفيذها الفعلي بيتم لما تبعتها لي في الشات وأنا أشغل الفريق عليها.'}</Text>
           </View>
           );
         })()}
