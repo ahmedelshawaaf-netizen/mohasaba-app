@@ -722,41 +722,85 @@ function lessonPdfQuestions(l) {
     : (q.lesson.startsWith('درس ' + n + ':') || q.lesson.startsWith('دروس ') && q.lesson.includes(String(n))));
   const pool = isCma ? LESSON_QS.filter(q => q.lesson.startsWith('CMA')) : ENTRIES.concat(QUIZ).concat(LESSON_QS.filter(q => !q.lesson.startsWith('CMA')));
   const out = matched.slice();
-  for (let i = 0; i < pool.length && out.length < 5; i++) {
+  for (let i = 0; i < pool.length && out.length < 10; i++) {
     const q = pool[(n * 3 + i) % pool.length];
     if (!out.some(x => x.q === q.q)) out.push(q);
   }
-  return out.slice(0, 5);
+  let guard = 0;
+  while (out.length < 10 && guard++ < 60) {
+    const q = isCma ? genCmaQuestion() : genQuestion();
+    if (q && !out.some(x => x.q === q.q)) out.push(q);
+  }
+  return out.slice(0, 10);
+}
+// ---- ملخص مفصل للطباعة PDF: 4-5 ورقات من محتوى الدرس كامل من غير تقصير ----
+function lessonDetailed(l) {
+  const rawLines = (l.body || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const intro = [], detail = [], examples = [], formulas = [], mistakes = [], interview = [], conclusion = [];
+  rawLines.forEach(line => {
+    const t = line.replace(/^[•\-]\s*/, '').trim();
+    if (line.startsWith('🧩')) { intro.push(t.replace(/^🧩\s*تقسيمة الدرس:\s*/, 'خطة الدرس: ')); return; }
+    if (line.startsWith('🎯') || line.startsWith('أمثلة')) { examples.push(t.replace(/^🎯\s*/, '')); return; }
+    if (line.startsWith('✅')) { conclusion.push(t.replace(/^✅\s*/, '')); return; }
+    if (line.startsWith('⚠️') || line.startsWith('غلطة')) { mistakes.push(t.replace(/^⚠️\s*/, '')); return; }
+    if (line.startsWith('في المقابلة')) { interview.push(t); return; }
+    if (/[=]/.test(t) && /\d/.test(t)) { formulas.push(t); detail.push(t); return; }
+    detail.push(t);
+  });
+  if (!intro.length && detail.length) intro.push(detail[0]);
+  if (!mistakes.length) mistakes.push('أشهر غلطة في موضوع «' + l.title.replace(/^[0-9]+[)]\s*/, '') + '» هي تنفيذ الخطوات من غير فهم أثرها على القوائم، فقبل ما تسجل أو تحسب اسأل نفسك: الرقم ده جاي منين، وهيأثر على إيه، ولو اتغيرت المعطيات النتيجة هتتغير ازاي.');
+  if (!interview.length) interview.push('في المقابلة: اشرح «' + l.title.replace(/^[0-9]+[)]\s*/, '') + '» بمثال رقمي صغير من شغلك، واذكر أثره على القوائم المالية، وازاي بتراجعه وتتأكد منه قبل الإقفال. الإجابة العملية بالمثال أقوى من التعريف النظري.');
+  if (!conclusion.length) conclusion.push('الخلاصة: اربط كل رقم في الدرس ده بمصدره وأثره، وطبقه على مثال من شركتك، وبعدين حل الأسئلة اللي في آخر الملخص.');
+  const objectives = detail.slice(0, 5).map(x => 'تفهم وتطبق: ' + (x.length > 110 ? x.slice(0, 107) + '…' : x));
+  const applySteps = [
+    'اقرأ مقدمة الدرس وحدد الفكرة الأساسية قبل ما تدخل في التفاصيل.',
+    'امشِ على الشرح المفصل نقطة نقطة، واكتب كل قانون أو قاعدة في كراستك بصياغتك انت.',
+    'حل الأمثلة المحلولة بنفسك من غير ما تبص على الحل، وبعدين قارن خطواتك بالحل.',
+    'طبق نفس الفكرة على رقم حقيقي من شغلك أو من شركة تتخيلها، وغير الرقم وشوف النتيجة بتتغير ازاي.',
+    'راجع الغلطات الشائعة واسأل نفسك: هل وقعت في واحدة منها؟ وازاي هتتجنبها في الشغل؟',
+    'اختم بحل أسئلة آخر الملخص، وارجع للنقطة اللي غلطت فيها في الشرح قبل ما تنقل لدرس جديد.',
+  ];
+  return { intro, objectives, detail, examples, formulas, mistakes, interview, conclusion, applySteps };
 }
 function lessonPdf(l) {
-  const sum = lessonSummary(l);
+  const d = lessonDetailed(l);
   const qs = lessonPdfQuestions(l);
-  const title = 'ملخص فيديو الدرس — ' + l.title;
-  const textLines = [title, '', 'أهم ما جاء في الفيديو:', sum.intro, '', 'نقاط رئيسية:']
-    .concat(sum.points.map(x => '• ' + x))
-    .concat(sum.examples.length ? ['', 'أمثلة / قوانين:'].concat(sum.examples.map(x => '• ' + x)) : [])
-    .concat(sum.mistake ? ['', '⚠️ ' + sum.mistake] : [])
-    .concat(sum.conclusion ? ['', '✅ الخلاصة: ' + sum.conclusion] : [])
-    .concat(['', 'أسئلة على الفيديو بإجاباتها:'])
-    .concat(qs.map((q, i) => (i + 1) + ') ' + q.q + '\n' + q.options.map((o, j) => '   ' + 'أبج'[j] + ') ' + o).join('\n') + '\n   ✅ الإجابة: ' + q.options[q.answer] + (q.why ? '\n   ' + q.why : '')))
+  const title = 'ملخص فيديو الدرس المفصل — ' + l.title;
+  const sec = (h, arr, bullet) => arr.length ? ['', h].concat(arr.map(x => (bullet ? '• ' : '') + x)) : [];
+  const textLines = [title, 'من برنامج محاسبك 📚', '']
+    .concat(sec('١) مقدمة الدرس وأهدافه:', d.intro.concat(d.objectives), true))
+    .concat(sec('٢) الشرح المفصل:', d.detail, true))
+    .concat(sec('٣) أمثلة محلولة:', d.examples, true))
+    .concat(sec('٤) القوانين والمعادلات المهمة:', d.formulas, true))
+    .concat(sec('٥) غلطات شائعة لازم تتجنبها:', d.mistakes, true))
+    .concat(sec('٦) في المقابلة:', d.interview, false))
+    .concat(sec('٧) تطبيق عملي خطوة بخطوة:', d.applySteps, true))
+    .concat(sec('٨) الخلاصة:', d.conclusion, false))
+    .concat(['', '٩) أسئلة على الدرس بإجاباتها وشرحها (10 أسئلة):'])
+    .concat(qs.map((q, i) => (i + 1) + ') ' + q.q + '\n' + q.options.map((o, j) => '   ' + 'أبج'[j] + ') ' + o).join('\n') + '\n   ✅ الإجابة: ' + q.options[q.answer] + (q.why ? '\n   الشرح: ' + q.why : '')))
     .concat(['', 'اتعمل من برنامج محاسبك 📚']);
   const summaryText = textLines.join('\n');
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const li = (arr) => arr.map(x => '<li>' + esc(x) + '</li>').join('');
+    const paras = (arr) => arr.map(x => '<p>' + esc(x) + '</p>').join('');
     const qHtml = qs.map((q, i) => '<div class="q"><b>' + (i + 1) + ') ' + esc(q.q) + '</b><ol type="A">'
       + q.options.map(o => '<li>' + esc(o) + '</li>').join('')
       + '</ol><p class="ans">✅ الإجابة: ' + esc(q.options[q.answer]) + '</p>'
-      + (q.why ? '<p class="why">' + esc(q.why) + '</p>' : '') + '</div>').join('');
+      + (q.why ? '<p class="why"><b>الشرح:</b> ' + esc(q.why) + '</p>' : '') + '</div>').join('');
     const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
-      + '<style>body{font-family:sans-serif;padding:28px;color:#111827;line-height:1.9}h1{color:#4c1d95;font-size:24px}h2{color:#3730a3;margin-top:22px;border-bottom:2px solid #ede9fe;padding-bottom:4px}ul{padding-right:20px}.box{background:#f5f3ff;border-radius:12px;padding:14px 18px}.warn{background:#fef3c7;border-radius:12px;padding:12px 16px}.conc{background:#dcfce7;border-radius:12px;padding:12px 16px}.q{border:1px solid #e5e7eb;border-radius:12px;padding:14px 18px;margin:12px 0;page-break-inside:avoid}.ans{color:#16a34a;font-weight:bold}.why{color:#4b5563}@media print{body{padding:10px}}</style></head><body>'
-      + '<h1>📄 ' + esc(title) + '</h1>'
-      + '<h2>أهم ما جاء في الفيديو</h2><div class="box">' + esc(sum.intro) + '</div>'
-      + '<h2>نقاط رئيسية</h2><ul>' + li(sum.points) + '</ul>'
-      + (sum.examples.length ? '<h2>أمثلة / قوانين</h2><ul>' + li(sum.examples) + '</ul>' : '')
-      + (sum.mistake ? '<div class="warn">⚠️ ' + esc(sum.mistake) + '</div>' : '')
-      + (sum.conclusion ? '<h2>الخلاصة</h2><div class="conc">✅ ' + esc(sum.conclusion) + '</div>' : '')
-      + '<h2>أسئلة على الفيديو بإجاباتها</h2>' + qHtml
+      + '<style>@page{size:A4;margin:18mm 15mm 20mm}body{font-family:sans-serif;color:#111827;line-height:2.05;font-size:15.5px}h1{color:#0a1e5e;font-size:27px;margin:6px 0}h2{color:#4c1d95;font-size:20px;margin:0 0 12px;border-bottom:3px solid #ede9fe;padding-bottom:6px}ul,ol{padding-right:22px}li{margin:7px 0}.cover{text-align:center;padding:70px 10px 40px}.cover .logo{font-size:44px;font-weight:900;color:#0a1e5e}.cover .logo span{color:#7c3aed}.cover .tag{color:#6b7280}.page{page-break-before:always}.box{background:#f5f3ff;border-radius:14px;padding:16px 20px}.warn{background:#fef3c7;border-radius:14px;padding:14px 18px}.conc{background:#dcfce7;border-radius:14px;padding:14px 18px}.formula{background:#eef2ff;border:1px dashed #818cf8;border-radius:12px;padding:12px 18px;font-weight:bold}.q{border:1px solid #e5e7eb;border-radius:14px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}.ans{color:#16a34a;font-weight:bold}.why{color:#374151}.header{position:fixed;top:0;right:0;left:0;text-align:center;color:#7c3aed;font-weight:bold;font-size:13px;border-bottom:1px solid #ede9fe;padding-bottom:4px;background:#fff}.footer{position:fixed;bottom:0;right:0;left:0;text-align:center;color:#9ca3af;font-size:12px;border-top:1px solid #ede9fe;padding-top:4px;background:#fff}@media print{body{padding:26px 4px}}</style></head><body>'
+      + '<div class="header">محاسبك 📚 — ' + esc(l.title) + '</div><div class="footer">ملخص فيديو الدرس المفصل — محاسبك</div>'
+      + '<div class="cover"><div class="logo">محاسب<span>ك</span></div><p class="tag">مساحتك المهنية، كل يوم</p><h1>📄 ' + esc(title) + '</h1><p>ملخص مفصل لشرح الفيديو: مقدمة وأهداف، شرح كامل بالنقاط، أمثلة محلولة، قوانين، غلطات شائعة، كلام المقابلة، و10 أسئلة بإجاباتها وشرحها.</p></div>'
+      + '<h2>١) مقدمة الدرس وأهدافه</h2><div class="box">' + paras(d.intro) + '</div><h3>بعد الدرس ده هتقدر:</h3><ul>' + li(d.objectives) + '</ul>'
+      + '<div class="page"></div><h2>٢) الشرح المفصل</h2><ul>' + li(d.detail) + '</ul>'
+      + '<div class="page"></div><h2>٣) أمثلة محلولة</h2>' + (d.examples.length ? '<ul>' + li(d.examples) + '</ul>' : '<p>ارجع لأمثلة الشرح المفصل وطبقها بأرقام من عندك.</p>')
+      + '<h2>٤) القوانين والمعادلات المهمة</h2>' + (d.formulas.length ? d.formulas.map(x => '<div class="formula">' + esc(x) + '</div>').join('') : '<p>الدرس ده فكرته الأساسية في الشرح المفصل، ركز على ترتيب الخطوات واتجاه كل حساب.</p>')
+      + '<div class="page"></div><h2>٥) غلطات شائعة لازم تتجنبها</h2><div class="warn">' + paras(d.mistakes) + '</div>'
+      + '<h2>٦) في المقابلة</h2>' + paras(d.interview)
+      + '<h2>٧) تطبيق عملي خطوة بخطوة</h2><ol>' + li(d.applySteps) + '</ol>'
+      + '<h2>٨) الخلاصة</h2><div class="conc">✅ ' + d.conclusion.map(esc).join('<br>') + '</div>'
+      + '<div class="page"></div><h2>٩) أسئلة على الدرس بإجاباتها وشرحها</h2>' + qHtml
       + '<p>اتعمل من برنامج محاسبك 📚 — لحفظه PDF اختر «حفظ كـ PDF» من نافذة الطباعة.</p></body></html>';
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
