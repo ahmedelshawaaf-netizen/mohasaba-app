@@ -53,7 +53,31 @@ const VIDEO_IDS = {
   l47: 'SCF1mDsGRS8',
   l48: 'q6hXDefQmaI',
   l49: 'NUZLubPUm54',
-  l50: 'IQI-LNm0dK4'
+  l50: 'IQI-LNm0dK4',
+  c1: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:0',
+  c2: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:1',
+  c3: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:22',
+  c4: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:25',
+  c5: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:49',
+  c6: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:44',
+  c7: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:54',
+  c8: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:57',
+  c9: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:1',
+  c10: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:39',
+  c11: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:10',
+  c12: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:72',
+  c13: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:6',
+  c14: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:16',
+  c15: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:15',
+  c16: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:23',
+  c17: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:30',
+  c18: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:46',
+  c19: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:49',
+  c20: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:61',
+  c21: 'PL:PL4YA7WKqEZ3JaGFKyZbRoI0RY-oD9TlB-:65',
+  c22: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:18',
+  c23: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:56',
+  c24: 'PL:PL4YA7WKqEZ3KhrkHI-b11RKcHkD6D0rlx:59',
 };
 const LESSONS = [
   { id: 'l1', title: '1) المعادلة المحاسبية', body: 'الأصول = الخصوم + حقوق الملكية. دي مش معادلة للحفظ، دي قانون: كل جنيه في الشركة مصدره يا دين يا مالك.\n\nأمثلة:\n• اشتريت بضاعة 10,000 على الحساب: مخزون +10,000، موردين +10,000.\n• قبضت من عميل 7,000: نقدية +7,000، عملاء -7,000. الأصول ثابتة في المجموع، اتنقلت بس.\n• دفعت إيجار 2,000: نقدية -2,000، وحقوق الملكية -2,000 (مصروف بيقلل الربح).\n\nغلطة شائعة: اعتبار القرض إيراد. القرض خصم، مش دخل.\nفي المقابلة: لو سألوك أثر عملية على المعادلة، جاوب بثلاثة: أصول؟ خصوم؟ حقوق ملكية؟' },
@@ -1384,15 +1408,15 @@ export default function App() {
         {tab === 'lesson' && openLesson && (() => { const l = openLesson; return (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{l.title}</Text>
-            {!l.id.startsWith('c') && VIDEO_IDS[l.id] && (
+            {VIDEO_IDS[l.id] && (
               <View style={{ height: 220, borderRadius: 16, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
                 {Platform.OS === 'web'
-                  ? React.createElement('iframe', { src: 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id], style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
-                  : <WebView source={{ uri: 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id] }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
+                  ? React.createElement('iframe', { src: (VIDEO_IDS[l.id].startsWith('PL:') ? 'https://www.youtube.com/embed/videoseries?list=' + VIDEO_IDS[l.id].split(':')[1] + '&index=' + VIDEO_IDS[l.id].split(':')[2] : 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id]), style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
+                  : <WebView source={{ uri: (VIDEO_IDS[l.id].startsWith('PL:') ? 'https://www.youtube.com/embed/videoseries?list=' + VIDEO_IDS[l.id].split(':')[1] + '&index=' + VIDEO_IDS[l.id].split(':')[2] : 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id]) }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
               </View>
             )}
-            {!l.id.startsWith('c') && !VIDEO_IDS[l.id] && (<TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Linking.openURL('https://www.youtube.com/results?search_query=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') + '&sp=CAMSAhAB')}><Text style={styles.btnTxt}>{'▶️ شروحات يوتيوب للدرس ده'}</Text></TouchableOpacity>)}
-            {!l.id.startsWith('c') && VIDEO_IDS[l.id] && <Text style={styles.meta}>{'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
+            {!VIDEO_IDS[l.id] && (<TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Linking.openURL('https://www.youtube.com/results?search_query=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') + '&sp=CAMSAhAB')}><Text style={styles.btnTxt}>{'▶️ شروحات يوتيوب للدرس ده'}</Text></TouchableOpacity>)}
+            {VIDEO_IDS[l.id] && <Text style={styles.meta}>{l.id.startsWith('c') ? 'مساحة التعلّم • شرح أ. الدسوقي خالد (Eldesoky khaled Accounting & Finance)' : 'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
               <View>
                 {l.body.split('\n').filter(x => x.trim() !== '').map((line, i) => (
                   /^(🧩|🎯|⚠️|✅|أمثلة|غلطة|في المقابلة)/.test(line.trim())
