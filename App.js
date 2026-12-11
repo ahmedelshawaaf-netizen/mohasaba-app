@@ -564,7 +564,7 @@ export default function App() {
     ];
     const fixed = lesson.id.startsWith('c') ? shuffle(cmaQs).slice(0, 10) : Array.from({ length: 4 }, (_, i) => pool[(n * 3 + i * 7) % pool.length]);
     const generated = lesson.id.startsWith('c') ? [] : Array.from({ length: 6 }, () => genQuestion());
-    setLessonEx({ title: lesson.title, qs: shuffle(generated.concat(fixed)), idx: 0, score: 0, results: [], done: false });
+    setLessonEx({ lessonId: lesson.id, title: lesson.title, qs: shuffle(generated.concat(fixed)), idx: 0, score: 0, results: [], done: false });
     setTab('lessonex');
   };
   const answerLessonEx = (i) => {
@@ -576,7 +576,7 @@ export default function App() {
       onPress: () => {
         const results = lessonEx.results.concat([{ q: ex.q, chosen: ex.options[i], right: ex.options[ex.answer], why: ex.why || '', correct }]);
         if (lessonEx.idx + 1 < lessonEx.qs.length) setLessonEx({ ...lessonEx, idx: lessonEx.idx + 1, score: lessonEx.score + (correct ? 1 : 0), results });
-        else setLessonEx({ ...lessonEx, score: lessonEx.score + (correct ? 1 : 0), results, done: true });
+        else { setLessonEx({ ...lessonEx, score: lessonEx.score + (correct ? 1 : 0), results, done: true }); if (lessonEx.lessonId) markDone(lessonEx.lessonId); }
       },
     }]);
   };
@@ -671,7 +671,7 @@ export default function App() {
           <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: '#f3f4f6' }]}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }} onLongPress={() => Alert.alert(l.title, done[l.id] ? 'الدرس ده خلصان' : 'لسه ما خلصش', [
               { text: 'فتح للمراجعة', onPress: () => { setOpenLesson(l); setTab('lesson'); } },
-              { text: done[l.id] ? 'إلغاء علامة الانتهاء' : 'تعليم كمنتهي', onPress: () => { const next = { ...done }; if (done[l.id]) delete next[l.id]; else next[l.id] = true; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
+              { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
               { text: 'إلغاء', style: 'cancel' },
             ])}>
               <Text style={styles.cardTitle}>{l.title + (favs[l.id] ? ' ⭐' : '')}</Text>
@@ -1071,12 +1071,6 @@ export default function App() {
                     ? <View key={i} style={{ backgroundColor: '#eef2ff', borderRadius: 10, padding: 10, marginTop: 12 }}><Text style={[styles.body, { fontWeight: 'bold', color: '#3730a3' }]}>{line}</Text></View>
                     : <Text key={i} style={styles.body}>{line}</Text>
                 ))}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: done[l.id] ? '#16a34a' : '#7c3aed' }]} onPress={() => markDone(l.id)}>
-                  <Text style={styles.btnTxt}>{done[l.id] ? '✓ خلصت الدرس ده' : '✅ خلصت الدرس'}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: favs[l.id] ? '#f59e0b' : '#6b7280' }]} onPress={() => toggleFav(l.id)}>
-                  <Text style={styles.btnTxt}>{favs[l.id] ? '⭐ في المفضلة' : '☆ ضيف للمفضلة'}</Text>
-                </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
                   <Text style={styles.btnTxt}>{'✍️ تمرين الدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
