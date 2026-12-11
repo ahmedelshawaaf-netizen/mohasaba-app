@@ -1448,7 +1448,7 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {[['home', '🏠', lang === 'ar' ? 'الرئيسية' : 'Home'], ['lessons', '📚', lang === 'ar' ? 'الدروس' : 'Lessons'], ['calc', '🧮', lang === 'ar' ? 'الحاسبات' : 'Calculators'], ['exam', '🏆', lang === 'ar' ? 'الاختبار' : 'Exam'], ['settings', '⚙️', lang === 'ar' ? 'الإعدادات' : 'Settings']].map(([k, icon, label]) => (
+        {[['home', '🏠', lang === 'ar' ? 'الرئيسية' : 'Home'], ['edu', '📚', lang === 'ar' ? 'تعليمي' : 'Learn'], ['calc', '🧮', lang === 'ar' ? 'الحاسبات' : 'Calculators'], ['expenses', '💸', lang === 'ar' ? 'مصاريفي' : 'Expenses'], ['settings', '⚙️', lang === 'ar' ? 'الإعدادات' : 'Settings']].map(([k, icon, label]) => (
           <TouchableOpacity key={k} style={[styles.navItem, tab === k && styles.navActive]} onPress={() => { if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
