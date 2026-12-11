@@ -16,7 +16,7 @@ const LESSONS = [
   { id: 'l11', title: '11) المصروفات المستحقة والمقدمة', body: 'أساس الاستحقاق: المصروف لما يخص الفترة.\n\nمستحق: إيجار ديسمبر يتدفع يناير. ديسمبر: من ح/ مصروف إيجار إلى ح/ إيجار مستحق. يناير عند الدفع: من ح/ مستحق إلى ح/ نقدية.\nمقدم: تأمين سنة 12,000 مدفوع في يناير. أصل مدفوع مقدماً، وكل شهر 1,000 مصروف.\n\nنفس المنطق للرواتب والفوائد والمرافق. نسيان المستحقات بيضخم الربح وبيبان في مراجعة السنة اللي بعدها.' },
   { id: 'l12', title: '12) الإيراد المستحق والمقدم', body: 'إيراد مستحق: قدمت الخدمة ولسه ما قبضتش. من ح/ إيراد مستحق (أصل) إلى ح/ إيراد.\nإيراد مقدم: قبضت قبل الخدمة. من ح/ نقدية إلى ح/ إيراد مقدم (خصم)، ولما تقدم الخدمة: من ح/ إيراد مقدم إلى ح/ إيراد.\n\nمبدأ الاعتراف بالإيراد: لما تنقل السيطرة على السلعة أو الخدمة للعميل، مش لما تقبض. ده جوهر معيار IFRS 15، وبيتسأل في المقابلات.' },
   { id: 'l13', title: '13) ضريبة القيمة المضافة', body: 'ضريبة القيمة المضافة في السعودية 15%.\n\nبيع 10,000: العميل يدفع 11,500. القيد: من ح/ عميل 11,500 إلى ح/ مبيعات 10,000 وإلى ح/ ضريبة مخرجات 1,500.\nشراء 4,000 + ضريبة 600: مخزون 4,000 وضريبة مدخلات 600 إلى موردين 4,600.\nالإقرار: مخرجات - مدخلات = المستحق للهيئة، أو رصيد دائن يترحل/يسترد.\n\nالضريبة مش إيراد ولا مصروف للشركة، هي وسيط تحصيل. الفاتورة الضريبية والامتثال للفوترة الإلكترونية جزء أساسي من شغل المحاسب في السعودية.' },
-  { id: 'l14', title: '14) الرواتب والتأمينات', body: 'الرواتب: إجمالي، استقطاعات، صافي.\nمثال راتب 5,000: تأمينات موظف 9.75% = 487.5، صافي 4,512.5.\nالقيد: من ح/ مصروف رواتب 5,000 إلى ح/ تأمينات مستحقة 487.5 وإلى ح/ رواتب مستحقة 4,512.5.\nحصة الشركة 11.75% = 587.5 مصروف تأمينات إضافي.\n\nكمان: بدل سكن ونقل، مكافأة نهاية خدمة بتتكون شهرياً كمخصص، إجازات مستحقة. مخصص نهاية الخدمة التزام بيكبر مع سنين الخدمة ولازم يظهر في المركز المالي.' },
+  { id: 'l14', title: '14) الرواتب والتأمينات', body: 'الرواتب: إجمالي، استقطاعات، صافي.\nمثال راتب 5,000 لموظف سعودي: تأمينات موظف 9.75% = 487.5 (المقيم غير السعودي غالباً لا يُخصم منه، والشركة تدفع 2% أخطار مهنية)، صافي 4,512.5.\nالقيد: من ح/ مصروف رواتب 5,000 إلى ح/ تأمينات مستحقة 487.5 وإلى ح/ رواتب مستحقة 4,512.5.\nحصة الشركة 11.75% = 587.5 مصروف تأمينات إضافي.\n\nكمان: بدل سكن ونقل، مكافأة نهاية خدمة بتتكون شهرياً كمخصص، إجازات مستحقة. مخصص نهاية الخدمة التزام بيكبر مع سنين الخدمة ولازم يظهر في المركز المالي.' },
   { id: 'l15', title: '15) التسويات البنكية', body: 'التسوية البنكية بتفسر الفرق بين رصيد الدفاتر وكشف البنك:\n\nفروق توقيت: شيكات صادرة لم تُصرف، إيداعات بالطريق.\nفروق دفاتر: رسوم بنكية، فوائد، شيكات مرتدة، أخطاء تسجيل.\n\nالطريقة: رصيد الكشف + إيداعات بالطريق - شيكات لم تُصرف = الرصيد المعدل. ورصيد الدفاتر بعد قيود الرسوم والمرتد لازم يساويه.\n\nالتسوية الشهرية رقابة داخلية أساسية وبتكشف أخطاء وتلاعب بدري.' },
   { id: 'l16', title: '16) النسب المالية', body: 'النسب بتحول القوائم لقرارات:\n• تداول = أصول متداولة / خصوم متداولة. فوق 1.5 غالباً مريح حسب النشاط.\n• سيولة سريعة = (متداولة - مخزون) / خصوم متداولة.\n• هامش مجمل = مجمل الربح / المبيعات. هامش صافي = صافي الربح / المبيعات.\n• دوران مخزون = تكلفة البضاعة / متوسط المخزون، وأيام المخزون = 365 / الدوران.\n• أيام تحصيل = عملاء / مبيعات في 365.\n• مديونية = إجمالي الخصوم / إجمالي الأصول.\n• عائد على حقوق الملكية = صافي الربح / حقوق الملكية.\n\nقارن النسبة بتاريخ الشركة وبمنافسينها، الرقم لوحده مالوش معنى.' },
   { id: 'l17', title: '17) نقطة التعادل', body: 'نقطة التعادل: مبيعات الربح عندها صفر.\nبالوحدات = التكاليف الثابتة / (سعر البيع - التكلفة المتغيرة للوحدة).\nمثال: ثابتة 60,000، سعر 100، متغيرة 60، هامش مساهمة 40، التعادل 1,500 وحدة = 150,000 مبيعات.\n\nهامش الأمان = المبيعات الفعلية - مبيعات التعادل.\nالرافعة التشغيلية: كل ما الثابتة تعلى، الربح حساس أكتر لتغير المبيعات ربحاً وخسارة.\n\nاستخدمها في التسعير وقرارات الإنتاج والمفاضلة بين بدائل.' },
@@ -45,10 +45,10 @@ const LESSONS = [
   { id: 'l40', title: '40) IFRS 16 الإيجارات', body: 'المستأجر بيسجل أصل حق استخدام والتزام إيجار بالقيمة الحالية للدفعات، بدل مصروف إيجار بسيط.\nالنتيجة: الأصول والخصوم بيكبروا، والمصروف بيبقى إهلاك + فائدة.\nاستثناء: عقود 12 شهر أو أقل والأصول منخفضة القيمة ممكن تفضل مصروف مباشر.\nلو شركتك مأجرة مخازن أو سيارات بعقود طويلة، ده المعيار اللي هيتطبق.' },
   { id: 'l41', title: '41) IFRS 9 الخسائر الائتمانية المتوقعة', body: 'مش بنستنى العميل يتعثر، بنقدّر الخسارة المتوقعة من أول يوم.\nعملياً: مصفوفة مخصصات حسب عمر الدين: جاري 1%، 30 يوم 5%، 90 يوم 25%، فوق سنة 100% تقريباً حسب سياسة الشركة.\nالمخصص بيقلل العملاء في المركز المالي وبيتحمل خسارة في الدخل.' },
   { id: 'l42', title: '42) IAS 2 وIAS 16 المخزون والأصول', body: 'IAS 2: المخزون بالأقل بين التكلفة وصافي القيمة القابلة للتحقق، والتكلفة تشمل الشراء والنقل والتحويل.\nIAS 16: الأصل بالتكلفة، وإعادة التقييم اختيار، والمكونات الكبيرة تهلك لوحدها (محرك الطيارة غير جسمها).\nمصروفات الصيانة اليومية مصروف، والتجديد اللي يطول العمر أو يزود الطاقة يترسمل.' },
-  { id: 'l43', title: '43) الفوترة الإلكترونية زاتكا', body: 'المرحلة الأولى: إصدار وحفظ فواتير إلكترونية بصيغة منظمة مع QR. المرحلة الثانية: ربط أنظمة الفوترة بمنصة زاتكا (فاتورة) والتحقق والإبلاغ لحظياً للفواتير المبسطة، والتخليص المسبق للفواتير الضريبية.\nشغلك: تتأكد إن كل فاتورة فيها الرقم الضريبي، التاريخ، الأصناف، الضريبة منفصلة، وQR شغال، وما فيش فواتير ورقية موازية.' },
+  { id: 'l43', title: '43) الفوترة الإلكترونية زاتكا', body: 'المرحلة الأولى: إصدار وحفظ فواتير إلكترونية بصيغة منظمة مع QR. المرحلة الثانية: ربط أنظمة الفوترة بمنصة زاتكا (فاتورة). الفواتير المبسطة تُبلَّغ لزاتكا خلال 24 ساعة من الإصدار، أما الفواتير الضريبية فتخضع للتخليص (Clearance) لحظياً قبل إصدارها للعميل.\nشغلك: تتأكد إن كل فاتورة فيها الرقم الضريبي، التاريخ، الأصناف، الضريبة منفصلة، وQR شغال، وما فيش فواتير ورقية موازية.' },
   { id: 'l44', title: '44) إقرار ضريبة القيمة المضافة', body: 'الإقرار دوري (شهري أو ربع سنوي حسب الإيرادات): مبيعات خاضعة ومخرجاتها، مبيعات صفرية ومعفاة، مشتريات ومدخلاتها القابلة للخصم، والفرق مستحق أو مسترد.\nأخطاء قاتلة: خصم ضريبة سيارات الاستخدام الشخصي، فواتير من غير رقم ضريبي للمورد، وخلط المعفى بالصفري.\nطابق الإقرار مع حسابات الضريبة في ميزان المراجعة قبل الإرسال.' },
   { id: 'l45', title: '45) حماية الأجور ونهاية الخدمة', body: 'نظام حماية الأجور WPS: الرواتب تتحول بنكياً بملف معتمد ويطابق كشوف الرواتب والعقود.\nمكافأة نهاية الخدمة: نصف شهر عن كل سنة من أول خمس سنين، وشهر عن كل سنة بعدها، على آخر أجر، مع نسب الاستحقاق عند الاستقالة حسب مدة الخدمة.\nمحاسبياً: مخصص نهاية خدمة بيتبني شهرياً، مش مفاجأة يوم خروج الموظف.' },
-  { id: 'l46', title: '46) ضريبة الاستقطاع', body: 'عند الدفع لجهة غير مقيمة مقابل خدمات أو إتاوات أو فوائد، الشركة بتستقطع نسبة وتوردها لزاتكا.\nالنسب الشائعة: خدمات فنية وإدارية 5%، إتاوات 15%، وغيرها حسب نوع الدخل والاتفاقيات.\nلو ما استقطعتش، الشركة بتتحمل الضريبة وغراماتها، فاسأل قبل أي تحويل خارجي.' },
+  { id: 'l46', title: '46) ضريبة الاستقطاع', body: 'عند الدفع لجهة غير مقيمة مقابل خدمات أو إتاوات أو فوائد، الشركة بتستقطع نسبة وتوردها لزاتكا.\nالنسب الشائعة: خدمات إدارية 20%، خدمات فنية واستشارية 5%، إتاوات 15%، وغيرها حسب نوع الدخل والاتفاقيات.\nلو ما استقطعتش، الشركة بتتحمل الضريبة وغراماتها، فاسأل قبل أي تحويل خارجي.' },
   { id: 'l47', title: '47) العهدة وخطابات الضمان والاعتمادات', body: 'العهدة النقدية: مبلغ ثابت بيد موظف للمصروفات الصغيرة، وبيتعوض بالمستندات ويرجع للثابت.\nخطاب الضمان: البنك يتعهد يدفع للمستفيد لو الشركة أخلت، وهو التزام عرضي يفصح عنه مش دين مسجل.\nالاعتماد المستندي LC: البنك يضمن دفع المورد الخارجي مقابل مستندات شحن مطابقة، وبيحمي الطرفين في الاستيراد.' },
   { id: 'l48', title: '48) فروق العملة ومطابقات الفروع', body: 'المعاملة بعملة أجنبية تتسجل بسعر يومها، والأرصدة النقدية يعاد تقييمها بسعر الإقفال والفرق ربح أو خسارة عملة.\nحساب جاري الفروع: كل فرع له حساب مقابل في المركز الرئيسي، ولازم يتطابقوا شهرياً، وأي فرق يتحقق منه قبل الإقفال مش بعده.\nبضاعة في الطريق بين الفروع أشهر سبب للفروق.' },
   { id: 'l49', title: '49) إكسل المحاسب', body: 'أربع أدوات تبيعك في المقابلة: VLOOKUP أو XLOOKUP للمطابقة والبحث، SUMIFS للتجميع بشروط، PivotTable للتحليل السريع، وإزالة التكرارات والمقارنة بين قائمتين.\nمثال عملي: طابق كشف البنك مع الدفاتر بـ XLOOKUP على رقم الشيك، واعمل تقرير مبيعات فرع/شهر بـ Pivot في دقيقة.\nاحفظ ملفاتك بنسخ مؤرخة وما تشتغلش على الأصل.' },
@@ -270,13 +270,13 @@ const SALARIES = [
 
 const SALARY_COUNTRIES = [
   { name: 'مصر 🇪🇬', cur: 'جنيه', base: 1 },
-  { name: 'السعودية 🇸🇦', cur: 'ريال', base: 0.22 },
-  { name: 'الإمارات 🇦🇪', cur: 'درهم', base: 0.25 },
-  { name: 'قطر 🇶🇦', cur: 'ريال', base: 0.28 },
-  { name: 'الكويت 🇰🇼', cur: 'دينار', base: 0.02 },
-  { name: 'الأردن 🇯🇴', cur: 'دينار', base: 0.04 },
-  { name: 'المغرب 🇲🇦', cur: 'درهم', base: 0.35 },
-  { name: 'العراق 🇮🇶', cur: 'دينار', base: 45 },
+  { name: 'السعودية 🇸🇦', cur: 'ريال', base: 0.4 },
+  { name: 'الإمارات 🇦🇪', cur: 'درهم', base: 0.45 },
+  { name: 'قطر 🇶🇦', cur: 'ريال', base: 0.55 },
+  { name: 'الكويت 🇰🇼', cur: 'دينار', base: 0.035 },
+  { name: 'الأردن 🇯🇴', cur: 'دينار', base: 0.055 },
+  { name: 'المغرب 🇲🇦', cur: 'درهم', base: 0.6 },
+  { name: 'العراق 🇮🇶', cur: 'دينار', base: 90 },
 ];
 const SALARY_JOBS = [
   { title: '🧾 محاسب عام', bands: [['حديث التخرج', '0-1 سنة', 8000, 12000], ['مبتدئ', '1-3 سنوات', 12000, 18000], ['متوسط', '3-5 سنوات', 18000, 28000], ['خبير', '5-8 سنوات', 28000, 40000], ['إدارة / أول', '8+ سنوات', 40000, 65000]] },
@@ -307,7 +307,7 @@ const INTERVIEW = [
   ['إيه هي نقطة التعادل وليه مهمة؟', 'حجم المبيعات اللي عنده الإيراد يساوي التكلفة الكلية، وبتحدد حد الأمان وقرارات التسعير.'],
   ['الفرق بين التكلفة الثابتة والمتغيرة؟', 'الثابتة لا تتغير مع الحجم في المدى القصير زي الإيجار، والمتغيرة تتغير مع كل وحدة زي المواد.'],
   ['ازاي تحسب نهاية خدمة موظف؟', 'نصف شهر عن كل سنة من أول خمس سنين وشهر عن كل سنة بعدها على آخر أجر، مع نسب الاستقالة حسب مدة الخدمة.'],
-  ['إيه الفوترة الإلكترونية؟', 'إصدار وحفظ فواتير إلكترونية منظمة وربطها بمنصة زاتكا للتحقق والإبلاغ، مع QR ورقم ضريبي وضريبة منفصلة.'],
+  ['إيه الفوترة الإلكترونية؟', 'إصدار وحفظ فواتير إلكترونية منظمة وربطها بمنصة زاتكا، مع QR ورقم ضريبي وضريبة منفصلة. الفواتير المبسطة تُبلَّغ خلال 24 ساعة، والضريبية تُخلَّص لحظياً قبل الإصدار.'],
   ['لو اكتشفت خطأ في قيد الشهر اللي فات؟', 'ما أمسحش، أعمل قيد تصحيح موثق باعتماد، وأوضح أثره على القوائم لو جوهري.'],
   ['إيه أهم حاجة في إقفال الشهر؟', 'اكتمال التسجيل، التسويات، المطابقات، ومراجعة الحسابات الشاذة قبل إصدار التقارير.'],
   ['الفرق بين الربح الإجمالي والصافي؟', 'الإجمالي بعد تكلفة البضاعة، والصافي بعد كل مصروفات التشغيل والتمويل والضرائب.'],
@@ -351,17 +351,17 @@ function genQuestion() {
     () => ({ q: 'دفعت إيجاراً نقداً ' + m + '. الطرف المدين؟', options: ['النقدية', 'مصروف الإيجار', 'رأس المال'], answer: 1, why: 'المصروف زاد مدين، والنقدية نقصت دائن.' }),
     () => ({ q: 'حصلت من عميل ' + m + ' نقداً. الطرف الدائن؟', options: ['العملاء', 'النقدية', 'المبيعات'], answer: 0, why: 'العملاء أصل نقص دائن.' }),
     () => ({ q: 'سددت للمورد ' + m + ' من البنك. الطرف المدين؟', options: ['البنك', 'الموردين', 'المشتريات'], answer: 1, why: 'نقصان الخصوم مدين.' }),
-    () => { const v = m * 20; return { q: 'ضريبة القيمة المضافة السعودية 15% على مبلغ ' + v + ' تساوي؟', options: [String(v * 0.15), String(v * 0.14), String(v * 0.05)], answer: 0, why: '15% من ' + v + ' = ' + (v * 0.15) + '.' }; },
-    () => { const v = m * 50; return { q: 'ضريبة القيمة المضافة في مصر 14% على مبلغ ' + v + ' تساوي؟', options: [String(v * 0.15), String(v * 0.14), String(v * 0.10)], answer: 1, why: '14% من ' + v + ' = ' + (v * 0.14) + '.' }; },
-    () => { const v = m * 40; return { q: 'زكاة مال قدره ' + v + ' بنسبة 2.5% تساوي؟', options: [String(v * 0.025), String(v * 0.25), String(v * 0.05)], answer: 0, why: '2.5% من ' + v + ' = ' + (v * 0.025) + '.' }; },
-    () => { const cost = m * 100; const life = [4, 5, 8, 10][rnd(0, 3)]; return { q: 'أصل تكلفته ' + cost + ' وعمره ' + life + ' سنين. الإهلاك السنوي قسط ثابت؟', options: [String(cost / life), String(cost / life / 12), String(cost / 2)], answer: 0, why: 'التكلفة على العمر: ' + cost + ' على ' + life + ' = ' + (cost / life) + '.' }; },
-    () => { const sales = m * 100; const cogs = sales * 0.6; return { q: 'مبيعات ' + sales + ' وتكلفة بضاعة ' + cogs + '. مجمل الربح؟', options: [String(sales - cogs), String(sales + cogs), String(cogs)], answer: 0, why: 'مجمل الربح = المبيعات - التكلفة = ' + (sales - cogs) + '.' }; },
-    () => { const fixed = m * 10; const price = [50, 80, 100, 200][rnd(0, 3)]; const varc = price * 0.6; return { q: 'ثابتة ' + fixed + '، سعر الوحدة ' + price + '، متغيرة ' + varc + '. وحدات التعادل؟', options: [String(Math.ceil(fixed / (price - varc))), String(Math.ceil(fixed / price)), String(Math.ceil(fixed / varc))], answer: 0, why: 'الثابتة على هامش المساهمة ' + (price - varc) + '.' }; },
-    () => { const salary = m * 10; return { q: 'راتب أساسي ' + salary + '. تأمينات الموظف 9.75% تساوي تقريباً؟', options: [String(Math.round(salary * 0.0975)), String(Math.round(salary * 0.1175)), String(Math.round(salary * 0.15))], answer: 0, why: 'حصة الموظف 9.75%، وحصة الشركة 11.75% لا تخصم منه.' }; },
+    () => { const v = m * 20; return { q: 'ضريبة القيمة المضافة السعودية 15% على مبلغ ' + v + ' تساوي؟', options: [String(Math.round(v * 0.15)), String(Math.round(v * 0.14)), String(Math.round(v * 0.05))], answer: 0, why: '15% من ' + v + ' = ' + Math.round(v * 0.15) + '.' }; },
+    () => { const v = m * 50; return { q: 'ضريبة القيمة المضافة في مصر 14% على مبلغ ' + v + ' تساوي؟', options: [String(Math.round(v * 0.15)), String(Math.round(v * 0.14)), String(Math.round(v * 0.10))], answer: 1, why: '14% من ' + v + ' = ' + Math.round(v * 0.14) + '.' }; },
+    () => { const v = m * 40; return { q: 'زكاة مال قدره ' + v + ' بنسبة 2.5% تساوي؟', options: [String(Math.round(v * 0.025)), String(Math.round(v * 0.25)), String(Math.round(v * 0.05))], answer: 0, why: '2.5% من ' + v + ' = ' + Math.round(v * 0.025) + '.' }; },
+    () => { const cost = m * 100; const life = [4, 5, 8, 10][rnd(0, 3)]; return { q: 'أصل تكلفته ' + cost + ' وعمره ' + life + ' سنين. الإهلاك السنوي قسط ثابت؟', options: [String(Math.round(cost / life)), String(Math.round(cost / life / 12)), String(Math.round(cost / 2))], answer: 0, why: 'التكلفة على العمر: ' + cost + ' على ' + life + ' = ' + Math.round(cost / life) + '.' }; },
+    () => { const sales = m * 100; const cogs = Math.round(sales * 0.6); return { q: 'مبيعات ' + sales + ' وتكلفة بضاعة ' + cogs + '. مجمل الربح؟', options: [String(Math.round(sales - cogs)), String(Math.round(sales + cogs)), String(cogs)], answer: 0, why: 'مجمل الربح = المبيعات - التكلفة = ' + (sales - cogs) + '.' }; },
+    () => { const fixed = m * 10; const price = [50, 80, 100, 200][rnd(0, 3)]; const varc = Math.round(price * 0.6); return { q: 'ثابتة ' + fixed + '، سعر الوحدة ' + price + '، متغيرة ' + varc + '. وحدات التعادل؟', options: [String(Math.ceil(fixed / (price - varc))), String(Math.ceil(fixed / price)), String(Math.ceil(fixed / varc))], answer: 0, why: 'الثابتة على هامش المساهمة ' + Math.round(price - varc) + '.' }; },
+    () => { const salary = m * 10; return { q: 'راتب أساسي لموظف سعودي ' + salary + '. تأمينات الموظف السعودي 9.75% تساوي تقريباً؟', options: [String(Math.round(salary * 0.0975)), String(Math.round(salary * 0.1175)), String(Math.round(salary * 0.15))], answer: 0, why: 'حصة الموظف 9.75%، وحصة الشركة 11.75% لا تخصم منه.' }; },
     () => { const open = m * 10; const buy = m * 30; const close = m * 8; return { q: 'مخزون أول ' + open + ' + مشتريات ' + buy + ' - مخزون آخر ' + close + '. تكلفة البضاعة المباعة؟', options: [String(open + buy - close), String(open + buy + close), String(buy - close)], answer: 0, why: 'أول + مشتريات - آخر = ' + (open + buy - close) + '.' }; },
     () => ({ q: 'قبضت من عميل مقدماً ' + m + ' قبل التسليم. الطرف الدائن؟', options: ['المبيعات', 'إيراد مقدم', 'العملاء'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم.' }),
     () => ({ q: 'استحقت رواتب ' + m + ' ولم تُدفع. الطرف الدائن؟', options: ['مصروف الرواتب', 'الرواتب المستحقة', 'البنك'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' }),
-    () => { const sell = m * 20; const buy = sell * 0.7; return { q: 'بعت بـ ' + sell + ' وتكلفتك ' + buy + '. هامش الربح؟', options: ['30%', '70%', '43%'], answer: 0, why: 'الربح ' + (sell - buy) + ' على المبيعات ' + sell + ' = 30%.' }; },
+    () => { const sell = m * 20; const buy = Math.round(sell * 0.7); return { q: 'بعت بـ ' + sell + ' وتكلفتك ' + buy + '. هامش الربح؟', options: ['30%', '70%', '43%'], answer: 0, why: 'الربح ' + Math.round(sell - buy) + ' على المبيعات ' + sell + ' = 30%.' }; },
   ];
   const t = templates[rnd(0, templates.length - 1)]();
   const opts = shuffle(t.options.map((o, i) => ({ o, ok: i === t.answer })));
@@ -458,15 +458,12 @@ export default function App() {
   const [tab, setTab] = useState('welcome');
   const [openLesson, setOpenLesson] = useState(null);
   const [done, setDone] = useState({});
-  const [entryIdx, setEntryIdx] = useState(0);
-  const [entryScore, setEntryScore] = useState(0);
-  const [quizIdx, setQuizIdx] = useState(0);
-  const [quizScore, setQuizScore] = useState(0);
-  const [streak, setStreak] = useState(0);
   const [cat, setCat] = useState('الكل');
   const [inp, setInp] = useState({});
   const [calc, setCalc] = useState(null);
-  const [search, setSearch] = useState('');
+  const [lessonSearch, setLessonSearch] = useState('');
+  const [dictSearch, setDictSearch] = useState('');
+  const [isSaudi, setIsSaudi] = useState(false);
   const [favs, setFavs] = useState({});
   const [dark, setDark] = useState(false);
   const [openQ, setOpenQ] = useState(null);
@@ -483,8 +480,6 @@ export default function App() {
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
-  const [quizResults, setQuizResults] = useState([]);
-  const [quizDone, setQuizDone] = useState(false);
   const [lessonEx, setLessonEx] = useState(null);
   const num = (k) => parseFloat(String(inp[k] || '').replace(/,/g, '')) || 0;
   const setNum = (k, v) => {
@@ -494,67 +489,17 @@ export default function App() {
     setInp({ ...inp, [k]: parts.join('.') });
   };
   const fmt = (n) => Math.round(n * 100) / 100;
-  const [dailyDone, setDailyDone] = useState(false);
-  const pool = ENTRIES.concat(QUIZ);
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const dayNum = Math.floor(Date.now() / 86400000);
-  const daily = pool[dayNum % pool.length];
 
   useEffect(() => {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) setDone(JSON.parse(v)); });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
-    AsyncStorage.getItem('mohasabaStreak').then(v => {
-      if (v) { const d = JSON.parse(v); setStreak(d.streak || 0); if (d.last === todayKey) setDailyDone(true); }
-    });
+    AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
   }, []);
 
   const markDone = (id) => {
     const next = { ...done, [id]: true };
     setDone(next);
     AsyncStorage.setItem('mohasabaDone', JSON.stringify(next));
-  };
-
-  const answerEntry = (i) => {
-    const ex = ENTRIES[entryIdx];
-    const correct = i === ex.answer;
-    if (correct) setEntryScore(entryScore + 1);
-    Alert.alert(correct ? 'صح ✅' : 'غلط ❌', ex.why, [{
-      text: entryIdx + 1 < ENTRIES.length ? 'اللي بعده' : 'النتيجة',
-      onPress: () => {
-        if (entryIdx + 1 < ENTRIES.length) setEntryIdx(entryIdx + 1);
-        else { Alert.alert('خلصت تمارين القيود', 'نتيجتك: ' + (entryScore + (correct ? 1 : 0)) + ' من ' + ENTRIES.length); setEntryIdx(0); setEntryScore(0); }
-      },
-    }]);
-  };
-
-  const answerQuiz = (i) => {
-    const ex = QUIZ[quizIdx];
-    const correct = i === ex.answer;
-    if (correct) setQuizScore(quizScore + 1);
-    const msg = (correct ? '' : 'الصح: ' + ex.options[ex.answer] + '\n') + ex.why;
-    Alert.alert(correct ? 'صح ✅' : 'غلط ❌', msg, [{
-      text: quizIdx + 1 < QUIZ.length ? 'اللي بعده' : 'لوحة النتيجة',
-      onPress: () => {
-        setQuizResults(quizResults.concat([{ q: ex.q, chosen: ex.options[i], right: ex.options[ex.answer], why: ex.why || '', correct }]));
-        if (quizIdx + 1 < QUIZ.length) setQuizIdx(quizIdx + 1);
-        else setQuizDone(true);
-      },
-    }]);
-  };
-
-  const answerDaily = (i) => {
-    if (dailyDone) return;
-    const correct = i === daily.answer;
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
-    AsyncStorage.getItem('mohasabaStreak').then(v => {
-      const d = v ? JSON.parse(v) : { streak: 0, last: '' };
-      const next = d.last === yesterday ? (d.streak || 0) + 1 : 1;
-      setStreak(next); setDailyDone(true);
-      AsyncStorage.setItem('mohasabaStreak', JSON.stringify({ streak: next, last: todayKey }));
-    });
-    const msg = (correct ? '' : 'الصح: ' + daily.options[daily.answer] + '\n') + (daily.why || '');
-    Alert.alert(correct ? 'صح ✅' : 'غلط ❌', msg);
   };
 
   const toggleFav = (id) => {
@@ -709,24 +654,24 @@ export default function App() {
       )}
 
         {tab === 'lessons' && (
-          <TextInput style={styles.input} placeholder={'🔍 ابحث في الدروس...'} value={search} onChangeText={setSearch} />
+          <TextInput style={styles.input} placeholder={'🔍 ابحث في الدروس...'} value={lessonSearch} onChangeText={setLessonSearch} />
         )}
         {tab === 'lessons' && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
             <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
               {CATS.map(c => (
-                <TouchableOpacity key={c} style={[styles.chip, cat === c && styles.chipActive]} onPress={() => setCat(c)}>
+                <TouchableOpacity key={c} style={[styles.chip, cat === c && styles.chipActive]} onPress={() => { setCat(c); if (c !== 'الكل') setTab('course'); }}>
                   <Text style={[styles.chipTxt, cat === c && styles.chipTxtActive]}>{c}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </ScrollView>
         )}
-        {tab === 'lessons' && L.filter(l => (cat === 'الكل' || lessonCat(l.id) === cat) && (search === '' || l.title.includes(search) || l.body.includes(search))).map(l => (
+        {tab === 'lessons' && L.filter(l => (cat === 'الكل' || lessonCat(l.id) === cat) && (lessonSearch === '' || l.title.includes(lessonSearch) || l.body.includes(lessonSearch))).map(l => (
           <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: '#f3f4f6' }]}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }} onLongPress={() => Alert.alert(l.title, done[l.id] ? 'الدرس ده خلصان' : 'لسه ما خلصش', [
               { text: 'فتح للمراجعة', onPress: () => { setOpenLesson(l); setTab('lesson'); } },
-              { text: done[l.id] ? 'إلغاء علامة الانتهاء' : 'تعليم كمنتهي', onPress: () => { const next = { ...done }; if (done[l.id]) delete next[l.id]; else next[l.id] = true; setDone(next); AsyncStorage.setItem('done', JSON.stringify(next)); } },
+              { text: done[l.id] ? 'إلغاء علامة الانتهاء' : 'تعليم كمنتهي', onPress: () => { const next = { ...done }; if (done[l.id]) delete next[l.id]; else next[l.id] = true; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
               { text: 'إلغاء', style: 'cancel' },
             ])}>
               <Text style={styles.cardTitle}>{l.title + (favs[l.id] ? ' ⭐' : '')}</Text>
@@ -812,10 +757,14 @@ export default function App() {
             {calc === 'salary' && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'صافي الراتب (السعودية)'}</Text>
+              <View style={{ flexDirection: 'row-reverse', gap: 8, marginTop: 10 }}>
+                <TouchableOpacity style={[styles.chip, !isSaudi && styles.chipActive]} onPress={() => setIsSaudi(false)}><Text style={[styles.chipTxt, !isSaudi && styles.chipTxtActive]}>{'غير سعودي (مقيم)'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.chip, isSaudi && styles.chipActive]} onPress={() => setIsSaudi(true)}><Text style={[styles.chipTxt, isSaudi && styles.chipTxtActive]}>{'سعودي'}</Text></TouchableOpacity>
+              </View>
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'الراتب الأساسي'} value={inp.salary || ''} onChangeText={v => setNum('salary', v)} />
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'تأمينات الموظف 9.75%'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * 0.0975)}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الصافي التقريبي'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * 0.9025)}</Text></View>
-              <Text style={styles.body}>{'حصة الشركة 11.75% بتتحملها الشركة فوق راتبك، مش بتتخصم منك.'}</Text>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{isSaudi ? 'تأمينات الموظف السعودي 9.75%' : 'تأمينات الموظف غير السعودي 0%'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * (isSaudi ? 0.0975 : 0))}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الصافي التقريبي'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * (isSaudi ? 0.9025 : 1))}</Text></View>
+              <Text style={styles.body}>{isSaudi ? 'حصة الشركة 11.75% بتتحملها الشركة فوق راتبك، مش بتتخصم منك.' : 'المقيم غير السعودي غالباً لا يُخصم منه تأمينات، والشركة تدفع 2% أخطار مهنية. تأكد من عقدك وقسيمة راتبك.'}</Text>
             </View>
             )}
             {calc === 'depr' && (
@@ -937,7 +886,7 @@ export default function App() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? '📊 تقدمي' : '📊 My progress'}</Text>
               <Text style={styles.body}>{lang === 'ar' ? 'خلصت ' : 'Finished '}{doneCount}{' / '}{L.length}{' ('}{pct}{'%)'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Alert.alert(lang === 'ar' ? 'تصفير التقدم؟' : 'Reset progress?', '', [{ text: lang === 'ar' ? 'إلغاء' : 'Cancel', style: 'cancel' }, { text: lang === 'ar' ? 'تصفير' : 'Reset', style: 'destructive', onPress: () => { setDone({}); AsyncStorage.setItem('done', JSON.stringify({})); } }])}>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Alert.alert(lang === 'ar' ? 'تصفير التقدم؟' : 'Reset progress?', '', [{ text: lang === 'ar' ? 'إلغاء' : 'Cancel', style: 'cancel' }, { text: lang === 'ar' ? 'تصفير' : 'Reset', style: 'destructive', onPress: () => { setDone({}); AsyncStorage.setItem('mohasabaDone', JSON.stringify({})); } }])}>
                 <Text style={styles.btnTxt}>{lang === 'ar' ? 'تصفير التقدم' : 'Reset progress'}</Text>
               </TouchableOpacity>
             </View>
@@ -953,7 +902,7 @@ export default function App() {
             <Text style={styles.q}>{'تفاصيل الدورة'}</Text>
             <Text style={styles.meta}>{'خطتك التعليمية'}</Text>
             <View style={styles.card}>
-              <Text style={styles.body}>{'دليل تطبيقي مباشر لفهم '}{category}{' وتأثيرها على ربحية المنشآت، بأسلوب يربط المفاهيم المحاسبية بالتطبيق الفعلي على الأنظمة المحاسبية، مع أمثلة رقمية وتمارين بعد كل درس.'}</Text>
+              <Text style={styles.body}>{'دليل تطبيقي مباشر لفهم '}{cat}{' وتأثيرها على ربحية المنشآت، بأسلوب يربط المفاهيم المحاسبية بالتطبيق الفعلي على الأنظمة المحاسبية، مع أمثلة رقمية وتمارين بعد كل درس.'}</Text>
               <Text style={styles.body}>{'📚 محاسبك'}</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                 <View style={[styles.chip, { backgroundColor: '#dcfce7' }]}><Text style={{ color: '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
@@ -964,7 +913,7 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{L.filter(l => l.cat === category).length}{' درس'}</Text></View>
+              <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{L.filter(l => lessonCat(l.id) === cat).length}{' درس'}</Text></View>
               <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{'تمرين لكل درس'}</Text></View>
             </View>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('lessons')}>
@@ -997,7 +946,7 @@ export default function App() {
                       <View><Text style={{ fontWeight: '700', textAlign: 'right' }}>{b[0]}</Text><Text style={styles.meta}>{b[1]}</Text></View>
                     </View>
                     <View style={{ height: 8, backgroundColor: '#ede9fe', borderRadius: 4, marginTop: 6 }}>
-                      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#7c3aed', width: Math.min(100, b[3] / 1500) + '%', alignSelf: 'flex-end' }} />
+                      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#7c3aed', width: Math.min(100, b[3] / 150000 * 100) + '%', alignSelf: 'flex-end' }} />
                     </View>
                   </View>
                 ))}
@@ -1011,8 +960,8 @@ export default function App() {
             <TouchableOpacity style={[styles.btn, { backgroundColor: dictMode === 'cma' ? '#059669' : '#6b7280' }]} onPress={() => setDictMode(dictMode === 'cma' ? 'all' : 'cma')}>
               <Text style={styles.btnTxt}>{dictMode === 'cma' ? '🏅 مصطلحات قبل دراسة CMA' : '🏅 مصطلحات قبل دراسة CMA'}</Text>
             </TouchableOpacity>
-            <TextInput style={styles.input} placeholder={'🔍 ابحث عن مصطلح...'} value={search} onChangeText={setSearch} />
-            {(dictMode === 'cma' ? CMA_DICT : DICT).filter(d => search === '' || d[0].includes(search) || d[1].toLowerCase().includes(search.toLowerCase())).map((d, i) => (
+            <TextInput style={styles.input} placeholder={'🔍 ابحث عن مصطلح...'} value={dictSearch} onChangeText={setDictSearch} />
+            {(dictMode === 'cma' ? CMA_DICT : DICT).filter(d => dictSearch === '' || d[0].includes(dictSearch) || d[1].toLowerCase().includes(dictSearch.toLowerCase())).map((d, i) => (
               <View key={i} style={styles.resultBox}>
                 <Text style={styles.resultLabel}>{d[0]}</Text>
                 <Text style={[styles.resultValue, { fontSize: 17 }]}>{d[1]}</Text>
@@ -1112,13 +1061,6 @@ export default function App() {
             ))}
           </View>
         )}
-        {false && CMA_L.map(l => (
-          <View key={l.id} style={styles.card}>
-            <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }}>
-              <Text style={styles.cardTitle}>{l.title}</Text>
-            </TouchableOpacity>
-          </View>
-        ))}
 
         {tab === 'lesson' && openLesson && (() => { const l = openLesson; return (
           <View style={styles.card}>
@@ -1129,6 +1071,12 @@ export default function App() {
                     ? <View key={i} style={{ backgroundColor: '#eef2ff', borderRadius: 10, padding: 10, marginTop: 12 }}><Text style={[styles.body, { fontWeight: 'bold', color: '#3730a3' }]}>{line}</Text></View>
                     : <Text key={i} style={styles.body}>{line}</Text>
                 ))}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: done[l.id] ? '#16a34a' : '#7c3aed' }]} onPress={() => markDone(l.id)}>
+                  <Text style={styles.btnTxt}>{done[l.id] ? '✓ خلصت الدرس ده' : '✅ خلصت الدرس'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: favs[l.id] ? '#f59e0b' : '#6b7280' }]} onPress={() => toggleFav(l.id)}>
+                  <Text style={styles.btnTxt}>{favs[l.id] ? '⭐ في المفضلة' : '☆ ضيف للمفضلة'}</Text>
+                </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
                   <Text style={styles.btnTxt}>{'✍️ تمرين الدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
@@ -1158,7 +1106,7 @@ export default function App() {
               <View>
                 <Text style={styles.q}>{'📊 نتيجة تمرين الدرس'}</Text>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{lessonEx.score}{' من '}{lessonEx.qs.length}</Text></View>
-                <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{lessonEx.score * 10}{'%'}</Text></View>
+                <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(lessonEx.score / lessonEx.qs.length * 100)}{'%'}</Text></View>
                 {lessonEx.results.filter(r => !r.correct).map((r, i) => (
                   <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
                     <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
@@ -1175,58 +1123,6 @@ export default function App() {
           </View>
         )}
 
-        {tab === 'entries' && (
-          <View style={styles.card}>
-            <Text style={styles.meta}>{'تمرين '}{entryIdx + 1}{' من '}{ENTRIES.length}{' • صح لحد دلوقتي: '}{entryScore}</Text>
-            <Text style={styles.q}>{ENTRIES[entryIdx].q}</Text>
-            {ENTRIES[entryIdx].options.map((o, i) => (
-              <TouchableOpacity key={i} style={styles.opt} onPress={() => answerEntry(i)}>
-                <Text style={styles.optTxt}>{o}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        {tab === 'quiz' && quizDone && (
-          <View style={styles.card}>
-            <Text style={styles.q}>{'📊 لوحة نتيجتك النهائية'}</Text>
-            <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{quizScore}{' من '}{QUIZ.length}</Text></View>
-            <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(quizScore / QUIZ.length * 100)}{'%'}</Text></View>
-            <View style={styles.resultBox}><Text style={styles.resultLabel}>{'صح ✅'}</Text><Text style={styles.resultValue}>{quizResults.filter(r => r.correct).length}</Text></View>
-            <View style={styles.resultBox}><Text style={styles.resultLabel}>{'غلط ❌'}</Text><Text style={styles.resultValue}>{quizResults.filter(r => !r.correct).length}</Text></View>
-            {quizResults.filter(r => !r.correct).length > 0 && (
-              <View>
-                <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'🎯 دروس تركز عليها'}</Text>
-                {[...new Set(quizResults.filter(r => !r.correct).map(r => topicOf(r.q)))].map((t, i) => (
-                  <Text key={i} style={styles.body}>{'• '}{t}</Text>
-                ))}
-                <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'❌ أخطاؤك بالتفصيل'}</Text>
-                {quizResults.filter(r => !r.correct).map((r, i) => (
-                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
-                    <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
-                    <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
-                    <Text style={styles.body}>{r.why}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-            <TouchableOpacity style={styles.btn} onPress={() => { setQuizDone(false); setQuizIdx(0); setQuizScore(0); setQuizResults([]); }}>
-              <Text style={styles.btnTxt}>{'اختبار جديد'}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {tab === 'quiz' && !quizDone && (
-          <View style={styles.card}>
-            <Text style={styles.meta}>{'سؤال '}{quizIdx + 1}{' من '}{QUIZ.length}{' • صح لحد دلوقتي: '}{quizScore}</Text>
-            <Text style={styles.q}>{QUIZ[quizIdx].q}</Text>
-            {QUIZ[quizIdx].options.map((o, i) => (
-              <TouchableOpacity key={i} style={styles.opt} onPress={() => answerQuiz(i)}>
-                <Text style={styles.optTxt}>{o}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
       </ScrollView>
 
       <View style={styles.bottomNav}>
@@ -1274,6 +1170,10 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: '#1e1b4b' },
   chipTxt: { fontWeight: '700', color: '#374151' },
   chipTxtActive: { color: '#fff' },
+  chipOn: { backgroundColor: '#1e1b4b' },
+  chipTxtOn: { color: '#fff' },
+  btnGhost: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
+  btnGhostTxt: { color: '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   logo: { fontSize: 24, fontWeight: '900', color: '#1e1b4b', textAlign: 'right' },
   logoSub: { fontSize: 13, color: '#6b7280', textAlign: 'right', marginTop: 2 },
