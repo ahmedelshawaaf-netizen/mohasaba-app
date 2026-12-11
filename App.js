@@ -638,7 +638,7 @@ export default function App() {
   const pct = Math.round((doneCount / L.length) * 100);
 
   return (
-    <View style={[styles.container, dark && { backgroundColor: '#111827' }]}>
+    <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#111827' }]}>
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
@@ -996,7 +996,7 @@ export default function App() {
                   <View key={bi} style={{ marginTop: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ color: '#7c3aed', fontWeight: '800', fontSize: 16 }}>{Math.round(b[2] * SALARY_COUNTRIES[salaryCountry].base).toLocaleString()}{' - '}{Math.round(b[3] * SALARY_COUNTRIES[salaryCountry].base).toLocaleString()}</Text>
-                      <View><Text style={{ fontWeight: '700', textAlign: 'right' }}>{b[0]}</Text><Text style={styles.meta}>{b[1]}</Text></View>
+                      <View><Text style={{ fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{b[0]}</Text><Text style={styles.meta}>{b[1]}</Text></View>
                     </View>
                     <View style={{ height: 8, backgroundColor: '#ede9fe', borderRadius: 4, marginTop: 6 }}>
                       <View style={{ height: 8, borderRadius: 4, backgroundColor: '#7c3aed', width: Math.min(100, b[3] / 150000 * 100) + '%', alignSelf: 'flex-end' }} />
@@ -1202,16 +1202,16 @@ const styles = StyleSheet.create({
   tabTxt: { textAlign: 'center', fontWeight: '700', color: '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
   card: { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 10, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 },
-  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', color: '#111827' },
-  body: { marginTop: 10, fontSize: 15, lineHeight: 25, textAlign: 'right', color: '#1f2937' },
-  meta: { color: '#6b7280', textAlign: 'right', marginBottom: 10, fontSize: 14 },
-  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', marginBottom: 14, lineHeight: 28, color: '#111827' },
+  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: '#111827' },
+  body: { marginTop: 10, fontSize: 15, lineHeight: 25, textAlign: 'right', writingDirection: 'rtl', color: '#1f2937' },
+  meta: { color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
+  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: '#111827' },
   opt: { backgroundColor: '#eef6f0', borderRadius: 12, padding: 14, marginTop: 8 },
   optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '700', color: '#1e1b4b' },
   btn: { backgroundColor: '#7c3aed', borderRadius: 12, padding: 13, marginTop: 14 },
   btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   dailyCard: { backgroundColor: '#fff7ed', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#fed7aa' },
-  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', color: '#9a3412', marginBottom: 8 },
+  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: '#9a3412', marginBottom: 8 },
   grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   homeCard: { width: '48%', borderRadius: 20, padding: 18, alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#e7e2f7' },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
@@ -1228,15 +1228,15 @@ const styles = StyleSheet.create({
   btnGhost: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
   btnGhostTxt: { color: '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  logo: { fontSize: 24, fontWeight: '900', color: '#1e1b4b', textAlign: 'right' },
-  logoSub: { fontSize: 13, color: '#6b7280', textAlign: 'right', marginTop: 2 },
+  logo: { fontSize: 24, fontWeight: '900', color: '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
+  logoSub: { fontSize: 13, color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
   bell: { backgroundColor: '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
-  greet: { fontSize: 28, fontWeight: '900', color: '#1e1b4b', textAlign: 'right' },
-  greetSub: { fontSize: 14, color: '#6b7280', textAlign: 'right', marginTop: 4, marginBottom: 8 },
+  greet: { fontSize: 28, fontWeight: '900', color: '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
+  greetSub: { fontSize: 14, color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
   hero: { backgroundColor: '#1e3a8a', borderRadius: 22, padding: 20, marginTop: 14 },
-  heroSmall: { color: '#7dd3fc', fontWeight: '800', textAlign: 'right', fontSize: 14 },
-  heroBig: { color: '#fff', fontWeight: '900', textAlign: 'right', fontSize: 24, marginTop: 6, lineHeight: 34 },
-  heroSub: { color: '#dbeafe', textAlign: 'right', fontSize: 14, marginTop: 8, lineHeight: 22 },
+  heroSmall: { color: '#7dd3fc', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
+  heroBig: { color: '#fff', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
+  heroSub: { color: '#dbeafe', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
   bottomNav: { flexDirection: 'row-reverse', backgroundColor: '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: '#e7e2f7' },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 16 },
   navActive: { backgroundColor: '#ede9fe' },
@@ -1245,7 +1245,7 @@ const styles = StyleSheet.create({
   resultBox: { backgroundColor: '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
   resultLabel: { fontSize: 15, fontWeight: '700', color: '#4c1d95' },
   resultValue: { fontSize: 22, fontWeight: '900', color: '#1e1b4b' },
-  input: { backgroundColor: '#f4f2fb', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
+  input: { backgroundColor: '#f4f2fb', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
   flashCard: { backgroundColor: '#ecfeff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#67e8f9' },
   flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: '#164e63' },
   flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: '#164e63', lineHeight: 32 },
