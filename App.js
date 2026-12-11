@@ -940,20 +940,33 @@ export default function App() {
         ))}
 
         {tab === 'welcome' && (
-          <View style={{ backgroundColor: '#0a0a0a', borderRadius: 28, padding: 24, paddingVertical: 36, marginTop: 8 }}>
-            <TouchableOpacity style={{ alignSelf: 'flex-start' }} onPress={() => setTab('home')}><Text style={{ color: '#9ca3af', fontWeight: '700' }}>{'Skip'}</Text></TouchableOpacity>
-            <Text style={{ color: '#fff', fontSize: 40, fontWeight: '900', textAlign: 'center', marginTop: 10 }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 34, marginBottom: 10 }}>
+          <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 24, paddingVertical: 36, marginTop: 8, minHeight: 640, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
+            <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
+            <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
+            <View style={{ position: 'absolute', bottom: 40, left: 30, width: 6, height: 6, borderRadius: 3, backgroundColor: '#a78bfa' }} />
+            <TouchableOpacity style={{ alignSelf: 'flex-start' }} onPress={() => setTab('home')}><Text style={{ color: '#7c3aed', fontWeight: '800' }}>{'Skip'}</Text></TouchableOpacity>
+            <FadeIn><View style={{ alignItems: 'center', marginTop: 90 }}>
+              <Text style={{ fontSize: 54, fontWeight: '900', textAlign: 'center', color: '#0a1e5e' }}>{lang === 'ar' ? 'محاسب' : 'Mohasab'}<Text style={{ color: '#7c3aed' }}>{lang === 'ar' ? 'ك' : 'ak'}</Text></Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 18 }}>
+                <View style={{ width: 36, height: 1, backgroundColor: '#d1d5db' }} />
+                <Text style={{ color: '#6b7280', fontSize: 16, marginHorizontal: 12 }}>{lang === 'ar' ? 'مساحتك المهنية، كل يوم' : 'Your professional space, every day'}</Text>
+                <View style={{ width: 36, height: 1, backgroundColor: '#d1d5db' }} />
+              </View>
+            </View></FadeIn>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6 }}>
               <FloatCard emoji={'📚'} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-6deg'} delay={0} />
               <FloatCard emoji={'🏆'} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
               <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'حاسبات' : 'Calc'} color={'#dbeafe'} rotate={'7deg'} delay={700} />
             </View>
-            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', textAlign: 'center', marginTop: 30 }}>{lang === 'ar' ? 'ارجع كمّل من مكانك' : 'Jump back in'}</Text>
-            <TouchableOpacity style={{ backgroundColor: '#fff', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 22 }} onPress={() => setTab('login')}>
-              <Text style={{ fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'تسجيل الدخول بالإيميل' : 'Log in with Email'}</Text>
+            <View style={{ height: 5, borderRadius: 3, backgroundColor: '#e5e7eb', marginTop: 44, overflow: 'hidden' }}>
+              <View style={{ width: '62%', height: 5, borderRadius: 3, backgroundColor: '#7c3aed' }} />
+            </View>
+            <TouchableOpacity style={{ backgroundColor: '#0a1e5e', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 30 }} onPress={() => setTab('login')}>
+              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'تسجيل الدخول بالإيميل' : 'Log in with Email'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={{ backgroundColor: '#fff', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 12 }} onPress={() => setTab('home')}>
-              <Text style={{ fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'كمّل كضيف' : 'Continue as guest'}</Text>
+            <TouchableOpacity style={{ backgroundColor: '#ffffff', borderWidth: 2, borderColor: '#7c3aed', borderRadius: 999, padding: 15, alignItems: 'center', marginTop: 12 }} onPress={() => setTab('home')}>
+              <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'كمّل كضيف' : 'Continue as guest'}</Text>
             </TouchableOpacity>
             <Text style={{ color: '#9ca3af', textAlign: 'center', marginTop: 18, fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على شروط الاستخدام وسياسة الخصوصية' : 'By registering you agree to our Terms of Use and Privacy Policy'}</Text>
           </View>
