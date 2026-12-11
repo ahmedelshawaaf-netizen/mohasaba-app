@@ -1040,7 +1040,21 @@ export default function App() {
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
   const [compCat, setCompCat] = useState('الكل');
-  const [smart, setSmart] = useState({ mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: [] }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: [] } });
+  const seedSmartTasks = () => ({
+    mohasabak: [
+      { id: 'seed-m1', title: 'خطة نشر البرنامج وجذب أول مستخدمين', emp: 'marketing', status: 'جديدة' },
+      { id: 'seed-m2', title: 'إصلاح أي أخطاء وتجهيز نسخة أندرويد', emp: 'dev', status: 'جديدة' },
+      { id: 'seed-m3', title: 'أيقونة وشاشة بداية نهائية', emp: 'design', status: 'جديدة' },
+      { id: 'seed-m4', title: 'خطة تطوير الشهر', emp: 'ceo', status: 'جديدة' },
+    ],
+    jisr: [
+      { id: 'seed-j1', title: 'بوست فيسبوك جديد عن الشحن من السعودية لمصر', emp: 'marketing', status: 'جديدة' },
+      { id: 'seed-j2', title: 'ردود جاهزة لأسئلة الأسعار والجمارك', emp: 'support', status: 'جديدة' },
+      { id: 'seed-j3', title: 'خطة أول 100 عميل', emp: 'ceo', status: 'جديدة' },
+      { id: 'seed-j4', title: 'حساب هامش الربح لكل شحنة', emp: 'support', status: 'جديدة' },
+    ],
+  });
+  const [smart, setSmart] = useState(() => { const s = seedSmartTasks(); return { seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: s.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: s.jisr } }; });
   const [smartCo, setSmartCo] = useState('mohasabak');
   const [smartTask, setSmartTask] = useState('');
   const [smartEmp, setSmartEmp] = useState('ceo');
@@ -1076,7 +1090,27 @@ export default function App() {
     AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
     AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaSmartCompany').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.mohasabak && sv.jisr) setSmart(sv); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaSmartCompany').then(v => {
+      if (v) {
+        try {
+          const sv = JSON.parse(v);
+          if (sv && sv.mohasabak && sv.jisr) {
+            if (!sv.seeded) {
+              const s = seedSmartTasks();
+              const merge = (co, seeds) => ({ ...co, budgets: co.budgets || {}, tasks: seeds.filter(t => !(co.tasks || []).some(x => x.id === t.id || x.title === t.title)).concat(co.tasks || []) });
+              const next = { ...sv, seeded: true, mohasabak: merge(sv.mohasabak, s.mohasabak), jisr: merge(sv.jisr, s.jisr) };
+              setSmart(next);
+              AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next));
+            } else setSmart(sv);
+          }
+        } catch (e) {}
+      } else {
+        const s = seedSmartTasks();
+        const next = { seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: s.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: s.jisr } };
+        setSmart(next);
+        AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next));
+      }
+    });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
   }, []);
 
@@ -2142,6 +2176,10 @@ export default function App() {
             <View style={{ backgroundColor: '#4c1d95', borderRadius: 20, padding: 16, marginBottom: 12 }}>
               <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, textAlign: 'right' }}>{'📊 لوحة المتابعة'}</Text>
               <Text style={{ color: '#ddd6fe', marginTop: 8, textAlign: 'right', lineHeight: 24 }}>{'إجمالي المهام: ' + allTasks.length + '  •  جديدة: ' + allTasks.filter(t => t.status === 'جديدة').length + '  •  شغالة: ' + allTasks.filter(t => t.status === 'شغالة').length + '\nمستنية موافقتك: ' + allTasks.filter(t => t.status === 'مستنية موافقة').length + '  •  خلصت: ' + allTasks.filter(t => t.status === 'خلصت').length}</Text>
+            </View>
+            <View style={{ backgroundColor: '#ecfdf5', borderRadius: 16, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#a7f3d0' }}>
+              <Text style={{ color: '#065f46', fontWeight: '900', fontSize: 16, textAlign: 'right' }}>{'🚀 ابدأ التنفيذ'}</Text>
+              <Text style={{ color: '#065f46', marginTop: 6, textAlign: 'right', lineHeight: 23 }}>{'جهزنا لك أول مهام للشركتين تحت. ابعت لي في الشات «ابدأ التنفيذ» وأنا أشغل الفريق عليها واحدة واحدة، وكل نتيجة ترجع لك هنا توافق عليها.'}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               {COS.map(c => (
