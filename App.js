@@ -3,6 +3,58 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput,
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
+const VIDEO_IDS = {
+  l1: 'm6MOrF33DSw',
+  l2: '2L2L6jM9fP8',
+  l3: 'MXhYhs1216E',
+  l4: 'RxC1DwANUAQ',
+  l5: '0bVEOcNRUjU',
+  l6: 'wQThSGaq5Gk',
+  l7: 'EBLHPnmeWAU',
+  l8: 'xH6sHoH6YxI',
+  l9: 'at6-pCiBevM',
+  l10: 'EJpjR4vo5yM',
+  l11: 'zF2gxsIOC2g',
+  l12: 'dE9rLixoZfM',
+  l13: 'q-KedAXgOC8',
+  l14: '_13IwpnXNrs',
+  l15: 'wHBB-V-tOus',
+  l16: 'r5cnrqC0WA8',
+  l17: 'IB77mq_qb-o',
+  l18: 'CqEQx9R29fU',
+  l19: '0bVEOcNRUjU',
+  l20: 'lMw1BBxN82Q',
+  l21: 'I6BvO5clfKw',
+  l22: '2br_kFE4y5A',
+  l23: 'ZO8DhCRbXzQ',
+  l24: 'nutZ06TZV-Q',
+  l25: '9xjS1kqM0-4',
+  l26: 's-MDQr1vMXc',
+  l27: 'U57KcbZEytg',
+  l28: 'CWQEHDyk0Jw',
+  l29: 'bXGpwhTIzWY',
+  l30: 'fZ6oq_LtAo0',
+  l31: '2B0jCneTckM',
+  l32: '4Xx7TMiuAno',
+  l33: '7wwLJ3BtMkY',
+  l34: 'hUZisJWgFFg',
+  l35: 'VTsiyzhoOK4',
+  l36: 'yif7esBeY6w',
+  l37: 'zuhqCcP-qfo',
+  l38: '936Pe58H3UI',
+  l39: 'qSAwbvdga_Y',
+  l40: 'qpNm28r5IRE',
+  l41: 'fmwuJhStaIg',
+  l42: 'W0Ynv-l1LcM',
+  l43: '8DsOegpb_ZA',
+  l44: 'cAVeFfbyFRs',
+  l45: 'e7x-lhIHITk',
+  l46: 'XbmtK0qxPF8',
+  l47: '6R7UDvy1CfU',
+  l48: 'UCe-afdobw8',
+  l49: 'LNnlVCqliZ8',
+  l50: 'CqEQx9R29fU'
+};
 const LESSONS = [
   { id: 'l1', title: '1) المعادلة المحاسبية', body: 'الأصول = الخصوم + حقوق الملكية. دي مش معادلة للحفظ، دي قانون: كل جنيه في الشركة مصدره يا دين يا مالك.\n\nأمثلة:\n• اشتريت بضاعة 10,000 على الحساب: مخزون +10,000، موردين +10,000.\n• قبضت من عميل 7,000: نقدية +7,000، عملاء -7,000. الأصول ثابتة في المجموع، اتنقلت بس.\n• دفعت إيجار 2,000: نقدية -2,000، وحقوق الملكية -2,000 (مصروف بيقلل الربح).\n\nغلطة شائعة: اعتبار القرض إيراد. القرض خصم، مش دخل.\nفي المقابلة: لو سألوك أثر عملية على المعادلة، جاوب بثلاثة: أصول؟ خصوم؟ حقوق ملكية؟' },
   { id: 'l2', title: '2) المدين والدائن', body: 'القاعدة الذهبية:\n• الأصول والمصروفات: الزيادة مدين، النقصان دائن.\n• الخصوم وحقوق الملكية والإيرادات: الزيادة دائن، النقصان مدين.\n\nطريقة تفتكرها: اللي الشركة تملكه أو تصرفه مدين لما يزيد، واللي عليها أو تكسبه دائن لما يزيد.\n\nأرصدة طبيعية: النقدية والعملاء والمخزون والمصروفات مدين. الموردين والقروض ورأس المال والمبيعات دائن. مجمع الإهلاك دائن رغم إنه مرتبط بأصل لأنه حساب مقابل.\n\nلو لقيت حساب رصيده عكس طبيعته، دي علامة خطأ أو حالة خاصة تستاهل تحقيق.' },
@@ -1066,14 +1118,15 @@ export default function App() {
         {tab === 'lesson' && openLesson && (() => { const l = openLesson; return (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{l.title}</Text>
-            {!l.id.startsWith('c') && (
+            {!l.id.startsWith('c') && VIDEO_IDS[l.id] && (
               <View style={{ height: 220, borderRadius: 16, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
                 {Platform.OS === 'web'
-                  ? React.createElement('iframe', { src: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي'), style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
-                  : <WebView source={{ uri: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
+                  ? React.createElement('iframe', { src: 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id], style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
+                  : <WebView source={{ uri: 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id] }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
               </View>
             )}
-            {!l.id.startsWith('c') && <Text style={styles.meta}>{'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
+            {!l.id.startsWith('c') && !VIDEO_IDS[l.id] && (<TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Linking.openURL('https://www.youtube.com/results?search_query=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') + '&sp=CAMSAhAB')}><Text style={styles.btnTxt}>{'▶️ شروحات يوتيوب للدرس ده'}</Text></TouchableOpacity>)}
+            {!l.id.startsWith('c') && VIDEO_IDS[l.id] && <Text style={styles.meta}>{'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
               <View>
                 {l.body.split('\n').filter(x => x.trim() !== '').map((line, i) => (
                   /^(🧩|🎯|⚠️|✅|أمثلة|غلطة|في المقابلة)/.test(line.trim())
