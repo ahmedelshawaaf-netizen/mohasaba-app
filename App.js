@@ -511,17 +511,13 @@ export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
   const scrollPos = useRef({});
-  const tabRef = useRef('welcome');
+  const screenRef = useRef('welcome');
   const scrollLock = useRef(0);
   const jumpTo = (y) => { const go = () => { if (scrollRef.current) scrollRef.current.scrollTo({ y, animated: false }); }; go(); requestAnimationFrame(go); setTimeout(go, 50); setTimeout(go, 150); };
-  useEffect(() => {
-    tabRef.current = tab;
-    scrollLock.current = Date.now() + 350;
-    if (tab === 'lesson') { scrollPos.current['lesson'] = 0; jumpTo(0); }
-    else jumpTo(scrollPos.current[tab] || 0);
-  }, [tab]);
+  // List/home screens restore their saved scroll position on return.
+  // Every detail/content screen opens at the top (y=0).
+  const LIST_SCREENS = ['home', 'lessons', 'cma', 'calc'];
   const [openLesson, setOpenLesson] = useState(null);
-  useEffect(() => { if (openLesson) { scrollPos.current['lesson'] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } }, [openLesson?.id]);
   const [done, setDone] = useState({});
   const [cat, setCat] = useState('الكل');
   const [inp, setInp] = useState({});
@@ -546,6 +542,20 @@ export default function App() {
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
   const [lessonEx, setLessonEx] = useState(null);
+  // Current screen identity: calculator detail is a sub-screen of the calc list.
+  const screenKey = tab === 'calc' && calc ? 'calc:' + calc : tab;
+  const isListScreen = LIST_SCREENS.includes(screenKey);
+  useEffect(() => {
+    screenRef.current = screenKey;
+    scrollLock.current = Date.now() + 350;
+    if (isListScreen) jumpTo(scrollPos.current[screenKey] || 0);
+    else { scrollPos.current[screenKey] = 0; jumpTo(0); }
+  }, [screenKey]);
+  // A different lesson opened while already on the lesson screen starts at top.
+  useEffect(() => { if (openLesson && tab === 'lesson') { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [openLesson?.id]);
+  // Each new exam/exercise question (and the result screen) starts at top.
+  useEffect(() => { if (tab === 'exam' && exam) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [exam?.idx, exam?.doneExam]);
+  useEffect(() => { if (tab === 'lessonex' && lessonEx) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [lessonEx?.idx, lessonEx?.done]);
   const num = (k) => parseFloat(String(inp[k] || '').replace(/,/g, '')) || 0;
   const setNum = (k, v) => {
     const clean = v.replace(/[^0-9.]/g, '');
@@ -651,7 +661,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#111827' }]}>
-      <ScrollView key={tab === 'lesson' ? 'lesson' : 'main'} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && tabRef.current !== 'lesson') scrollPos.current[tabRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1192,7 +1202,7 @@ export default function App() {
 
       <View style={styles.bottomNav}>
         {[['home', '🏠', lang === 'ar' ? 'الرئيسية' : 'Home'], ['lessons', '📚', lang === 'ar' ? 'الدروس' : 'Lessons'], ['calc', '🧮', lang === 'ar' ? 'الحاسبات' : 'Calculators'], ['exam', '🏆', lang === 'ar' ? 'الاختبار' : 'Exam'], ['settings', '⚙️', lang === 'ar' ? 'الإعدادات' : 'Settings']].map(([k, icon, label]) => (
-          <TouchableOpacity key={k} style={[styles.navItem, tab === k && styles.navActive]} onPress={() => setTab(k)}>
+          <TouchableOpacity key={k} style={[styles.navItem, tab === k && styles.navActive]} onPress={() => { if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
