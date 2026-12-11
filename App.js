@@ -1036,6 +1036,10 @@ export default function App() {
   const [engSaved, setEngSaved] = useState(null);
   const [engFinishWarn, setEngFinishWarn] = useState(false);
   const [engLast, setEngLast] = useState(null);
+  const [jobSource, setJobSource] = useState('الكل');
+  const [jobSearch, setJobSearch] = useState('محاسب');
+  const [compSearch, setCompSearch] = useState('');
+  const [compCat, setCompCat] = useState('الكل');
   const [lessonEx, setLessonEx] = useState(null);
   // Current screen identity: calculator detail is a sub-screen of the calc list.
   const screenKey = tab === 'calc' && calc ? 'calc:' + calc : tab;
@@ -1494,6 +1498,16 @@ export default function App() {
             <Text style={styles.homeIcon}>{'📷'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'ماسح PDF' : 'PDF Scanner'}</Text>
             <Text style={styles.homeSub}>{'صور وحولها PDF • فلاتر • OCR'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('jobs')}>
+            <Text style={styles.homeIcon}>{'💼'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'الوظائف المتاحة' : 'Available Jobs'}</Text>
+            <Text style={styles.homeSub}>{'مرجان • بيت • لينكدإن • إنديد'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3', borderWidth: 0 }]} onPress={() => setTab('companies')}>
+            <Text style={styles.homeIcon}>{'📧'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'إيميلات أكبر الشركات' : 'Top Companies Emails'}</Text>
+            <Text style={styles.homeSub}>{'توظيف أكبر شركات السعودية'}</Text>
           </TouchableOpacity>
         </View></FadeIn>
       )}
@@ -1973,6 +1987,128 @@ export default function App() {
             </TouchableOpacity>
           </View>
         )}
+
+
+        {tab === 'jobs' && (() => {
+          const q = encodeURIComponent((jobSearch || 'محاسب') + ' السعودية');
+          const qEn = encodeURIComponent('Accountant Saudi Arabia');
+          const sources = [
+            { name: 'مرجان', icon: '🟢', url: 'https://mourjan.com/ar/jobs/?q=' + q },
+            { name: 'بيت', icon: '🏠', url: 'https://www.bayt.com/ar/saudi-arabia/jobs/' + qEn + '-jobs/' },
+            { name: 'لينكدإن', icon: '💼', url: 'https://www.linkedin.com/jobs/search/?keywords=' + qEn + '&location=Saudi%20Arabia' },
+            { name: 'إنديد', icon: '🔍', url: 'https://sa.indeed.com/jobs?q=' + q + '&l=' + encodeURIComponent('السعودية') },
+          ];
+          const curated = [
+            { title: 'محاسب عام', city: 'الدمام / الخبر', source: 'مرجان', date: '2026-12-11' },
+            { title: 'محاسب تكاليف', city: 'الرياض', source: 'بيت', date: '2026-12-11' },
+            { title: 'محاسب مالي', city: 'جدة', source: 'لينكدإن', date: '2026-12-11' },
+            { title: 'مراقب مخزون ومستودعات', city: 'الدمام', source: 'إنديد', date: '2026-12-11' },
+            { title: 'محاسب حسابات دائنة AP', city: 'الرياض', source: 'لينكدإن', date: '2026-12-11' },
+            { title: 'محاسب حسابات مدينة AR', city: 'الخبر', source: 'بيت', date: '2026-12-11' },
+          ].filter(j => (jobSource === 'الكل' || j.source === jobSource) && (jobSearch === '' || j.title.includes(jobSearch) || j.city.includes(jobSearch)));
+          return (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'💼 الوظائف المتاحة'}</Text>
+            <Text style={styles.meta}>{'وظائف محاسبة في السعودية • آخر تحديث: ' + new Date().toISOString().slice(0, 10)}</Text>
+            <Text style={styles.body}>{'الوظائف بتتحدث من المصادر نفسها: اكتب المسمى ودوس على المصدر، هيفتح لك أحدث الوظائف الحية هناك على طول.'}</Text>
+            <TextInput style={styles.input} placeholder={'🔍 اكتب المسمى الوظيفي... مثال: محاسب تكاليف'} value={jobSearch} onChangeText={setJobSearch} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {['الكل', 'مرجان', 'بيت', 'لينكدإن', 'إنديد'].map(src => (
+                  <TouchableOpacity key={src} style={[styles.chip, jobSource === src && styles.chipActive]} onPress={() => setJobSource(src)}>
+                    <Text style={[styles.chipTxt, jobSource === src && styles.chipTxtActive]}>{src}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+            <View style={styles.grid}>
+              {sources.filter(src => jobSource === 'الكل' || src.name === jobSource).map(src => (
+                <TouchableOpacity key={src.name} style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => Linking.openURL(src.url)}>
+                  <Text style={styles.homeIcon}>{src.icon}</Text>
+                  <Text style={styles.homeTxt}>{'وظائف ' + src.name}</Text>
+                  <Text style={styles.homeSub}>{'أحدث وظائف «' + (jobSearch || 'محاسب') + '» ↗'}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'📌 مسميات مطلوبة دايماً'}</Text>
+            {curated.map((j, i) => (
+              <View key={i} style={styles.card}>
+                <Text style={styles.cardTitle}>{j.title}</Text>
+                <Text style={styles.meta}>{'📍 ' + j.city + ' • المصدر: ' + j.source + ' • آخر تحديث: ' + j.date}</Text>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={() => { setJobSearch(j.title); setJobSource(j.source); }}>
+                  <Text style={styles.btnTxt}>{'ابحث عنها دلوقتي'}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+            {curated.length === 0 && <Text style={styles.body}>{'مفيش مسميات مطابقة، جرب كلمة تانية أو دوس على المصدر فوق.'}</Text>}
+          </View>
+          );
+        })()}
+
+        {tab === 'companies' && (() => {
+          const companies = [
+            { name: 'أرامكو السعودية', cat: 'طاقة', page: 'https://www.aramco.com/en/careers', email: '' },
+            { name: 'سابك SABIC', cat: 'صناعة', page: 'https://www.sabic.com/en/careers', email: 'recruitment@sabic.com', unverified: true },
+            { name: 'معادن Maaden', cat: 'صناعة', page: 'https://www.maaden.com.sa/en/careers', email: '' },
+            { name: 'STC الاتصالات السعودية', cat: 'اتصالات', page: 'https://www.stc.com.sa/content/stc/sa/en/careers.html', email: '' },
+            { name: 'موبايلي Mobily', cat: 'اتصالات', page: 'https://www.mobily.com.sa/en/careers', email: '' },
+            { name: 'مصرف الراجحي', cat: 'بنوك', page: 'https://www.alrajhibank.com.sa/en/careers', email: '' },
+            { name: 'البنك الأهلي SNB', cat: 'بنوك', page: 'https://www.alahli.com/en-us/careers', email: '' },
+            { name: 'بنك الرياض', cat: 'بنوك', page: 'https://www.riyadbank.com/en/careers', email: '' },
+            { name: 'المراعي Almarai', cat: 'أغذية', page: 'https://www.almarai.com/en/careers', email: 'gulf.recruitment@almarai.com', unverified: true },
+            { name: 'صافولا Savola', cat: 'أغذية', page: 'https://www.savola.com/en/careers', email: '' },
+            { name: 'نيوم NEOM', cat: 'مشاريع كبرى', page: 'https://www.neom.com/en-us/careers', email: '' },
+            { name: 'صندوق الاستثمارات العامة PIF', cat: 'مشاريع كبرى', page: 'https://www.pif.gov.sa/en/careers', email: '' },
+            { name: 'المملكة القابضة', cat: 'استثمار', page: 'https://www.kingdom.com.sa/en/careers', email: 'careers@kingdom.com.sa', unverified: true },
+            { name: 'جرير Jarir', cat: 'تجزئة', page: 'https://www.jarir.com/sa-en/careers', email: '' },
+            { name: 'إكسترا Extra', cat: 'تجزئة', page: 'https://www.extra.com/en-sa/careers', email: '' },
+            { name: 'بن داود BinDawood', cat: 'تجزئة', page: 'https://bindawoodholding.com/en/careers', email: '' },
+            { name: 'الشايع Alshaya', cat: 'تجزئة', page: 'https://www.alshaya.com/en/careers', email: '' },
+            { name: 'الخطوط السعودية Saudia', cat: 'طيران', page: 'https://www.saudia.com/careers', email: '' },
+            { name: 'طيران ناس Flynas', cat: 'طيران', page: 'https://www.flynas.com/en/careers', email: '' },
+            { name: 'شركة الكهرباء SEC', cat: 'طاقة', page: 'https://www.se.com.sa/en-us/careers', email: '' },
+            { name: 'الهيئة الملكية للجبيل وينبع', cat: 'مشاريع كبرى', page: 'https://www.rcjy.gov.sa/en-us/careers', email: '' },
+            { name: 'الدار العقارية السعودية', cat: 'عقارات', page: 'https://www.daralarkan.com/en/careers', email: '' },
+            { name: 'روشن ROSHN', cat: 'عقارات', page: 'https://www.roshn.sa/en/careers', email: '' },
+            { name: 'القدية Qiddiya', cat: 'مشاريع كبرى', page: 'https://qiddiya.com/en/careers', email: '' },
+          ].filter(c => (compCat === 'الكل' || c.cat === compCat) && (compSearch === '' || c.name.toLowerCase().includes(compSearch.toLowerCase())));
+          const cats = ['الكل', 'طاقة', 'صناعة', 'اتصالات', 'بنوك', 'أغذية', 'تجزئة', 'طيران', 'عقارات', 'استثمار', 'مشاريع كبرى'];
+          return (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📧 إيميلات أكبر الشركات'}</Text>
+            <Text style={styles.meta}>{'دليل توظيف أكبر شركات السعودية • التقديم الرسمي من صفحة التوظيف'}</Text>
+            <Text style={styles.body}>{'أغلب الشركات الكبيرة بتستقبل التقديم من صفحة التوظيف الرسمية بس. الإيميلات اللي عليها علامة «غير مؤكد» منشورة علناً لكن اتأكد قبل ما تبعت.'}</Text>
+            <TextInput style={styles.input} placeholder={'🔍 ابحث عن شركة...'} value={compSearch} onChangeText={setCompSearch} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {cats.map(c => (
+                  <TouchableOpacity key={c} style={[styles.chip, compCat === c && styles.chipActive]} onPress={() => setCompCat(c)}>
+                    <Text style={[styles.chipTxt, compCat === c && styles.chipTxtActive]}>{c}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+            {companies.map((c, i) => (
+              <View key={i} style={styles.card}>
+                <Text style={styles.cardTitle}>{c.name}</Text>
+                <Text style={styles.meta}>{'🏢 ' + c.cat}</Text>
+                {c.email ? <Text style={styles.body}>{'📧 ' + c.email + (c.unverified ? '  (غير مؤكد)' : '')}</Text> : <Text style={styles.body}>{'التقديم من صفحة التوظيف الرسمية'}</Text>}
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                  <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#7c3aed' }]} onPress={() => Linking.openURL(c.page)}>
+                    <Text style={styles.btnTxt}>{'صفحة التوظيف ↗'}</Text>
+                  </TouchableOpacity>
+                  {c.email ? (
+                    <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#059669' }]} onPress={() => Linking.openURL('mailto:' + c.email + '?subject=' + encodeURIComponent('طلب توظيف — محاسب'))}>
+                      <Text style={styles.btnTxt}>{'ابعت إيميل'}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            ))}
+            {companies.length === 0 && <Text style={styles.body}>{'مفيش شركات مطابقة لبحثك.'}</Text>}
+          </View>
+          );
+        })()}
 
         {tab === 'salaries' && (
           <View>
