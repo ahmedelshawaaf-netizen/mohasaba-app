@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LESSONS = [
@@ -432,8 +432,30 @@ const QUIZ = [
   { q: 'الإيراد المقبوض مقدماً قبل تقديم الخدمة يُسجل…', options: ['إيراداً', 'خصماً'], answer: 1, why: 'لسه ما قدمتش الخدمة، فالفلوس دي التزام عليك لحد ما تكسبها.' },
 ];
 
+function FadeIn({ delay = 0, children, style }) {
+  const a = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => { Animated.timing(a, { toValue: 1, duration: 550, delay, useNativeDriver: true }).start(); }, []);
+  return <Animated.View style={[style, { opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [26, 0] }) }, { scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>{children}</Animated.View>;
+}
+
+function FloatCard({ emoji, label, color, rotate, delay }) {
+  const a = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(a, { toValue: 1, duration: 1800, delay, useNativeDriver: true }),
+      Animated.timing(a, { toValue: 0, duration: 1800, useNativeDriver: true }),
+    ])).start();
+  }, []);
+  return (
+    <Animated.View style={{ width: 118, height: 140, borderRadius: 22, backgroundColor: color, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8, transform: [{ rotate }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
+      <Text style={{ fontSize: 48 }}>{emoji}</Text>
+      <Text style={{ fontWeight: '900', color: '#1e1b4b', marginTop: 8 }}>{label}</Text>
+    </Animated.View>
+  );
+}
+
 export default function App() {
-  const [tab, setTab] = useState('home');
+  const [tab, setTab] = useState('welcome');
   const [openLesson, setOpenLesson] = useState(null);
   const [done, setDone] = useState({});
   const [entryIdx, setEntryIdx] = useState(0);
@@ -621,10 +643,10 @@ export default function App() {
     <View style={[styles.container, dark && { backgroundColor: '#111827' }]}>
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
-        <View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
+        <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
-              <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>{lang === 'ar' ? 'محاسبة على قدّي' : 'Mohasaba Ala Addi'}</Text>
+              <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
               <Text style={{ color: '#ddd6fe', marginTop: 2 }}>{lang === 'ar' ? 'مساحتك المهنية، كل يوم' : 'Your professional space, every day'}</Text>
             </View>
             <TouchableOpacity style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, padding: 10 }} onPress={() => setDark(!dark)}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
@@ -635,7 +657,7 @@ export default function App() {
           <TouchableOpacity style={{ backgroundColor: '#fbbf24', borderRadius: 14, padding: 14, alignItems: 'center', marginTop: 16 }} onPress={() => setTab('lessons')}>
             <Text style={{ color: '#451a03', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? '▶️ كمّل مذاكرة' : '▶️ Continue learning'}</Text>
           </TouchableOpacity>
-        </View>
+        </View></FadeIn>
       )}
 
 
@@ -647,7 +669,7 @@ export default function App() {
       )}
 
       {tab === 'home' && (
-        <View style={styles.grid}>
+        <FadeIn delay={180}><View style={styles.grid}>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
             <Text style={styles.homeIcon}>{'📚'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
@@ -683,7 +705,7 @@ export default function App() {
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
             <Text style={styles.homeSub}>{'عربي • English'}</Text>
           </TouchableOpacity>
-        </View>
+        </View></FadeIn>
       )}
 
         {tab === 'lessons' && (
@@ -838,6 +860,26 @@ export default function App() {
           </View>
         ))}
 
+        {tab === 'welcome' && (
+          <View style={{ backgroundColor: '#0a0a0a', borderRadius: 28, padding: 24, paddingVertical: 36, marginTop: 8 }}>
+            <TouchableOpacity style={{ alignSelf: 'flex-start' }} onPress={() => setTab('home')}><Text style={{ color: '#9ca3af', fontWeight: '700' }}>{'Skip'}</Text></TouchableOpacity>
+            <Text style={{ color: '#fff', fontSize: 40, fontWeight: '900', textAlign: 'center', marginTop: 10 }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 34, marginBottom: 10 }}>
+              <FloatCard emoji={'📚'} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-6deg'} delay={0} />
+              <FloatCard emoji={'🏆'} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
+              <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'حاسبات' : 'Calc'} color={'#dbeafe'} rotate={'7deg'} delay={700} />
+            </View>
+            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', textAlign: 'center', marginTop: 30 }}>{lang === 'ar' ? 'ارجع كمّل من مكانك' : 'Jump back in'}</Text>
+            <TouchableOpacity style={{ backgroundColor: '#fff', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 22 }} onPress={() => setTab('login')}>
+              <Text style={{ fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'تسجيل الدخول بالإيميل' : 'Log in with Email'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={{ backgroundColor: '#fff', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 12 }} onPress={() => setTab('home')}>
+              <Text style={{ fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'كمّل كضيف' : 'Continue as guest'}</Text>
+            </TouchableOpacity>
+            <Text style={{ color: '#9ca3af', textAlign: 'center', marginTop: 18, fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على شروط الاستخدام وسياسة الخصوصية' : 'By registering you agree to our Terms of Use and Privacy Policy'}</Text>
+          </View>
+        )}
+
         {tab === 'login' && (
           <View>
             <Text style={styles.q}>{lang === 'ar' ? '👤 تسجيل الدخول' : '👤 Sign in'}</Text>
@@ -901,7 +943,7 @@ export default function App() {
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? 'ℹ️ عن البرنامج' : 'ℹ️ About'}</Text>
-              <Text style={styles.body}>{lang === 'ar' ? 'محاسبة على قدّي • الإصدار 1.0\n50 درس • كورس CMA المختصر • اختبار شامل • حاسبات • مرتبات المحاسبين' : 'Mohasaba Ala Addi • Version 1.0\n50 lessons • CMA course • Exam • Calculators • Salaries'}</Text>
+              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\n50 درس • كورس CMA المختصر • اختبار شامل • حاسبات • مرتبات المحاسبين' : 'Mohasabak • Version 1.0\n50 lessons • CMA course • Exam • Calculators • Salaries'}</Text>
             </View>
           </View>
         )}
@@ -912,7 +954,7 @@ export default function App() {
             <Text style={styles.meta}>{'خطتك التعليمية'}</Text>
             <View style={styles.card}>
               <Text style={styles.body}>{'دليل تطبيقي مباشر لفهم '}{category}{' وتأثيرها على ربحية المنشآت، بأسلوب يربط المفاهيم المحاسبية بالتطبيق الفعلي على الأنظمة المحاسبية، مع أمثلة رقمية وتمارين بعد كل درس.'}</Text>
-              <Text style={styles.body}>{'📚 محاسبة على قدّي'}</Text>
+              <Text style={styles.body}>{'📚 محاسبك'}</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                 <View style={[styles.chip, { backgroundColor: '#dcfce7' }]}><Text style={{ color: '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
                 <View style={[styles.chip, { backgroundColor: '#ede9fe' }]}><Text style={{ color: '#6d28d9', fontWeight: '700' }}>{'مبتدئ'}</Text></View>
