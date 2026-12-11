@@ -684,7 +684,7 @@ export default function App() {
 
       {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && (
         <TouchableOpacity style={styles.backBtn} onPress={() => setTab('home')}>
-          <Text style={styles.backTxt}>{'← رجوع للرئيسية'}</Text>
+          <Text style={styles.backTxt}>{'→'}</Text>
         </TouchableOpacity>
       )}
 
@@ -992,7 +992,7 @@ export default function App() {
               <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{'تمرين لكل درس'}</Text></View>
             </View>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('lessons')}>
-              <Text style={styles.btnGhostTxt}>{'رجوع للدروس'}</Text>
+              <Text style={styles.btnGhostTxt}>{'→'}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -1084,7 +1084,7 @@ export default function App() {
                   <Text style={styles.btnTxt}>{'اختبار جديد'}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setExam(null); setTab('home'); }}>
-                  <Text style={styles.btnTxt}>{'رجوع للرئيسية'}</Text>
+                  <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -1160,7 +1160,7 @@ export default function App() {
                 </TouchableOpacity>
               </View>
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab(l.id.startsWith('c') ? 'cma' : 'lessons')}>
-              <Text style={styles.btnTxt}>{'← رجوع للقائمة'}</Text>
+              <Text style={styles.btnTxt}>{'→'}</Text>
             </TouchableOpacity>
           </View>
         ); })()}
@@ -1191,7 +1191,7 @@ export default function App() {
                 ))}
                 {lessonEx.score === lessonEx.qs.length && <Text style={styles.body}>{'علامة كاملة 🏆'}</Text>}
                 <TouchableOpacity style={styles.btn} onPress={() => setTab('lessons')}>
-                  <Text style={styles.btnTxt}>{'رجوع للدروس'}</Text>
+                  <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -1239,8 +1239,8 @@ const styles = StyleSheet.create({
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
   homeTxt: { color: '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
   homeSub: { color: '#6b7280', fontSize: 14, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
-  backBtn: { alignSelf: 'flex-end', backgroundColor: '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
-  backTxt: { fontWeight: '700', color: '#374151', fontSize: 15 },
+  backBtn: { alignSelf: 'flex-start', backgroundColor: '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
+  backTxt: { fontWeight: '900', color: '#374151', fontSize: 22 },
   chip: { backgroundColor: '#e5e7eb', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   chipActive: { backgroundColor: '#1e1b4b' },
   chipTxt: { fontWeight: '700', color: '#374151' },
