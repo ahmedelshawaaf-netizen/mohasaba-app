@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform, Share } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform, Share, Image } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
@@ -850,6 +853,12 @@ export default function App() {
   const [expNote, setExpNote] = useState('');
   const [expDate, setExpDate] = useState(new Date().toISOString().slice(0, 10));
   const [expMonth, setExpMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [scanImages, setScanImages] = useState([]);
+  const [scanName, setScanName] = useState('مستند ممسوح');
+  const [scanPageSize, setScanPageSize] = useState('A4');
+  const [scanQuality, setScanQuality] = useState('high');
+  const [scanOcr, setScanOcr] = useState('');
+  const [scanBusy, setScanBusy] = useState('');
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
@@ -991,6 +1000,98 @@ export default function App() {
   const doneCount = L.filter(l => done[l.id]).length;
   const pct = Math.round((doneCount / L.length) * 100);
 
+
+  // ---- ماسح PDF (زي CamScanner): تصوير/اختيار، فلاتر، تدوير، ترتيب، OCR، PDF ----
+  const SCAN_FILTERS = [['original', 'أصلي'], ['bw', 'أبيض وأسود'], ['contrast', 'تحسين وضوح']];
+  const scanFilterCss = (f) => f === 'bw' ? 'grayscale(1) contrast(1.35) brightness(1.08)' : f === 'contrast' ? 'contrast(1.45) brightness(1.06) saturate(1.05)' : 'none';
+  const addScanImages = (uris) => setScanImages(prev => prev.concat(uris.map((uri, i) => ({ id: Date.now() + '-' + prev.length + '-' + i + '-' + Math.random(), uri, filter: 'contrast', rotation: 0 }))));
+  const pickScanWeb = (capture) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*'; input.multiple = !capture;
+    if (capture) input.setAttribute('capture', 'environment');
+    input.onchange = () => {
+      const files = Array.from(input.files || []);
+      files.forEach(file => { const r = new FileReader(); r.onload = () => addScanImages([r.result]); r.readAsDataURL(file); });
+    };
+    input.click();
+  };
+  const pickScanNative = async (camera) => {
+    try {
+      const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) { Alert.alert('محتاج إذن', camera ? 'اسمح بالكاميرا عشان تصور المستند' : 'اسمح بالصور عشان تختار المستند'); return; }
+      const res = camera
+        ? await ImagePicker.launchCameraAsync({ quality: 0.9, base64: true })
+        : await ImagePicker.launchImageLibraryAsync({ allowsMultipleSelection: true, quality: 0.9, base64: true });
+      if (!res.canceled && res.assets) addScanImages(res.assets.map(a => a.base64 ? 'data:image/jpeg;base64,' + a.base64 : a.uri));
+    } catch (e) { Alert.alert('حصلت مشكلة', String(e && e.message || e)); }
+  };
+  const pickScan = (camera) => Platform.OS === 'web' ? pickScanWeb(camera) : pickScanNative(camera);
+  const moveScan = (idx, dir) => setScanImages(prev => { const a = prev.slice(); const j = idx + dir; if (j < 0 || j >= a.length) return prev; const t = a[idx]; a[idx] = a[j]; a[j] = t; return a; });
+  const updateScan = (id, patch) => setScanImages(prev => prev.map(x => x.id === id ? { ...x, ...patch } : x));
+  const downscaleDataUrl = (uri, maxDim) => new Promise((resolve) => {
+    if (Platform.OS !== 'web' || !String(uri).startsWith('data:')) return resolve(uri);
+    const img = new window.Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      if (scale >= 1) return resolve(uri);
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => resolve(uri);
+    img.src = uri;
+  });
+  const buildScanHtml = async () => {
+    const maxDim = scanQuality === 'high' ? 2480 : scanQuality === 'medium' ? 1754 : 1240;
+    const pages = [];
+    for (const im of scanImages) {
+      const uri = await downscaleDataUrl(im.uri, maxDim);
+      const rot = im.rotation || 0;
+      const sideways = rot === 90 || rot === 270;
+      pages.push('<div class="page"><img src="' + uri + '" style="filter:' + scanFilterCss(im.filter) + ';transform:rotate(' + rot + 'deg);' + (sideways ? 'max-width:100vh;max-height:100vw;' : 'max-width:100%;max-height:100%;') + '"/></div>');
+    }
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + scanName + '</title><style>@page{size:' + scanPageSize + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;overflow:hidden;background:#fff}.page:last-child{page-break-after:auto}img{object-fit:contain}</style></head><body>' + pages.join('') + '</body></html>';
+  };
+  const exportScanPdf = async () => {
+    if (!scanImages.length) { Alert.alert('مفيش صفحات', 'صور أو اختر صورة الأول'); return; }
+    setScanBusy('بنجهز الـPDF…');
+    try {
+      const html = await buildScanHtml();
+      if (Platform.OS === 'web') {
+        const w = window.open('', '_blank');
+        if (!w) { Alert.alert('المتصفح حجب النافذة', 'اسمح بالنوافذ المنبثقة وحاول تاني'); return; }
+        w.document.write(html); w.document.close();
+        setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 700);
+      } else {
+        const { uri } = await Print.printToFileAsync({ html });
+        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: scanName });
+        else Alert.alert('الـPDF جاهز', uri);
+      }
+    } catch (e) { Alert.alert('حصلت مشكلة', String(e && e.message || e)); }
+    setScanBusy('');
+  };
+  const runScanOcr = async () => {
+    if (!scanImages.length) { Alert.alert('مفيش صفحات', 'صور أو اختر صورة الأول'); return; }
+    if (Platform.OS !== 'web') { Alert.alert('OCR على الويب', 'استخراج النص شغال في نسخة الويب حالياً'); return; }
+    setScanBusy('بنقرأ النص OCR… ممكن ياخد وقت');
+    try {
+      if (!window.Tesseract) await new Promise((resolve, reject) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc); });
+      const texts = [];
+      for (let i = 0; i < scanImages.length; i++) {
+        setScanBusy('بنقرأ صفحة ' + (i + 1) + ' من ' + scanImages.length + '…');
+        const { data } = await window.Tesseract.recognize(scanImages[i].uri, 'ara+eng');
+        texts.push('--- صفحة ' + (i + 1) + ' ---\n' + (data.text || '').trim());
+      }
+      setScanOcr(texts.join('\n\n'));
+    } catch (e) { Alert.alert('OCR ما اشتغلش', 'اتأكد من النت وحاول تاني. ' + String(e && e.message || e)); }
+    setScanBusy('');
+  };
+  const copyScanOcr = async () => {
+    if (!scanOcr) return;
+    if (Platform.OS === 'web' && navigator.clipboard) { await navigator.clipboard.writeText(scanOcr); Alert.alert('اتنسخ ✅', 'النص اتنسخ، الصقه في أي حتة'); }
+    else Share.share({ message: scanOcr });
+  };
+
   // ---- مصاريفي: متتبع الدخل والمصاريف الشهري ----
   const EXP_CATS = [['أكل', '🍔', '#f97316'], ['مواصلات', '🚗', '#3b82f6'], ['سكن', '🏠', '#8b5cf6'], ['فواتير', '🧾', '#eab308'], ['تسوق', '🛍️', '#ec4899'], ['صحة', '💊', '#22c55e'], ['ترفيه', '🎬', '#06b6d4'], ['أخرى', '📦', '#6b7280']];
   const fmtMoney = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -1112,6 +1213,11 @@ export default function App() {
             <Text style={styles.homeIcon}>{'💰'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'مرتبات المحاسبين' : 'Accountant Salaries'}</Text>
             <Text style={styles.homeSub}>{'كل البلاد العربية'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('scanner')}>
+            <Text style={styles.homeIcon}>{'📷'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'ماسح PDF' : 'PDF Scanner'}</Text>
+            <Text style={styles.homeSub}>{'صور وحولها PDF • فلاتر • OCR'}</Text>
           </TouchableOpacity>
         </View></FadeIn>
       )}
@@ -1372,6 +1478,80 @@ export default function App() {
                 <Text style={{ fontSize: 17, fontWeight: '900', color: e.type === 'income' ? '#16a34a' : '#dc2626' }}>{(e.type === 'income' ? '+' : '-') + fmtMoney(e.amount)}</Text>
               </View>
             ))}
+          </View>
+        )}
+
+
+        {tab === 'scanner' && (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📷 ماسح PDF'}</Text>
+            <Text style={styles.meta}>{'صور المستندات وحولها ملف PDF واحد، بفلاتر تحسين وضوح وتدوير وترتيب صفحات واستخراج نص'}</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0a1e5e' }]} onPress={() => pickScan(true)}><Text style={styles.btnTxt}>{'📸 تصوير'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#7c3aed' }]} onPress={() => pickScan(false)}><Text style={styles.btnTxt}>{'🖼️ اختيار صور'}</Text></TouchableOpacity>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'اسم الملف'}</Text>
+              <TextInput style={styles.input} value={scanName} onChangeText={setScanName} placeholder={'اسم ملف الـPDF'} />
+              <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'مقاس الصفحة'}</Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                {['A4', 'Letter'].map(sz => (
+                  <TouchableOpacity key={sz} style={[styles.chip, scanPageSize === sz && { backgroundColor: '#7c3aed' }]} onPress={() => setScanPageSize(sz)}><Text style={[styles.chipTxt, scanPageSize === sz && styles.chipTxtActive]}>{sz}</Text></TouchableOpacity>
+                ))}
+              </View>
+              <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'الجودة'}</Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                {[['high', 'عالية'], ['medium', 'متوسطة'], ['low', 'خفيفة']].map(q => (
+                  <TouchableOpacity key={q[0]} style={[styles.chip, scanQuality === q[0] && { backgroundColor: '#7c3aed' }]} onPress={() => setScanQuality(q[0])}><Text style={[styles.chipTxt, scanQuality === q[0] && styles.chipTxtActive]}>{q[1]}</Text></TouchableOpacity>
+                ))}
+              </View>
+              {scanImages.length > 0 && (
+                <View>
+                  <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'فلتر لكل الصفحات'}</Text>
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                    {SCAN_FILTERS.map(f => (
+                      <TouchableOpacity key={f[0]} style={styles.chip} onPress={() => setScanImages(prev => prev.map(x => ({ ...x, filter: f[0] })))}><Text style={styles.chipTxt}>{f[1]}</Text></TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              )}
+            </View>
+            <Text style={[styles.cardTitle, { marginTop: 8, marginBottom: 8 }]}>{'الصفحات (' + scanImages.length + ')'}</Text>
+            {scanImages.length === 0 && <Text style={[styles.meta, { textAlign: 'center' }]}>{'لسه مفيش صفحات. دوس تصوير أو اختيار صور وابدأ المسح 📄'}</Text>}
+            {scanImages.map((im, idx) => (
+              <View key={im.id} style={styles.card}>
+                <Text style={styles.cardTitle}>{'صفحة ' + (idx + 1)}</Text>
+                <View style={{ height: 320, backgroundColor: '#f3f4f6', borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
+                  <Image source={{ uri: im.uri }} style={{ width: '100%', height: '100%', transform: [{ rotate: (im.rotation || 0) + 'deg' }], ...(Platform.OS === 'web' ? { filter: scanFilterCss(im.filter) } : {}) }} resizeMode='contain' />
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                  {SCAN_FILTERS.map(f => (
+                    <TouchableOpacity key={f[0]} style={[styles.chip, im.filter === f[0] && { backgroundColor: '#7c3aed' }]} onPress={() => updateScan(im.id, { filter: f[0] })}><Text style={[styles.chipTxt, im.filter === f[0] && styles.chipTxtActive]}>{f[1]}</Text></TouchableOpacity>
+                  ))}
+                </View>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                  <TouchableOpacity style={styles.chip} onPress={() => updateScan(im.id, { rotation: ((im.rotation || 0) + 90) % 360 })}><Text style={styles.chipTxt}>{'🔄 تدوير'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.chip} onPress={() => moveScan(idx, -1)}><Text style={styles.chipTxt}>{'⬆️ قبل'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.chip} onPress={() => moveScan(idx, 1)}><Text style={styles.chipTxt}>{'⬇️ بعد'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, { backgroundColor: '#fee2e2' }]} onPress={() => setScanImages(prev => prev.filter(x => x.id !== im.id))}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'🗑️ حذف'}</Text></TouchableOpacity>
+                </View>
+              </View>
+            ))}
+            {!!scanBusy && <Text style={[styles.meta, { textAlign: 'center', fontWeight: '800', color: '#7c3aed' }]}>{scanBusy}</Text>}
+            {scanImages.length > 0 && (
+              <View>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={exportScanPdf}><Text style={styles.btnTxt}>{'📄 إنشاء PDF / مشاركة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0a1e5e' }]} onPress={runScanOcr}><Text style={styles.btnTxt}>{'🔤 استخراج النص OCR'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setScanImages([]); setScanOcr(''); }}><Text style={styles.btnTxt}>{'مسح الكل'}</Text></TouchableOpacity>
+              </View>
+            )}
+            {!!scanOcr && (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'النص المستخرج'}</Text>
+                <TextInput style={[styles.input, { minHeight: 180, textAlignVertical: 'top' }]} value={scanOcr} onChangeText={setScanOcr} multiline />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={copyScanOcr}><Text style={styles.btnTxt}>{'نسخ النص'}</Text></TouchableOpacity>
+              </View>
+            )}
           </View>
         )}
 
