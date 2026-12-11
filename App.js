@@ -642,7 +642,7 @@ export default function App() {
       <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
               <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
               <Text style={{ color: '#ddd6fe', marginTop: 2 }}>{lang === 'ar' ? 'مساحتك المهنية، كل يوم' : 'Your professional space, every day'}</Text>
@@ -711,7 +711,7 @@ export default function App() {
         )}
         {tab === 'lessons' && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
-            <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               {CATS.map(c => (
                 <TouchableOpacity key={c} style={[styles.chip, cat === c && styles.chipActive]} onPress={() => { setCat(c); if (c !== 'الكل') setTab('course'); }}>
                   <Text style={[styles.chipTxt, cat === c && styles.chipTxtActive]}>{c}</Text>
@@ -810,7 +810,7 @@ export default function App() {
             {calc === 'salary' && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'صافي الراتب (السعودية)'}</Text>
-              <View style={{ flexDirection: 'row-reverse', gap: 8, marginTop: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                 <TouchableOpacity style={[styles.chip, !isSaudi && styles.chipActive]} onPress={() => setIsSaudi(false)}><Text style={[styles.chipTxt, !isSaudi && styles.chipTxtActive]}>{'غير سعودي (مقيم)'}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.chip, isSaudi && styles.chipActive]} onPress={() => setIsSaudi(true)}><Text style={[styles.chipTxt, isSaudi && styles.chipTxtActive]}>{'سعودي'}</Text></TouchableOpacity>
               </View>
@@ -1196,7 +1196,7 @@ const styles = StyleSheet.create({
   sub: { textAlign: 'center', color: '#4b5563', marginTop: 6, fontSize: 15 },
   barBg: { height: 10, backgroundColor: '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
   barFill: { height: 10, backgroundColor: '#7c3aed', borderRadius: 6 },
-  tabs: { flexDirection: 'row-reverse', gap: 8, marginVertical: 14 },
+  tabs: { flexDirection: 'row', gap: 8, marginVertical: 14 },
   tab: { flex: 1, backgroundColor: '#e5e7eb', borderRadius: 12, padding: 12 },
   tabActive: { backgroundColor: '#7c3aed' },
   tabTxt: { textAlign: 'center', fontWeight: '700', color: '#374151', fontSize: 16 },
@@ -1212,7 +1212,7 @@ const styles = StyleSheet.create({
   btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   dailyCard: { backgroundColor: '#fff7ed', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#fed7aa' },
   dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: '#9a3412', marginBottom: 8 },
-  grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10, marginTop: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   homeCard: { width: '48%', borderRadius: 20, padding: 18, alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#e7e2f7' },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
   homeTxt: { color: '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
@@ -1227,7 +1227,7 @@ const styles = StyleSheet.create({
   chipTxtOn: { color: '#fff' },
   btnGhost: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
   btnGhostTxt: { color: '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
-  header: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   logo: { fontSize: 24, fontWeight: '900', color: '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
   logoSub: { fontSize: 13, color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
   bell: { backgroundColor: '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
@@ -1237,12 +1237,12 @@ const styles = StyleSheet.create({
   heroSmall: { color: '#7dd3fc', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
   heroBig: { color: '#fff', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
   heroSub: { color: '#dbeafe', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
-  bottomNav: { flexDirection: 'row-reverse', backgroundColor: '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: '#e7e2f7' },
+  bottomNav: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: '#e7e2f7' },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 16 },
   navActive: { backgroundColor: '#ede9fe' },
   navTxt: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 2 },
   navTxtActive: { color: '#7c3aed' },
-  resultBox: { backgroundColor: '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
+  resultBox: { backgroundColor: '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   resultLabel: { fontSize: 15, fontWeight: '700', color: '#4c1d95' },
   resultValue: { fontSize: 22, fontWeight: '900', color: '#1e1b4b' },
   input: { backgroundColor: '#f4f2fb', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
