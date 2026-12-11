@@ -1191,7 +1191,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f4f2fb', padding: 16, paddingTop: 54 },
+  container: { flex: 1, height: '100%', maxHeight: '100%', backgroundColor: '#f4f2fb', padding: 16, paddingTop: 54 },
   title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: '#14532d' },
   sub: { textAlign: 'center', color: '#4b5563', marginTop: 6, fontSize: 15 },
   barBg: { height: 10, backgroundColor: '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
