@@ -1085,9 +1085,10 @@ export default function App() {
   const fmt = (n) => Math.round(n * 100) / 100;
 
   useEffect(() => {
-    AsyncStorage.getItem('mohasabaDone').then(v => { if (v) setDone(JSON.parse(v)); });
-    AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
-    AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
+    AsyncStorage.getItem('mohasabaDone').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setDone(d); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setFavs(d); } catch (e) {} } });
+    AsyncStorage.getItem('user').then(v => { if (v) { try { const u = JSON.parse(v); if (u && u.name) { setUser(u); setTab('home'); } } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaSettings').then(v => { if (v) { try { const st = JSON.parse(v); if (st) { if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); } } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaSmartCompany').then(v => {
@@ -1111,9 +1112,10 @@ export default function App() {
         AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next));
       }
     });
-    AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
   }, []);
 
+  const saveSettings = (patch) => { const next = { dark, lang, notif, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
   const markDone = (id) => {
     const next = { ...done, [id]: true };
     setDone(next);
@@ -1370,7 +1372,7 @@ export default function App() {
       const sideways = rot === 90 || rot === 270;
       pages.push('<div class="page"><img src="' + uri + '" style="filter:' + scanFilterCss(im.filter) + ';transform:rotate(' + rot + 'deg);' + (sideways ? 'max-width:100vh;max-height:100vw;' : 'max-width:100%;max-height:100%;') + '"/></div>');
     }
-    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + scanName + '</title><style>@page{size:' + scanPageSize + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;overflow:hidden;background:#fff}.page:last-child{page-break-after:auto}img{object-fit:contain}</style></head><body>' + pages.join('') + '</body></html>';
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + String(scanName).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title><style>@page{size:' + scanPageSize + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;overflow:hidden;background:#fff}.page:last-child{page-break-after:auto}img{object-fit:contain}</style></head><body>' + pages.join('') + '</body></html>';
   };
   const exportScanPdf = async () => {
     if (!scanImages.length) { Alert.alert('مفيش صفحات', 'صور أو اختر صورة الأول'); return; }
@@ -1379,7 +1381,7 @@ export default function App() {
       const html = await buildScanHtml();
       if (Platform.OS === 'web') {
         const w = window.open('', '_blank');
-        if (!w) { Alert.alert('المتصفح حجب النافذة', 'اسمح بالنوافذ المنبثقة وحاول تاني'); return; }
+        if (!w) { Alert.alert('المتصفح حجب النافذة', 'اسمح بالنوافذ المنبثقة وحاول تاني'); setScanBusy(''); return; }
         w.document.write(html); w.document.close();
         setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 700);
       } else {
@@ -1408,7 +1410,7 @@ export default function App() {
   };
   const copyScanOcr = async () => {
     if (!scanOcr) return;
-    if (Platform.OS === 'web' && navigator.clipboard) { await navigator.clipboard.writeText(scanOcr); Alert.alert('اتنسخ ✅', 'النص اتنسخ، الصقه في أي حتة'); }
+    if (Platform.OS === 'web' && navigator.clipboard) { try { await navigator.clipboard.writeText(scanOcr); Alert.alert('اتنسخ ✅', 'النص اتنسخ، الصقه في أي حتة'); } catch (e) { Share.share({ message: scanOcr }); } }
     else Share.share({ message: scanOcr });
   };
 
@@ -1491,7 +1493,7 @@ export default function App() {
               <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
               <Text style={{ color: '#ddd6fe', marginTop: 2 }}>{lang === 'ar' ? 'مساحتك المهنية، كل يوم' : 'Your professional space, every day'}</Text>
             </View>
-            <TouchableOpacity style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, padding: 10 }} onPress={() => setDark(!dark)}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
+            <TouchableOpacity style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, padding: 10 }} onPress={() => saveSettings({ dark: !dark })}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
           </View>
           <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800', marginTop: 18 }}>{lang === 'ar' ? 'أهلاً، ' + (user ? user.name : 'Ahmed') + ' 👋' : 'Hello, ' + (user ? user.name : 'Ahmed') + ' 👋'}</Text>
           <Text style={{ color: '#ddd6fe', marginTop: 4 }}>{lang === 'ar' ? 'خلصت ' : 'Finished '}{doneCount}{lang === 'ar' ? ' من ' : ' of '}{L.length}{lang === 'ar' ? ' درس' : ' lessons'} ({pct}%)</Text>
@@ -1501,8 +1503,8 @@ export default function App() {
 
 
 
-      {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(['lessons', 'exam', 'cma', 'dict', 'course', 'english'].includes(tab) ? 'edu' : 'home')}>
+      {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && tab !== 'welcome' && tab !== 'login' && !(tab === 'calc' && calc) && (
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english'].includes(tab) ? 'edu' : 'home')}>
           <Text style={styles.backTxt}>{'→'}</Text>
         </TouchableOpacity>
       )}
@@ -1612,7 +1614,7 @@ export default function App() {
               { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
               { text: 'إلغاء', style: 'cancel' },
             ])}>
-              <Text style={styles.cardTitle}>{l.title + (favs[l.id] ? ' ⭐' : '')}</Text>
+              <Text style={styles.cardTitle}>{l.title}</Text>
               {done[l.id] && <Text style={{ color: '#16a34a', fontWeight: '700', marginTop: 4 }}>{'✓ خلصته • دوسة طويلة للخيارات'}</Text>}
             </TouchableOpacity>
           </View>
@@ -1661,7 +1663,7 @@ export default function App() {
             ) : (
             <View>
               <TouchableOpacity style={styles.backBtn} onPress={() => setCalc(null)}>
-                <Text style={styles.backTxt}>{'← كل الحاسبات'}</Text>
+                <Text style={styles.backTxt}>{'→ كل الحاسبات'}</Text>
               </TouchableOpacity>
             {calc === 'vat' && (
             <View style={styles.card}>
@@ -1982,17 +1984,17 @@ export default function App() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? '🌐 اللغة / Language' : '🌐 Language / اللغة'}</Text>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                <TouchableOpacity style={[styles.chip, lang === 'ar' && styles.chipOn]} onPress={() => setLang('ar')}><Text style={[styles.chipTxt, lang === 'ar' && styles.chipTxtOn]}>{'العربية'}</Text></TouchableOpacity>
-                <TouchableOpacity style={[styles.chip, lang === 'en' && styles.chipOn]} onPress={() => setLang('en')}><Text style={[styles.chipTxt, lang === 'en' && styles.chipTxtOn]}>{'English'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.chip, lang === 'ar' && styles.chipOn]} onPress={() => saveSettings({ lang: 'ar' })}><Text style={[styles.chipTxt, lang === 'ar' && styles.chipTxtOn]}>{'العربية'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.chip, lang === 'en' && styles.chipOn]} onPress={() => saveSettings({ lang: 'en' })}><Text style={[styles.chipTxt, lang === 'en' && styles.chipTxtOn]}>{'English'}</Text></TouchableOpacity>
               </View>
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? '🎨 المظهر' : '🎨 Appearance'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => setDark(!dark)}><Text style={styles.btnGhostTxt}>{dark ? (lang === 'ar' ? '☀️ الوضع الفاتح' : '☀️ Light mode') : (lang === 'ar' ? '🌙 الوضع الليلي' : '🌙 Dark mode')}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => saveSettings({ dark: !dark })}><Text style={styles.btnGhostTxt}>{dark ? (lang === 'ar' ? '☀️ الوضع الفاتح' : '☀️ Light mode') : (lang === 'ar' ? '🌙 الوضع الليلي' : '🌙 Dark mode')}</Text></TouchableOpacity>
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? '🔔 الإشعارات' : '🔔 Notifications'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => setNotif(!notif)}><Text style={styles.btnGhostTxt}>{notif ? (lang === 'ar' ? 'مفعلة ✅' : 'On ✅') : (lang === 'ar' ? 'مقفولة ❌' : 'Off ❌')}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => saveSettings({ notif: !notif })}><Text style={styles.btnGhostTxt}>{notif ? (lang === 'ar' ? 'مفعلة ✅' : 'On ✅') : (lang === 'ar' ? 'مقفولة ❌' : 'Off ❌')}</Text></TouchableOpacity>
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? '📊 تقدمي' : '📊 My progress'}</Text>
@@ -2601,7 +2603,7 @@ export default function App() {
                   </View>
                 ))}
                 {lessonEx.score === lessonEx.qs.length && <Text style={styles.body}>{'علامة كاملة 🏆'}</Text>}
-                <TouchableOpacity style={styles.btn} onPress={() => setTab('lessons')}>
+                <TouchableOpacity style={styles.btn} onPress={() => setTab(lessonEx.lessonId && lessonEx.lessonId.startsWith('c') ? 'cma' : 'lessons')}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
               </View>
