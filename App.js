@@ -417,6 +417,65 @@ const DICT = [
 ];
 
 
+
+// أسئلة مبنية على مواضيع الدروس وفيديوهاتها (50 درس + 24 CMA)
+const LESSON_QS = [
+  { lesson:'درس 1: المعادلة المحاسبية', q:'قرض بنكي جديد أثره على المعادلة؟', options:['أصول وخصوم يزيدوا','حقوق ملكية تزيد','أصول تنقص'], answer:0, why:'النقدية أصل زادت والقرض خصم زاد. راجع درس 1 وفيديوه.' },
+  { lesson:'درس 2: المدين والدائن', q:'الرصيد الطبيعي لحساب الموردين؟', options:['دائن','مدين','صفر دائماً'], answer:0, why:'الخصوم زيادتها دائن. راجع درس 2 وفيديوه.' },
+  { lesson:'درس 3: قيد اليومية', q:'شراء بضاعة شامل ضريبة 15% بمبلغ 11,500، قيمة المخزون؟', options:['10,000','11,500','1,500'], answer:0, why:'المخزون قبل الضريبة 10,000 والضريبة مدخلات 1,500. راجع درس 3 وفيديوه.' },
+  { lesson:'درس 5: ميزان المراجعة', q:'أي خطأ لا يكشفه ميزان المراجعة؟', options:['قيد كامل منسي','قيد غير متوازن','جمع غلط'], answer:0, why:'القيد المنسي متوازن أصلاً فالميزان يفضل متوازن. راجع درس 5 وفيديوه.' },
+  { lesson:'درس 6: قائمة الدخل', q:'مجمل الربح يتحسب من؟', options:['صافي مبيعات - تكلفة بضاعة','مبيعات - رواتب','إيرادات - خصوم'], answer:0, why:'مجمل الربح قبل المصروفات التشغيلية. راجع درس 6 وفيديوه.' },
+  { lesson:'درس 7: المركز المالي', q:'العملاء تصنيفها؟', options:['أصول متداولة','أصول ثابتة','خصوم'], answer:0, why:'تتحول لنقدية خلال سنة. راجع درس 7 وفيديوه.' },
+  { lesson:'درس 8: التدفقات النقدية', q:'شراء سيارة للشركة نشاط؟', options:['استثماري','تشغيلي','تمويلي'], answer:0, why:'شراء الأصول الثابتة استثماري. راجع درس 8 وفيديوه.' },
+  { lesson:'درس 9: الإهلاك', q:'أي أصل لا يُهلك؟', options:['الأرض','السيارات','الأثاث'], answer:0, why:'الأرض عمرها غير محدد. راجع درس 9 وفيديوه.' },
+  { lesson:'درس 10: المخزون', q:'في التضخم، FIFO يعطي؟', options:['تكلفة أقل وربح أعلى','تكلفة أعلى وربح أقل','نفس المتوسط دائماً'], answer:0, why:'القديم الأرخص يخرج أولاً. راجع درس 10 وفيديوه.' },
+  { lesson:'درس 11: المستحقات والمقدمات', q:'إيجار ديسمبر يتدفع يناير، في ديسمبر يتسجل؟', options:['مصروف وإيجار مستحق','لا شيء لحد الدفع','إيراد مقدم'], answer:0, why:'أساس الاستحقاق: المصروف لفترته. راجع درس 11 وفيديوه.' },
+  { lesson:'درس 12: الإيراد المقدم', q:'قبضت قبل تقديم الخدمة، المبلغ؟', options:['خصم إيراد مقدم','إيراد فوراً','أصل'], answer:0, why:'لسه ما كسبتش الإيراد. راجع درس 12 وفيديوه.' },
+  { lesson:'درس 13: ضريبة القيمة المضافة', q:'ضريبة المخرجات أكبر من المدخلات، الفرق؟', options:['مستحق للهيئة','مسترد','إيراد للشركة'], answer:0, why:'الشركة وسيط تحصيل. راجع درس 13 وفيديوه.' },
+  { lesson:'درس 14: الرواتب والتأمينات', q:'حصة الشركة في تأمينات السعودي؟', options:['11.75%','9.75%','2%'], answer:0, why:'الموظف 9.75% والشركة 11.75%. راجع درس 14 وفيديوه.' },
+  { lesson:'درس 15: التسويات البنكية', q:'شيك صادر لم يُصرف أثره في التسوية؟', options:['ينقص رصيد الكشف المعدل','يزود رصيد الكشف المعدل','لا أثر'], answer:0, why:'الدفاتر نقصته والبنك لسه. راجع درس 15 وفيديوه.' },
+  { lesson:'درس 16: النسب المالية', q:'السيولة السريعة تستبعد؟', options:['المخزون','النقدية','العملاء'], answer:0, why:'المخزون أبطأ في التحول لنقدية. راجع درس 16 وفيديوه.' },
+  { lesson:'درس 17: نقطة التعادل', q:'هامش الأمان هو؟', options:['المبيعات فوق التعادل','مجمل الربح','صافي الربح'], answer:0, why:'وسادة قبل الخسارة. راجع درس 17 وفيديوه.' },
+  { lesson:'درس 18: قيود الإقفال', q:'الحسابات المؤقتة بعد الإقفال؟', options:['تبدأ بصفر','تترحل بأرصدتها','تختفي من الميزان نهائياً'], answer:0, why:'إيرادات ومصروفات ومسحوبات تقفل. راجع درس 18 وفيديوه.' },
+  { lesson:'دروس 19-24: القوائم من الميزان', q:'صافي الربح بيروح في المركز المالي إلى؟', options:['حقوق الملكية','الخصوم المتداولة','الأصول الثابتة'], answer:0, why:'الربح يزود الأرباح المبقاة. راجع دروس 19-24 وفيديوهاتها.' },
+  { lesson:'درس 25: عناصر التكلفة', q:'مصروف البيع تصنيفه؟', options:['تكلفة فترة','تكلفة منتج','مواد مباشرة'], answer:0, why:'لا يدخل تكلفة المنتج. راجع درس 25 وفيديوه.' },
+  { lesson:'درس 26: أوامر ومراحل', q:'نظام المراحل يناسب؟', options:['إنتاج متماثل مستمر','منتج حسب الطلب','خدمات فقط'], answer:0, why:'أسمنت وأغذية وكيماويات. راجع درس 26 وفيديوه.' },
+  { lesson:'درس 27: تحميل غير المباشرة', q:'معدل التحميل = ؟', options:['غير مباشرة تقديرية على أساس تقديري','فعلي على مبيعات','ثابتة على متغيرة'], answer:0, why:'معدل محدد مقدماً للتحميل. راجع درس 27 وفيديوه.' },
+  { lesson:'درس 28: ABC', q:'محرك نشاط فحص الجودة؟', options:['عدد الفحوص','ساعات العمل فقط','قيمة المبيعات'], answer:0, why:'كل نشاط له محركه. راجع درس 28 وفيديوه.' },
+  { lesson:'درس 29: الانحرافات', q:'انحراف كمية المواد = ؟', options:['(كمية فعلية - معيارية) في سعر معياري','(سعر فعلي - معياري) في كمية فعلية','فعلي في معياري'], answer:0, why:'انحراف الكفاءة بالسعر المعياري. راجع درس 29 وفيديوه.' },
+  { lesson:'درس 30: الأسهم', q:'علاوة إصدار الأسهم مكانها؟', options:['حقوق الملكية','إيرادات','خصوم'], answer:0, why:'فوق القيمة الاسمية داخل حقوق الملكية. راجع درس 30 وفيديوه.' },
+  { lesson:'درس 31: التوزيعات', q:'إعلان توزيعات نقدية أثره؟', options:['ينقص الأرباح المبقاة ويزود خصم','مصروف في قائمة الدخل','يزود النقدية'], answer:0, why:'التوزيع توزيع ربح مش مصروف. راجع درس 31 وفيديوه.' },
+  { lesson:'درس 32: السندات', q:'سند بعلاوة إصدار يعني فائدة السوق؟', options:['أقل من فائدة السند','أعلى من فائدة السند','مساوية'], answer:0, why:'المستثمر يدفع أكثر. راجع درس 32 وفيديوه.' },
+  { lesson:'درس 33: المراجعة', q:'أقوى دليل إثبات؟', options:['مصادقة خارجية','مستند داخلي','كلام الإدارة'], answer:0, why:'المصدر الخارجي المستقل أقوى. راجع درس 33 وفيديوه.' },
+  { lesson:'درس 34: الرقابة الداخلية', q:'فصل المهام يعني؟', options:['اللي يستلم نقدية غير اللي يسجل','شخص واحد يعتمد ويدفع','مشاركة كلمات السر'], answer:0, why:'رقابة أساسية ضد الغش. راجع درس 34 وفيديوه.' },
+  { lesson:'درس 36: الموازنات', q:'الموازنة الشاملة تبدأ من؟', options:['موازنة المبيعات','موازنة النقدية','موازنة الإنتاج'], answer:0, why:'المبيعات تقود الباقي. راجع درس 36 وفيديوه.' },
+  { lesson:'درس 37: قرارات قصيرة الأجل', q:'التكلفة الغارقة في القرار؟', options:['تُستبعد','تُحسب دائماً','تتضاعف'], answer:0, why:'اتصرفت خلاص ولا تتغير بالقرار. راجع درس 37 وفيديوه.' },
+  { lesson:'درس 38: مؤشرات أداء', q:'دورة تحويل النقدية = ؟', options:['تحصيل + مخزون - سداد','مبيعات - تكلفة','أصول - خصوم'], answer:0, why:'كل ما تقصر يقل التمويل. راجع درس 38 وفيديوه.' },
+  { lesson:'درس 39: IFRS 15', q:'جهاز + صيانة سنة في عقد واحد؟', options:['التزاما أداء منفصلان','إيراد واحد فوري','لا إيراد أبداً'], answer:0, why:'الإيراد يتوزع على الالتزامات. راجع درس 39 وفيديوه.' },
+  { lesson:'درس 40: IFRS 16', q:'المستأجر في عقد طويل يسجل؟', options:['أصل حق استخدام والتزام إيجار','مصروف إيجار فقط','لا شيء'], answer:0, why:'جوهر IFRS 16. راجع درس 40 وفيديوه.' },
+  { lesson:'درس 41: IFRS 9', q:'مخصص الخسائر الائتمانية يتبنى على؟', options:['الخسارة المتوقعة من أول يوم','التعثر الفعلي فقط','المبيعات'], answer:0, why:'مش بنستنى التعثر. راجع درس 41 وفيديوه.' },
+  { lesson:'درس 43: فوترة زاتكا', q:'الفاتورة المبسطة تُبلَّغ خلال؟', options:['24 ساعة','شهر','لا تُبلَّغ'], answer:0, why:'المبسطة إبلاغ 24 ساعة والضريبية تخليص لحظي. راجع درس 43 وفيديوه.' },
+  { lesson:'درس 45: نهاية الخدمة', q:'مكافأة نهاية الخدمة محاسبياً؟', options:['مخصص يتبنى شهرياً','مصروف يوم الخروج فقط','لا تسجل'], answer:0, why:'التزام بيكبر مع الخدمة. راجع درس 45 وفيديوه.' },
+  { lesson:'درس 46: ضريبة الاستقطاع', q:'خدمات إدارية من غير مقيم استقطاعها؟', options:['20%','5%','15%'], answer:0, why:'الإدارية 20% والفنية 5%. راجع درس 46 وفيديوه.' },
+  { lesson:'درس 47: عهدة وضمانات', q:'خطاب الضمان محاسبياً؟', options:['التزام عرضي يُفصح عنه','دين مسجل دائماً','إيراد'], answer:0, why:'تعهد مشروط بالإخلال. راجع درس 47 وفيديوه.' },
+  { lesson:'درس 48: فروق عملة', q:'أرصدة نقدية بعملة أجنبية آخر السنة؟', options:['يعاد تقييمها بسعر الإقفال','تفضل بسعر الشراء','تتحذف'], answer:0, why:'الفرق ربح أو خسارة عملة. راجع درس 48 وفيديوه.' },
+  { lesson:'درس 50: إقفال السنة', q:'ميزان ما بعد الإقفال فيه؟', options:['أصول وخصوم وحقوق ملكية بس','إيرادات ومصروفات','مبيعات فقط'], answer:0, why:'الحسابات الدائمة فقط. راجع درس 50 وفيديوه.' },
+  { lesson:'CMA 2: GAAP', q:'LIFO في IFRS؟', options:['ممنوع','مسموح','إلزامي'], answer:0, why:'مسموح GAAP وممنوع IFRS. راجع CMA 2 وفيديو الدسوقي خالد.' },
+  { lesson:'CMA 3: تكاليف المنتج', q:'تكلفة المنتج تشمل؟', options:['مواد وأجور مباشرة وغير مباشرة صناعية','مصروف بيع','مصروف إدارة'], answer:0, why:'تكاليف التصنيع فقط. راجع CMA 3 وفيديوه.' },
+  { lesson:'CMA 5: انحرافات CMA', q:'انحراف سعر المواد = ؟', options:['(فعلي - معياري) في كمية فعلية','(كمية فعلية - معيارية) في سعر معياري','معياري في معياري'], answer:0, why:'فرق السعر على الكمية الفعلية. راجع CMA 5 وفيديوه.' },
+  { lesson:'CMA 6: موازنات CMA', q:'كمية الإنتاج = ؟', options:['مبيعات + مخزون آخر - مخزون أول','مبيعات - مخزون آخر','مبيعات + مخزون أول'], answer:0, why:'معادلة موازنة الإنتاج. راجع CMA 6 وفيديوه.' },
+  { lesson:'CMA 7: إدارة الأداء', q:'مركز الاستثمار يُقيَّم بـ؟', options:['ROI والدخل المتبقي','المبيعات فقط','عدد الموظفين'], answer:0, why:'على رأس المال المستثمر. راجع CMA 7 وفيديوه.' },
+  { lesson:'CMA 10: قرارات CMA', q:'طلبية خاصة فوق التكلفة المتغيرة وفيه طاقة فاضية؟', options:['اقبلها','ارفضها دائماً','ارفع السعر فقط'], answer:0, why:'بتساهم في تغطية الثابتة. راجع CMA 10 وفيديوه.' },
+  { lesson:'CMA 11: استثمار', q:'مشروع NPV موجب؟', options:['يضيف قيمة، اقبله','ارفضه','لا علاقة بالقيمة'], answer:0, why:'فوق تكلفة رأس المال. راجع CMA 11 وفيديوه.' },
+  { lesson:'CMA 13: إيراد ومخزون', q:'المخزون يتقيم بـ؟', options:['الأقل بين التكلفة وصافي القيمة القابلة للتحقق','الأعلى دائماً','سعر البيع'], answer:0, why:'قاعدة الحيطة. راجع CMA 13 وفيديوه.' },
+  { lesson:'CMA 16: سلوك التكلفة', q:'طريقة أعلى وأدنى نقطة تفصل؟', options:['الثابت عن المتغير في التكلفة المختلطة','الربح عن الخسارة','الأصول عن الخصوم'], answer:0, why:'تقدير سلوك التكلفة. راجع CMA 16 وفيديوه.' },
+  { lesson:'CMA 18: تسعير', q:'التكلفة المستهدفة = ؟', options:['سعر السوق - الربح المستهدف','تكلفة + هامش فقط','سعر المنافس'], answer:0, why:'السوق يحدد السعر. راجع CMA 18 وفيديوه.' },
+  { lesson:'CMA 19: مخاطر', q:'التأمين ضد خطر يعتبر؟', options:['نقل المخاطرة','تجنب','قبول'], answer:0, why:'نقل لشركة التأمين. راجع CMA 19 وفيديوه.' },
+  { lesson:'CMA 20: أخلاقيات', q:'معايير IMA الأخلاقية تشمل؟', options:['كفاءة وسرية ونزاهة وموضوعية','ربح ومبيعات ونمو','ضرائب ومراجعة وقانون'], answer:0, why:'الأربعة المعروفة. راجع CMA 20 وفيديوه.' },
+  { lesson:'CMA 22: تمويل قصير', q:'خصم 2/10 صافي 30، عدم أخذه تكلفته؟', options:['عالية سنوياً حوالي 37%','مجاني','2% فقط سنوياً'], answer:0, why:'ائتمان غالي لو ضيعته. راجع CMA 22 وفيديوه.' },
+  { lesson:'CMA 23: استثمار متقدم', q:'الإهلاك في قرار الاستثمار؟', options:['يقلل الضريبة فيزود التدفق النقدي','تدفق نقدي خارج','يُتجاهل تماماً'], answer:0, why:'درع ضريبي. راجع CMA 23 وفيديوه.' },
+];
+
 const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const money = () => rnd(1, 200) * 100;
 function shuffle(a) { return a.slice().sort(() => Math.random() - 0.5); }
@@ -439,10 +498,51 @@ function genQuestion() {
     () => ({ q: 'قبضت من عميل مقدماً ' + m + ' قبل التسليم. الطرف الدائن؟', options: ['المبيعات', 'إيراد مقدم', 'العملاء'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم.' }),
     () => ({ q: 'استحقت رواتب ' + m + ' ولم تُدفع. الطرف الدائن؟', options: ['مصروف الرواتب', 'الرواتب المستحقة', 'البنك'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' }),
     () => { const sell = m * 20; const buy = Math.round(sell * 0.7); return { q: 'بعت بـ ' + sell + ' وتكلفتك ' + buy + '. هامش الربح؟', options: ['30%', '70%', '43%'], answer: 0, why: 'الربح ' + Math.round(sell - buy) + ' على المبيعات ' + sell + ' = 30%.' }; },
+    () => { const ca=m*30; const cl=m*12; return { q:'أصول متداولة '+ca+' وخصوم متداولة '+cl+'. نسبة التداول؟', options:[(ca/cl).toFixed(1), (cl/ca).toFixed(1), ((ca-cl)/cl).toFixed(1)], answer:0, why:'نسبة التداول = أصول متداولة على خصوم متداولة = '+(ca/cl).toFixed(1)+'.' }; },
+    () => { const rev=m*100; const exp=m*65; return { q:'إيرادات '+rev+' ومصروفات '+exp+'. صافي الربح؟', options:[String(rev-exp), String(rev+exp), String(exp)], answer:0, why:'صافي الربح = الإيرادات - المصروفات = '+(rev-exp)+'.' }; },
+    () => { const a=m*120; const l=m*45; return { q:'أصول '+a+' وخصوم '+l+'. حقوق الملكية؟', options:[String(a-l), String(a+l), String(l)], answer:0, why:'المعادلة: حقوق الملكية = الأصول - الخصوم = '+(a-l)+'.' }; },
+    () => { const price=m*20; return { q:'خصم تجاري 10% على فاتورة '+price+'. المبلغ بعد الخصم؟', options:[String(Math.round(price*0.9)), String(Math.round(price*0.1)), String(price)], answer:0, why:'بعد خصم 10% تدفع 90% = '+Math.round(price*0.9)+'.' }; },
+    () => { const loan=m*100; const rate=[5,8,10][rnd(0,2)]; return { q:'قرض '+loan+' بفائدة سنوية '+rate+'%. فائدة سنة واحدة؟', options:[String(Math.round(loan*rate/100)), String(Math.round(loan*rate/1000)), String(Math.round(loan/rate))], answer:0, why:'الفائدة = أصل القرض في النسبة = '+Math.round(loan*rate/100)+'.' }; },
+    () => { const cogs=m*60; const inv=m*15; return { q:'تكلفة بضاعة مباعة '+cogs+' ومتوسط مخزون '+inv+'. معدل دوران المخزون؟', options:[String(cogs/inv)+' مرات', String(inv/cogs*10)+' مرات', String(cogs-inv)+' مرة'], answer:0, why:'الدوران = تكلفة البضاعة على متوسط المخزون = '+(cogs/inv)+' مرات.' }; },
+    () => { const cost=m*80; const acc=m*30; return { q:'أصل تكلفته '+cost+' ومجمع إهلاكه '+acc+'. القيمة الدفترية؟', options:[String(cost-acc), String(cost+acc), String(acc)], answer:0, why:'القيمة الدفترية = التكلفة - مجمع الإهلاك = '+(cost-acc)+'.' }; },
+    () => { const price=[100,150,200,250][rnd(0,3)]; const varc=Math.round(price*0.55); return { q:'سعر بيع الوحدة '+price+' وتكلفتها المتغيرة '+varc+'. هامش مساهمة الوحدة؟', options:[String(price-varc), String(price+varc), String(varc)], answer:0, why:'هامش المساهمة = السعر - المتغيرة = '+(price-varc)+'.' }; },
+    () => { const std=m*10; const act=Math.round(std*1.2); return { q:'تكلفة معيارية '+std+' وفعلي '+act+'. الانحراف؟', options:[String(act-std)+' غير ملائم', String(act-std)+' ملائم', 'لا يوجد انحراف'], answer:0, why:'الفعلي أعلى من المعياري، فالانحراف غير ملائم بقيمة '+(act-std)+'.' }; },
+    () => { const sell=rnd(20,90)*100; const endInv=rnd(2,9)*100; const begInv=rnd(1,8)*100; return { q:'مبيعات متوقعة '+sell+' وحدة، مخزون آخر مستهدف '+endInv+'، ومخزون أول '+begInv+'. كمية الإنتاج؟', options:[String(sell+endInv-begInv), String(sell-endInv+begInv), String(sell+endInv+begInv)], answer:0, why:'الإنتاج = المبيعات + مخزون آخر - مخزون أول = '+(sell+endInv-begInv)+'.' }; },
+    () => { const beg=m*50; const div=m*10; const ni=m*25; return { q:'أرباح مبقاة أول الفترة '+beg+' وصافي ربح '+ni+' وتوزيعات '+div+'. أرباح مبقاة آخر الفترة؟', options:[String(beg+ni-div), String(beg+ni+div), String(beg-ni-div)], answer:0, why:'أول + صافي الربح - التوزيعات = '+(beg+ni-div)+'.' }; },
+    () => { const ca=m*40; const cl=m*18; return { q:'أصول متداولة '+ca+' وخصوم متداولة '+cl+'. رأس المال العامل؟', options:[String(ca-cl), String(ca+cl), String(cl)], answer:0, why:'رأس المال العامل = أصول متداولة - خصوم متداولة = '+(ca-cl)+'.' }; },
+    () => { const ni=m*12; const eq=m*60; return { q:'صافي ربح '+ni+' وحقوق ملكية '+eq+'. العائد على حقوق الملكية؟', options:[Math.round(ni/eq*100)+'%', Math.round(eq/ni*10)+'%', Math.round(ni/eq*50)+'%'], answer:0, why:'ROE = صافي الربح على حقوق الملكية = '+Math.round(ni/eq*100)+'%.' }; },
+    () => { const cost=m*10; return { q:'تكلفة منتج '+cost+' وهامش إضافة 25% على التكلفة. سعر البيع؟', options:[String(Math.round(cost*1.25)), String(Math.round(cost*0.75)), String(Math.round(cost*0.25))], answer:0, why:'سعر البيع = التكلفة في 1.25 = '+Math.round(cost*1.25)+'.' }; },
+    () => { const amt=m*20; return { q:'دفعت لشركة أجنبية مقابل خدمات فنية '+amt+'. ضريبة الاستقطاع 5% تساوي؟', options:[String(Math.round(amt*0.05)), String(Math.round(amt*0.20)), String(Math.round(amt*0.15))], answer:0, why:'الخدمات الفنية والاستشارية استقطاعها 5% = '+Math.round(amt*0.05)+'، والإدارية 20%.' }; },
+    () => { const bank=m*50; const out=m*8; const dep=m*5; return { q:'رصيد البنك بالدفاتر '+bank+'، شيكات صادرة لم تُصرف '+out+'، وإيداعات بالطريق '+dep+'. الرصيد المعدل من جهة البنك؟', options:[String(bank-out+dep), String(bank+out-dep), String(bank-out-dep)], answer:0, why:'شيكات لم تُصرف تقلل رصيد البنك، والإيداعات بالطريق تزوده: '+(bank-out+dep)+'.' }; },
+    () => { const annual=m*12; return { q:'دفعت تأمين سنة مقدماً '+annual+'. مصروف التأمين الشهري؟', options:[String(Math.round(annual/12)), String(annual), String(Math.round(annual/6))], answer:0, why:'المقدم يتوزع على 12 شهر: '+Math.round(annual/12)+' شهرياً.' }; },
+    () => { const sales=m*90; const rec=m*15; return { q:'مبيعات آجلة '+sales+' ومتوسط عملاء '+rec+'. معدل دوران العملاء؟', options:[String(sales/rec)+' مرات', String(rec/sales*10)+' مرات', String(sales-rec)+' مرة'], answer:0, why:'الدوران = المبيعات الآجلة على متوسط العملاء = '+(sales/rec)+' مرات.' }; },
+    () => { const debt=m*35; const assets=m*100; return { q:'إجمالي خصوم '+debt+' وإجمالي أصول '+assets+'. نسبة المديونية؟', options:[Math.round(debt/assets*100)+'%', Math.round(assets/debt*10)+'%', Math.round(debt/assets*50)+'%'], answer:0, why:'نسبة المديونية = الخصوم على الأصول = '+Math.round(debt/assets*100)+'%.' }; },
+    () => { const fixed=m*20; const cmRatio=[40,50][rnd(0,1)]; return { q:'تكاليف ثابتة '+fixed+' ونسبة هامش المساهمة '+cmRatio+'%. مبيعات التعادل؟', options:[String(Math.round(fixed/(cmRatio/100))), String(Math.round(fixed*cmRatio/100)), String(fixed)], answer:0, why:'مبيعات التعادل = الثابتة على نسبة هامش المساهمة = '+Math.round(fixed/(cmRatio/100))+'.' }; },
+    () => { const gross=m*10; const ded=Math.round(gross*0.0975); return { q:'راتب إجمالي لموظف سعودي '+gross+' وتأمينات الموظف '+ded+'. صافي الراتب قبل أي خصومات أخرى؟', options:[String(gross-ded), String(gross+ded), String(ded)], answer:0, why:'الصافي = الإجمالي - حصة الموظف في التأمينات = '+(gross-ded)+'.' }; },
+    () => { const units=rnd(5,20)*100; const total=m*30; return { q:'تكاليف ثابتة إجمالية '+total+' على إنتاج '+units+' وحدة. نصيب الوحدة من الثابتة؟', options:[String(Math.round(total/units)), String(Math.round(total*units/1000)), String(total)], answer:0, why:'نصيب الوحدة = إجمالي الثابتة على عدد الوحدات = '+Math.round(total/units)+'.' }; },
+    () => ({ q:'اشتريت معدات بـ '+m+' من البنك. أثر العملية على إجمالي الأصول؟', options:['لا يتغير، أصل زاد وأصل نقص','يزيد بقيمة المعدات','ينقص بقيمة المعدات'], answer:0, why:'المعدات زادت والبنك نقص بنفس القيمة، فالإجمالي ثابت.' }),
+    () => ({ q:'في نهاية السنة، حساب مصروف الإيجار بيقفل في؟', options:['حساب ملخص الدخل','حساب رأس المال مباشرة','حساب البنك'], answer:0, why:'المصروفات والإيرادات بتقفل في ملخص الدخل، ونتيجته تروح للأرباح المبقاة أو رأس المال.' }),
   ];
   const t = templates[rnd(0, templates.length - 1)]();
   const opts = shuffle(t.options.map((o, i) => ({ o, ok: i === t.answer })));
   return { q: t.q, options: opts.map(x => x.o), answer: opts.findIndex(x => x.ok), why: t.why };
+}
+const GEN_TYPE_COUNT = 40;
+function genQuestionsUnique(count) {
+  const usedTypes = new Set();
+  const usedText = new Set();
+  const out = [];
+  let guard = 0;
+  while (out.length < count && guard < 500) {
+    guard++;
+    const q = genQuestion();
+    const typeKey = q.q.replace(/[0-9,\.]+/g, '#');
+    if (usedTypes.has(typeKey) || usedText.has(q.q)) continue;
+    usedTypes.add(typeKey);
+    usedText.add(q.q);
+    out.push(q);
+  }
+  return out;
 }
 
 // English translations of LESSONS and CMA_LESSONS from App2.js (same ids, titles, bodies)
@@ -584,6 +684,88 @@ const smartSearch = (q) => {
 };
 const SEARCH_SUGGESTIONS = ['الإهلاك', 'ميزان المراجعة', 'ضريبة القيمة المضافة', 'نقطة التعادل', 'IFRS 16', 'التسوية البنكية', 'تكلفة البضاعة المباعة', 'الموازنات'];
 
+
+// ---- ملخص فيديو الدرس: نقاط مختصرة من موضوع الفيديو ومحتوى الدرس المطابق له ----
+function lessonSummary(l) {
+  const generic = ['افهم الفكرة الأول', 'تخيلها في شركتك', 'الحفظ من غير فهم', 'اربط كل رقم بمصدره'];
+  const lines = (l.body || '').split('\n').map(x => x.trim()).filter(x => x && !generic.some(g => x.includes(g)));
+  const clean = (t) => { const x = t.replace(/^[•\-]\s*/, '').replace(/^📚\s*شرح موسع:\s*/, '').replace(/^📌\s*تفاصيل[^:]*:\s*/, '').trim(); return x.length > 230 ? x.slice(0, 227).trim() + '…' : x; };
+  const points = [], examples = [];
+  let intro = '', conclusion = '', mistake = '';
+  lines.forEach(line => {
+    if (line.startsWith('🧩')) { if (!intro) intro = clean(line.replace('🧩 تقسيمة الدرس:', '').trim()); return; }
+    if (line.startsWith('🎯') || line.startsWith('أمثلة')) { examples.push(clean(line.replace(/^🎯\s*مثال[^:]*:/, '').replace(/^أمثلة:/, '').trim())); return; }
+    if (line.startsWith('✅')) { conclusion = clean(line.replace(/^✅\s*الخلاصة[^:]*:/, '').trim()); return; }
+    if (line.startsWith('⚠️') || line.startsWith('غلطة')) { mistake = clean(line.replace(/^⚠️\s*/, '').trim()); return; }
+    if (line.startsWith('في المقابلة')) { points.push(clean(line)); return; }
+    if (line.startsWith('•')) { points.push(clean(line)); return; }
+    if (!intro && line.length > 15) { intro = line; return; }
+    // قوانين ومعادلات وأرقام مهمة تفضل زي ما هي
+    if (/[=٪%]|\d{1,3}(,\d{3})+/.test(line)) { examples.push(line); return; }
+    points.push(line);
+  });
+  const uniq = (arr) => arr.filter((x, i) => x && arr.indexOf(x) === i);
+  if (points.length === 0 && intro) points.push.apply(points, intro.split(/[.؛]/).map(x => x.trim()).filter(x => x.length > 12).slice(1, 4));
+  return {
+    intro: intro || l.title,
+    points: uniq(points).slice(0, 6),
+    examples: uniq(examples).filter(x => x.length > 3).slice(0, 3),
+    mistake,
+    conclusion,
+  };
+}
+function lessonPdfQuestions(l) {
+  const n = parseInt(l.id.slice(1), 10);
+  const isCma = l.id.startsWith('c');
+  const matched = LESSON_QS.filter(q => isCma
+    ? q.lesson.startsWith('CMA ' + n + ':')
+    : (q.lesson.startsWith('درس ' + n + ':') || q.lesson.startsWith('دروس ') && q.lesson.includes(String(n))));
+  const pool = isCma ? LESSON_QS.filter(q => q.lesson.startsWith('CMA')) : ENTRIES.concat(QUIZ).concat(LESSON_QS.filter(q => !q.lesson.startsWith('CMA')));
+  const out = matched.slice();
+  for (let i = 0; i < pool.length && out.length < 5; i++) {
+    const q = pool[(n * 3 + i) % pool.length];
+    if (!out.some(x => x.q === q.q)) out.push(q);
+  }
+  return out.slice(0, 5);
+}
+function lessonPdf(l) {
+  const sum = lessonSummary(l);
+  const qs = lessonPdfQuestions(l);
+  const title = 'ملخص فيديو الدرس — ' + l.title;
+  const textLines = [title, '', 'أهم ما جاء في الفيديو:', sum.intro, '', 'نقاط رئيسية:']
+    .concat(sum.points.map(x => '• ' + x))
+    .concat(sum.examples.length ? ['', 'أمثلة / قوانين:'].concat(sum.examples.map(x => '• ' + x)) : [])
+    .concat(sum.mistake ? ['', '⚠️ ' + sum.mistake] : [])
+    .concat(sum.conclusion ? ['', '✅ الخلاصة: ' + sum.conclusion] : [])
+    .concat(['', 'أسئلة على الفيديو بإجاباتها:'])
+    .concat(qs.map((q, i) => (i + 1) + ') ' + q.q + '\n' + q.options.map((o, j) => '   ' + 'أبج'[j] + ') ' + o).join('\n') + '\n   ✅ الإجابة: ' + q.options[q.answer] + (q.why ? '\n   ' + q.why : '')))
+    .concat(['', 'اتعمل من برنامج محاسبك 📚']);
+  const summaryText = textLines.join('\n');
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const li = (arr) => arr.map(x => '<li>' + esc(x) + '</li>').join('');
+    const qHtml = qs.map((q, i) => '<div class="q"><b>' + (i + 1) + ') ' + esc(q.q) + '</b><ol type="A">'
+      + q.options.map(o => '<li>' + esc(o) + '</li>').join('')
+      + '</ol><p class="ans">✅ الإجابة: ' + esc(q.options[q.answer]) + '</p>'
+      + (q.why ? '<p class="why">' + esc(q.why) + '</p>' : '') + '</div>').join('');
+    const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
+      + '<style>body{font-family:sans-serif;padding:28px;color:#111827;line-height:1.9}h1{color:#4c1d95;font-size:24px}h2{color:#3730a3;margin-top:22px;border-bottom:2px solid #ede9fe;padding-bottom:4px}ul{padding-right:20px}.box{background:#f5f3ff;border-radius:12px;padding:14px 18px}.warn{background:#fef3c7;border-radius:12px;padding:12px 16px}.conc{background:#dcfce7;border-radius:12px;padding:12px 16px}.q{border:1px solid #e5e7eb;border-radius:12px;padding:14px 18px;margin:12px 0;page-break-inside:avoid}.ans{color:#16a34a;font-weight:bold}.why{color:#4b5563}@media print{body{padding:10px}}</style></head><body>'
+      + '<h1>📄 ' + esc(title) + '</h1>'
+      + '<h2>أهم ما جاء في الفيديو</h2><div class="box">' + esc(sum.intro) + '</div>'
+      + '<h2>نقاط رئيسية</h2><ul>' + li(sum.points) + '</ul>'
+      + (sum.examples.length ? '<h2>أمثلة / قوانين</h2><ul>' + li(sum.examples) + '</ul>' : '')
+      + (sum.mistake ? '<div class="warn">⚠️ ' + esc(sum.mistake) + '</div>' : '')
+      + (sum.conclusion ? '<h2>الخلاصة</h2><div class="conc">✅ ' + esc(sum.conclusion) + '</div>' : '')
+      + '<h2>أسئلة على الفيديو بإجاباتها</h2>' + qHtml
+      + '<p>اتعمل من برنامج محاسبك 📚 — لحفظه PDF اختر «حفظ كـ PDF» من نافذة الطباعة.</p></body></html>';
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+    else Alert.alert(title, summaryText);
+  } else {
+    Share.share({ title, message: summaryText });
+  }
+}
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -669,10 +851,29 @@ export default function App() {
     setFavs(next);
     AsyncStorage.setItem('mohasabaFavs', JSON.stringify(next));
   };
-  const startExam = () => {
-    const generated = Array.from({ length: 12 }, () => genQuestion());
-    const fixed = shuffle(ENTRIES.concat(QUIZ)).slice(0, 8);
+  const startExam = async () => {
+    const generated = genQuestionsUnique(6);
+    const pool = ENTRIES.concat(QUIZ);
+    let seen = [];
+    try { const v = await AsyncStorage.getItem('mohasabaSeenExamQs'); if (v) seen = JSON.parse(v) || []; } catch (e) {}
+    const seenSet = new Set(seen);
+    const genText = new Set(generated.map(q => q.q));
+    const lessonPool = shuffle(LESSON_QS.filter(q => !seenSet.has(q.q)));
+    const cmaPart = lessonPool.filter(q => q.lesson.startsWith('CMA')).slice(0, 3);
+    const genPart = lessonPool.filter(q => !q.lesson.startsWith('CMA')).slice(0, 5);
+    let lessonQs = cmaPart.concat(genPart);
+    if (lessonQs.length < 8) lessonQs = lessonQs.concat(shuffle(LESSON_QS.filter(q => !lessonQs.includes(q))).slice(0, 8 - lessonQs.length));
+    let unseen = shuffle(pool.filter(q => !seenSet.has(q.q) && !genText.has(q.q)));
+    let fixed = unseen.slice(0, 6);
+    if (fixed.length < 6) {
+      const rest = shuffle(pool.filter(q => !fixed.includes(q) && !genText.has(q.q)));
+      fixed = fixed.concat(rest.slice(0, 6 - fixed.length));
+      seen = [];
+    }
+    fixed = lessonQs.concat(fixed);
     const qs = shuffle(generated.concat(fixed));
+    const nextSeen = seen.concat(fixed.map(q => q.q));
+    AsyncStorage.setItem('mohasabaSeenExamQs', JSON.stringify(nextSeen));
     setExam({ qs, idx: 0, score: 0, left: 600, results: [], doneExam: false });
   };
   useEffect(() => {
@@ -725,7 +926,7 @@ export default function App() {
       { q: 'مركز الاستثمار بيقيم بـ؟', options: ['العائد على الاستثمار ROI', 'حجم المبيعات بس', 'عدد الموظفين'], answer: 0, why: 'ROI والدخل المتبقي RI.' },
     ];
     const fixed = lesson.id.startsWith('c') ? shuffle(cmaQs).slice(0, 10) : Array.from({ length: 4 }, (_, i) => pool[(n * 3 + i * 7) % pool.length]);
-    const generated = lesson.id.startsWith('c') ? [] : Array.from({ length: 6 }, () => genQuestion());
+    const generated = lesson.id.startsWith('c') ? [] : genQuestionsUnique(6);
     setLessonEx({ lessonId: lesson.id, title: lesson.title, qs: shuffle(generated.concat(fixed)), idx: 0, score: 0, results: [], done: false });
     setTab('lessonex');
   };
@@ -1418,11 +1619,23 @@ export default function App() {
             {!VIDEO_IDS[l.id] && (<TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Linking.openURL('https://www.youtube.com/results?search_query=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') + '&sp=CAMSAhAB')}><Text style={styles.btnTxt}>{'▶️ شروحات يوتيوب للدرس ده'}</Text></TouchableOpacity>)}
             {VIDEO_IDS[l.id] && <Text style={styles.meta}>{l.id.startsWith('c') ? 'مساحة التعلّم • شرح أ. الدسوقي خالد (Eldesoky khaled Accounting & Finance)' : 'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
               <View>
-                {l.body.split('\n').filter(x => x.trim() !== '').map((line, i) => (
-                  /^(🧩|🎯|⚠️|✅|أمثلة|غلطة|في المقابلة)/.test(line.trim())
-                    ? <View key={i} style={{ backgroundColor: '#eef2ff', borderRadius: 10, padding: 10, marginTop: 12 }}><Text style={[styles.body, { fontWeight: 'bold', color: '#3730a3' }]}>{line}</Text></View>
-                    : <Text key={i} style={styles.body}>{line}</Text>
-                ))}
+                {(() => { const sum = lessonSummary(l); return (
+                  <View>
+                    <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 6 }}>
+                      <Text style={{ fontWeight: '900', fontSize: 17, color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 أهم ما جاء في الفيديو'}</Text>
+                      <Text style={styles.body}>{sum.intro}</Text>
+                    </View>
+                    {sum.points.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'نقاط رئيسية'}</Text>}
+                    {sum.points.map((x, i) => <Text key={'p' + i} style={styles.body}>{'• ' + x}</Text>)}
+                    {sum.examples.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'أمثلة / قوانين'}</Text>}
+                    {sum.examples.map((x, i) => <Text key={'e' + i} style={styles.body}>{'🎯 ' + x}</Text>)}
+                    {!!sum.mistake && <View style={{ backgroundColor: '#fef3c7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0 }]}>{'⚠️ ' + sum.mistake}</Text></View>}
+                    {!!sum.conclusion && <View style={{ backgroundColor: '#dcfce7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0, fontWeight: 'bold' }]}>{'✅ الخلاصة: ' + sum.conclusion}</Text></View>}
+                  </View>
+                ); })()}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => lessonPdf(l)}>
+                  <Text style={styles.btnTxt}>{'📄 ملخص الدرس PDF'}</Text>
+                </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
                   <Text style={styles.btnTxt}>{'✍️ تمرين الدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
