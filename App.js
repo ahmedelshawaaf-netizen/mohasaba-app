@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
@@ -509,7 +509,17 @@ function FloatCard({ emoji, label, color, rotate, delay }) {
 
 export default function App() {
   const [tab, setTab] = useState('welcome');
+  const scrollRef = useRef(null);
+  const scrollPos = useRef({});
+  const tabRef = useRef('welcome');
+  useEffect(() => {
+    tabRef.current = tab;
+    const y = scrollPos.current[tab] || 0;
+    const t = setTimeout(() => { if (scrollRef.current) scrollRef.current.scrollTo({ y, animated: false }); }, 60);
+    return () => clearTimeout(t);
+  }, [tab]);
   const [openLesson, setOpenLesson] = useState(null);
+  useEffect(() => { scrollPos.current['lesson'] = 0; if (tabRef.current === 'lesson' && scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); }, [openLesson?.id]);
   const [done, setDone] = useState({});
   const [cat, setCat] = useState('الكل');
   const [inp, setInp] = useState({});
@@ -639,7 +649,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#111827' }]}>
-      <ScrollView style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      <ScrollView ref={scrollRef} onScroll={(e) => { scrollPos.current[tabRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
