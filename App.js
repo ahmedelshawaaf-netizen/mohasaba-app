@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
@@ -593,6 +593,13 @@ export default function App() {
   const [loginPhone, setLoginPhone] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
+  const [expenses, setExpenses] = useState([]);
+  const [expType, setExpType] = useState('expense');
+  const [expAmount, setExpAmount] = useState('');
+  const [expCat, setExpCat] = useState('أكل');
+  const [expNote, setExpNote] = useState('');
+  const [expDate, setExpDate] = useState(new Date().toISOString().slice(0, 10));
+  const [expMonth, setExpMonth] = useState(new Date().toISOString().slice(0, 7));
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
@@ -624,6 +631,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) setDone(JSON.parse(v)); });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
     AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
+    AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
   }, []);
 
   const markDone = (id) => {
@@ -714,6 +722,67 @@ export default function App() {
   const doneCount = L.filter(l => done[l.id]).length;
   const pct = Math.round((doneCount / L.length) * 100);
 
+  // ---- مصاريفي: متتبع الدخل والمصاريف الشهري ----
+  const EXP_CATS = [['أكل', '🍔', '#f97316'], ['مواصلات', '🚗', '#3b82f6'], ['سكن', '🏠', '#8b5cf6'], ['فواتير', '🧾', '#eab308'], ['تسوق', '🛍️', '#ec4899'], ['صحة', '💊', '#22c55e'], ['ترفيه', '🎬', '#06b6d4'], ['أخرى', '📦', '#6b7280']];
+  const fmtMoney = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const saveExpenses = (next) => { setExpenses(next); AsyncStorage.setItem('mohasabaExpenses', JSON.stringify(next)); };
+  const addExpense = () => {
+    const amount = parseFloat(String(expAmount).replace(/,/g, ''));
+    if (!amount || amount <= 0) { Alert.alert('المبلغ ناقص', 'اكتب مبلغ أكبر من صفر الأول.'); return; }
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(expDate) ? expDate : new Date().toISOString().slice(0, 10);
+    const entry = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), type: expType, amount, category: expType === 'income' ? 'دخل' : expCat, note: expNote.trim(), date };
+    saveExpenses([entry].concat(expenses));
+    setExpAmount(''); setExpNote(''); setExpMonth(date.slice(0, 7));
+  };
+  const deleteExpense = (id) => saveExpenses(expenses.filter(e => e.id !== id));
+  const shiftMonth = (delta) => {
+    const parts = expMonth.split('-'); let y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) + delta;
+    if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    setExpMonth(y + '-' + String(m).padStart(2, '0'));
+  };
+  const monthEntries = expenses.filter(e => (e.date || '').slice(0, 7) === expMonth).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+  const totalIncome = monthEntries.filter(e => e.type === 'income').reduce((a, e) => a + e.amount, 0);
+  const totalExpenses = monthEntries.filter(e => e.type === 'expense').reduce((a, e) => a + e.amount, 0);
+  const remaining = totalIncome - totalExpenses;
+  const catTotals = EXP_CATS.map(c => ({ name: c[0], icon: c[1], color: c[2], total: monthEntries.filter(e => e.type === 'expense' && e.category === c[0]).reduce((a, e) => a + e.amount, 0) })).filter(c => c.total > 0).sort((a, b) => b.total - a.total);
+  const topCat = catTotals.length ? catTotals[0] : null;
+  const savingTips = [];
+  if (monthEntries.length === 0) savingTips.push('لسه مفيش حركات في الشهر ده. سجّل دخلك ومصاريفك أول بأول وهتلاقي هنا تحليل ونصايح توفير.');
+  else {
+    if (totalIncome === 0) savingTips.push('⚠️ لسه ما سجلتش أي دخل الشهر ده، سجّل مرتبك أو أي دخل عشان التحليل يبقى دقيق.');
+    if (totalIncome > 0 && remaining < 0) savingTips.push('🚨 مصاريفك عدّت دخلك بـ ' + fmtMoney(-remaining) + '. راجع أكبر بند وقلّله فوراً قبل ما الشهر يخلص.');
+    if (totalIncome > 0 && remaining >= 0) {
+      const rate = Math.round((remaining / totalIncome) * 100);
+      savingTips.push(rate >= 20 ? '🏆 ممتاز! بتوفر ' + rate + '% من دخلك، وده أعلى من هدف الـ 20% المشهور.' : '💡 بتوفر ' + rate + '% من دخلك. الهدف الصحي 20%، يعني حاول توصل التوفير لـ ' + fmtMoney(totalIncome * 0.2) + '.');
+    }
+    catTotals.forEach(c => {
+      if (totalIncome > 0 && c.total > totalIncome * 0.3) savingTips.push('⚠️ بند «' + c.name + '» واخد ' + Math.round((c.total / totalIncome) * 100) + '% من دخلك (' + fmtMoney(c.total) + ')، وده أعلى من 30%. جرّب تخفضه 10% بس وهتوفر ' + fmtMoney(c.total * 0.1) + ' شهرياً.');
+    });
+    if (topCat && totalExpenses > 0) savingTips.push('📌 أكبر بند صرف عندك هو «' + topCat.name + '» بـ ' + fmtMoney(topCat.total) + ' (' + Math.round((topCat.total / totalExpenses) * 100) + '% من مصاريفك). أي توفير هيبدأ من هنا.');
+    if (totalIncome > 0) savingTips.push('🎯 قاعدة 50/30/20 لدخلك: احتياجات لحد ' + fmtMoney(totalIncome * 0.5) + '، رغبات لحد ' + fmtMoney(totalIncome * 0.3) + '، وتوفير على الأقل ' + fmtMoney(totalIncome * 0.2) + '.');
+  }
+  const expensesReport = () => {
+    const lines = monthEntries.map(e => e.date + ' | ' + (e.type === 'income' ? 'دخل' : e.category) + ' | ' + (e.note || '-') + ' | ' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount));
+    const summary = 'تقرير مصاريفي — شهر ' + expMonth + '\nإجمالي الدخل: ' + fmtMoney(totalIncome) + '\nإجمالي المصاريف: ' + fmtMoney(totalExpenses) + '\nالمتبقي: ' + fmtMoney(remaining) + '\n\nأكبر البنود:\n' + catTotals.map(c => c.name + ': ' + fmtMoney(c.total) + ' (' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%)').join('\n') + '\n\nنصايح التوفير:\n' + savingTips.join('\n') + '\n\nالحركات:\n' + lines.join('\n');
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const rows = monthEntries.map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.type === 'income' ? 'دخل' : e.category) + '</td><td>' + esc(e.note || '-') + '</td><td style="color:' + (e.type === 'income' ? '#16a34a' : '#dc2626') + '">' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount) + '</td></tr>').join('');
+      const cats = catTotals.map(c => '<tr><td>' + esc(c.name) + '</td><td>' + fmtMoney(c.total) + '</td><td>' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%</td></tr>').join('');
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مصاريفي ' + expMonth + '</title><style>body{font-family:sans-serif;padding:24px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#ede9fe}.sum{display:flex;gap:16px}.box{flex:1;background:#f5f3ff;border-radius:12px;padding:16px;text-align:center}.box b{font-size:22px}</style></head><body>'
+        + '<h1>💸 تقرير مصاريفي — شهر ' + expMonth + '</h1>'
+        + '<div class="sum"><div class="box">إجمالي الدخل<br><b style="color:#16a34a">' + fmtMoney(totalIncome) + '</b></div><div class="box">إجمالي المصاريف<br><b style="color:#dc2626">' + fmtMoney(totalExpenses) + '</b></div><div class="box">المتبقي<br><b>' + fmtMoney(remaining) + '</b></div></div>'
+        + '<h2>المصاريف حسب البند</h2><table><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr>' + cats + '</table>'
+        + '<h2>نصايح التوفير</h2><ul>' + savingTips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+        + '<h2>كل الحركات</h2><table><tr><th>التاريخ</th><th>البند</th><th>ملحوظة</th><th>المبلغ</th></tr>' + rows + '</table>'
+        + '<p>اتعمل من برنامج محاسبك 📚</p></body></html>';
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+      else Alert.alert('التقرير', summary);
+    } else {
+      Share.share({ title: 'تقرير مصاريفي ' + expMonth, message: summary });
+    }
+  };
+
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       {tab !== 'welcome' && (
@@ -746,48 +815,67 @@ export default function App() {
 
 
       {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab('home')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(['lessons', 'exam', 'cma', 'dict', 'course'].includes(tab) ? 'edu' : 'home')}>
           <Text style={styles.backTxt}>{'→'}</Text>
         </TouchableOpacity>
       )}
 
       {tab === 'home' && (
         <FadeIn delay={180}><View style={styles.grid}>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('edu')}>
             <Text style={styles.homeIcon}>{'📚'}</Text>
-            <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
-            <Text style={styles.homeSub}>{L.length}{' درس'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
-            <Text style={styles.homeIcon}>{'🏆'}</Text>
-            <Text style={styles.homeTxt}>{lang === 'ar' ? 'الاختبار الشامل' : 'Full Exam'}</Text>
-            <Text style={styles.homeSub}>{'20 سؤال • 10 دقائق'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'تعليمي' : 'Learning'}</Text>
+            <Text style={styles.homeSub}>{'دروس • اختبار • CMA • قاموس'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dbeafe', borderWidth: 0 }]} onPress={() => { setCalc(null); setTab('calc'); }}>
             <Text style={styles.homeIcon}>{'🧮'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'الحاسبات' : 'Calculators'}</Text>
             <Text style={styles.homeSub}>{'7 حاسبات • ضريبة • زكاة'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
-            <Text style={styles.homeIcon}>{'🏅'}</Text>
-            <Text style={styles.homeTxt}>{lang === 'ar' ? 'كورس CMA المختصر' : 'CMA Short Course'}</Text>
-            <Text style={styles.homeSub}>{CL.length}{' درس • شرح كامل'}</Text>
-          </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3', borderWidth: 0 }]} onPress={() => setTab('interview')}>
             <Text style={styles.homeIcon}>{'🎤'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'أسئلة المقابلات' : 'Interview Questions'}</Text>
             <Text style={styles.homeSub}>{INTERVIEW.length}{' سؤال وإجابة'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('expenses')}>
+            <Text style={styles.homeIcon}>{'💸'}</Text>
+            <Text style={styles.homeTxt}>{lang === 'ar' ? 'مصاريفي' : 'My Expenses'}</Text>
+            <Text style={styles.homeSub}>{'دخلك ومصاريفك وتقريرك الشهري'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ffedd5', borderWidth: 0 }]} onPress={() => setTab('salaries')}>
             <Text style={styles.homeIcon}>{'💰'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'مرتبات المحاسبين' : 'Accountant Salaries'}</Text>
             <Text style={styles.homeSub}>{'كل البلاد العربية'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
-            <Text style={styles.homeIcon}>{'📖'}</Text>
-            <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
-            <Text style={styles.homeSub}>{'عربي • English'}</Text>
-          </TouchableOpacity>
+        </View></FadeIn>
+      )}
+
+      {tab === 'edu' && (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 تعليمي'}</Text>
+          <Text style={styles.meta}>{'كل اللي تحتاجه عشان تتعلم وتختبر نفسك'}</Text>
+          <View style={styles.grid}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
+              <Text style={styles.homeIcon}>{'📚'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
+              <Text style={styles.homeSub}>{L.length}{' درس'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
+              <Text style={styles.homeIcon}>{'🏆'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'الاختبار الشامل' : 'Full Exam'}</Text>
+              <Text style={styles.homeSub}>{'20 سؤال • 10 دقائق'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
+              <Text style={styles.homeIcon}>{'🏅'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'كورس CMA المختصر' : 'CMA Short Course'}</Text>
+              <Text style={styles.homeSub}>{CL.length}{' درس • شرح كامل'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
+              <Text style={styles.homeIcon}>{'📖'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
+              <Text style={styles.homeSub}>{'عربي • English'}</Text>
+            </TouchableOpacity>
+          </View>
         </View></FadeIn>
       )}
 
@@ -935,6 +1023,89 @@ export default function App() {
             )}
             </View>
             )}
+          </View>
+        )}
+
+        {tab === 'expenses' && (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'💸 مصاريفي'}</Text>
+            <Text style={styles.meta}>{'سجّل دخلك ومصاريفك، واعرف صرفت إيه وفي بند إيه، وازاي توفر آخر الشهر'}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>
+              <TouchableOpacity style={styles.chip} onPress={() => shiftMonth(-1)}><Text style={styles.chipTxt}>{'→ الشهر اللي فات'}</Text></TouchableOpacity>
+              <Text style={{ fontSize: 18, fontWeight: '900', color: '#1e1b4b' }}>{expMonth}</Text>
+              <TouchableOpacity style={styles.chip} onPress={() => shiftMonth(1)}><Text style={styles.chipTxt}>{'الشهر اللي جاي ←'}</Text></TouchableOpacity>
+            </View>
+            <View style={styles.card}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TouchableOpacity style={[styles.chip, expType === 'expense' && { backgroundColor: '#dc2626' }]} onPress={() => setExpType('expense')}><Text style={[styles.chipTxt, expType === 'expense' && styles.chipTxtActive]}>{'💸 مصروف'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.chip, expType === 'income' && { backgroundColor: '#16a34a' }]} onPress={() => setExpType('income')}><Text style={[styles.chipTxt, expType === 'income' && styles.chipTxtActive]}>{'💰 دخل'}</Text></TouchableOpacity>
+              </View>
+              <TextInput style={styles.input} placeholder={'المبلغ'} keyboardType='numeric' value={expAmount} onChangeText={setExpAmount} />
+              {expType === 'expense' && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  {EXP_CATS.map(c => (
+                    <TouchableOpacity key={c[0]} style={[styles.chip, expCat === c[0] && { backgroundColor: c[2] }]} onPress={() => setExpCat(c[0])}>
+                      <Text style={[styles.chipTxt, expCat === c[0] && styles.chipTxtActive]}>{c[1] + ' ' + c[0]}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+              <TextInput style={styles.input} placeholder={'ملحوظة (اختياري)… مثال: مرتب، خضار، بنزين'} value={expNote} onChangeText={setExpNote} />
+              <TextInput style={styles.input} placeholder={'التاريخ YYYY-MM-DD'} value={expDate} onChangeText={setExpDate} />
+              <TouchableOpacity style={[styles.btn, { backgroundColor: expType === 'income' ? '#16a34a' : '#dc2626' }]} onPress={addExpense}>
+                <Text style={styles.btnTxt}>{expType === 'income' ? '➕ سجّل الدخل' : '➕ سجّل المصروف'}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.card, { backgroundColor: '#4c1d95' }]}>
+              <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{'📊 داش بورد شهر ' + expMonth}</Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+                <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 12, alignItems: 'center' }}>
+                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'الدخل'}</Text>
+                  <Text style={{ color: '#4ade80', fontSize: 19, fontWeight: '900' }}>{fmtMoney(totalIncome)}</Text>
+                </View>
+                <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 12, alignItems: 'center' }}>
+                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'المصاريف'}</Text>
+                  <Text style={{ color: '#fca5a5', fontSize: 19, fontWeight: '900' }}>{fmtMoney(totalExpenses)}</Text>
+                </View>
+                <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, padding: 12, alignItems: 'center' }}>
+                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'المتبقي'}</Text>
+                  <Text style={{ color: remaining >= 0 ? '#fbbf24' : '#f87171', fontSize: 19, fontWeight: '900' }}>{fmtMoney(remaining)}</Text>
+                </View>
+              </View>
+              {catTotals.map(c => (
+                <View key={c.name} style={{ marginTop: 12 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <Text style={{ color: '#fff', fontWeight: '700' }}>{c.icon + ' ' + c.name}</Text>
+                    <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{fmtMoney(c.total) + ' • ' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%'}</Text>
+                  </View>
+                  <View style={{ height: 10, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 999, marginTop: 5, overflow: 'hidden' }}>
+                    <View style={{ height: 10, width: (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%', backgroundColor: c.color, borderRadius: 999 }} />
+                  </View>
+                </View>
+              ))}
+              {topCat && <Text style={{ color: '#fbbf24', fontWeight: '800', marginTop: 14, textAlign: 'right', writingDirection: 'rtl' }}>{'📌 أكبر بند صرف: ' + topCat.name + ' (' + fmtMoney(topCat.total) + ')'}</Text>}
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'💡 ازاي توفر؟'}</Text>
+              {savingTips.map((t, i) => <Text key={i} style={styles.body}>{t}</Text>)}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0a1e5e' }]} onPress={expensesReport}>
+                <Text style={styles.btnTxt}>{'🧾 تقرير الشهر PDF / مشاركة'}</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={[styles.cardTitle, { marginTop: 8, marginBottom: 8 }]}>{'حركات الشهر (' + monthEntries.length + ')'}</Text>
+            {monthEntries.length === 0 && <Text style={[styles.meta, { textAlign: 'center' }]}>{'مفيش حركات مسجلة في الشهر ده لسه'}</Text>}
+            {monthEntries.map(e => (
+              <View key={e.id} style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+                <TouchableOpacity onPress={() => deleteExpense(e.id)} style={{ backgroundColor: '#fee2e2', borderRadius: 999, width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 16 }}>{'🗑️'}</Text>
+                </TouchableOpacity>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.cardTitle}>{(e.type === 'income' ? '💰 دخل' : (EXP_CATS.find(c => c[0] === e.category) || ['', '📦'])[1] + ' ' + e.category) + (e.note ? ' • ' + e.note : '')}</Text>
+                  <Text style={styles.meta}>{e.date}</Text>
+                </View>
+                <Text style={{ fontSize: 17, fontWeight: '900', color: e.type === 'income' ? '#16a34a' : '#dc2626' }}>{(e.type === 'income' ? '+' : '-') + fmtMoney(e.amount)}</Text>
+              </View>
+            ))}
           </View>
         )}
 
