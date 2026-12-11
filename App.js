@@ -507,6 +507,59 @@ function FloatCard({ emoji, label, color, rotate, delay }) {
   );
 }
 
+
+// ---- Smart in-app search (lessons + CMA + dictionary + interview) ----
+const normAr = (t) => String(t || '')
+  .toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[إأآ]/g, 'ا')
+  .replace(/ة/g, 'ه')
+  .replace(/ى/g, 'ي')
+  .replace(/ؤ/g, 'و')
+  .replace(/ئ/g, 'ي')
+  .replace(/(^|\s)ال(?=[^\s]{2,})/g, '$1')
+  .replace(/\s+/g, ' ')
+  .trim();
+const searchTokens = (q) => normAr(q).split(' ').filter(w => w.length > 1);
+const countOcc = (hay, needle) => { if (!needle) return 0; let n = 0, i = hay.indexOf(needle); while (i !== -1 && n < 6) { n++; i = hay.indexOf(needle, i + needle.length); } return n; };
+const makeSnippet = (body, tokens) => {
+  const clean = String(body || '').replace(/\s+/g, ' ').trim();
+  const norm = normAr(clean);
+  let idx = -1;
+  for (const t of tokens) { const i = norm.indexOf(t); if (i !== -1 && (idx === -1 || i < idx)) idx = i; }
+  if (idx === -1) return clean.slice(0, 150) + (clean.length > 150 ? '…' : '');
+  const start = Math.max(0, idx - 55);
+  return (start > 0 ? '…' : '') + clean.slice(start, start + 170) + (start + 170 < clean.length ? '…' : '');
+};
+const smartSearch = (q) => {
+  const tokens = searchTokens(q);
+  if (!tokens.length) return [];
+  const phrase = normAr(q);
+  const items = [];
+  LESSONS.forEach(l => items.push({ kind: 'lesson', badge: '📚 درس', title: l.title, body: l.body, lesson: l }));
+  CMA_LESSONS.forEach(l => items.push({ kind: 'cma', badge: '🏅 CMA', title: l.title, body: l.body, lesson: l }));
+  DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 قاموس', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'all' }));
+  CMA_DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 قاموس CMA', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'cma' }));
+  INTERVIEW.forEach((qa, i) => items.push({ kind: 'interview', badge: '🎤 مقابلة', title: qa[0], body: qa[1], qIndex: i }));
+  const scored = [];
+  items.forEach(it => {
+    const nt = normAr(it.title), nb = normAr(it.body);
+    let score = 0, matched = 0;
+    if (phrase.length > 2 && nt.includes(phrase)) score += 120;
+    if (phrase.length > 2 && nb.includes(phrase)) score += 25;
+    tokens.forEach(t => {
+      const inTitle = nt.includes(t), occ = countOcc(nb, t);
+      if (inTitle) score += 35;
+      if (occ) score += Math.min(occ, 5) * 4;
+      if (inTitle || occ) matched++;
+    });
+    if (matched === tokens.length && tokens.length > 1) score += 30;
+    if (score > 0 && matched > 0) scored.push({ ...it, score, snippet: makeSnippet(it.body, tokens) });
+  });
+  return scored.sort((a, b) => b.score - a.score).slice(0, 30);
+};
+const SEARCH_SUGGESTIONS = ['الإهلاك', 'ميزان المراجعة', 'ضريبة القيمة المضافة', 'نقطة التعادل', 'IFRS 16', 'التسوية البنكية', 'تكلفة البضاعة المباعة', 'الموازنات'];
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -538,6 +591,8 @@ export default function App() {
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPhone, setLoginPhone] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQ, setSearchQ] = useState('');
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
@@ -1208,6 +1263,64 @@ export default function App() {
           </TouchableOpacity>
         ))}
       </View>
+
+      {searchOpen && (
+        <View style={styles.searchOverlay}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)}>
+              <Text style={{ fontSize: 20, fontWeight: '900', color: '#374151' }}>{'✕'}</Text>
+            </TouchableOpacity>
+            <Text style={[styles.cardTitle, { flex: 1, fontSize: 20 }]}>{'🔍 ابحث في محاسبك'}</Text>
+          </View>
+          <TextInput style={[styles.input, { backgroundColor: '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus />
+          <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingBottom: 30 }}>
+            {searchQ.trim() === '' ? (
+              <View>
+                <Text style={[styles.meta, { marginTop: 16 }]}>{'جرّب تدور على:'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {SEARCH_SUGGESTIONS.map(sg => (
+                    <TouchableOpacity key={sg} style={styles.chip} onPress={() => setSearchQ(sg)}>
+                      <Text style={styles.chipTxt}>{sg}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <Text style={[styles.body, { color: '#6b7280' }]}>{'البحث بيدور في 50 درس + 24 درس CMA + القاموس + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
+              </View>
+            ) : smartSearch(searchQ).length === 0 ? (
+              <View>
+                <Text style={[styles.body, { textAlign: 'center', marginTop: 24, fontSize: 17 }]}>{'مش لاقي حاجة عن «' + searchQ + '» 🤔'}</Text>
+                <Text style={[styles.meta, { textAlign: 'center' }]}>{'جرّب كلمة أبسط أو واحدة من دول:'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                  {SEARCH_SUGGESTIONS.map(sg => (
+                    <TouchableOpacity key={sg} style={styles.chip} onPress={() => setSearchQ(sg)}>
+                      <Text style={styles.chipTxt}>{sg}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            ) : smartSearch(searchQ).map((r, i) => (
+              <TouchableOpacity key={r.kind + '-' + i} style={styles.card} onPress={() => {
+                setSearchOpen(false);
+                if (r.kind === 'lesson' || r.kind === 'cma') { setOpenLesson(r.lesson); setTab('lesson'); }
+                else if (r.kind === 'dict') { setDictMode(r.mode); setDictSearch(r.term); setTab('dict'); }
+                else { setOpenQ(r.qIndex); setTab('interview'); }
+              }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={styles.searchBadge}>{r.badge}</Text>
+                  <Text style={[styles.cardTitle, { flex: 1 }]}>{r.title}</Text>
+                </View>
+                <Text style={[styles.body, { color: '#4b5563' }]}>{r.snippet}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
+      {!searchOpen && (
+        <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
+          <Text style={{ fontSize: 26 }}>{'🔍'}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -1271,4 +1384,8 @@ const styles = StyleSheet.create({
   flashCard: { backgroundColor: '#ecfeff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#67e8f9' },
   flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: '#164e63' },
   flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: '#164e63', lineHeight: 32 },
+  searchFab: { position: 'absolute', left: 16, bottom: 104, width: 60, height: 60, borderRadius: 30, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
+  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#f4f2fb', padding: 16, paddingTop: 54, zIndex: 60 },
+  searchClose: { backgroundColor: '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  searchBadge: { backgroundColor: '#ede9fe', color: '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
 });
