@@ -1136,9 +1136,6 @@ export default function App() {
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
                   <Text style={styles.btnTxt}>{'✍️ تمرين الدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
-                {!l.id.startsWith('c') && (<TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => Linking.openURL('https://www.youtube.com/results?search_query=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') + '&sp=CAMSAhAB')}>
-                  <Text style={styles.btnTxt}>{'▶️ شروحات يوتيوب للدرس ده'}</Text>
-                </TouchableOpacity>)}
               </View>
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab(l.id.startsWith('c') ? 'cma' : 'lessons')}>
               <Text style={styles.btnTxt}>{'← رجوع للقائمة'}</Text>
