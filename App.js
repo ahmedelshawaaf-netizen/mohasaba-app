@@ -813,6 +813,96 @@ function lessonPdf(l) {
   }
 }
 
+
+// ---- اختبار مستوى الإنجليزي (CEFR A1-C1) ----
+// [level, section, question, options, correctIndex, explanation]
+const ENG_BANK = [
+  // A1 grammar
+  ['A1','grammar','She ___ an accountant.',['is','are','am','be'],0,'مع she بنستخدم is.'],
+  ['A1','grammar','They ___ in the office yesterday.',['was','were','is','are'],1,'Yesterday ماضي، ومع they بنستخدم were.'],
+  ['A1','grammar','I have ___ invoice for you.',['a','an','two','some invoice'],1,'Invoice بتبدأ بصوت متحرك فبنستخدم an.'],
+  ['A1','grammar',"He doesn't ___ on Fridays.",['works','working','work','worked'],2,"بعد doesn't الفعل بييجي في صورته الأساسية."],
+  // A1 vocab
+  ['A1','vocab','What is the opposite of "cheap"?',['expensive','small','easy','old'],0,'Cheap يعني رخيص، وعكسها expensive غالي.'],
+  ['A1','vocab','The money you earn from your job is your ___.',['price','salary','bill','cash'],1,'Salary يعني مرتب.'],
+  ['A1','vocab','The shop is not open. It is ___.',['closed','busy','new','big'],0,'Closed يعني مقفول.'],
+  ['A1','vocab','A document that shows how much you must pay is an ___.',['email','invoice','office','account'],1,'Invoice يعني فاتورة.'],
+  // A1 reading
+  ['A1','reading','Sara works in a bank. She starts work at 9:00. When does Sara start?',['At 8:00','At 9:00','At 10:00','At 12:00'],1,'النص بيقول starts work at 9:00.'],
+  ['A1','reading','The office is closed on Friday. Is the office open on Friday?',['Yes, all day','Only in the morning','No','Only at night'],2,'Closed يعني مقفول يوم الجمعة.'],
+  ['A1','reading','Ali has two brothers and one sister. How many sisters does Ali have?',['One','Two','Three','None'],0,'النص بيقول one sister.'],
+  ['A1','reading','Please send the report today. What should you send?',['The money','The report','The invoice','The email address'],1,'المطلوب إرسال the report.'],
+  // A2 grammar
+  ['A2','grammar','I ___ to Riyadh last week.',['go','goes','went','gone'],2,'Last week ماضي، وماضي go هو went.'],
+  ['A2','grammar','She is ___ than her brother.',['tall','more tall','taller','tallest'],2,'المقارنة بـ than وtaller هي صيغة المقارنة.'],
+  ['A2','grammar','We have lived here ___ 2020.',['for','since','from','at'],1,'Since بتتستخدم مع نقطة بداية محددة.'],
+  ['A2','grammar','If it rains tomorrow, we ___ at home.',['stayed','will stay','stay yesterday','would stayed'],1,'شرط مستقبلي: If + present, will + verb.'],
+  // A2 vocab
+  ['A2','vocab','Money that customers owe a company is called ___.',['payables','receivables','expenses','capital'],1,'Receivables يعني مديونيات العملاء.'],
+  ['A2','vocab','Money borrowed from a bank is a ___.',['loan','profit','discount','salary'],0,'Loan يعني قرض.'],
+  ['A2','vocab','What is the opposite of "increase"?',['raise','decrease','improve','add'],1,'Decrease يعني ينقص، عكس increase.'],
+  ['A2','vocab','A person who buys goods from a company is a ___.',['supplier','manager','customer','auditor'],2,'Customer يعني عميل.'],
+  // A2 reading
+  ['A2','reading','Email: "Our meeting has moved to Tuesday at 10:00." When is the meeting?',['Monday at 10:00','Tuesday at 9:00','Tuesday at 10:00','Thursday at 10:00'],2,'الاجتماع اتنقل ليوم Tuesday الساعة 10:00.'],
+  ['A2','reading','An invoice is for 500 riyals. The customer paid 200. How much is left to pay?',['200','300','500','700'],1,'500 ناقص 200 يساوي 300.'],
+  ['A2','reading','"You get a 10% discount on orders over 1,000 riyals." Your order is 800 riyals. Do you get the discount?',['Yes','No','Only half','Only tomorrow'],1,'الخصم للطلبات اللي فوق 1,000 بس.'],
+  ['A2','reading','"Please finish the report before Thursday." What is the deadline?',['Before Thursday','On Friday','Next month','Today at noon'],0,'الموعد النهائي قبل يوم Thursday.'],
+  // B1 grammar
+  ['B1','grammar','I have worked here ___ five years.',['since','for','from','at'],1,'For بتتستخدم مع مدة زمنية.'],
+  ['B1','grammar','The report ___ to the manager yesterday.',['sent','was sent','has send','sending'],1,'المبني للمجهول في الماضي: was sent.'],
+  ['B1','grammar','She asked me where ___.',['do I live','I lived','live I','I live yesterday'],1,'في الكلام المنقول بنرجع بالزمن خطوة: I lived.'],
+  ['B1','grammar','You ___ submit the form before the deadline. It is required.',['must','might','would','used to'],0,'Must بتعبر عن إلزام.'],
+  // B1 vocab
+  ['B1','vocab','When expenses are greater than revenue, the company makes a ___.',['profit','loss','budget','balance'],1,'Loss يعني خسارة.'],
+  ['B1','vocab','To check numbers carefully to make sure they are correct is to ___ them.',['verify','ignore','borrow','spend'],0,'Verify يعني يتحقق من صحة الأرقام.'],
+  ['B1','vocab','Assets minus liabilities equals ___.',['revenue','equity','inventory','cash flow'],1,'الأصول ناقص الالتزامات يساوي حقوق الملكية equity.'],
+  ['B1','vocab','Money set aside for a possible future cost is a ___.',['provision','dividend','invoice','receipt'],0,'Provision يعني مخصص.'],
+  // B1 reading
+  ['B1','reading','Cash flow improved this month because customers paid their invoices earlier than usual. Why did cash flow improve?',['Sales prices fell','Customers paid earlier','The company borrowed money','Expenses increased'],1,'السبب إن العملاء دفعوا بدري.'],
+  ['B1','reading','Sales increased by 10%, but profit fell because raw material costs rose sharply. What happened?',['Profit rose with sales','Costs caused profit to fall','Sales fell','Materials became cheaper'],1,'رغم زيادة المبيعات، التكاليف نزلت الربح.'],
+  ['B1','reading','Company policy: employees must submit receipts within seven days of a business trip. What must employees do?',['Book trips early','Submit receipts within a week','Pay for trips themselves','Keep receipts forever'],1,'لازم يقدموا الإيصالات خلال سبعة أيام.'],
+  ['B1','reading','Inventory decreased after the company sold old stock at a discount. Why did inventory decrease?',['New stock arrived','Old stock was sold','Prices increased','The warehouse closed'],1,'المخزون قل عشان البضاعة القديمة اتباعت.'],
+  // B2 grammar
+  ['B2','grammar','By the time the auditor arrived, we ___ all the documents.',['prepare','had prepared','have prepare','preparing'],1,'حدث تم قبل حدث ماضي: had prepared.'],
+  ['B2','grammar','If we had checked the figures, we ___ the error.',['would find','will find','would have found','find'],2,'شرط غير حقيقي في الماضي: would have found.'],
+  ['B2','grammar','Despite ___ tired, she finished the closing entries.',['be','being','been','to be'],1,'Despite بييجي بعدها اسم أو فعل بـ ing.'],
+  ['B2','grammar','The more you practise, ___ you become.',['the better','more better','best','the best than'],0,'تركيب the more... the better.'],
+  // B2 vocab
+  ['B2','vocab','Recording revenue when it is earned, not when cash is received, is the ___ basis.',['cash','accrual','budget','tax'],1,'Accrual basis يعني أساس الاستحقاق.'],
+  ['B2','vocab','A company that cannot pay its debts is ___.',['profitable','liquid','insolvent','audited'],2,'Insolvent يعني معسرة.'],
+  ['B2','vocab','The difference between actual results and the budget is a ___.',['variance','dividend','ledger','journal'],0,'Variance يعني انحراف.'],
+  ['B2','vocab','To reduce the value of an asset over its useful life is to ___ it.',['appreciate','depreciate','capitalize','write up'],1,'Depreciate يعني يستهلك أو يهلك الأصل.'],
+  // B2 reading
+  ['B2','reading','A profitable company can still face a liquidity crisis if most of its sales are on credit and suppliers demand immediate payment. What is the main point?',['Profit guarantees cash','Profit and cash are not the same','Credit sales are illegal','Suppliers never demand payment'],1,'الربحية مش معناها توفر سيولة.'],
+  ['B2','reading','Segregation of duties means no single employee controls a transaction from start to finish, which makes fraud harder to conceal. What is its purpose?',['To speed up payments','To reduce fraud risk','To increase sales','To avoid audits'],1,'فصل المهام بيقلل فرصة الغش.'],
+  ['B2','reading','As inflation rose, the company raised prices, but demand fell more than expected, so total revenue declined. Why did revenue decline?',['Prices were cut','Demand fell sharply','Inflation disappeared','Costs fell'],1,'الطلب نزل أكتر من المتوقع فالإيراد قل.'],
+  ['B2','reading','The supplier offered a 2% discount for payment within ten days; otherwise the full amount is due in thirty days. What happens if you pay on day twenty?',['You get the discount','You pay the full amount','You pay nothing','You pay double'],1,'الخصم للدفع خلال عشرة أيام بس.'],
+  // C1 grammar
+  ['C1','grammar','Hardly ___ the meeting started when the fire alarm rang.',['has','had','did','was'],1,'تركيب Hardly had... when.'],
+  ['C1','grammar','The report, ___ was submitted late, contained several errors.',['that','which','what','whose'],1,'جملة وصفية غير مقيدة بنستخدم which.'],
+  ['C1','grammar','She suggested ___ the deadline by two days.',['to extend','extend','extending','extended'],2,'Suggest بييجي بعدها فعل بـ ing.'],
+  ['C1','grammar','No sooner had we closed the books ___ the auditor called.',['when','then','than','that'],2,'تركيب No sooner... than.'],
+  // C1 vocab
+  ['C1','vocab','A possible obligation that depends on a future event is a ___ liability.',['current','contingent','secured','accrued'],1,'Contingent liability يعني التزام محتمل.'],
+  ['C1','vocab','Information is ___ if omitting it could influence users decisions.',['material','immaterial','audited','liquid'],0,'Material يعني جوهري أو مؤثر.'],
+  ['C1','vocab','To remove an uncollectible receivable from the accounts is to ___ it.',['write it off','carry it forward','capitalize it','accrue it'],0,'Write off يعني يشطب الدين.'],
+  ['C1','vocab','Using a contract to protect against price or currency risk is called ___.',['hedging','factoring','leasing','outsourcing'],0,'Hedging يعني التحوط.'],
+  // C1 reading
+  ['C1','reading','Applying IFRS often requires professional judgement, particularly when estimating fair values for assets that are rarely traded. What does the text imply?',['IFRS removes all judgement','Some IFRS estimates are subjective','Fair value is always observable','Rarely traded assets have no value'],1,'تقدير القيمة العادلة لأصول نادراً ما تتداول فيه حكم مهني.'],
+  ['C1','reading','Recurring losses and negative operating cash flows cast doubt on the company ability to continue as a going concern. What is in doubt?',['Its tax rate','Its ability to keep operating','Its product quality','Its market share only'],1,'الشك حوالين استمرارية الشركة.'],
+  ['C1','reading','Internal controls reduce risk but cannot eliminate it, especially when employees collude to bypass procedures. What is a limitation of controls?',['They cost nothing','Collusion can bypass them','They replace audits','They guarantee accuracy'],1,'التواطؤ ممكن يتجاوز الرقابة الداخلية.'],
+  ['C1','reading','By tightening credit terms, the firm shortened its cash conversion cycle, although it risked losing some price-sensitive customers. What was the trade-off?',['Faster cash versus possible lost customers','Higher profit versus lower tax','More inventory versus less debt','Lower prices versus higher volume'],0,'المفاضلة بين سيولة أسرع واحتمال خسارة عملاء.'],
+];
+const ENG_LEVELS = ['A1','A2','B1','B2','C1'];
+const ENG_SECTION_AR = { grammar: 'القواعد', vocab: 'المفردات', reading: 'القراءة' };
+const ENG_RECOMMEND = {
+  A1: 'ابدأ بأساسيات القواعد وكلمات يومية بسيطة، وذاكر 15 دقيقة كل يوم بجمل قصيرة عن شغلك.',
+  A2: 'ركز على الماضي والمقارنة وحروف الجر، وكلمات المحاسبة الأساسية من القاموس، واقرأ إيميلات قصيرة.',
+  B1: 'طوّر الكلام المنقول والمبني للمجهول، واقرأ تقارير وإيميلات شغل، وحل أسئلة CMA بالإنجليزي.',
+  B2: 'اشتغل على الجمل الشرطية المتقدمة ومصطلحات التقارير المالية، واقرأ مقالات محاسبية وحل بنك أسئلة CMA.',
+  C1: 'مستواك متقدم؛ حافظ عليه بقراءة معايير IFRS بالإنجليزي وكتابة إيميلات وتقارير مهنية.',
+};
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -865,6 +955,9 @@ export default function App() {
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
+  const [engTest, setEngTest] = useState(null);
+  const [engPicked, setEngPicked] = useState(null);
+  const [engLast, setEngLast] = useState(null);
   const [lessonEx, setLessonEx] = useState(null);
   // Current screen identity: calculator detail is a sub-screen of the calc list.
   const screenKey = tab === 'calc' && calc ? 'calc:' + calc : tab;
@@ -880,6 +973,7 @@ export default function App() {
   // Each new exam/exercise question (and the result screen) starts at top.
   useEffect(() => { if (tab === 'exam' && exam) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [exam?.idx, exam?.doneExam]);
   useEffect(() => { if (tab === 'lessonex' && lessonEx) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [lessonEx?.idx, lessonEx?.done]);
+  useEffect(() => { if (tab === 'english' && engTest) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [engTest?.idx, engTest?.done]);
   const num = (k) => parseFloat(String(inp[k] || '').replace(/,/g, '')) || 0;
   const setNum = (k, v) => {
     const clean = v.replace(/[^0-9.]/g, '');
@@ -893,6 +987,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) setDone(JSON.parse(v)); });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
     AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
+    AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
   }, []);
 
@@ -948,6 +1043,39 @@ export default function App() {
     setExamPicked(null);
     if (exam.idx + 1 < exam.qs.length) setExam({ ...exam, idx: exam.idx + 1, score: exam.score + (correct ? 1 : 0), results });
     else setExam({ ...exam, score: exam.score + (correct ? 1 : 0), results, doneExam: true });
+  };
+
+
+  const startEngTest = () => {
+    const qs = [];
+    ENG_LEVELS.forEach(level => {
+      ['grammar','vocab','reading'].forEach(section => {
+        const pool = shuffle(ENG_BANK.filter(q => q[0] === level && q[1] === section));
+        pool.slice(0, 2).forEach(q => {
+          const opts = shuffle(q[3].map((text, i) => ({ text, ok: i === q[4] })));
+          qs.push({ level: q[0], section: q[1], q: q[2], options: opts.map(o => o.text), answer: opts.findIndex(o => o.ok), why: q[5] });
+        });
+      });
+    });
+    setEngPicked(null);
+    setEngTest({ qs: shuffle(qs).sort((a, b) => ENG_LEVELS.indexOf(a.level) - ENG_LEVELS.indexOf(b.level)), idx: 0, score: 0, results: [], done: false });
+  };
+  const nextEng = () => {
+    const ex = engTest.qs[engTest.idx];
+    const correct = engPicked === ex.answer;
+    const results = engTest.results.concat([{ level: ex.level, section: ex.section, q: ex.q, chosen: ex.options[engPicked], right: ex.options[ex.answer], why: ex.why, correct }]);
+    const score = engTest.score + (correct ? 1 : 0);
+    setEngPicked(null);
+    if (engTest.idx + 1 < engTest.qs.length) { setEngTest({ ...engTest, idx: engTest.idx + 1, score, results }); return; }
+    let cefr = 'A1';
+    for (const level of ENG_LEVELS) {
+      const inLevel = results.filter(r => r.level === level);
+      if (inLevel.filter(r => r.correct).length >= 4) cefr = level; else break;
+    }
+    const last = { level: cefr, score, total: engTest.qs.length, date: new Date().toISOString().slice(0, 10) };
+    setEngLast(last);
+    AsyncStorage.setItem('mohasabaEnglishLevel', JSON.stringify(last));
+    setEngTest({ ...engTest, score, results, done: true, cefr });
   };
 
   const topicOf = (q) => {
@@ -1199,7 +1327,7 @@ export default function App() {
 
 
       {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(['lessons', 'exam', 'cma', 'dict', 'course'].includes(tab) ? 'edu' : 'home')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(['lessons', 'exam', 'cma', 'dict', 'course', 'english'].includes(tab) ? 'edu' : 'home')}>
           <Text style={styles.backTxt}>{'→'}</Text>
         </TouchableOpacity>
       )}
@@ -1263,6 +1391,11 @@ export default function App() {
               <Text style={styles.homeIcon}>{'📖'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
+              <Text style={styles.homeIcon}>{'🇬🇧'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'اختبار مستوى الإنجليزي' : 'English Level Test'}</Text>
+              <Text style={styles.homeSub}>{engLast ? 'مستواك: ' + engLast.level + ' • ' + engLast.score + '/' + engLast.total : '30 سؤال • A1–C1'}</Text>
             </TouchableOpacity>
           </View>
         </View></FadeIn>
@@ -1825,6 +1958,103 @@ export default function App() {
           </View>
         )}
 
+
+
+        {tab === 'english' && (
+          <View style={styles.card}>
+            {!engTest ? (
+              <View>
+                <Text style={styles.q}>{'🇬🇧 اختبار مستوى الإنجليزي'}</Text>
+                <Text style={styles.body}>{'30 سؤال في القواعد والمفردات والقراءة، من A1 لحد C1، وفيه أسئلة بمصطلحات محاسبية. من غير وقت محدد، وفي الآخر هتعرف مستواك ونقاط قوتك وضعفك.'}</Text>
+                {!!engLast && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'آخر نتيجة'}</Text><Text style={styles.resultValue}>{engLast.level}{' • '}{engLast.score}{'/'}{engLast.total}</Text></View>}
+                <TouchableOpacity style={styles.btn} onPress={startEngTest}>
+                  <Text style={styles.btnTxt}>{engLast ? 'اختبار جديد' : 'ابدأ الاختبار'}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : engTest.done ? (() => {
+              const sections = ['grammar','vocab','reading'].map(sec => {
+                const inSec = engTest.results.filter(r => r.section === sec);
+                const ok = inSec.filter(r => r.correct).length;
+                return { sec, ok, total: inSec.length, pct: inSec.length ? Math.round(ok / inSec.length * 100) : 0 };
+              });
+              const strengths = sections.filter(x => x.pct >= 70);
+              const weaknesses = sections.filter(x => x.pct < 70);
+              const weakest = sections.slice().sort((a, b) => a.pct - b.pct)[0];
+              return (
+              <View>
+                <Text style={styles.q}>{'📊 نتيجتك في الإنجليزي'}</Text>
+                <View style={{ backgroundColor: '#4c1d95', borderRadius: 18, padding: 22, alignItems: 'center', marginTop: 10 }}>
+                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'مستواك حسب CEFR'}</Text>
+                  <Text style={{ color: '#fff', fontSize: 56, fontWeight: '900' }}>{engTest.cefr}</Text>
+                  <Text style={{ color: '#fff', fontWeight: '700' }}>{engTest.score}{' من '}{engTest.qs.length}{' • '}{Math.round(engTest.score / engTest.qs.length * 100)}{'%'}</Text>
+                </View>
+                {sections.map(x => (
+                  <View key={x.sec} style={{ marginTop: 14 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <Text style={{ fontWeight: '800', color: '#1e1b4b' }}>{ENG_SECTION_AR[x.sec]}</Text>
+                      <Text style={{ fontWeight: '800', color: '#4c1d95' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
+                    </View>
+                    <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
+                      <View style={{ height: 10, width: x.pct + '%', backgroundColor: x.pct >= 70 ? '#16a34a' : x.pct >= 40 ? '#f59e0b' : '#dc2626', borderRadius: 999 }} />
+                    </View>
+                  </View>
+                ))}
+                <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'💪 نقاط قوتك'}</Text>
+                <Text style={styles.body}>{strengths.length ? strengths.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'لسه مفيش قسم وصل 70%، وده طبيعي في البداية.'}</Text>
+                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'🎯 محتاج شغل'}</Text>
+                <Text style={styles.body}>{weaknesses.length ? weaknesses.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'ممتاز، كل الأقسام فوق 70%.'}</Text>
+                <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 14 }}>
+                  <Text style={{ fontWeight: '900', color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 خطة المذاكرة'}</Text>
+                  <Text style={styles.body}>{ENG_RECOMMEND[engTest.cefr]}</Text>
+                  <Text style={styles.body}>{'ابدأ بأضعف قسم عندك: ' + ENG_SECTION_AR[weakest.sec] + '، وخصص له أول أسبوع.'}</Text>
+                </View>
+                {engTest.results.filter(r => !r.correct).length > 0 && (
+                  <View>
+                    <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'❌ أخطاؤك بالتفصيل'}</Text>
+                    {engTest.results.filter(r => !r.correct).map((r, i) => (
+                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
+                        <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
+                        <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
+                        <Text style={styles.body}>{r.why}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+                <TouchableOpacity style={styles.btn} onPress={startEngTest}>
+                  <Text style={styles.btnTxt}>{'🔄 اختبار جديد بأسئلة مختلفة'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setEngTest(null); setTab('edu'); }}>
+                  <Text style={styles.btnTxt}>{'→'}</Text>
+                </TouchableOpacity>
+              </View>
+              );
+            })() : (
+              <View>
+                <Text style={styles.meta}>{'سؤال '}{engTest.idx + 1}{' من '}{engTest.qs.length}{' • '}{ENG_SECTION_AR[engTest.qs[engTest.idx].section]}</Text>
+                <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 14 }}>
+                  <View style={{ height: 10, width: Math.round((engTest.idx + 1) / engTest.qs.length * 100) + '%', backgroundColor: '#7c3aed', borderRadius: 999 }} />
+                </View>
+                <Text style={[styles.q, { textAlign: 'left', writingDirection: 'ltr' }]}>{engTest.qs[engTest.idx].q}</Text>
+                {engTest.qs[engTest.idx].options.map((o, i) => (
+                  <TouchableOpacity key={i} style={[styles.opt, engPicked !== null && i === engTest.qs[engTest.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: '#dcfce7' }, engPicked !== null && i === engPicked && i !== engTest.qs[engTest.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: '#fee2e2' }]} onPress={() => { if (engPicked === null) setEngPicked(i); }}>
+                    <Text style={styles.optTxt}>{o}{engPicked !== null && i === engTest.qs[engTest.idx].answer ? ' ✅' : ''}{engPicked !== null && i === engPicked && i !== engTest.qs[engTest.idx].answer ? ' ❌' : ''}</Text>
+                  </TouchableOpacity>
+                ))}
+                {engPicked !== null && (
+                  <View>
+                    <View style={{ backgroundColor: engPicked === engTest.qs[engTest.idx].answer ? '#dcfce7' : '#fee2e2', borderRadius: 12, padding: 12, marginTop: 10 }}>
+                      <Text style={styles.body}>{engPicked === engTest.qs[engTest.idx].answer ? '✅ إجابة صح' : '❌ غلط، الصح: ' + engTest.qs[engTest.idx].options[engTest.qs[engTest.idx].answer]}</Text>
+                      <Text style={styles.body}>{engTest.qs[engTest.idx].why}</Text>
+                    </View>
+                    <TouchableOpacity style={styles.btn} onPress={nextEng}>
+                      <Text style={styles.btnTxt}>{engTest.idx + 1 < engTest.qs.length ? 'اللي بعده' : 'شوف نتيجتك'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
+          </View>
+        )}
 
         {tab === 'cma' && (
           <View>
