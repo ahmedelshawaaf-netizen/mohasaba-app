@@ -859,6 +859,9 @@ export default function App() {
   const [scanQuality, setScanQuality] = useState('high');
   const [scanOcr, setScanOcr] = useState('');
   const [scanBusy, setScanBusy] = useState('');
+  const [scanMsg, setScanMsg] = useState('');
+  const scanCameraRef = useRef(null);
+  const scanGalleryRef = useRef(null);
   const L = LESSONS;
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
@@ -1005,14 +1008,28 @@ export default function App() {
   const SCAN_FILTERS = [['original', 'أصلي'], ['bw', 'أبيض وأسود'], ['contrast', 'تحسين وضوح']];
   const scanFilterCss = (f) => f === 'bw' ? 'grayscale(1) contrast(1.35) brightness(1.08)' : f === 'contrast' ? 'contrast(1.45) brightness(1.06) saturate(1.05)' : 'none';
   const addScanImages = (uris) => setScanImages(prev => prev.concat(uris.map((uri, i) => ({ id: Date.now() + '-' + prev.length + '-' + i + '-' + Math.random(), uri, filter: 'contrast', rotation: 0 }))));
+  const handleScanFiles = (fileList, inputEl) => {
+    const files = Array.from(fileList || []).filter(f => !f.type || f.type.startsWith('image/'));
+    if (inputEl) inputEl.value = '';
+    if (!files.length) { setScanMsg('ما وصلتش صورة، حاول تاني'); return; }
+    setScanBusy('بنضيف الصورة…'); setScanMsg('');
+    let done = 0;
+    files.forEach(file => {
+      const finish = (uri) => { if (uri) addScanImages([uri]); done++; if (done >= files.length) { setScanBusy(''); setScanMsg('اتضافت ' + files.length + ' صورة ✅'); } };
+      try {
+        const r = new FileReader();
+        r.onload = () => finish(r.result);
+        r.onerror = () => { try { finish(URL.createObjectURL(file)); } catch (e) { finish(null); setScanMsg('الصورة ما اتقرتش، جرب صورة تانية'); } };
+        r.readAsDataURL(file);
+      } catch (e) {
+        try { finish(URL.createObjectURL(file)); } catch (e2) { finish(null); }
+      }
+    });
+  };
   const pickScanWeb = (capture) => {
-    const input = document.createElement('input');
-    input.type = 'file'; input.accept = 'image/*'; input.multiple = !capture;
-    if (capture) input.setAttribute('capture', 'environment');
-    input.onchange = () => {
-      const files = Array.from(input.files || []);
-      files.forEach(file => { const r = new FileReader(); r.onload = () => addScanImages([r.result]); r.readAsDataURL(file); });
-    };
+    const input = capture ? scanCameraRef.current : scanGalleryRef.current;
+    if (!input) { setScanMsg('خانة اختيار الصور مش جاهزة، حدث الصفحة وحاول تاني'); return; }
+    input.value = '';
     input.click();
   };
   const pickScanNative = async (camera) => {
@@ -1486,6 +1503,9 @@ export default function App() {
           <View>
             <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📷 ماسح PDF'}</Text>
             <Text style={styles.meta}>{'صور المستندات وحولها ملف PDF واحد، بفلاتر تحسين وضوح وتدوير وترتيب صفحات واستخراج نص'}</Text>
+            {Platform.OS === 'web' && React.createElement('input', { ref: scanCameraRef, type: 'file', accept: 'image/*', capture: 'environment', style: { display: 'none' }, onChange: (e) => handleScanFiles(e.target.files, e.target) })}
+            {Platform.OS === 'web' && React.createElement('input', { ref: scanGalleryRef, type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' }, onChange: (e) => handleScanFiles(e.target.files, e.target) })}
+            {!!scanMsg && <Text style={[styles.meta, { textAlign: 'center', fontWeight: '800', color: '#16a34a' }]}>{scanMsg}</Text>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0a1e5e' }]} onPress={() => pickScan(true)}><Text style={styles.btnTxt}>{'📸 تصوير'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#7c3aed' }]} onPress={() => pickScan(false)}><Text style={styles.btnTxt}>{'🖼️ اختيار صور'}</Text></TouchableOpacity>
