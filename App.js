@@ -512,14 +512,16 @@ export default function App() {
   const scrollRef = useRef(null);
   const scrollPos = useRef({});
   const tabRef = useRef('welcome');
+  const scrollLock = useRef(0);
+  const jumpTo = (y) => { const go = () => { if (scrollRef.current) scrollRef.current.scrollTo({ y, animated: false }); }; go(); requestAnimationFrame(go); setTimeout(go, 50); setTimeout(go, 150); };
   useEffect(() => {
     tabRef.current = tab;
-    const y = scrollPos.current[tab] || 0;
-    const t = setTimeout(() => { if (scrollRef.current) scrollRef.current.scrollTo({ y, animated: false }); }, 60);
-    return () => clearTimeout(t);
+    scrollLock.current = Date.now() + 350;
+    if (tab === 'lesson') { scrollPos.current['lesson'] = 0; jumpTo(0); }
+    else jumpTo(scrollPos.current[tab] || 0);
   }, [tab]);
   const [openLesson, setOpenLesson] = useState(null);
-  useEffect(() => { scrollPos.current['lesson'] = 0; if (tabRef.current === 'lesson' && scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); }, [openLesson?.id]);
+  useEffect(() => { if (openLesson) { scrollPos.current['lesson'] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } }, [openLesson?.id]);
   const [done, setDone] = useState({});
   const [cat, setCat] = useState('الكل');
   const [inp, setInp] = useState({});
@@ -649,7 +651,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#111827' }]}>
-      <ScrollView ref={scrollRef} onScroll={(e) => { scrollPos.current[tabRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      <ScrollView key={tab === 'lesson' ? 'lesson' : 'main'} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && tabRef.current !== 'lesson') scrollPos.current[tabRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
