@@ -892,9 +892,86 @@ const ENG_BANK = [
   ['C1','reading','Recurring losses and negative operating cash flows cast doubt on the company ability to continue as a going concern. What is in doubt?',['Its tax rate','Its ability to keep operating','Its product quality','Its market share only'],1,'الشك حوالين استمرارية الشركة.'],
   ['C1','reading','Internal controls reduce risk but cannot eliminate it, especially when employees collude to bypass procedures. What is a limitation of controls?',['They cost nothing','Collusion can bypass them','They replace audits','They guarantee accuracy'],1,'التواطؤ ممكن يتجاوز الرقابة الداخلية.'],
   ['C1','reading','By tightening credit terms, the firm shortened its cash conversion cycle, although it risked losing some price-sensitive customers. What was the trade-off?',['Faster cash versus possible lost customers','Higher profit versus lower tax','More inventory versus less debt','Lower prices versus higher volume'],0,'المفاضلة بين سيولة أسرع واحتمال خسارة عملاء.'],
+  // A1 listening
+  ['A1','listening','What time does the office open?',['At eight','At nine','At ten','At twelve'],1,'الصوت بيقول إن المكتب بيفتح الساعة تسعة.','The office opens at nine in the morning.'],
+  ['A1','listening','How much is the book?',['Five riyals','Fifteen riyals','Fifty riyals','Five hundred riyals'],2,'السعر اللي اتقال خمسين ريال.','This book costs fifty riyals.'],
+  ['A1','listening','Where is the manager?',['In the bank','In a meeting','At home','In the shop'],1,'المدير في اجتماع.','The manager is in a meeting now.'],
+  ['A1','listening','What does Sara want?',['Tea','Coffee','Water','Milk'],2,'سارة طلبت مية.','Sara would like a glass of water, please.'],
+  // A2 listening
+  ['A2','listening','Why is the train late?',['Bad weather','A strike','An accident','A holiday'],0,'التأخير بسبب الطقس السيئ.','The train is late because of the bad weather.'],
+  ['A2','listening','What will the man do tomorrow?',['Travel to Jeddah','Visit a client','Start a new job','Buy a car'],1,'هيزور عميل بكرة.','Tomorrow I am going to visit an important client.'],
+  ['A2','listening','How did the woman pay?',['By cash','By card','By cheque','By transfer'],3,'دفعت بتحويل بنكي.','She paid the invoice by bank transfer yesterday.'],
+  ['A2','listening','What is the problem with the computer?',['It is too old','The screen is broken','It will not start','It is very slow'],2,'الكمبيوتر مش بيشتغل.','I press the button, but the computer will not start.'],
+  // B1 listening
+  ['B1','listening','Why was the meeting postponed?',['The room was busy','The manager was ill','The report was ready','It was a holiday'],1,'الاجتماع اتأجل لمرض المدير.','We postponed the meeting because the manager was ill.'],
+  ['B1','listening','What does the speaker suggest?',['Hiring more staff','Reducing prices','Checking invoices twice','Closing the branch'],2,'الاقتراح مراجعة الفواتير مرتين.','To avoid errors, I suggest checking every invoice twice.'],
+  ['B1','listening','How long has Omar worked there?',['Two years','Three years','Five years','Ten years'],2,'عمر شغال هناك من خمس سنين.','Omar joined the company five years ago and still works there.'],
+  ['B1','listening','What happened to sales last month?',['They fell slightly','They stayed the same','They rose by twenty percent','They doubled'],2,'المبيعات زادت عشرين في المية.','Sales rose by twenty percent last month compared with June.'],
+  // B2 listening
+  ['B2','listening','What is the main reason for the profit decline?',['Lower demand','Higher energy costs','A new tax','Currency losses'],1,'السبب الرئيسي ارتفاع تكاليف الطاقة.','Although demand remained stable, higher energy costs caused profits to decline.'],
+  ['B2','listening','What does the speaker imply about the new system?',['It is perfect','It needs more testing','It is too cheap','It will be cancelled'],1,'النظام محتاج اختبار أكتر قبل الاعتماد عليه.','The new system is promising, but we should test it thoroughly before relying on it.'],
+  ['B2','listening','What will happen if payments are delayed again?',['The supplier may stop deliveries','Prices will fall','The contract will expand','Staff will be promoted'],0,'المورد ممكن يوقف التسليم.','If payments are delayed again, the supplier may suspend further deliveries.'],
+  ['B2','listening','Why did the company change auditors?',['To reduce fees only','To improve independence','Because of a merger','The old auditor retired'],1,'التغيير لتحسين الاستقلالية.','The board changed auditors to strengthen independence and public confidence.'],
+  // C1 listening
+  ['C1','listening','What concern does the speaker raise?',['Growth is too fast','Estimates may be overly optimistic','Taxes are too low','Staff lack training'],1,'القلق إن التقديرات متفائلة زيادة.','My concern is that the forecasts rest on assumptions that may prove overly optimistic.'],
+  ['C1','listening','What does the speaker recommend?',['Immediate expansion','A phased approach','Cutting all costs','Ignoring the risk'],1,'التوصية بالتطبيق على مراحل.','Rather than expanding immediately, I recommend a phased approach that limits our exposure.'],
+  ['C1','listening','How does the speaker view the regulation?',['Entirely harmful','Necessary but burdensome','Irrelevant','Easy to implement'],1,'شايفها ضرورية لكنها عبء.','The regulation is necessary, albeit burdensome for smaller firms.'],
+  ['C1','listening','What is implied about the merger?',['It has already failed','Its benefits are uncertain','It needs no approval','It will cut all jobs'],1,'فوايد الاندماج لسه مش مؤكدة.','Whether the merger will deliver the promised synergies remains far from certain.'],
+  // A1 language use
+  ['A1','use','You meet your manager in the morning. You say: ___',['Good night','Good morning','Goodbye','See you yesterday'],1,'تحية الصباح Good morning.'],
+  ['A1','use','___ you help me, please?',['Are','Can','Is','Does'],1,'طلب المساعدة بـ Can you.'],
+  ['A1','use','Thank you very much. — ___',['You are welcome','I am fine','Yes, please','Excuse me'],0,'الرد على الشكر You are welcome.'],
+  ['A1','use','Excuse me, ___ is the bank?',['when','who','where','what'],2,'السؤال عن المكان بـ where.'],
+  // A2 language use
+  ['A2','use','Would you like some coffee? — ___',['Yes, please','Yes, I am','No, I do not coffee','I like yesterday'],0,'قبول العرض بـ Yes, please.'],
+  ['A2','use','I am sorry I am late. — ___',['Never mind','You are welcome','Good luck','Well done'],0,'Never mind يعني ولا يهمك.'],
+  ['A2','use','How about ___ lunch together?',['have','having','to having','had'],1,'بعد How about بييجي فعل بـ ing.'],
+  ['A2','use','Could you speak more ___, please? I cannot follow you.',['slow','slowly','slower yesterday','slowest'],1,'بنستخدم الحال slowly لوصف الفعل.'],
+  // B1 language use
+  ['B1','use','I wonder if you could ___ me the report today.',['send','sending','sent','to sending'],0,'طلب مهذب: could you send.'],
+  ['B1','use','We need to ___ a decision before Friday.',['do','make','take a decision yesterday','give'],1,'تعبير ثابت make a decision.'],
+  ['B1','use','The meeting was put ___ until next week.',['off','out','up with','down to'],0,'Put off يعني يؤجل.'],
+  ['B1','use','Please keep me ___ about any changes.',['inform','informed','informing yesterday','information'],1,'Keep me informed يعني خليني على اطلاع.'],
+  // B2 language use
+  ['B2','use','I would rather we ___ the figures again before signing.',['check','checked','checking','to check'],1,'Would rather + فاعل + ماضي للتفضيل.'],
+  ['B2','use','The proposal is worth ___.',['consider','considering','to considering','considered yesterday'],1,'Worth بييجي بعدها فعل بـ ing.'],
+  ['B2','use','He denied ___ the money.',['take','to take','taking','took'],2,'Deny بييجي بعدها فعل بـ ing.'],
+  ['B2','use','We look forward to ___ from you.',['hear','hearing','heard','be heard yesterday'],1,'Look forward to + فعل بـ ing.'],
+  // C1 language use
+  ['C1','use','Only after the audit ___ the true position.',['we understood','did we understand','we did understood','understood we did'],1,'بعد Only after بيحصل قلب: did we understand.'],
+  ['C1','use','The figures, ___ impressive, do not tell the whole story.',['however','whatever','whereas','moreover'],0,'However impressive يعني مهما كانت مبهرة.'],
+  ['C1','use','He is thought ___ the country last night.',['leave','to have left','leaving yesterday','left'],1,'المبني للمجهول مع حدث سابق: to have left.'],
+  ['C1','use','Little ___ that the decision would prove so costly.',['they knew','did they know','they did knew','knew they did'],1,'بعد Little بيحصل قلب: did they know.'],
+  // A1 writing rules
+  ['A1','writing','Which sentence is correct?',['i live in dammam.','I live in Dammam.','I live in dammam','i Live in Dammam'],1,'بداية الجملة والمدينة بحرف كبير وفي نقطة في الآخر.'],
+  ['A1','writing','Which is correct?',['My name is Ahmed.','My name is ahmed.','my name is Ahmed','My Name Is Ahmed.'],0,'اسم الشخص يبدأ بحرف كبير.'],
+  ['A1','writing','Choose the correct sentence.',['She dont work here.','She does not work here.','She does not works here.','She not work here.'],1,'النفي الصحيح does not work.'],
+  ['A1','writing','Which spelling is correct?',['acountant','accountant','acountent','accountent'],1,'إملاء accountant بحرفين c.'],
+  // A2 writing rules
+  ['A2','writing','Which sentence is correct?',['Yesterday I go to work.','Yesterday I went to work.','Yesterday I goes to work.','Yesterday I gone to work.'],1,'Yesterday تحتاج ماضي went.'],
+  ['A2','writing','Choose the correct punctuation.',['Dear Sir, I am writing to apply.','Dear Sir I am, writing to apply.','Dear, Sir I am writing, to apply.','Dear Sir; I am writing, to apply'],0,'الفاصلة بعد التحية في الإيميل الرسمي.'],
+  ['A2','writing','Which spelling is correct?',['seperate','separate','separete','seperete'],1,'إملاء separate الصحيح.'],
+  ['A2','writing','Which sentence is correct?',['There is many invoices.','There are many invoices.','There are much invoices.','There is much invoices.'],1,'الجمع many invoices يحتاج are.'],
+  // B1 writing rules
+  ['B1','writing','Which sentence is best for a formal email?',['Send me the file now.','Could you please send me the file?','Give file please.','I want the file.'],1,'الطلب المهذب أنسب للإيميل الرسمي.'],
+  ['B1','writing','Choose the correct sentence.',['The data shows a clear trend.','The data show a clear trend yesterday only.','The datas shows a trend.','Data shows trend clear.'],0,'Data shows مقبولة في الاستخدام الشائع للتقارير.'],
+  ['B1','writing','Which spelling is correct?',['occured','occurred','ocurred','occurrred'],1,'Occurred بحرفين c وحرفين r.'],
+  ['B1','writing','Choose the correct sentence.',['Neither the manager nor the assistants was present.','Neither the manager nor the assistants were present.','Neither manager nor assistants is present yesterday.','Neither the manager or assistants were present.'],1,'الفعل يتبع الأقرب assistants فبنستخدم were.'],
+  // B2 writing rules
+  ['B2','writing','Which sentence is most concise and formal?',['Due to the fact that costs rose, profit fell.','Because costs rose, profit fell.','In light of the fact that costs rose, profit fell down.','Costs rose, so profit fell down.'],1,'Because أوضح وأقصر من Due to the fact that.'],
+  ['B2','writing','Choose the correct sentence.',['The committee have reached its decision.','The committee has reached its decision.','The committee has reached their decision yesterday only.','Committee reached decision its.'],1,'Committee كوحدة واحدة تاخد has وits.'],
+  ['B2','writing','Which is correct?',['Its a good result.','It is a good result.','Its is a good result.','It good result.'],1,'It is هي الصيغة الصحيحة هنا.'],
+  ['B2','writing','Choose the best linking word: Sales rose; ___, profit fell.',['therefore','however','moreover','consequently'],1,'However بتعبر عن تناقض.'],
+  // C1 writing rules
+  ['C1','writing','Which sentence avoids ambiguity best?',['The auditor told the manager he had made an error.','The auditor told the manager that the manager had made an error.','He told him he erred.','The manager was told an error was made by him.'],1,'تحديد الفاعل يزيل اللبس.'],
+  ['C1','writing','Choose the correct sentence.',['Each of the reports were reviewed.','Each of the reports was reviewed.','Each reports was reviewed.','Each of report were reviewed.'],1,'Each مفردة فتاخد was.'],
+  ['C1','writing','Which spelling is correct?',['accomodate','accommodate','acommodate','accommodete'],1,'Accommodate بحرفين c وحرفين m.'],
+  ['C1','writing','Choose the most formal closing for an email beginning Dear Ms Smith,',['Best wishes,','Yours sincerely,','See you,','Cheers,'],1,'مع اسم محدد بنستخدم Yours sincerely.'],
 ];
 const ENG_LEVELS = ['A1','A2','B1','B2','C1'];
-const ENG_SECTION_AR = { grammar: 'القواعد', vocab: 'المفردات', reading: 'القراءة' };
+const ENG_SECTIONS = ['listening','reading','grammar','vocab','use','writing'];
+const ENG_SECTION_AR = { listening: 'الاستماع', reading: 'القراءة', grammar: 'الجرامر', vocab: 'المفردات', use: 'استخدام اللغة', writing: 'قواعد الكتابة' };
+const ENG_SECTION_ICON = { listening: '🎧', reading: '📖', grammar: '🧩', vocab: '🔤', use: '💬', writing: '✍️' };
 const ENG_RECOMMEND = {
   A1: 'ابدأ بأساسيات القواعد وكلمات يومية بسيطة، وذاكر 15 دقيقة كل يوم بجمل قصيرة عن شغلك.',
   A2: 'ركز على الماضي والمقارنة وحروف الجر، وكلمات المحاسبة الأساسية من القاموس، واقرأ إيميلات قصيرة.',
@@ -956,7 +1033,8 @@ export default function App() {
   const CL = CMA_LESSONS;
   const [exam, setExam] = useState(null);
   const [engTest, setEngTest] = useState(null);
-  const [engPicked, setEngPicked] = useState(null);
+  const [engSaved, setEngSaved] = useState(null);
+  const [engFinishWarn, setEngFinishWarn] = useState(false);
   const [engLast, setEngLast] = useState(null);
   const [lessonEx, setLessonEx] = useState(null);
   // Current screen identity: calculator detail is a sub-screen of the calc list.
@@ -987,6 +1065,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) setDone(JSON.parse(v)); });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) setFavs(JSON.parse(v)); });
     AsyncStorage.getItem('user').then(v => { if (v) { setUser(JSON.parse(v)); setTab('home'); } });
+    AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { setExpenses(JSON.parse(v)); } catch (e) {} } });
   }, []);
@@ -1046,27 +1125,76 @@ export default function App() {
   };
 
 
+  const speakEng = (text) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      const u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      const voice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) || window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (voice) u.voice = voice;
+      window.speechSynthesis.speak(u);
+    } else {
+      Alert.alert('الاستماع', 'تشغيل الصوت متاح في نسخة الويب حالياً.');
+    }
+  };
+  const saveEngProgress = (test) => {
+    if (!test || test.done) return;
+    const saved = { qs: test.qs, idx: test.idx, answers: test.answers, savedAt: new Date().toISOString() };
+    setEngSaved(saved);
+    AsyncStorage.setItem('mohasabaEnglishProgress', JSON.stringify(saved));
+  };
   const startEngTest = () => {
     const qs = [];
-    ENG_LEVELS.forEach(level => {
-      ['grammar','vocab','reading'].forEach(section => {
+    ENG_SECTIONS.forEach(section => {
+      ENG_LEVELS.forEach(level => {
         const pool = shuffle(ENG_BANK.filter(q => q[0] === level && q[1] === section));
-        pool.slice(0, 2).forEach(q => {
-          const opts = shuffle(q[3].map((text, i) => ({ text, ok: i === q[4] })));
-          qs.push({ level: q[0], section: q[1], q: q[2], options: opts.map(o => o.text), answer: opts.findIndex(o => o.ok), why: q[5] });
-        });
+        const q = pool[0];
+        if (!q) return;
+        const opts = shuffle(q[3].map((text, i) => ({ text, ok: i === q[4] })));
+        qs.push({ level: q[0], section: q[1], q: q[2], options: opts.map(o => o.text), answer: opts.findIndex(o => o.ok), why: q[5], audio: q[6] || null });
       });
     });
-    setEngPicked(null);
-    setEngTest({ qs: shuffle(qs).sort((a, b) => ENG_LEVELS.indexOf(a.level) - ENG_LEVELS.indexOf(b.level)), idx: 0, score: 0, results: [], done: false });
+    const test = { qs, idx: 0, answers: Array(qs.length).fill(null), done: false };
+    setEngFinishWarn(false);
+    setEngTest(test);
+    saveEngProgress(test);
   };
-  const nextEng = () => {
-    const ex = engTest.qs[engTest.idx];
-    const correct = engPicked === ex.answer;
-    const results = engTest.results.concat([{ level: ex.level, section: ex.section, q: ex.q, chosen: ex.options[engPicked], right: ex.options[ex.answer], why: ex.why, correct }]);
-    const score = engTest.score + (correct ? 1 : 0);
-    setEngPicked(null);
-    if (engTest.idx + 1 < engTest.qs.length) { setEngTest({ ...engTest, idx: engTest.idx + 1, score, results }); return; }
+  const resumeEngTest = () => {
+    if (!engSaved || !engSaved.qs) return;
+    setEngFinishWarn(false);
+    setEngTest({ qs: engSaved.qs, idx: Math.min(engSaved.idx || 0, engSaved.qs.length - 1), answers: engSaved.answers || Array(engSaved.qs.length).fill(null), done: false });
+  };
+  const answerEng = (i) => {
+    const answers = engTest.answers.slice();
+    answers[engTest.idx] = i;
+    const test = { ...engTest, answers };
+    setEngFinishWarn(false);
+    setEngTest(test);
+    saveEngProgress(test);
+  };
+  const goEng = (idx) => {
+    const next = Math.max(0, Math.min(idx, engTest.qs.length - 1));
+    const test = { ...engTest, idx: next };
+    setEngFinishWarn(false);
+    setEngTest(test);
+    saveEngProgress(test);
+  };
+  const saveExitEng = () => {
+    saveEngProgress(engTest);
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
+    setEngTest(null);
+    setTab('edu');
+  };
+  const finishEng = (force) => {
+    const unanswered = engTest.answers.filter(a => a === null).length;
+    if (unanswered > 0 && !force) { setEngFinishWarn(true); return; }
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
+    const results = engTest.qs.map((ex, i) => {
+      const picked = engTest.answers[i];
+      return { level: ex.level, section: ex.section, q: ex.q, audio: ex.audio, chosen: picked === null ? 'بدون إجابة' : ex.options[picked], right: ex.options[ex.answer], why: ex.why, correct: picked === ex.answer };
+    });
+    const score = results.filter(r => r.correct).length;
     let cefr = 'A1';
     for (const level of ENG_LEVELS) {
       const inLevel = results.filter(r => r.level === level);
@@ -1074,7 +1202,10 @@ export default function App() {
     }
     const last = { level: cefr, score, total: engTest.qs.length, date: new Date().toISOString().slice(0, 10) };
     setEngLast(last);
+    setEngSaved(null);
     AsyncStorage.setItem('mohasabaEnglishLevel', JSON.stringify(last));
+    AsyncStorage.removeItem('mohasabaEnglishProgress');
+    setEngFinishWarn(false);
     setEngTest({ ...engTest, score, results, done: true, cefr });
   };
 
@@ -1965,14 +2096,32 @@ export default function App() {
             {!engTest ? (
               <View>
                 <Text style={styles.q}>{'🇬🇧 اختبار مستوى الإنجليزي'}</Text>
-                <Text style={styles.body}>{'30 سؤال في القواعد والمفردات والقراءة، من A1 لحد C1، وفيه أسئلة بمصطلحات محاسبية. من غير وقت محدد، وفي الآخر هتعرف مستواك ونقاط قوتك وضعفك.'}</Text>
+                <Text style={styles.body}>{'اختبار من 30 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث.'}</Text>
+                <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 10 }}>
+                  <Text style={{ fontWeight: '900', color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
+                  {ENG_SECTIONS.map(sec => (
+                    <Text key={sec} style={[styles.body, { marginTop: 4 }]}>{ENG_SECTION_ICON[sec] + ' ' + ENG_SECTION_AR[sec] + ' — 5 أسئلة'}</Text>
+                  ))}
+                  <Text style={[styles.body, { marginTop: 10 }]}>{'تقدر ترجع للي قبله وتغير إجابتك، والتصحيح بيظهر في الآخر بس. وتقدر تحفظ وتخرج وتكمل بعدين من نفس المكان.'}</Text>
+                </View>
                 {!!engLast && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'آخر نتيجة'}</Text><Text style={styles.resultValue}>{engLast.level}{' • '}{engLast.score}{'/'}{engLast.total}</Text></View>}
+                {!!engSaved && (
+                  <View>
+                    <View style={[styles.resultBox, { backgroundColor: '#fef3c7' }]}>
+                      <Text style={[styles.resultLabel, { color: '#92400e' }]}>{'عندك اختبار محفوظ'}</Text>
+                      <Text style={styles.resultValue}>{(engSaved.answers || []).filter(a => a !== null).length}{'/'}{engSaved.qs.length}</Text>
+                    </View>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={resumeEngTest}>
+                      <Text style={styles.btnTxt}>{'▶️ كمّل الاختبار المحفوظ'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
                 <TouchableOpacity style={styles.btn} onPress={startEngTest}>
-                  <Text style={styles.btnTxt}>{engLast ? 'اختبار جديد' : 'ابدأ الاختبار'}</Text>
+                  <Text style={styles.btnTxt}>{engSaved ? 'ابدأ اختبار جديد من الأول' : (engLast ? 'اختبار جديد' : 'ابدأ الاختبار')}</Text>
                 </TouchableOpacity>
               </View>
             ) : engTest.done ? (() => {
-              const sections = ['grammar','vocab','reading'].map(sec => {
+              const sections = ENG_SECTIONS.map(sec => {
                 const inSec = engTest.results.filter(r => r.section === sec);
                 const ok = inSec.filter(r => r.correct).length;
                 return { sec, ok, total: inSec.length, pct: inSec.length ? Math.round(ok / inSec.length * 100) : 0 };
@@ -1991,7 +2140,7 @@ export default function App() {
                 {sections.map(x => (
                   <View key={x.sec} style={{ marginTop: 14 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ fontWeight: '800', color: '#1e1b4b' }}>{ENG_SECTION_AR[x.sec]}</Text>
+                      <Text style={{ fontWeight: '800', color: '#1e1b4b' }}>{ENG_SECTION_ICON[x.sec] + ' ' + ENG_SECTION_AR[x.sec]}</Text>
                       <Text style={{ fontWeight: '800', color: '#4c1d95' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
                     </View>
                     <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
@@ -2008,18 +2157,15 @@ export default function App() {
                   <Text style={styles.body}>{ENG_RECOMMEND[engTest.cefr]}</Text>
                   <Text style={styles.body}>{'ابدأ بأضعف قسم عندك: ' + ENG_SECTION_AR[weakest.sec] + '، وخصص له أول أسبوع.'}</Text>
                 </View>
-                {engTest.results.filter(r => !r.correct).length > 0 && (
-                  <View>
-                    <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'❌ أخطاؤك بالتفصيل'}</Text>
-                    {engTest.results.filter(r => !r.correct).map((r, i) => (
-                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
-                        <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
-                        <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
-                        <Text style={styles.body}>{r.why}</Text>
-                      </View>
-                    ))}
+                <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'📝 مراجعة كل الأسئلة'}</Text>
+                {engTest.results.map((r, i) => (
+                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: r.correct ? '#f0fdf4' : '#fef2f2' }]}>
+                    <Text style={[styles.resultLabel, { color: r.correct ? '#166534' : '#991b1b', textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{(i + 1) + '. ' + (r.correct ? '✅ ' : '❌ ') + r.q}</Text>
+                    {!!r.audio && <Text style={[styles.body, { textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{'🎧 ' + r.audio}</Text>}
+                    <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
+                    <Text style={styles.body}>{r.why}</Text>
                   </View>
-                )}
+                ))}
                 <TouchableOpacity style={styles.btn} onPress={startEngTest}>
                   <Text style={styles.btnTxt}>{'🔄 اختبار جديد بأسئلة مختلفة'}</Text>
                 </TouchableOpacity>
@@ -2028,31 +2174,71 @@ export default function App() {
                 </TouchableOpacity>
               </View>
               );
-            })() : (
+            })() : (() => {
+              const cur = engTest.qs[engTest.idx];
+              const answered = engTest.answers.filter(a => a !== null).length;
+              const unanswered = engTest.qs.length - answered;
+              return (
               <View>
-                <Text style={styles.meta}>{'سؤال '}{engTest.idx + 1}{' من '}{engTest.qs.length}{' • '}{ENG_SECTION_AR[engTest.qs[engTest.idx].section]}</Text>
-                <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 14 }}>
-                  <View style={{ height: 10, width: Math.round((engTest.idx + 1) / engTest.qs.length * 100) + '%', backgroundColor: '#7c3aed', borderRadius: 999 }} />
+                <Text style={styles.meta}>{'سؤال '}{engTest.idx + 1}{' من '}{engTest.qs.length}{' • '}{ENG_SECTION_ICON[cur.section] + ' ' + ENG_SECTION_AR[cur.section]}{' • أجبت عن '}{answered}</Text>
+                <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 12 }}>
+                  <View style={{ height: 10, width: Math.round(answered / engTest.qs.length * 100) + '%', backgroundColor: '#7c3aed', borderRadius: 999 }} />
                 </View>
-                <Text style={[styles.q, { textAlign: 'left', writingDirection: 'ltr' }]}>{engTest.qs[engTest.idx].q}</Text>
-                {engTest.qs[engTest.idx].options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, engPicked !== null && i === engTest.qs[engTest.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: '#dcfce7' }, engPicked !== null && i === engPicked && i !== engTest.qs[engTest.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: '#fee2e2' }]} onPress={() => { if (engPicked === null) setEngPicked(i); }}>
-                    <Text style={styles.optTxt}>{o}{engPicked !== null && i === engTest.qs[engTest.idx].answer ? ' ✅' : ''}{engPicked !== null && i === engPicked && i !== engTest.qs[engTest.idx].answer ? ' ❌' : ''}</Text>
-                  </TouchableOpacity>
-                ))}
-                {engPicked !== null && (
-                  <View>
-                    <View style={{ backgroundColor: engPicked === engTest.qs[engTest.idx].answer ? '#dcfce7' : '#fee2e2', borderRadius: 12, padding: 12, marginTop: 10 }}>
-                      <Text style={styles.body}>{engPicked === engTest.qs[engTest.idx].answer ? '✅ إجابة صح' : '❌ غلط، الصح: ' + engTest.qs[engTest.idx].options[engTest.qs[engTest.idx].answer]}</Text>
-                      <Text style={styles.body}>{engTest.qs[engTest.idx].why}</Text>
-                    </View>
-                    <TouchableOpacity style={styles.btn} onPress={nextEng}>
-                      <Text style={styles.btnTxt}>{engTest.idx + 1 < engTest.qs.length ? 'اللي بعده' : 'شوف نتيجتك'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+                  {engTest.qs.map((q, i) => (
+                    <TouchableOpacity key={i} onPress={() => goEng(i)} style={{ width: 34, height: 34, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: i === engTest.idx ? '#4c1d95' : (engTest.answers[i] !== null ? '#ddd6fe' : '#f3f4f6'), borderWidth: 1, borderColor: '#e7e2f7' }}>
+                      <Text style={{ fontWeight: '800', color: i === engTest.idx ? '#fff' : '#4c1d95' }}>{i + 1}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                {cur.section === 'listening' && (
+                  <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginBottom: 12, alignItems: 'center' }}>
+                    <Text style={[styles.body, { marginTop: 0 }]}>{'اسمع الجملة وبعدين اختار الإجابة. تقدر تعيد التشغيل.'}</Text>
+                    <TouchableOpacity style={[styles.btn, { alignSelf: 'stretch' }]} onPress={() => speakEng(cur.audio)}>
+                      <Text style={styles.btnTxt}>{'🔊 شغّل الصوت'}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280', alignSelf: 'stretch' }]} onPress={() => speakEng(cur.audio)}>
+                      <Text style={styles.btnTxt}>{'🔁 إعادة الاستماع'}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
+                <Text style={[styles.q, { textAlign: 'left', writingDirection: 'ltr' }]}>{cur.q}</Text>
+                {cur.options.map((o, i) => (
+                  <TouchableOpacity key={i} style={[styles.opt, engTest.answers[engTest.idx] === i && { borderWidth: 3, borderColor: '#7c3aed', backgroundColor: '#ede9fe' }]} onPress={() => answerEng(i)}>
+                    <Text style={styles.optTxt}>{o}</Text>
+                  </TouchableOpacity>
+                ))}
+                {engFinishWarn && (
+                  <View style={{ backgroundColor: '#fef3c7', borderRadius: 12, padding: 12, marginTop: 12 }}>
+                    <Text style={[styles.body, { marginTop: 0 }]}>{'لسه فيه ' + unanswered + ' سؤال من غير إجابة. راجعهم من أرقام الأسئلة فوق، أو انهي الاختبار رغم كده.'}</Text>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => finishEng(true)}>
+                      <Text style={styles.btnTxt}>{'إنهاء رغم الأسئلة الناقصة'}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+                  <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: engTest.idx === 0 ? '#d1d5db' : '#6b7280' }]} onPress={() => engTest.idx > 0 && goEng(engTest.idx - 1)}>
+                    <Text style={styles.btnTxt}>{'السابق'}</Text>
+                  </TouchableOpacity>
+                  {engTest.idx + 1 < engTest.qs.length ? (
+                    <TouchableOpacity style={[styles.btn, { flex: 1 }]} onPress={() => goEng(engTest.idx + 1)}>
+                      <Text style={styles.btnTxt}>{'اللي بعده'}</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#059669' }]} onPress={() => finishEng(false)}>
+                      <Text style={styles.btnTxt}>{'إنهاء وشوف نتيجتك'}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+                {engTest.idx + 1 === engTest.qs.length && unanswered === 0 && (
+                  <Text style={[styles.body, { textAlign: 'center' }]}>{'جاوبت على كل الأسئلة ✅'}</Text>
+                )}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#f59e0b' }]} onPress={saveExitEng}>
+                  <Text style={styles.btnTxt}>{'💾 حفظ وخروج — كمّل بعدين'}</Text>
+                </TouchableOpacity>
               </View>
-            )}
+              );
+            })()}
           </View>
         )}
 
