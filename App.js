@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput, Linking, Animated, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
@@ -1068,7 +1068,9 @@ export default function App() {
             <Text style={styles.cardTitle}>{l.title}</Text>
             {!l.id.startsWith('c') && (
               <View style={{ height: 220, borderRadius: 16, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
-                <WebView source={{ uri: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />
+                {Platform.OS === 'web'
+                  ? React.createElement('iframe', { src: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي'), style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
+                  : <WebView source={{ uri: 'https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent('شرح ' + l.title.replace(/^[0-9]+[)] /, '') + ' محاسبة بالعربي') }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
               </View>
             )}
             {!l.id.startsWith('c') && <Text style={styles.meta}>{'مساحة التعلّم • تحكّم في مشاهدتك من المشغل: إيقاف، رجوع، سرعة، تكبير'}</Text>}
