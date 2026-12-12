@@ -128,6 +128,11 @@ function LineIcon({ name, color, size }) {
     <View style={{ width: z * 0.66, height: z * 0.66, borderRadius: z * 0.33, ...line }} />
     <View style={{ width: z * 0.42, height: 3, backgroundColor: c, transform: [{ rotate: '45deg' }], marginTop: -1, marginLeft: z * 0.5 }} />
   </View>);
+  if (name === 'calc') return (<View style={{ width: z * 0.78, height: z, borderRadius: 3, paddingTop: 4, alignItems: 'center', gap: 3, ...line }}>
+    <View style={{ width: z * 0.5, height: 3, backgroundColor: c }} />
+    <View style={{ flexDirection: 'row', gap: 4 }}><View style={{ width: 3, height: 3, backgroundColor: c }} /><View style={{ width: 3, height: 3, backgroundColor: c }} /><View style={{ width: 3, height: 3, backgroundColor: c }} /></View>
+    <View style={{ flexDirection: 'row', gap: 4 }}><View style={{ width: 3, height: 3, backgroundColor: c }} /><View style={{ width: 3, height: 3, backgroundColor: c }} /><View style={{ width: 3, height: 3, backgroundColor: c }} /></View>
+  </View>);
   if (name === 'target') return (<View style={{ ...box, borderRadius: z / 2, ...line }}>
     <View style={{ width: z * 0.42, height: z * 0.42, borderRadius: z * 0.21, ...line }} />
   </View>);
@@ -7787,6 +7792,38 @@ export default function App() {
       )}
     </View>
   );
+  const SettingsGroup = ({ title, sub, children }) => (
+    <View style={{ marginTop: 22 }}>
+      <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', marginBottom: 4 }}>{title}</Text>
+      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#8b8fc7' : '#8a8aa3', textAlign: 'right', writingDirection: 'rtl', marginBottom: 9 }}>{sub}</Text>}
+      <View style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, overflow: 'hidden' }}>{children}</View>
+    </View>
+  );
+  const SettingsRow = ({ icon, title, sub, value, onPress, last, children }) => {
+    const inner = (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, paddingHorizontal: 16, minHeight: 68, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#26215c' : '#eeeef6' }}>
+        <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: dark ? '#241b52' : '#f1efff', alignItems: 'center', justifyContent: 'center' }}><LineIcon name={icon} color={dark ? '#c4b5fd' : '#6d28d9'} size={21} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+          {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18, marginTop: 2 }}>{sub}</Text>}
+        </View>
+        {children || (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{!!value && <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#77778f' }}>{value}</Text>}<Text style={{ fontSize: 22, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{'‹'}</Text></View>)}
+      </View>
+    );
+    return onPress ? <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>{inner}</TouchableOpacity> : inner;
+  };
+  const TogglePill = ({ on, onPress, label }) => (
+    <TouchableOpacity onPress={onPress} accessibilityRole='switch' accessibilityLabel={label} accessibilityState={{ checked: !!on }} style={{ width: 54, height: 32, borderRadius: 16, padding: 3, backgroundColor: on ? '#6d28d9' : (dark ? '#312e81' : '#d9d9e8'), alignItems: on ? 'flex-start' : 'flex-end', justifyContent: 'center' }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' }} />
+    </TouchableOpacity>
+  );
+  const CalcMini = ({ title, sub, calcKey }) => (
+    <TouchableOpacity onPress={() => { setCalc(calcKey); setTab('calc'); }} accessibilityRole='button' accessibilityLabel={title} style={{ width: '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, padding: 14, minHeight: 104 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><LineIcon name={'calc'} color={dark ? '#c4b5fd' : '#6d28d9'} size={21} /><Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{'‹'}</Text></View>
+      <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 10 }}>{title}</Text>
+      <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 }}>{sub}</Text>
+    </TouchableOpacity>
+  );
   const KpiCard = ({ label, value, sub, wide, children }) => (
     <View style={{ width: wide ? '100%' : '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, padding: 14, minHeight: wide ? undefined : 104 }}>
       <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
@@ -7925,7 +7962,7 @@ export default function App() {
       )}
 
       {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup'].includes(tab) && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'candidateDetail' ? 'people' : tab === 'company' ? 'settings' : 'account')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'candidateDetail' ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
@@ -8000,6 +8037,14 @@ export default function App() {
           {isManager && recentVerdicts.length > 0 && (
             <TouchableOpacity style={styles.btnGhost} onPress={() => openManagerArea('people')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'كل المرشحين والتقارير ‹'}</Text></TouchableOpacity>
           )}
+
+          <SectionTitle title={'الأدوات الحسابية'} actionLabel={'كل الأدوات ‹'} onAction={() => { setCalc(null); setTab('calc'); }} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 11 }}>
+            <CalcMini title={'ضريبة القيمة المضافة'} sub={'السعودية 15% • مصر 14%'} calcKey={'vat'} />
+            <CalcMini title={'حاسبة الزكاة'} sub={'2.5% من المال الخاضع'} calcKey={'zakat'} />
+            <CalcMini title={'صافي الراتب'} sub={'بعد التأمينات'} calcKey={'salary'} />
+            <CalcMini title={'هامش الربح'} sub={'ربحك من البيع'} calcKey={'margin'} />
+          </View>
 
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
@@ -9127,41 +9172,48 @@ export default function App() {
                 <Text style={styles.btnTxt}>{lang === 'ar' ? 'تصفير التقدم' : 'Reset progress'}</Text>
               </TouchableOpacity>
             </View>
-            <Text style={[styles.cardTitle, { fontSize: 19, marginTop: 6 }]}>{'الأدوات الحسابية'}</Text>
-            <View style={styles.grid}>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => { setCalc(null); setTab('calc'); }}>
-                <Text style={styles.homeIcon}>{''}</Text><Text style={styles.homeTxt}>{'الأدوات الحسابية'}</Text><Text style={styles.homeSub}>{'7 أدوات حسابية • ضريبة • زكاة'}</Text>
-              </TouchableOpacity>
-              {/* Filler sections deleted 2026-12-12 v49 review. */}
-            </View>
             <HubCard icon={'gear'} title={'الإعدادات'} sub={'ملف الشركة واللغة والمظهر والإشعارات وعن محاسبك'} onPress={() => setTab('settings')} accent={'#4f46e5'} />
           </View>
         )}
 
         {tab === 'settings' && (
           <View>
-            <Text style={styles.q}>{lang === 'ar' ? ' الإعدادات' : ' Settings'}</Text>
-            <Text style={styles.meta}>{'إعدادات البرنامج والشركة — وحسابك وملفك الشخصي في تبويب «حسابي» بره الإعدادات.'}</Text>
-            <HubCard icon={'building'} title={'ملف الشركة'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + (companyActivities(companyProfile).length ? companyIndustryLabel(companyProfile) : 'مجالات نشاط الشركة وحجمها وأنظمتها') + ' — التعديل من هنا فقط'} onPress={() => setTab('company')} accent={'#4f46e5'} />
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{lang === 'ar' ? ' اللغة / Language' : ' Language / اللغة'}</Text>
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                <TouchableOpacity style={[styles.chip, lang === 'ar' && styles.chipOn]} onPress={() => saveSettings({ lang: 'ar' })}><Text style={[styles.chipTxt, lang === 'ar' && styles.chipTxtOn]}>{'العربية'}</Text></TouchableOpacity>
-                <TouchableOpacity style={[styles.chip, lang === 'en' && styles.chipOn]} onPress={() => saveSettings({ lang: 'en' })}><Text style={[styles.chipTxt, lang === 'en' && styles.chipTxtOn]}>{'English'}</Text></TouchableOpacity>
+            <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{lang === 'ar' ? 'الإعدادات' : 'Settings'}</Text>
+            <Text style={styles.meta}>{'الشركة والتفضيلات في مكان واحد — وحسابك وملفك الشخصي في تبويب «حسابي».'}</Text>
+
+            <SettingsGroup title={'الشركة'} sub={'البيانات اللي بتتظبط عليها أسئلة التقييم'}>
+              <SettingsRow icon={'building'} title={'ملف الشركة'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + (companyActivities(companyProfile).length ? companyIndustryLabel(companyProfile) : 'مجالات النشاط والحجم والأنظمة')} value={'تعديل'} onPress={() => setTab('company')} last />
+            </SettingsGroup>
+
+            <SettingsGroup title={'التفضيلات'} sub={'شكل البرنامج وطريقة تنبيهك'}>
+              <SettingsRow icon={'book'} title={'اللغة / Language'} sub={'لغة واجهة البرنامج'}>
+                <View style={{ flexDirection: 'row', gap: 7 }}>
+                  <TouchableOpacity style={[styles.chip, lang === 'ar' && styles.chipOn]} onPress={() => saveSettings({ lang: 'ar' })} accessibilityRole='button'><Text style={[styles.chipTxt, lang === 'ar' && styles.chipTxtOn]}>{'العربية'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, lang === 'en' && styles.chipOn]} onPress={() => saveSettings({ lang: 'en' })} accessibilityRole='button'><Text style={[styles.chipTxt, lang === 'en' && styles.chipTxtOn]}>{'English'}</Text></TouchableOpacity>
+                </View>
+              </SettingsRow>
+              <SettingsRow icon={'target'} title={'المظهر'} sub={dark ? 'الوضع الليلي مفعّل' : 'الوضع الفاتح مفعّل'}>
+                <TogglePill on={dark} label={'المظهر الليلي'} onPress={() => saveSettings({ dark: !dark })} />
+              </SettingsRow>
+              <SettingsRow icon={'clock'} title={'الإشعارات'} sub={notif ? 'مفعلة' : 'مقفولة'} last>
+                <TogglePill on={notif} label={'الإشعارات'} onPress={() => saveSettings({ notif: !notif })} />
+              </SettingsRow>
+            </SettingsGroup>
+
+            <SettingsGroup title={'الحساب'} sub={'ملفك الشخصي ودورك وتقدمك'}>
+              <SettingsRow icon={'user'} title={'حسابي'} sub={user ? user.name : 'تسجيل الدخول وبياناتك'} onPress={() => setTab('account')} last />
+            </SettingsGroup>
+
+            <SettingsGroup title={'عن محاسبك'} sub={'الإصدار وحدود القياس بصراحة'}>
+              <View style={{ padding: 16 }}>
+                <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0'}</Text>
+                <Text style={[styles.body, { marginTop: 8 }]}>{'تقييم كفاءات المرشحين والفريق • مسار تعليمي • مراجعة CMA بالعربية • أدوات حسابية في الرئيسية'}</Text>
+                <Text style={[styles.body, { marginTop: 10, fontWeight: '900' }]}>{'حدود القياس'}</Text>
+                <Text style={styles.body}>{'• فرز تشخيصي قبل المعايرة الميدانية، مش حكم نهائي على شخص.'}</Text>
+                <Text style={styles.body}>{'• أداة تعلم ومراجعة، مش بديل عن كتاب CMA الرسمي وبنك أسئلته.'}</Text>
+                <Text style={styles.body}>{'• ملخصات الدروس بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.'}</Text>
               </View>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{lang === 'ar' ? ' المظهر' : ' Appearance'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => saveSettings({ dark: !dark })}><Text style={styles.btnGhostTxt}>{dark ? (lang === 'ar' ? ' الوضع الفاتح' : ' Light mode') : (lang === 'ar' ? ' الوضع الليلي' : ' Dark mode')}</Text></TouchableOpacity>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{lang === 'ar' ? ' الإشعارات' : ' Notifications'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => saveSettings({ notif: !notif })}><Text style={styles.btnGhostTxt}>{notif ? (lang === 'ar' ? 'مفعلة ✓' : 'On ✓') : (lang === 'ar' ? 'مقفولة ✕' : 'Off ✕')}</Text></TouchableOpacity>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{lang === 'ar' ? ' عن محاسبك وحدود القياس' : ' About'}</Text>
-              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\nتقييم كفاءات المرشحين والفريق • مسار تعليمي • مراجعة CMA بالعربية • أدوات حسابية\n\nحدود القياس بصراحة:\n• أداة تعلم ومراجعة، مش بديل عن كتاب CMA الرسمي وبنك أسئلته، ودراسته لوحده مش ضمان نجاح في الامتحان.\n• ملخصات الدروس مكتوبة بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.\n• بياناتك محفوظة على جهازك بس، ومفيش حساب سحابي أو مزامنة لسه.' : 'Mohasabak • Version 1.0\nMeasurement & verdicts • Lessons • CMA course • Calculators\n\nHonest limits:\n• A learning aid, not a substitute for the official CMA book and question bank.\n• Lesson summaries are our own wording on the video topic, not transcripts.\n• Your data stays on this device; no cloud account or sync yet.'}</Text>
-            </View>
+            </SettingsGroup>
           </View>
         )}
 
@@ -9543,8 +9595,8 @@ export default function App() {
       </ScrollView>
 
       {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'calc', 'login'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
-          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
+          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
