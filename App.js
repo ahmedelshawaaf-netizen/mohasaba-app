@@ -6717,6 +6717,7 @@ export default function App() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSource, setAiSource] = useState('');
   const [aiDetected, setAiDetected] = useState(null);
+  const [candidateCvMode, setCandidateCvMode] = useState(false); // candidate sees only submission confirmation; manager/reviewer (PIN) sees CV analysis details
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
   const aiCvFileRef = useRef(null);
@@ -7557,7 +7558,7 @@ export default function App() {
     }
     setCompareIds(compareIds.concat([id]));
   };
-  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
+  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
@@ -7575,7 +7576,7 @@ export default function App() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocus.trim() : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocus.trim() : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
@@ -8151,6 +8152,9 @@ export default function App() {
             <Text style={styles.body}>{'مستوى مُقاس: ' + (h.estimatedLabel || '—') + ' / معلنة: ' + (h.claimedLabel || '—')}</Text>
             {h.fingerprint && <Text style={styles.meta}>{' ' + h.fingerprint.text}</Text>}
             {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiFlags && h.profile.aiFlags.length) && <Text style={styles.body}>{'نقاط تستحق السؤال: ' + h.profile.aiFlags.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + h.profile.aiQuestions.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiSource) && <Text style={styles.meta}>{'مصدر تحليل السيرة: ' + (h.profile.aiSource === 'gemini' ? 'Gemini عبر وسيط Supabase الآمن' : 'تحليل محلي احتياطي')}</Text>}
           </View>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي'}</Text>
@@ -8271,10 +8275,17 @@ export default function App() {
       {tab === 'aiCandidate' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مرشح للتوظيف'}</Text>
-          <Text style={[styles.meta, { fontSize: 16 }]}>{'حط سيرة الشخص هنا، وهنطلع منها اسمه وخبرته ونجهز له تقييماً على قد خبرته.'}</Text>
-          <View style={styles.card}>
+          {(() => { const showMgr = isManager && !candidateCvMode; return (<View>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{showMgr ? 'عرض المدير/المراجع: هتشوف المستخرج من السيرة ونقاط التحقق والأسئلة المخصصة. المرشح نفسه ما يشوفش أي تفاصيل تحليل.' : 'قدّم سيرتك الذاتية هنا، وبعدها هتبدأ الاختبار مباشرة.'}</Text>
+          {showMgr ? (
+            <TouchableOpacity style={styles.btnGhost} onPress={() => setCandidateCvMode(true)}><Text style={styles.btnGhostTxt}>{'معاينة ما يراه المرشح ‹'}</Text></TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض تفاصيل التحليل برقم المدير'}</Text></TouchableOpacity>
+          )}
+          </View>); })()}
+          <View style={[styles.card, !(isManager && !candidateCvMode) && Array.isArray(aiClaims) && { display: 'none' }]}>
             <Text style={styles.meta}>{'مش محتاج تكتب حاجة — اختر ملف السيرة بس.'}</Text>
-            {aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
+            {(isManager && !candidateCvMode) && aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
               <View style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 12, padding: 12, marginTop: 10 }}>
                 <Text style={[styles.body, { fontWeight: '800' }]}>{'المستخرج من السيرة تلقائياً'}</Text>
                 {!!aiDetected.name && <Text style={styles.body}>{'الاسم: ' + aiDetected.name}</Text>}
@@ -8284,7 +8295,7 @@ export default function App() {
               </View>
             )}
             <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderRadius: 12, padding: 12, marginTop: 12, borderWidth: 1, borderColor: '#d97706' }}><Text style={[styles.body, { fontWeight: '800' }]}>{'مرحلة تجريبية: استخدم سيرة وهمية فقط. لا تدخل سيرة حقيقية حتى نفعّل طبقة مدفوعة لا تستخدم البيانات في التدريب.'}</Text></View>
-            <TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>
+            {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>)}
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -8293,11 +8304,11 @@ export default function App() {
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
             <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري)'}</Text>
-            <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
+            {(isManager && !candidateCvMode) && (<View><Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري — للمدير فقط، لا يظهر للمرشح)'}</Text>
+            <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} /></View>)}
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '✓' : '○'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة الوهمية تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.'}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة الوهمية تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); return; }
@@ -8325,12 +8336,12 @@ export default function App() {
                 setAiSource('local-fallback');
               } finally { setAiBusy(false); }
             }}>
-              <Text style={styles.btnTxt}>{aiBusy ? ' الذكاء الاصطناعي بيحلل السيرة…' : ' حلل بالذكاء الاصطناعي وجهّز الاختبار'}</Text>
+              <Text style={styles.btnTxt}>{aiBusy ? ((isManager && !candidateCvMode) ? ' الذكاء الاصطناعي بيحلل السيرة…' : ' بنستلم سيرتك ونجهز اختبارك…') : ((isManager && !candidateCvMode) ? ' حلل بالذكاء الاصطناعي وجهّز الاختبار' : ' قدّم السيرة')} </Text>
             </TouchableOpacity>
           </View>
-          {Array.isArray(aiClaims) && (
+          {(isManager && !candidateCvMode) && Array.isArray(aiClaims) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
-              <Text style={styles.cardTitle}>{'✓ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز'}</Text>
+              <Text style={styles.cardTitle}>{'✓ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز (للمدير/المراجع فقط)'}</Text>
               <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : 'المصدر: تحليل محلي احتياطي — تعذر الوصول لوسيط Gemini. الاختبار الجاهز شغال عادي.'}</Text>
               {aiClaims.map((c, i) => (
                 <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -8342,6 +8353,14 @@ export default function App() {
               {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
               <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار 20 سؤال بوقت وبلا تصحيح أثناءه: 12 نواة ثابتة (60%) للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي (40%) بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة.' : 'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة. أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {!(isManager && !candidateCvMode) && Array.isArray(aiClaims) && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
+              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
+              <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم استلام سيرتك بنجاح'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار 20 سؤال بوقت، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a', alignSelf: 'stretch' }]} onPress={() => { setCandidateCvMode(true); if (requireCompany('expVerify')) startExp(); }}><Text style={styles.btnTxt}>{'ابدأ الاختبار ‹'}</Text></TouchableOpacity>
             </View>
           )}
         </View></FadeIn>
@@ -8685,7 +8704,15 @@ export default function App() {
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>);
           })()}
-          {expTest && expTest.done && expTest.result && (
+          {expTest && expTest.done && expTest.result && candidateCvMode && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
+              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
+              <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{expTest.result.exited ? 'تم تسجيل محاولتك' : 'شكراً — خلصت الاختبار'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'سيرتك ونتيجتك اتسلموا لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية.'}</Text>
+              <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {expTest && expTest.done && expTest.result && !(candidateCvMode) && (
             <View>
               <Text style={styles.sectionTitle}>{'الحكم النهائي'}</Text>
               <View style={[styles.card, { alignItems: 'center' }]}>
