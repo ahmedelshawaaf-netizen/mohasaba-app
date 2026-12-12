@@ -1680,7 +1680,7 @@ export default function App() {
           </ScrollView>
         )}
         {tab === 'lessons' && L.filter(l => (cat === 'الكل' || lessonCat(l.id) === cat) && (lessonSearch === '' || l.title.includes(lessonSearch) || l.body.includes(lessonSearch))).map(l => (
-          <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: '#f3f4f6' }]}>
+          <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: dark ? '#1e1b4b' : '#f3f4f6' }]}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }} onLongPress={() => Alert.alert(l.title, done[l.id] ? 'الدرس ده خلصان' : 'لسه ما خلصش', [
               { text: 'فتح للمراجعة', onPress: () => { setOpenLesson(l); setTab('lesson'); } },
               { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
@@ -1818,7 +1818,7 @@ export default function App() {
             <Text style={styles.meta}>{'سجّل دخلك ومصاريفك، واعرف صرفت إيه وفي بند إيه، وازاي توفر آخر الشهر'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>
               <TouchableOpacity style={styles.chip} onPress={() => shiftMonth(-1)}><Text style={styles.chipTxt}>{'→ الشهر اللي فات'}</Text></TouchableOpacity>
-              <Text style={{ fontSize: 18, fontWeight: '900', color: '#1e1b4b' }}>{expMonth}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{expMonth}</Text>
               <TouchableOpacity style={styles.chip} onPress={() => shiftMonth(1)}><Text style={styles.chipTxt}>{'الشهر اللي جاي ←'}</Text></TouchableOpacity>
             </View>
             <View style={styles.card}>
@@ -1882,7 +1882,7 @@ export default function App() {
             {monthEntries.length === 0 && <Text style={[styles.meta, { textAlign: 'center' }]}>{'مفيش حركات مسجلة في الشهر ده لسه'}</Text>}
             {monthEntries.map(e => (
               <View key={e.id} style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
-                <TouchableOpacity onPress={() => deleteExpense(e.id)} style={{ backgroundColor: '#fee2e2', borderRadius: 999, width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+                <TouchableOpacity onPress={() => deleteExpense(e.id)} style={{ backgroundColor: dark ? '#7f1d1d' : '#fee2e2', borderRadius: 999, width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: 16 }}>{'🗑️'}</Text>
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
@@ -1938,7 +1938,7 @@ export default function App() {
             {scanImages.map((im, idx) => (
               <View key={im.id} style={styles.card}>
                 <Text style={styles.cardTitle}>{'صفحة ' + (idx + 1)}</Text>
-                <View style={{ height: 320, backgroundColor: '#f3f4f6', borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
+                <View style={{ height: 320, backgroundColor: dark ? '#1e1b4b' : '#f3f4f6', borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginTop: 10 }}>
                   <Image source={{ uri: im.uri }} style={{ width: '100%', height: '100%', transform: [{ rotate: (im.rotation || 0) + 'deg' }], ...(Platform.OS === 'web' ? { filter: scanFilterCss(im.filter) } : {}) }} resizeMode='contain' />
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
@@ -1950,7 +1950,7 @@ export default function App() {
                   <TouchableOpacity style={styles.chip} onPress={() => updateScan(im.id, { rotation: ((im.rotation || 0) + 90) % 360 })}><Text style={styles.chipTxt}>{'🔄 تدوير'}</Text></TouchableOpacity>
                   <TouchableOpacity style={styles.chip} onPress={() => moveScan(idx, -1)}><Text style={styles.chipTxt}>{'⬆️ قبل'}</Text></TouchableOpacity>
                   <TouchableOpacity style={styles.chip} onPress={() => moveScan(idx, 1)}><Text style={styles.chipTxt}>{'⬇️ بعد'}</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.chip, { backgroundColor: '#fee2e2' }]} onPress={() => setScanImages(prev => prev.filter(x => x.id !== im.id))}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'🗑️ حذف'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, { backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => setScanImages(prev => prev.filter(x => x.id !== im.id))}><Text style={[styles.chipTxt, { color: dark ? '#fca5a5' : '#dc2626' }]}>{'🗑️ حذف'}</Text></TouchableOpacity>
                 </View>
               </View>
             ))}
@@ -2095,8 +2095,8 @@ export default function App() {
               <Text style={styles.body}>{'دليل تطبيقي مباشر لفهم '}{cat}{' وتأثيرها على ربحية المنشآت، بأسلوب يربط المفاهيم المحاسبية بالتطبيق الفعلي على الأنظمة المحاسبية، مع أمثلة رقمية وتمارين بعد كل درس.'}</Text>
               <Text style={styles.body}>{'📚 محاسبك'}</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <View style={[styles.chip, { backgroundColor: '#dcfce7' }]}><Text style={{ color: '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
-                <View style={[styles.chip, { backgroundColor: '#ede9fe' }]}><Text style={{ color: '#6d28d9', fontWeight: '700' }}>{'مبتدئ'}</Text></View>
+                <View style={[styles.chip, { backgroundColor: dark ? '#14532d' : '#dcfce7' }]}><Text style={{ color: dark ? '#86efac' : '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
+                <View style={[styles.chip, { backgroundColor: dark ? '#3b2a7a' : '#ede9fe' }]}><Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '700' }}>{'مبتدئ'}</Text></View>
               </View>
               <TouchableOpacity style={[styles.btn, { marginTop: 16 }]} onPress={() => setTab('lessons')}>
                 <Text style={styles.btnTxt}>{'ابدأ الدورة الآن ←'}</Text>
@@ -2256,9 +2256,9 @@ export default function App() {
               <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, textAlign: 'right' }}>{'📊 لوحة المتابعة'}</Text>
               <Text style={{ color: '#ddd6fe', marginTop: 8, textAlign: 'right', lineHeight: 24 }}>{'إجمالي المهام: ' + allTasks.length + '  •  جديدة: ' + allTasks.filter(t => t.status === 'جديدة').length + '  •  شغالة: ' + allTasks.filter(t => t.status === 'شغالة').length + '\nمستنية موافقتك: ' + allTasks.filter(t => t.status === 'مستنية موافقة').length + '  •  خلصت: ' + allTasks.filter(t => t.status === 'خلصت').length}</Text>
             </View>
-            <View style={{ backgroundColor: '#ecfdf5', borderRadius: 16, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#a7f3d0' }}>
-              <Text style={{ color: '#065f46', fontWeight: '900', fontSize: 16, textAlign: 'right' }}>{'🚀 ابدأ التنفيذ'}</Text>
-              <Text style={{ color: '#065f46', marginTop: 6, textAlign: 'right', lineHeight: 23 }}>{'جهزنا لك أول مهام للشركتين تحت. ابعت لي في الشات «ابدأ التنفيذ» وأنا أشغل الفريق عليها واحدة واحدة، وكل نتيجة ترجع لك هنا توافق عليها.'}</Text>
+            <View style={{ backgroundColor: dark ? '#052e16' : '#ecfdf5', borderRadius: 16, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#a7f3d0' }}>
+              <Text style={{ color: dark ? '#6ee7b7' : '#065f46', fontWeight: '900', fontSize: 16, textAlign: 'right' }}>{'🚀 ابدأ التنفيذ'}</Text>
+              <Text style={{ color: dark ? '#6ee7b7' : '#065f46', marginTop: 6, textAlign: 'right', lineHeight: 23 }}>{'جهزنا لك أول مهام للشركتين تحت. ابعت لي في الشات «ابدأ التنفيذ» وأنا أشغل الفريق عليها واحدة واحدة، وكل نتيجة ترجع لك هنا توافق عليها.'}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               {COS.map(c => (
@@ -2318,7 +2318,7 @@ export default function App() {
                 </View>
               </View>
             ))}
-            <Text style={[styles.body, { color: '#6b7280', marginTop: 14 }]}>{'ملحوظة بصراحة: المهام هنا بتتسجل وتتابع، وتنفيذها الفعلي بيتم لما تبعتها لي في الشات وأنا أشغل الفريق عليها.'}</Text>
+            <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280', marginTop: 14 }]}>{'ملحوظة بصراحة: المهام هنا بتتسجل وتتابع، وتنفيذها الفعلي بيتم لما تبعتها لي في الشات وأنا أشغل الفريق عليها.'}</Text>
           </View>
           );
         })()}
@@ -2346,7 +2346,7 @@ export default function App() {
                       <Text style={{ color: '#7c3aed', fontWeight: '800', fontSize: 16 }}>{Math.round(b[2] * SALARY_COUNTRIES[salaryCountry].base).toLocaleString()}{' - '}{Math.round(b[3] * SALARY_COUNTRIES[salaryCountry].base).toLocaleString()}</Text>
                       <View><Text style={{ fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{b[0]}</Text><Text style={styles.meta}>{b[1]}</Text></View>
                     </View>
-                    <View style={{ height: 8, backgroundColor: '#ede9fe', borderRadius: 4, marginTop: 6 }}>
+                    <View style={{ height: 8, backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 4, marginTop: 6 }}>
                       <View style={{ height: 8, borderRadius: 4, backgroundColor: '#7c3aed', width: Math.min(100, b[3] / 150000 * 100) + '%', alignSelf: 'flex-end' }} />
                     </View>
                   </View>
@@ -2395,8 +2395,8 @@ export default function App() {
                     ))}
                     <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'❌ أخطاؤك بالتفصيل'}</Text>
                     {exam.results.filter(r => !r.correct).map((r, i) => (
-                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
-                        <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
+                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#fef2f2' }]}>
+                        <Text style={[styles.resultLabel, { color: dark ? '#fca5a5' : '#991b1b' }]}>{r.q}</Text>
                         <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
                         <Text style={styles.body}>{r.why}</Text>
                       </View>
@@ -2418,13 +2418,13 @@ export default function App() {
                 <Text style={styles.meta}>{'سؤال '}{exam.idx + 1}{' من '}{exam.qs.length}{' • الوقت المتبقي '}{Math.floor(exam.left / 60)}{':'}{String(exam.left % 60).padStart(2, '0')}</Text>
                 <Text style={styles.q}>{exam.qs[exam.idx].q}</Text>
                 {exam.qs[exam.idx].options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: '#dcfce7' }, examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: '#fee2e2' }]} onPress={() => answerExam(i)}>
+                  <TouchableOpacity key={i} style={[styles.opt, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: dark ? '#14532d' : '#dcfce7' }, examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => answerExam(i)}>
                     <Text style={styles.optTxt}>{o}{examPicked !== null && i === exam.qs[exam.idx].answer ? ' ✅' : ''}{examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer ? ' ❌' : ''}</Text>
                   </TouchableOpacity>
                 ))}
                 {examPicked !== null && (
                   <View>
-                    <View style={{ backgroundColor: examPicked === exam.qs[exam.idx].answer ? '#dcfce7' : '#fee2e2', borderRadius: 12, padding: 12, marginTop: 10 }}>
+                    <View style={{ backgroundColor: examPicked === exam.qs[exam.idx].answer ? (dark ? '#14532d' : '#dcfce7') : (dark ? '#7f1d1d' : '#fee2e2'), borderRadius: 12, padding: 12, marginTop: 10 }}>
                       <Text style={styles.body}>{examPicked === exam.qs[exam.idx].answer ? '✅ إجابة صح' : '❌ غلط، الصح: ' + exam.qs[exam.idx].options[exam.qs[exam.idx].answer]}</Text>
                       <Text style={styles.body}>{exam.qs[exam.idx].why || ''}</Text>
                     </View>
@@ -2446,8 +2446,8 @@ export default function App() {
               <View>
                 <Text style={styles.q}>{'🇬🇧 اختبار مستوى الإنجليزي'}</Text>
                 <Text style={styles.body}>{'اختبار من 30 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث.'}</Text>
-                <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 10 }}>
-                  <Text style={{ fontWeight: '900', color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
+                <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 10 }}>
+                  <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
                   {ENG_SECTIONS.map(sec => (
                     <Text key={sec} style={[styles.body, { marginTop: 4 }]}>{ENG_SECTION_ICON[sec] + ' ' + ENG_SECTION_AR[sec] + ' — 5 أسئلة'}</Text>
                   ))}
@@ -2456,8 +2456,8 @@ export default function App() {
                 {!!engLast && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'آخر نتيجة'}</Text><Text style={styles.resultValue}>{engLast.level}{' • '}{engLast.score}{'/'}{engLast.total}</Text></View>}
                 {!!engSaved && (
                   <View>
-                    <View style={[styles.resultBox, { backgroundColor: '#fef3c7' }]}>
-                      <Text style={[styles.resultLabel, { color: '#92400e' }]}>{'عندك اختبار محفوظ'}</Text>
+                    <View style={[styles.resultBox, { backgroundColor: dark ? '#451a03' : '#fef3c7' }]}>
+                      <Text style={[styles.resultLabel, { color: dark ? '#fcd34d' : '#92400e' }]}>{'عندك اختبار محفوظ'}</Text>
                       <Text style={styles.resultValue}>{(engSaved.answers || []).filter(a => a !== null).length}{'/'}{engSaved.qs.length}</Text>
                     </View>
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={resumeEngTest}>
@@ -2489,10 +2489,10 @@ export default function App() {
                 {sections.map(x => (
                   <View key={x.sec} style={{ marginTop: 14 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ fontWeight: '800', color: '#1e1b4b' }}>{ENG_SECTION_ICON[x.sec] + ' ' + ENG_SECTION_AR[x.sec]}</Text>
-                      <Text style={{ fontWeight: '800', color: '#4c1d95' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
+                      <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{ENG_SECTION_ICON[x.sec] + ' ' + ENG_SECTION_AR[x.sec]}</Text>
+                      <Text style={{ fontWeight: '800', color: dark ? '#c4b5fd' : '#4c1d95' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
                     </View>
-                    <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
+                    <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
                       <View style={{ height: 10, width: x.pct + '%', backgroundColor: x.pct >= 70 ? '#16a34a' : x.pct >= 40 ? '#f59e0b' : '#dc2626', borderRadius: 999 }} />
                     </View>
                   </View>
@@ -2501,15 +2501,15 @@ export default function App() {
                 <Text style={styles.body}>{strengths.length ? strengths.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'لسه مفيش قسم وصل 70%، وده طبيعي في البداية.'}</Text>
                 <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'🎯 محتاج شغل'}</Text>
                 <Text style={styles.body}>{weaknesses.length ? weaknesses.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'ممتاز، كل الأقسام فوق 70%.'}</Text>
-                <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 14 }}>
-                  <Text style={{ fontWeight: '900', color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 خطة المذاكرة'}</Text>
+                <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 14 }}>
+                  <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 خطة المذاكرة'}</Text>
                   <Text style={styles.body}>{ENG_RECOMMEND[engTest.cefr]}</Text>
                   <Text style={styles.body}>{'ابدأ بأضعف قسم عندك: ' + ENG_SECTION_AR[weakest.sec] + '، وخصص له أول أسبوع.'}</Text>
                 </View>
                 <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'📝 مراجعة كل الأسئلة'}</Text>
                 {engTest.results.map((r, i) => (
-                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: r.correct ? '#f0fdf4' : '#fef2f2' }]}>
-                    <Text style={[styles.resultLabel, { color: r.correct ? '#166534' : '#991b1b', textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{(i + 1) + '. ' + (r.correct ? '✅ ' : '❌ ') + r.q}</Text>
+                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: r.correct ? (dark ? '#052e16' : '#f0fdf4') : (dark ? '#450a0a' : '#fef2f2') }]}>
+                    <Text style={[styles.resultLabel, { color: r.correct ? (dark ? '#86efac' : '#166534') : (dark ? '#fca5a5' : '#991b1b'), textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{(i + 1) + '. ' + (r.correct ? '✅ ' : '❌ ') + r.q}</Text>
                     {!!r.audio && <Text style={[styles.body, { textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{'🎧 ' + r.audio}</Text>}
                     <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
                     <Text style={styles.body}>{r.why}</Text>
@@ -2530,18 +2530,18 @@ export default function App() {
               return (
               <View>
                 <Text style={styles.meta}>{'سؤال '}{engTest.idx + 1}{' من '}{engTest.qs.length}{' • '}{ENG_SECTION_ICON[cur.section] + ' ' + ENG_SECTION_AR[cur.section]}{' • أجبت عن '}{answered}</Text>
-                <View style={{ height: 10, backgroundColor: '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 12 }}>
+                <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 12 }}>
                   <View style={{ height: 10, width: Math.round(answered / engTest.qs.length * 100) + '%', backgroundColor: '#7c3aed', borderRadius: 999 }} />
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
                   {engTest.qs.map((q, i) => (
-                    <TouchableOpacity key={i} onPress={() => goEng(i)} style={{ width: 34, height: 34, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: i === engTest.idx ? '#4c1d95' : (engTest.answers[i] !== null ? '#ddd6fe' : '#f3f4f6'), borderWidth: 1, borderColor: '#e7e2f7' }}>
-                      <Text style={{ fontWeight: '800', color: i === engTest.idx ? '#fff' : '#4c1d95' }}>{i + 1}</Text>
+                    <TouchableOpacity key={i} onPress={() => goEng(i)} style={{ width: 34, height: 34, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: i === engTest.idx ? '#4c1d95' : (engTest.answers[i] !== null ? (dark ? '#5b21b6' : '#ddd6fe') : (dark ? '#1e1b4b' : '#f3f4f6')), borderWidth: 1, borderColor: '#e7e2f7' }}>
+                      <Text style={{ fontWeight: '800', color: i === engTest.idx ? '#fff' : (dark ? '#ede9fe' : '#4c1d95') }}>{i + 1}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
                 {cur.section === 'listening' && (
-                  <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginBottom: 12, alignItems: 'center' }}>
+                  <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginBottom: 12, alignItems: 'center' }}>
                     <Text style={[styles.body, { marginTop: 0 }]}>{'اسمع الجملة وبعدين اختار الإجابة. تقدر تعيد التشغيل. لو مفيش صوت، اتأكد إن الموبايل مش على الصامت وارفع مستوى الصوت.'}</Text>
                     <TouchableOpacity style={[styles.btn, { alignSelf: 'stretch' }]} onPress={() => speakEng(cur.audio)}>
                       <Text style={styles.btnTxt}>{'🔊 شغّل الصوت'}</Text>
@@ -2553,12 +2553,12 @@ export default function App() {
                 )}
                 <Text style={[styles.q, { textAlign: 'left', writingDirection: 'ltr' }]}>{cur.q}</Text>
                 {cur.options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, engTest.answers[engTest.idx] === i && { borderWidth: 3, borderColor: '#7c3aed', backgroundColor: '#ede9fe' }]} onPress={() => answerEng(i)}>
+                  <TouchableOpacity key={i} style={[styles.opt, engTest.answers[engTest.idx] === i && { borderWidth: 3, borderColor: '#7c3aed', backgroundColor: dark ? '#3b2a7a' : '#ede9fe' }]} onPress={() => answerEng(i)}>
                     <Text style={styles.optTxt}>{o}</Text>
                   </TouchableOpacity>
                 ))}
                 {engFinishWarn && (
-                  <View style={{ backgroundColor: '#fef3c7', borderRadius: 12, padding: 12, marginTop: 12 }}>
+                  <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginTop: 12 }}>
                     <Text style={[styles.body, { marginTop: 0 }]}>{'لسه فيه ' + unanswered + ' سؤال من غير إجابة. راجعهم من أرقام الأسئلة فوق، أو انهي الاختبار رغم كده.'}</Text>
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => finishEng(true)}>
                       <Text style={styles.btnTxt}>{'إنهاء رغم الأسئلة الناقصة'}</Text>
@@ -2566,7 +2566,7 @@ export default function App() {
                   </View>
                 )}
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
-                  <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: engTest.idx === 0 ? '#d1d5db' : '#6b7280' }]} onPress={() => engTest.idx > 0 && goEng(engTest.idx - 1)}>
+                  <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: engTest.idx === 0 ? (dark ? '#374151' : '#d1d5db') : '#6b7280' }]} onPress={() => engTest.idx > 0 && goEng(engTest.idx - 1)}>
                     <Text style={styles.btnTxt}>{'السابق'}</Text>
                   </TouchableOpacity>
                   {engTest.idx + 1 < engTest.qs.length ? (
@@ -2630,16 +2630,16 @@ export default function App() {
               <View>
                 {(() => { const sum = lessonSummary(l); return (
                   <View>
-                    <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 6 }}>
-                      <Text style={{ fontWeight: '900', fontSize: 17, color: '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 أهم ما جاء في الفيديو'}</Text>
+                    <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 6 }}>
+                      <Text style={{ fontWeight: '900', fontSize: 17, color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 أهم ما جاء في الفيديو'}</Text>
                       <Text style={styles.body}>{sum.intro}</Text>
                     </View>
-                    {sum.points.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'نقاط رئيسية'}</Text>}
+                    {sum.points.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a5b4fc' : '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'نقاط رئيسية'}</Text>}
                     {sum.points.map((x, i) => <Text key={'p' + i} style={styles.body}>{'• ' + x}</Text>)}
-                    {sum.examples.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'أمثلة / قوانين'}</Text>}
+                    {sum.examples.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a5b4fc' : '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'أمثلة / قوانين'}</Text>}
                     {sum.examples.map((x, i) => <Text key={'e' + i} style={styles.body}>{'🎯 ' + x}</Text>)}
-                    {!!sum.mistake && <View style={{ backgroundColor: '#fef3c7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0 }]}>{'⚠️ ' + sum.mistake}</Text></View>}
-                    {!!sum.conclusion && <View style={{ backgroundColor: '#dcfce7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0, fontWeight: 'bold' }]}>{'✅ الخلاصة: ' + sum.conclusion}</Text></View>}
+                    {!!sum.mistake && <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0 }]}>{'⚠️ ' + sum.mistake}</Text></View>}
+                    {!!sum.conclusion && <View style={{ backgroundColor: dark ? '#14532d' : '#dcfce7', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0, fontWeight: 'bold' }]}>{'✅ الخلاصة: ' + sum.conclusion}</Text></View>}
                   </View>
                 ); })()}
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => lessonPdf(l)}>
@@ -2673,8 +2673,8 @@ export default function App() {
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{lessonEx.score}{' من '}{lessonEx.qs.length}</Text></View>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(lessonEx.score / lessonEx.qs.length * 100)}{'%'}</Text></View>
                 {lessonEx.results.filter(r => !r.correct).map((r, i) => (
-                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: '#fef2f2' }]}>
-                    <Text style={[styles.resultLabel, { color: '#991b1b' }]}>{r.q}</Text>
+                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#fef2f2' }]}>
+                    <Text style={[styles.resultLabel, { color: dark ? '#fca5a5' : '#991b1b' }]}>{r.q}</Text>
                     <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
                     <Text style={styles.body}>{r.why}</Text>
                   </View>
@@ -2703,11 +2703,11 @@ export default function App() {
         <View style={styles.searchOverlay}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)}>
-              <Text style={{ fontSize: 20, fontWeight: '900', color: '#374151' }}>{'✕'}</Text>
+              <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#cbd5e1' : '#374151' }}>{'✕'}</Text>
             </TouchableOpacity>
             <Text style={[styles.cardTitle, { flex: 1, fontSize: 20 }]}>{'🔍 ابحث في محاسبك'}</Text>
           </View>
-          <TextInput style={[styles.input, { backgroundColor: '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus />
+          <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
           <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingBottom: 30 }}>
             {searchQ.trim() === '' ? (
               <View>
@@ -2719,7 +2719,7 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.body, { color: '#6b7280' }]}>{'البحث بيدور في 50 درس + 24 درس CMA + القاموس + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
+                <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280' }]}>{'البحث بيدور في 50 درس + 24 درس CMA + القاموس + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
               </View>
             ) : smartSearch(searchQ).length === 0 ? (
               <View>
@@ -2765,65 +2765,65 @@ const makeStyles = (dark) => StyleSheet.create({
   bgDecor: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   bgCircle: { position: 'absolute' },
   title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f5f3ff' : '#1e1b4b' },
-  sub: { textAlign: 'center', color: '#5b6472', marginTop: 6, fontSize: 15, fontWeight: '400', lineHeight: 24 },
-  barBg: { height: 10, backgroundColor: '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
+  sub: { textAlign: 'center', color: dark ? '#a5b4fc' : '#5b6472', marginTop: 6, fontSize: 15, fontWeight: '400', lineHeight: 24 },
+  barBg: { height: 10, backgroundColor: dark ? '#312e81' : '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
   barFill: { height: 10, backgroundColor: '#7c3aed', borderRadius: 6 },
   tabs: { flexDirection: 'row', gap: 8, marginVertical: 14 },
   tab: { flex: 1, backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 12, padding: 12 },
   tabActive: { backgroundColor: '#7c3aed' },
-  tabTxt: { textAlign: 'center', fontWeight: '600', color: '#374151', fontSize: 16 },
+  tabTxt: { textAlign: 'center', fontWeight: '600', color: dark ? '#cbd5e1' : '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
   card: { backgroundColor: dark ? 'rgba(30,27,75,0.92)' : 'rgba(255,255,255,0.94)', borderRadius: 16, padding: 16, marginBottom: 10, shadowColor: '#1e1b4b', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#111827' },
   body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#e5e7eb' : '#1f2937' },
-  meta: { color: '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
+  meta: { color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
   q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: dark ? '#f5f3ff' : '#111827' },
   opt: { backgroundColor: dark ? '#2e1065' : '#f5f3ff', borderRadius: 12, padding: 14, marginTop: 8 },
   optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: dark ? '#ede9fe' : '#1e1b4b' },
   btn: { backgroundColor: '#7c3aed', borderRadius: 12, padding: 13, marginTop: 14 },
   btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '800', fontSize: 16 },
-  dailyCard: { backgroundColor: '#f5f3ff', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
-  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: '#4c1d95', marginBottom: 8 },
+  dailyCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
+  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   homeCard: { width: '48%', borderRadius: 22, padding: 18, alignItems: 'center', backgroundColor: dark ? '#1e1b4b' : '#fff', borderWidth: 0, shadowColor: '#1e1b4b', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   homeHero: { width: '100%', paddingVertical: 26 },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
   homeTxt: { color: dark ? '#f5f3ff' : '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
-  homeSub: { color: '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
+  homeSub: { color: dark ? '#a5b4fc' : '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
   backBtn: { alignSelf: 'flex-start', backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
   backTxt: { fontWeight: '800', color: dark ? '#ede9fe' : '#374151', fontSize: 22 },
   chip: { backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   chipActive: { backgroundColor: '#1e1b4b' },
-  chipTxt: { fontWeight: '600', color: '#374151' },
+  chipTxt: { fontWeight: '600', color: dark ? '#cbd5e1' : '#374151' },
   chipTxtActive: { color: '#fff' },
   chipOn: { backgroundColor: '#1e1b4b' },
   chipTxtOn: { color: '#fff' },
-  btnGhost: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
-  btnGhostTxt: { color: '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
+  btnGhost: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
+  btnGhostTxt: { color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   logo: { fontSize: 24, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  logoSub: { fontSize: 13, color: '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
+  logoSub: { fontSize: 13, color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
   bell: { backgroundColor: dark ? '#1e1b4b' : '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
   greet: { fontSize: 28, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  greetSub: { fontSize: 14, color: '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
+  greetSub: { fontSize: 14, color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
   hero: { backgroundColor: '#1e3a8a', borderRadius: 22, padding: 20, marginTop: 14 },
   heroSmall: { color: '#c4b5fd', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
   heroBig: { color: '#fff', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
   heroSub: { color: '#e0e7ff', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
   bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#151038' : '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: dark ? '#312e81' : '#e7e2f7' },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 16 },
-  navActive: { backgroundColor: '#ede9fe' },
-  navTxt: { fontSize: 12, fontWeight: '600', color: '#5b6472', marginTop: 2 },
+  navActive: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe' },
+  navTxt: { fontSize: 12, fontWeight: '600', color: dark ? '#a5b4fc' : '#5b6472', marginTop: 2 },
   navTxtActive: { color: '#7c3aed' },
-  resultBox: { backgroundColor: '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  resultLabel: { fontSize: 15, fontWeight: '600', color: '#4c1d95' },
+  resultBox: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  resultLabel: { fontSize: 15, fontWeight: '600', color: dark ? '#c4b5fd' : '#4c1d95' },
   resultValue: { fontSize: 22, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' },
   input: { backgroundColor: dark ? 'rgba(30,27,75,0.95)' : 'rgba(255,255,255,0.95)', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
-  flashCard: { backgroundColor: '#f5f3ff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#c4b5fd' },
-  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: '#4c1d95' },
-  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: '#4c1d95', lineHeight: 32 },
+  flashCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#c4b5fd' },
+  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95' },
+  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95', lineHeight: 32 },
   searchFab: { position: 'absolute', left: 16, bottom: 104, width: 60, height: 60, borderRadius: 30, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
   searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
-  searchClose: { backgroundColor: '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  searchBadge: { backgroundColor: '#ede9fe', color: '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
+  searchClose: { backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  searchBadge: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', color: dark ? '#c4b5fd' : '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
 });
