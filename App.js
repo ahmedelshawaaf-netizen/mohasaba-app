@@ -6,6 +6,18 @@ import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
+// Design tokens (designer review 2026-12-12): one palette, spacing, radius scale.
+const T = {
+  primary: '#7c3aed', primaryDark: '#4c1d95', navy: '#1e1b4b', navyDeep: '#0a1e5e',
+  ink: '#111827', body: '#1f2937', muted: '#5b6472', line: '#e7e2f7',
+  surface: '#ffffff', tint: '#ede9fe', tintSoft: '#f5f3ff', tintLine: '#ddd6fe',
+  success: '#16a34a', successBg: '#dcfce7', error: '#dc2626', errorBg: '#fee2e2',
+  warn: '#b45309', warnBg: '#fef3c7',
+  space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 },
+  radius: { sm: 12, card: 16, hero: 22, pill: 999 },
+  weight: { body: '400', sub: '600', title: '800' },
+};
+
 const VIDEO_IDS = {
   l1: 'mNrjByjaYY4',
   l2: 'Ay9x-_WvkCs',
@@ -1000,6 +1012,7 @@ export default function App() {
   const [isSaudi, setIsSaudi] = useState(false);
   const [favs, setFavs] = useState({});
   const [dark, setDark] = useState(false);
+  const styles = React.useMemo(() => makeStyles(dark), [dark]);
   const [openQ, setOpenQ] = useState(null);
   const [dictMode, setDictMode] = useState('all');
   const [examPicked, setExamPicked] = useState(null);
@@ -1007,6 +1020,7 @@ export default function App() {
   const [salaryOpen, setSalaryOpen] = useState(0);
   const [lang, setLang] = useState('ar');
   const [notif, setNotif] = useState(true);
+  const [extraSections, setExtraSections] = useState(false); // manager focus: side sections hidden by default
   const [user, setUser] = useState(null);
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -1088,7 +1102,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setDone(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setFavs(d); } catch (e) {} } });
     AsyncStorage.getItem('user').then(v => { if (v) { try { const u = JSON.parse(v); if (u && u.name) { setUser(u); setTab('home'); } } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaSettings').then(v => { if (v) { try { const st = JSON.parse(v); if (st) { if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); } } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaSettings').then(v => { if (v) { try { const st = JSON.parse(v); if (st) { if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); if (typeof st.extraSections === 'boolean') setExtraSections(st.extraSections); } } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaSmartCompany').then(v => {
@@ -1115,7 +1129,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
   }, []);
 
-  const saveSettings = (patch) => { const next = { dark, lang, notif, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
+  const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
   const markDone = (id) => {
     const next = { ...done, [id]: true };
     setDone(next);
@@ -1479,10 +1493,10 @@ export default function App() {
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       {tab !== 'welcome' && (
         <View pointerEvents="none" style={styles.bgDecor}>
-          <View style={[styles.bgCircle, { width: 340, height: 340, borderRadius: 170, top: -150, left: -130, backgroundColor: dark ? 'rgba(124,58,237,0.28)' : 'rgba(124,58,237,0.55)' }]} />
-          <View style={[styles.bgCircle, { width: 220, height: 220, borderRadius: 110, top: 90, left: -110, backgroundColor: dark ? 'rgba(167,139,250,0.16)' : 'rgba(196,181,253,0.45)' }]} />
-          <View style={[styles.bgCircle, { width: 380, height: 380, borderRadius: 190, bottom: -190, right: -150, backgroundColor: dark ? 'rgba(10,30,94,0.65)' : 'rgba(10,30,94,0.88)' }]} />
-          <View style={[styles.bgCircle, { width: 180, height: 180, borderRadius: 90, bottom: 120, right: -90, backgroundColor: dark ? 'rgba(59,130,246,0.18)' : 'rgba(147,197,253,0.40)' }]} />
+          <View style={[styles.bgCircle, { width: 340, height: 340, borderRadius: 170, top: -150, left: -130, backgroundColor: dark ? 'rgba(124,58,237,0.16)' : 'rgba(124,58,237,0.28)' }]} />
+          <View style={[styles.bgCircle, { width: 220, height: 220, borderRadius: 110, top: 90, left: -110, backgroundColor: dark ? 'rgba(167,139,250,0.10)' : 'rgba(196,181,253,0.25)' }]} />
+          <View style={[styles.bgCircle, { width: 380, height: 380, borderRadius: 190, bottom: -190, right: -150, backgroundColor: dark ? 'rgba(10,30,94,0.40)' : 'rgba(10,30,94,0.45)' }]} />
+          <View style={[styles.bgCircle, { width: 180, height: 180, borderRadius: 90, bottom: 120, right: -90, backgroundColor: dark ? 'rgba(124,58,237,0.10)' : 'rgba(196,181,253,0.22)' }]} />
         </View>
       )}
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
@@ -1511,51 +1525,57 @@ export default function App() {
 
       {tab === 'home' && (
         <FadeIn delay={180}><View style={styles.grid}>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('edu')}>
-            <Text style={styles.homeIcon}>{'📚'}</Text>
-            <Text style={styles.homeTxt}>{lang === 'ar' ? 'تعليمي' : 'Learning'}</Text>
+          <TouchableOpacity style={[styles.homeCard, styles.homeHero, { backgroundColor: dark ? '#2e1065' : '#ede9fe', borderWidth: 2, borderColor: '#7c3aed' }]} onPress={() => setTab('edu')}>
+            <Text style={[styles.homeIcon, { fontSize: 44 }]}>{'📚'}</Text>
+            <Text style={[styles.homeTxt, { fontSize: 24 }]}>{lang === 'ar' ? 'تعليمي' : 'Learning'}</Text>
             <Text style={styles.homeSub}>{'دروس • اختبار • CMA • قاموس'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dbeafe', borderWidth: 0 }]} onPress={() => { setCalc(null); setTab('calc'); }}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => { setCalc(null); setTab('calc'); }}>
             <Text style={styles.homeIcon}>{'🧮'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'الحاسبات' : 'Calculators'}</Text>
             <Text style={styles.homeSub}>{'7 حاسبات • ضريبة • زكاة'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3', borderWidth: 0 }]} onPress={() => setTab('interview')}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('interview')}>
             <Text style={styles.homeIcon}>{'🎤'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'أسئلة المقابلات' : 'Interview Questions'}</Text>
             <Text style={styles.homeSub}>{INTERVIEW.length}{' سؤال وإجابة'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('expenses')}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('expenses')}>
             <Text style={styles.homeIcon}>{'💸'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'مصاريفي' : 'My Expenses'}</Text>
             <Text style={styles.homeSub}>{'دخلك ومصاريفك وتقريرك الشهري'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ffedd5', borderWidth: 0 }]} onPress={() => setTab('salaries')}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('salaries')}>
             <Text style={styles.homeIcon}>{'💰'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'مرتبات المحاسبين' : 'Accountant Salaries'}</Text>
             <Text style={styles.homeSub}>{'كل البلاد العربية'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('scanner')}>
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('scanner')}>
             <Text style={styles.homeIcon}>{'📷'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'ماسح PDF' : 'PDF Scanner'}</Text>
             <Text style={styles.homeSub}>{'صور وحولها PDF • فلاتر • OCR'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('jobs')}>
+          {extraSections && (
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('jobs')}>
             <Text style={styles.homeIcon}>{'💼'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'الوظائف المتاحة' : 'Available Jobs'}</Text>
             <Text style={styles.homeSub}>{'مرجان • بيت • لينكدإن • إنديد'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('smart')}>
+          )}
+          {extraSections && (
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('smart')}>
             <Text style={styles.homeIcon}>{'🏢'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'شركتي الذكية' : 'My AI Company'}</Text>
             <Text style={styles.homeSub}>{'محاسبك • جسر الشحن • فريق ذكاء اصطناعي'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3', borderWidth: 0 }]} onPress={() => setTab('companies')}>
+          )}
+          {extraSections && (
+          <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('companies')}>
             <Text style={styles.homeIcon}>{'📧'}</Text>
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'إيميلات أكبر الشركات' : 'Top Companies Emails'}</Text>
             <Text style={styles.homeSub}>{'توظيف أكبر شركات السعودية'}</Text>
           </TouchableOpacity>
+          )}
         </View></FadeIn>
       )}
 
@@ -1564,27 +1584,27 @@ export default function App() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 تعليمي'}</Text>
           <Text style={styles.meta}>{'كل اللي تحتاجه عشان تتعلم وتختبر نفسك'}</Text>
           <View style={styles.grid}>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
               <Text style={styles.homeIcon}>{'📚'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
               <Text style={styles.homeSub}>{L.length}{' درس'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
               <Text style={styles.homeIcon}>{'🏆'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'الاختبار الشامل' : 'Full Exam'}</Text>
               <Text style={styles.homeSub}>{'20 سؤال • 10 دقائق'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
               <Text style={styles.homeIcon}>{'🏅'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'كورس CMA المختصر' : 'CMA Short Course'}</Text>
               <Text style={styles.homeSub}>{CL.length}{' درس • شرح كامل'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
               <Text style={styles.homeIcon}>{'📖'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
               <Text style={styles.homeIcon}>{'🇬🇧'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'اختبار مستوى الإنجليزي' : 'English Level Test'}</Text>
               <Text style={styles.homeSub}>{engLast ? 'مستواك: ' + engLast.level + ' • ' + engLast.score + '/' + engLast.total : '30 سؤال • A1–C1'}</Text>
@@ -1624,37 +1644,37 @@ export default function App() {
           <View>
             {calc === null ? (
             <View style={styles.grid}>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ede9fe' }]} onPress={() => setCalc('vat')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe' }]} onPress={() => setCalc('vat')}>
                 <Text style={styles.homeIcon}>{'🧾'}</Text>
                 <Text style={styles.homeTxt}>{'ضريبة القيمة المضافة'}</Text>
                 <Text style={styles.homeSub}>{'مصر 14% • السعودية 15%'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dcfce7' }]} onPress={() => setCalc('zakat')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7' }]} onPress={() => setCalc('zakat')}>
                 <Text style={styles.homeIcon}>{'🌙'}</Text>
                 <Text style={styles.homeTxt}>{'حاسبة الزكاة'}</Text>
                 <Text style={styles.homeSub}>{'2.5% من المال'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#dbeafe' }]} onPress={() => setCalc('pct')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('pct')}>
                 <Text style={styles.homeIcon}>{'٪'}</Text>
                 <Text style={styles.homeTxt}>{'النسبة المئوية'}</Text>
                 <Text style={styles.homeSub}>{'زيادة وخصم'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#ffedd5' }]} onPress={() => setCalc('salary')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('salary')}>
                 <Text style={styles.homeIcon}>{'💼'}</Text>
                 <Text style={styles.homeTxt}>{'صافي الراتب'}</Text>
                 <Text style={styles.homeSub}>{'بعد التأمينات'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fce7f3' }]} onPress={() => setCalc('depr')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe' }]} onPress={() => setCalc('depr')}>
                 <Text style={styles.homeIcon}>{'📉'}</Text>
                 <Text style={styles.homeTxt}>{'الإهلاك'}</Text>
                 <Text style={styles.homeSub}>{'قسط ثابت'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#fef3c7' }]} onPress={() => setCalc('be')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('be')}>
                 <Text style={styles.homeIcon}>{'⚖️'}</Text>
                 <Text style={styles.homeTxt}>{'نقطة التعادل'}</Text>
                 <Text style={styles.homeSub}>{'وحدات البيع'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: '#e0e7ff' }]} onPress={() => setCalc('margin')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('margin')}>
                 <Text style={styles.homeIcon}>{'📈'}</Text>
                 <Text style={styles.homeTxt}>{'هامش الربح'}</Text>
                 <Text style={styles.homeSub}>{'ربحك من البيع'}</Text>
@@ -1927,7 +1947,7 @@ export default function App() {
             <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6 }}>
               <FloatCard emoji={'📚'} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-6deg'} delay={0} />
               <FloatCard emoji={'🏆'} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
-              <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'حاسبات' : 'Calc'} color={'#dbeafe'} rotate={'7deg'} delay={700} />
+              <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'حاسبات' : 'Calc'} color={'#e0e7ff'} rotate={'7deg'} delay={700} />
             </View>
             <View style={{ height: 5, borderRadius: 3, backgroundColor: '#e5e7eb', marginTop: 44, overflow: 'hidden' }}>
               <View style={{ width: '62%', height: 5, borderRadius: 3, backgroundColor: '#7c3aed' }} />
@@ -2004,8 +2024,13 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <View style={styles.card}>
+              <Text style={styles.cardTitle}>{lang === 'ar' ? '🧩 الأقسام الإضافية' : '🧩 Extra sections'}</Text>
+              <Text style={styles.meta}>{lang === 'ar' ? 'الوظائف • شركتي الذكية • إيميلات الشركات — مخفية من الرئيسية للتركيز على التعليم' : 'Jobs • AI company • Company emails — hidden from home to focus on learning'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => saveSettings({ extraSections: !extraSections })}><Text style={styles.btnGhostTxt}>{extraSections ? (lang === 'ar' ? 'ظاهرة ✅' : 'Shown ✅') : (lang === 'ar' ? 'مخفية ❌' : 'Hidden ❌')}</Text></TouchableOpacity>
+            </View>
+            <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? 'ℹ️ عن البرنامج' : 'ℹ️ About'}</Text>
-              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\n50 درس • كورس CMA المختصر • اختبار شامل • حاسبات • مرتبات المحاسبين' : 'Mohasabak • Version 1.0\n50 lessons • CMA course • Exam • Calculators • Salaries'}</Text>
+              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\n50 درس • كورس CMA المختصر • اختبار شامل • حاسبات • مرتبات المحاسبين\n\nحدود البرنامج بصراحة:\n• أداة تعلم ومراجعة، مش بديل عن كتاب CMA الرسمي وبنك أسئلته، ودراسته لوحده مش ضمان نجاح في الامتحان.\n• ملخصات الدروس مكتوبة بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.\n• مرتبات المحاسبين أرقام تقريبية للاسترشاد، مش عروض رسمية.\n• بياناتك محفوظة على جهازك بس، ومفيش حساب سحابي أو مزامنة لسه.\n• الوظائف وإيميلات الشركات روابط وبحث خارجي، والتقديم بيتم على مواقعها.' : 'Mohasabak • Version 1.0\n50 lessons • CMA course • Exam • Calculators • Salaries\n\nHonest limits:\n• A learning aid, not a substitute for the official CMA book and question bank.\n• Lesson summaries are our own wording on the video topic, not transcripts.\n• Salary ranges are approximate guidance only.\n• Your data stays on this device; no cloud account or sync yet.\n• Jobs and company emails link out; applications happen on their sites.'}</Text>
             </View>
           </View>
         )}
@@ -2070,7 +2095,7 @@ export default function App() {
             </ScrollView>
             <View style={styles.grid}>
               {sources.filter(src => jobSource === 'الكل' || src.name === jobSource).map(src => (
-                <TouchableOpacity key={src.name} style={[styles.homeCard, { backgroundColor: '#fef3c7', borderWidth: 0 }]} onPress={() => Linking.openURL(src.url)}>
+                <TouchableOpacity key={src.name} style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => Linking.openURL(src.url)}>
                   <Text style={styles.homeIcon}>{src.icon}</Text>
                   <Text style={styles.homeTxt}>{'وظائف ' + src.name}</Text>
                   <Text style={styles.homeSub}>{'أحدث وظائف «' + (jobSearch || 'محاسب') + '» ↗'}</Text>
@@ -2519,7 +2544,7 @@ export default function App() {
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={() => { setLessonEx({ title: 'CMA Question Bank', qs: Array.from({length: 20}, () => genCmaQuestion()), idx: 0, score: 0, results: [], done: false }); setTab('lessonex'); }}>
               <Text style={styles.btnTxt}>{'🏦 بنك أسئلة CMA بالإنجليزي: 20 سؤال'}</Text>
             </TouchableOpacity>
-            <View style={[styles.card, { backgroundColor: '#1e3a8a' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 1: Financial Planning, Performance and Analytics'}</Text><Text style={{ color: '#dbeafe' }}>{'التخطيط المالي والأداء والتحليلات'}</Text></View>
+            <View style={[styles.card, { backgroundColor: '#1e3a8a' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 1: Financial Planning, Performance and Analytics'}</Text><Text style={{ color: '#e0e7ff' }}>{'التخطيط المالي والأداء والتحليلات'}</Text></View>
             {CL.slice(0, 12).map(l => (
           <View key={l.id} style={styles.card}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }}>
@@ -2683,69 +2708,70 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: '#ffffff', padding: 16, paddingTop: 54 },
+const makeStyles = (dark) => StyleSheet.create({
+  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54 },
   bgDecor: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   bgCircle: { position: 'absolute' },
-  title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: '#14532d' },
-  sub: { textAlign: 'center', color: '#4b5563', marginTop: 6, fontSize: 15 },
+  title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f5f3ff' : '#1e1b4b' },
+  sub: { textAlign: 'center', color: '#5b6472', marginTop: 6, fontSize: 15, fontWeight: '400', lineHeight: 24 },
   barBg: { height: 10, backgroundColor: '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
   barFill: { height: 10, backgroundColor: '#7c3aed', borderRadius: 6 },
   tabs: { flexDirection: 'row', gap: 8, marginVertical: 14 },
-  tab: { flex: 1, backgroundColor: '#e5e7eb', borderRadius: 12, padding: 12 },
+  tab: { flex: 1, backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 12, padding: 12 },
   tabActive: { backgroundColor: '#7c3aed' },
-  tabTxt: { textAlign: 'center', fontWeight: '700', color: '#374151', fontSize: 16 },
+  tabTxt: { textAlign: 'center', fontWeight: '600', color: '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
-  card: { backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 18, padding: 16, marginBottom: 10, shadowColor: '#1e1b4b', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: '#111827' },
-  body: { marginTop: 10, fontSize: 15, lineHeight: 25, textAlign: 'right', writingDirection: 'rtl', color: '#1f2937' },
-  meta: { color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
-  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: '#111827' },
-  opt: { backgroundColor: '#eef6f0', borderRadius: 12, padding: 14, marginTop: 8 },
-  optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '700', color: '#1e1b4b' },
+  card: { backgroundColor: dark ? 'rgba(30,27,75,0.92)' : 'rgba(255,255,255,0.94)', borderRadius: 16, padding: 16, marginBottom: 10, shadowColor: '#1e1b4b', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#111827' },
+  body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#e5e7eb' : '#1f2937' },
+  meta: { color: '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
+  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: dark ? '#f5f3ff' : '#111827' },
+  opt: { backgroundColor: dark ? '#2e1065' : '#f5f3ff', borderRadius: 12, padding: 14, marginTop: 8 },
+  optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: dark ? '#ede9fe' : '#1e1b4b' },
   btn: { backgroundColor: '#7c3aed', borderRadius: 12, padding: 13, marginTop: 14 },
   btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '800', fontSize: 16 },
-  dailyCard: { backgroundColor: '#fff7ed', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#fed7aa' },
-  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: '#9a3412', marginBottom: 8 },
+  dailyCard: { backgroundColor: '#f5f3ff', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
+  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: '#4c1d95', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
-  homeCard: { width: '48%', borderRadius: 22, padding: 18, alignItems: 'center', backgroundColor: '#fff', borderWidth: 0, shadowColor: '#1e1b4b', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  homeCard: { width: '48%', borderRadius: 22, padding: 18, alignItems: 'center', backgroundColor: dark ? '#1e1b4b' : '#fff', borderWidth: 0, shadowColor: '#1e1b4b', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  homeHero: { width: '100%', paddingVertical: 26 },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
-  homeTxt: { color: '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
-  homeSub: { color: '#6b7280', fontSize: 14, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
-  backBtn: { alignSelf: 'flex-start', backgroundColor: '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
-  backTxt: { fontWeight: '900', color: '#374151', fontSize: 22 },
-  chip: { backgroundColor: '#e5e7eb', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  homeTxt: { color: dark ? '#f5f3ff' : '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
+  homeSub: { color: '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
+  backBtn: { alignSelf: 'flex-start', backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
+  backTxt: { fontWeight: '800', color: dark ? '#ede9fe' : '#374151', fontSize: 22 },
+  chip: { backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   chipActive: { backgroundColor: '#1e1b4b' },
-  chipTxt: { fontWeight: '700', color: '#374151' },
+  chipTxt: { fontWeight: '600', color: '#374151' },
   chipTxtActive: { color: '#fff' },
   chipOn: { backgroundColor: '#1e1b4b' },
   chipTxtOn: { color: '#fff' },
   btnGhost: { backgroundColor: '#ede9fe', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
   btnGhostTxt: { color: '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  logo: { fontSize: 24, fontWeight: '900', color: '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  logoSub: { fontSize: 13, color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
-  bell: { backgroundColor: '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
-  greet: { fontSize: 28, fontWeight: '900', color: '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  greetSub: { fontSize: 14, color: '#6b7280', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
+  logo: { fontSize: 24, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
+  logoSub: { fontSize: 13, color: '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
+  bell: { backgroundColor: dark ? '#1e1b4b' : '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
+  greet: { fontSize: 28, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
+  greetSub: { fontSize: 14, color: '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
   hero: { backgroundColor: '#1e3a8a', borderRadius: 22, padding: 20, marginTop: 14 },
-  heroSmall: { color: '#7dd3fc', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
-  heroBig: { color: '#fff', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
-  heroSub: { color: '#dbeafe', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
-  bottomNav: { flexDirection: 'row', backgroundColor: '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: '#e7e2f7' },
+  heroSmall: { color: '#c4b5fd', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
+  heroBig: { color: '#fff', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
+  heroSub: { color: '#e0e7ff', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
+  bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#151038' : '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: dark ? '#312e81' : '#e7e2f7' },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 16 },
   navActive: { backgroundColor: '#ede9fe' },
-  navTxt: { fontSize: 12, fontWeight: '700', color: '#6b7280', marginTop: 2 },
+  navTxt: { fontSize: 12, fontWeight: '600', color: '#5b6472', marginTop: 2 },
   navTxtActive: { color: '#7c3aed' },
   resultBox: { backgroundColor: '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  resultLabel: { fontSize: 15, fontWeight: '700', color: '#4c1d95' },
-  resultValue: { fontSize: 22, fontWeight: '900', color: '#1e1b4b' },
-  input: { backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
-  flashCard: { backgroundColor: '#ecfeff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#67e8f9' },
-  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: '#164e63' },
-  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: '#164e63', lineHeight: 32 },
+  resultLabel: { fontSize: 15, fontWeight: '600', color: '#4c1d95' },
+  resultValue: { fontSize: 22, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' },
+  input: { backgroundColor: dark ? 'rgba(30,27,75,0.95)' : 'rgba(255,255,255,0.95)', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
+  flashCard: { backgroundColor: '#f5f3ff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#c4b5fd' },
+  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: '#4c1d95' },
+  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: '#4c1d95', lineHeight: 32 },
   searchFab: { position: 'absolute', left: 16, bottom: 104, width: 60, height: 60, borderRadius: 30, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
-  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
+  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
   searchClose: { backgroundColor: '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   searchBadge: { backgroundColor: '#ede9fe', color: '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
 });
