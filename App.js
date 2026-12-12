@@ -3364,7 +3364,67 @@ const ENG_BANK = [
   ],
   1,
   "مع اسم محدد بنستخدم Yours sincerely."
- ]
+ ],
+["A1", "grammar", "We ___ from Egypt.", ["is", "am", "are", "be"], 2, "مع we بنستخدم are."],
+["A1", "grammar", "___ you work on Sunday?", ["Do", "Does", "Is", "Are"], 0, "سؤال في المضارع البسيط مع you يبدأ بـ Do."],
+["A1", "vocab", "A place where you keep money safely is a ___.", ["shop", "bank", "office desk", "market"], 1, "Bank يعني بنك."],
+["A1", "vocab", "The opposite of \"early\" is ___.", ["late", "fast", "ready", "open"], 0, "Early بدري وعكسها late متأخر."],
+["A1", "reading", "The meeting is at 2:30 in Room 4. Where is the meeting?", ["Room 2", "Room 3", "Room 4", "Room 5"], 2, "النص بيقول Room 4."],
+["A1", "reading", "Noura has 3 pens and 2 pencils. How many pens does she have?", ["Two blue pens", "Three pens", "Five black pens", "No pens at all"], 1, "النص بيقول 3 pens."],
+["A1", "listening", "At what time does the office open in the morning?", ["At eight", "At nine", "At ten", "At noon"], 1, "الصوت بيقول opens at nine.", "The office opens at nine in the morning."],
+["A1", "listening", "Who is in a meeting now?", ["Sara from sales", "Ali the driver", "The manager", "The new client"], 2, "الصوت بيقول manager is in a meeting.", "The manager is in a meeting now."],
+["A1", "use", "You meet your manager in the morning. You say:", ["Good morning.", "Good night.", "See you yesterday.", "Thank you very much."], 0, "التحية الصباحية Good morning."],
+["A1", "use", "Someone says \"Thank you.\" You reply:", ["Please, go ahead", "Sorry about that", "You're welcome", "Excuse me, please"], 2, "الرد على الشكر You're welcome."],
+["A1", "writing", "Which sentence is correct?", ["she is my sister.", "She is my sister", "She is my sister.", "she Is my sister."], 2, "أول حرف كبير ونقطة في الآخر."],
+["A1", "writing", "Which is correct?", ["I work in Riyadh.", "i work in riyadh.", "I work in riyadh", "I Work In Riyadh"], 0, "المدينة بحرف كبير ونقطة في الآخر."],
+["A2", "grammar", "We have worked here ___ 2022.", ["for", "since", "from", "at"], 1, "Since مع نقطة بداية محددة."],
+["A2", "grammar", "This report is ___ than the last one.", ["good", "better", "best", "more good"], 1, "مقارنة good هي better."],
+["A2", "vocab", "Money a company owes to suppliers is called ___.", ["payables", "inventory", "revenue", "assets"], 0, "Payables هي المبالغ المستحقة للموردين."],
+["A2", "vocab", "To check numbers carefully is to ___ them.", ["ignore", "review", "delete", "hide"], 1, "Review يعني يراجع ويفحص."],
+["A2", "reading", "The warehouse received 40 boxes on Monday and sent 15 to branches. How many boxes stayed?", ["15 boxes", "25 boxes", "40 boxes", "55 boxes"], 1, "40 ناقص 15 يساوي 25."],
+["A2", "reading", "Payment is due within 30 days of the invoice date. When must the customer pay?", ["On the same day", "Within 30 days", "After 60 days", "Next year"], 1, "النص بيقول within 30 days."],
+["A2", "listening", "How was the invoice paid?", ["In cash at the office", "By cheque last week", "By bank transfer", "By credit card online"], 2, "الصوت بيقول by bank transfer.", "She paid the invoice by bank transfer yesterday."],
+["A2", "listening", "Who will the man visit tomorrow?", ["His line manager", "An important client", "His younger brother", "A local supplier"], 1, "الصوت بيقول visit an important client.", "Tomorrow I am going to visit an important client."],
+["A2", "use", "You want the report today, politely you say:", ["Give me the report right now, please.", "Could you send the report today, please?", "Send the report immediately, do not delay.", "I want the report on my desk today."], 1, "Could you... please صيغة مهذبة للطلب."],
+["A2", "use", "Your colleague asks, \"How was your weekend?\" You say:", ["It was relaxing, thanks.", "I am an accountant here.", "At nine o'clock in the morning.", "Yes, please, that would be great."], 0, "الرد المناسب عن عطلة نهاية الأسبوع."],
+["A2", "writing", "Which sentence is correct?", ["The invoices was sent yesterday.", "The invoices were sent yesterday.", "The invoices is sent yesterday.", "The invoices sends yesterday."], 1, "Invoices جمع فبنستخدم were."],
+["A2", "writing", "Choose the correct sentence.", ["Dear Mr. Ahmed, I am writing to confirm the meeting.", "dear mr ahmed i am writing to confirm the meeting tomorrow", "Dear Mr Ahmed I am write to confirm the meeting with you", "Dear Mr. Ahmed, me writing to confirm the meeting today."], 0, "صيغة إيميل رسمية صحيحة بعلامات ترقيم."],
+["B1", "grammar", "The report ___ by the team yesterday.", ["prepared", "was prepared", "has prepare", "prepares"], 1, "مبني للمجهول في الماضي was prepared."],
+["B1", "grammar", "If we pay early, we ___ a discount.", ["would get", "will get", "got", "had got"], 1, "شرط حقيقي مستقبلي: If + present, will."],
+["B1", "vocab", "A cost that does not change with production volume is a ___ cost.", ["variable", "fixed", "direct material", "selling"], 1, "Fixed cost تكلفة ثابتة."],
+["B1", "vocab", "The amount left after deducting expenses from revenue is ___.", ["turnover", "profit", "capital", "debt"], 1, "Profit هو الربح بعد المصروفات."],
+["B1", "reading", "Sales increased in March, but cash fell because customers paid late. Why did cash fall?", ["Sales decreased sharply", "Customers paid late", "Costs disappeared completely", "Prices doubled overnight"], 1, "النص بيقول customers paid late."],
+["B1", "reading", "All branches must count cash daily and report differences immediately. What must branches report at once?", ["Daily sales totals", "Cash differences", "Staff holiday plans", "New product prices"], 1, "المطلوب الإبلاغ الفوري عن cash differences."],
+["B1", "listening", "What does the speaker suggest checking twice?", ["Every invoice", "Every email", "Every contract", "Every delivery"], 0, "الصوت بيقول checking every invoice twice.", "To avoid errors, I suggest checking every invoice twice."],
+["B1", "listening", "Compared with June, what happened to sales?", ["They fell sharply", "They stayed flat", "They rose by 20%", "They doubled"], 2, "الصوت بيقول rose by twenty percent.", "Sales rose by twenty percent last month compared with June."],
+["B1", "use", "You disagree politely in a meeting. You say:", ["You are completely wrong about this point.", "I see your point, but I have a concern.", "No, we will never do that in this company.", "That idea is simply not acceptable to us."], 1, "صيغة مهذبة للاختلاف في الاجتماعات."],
+["B1", "use", "A client asks for a lower price. You reply:", ["That is impossible for us.", "Let me check what we can offer.", "You must pay the full price now.", "We never give any discount at all."], 1, "رد مهني يفتح باب التفاوض."],
+["B1", "writing", "Which sentence is best for an email?", ["Send me the file as soon as you possibly can.", "I would appreciate it if you could send the file.", "You must send the file to me right now, please.", "File please, I need it for tomorrow's meeting."], 1, "I would appreciate it صيغة رسمية مهذبة."],
+["B1", "writing", "Choose the correct sentence.", ["The data shows a clear increase in costs.", "The data show a clear increase in costs.", "The datas shows increase costs.", "Data is show increase in costs."], 1, "Data تُعامل جمعاً في الكتابة الرسمية."],
+["B2", "grammar", "Had we checked the figures, we ___ the error.", ["will notice", "would have noticed", "notice", "had noticed"], 1, "شرط غير حقيقي في الماضي would have noticed."],
+["B2", "grammar", "The manager insisted that the report ___ revised.", ["is", "was", "be", "being"], 2, "بعد insisted that بنستخدم صيغة المصدر be."],
+["B2", "vocab", "A company's ability to pay short-term debts is its ___.", ["liquidity", "profitability", "leverage ratio", "market share"], 0, "Liquidity هي السيولة والقدرة على السداد قصير الأجل."],
+["B2", "vocab", "Costs that are incurred but not yet paid are ___ expenses.", ["prepaid", "accrued", "deferred revenue", "capitalised"], 1, "Accrued expenses مصروفات مستحقة غير مدفوعة."],
+["B2", "reading", "Although revenue grew, margins narrowed as logistics costs rose faster than prices. What squeezed margins?", ["Falling revenue overall", "Rising logistics costs", "Lower tax payments", "Fewer branch openings"], 1, "تكاليف اللوجستيات ارتفعت أسرع من الأسعار."],
+["B2", "reading", "The auditor qualified the opinion because inventory records were incomplete. Why was the opinion qualified?", ["Profits were very high", "Records were incomplete", "Taxes were paid on time", "Sales had grown strongly"], 1, "سبب التحفظ نقص سجلات المخزون."],
+["B2", "listening", "What remained stable while profits declined?", ["Energy costs", "Demand", "Prices", "Employment"], 1, "الصوت بيقول demand remained stable.", "Although demand remained stable, higher energy costs caused profits to decline."],
+["B2", "listening", "What may the supplier do if payments are delayed again?", ["Lower their prices", "Extend more credit", "Suspend deliveries", "Hire additional staff"], 2, "الصوت بيقول suspend further deliveries.", "If payments are delayed again, the supplier may suspend further deliveries."],
+["B2", "use", "You need more time for a report. Professionally, you say:", ["I cannot finish it on time, I am afraid.", "Could we extend the deadline to Thursday?", "The deadline is simply too tight for this.", "Please wait a little bit more for the report."], 1, "طلب تمديد مهلة بصيغة مهنية."],
+["B2", "use", "Presenting bad results, the best opening is:", ["Everything is going very well indeed this quarter.", "Results fell short of target, mainly due to higher costs.", "It is not my fault at all, honestly speaking here.", "Numbers are just numbers, nothing more than that."], 1, "عرض النتائج السلبية مع السبب بمهنية."],
+["B2", "writing", "Which sentence is most formal?", ["We got your email earlier today, thank you.", "We have received your email and will respond shortly.", "Got it, will reply to you very soon indeed.", "Your email came to us this morning, thanks."], 1, "صيغة رسمية كاملة للإيميلات."],
+["B2", "writing", "Choose the correct sentence.", ["Neither the manager nor the accountants was present.", "Neither the manager nor the accountants were present.", "Neither manager or accountants were present.", "Neither the manager nor accountants is present."], 1, "الفعل يوافق أقرب فاعل accountants الجمع."],
+["C1", "grammar", "Scarcely ___ the audit begun when discrepancies emerged.", ["has", "had", "did", "was"], 1, "Scarcely had + past participle للقلب في الماضي التام."],
+["C1", "grammar", "The findings, ___ were unexpected, prompted a review.", ["that", "which", "what", "whom"], 1, "Which بعد فاصلة لوصف غير مقيد."],
+["C1", "vocab", "A provision recognised for a probable future obligation is best described as ___.", ["a contingent asset item", "an estimated liability", "deferred income balance", "treasury stock holding"], 1, "المخصص التزام تقديري محتمل."],
+["C1", "vocab", "To attribute costs to periods or products systematically is to ___ them.", ["allocate", "liquidate", "amortise only", "write off"], 0, "Allocate يعني يوزع التكاليف منهجياً."],
+["C1", "reading", "The board welcomed growth yet cautioned that working capital had absorbed most operating cash. What was the board's concern?", ["Growth was completely absent this year", "Cash was tied up in working capital", "Auditors had resigned suddenly last week", "Debt had been repaid in full already"], 1, "رأس المال العامل امتص معظم النقد التشغيلي."],
+["C1", "reading", "Management argued the impairment was temporary; the auditor, however, found little evidence of recovery. How did the auditor view management's claim?", ["Fully supported by data", "Lacking evidence", "Completely irrelevant here", "Proven by recent sales"], 1, "المراجع وجد أدلة قليلة على التعافي."],
+["C1", "listening", "What might prove overly optimistic?", ["The regulation", "The assumptions", "The merger terms", "The audit plan"], 1, "الصوت بيقول assumptions may prove overly optimistic.", "My concern is that the forecasts rest on assumptions that may prove overly optimistic."],
+["C1", "listening", "What approach does the speaker recommend instead of immediate expansion?", ["A phased approach", "A full merger deal", "Immediate mass hiring", "Deep price cutting"], 0, "الصوت بيقول a phased approach.", "Rather than expanding immediately, I recommend a phased approach that limits our exposure."],
+["C1", "use", "Challenging a forecast diplomatically, you say:", ["Your forecast is pure fantasy, honestly speaking now.", "Could you walk us through the assumptions behind these figures?", "These numbers are wrong, change them right now please.", "I do not believe a word of this forecast at all."], 1, "طلب شرح الافتراضات بصيغة دبلوماسية."],
+["C1", "use", "Summarising a negotiation, the most professional phrase is:", ["We won the negotiation quite easily today.", "We reached a mutually acceptable agreement.", "They gave up and accepted everything we said.", "The deal is done, goodbye for now everyone."], 1, "صيغة مهنية لوصف اتفاق متوازن."],
+["C1", "writing", "Which sentence is best in a formal report?", ["Costs went up a lot during this financial year.", "Costs increased substantially during the period under review.", "Costs are much bigger than they were before now.", "We spent a lot more money during this period."], 1, "لغة تقارير رسمية دقيقة."],
+["C1", "writing", "Choose the correct sentence.", ["The committee have reached its decision.", "The committee has reached its decision.", "The committee reach its decision yesterday.", "Committee has reach decision."], 1, "Committee مفردة هنا فالفعل has."]
 ];
 const ENG_LEVELS = ['A1','A2','B1','B2','C1'];
 const ENG_AUDIO_FILES = { // base64 MP3 data URIs (GitHub push rejects binary); 32kbps mono speech
@@ -6716,8 +6776,9 @@ export default function App() {
     const qs = [];
     ENG_SECTIONS.forEach(section => {
       ENG_LEVELS.forEach(level => {
+        const seenQs = (engLast && engLast.qs) || [];
         const pool = shuffle(ENG_BANK.filter(q => q[0] === level && q[1] === section));
-        const q = pool[0];
+        const q = pool.find(x => !seenQs.includes(x[2] + '|' + (x[6] || ''))) || pool[0];
         if (!q) return;
         const opts = shuffle(q[3].map((text, i) => ({ text, ok: i === q[4] })));
         qs.push({ level: q[0], section: q[1], q: q[2], options: opts.map(o => o.text), answer: opts.findIndex(o => o.ok), why: q[5], audio: q[6] || null });
@@ -6768,7 +6829,7 @@ export default function App() {
       const inLevel = results.filter(r => r.level === level);
       if (inLevel.filter(r => r.correct).length >= 4) cefr = level; else break;
     }
-    const last = { level: cefr, score, total: engTest.qs.length, date: new Date().toISOString().slice(0, 10) };
+    const last = { level: cefr, score, total: engTest.qs.length, date: new Date().toISOString().slice(0, 10), qs: engTest.qs.map(x => x.q + '|' + (x.audio || '')) };
     setEngLast(last);
     setEngSaved(null);
     AsyncStorage.setItem('mohasabaEnglishLevel', JSON.stringify(last));
@@ -8821,7 +8882,7 @@ export default function App() {
             {!engTest ? (
               <View>
                 <Text style={styles.q}>{'🇬🇧 قياس مستوى الإنجليزية المهنية'}</Text>
-                <Text style={styles.body}>{'اختبار من 30 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث.'}</Text>
+                <Text style={styles.body}>{'اختبار من 30 سؤال من بنك 180 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث. كل مرة أسئلة مختلفة قدر الإمكان.'}</Text>
                 <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 10 }}>
                   <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
                   {ENG_SECTIONS.map(sec => (
