@@ -130,6 +130,22 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // because the free Gemini tier may use content to improve Google products.
 // Real CVs wait for a paid no-training tier approved by Ahmed.
 const AI_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-ai';
+// Server exam (supabase/functions/mohasabak-exam): bank, thresholds and scoring
+// live on Supabase behind RLS. Client gets only needed questions, shuffled,
+// with NO answer key; submission is scored server-side. Local bank remains a
+// labelled fallback until the migration+seed+function are deployed.
+const EXAM_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-exam';
+async function serverExam(action, payload) {
+  let token = '';
+  try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
+  if (!token) throw new Error('server-exam-needs-login');
+  const res = await fetch(EXAM_PROXY_URL, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...(payload || {}) }) });
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok || !data) throw new Error('server-exam-' + res.status);
+  return data;
+}
+const startServerExam = (bank, role, count, claimedYears) => serverExam('start', { bank, role, count, claimedYears });
+const submitServerExam = (sessionId, answers) => serverExam('submit', { sessionId, answers });
 const DUMMY_CV = 'مرشح وهمي للتجربة فقط. محاسب مالي خبرة 6 سنوات في السعودية. عمل على Odoo في شركة تجزئة 11 فرعاً، مسؤول عن التسويات البنكية ومطابقة الموردين والإقفال الشهري وفاتورة ZATCA الإلكترونية. قبلها محاسب تكاليف في فندق سنتين على Material Control، مسؤول عن تكلفة الأغذية والمشروبات وانحرافات المخزون والجرد الشهري. يجيد Excel المتقدم.';
 // AI MCQs enter the test only if structurally sound: 4 unique options, valid
 // key, no length tell (correct not far longer than distractors), no dupes.
