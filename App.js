@@ -92,6 +92,36 @@ function userFromSupabase(su, fallback) {
   };
 }
 
+// Developer entry for Ahmed only: the public code carries only the SHA-256
+// fingerprint of a long secret link token, never the token itself. Opening
+// Ahmed's private link (#dev=...) verifies the fingerprint, remembers this
+// device, and strips the secret from the address bar. This grants no
+// Supabase/backend access; it only opens the local app on that device.
+const DEV_ACCESS_HASH = '72cdcc37bb6acbf26d204af40d1883d871f7c6d6dfaaea5f5b976665a0bcc6ee';
+const DEV_ACCESS_KEY = 'mohasabaDevAccess';
+async function sha256Hex(text) {
+  try {
+    if (typeof crypto === 'undefined' || !crypto.subtle) return '';
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text || '')));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return ''; }
+}
+function devTokenFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return '';
+    const hash = String(window.location.hash || '').replace(/^#/, '');
+    const params = new URLSearchParams(hash);
+    return params.get('dev') || '';
+  } catch (e) { return ''; }
+}
+function stripDevTokenFromUrl() {
+  try {
+    if (typeof window !== 'undefined' && window.history && window.location) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  } catch (e) {}
+}
+
 const VIDEO_IDS = {
   l1: 'mNrjByjaYY4',
   l2: 'Ay9x-_WvkCs',
@@ -6616,6 +6646,26 @@ export default function App() {
     // A legacy local-only profile just prefills the form; it must verify by email once.
     (async () => {
       try {
+        // Ahmed's developer link: direct entry, no OTP, on this device only.
+        const devToken = devTokenFromUrl();
+        const storedDev = await AsyncStorage.getItem(DEV_ACCESS_KEY);
+        const devOk = storedDev === DEV_ACCESS_HASH || (!!devToken && (await sha256Hex(devToken)) === DEV_ACCESS_HASH);
+        if (devToken) stripDevTokenFromUrl();
+        if (devOk) {
+          const devUser = { id: 'developer-ahmed', name: 'أحمد — نسخة المطوّر', email: 'ahmedelshawaaf@gmail.com', phone: '', emailVerified: true, phoneVerified: false, developer: true };
+          await AsyncStorage.multiSet([[DEV_ACCESS_KEY, DEV_ACCESS_HASH], ['user', JSON.stringify(devUser)]]);
+          try {
+            const cv = await AsyncStorage.getItem('mohasabaCompanyProfile');
+            const cp = cv ? JSON.parse(cv) : null;
+            if (!cp || !companyActivities(cp).length) {
+              const seed = { name: 'محاسبك — تطوير', industry: 'تجزئة وفروع ومحلات', sector: 'retail', activities: [{ industry: 'تجزئة وفروع ومحلات', sector: 'retail' }], onboarded: true, size: '51–200 موظف', erp: 'Odoo', systems: ['Odoo'], branches: '6–10 فروع' };
+              await AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(seed));
+              setCompanyProfile(seed);
+            }
+          } catch (e) {}
+          setUser(devUser); setAppRole('manager'); setManagerUnlocked(true); setTab('home'); setAuthReady(true);
+          return;
+        }
         const [sv, uv] = await Promise.all([AsyncStorage.getItem(SUPABASE_SESSION_KEY), AsyncStorage.getItem('user')]);
         let local = null; try { local = uv ? JSON.parse(uv) : null; } catch (e) {}
         if (local) { if (local.name) setLoginName(local.name); if (local.email) setLoginEmail(local.email); if (local.phone) setLoginPhone(local.phone); }
@@ -6690,9 +6740,9 @@ export default function App() {
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
   useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
-  useEffect(() => { if (user && companyReady && !companyProfile.onboarded && tab !== 'companySetup') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
+  useEffect(() => { if (user && !user.developer && companyReady && !companyProfile.onboarded && tab !== 'companySetup') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && ['people', 'candidateDetail'].includes(tab) && !(appRole === 'manager' && managerUnlocked)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
+  useEffect(() => { if (user && ['people', 'candidateDetail'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
   const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, role: appRole, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); if ('role' in patch) setAppRole(patch.role); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
   const markDone = (id) => {
     const next = { ...done, [id]: true };
@@ -7363,8 +7413,8 @@ export default function App() {
       else ask('رقم المدير السري — التقارير للمدير فقط', pin => { if(!pin||hash(pin)!==saved){Alert.alert('رقم المدير','الرقم غلط أو اتلغى — التقارير فضلت مقفولة.');return;} action(); });
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
-  const isManager = appRole === 'manager' && managerUnlocked;
-  const openManagerArea = (nextTab) => { if (managerUnlocked) { saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; } requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); }); };
+  const isManager = (appRole === 'manager' && managerUnlocked) || !!(user && user.developer);
+  const openManagerArea = (nextTab) => { if (managerUnlocked || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; } requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); }); };
   const allowCandidateRetest = (h, id) => requireManagerPin(() => {
     updateCandidate(id, { retestAllowed: true, retestAllowedAt: new Date().toISOString(), managerDecision: 'انتظار', managerDecisionAt: new Date().toISOString() });
     Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة اختبار ' + (h.candidateName || 'المرشح') + '. محاولة الخروج فضلت مسجلة للمراجعة، والإعادة اختبار جديد كامل.');
@@ -8691,7 +8741,7 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'✅ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY]); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY]); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
@@ -9239,7 +9289,7 @@ export default function App() {
       </ScrollView>
 
       {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager').map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'calc', 'login'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'calc', 'login'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
