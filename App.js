@@ -1734,6 +1734,129 @@ function expScore(answers,roleKey,profile){
   return {overall,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel};
 }
 
+// ---- استخراج نص عربي سليم من السيرة: تطبيع RTL وحروف العرض وترتيب bidi ----
+const AR_CHAR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const AR_COMMON = ['محاسب','المحاسبة','خبرة','الخبرة','سنوات','شركة','المالية','مالي','المخزون','إدارة','الحسابات','التقارير','الجرد','تكاليف','مدير','العمل','السيرة','الذاتية','الجامعة','بكالوريوس','السعودية','مصر','مراقب','مستودعات','تسويات','بنكية','الموردين','العملاء','القيود','إعداد','تحليل','الإشراف','المهارات','التعليم','الملخص','المهني','حسابات','مخزون','تقارير','فروع','نقطة','بيع','أنظمة','حتى','الآن','منذ','عملت','مسؤول','مشرف','رئيس','قسم','شهادة','دبلوم'];
+function fixReversedArabic(t) {
+  const tokens = t.match(/[\u0621-\u064A]{3,}/g) || [];
+  if (!tokens.length) return t;
+  let normal = 0, reversed = 0;
+  tokens.forEach(w => {
+    if (AR_COMMON.includes(w)) normal++;
+    if (AR_COMMON.includes(w.split('').reverse().join(''))) reversed++;
+  });
+  // نص بصري الترتيب: كل كلمة عربية معكوسة الحروف
+  if (reversed >= 2 && reversed > normal) {
+    return t.replace(/[\u0621-\u064A]+/g, w => w.split('').reverse().join(''));
+  }
+  return t;
+}
+function normalizeExtractedText(raw) {
+  if (!raw) return '';
+  let t = String(raw).normalize('NFKC'); // حروف العرض المنفصلة ﻣﺤﺎﺳﺐ -> محاسب، وﻻ -> لا
+  t = t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/g, ''); // علامات bidi وZW
+  t = t.replace(/[\uE000-\uF8FF]/g, '•'); // رموز خاصة (نقاط تعداد)
+  t = t.replace(/\u0640/g, ''); // تطويل
+  t = t.replace(/([\u0621-\u064A])\s[A-Za-z]\s(?=[\u0621-\u064A])/g, '$1 '); // حرف لاتيني شارد بين عربي من PDF
+  t = t.replace(/األ/g, 'الأ').replace(/اإل/g, 'الإ').replace(/اآل/g, 'الآ'); // لام-ألف مكسورة من PDF
+  t = fixReversedArabic(t);
+  t = t.split('\n').map(line => {
+    let l = line.replace(/[ \t]+/g, ' ').trim();
+    // وصل الحروف المنفصلة: م ح ا س ب -> محاسب (سلاسل 3+ حروف مفردة)
+    l = l.replace(/(^| )((?:[\u0621-\u064A] ){2,}[\u0621-\u064A])(?= |$)/g, (m, pre, g) => pre + g.replace(/ /g, ''));
+    l = l.replace(/ +([،؛؟!.:%])/g, '$1'); // لا مسافة قبل علامات الترقيم
+    if (/^[.:،؛]/.test(l) && AR_CHAR.test(l)) l = l.slice(1).trim() + l[0]; // نقطة بصرية في أول السطر العربي
+    return l;
+  }).join('\n');
+  return t.replace(/\n{3,}/g, '\n\n').trim();
+}
+// تجميع عناصر pdf.js في أسطر مع الحفاظ على ترتيب المحتوى المنطقي،
+// والمسافة حسب الفجوة الهندسية فقط — لا مسافة بعد كل جزء (كانت تفكك الحروف العربية)
+function pdfItemsToText(items) {
+  const rows = [];
+  let cur = null;
+  (items || []).forEach(it => {
+    const tr = it.transform || [1, 0, 0, 1, 0, 0];
+    const item = { str: it.str || '', x: tr[4] || 0, y: tr[5] || 0, w: it.width || 0, h: Math.abs(tr[3]) || it.height || 10 };
+    if (!item.str) { if (it.hasEOL && cur) { rows.push(cur); cur = null; } return; }
+    if (cur && Math.abs(cur.y - item.y) > Math.max(2, item.h * 0.6)) { rows.push(cur); cur = null; }
+    if (!cur) cur = { y: item.y, items: [] };
+    cur.items.push(item);
+    if (it.hasEOL) { rows.push(cur); cur = null; }
+  });
+  if (cur) rows.push(cur);
+  const lines = rows.map(row => {
+    let its = row.items;
+    // سطر عربي خالص عناصره بترتيب بصري (x متزايد): اعكس ترتيب العناصر للمنطقي
+    const pureAr = its.length >= 3 && its.every(i => AR_CHAR.test(i.str) && !/[A-Za-z0-9]/.test(i.str));
+    if (pureAr && its.every((v, i) => i === 0 || v.x > its[i - 1].x + 2)) its = its.slice().reverse();
+    let line = '', prev = null;
+    its.forEach(it => {
+      if (prev && line && !line.endsWith(' ') && !it.str.startsWith(' ')) {
+        const gap = Math.max(it.x - (prev.x + prev.w), prev.x - (it.x + it.w));
+        const scriptChange = (AR_CHAR.test(line.slice(-1)) && /[A-Za-z0-9]/.test(it.str[0])) || (/[A-Za-z0-9]/.test(line.slice(-1)) && AR_CHAR.test(it.str[0]));
+        if (gap > Math.max(1.5, it.h * 0.22) || (scriptChange && gap > 0.5)) line += gap > 45 ? ' | ' : ' ';
+      }
+      line += it.str;
+      if (it.str.trim()) prev = it;
+    });
+    return line.trim();
+  }).filter(Boolean);
+  return normalizeExtractedText(lines.join('\n'));
+}
+// استخراج الاسم والدور وسنوات الخبرة من نص السيرة تلقائياً — بلا اختيار يدوي
+function extractCandidateFromCv(raw) {
+  const text = normalizeExtractedText(raw || '');
+  if (text.length < 40) return null;
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const head = lines.slice(0, 6).join('\n');
+  // الاسم
+  let name = '';
+  const nameM = text.match(/(?:الاسم|اسم المرشح|Name)\s*[:：]\s*([^\n|]{3,60})/i);
+  if (nameM) name = nameM[1].trim();
+  if (!name) {
+    const bad = /سيرة|ذاتية|ملخص|خبرة|تعليم|مهارات|محاسب|مدير|مراقب|مشرف|رئيس|مسؤول|resume|cv|profile|summary|accountant|manager|controller|@|\d|http/i;
+    for (const l of lines.slice(0, 5)) {
+      const clean = l.replace(/[•\-–—|]/g, ' ').replace(/\s+/g, ' ').trim();
+      const words = clean.split(' ');
+      if (words.length >= 2 && words.length <= 5 && clean.length <= 50 && !bad.test(clean) && /^[A-Za-z\u0621-\u064A ]+$/.test(clean)) { name = clean; break; }
+    }
+  }
+  // سنوات الخبرة
+  const arNums = { 'واحد': 1, 'واحدة': 1, 'سنة': 1, 'سنتين': 2, 'اثنين': 2, 'ثلاث': 3, 'ثلاثة': 3, 'أربع': 4, 'أربعة': 4, 'خمس': 5, 'خمسة': 5, 'ست': 6, 'ستة': 6, 'سبع': 7, 'سبعة': 7, 'ثماني': 8, 'ثمانية': 8, 'تسع': 9, 'تسعة': 9, 'عشر': 10, 'عشرة': 10, 'خمسة عشر': 15, 'عشرين': 20 };
+  let yearsNum = null;
+  let m = text.match(/خبرة[^\d\n]{0,30}?(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام|عام)/) || text.match(/(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام)\s*(?:من\s*)?(?:ال)?خبرة/) || text.match(/(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/i);
+  if (m) yearsNum = parseInt(m[1], 10);
+  if (yearsNum === null) {
+    const wm = text.match(/خبرة[^\n]{0,30}?(خمسة عشر|واحدة|واحد|سنتين|ثلاثة|ثلاث|أربعة|أربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثماني|تسعة|تسع|عشرة|عشر|عشرين)\s*(?:سنوات|سنة|أعوام)?/);
+    if (wm) yearsNum = arNums[wm[1]];
+  }
+  if (yearsNum === null) { // من مدى التواريخ
+    const yrs = (text.match(/\b(19|20)\d{2}\b/g) || []).map(Number).filter(y => y >= 1980 && y <= new Date().getFullYear());
+    if (yrs.length >= 2) {
+      const span = Math.max(...yrs) - Math.min(...yrs);
+      if (span >= 1 && span <= 40) yearsNum = span;
+    }
+  }
+  const yearsLabel = yearsNum === null ? null : yearsNum < 2 ? 'سنة واحدة تقريباً' : yearsNum < 4 ? '3 سنوات' : yearsNum < 7.5 ? '5 سنوات' : '10 سنوات فأكثر';
+  // الدور: تسجيل بالكلمات، وسطر العنوان له وزن أكبر
+  const roleDefs = [
+    ['finMgr', 'مدير مالي', /مدير مالي|المدير المالي|finance manager|financial manager|\bCFO\b|chief financial/i],
+    ['acctMgr', 'مدير حسابات', /مدير حسابات|مدير الحسابات|رئيس حسابات|accounting manager|chief accountant/i],
+    ['cost', 'محاسب تكاليف', /محاسب تكاليف|محاسبة التكاليف|مراقب مخزون|مراقب مستودعات|cost accountant|inventory controller|warehouse controller/i],
+    ['fin', 'محاسب مالي', /محاسب مالي|محاسب عام|محاسب أول|financial accountant|general accountant|senior accountant/i],
+  ];
+  let best = null;
+  roleDefs.forEach(([key, label, re], idx) => {
+    const score = (head.match(new RegExp(re.source, 'gi')) || []).length * 3 + (text.match(new RegExp(re.source, 'gi')) || []).length;
+    const first = text.search(re);
+    if (score > 0 && (!best || score > best.score || (score === best.score && first < best.first))) best = { key, label, score, first };
+  });
+  const country = /مصر|القاهرة|الجيزة|الإسكندرية|مصلحة الضرائب/.test(text) && !/السعودية|الرياض|الدمام|جدة|الخبر|ZATCA/i.test(head) ? 'مصر' : 'السعودية';
+  const erpM = text.match(/\b(Odoo|SAP|Oracle|Excel)\b/i);
+  return { name, yearsNum, yearsLabel, role: best ? best.key : null, roleLabel: best ? best.label : null, country, erp: erpM ? (erpM[1].toLowerCase() === 'odoo' ? 'Odoo' : erpM[1].toUpperCase() === 'SAP' ? 'SAP' : erpM[1][0].toUpperCase() + erpM[1].slice(1).toLowerCase()) : null };
+}
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -1770,6 +1893,7 @@ export default function App() {
   const [aiFocus, setAiFocus] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
   const [aiClaims, setAiClaims] = useState(null);
+  const [aiDetected, setAiDetected] = useState(null);
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
   const aiCvFileRef = useRef(null);
@@ -2133,11 +2257,7 @@ export default function App() {
       setAiFileMsg('بنقرأ صفحة ' + p + ' من ' + pdf.numPages + '…');
       const page = await pdf.getPage(p);
       const tc = await page.getTextContent();
-      let line = '';
-      const lines = [];
-      tc.items.forEach(it => { line += it.str + ' '; if (it.hasEOL) { lines.push(line.trim()); line = ''; } });
-      if (line.trim()) lines.push(line.trim());
-      pages.push(lines.join('\n'));
+      pages.push(pdfItemsToText(tc.items));
     }
     return { text: pages.join('\n\n').trim(), info: pdf.numPages + ' صفحة' };
   };
@@ -2152,6 +2272,15 @@ export default function App() {
       Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
     ).filter(s => s.trim());
     return { text: paras.join('\n').trim(), info: paras.length + ' فقرة' };
+  };
+  const applyDetectedCv = (text) => {
+    const d = extractCandidateFromCv(text);
+    setAiDetected(d);
+    if (!d) return null;
+    if (d.name) setAiName(d.name);
+    if (d.role) setExpRole(d.role);
+    setExpProfile(prev => ({ ...prev, ...(d.yearsLabel ? { years: d.yearsLabel } : {}), country: d.country || prev.country, ...(d.erp ? { erp: d.erp } : {}) }));
+    return d;
   };
   const handleAiCvFile = async (fileList, inputEl) => {
     const file = fileList && fileList[0];
@@ -2172,8 +2301,10 @@ export default function App() {
         setAiFileMsg('⚠️ ما لقيناش نص كفاية في «' + name + '» — غالباً PDF ممسوح ضوئياً (صورة). الصق النص يدوياً أو امسحه من «ماسح PDF» ثم الصق نتيجته.');
         return;
       }
-      setAiCv(result.text);
-      setAiFileMsg('✅ اتقرأ «' + name + '» (' + result.info + '، ' + result.text.length + ' حرف). راجع النص تحت وعدّله لو محتاج، وبعدين حلّل السيرة.');
+      const cleanText = normalizeExtractedText(result.text);
+      setAiCv(cleanText);
+      applyDetectedCv(cleanText);
+      setAiFileMsg('✅ اتقرأ «' + name + '» (' + result.info + '، ' + cleanText.length + ' حرف) واتظبط النص العربي. راجعه تحت وعدّله لو محتاج، وبعدين حلّل السيرة.');
     } catch (e) {
       setAiFileMsg('⚠️ ما قدرناش نقرأ «' + name + '»: ' + String(e && e.message || e) + ' — جرّب صيغة تانية أو الصق النص يدوياً.');
     } finally { setAiFileBusy(false); }
@@ -2716,22 +2847,18 @@ export default function App() {
       {tab === 'aiCandidate' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🤖 مرشح جديد — مقابلة ذكاء اصطناعي'}</Text>
-          <Text style={styles.meta}>{'ندخل تفاصيل المرشح وسيرته، فيستخرج النموذج ادعاءات قابلة للاختبار ونولّد اختباراً مخصصاً: 60% بنك معاير + 40% من سيرته. الحكم النهائي في كودنا.'}</Text>
+          <Text style={styles.meta}>{'أدرج ملف سيرة المرشح، فيستخرج النموذج اسمه وخبرته وادعاءات قابلة للاختبار ونولّد اختباراً مخصصاً: 60% بنك معاير + 40% من سيرته. الحكم النهائي في كودنا.'}</Text>
           <View style={styles.card}>
-            <Text style={styles.meta}>{'اسم المرشح (اختياري)'}</Text>
-            <TextInput style={styles.input} value={aiName} onChangeText={setAiName} placeholder={'مثال: محمد أحمد'} />
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'الدور المدّعى'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-              {[['fin', 'محاسب مالي'], ['cost', 'محاسب تكاليف'], ['acctMgr', 'مدير حسابات'], ['finMgr', 'مدير مالي']].map(([k, label]) => (
-                <TouchableOpacity key={k} style={[styles.chip, expRole === k && styles.chipOn]} onPress={() => setExpRole(k)}><Text style={[styles.chipTxt, expRole === k && styles.chipTxtOn]}>{label}</Text></TouchableOpacity>
-              ))}
-            </View>
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'الخبرة المدّعاة'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-              {['سنة واحدة تقريباً', '3 سنوات', '5 سنوات', '10 سنوات فأكثر'].map(y => (
-                <TouchableOpacity key={y} style={[styles.chip, expProfile.years === y && styles.chipOn]} onPress={() => setExpProfile({ ...expProfile, years: y })}><Text style={[styles.chipTxt, expProfile.years === y && styles.chipTxtOn]}>{y}</Text></TouchableOpacity>
-              ))}
-            </View>
+            <Text style={styles.meta}>{'مش محتاج تختار وظيفة ولا تكتب اسم — أدرج ملف السيرة وهنستخرج منها الاسم والدور وسنوات الخبرة تلقائياً، وبناءً عليها يترتب الاختبار.'}</Text>
+            {aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
+              <View style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 12, padding: 12, marginTop: 10 }}>
+                <Text style={[styles.body, { fontWeight: '800' }]}>{'🔍 المستخرج من السيرة تلقائياً'}</Text>
+                {!!aiDetected.name && <Text style={styles.body}>{'الاسم: ' + aiDetected.name}</Text>}
+                {!!aiDetected.roleLabel && <Text style={styles.body}>{'الدور: ' + aiDetected.roleLabel}</Text>}
+                {aiDetected.yearsNum !== null && <Text style={styles.body}>{'سنوات الخبرة: ' + aiDetected.yearsNum + ' (' + aiDetected.yearsLabel + ')'}</Text>}
+                <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>
+              </View>
+            )}
             <Text style={[styles.meta, { marginTop: 12 }]}>{'سيرة المرشح — أدرج الملف أو الصق النص (' + aiCv.length + ' حرف)'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -2739,7 +2866,7 @@ export default function App() {
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'النص المستخرج بيظهر هنا وتقدر تعدّله قبل التحليل. القراءة بتحصل على جهازك، والملف نفسه ما بيترفعش.'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             <Text style={[styles.meta, { marginTop: 12 }]}>{'أهم ما تريد التحقق منه (اختياري)'}</Text>
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
@@ -2749,6 +2876,7 @@ export default function App() {
             <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
               if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة إرسال السيرة للتحليل أولاً.'); return; }
+              const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               setAiClaims('pending-proxy');
             }}>
               <Text style={styles.btnTxt}>{'حلّل السيرة واستخرج الادعاءات'}</Text>
@@ -2757,7 +2885,7 @@ export default function App() {
           {aiClaims === 'pending-proxy' && (
             <View style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]}>
               <Text style={styles.cardTitle}>{'🔌 الربط قيد التجهيز'}</Text>
-              <Text style={styles.body}>{'شاشة الإدخال جاهزة، وربط Gemini هيتم عبر خادم وسيط آمن — المفتاح مش هيتحط داخل التطبيق أبداً. لحد ما الوسيط يجهز، استخدم اختبار التحقق من الخبرة من بنكنا المعاير بنفس الدور والخبرة اللي اخترتهم.'}</Text>
+              <Text style={styles.body}>{'شاشة الإدخال جاهزة، وربط Gemini هيتم عبر خادم وسيط آمن — المفتاح مش هيتحط داخل التطبيق أبداً. لحد ما الوسيط يجهز، استخدم اختبار التحقق من الخبرة من بنكنا المعاير بنفس الدور والخبرة المستخرجين من السيرة.'}</Text>
               <TouchableOpacity style={styles.btn} onPress={() => setTab('expVerify')}><Text style={styles.btnTxt}>{'ابدأ اختبار التحقق الآن'}</Text></TouchableOpacity>
             </View>
           )}
