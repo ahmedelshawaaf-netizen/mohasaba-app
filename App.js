@@ -178,54 +178,54 @@ function genCmaQuestion() {
     () => ({ q:'Which cost is a period cost?', options:['Sales commission','Direct materials','Factory depreciation'], answer:0, why:'Selling costs are period costs.' }),
     () => ({ q:'LIFO is permitted under:', options:['U.S. GAAP only','IFRS only','Both GAAP and IFRS'], answer:0, why:'IFRS prohibits LIFO.' }),
     () => { const inc=m*10, assets=m*50; return { q:'Operating income '+inc+', invested assets '+assets+'. ROI?', options:['20%','50%','5%'], answer:0, why:'Income / assets = 20%.' }; },
-    () => ({ q:'A sunk cost is:', options:['Irrelevant to decisions','Relevant to decisions','A variable cost'], answer:0, why:'Already incurred, cannot change.' }),
-    () => { const v=m*40; return { q:'NPV is positive '+v+'. Decision?', options:['Accept the project','Reject the project','Ignore NPV'], answer:0, why:'Positive NPV adds value.' }; },
-    () => ({ q:'Segregation of duties primarily:', options:['Reduces fraud opportunity','Increases sales','Lowers taxes'], answer:0, why:'No one person controls a transaction end to end.' }),
+    () => ({ q:'A sunk cost is:', options:['Irrelevant to future decisions','Relevant to future decisions','A variable cost of production'], answer:0, why:'Already incurred, cannot change.' }),
+    () => { const v=m*40; return { q:'NPV is positive '+v+'. Decision?', options:['Accept the proposed project','Reject the project outright','Ignore the NPV result entirely'], answer:0, why:'Positive NPV adds value.' }; },
+    () => ({ q:'Segregation of duties primarily:', options:['Reduces fraud opportunity','Increases sales revenue growth','Lowers income tax liability'], answer:0, why:'No one person controls a transaction end to end.' }),
     () => { const price=100, varc=70, fixed=m*10; return { q:'Price 100, variable 70, fixed '+fixed+'. Contribution margin per unit?', options:['30','70','100'], answer:0, why:'100 - 70 = 30.' }; },
     () => ({ q:'Which is a financing cash flow?', options:['Dividends paid','Depreciation','Inventory purchase'], answer:0, why:'Dividends paid are financing under GAAP.' }),
     () => { const open=m*10, buy=m*30, close=m*8; return { q:'Beginning inventory '+open+', purchases '+buy+', ending '+close+'. COGS?', options:[String(open+buy-close), String(open+buy+close), String(buy-close)], answer:0, why:'Beginning + purchases - ending.' }; },
     () => ({ q:'Which variance measures price difference?', options:['Price variance','Efficiency variance','Volume variance'], answer:0, why:'Price variance isolates input price.' }),
     () => ({ q:'ABC assigns overhead using:', options:['Cost drivers','Direct labor only','Sales value'], answer:0, why:'Activities drive costs.' }),
-    () => ({ q:'A flexible budget adjusts for:', options:['Actual activity level','Inflation only','Tax rates'], answer:0, why:'It recasts budget at actual volume.' }),
-    () => ({ q:'Residual income is:', options:['Income minus capital charge','Sales minus COGS','Assets minus liabilities'], answer:0, why:'RI = income - required return x assets.' }),
-    () => ({ q:'Current ratio measures:', options:['Liquidity','Profitability','Leverage only'], answer:0, why:'Current assets / current liabilities.' }),
-    () => ({ q:'WACC is used as:', options:['Discount rate for NPV','Tax rate','Depreciation rate'], answer:0, why:'Weighted average cost of capital.' }),
-    () => ({ q:'Opportunity cost is:', options:['Benefit forgone from next best alternative','Cash paid','Sunk cost'], answer:0, why:'Relevant in decisions.' }),
+    () => ({ q:'A flexible budget adjusts for:', options:['Actual activity level attained','Inflation rates expected next year','Tax rates enacted for the year'], answer:0, why:'It recasts budget at actual volume.' }),
+    () => ({ q:'Residual income is:', options:['Income minus capital charge','Sales revenue minus COGS','Total assets minus liabilities'], answer:0, why:'RI = income - required return x assets.' }),
+    () => ({ q:'Current ratio measures:', options:['Short-term liquidity position','Profitability of operations','Leverage from long-term debt'], answer:0, why:'Current assets / current liabilities.' }),
+    () => ({ q:'WACC is used as:', options:['Discount rate for NPV analysis','Tax rate on corporate income','Depreciation rate for fixed assets'], answer:0, why:'Weighted average cost of capital.' }),
+    () => ({ q:'Opportunity cost is:', options:['Benefit forgone from next best use','Cash payments made in prior periods','Sunk cost already incurred'], answer:0, why:'Relevant in decisions.' }),
     () => ({ q:'Treasury stock:', options:['Reduces equity','Is an asset','Increases revenue'], answer:0, why:'Contra equity account.' }),
-    () => ({ q:'Process costing fits:', options:['Homogeneous mass production','Custom jobs','Services only'], answer:0, why:'Equivalent units by department.' }),
-    () => ({ q:'Margin of safety is:', options:['Sales above break-even','Gross margin','Net margin'], answer:0, why:'Cushion before losses.' }),
-    () => ({ q:'EOQ balances:', options:['Ordering and carrying costs','Price and quality','Tax and profit'], answer:0, why:'Economic order quantity.' }),
-    () => ({ q:'Transfer price affects:', options:['Division performance evaluation','External tax only','Cash only'], answer:0, why:'It shifts profit between divisions.' }),
+    () => ({ q:'Process costing fits:', options:['Homogeneous mass production','Custom one-off job orders only','Services only, never products'], answer:0, why:'Equivalent units by department.' }),
+    () => ({ q:'Margin of safety is:', options:['Sales above break-even point','Gross margin on total sales','Net margin after income tax'], answer:0, why:'Cushion before losses.' }),
+    () => ({ q:'EOQ balances:', options:['Ordering and carrying costs','Selling price and product quality','Income tax and reported profit'], answer:0, why:'Economic order quantity.' }),
+    () => ({ q:'Transfer price affects:', options:['Division performance evaluation','External tax reporting only','Cash flow timing between periods'], answer:0, why:'It shifts profit between divisions.' }),
     () => { const a=m*10,b=m*5; return { q:'Current assets '+a+', current liabilities '+b+'. Current ratio?', options:['2.0','0.5','1.5'], answer:0, why:'CA / CL = 2.' }; },
     () => { const sales=m*100, ni=sales*0.1; return { q:'Sales '+sales+', net income '+ni+'. Net margin?', options:['10%','20%','5%'], answer:0, why:'NI / sales.' }; },
     () => { const debt=m*40, eq=m*20; return { q:'Debt '+debt+', equity '+eq+'. Debt to equity?', options:['2.0','0.5','1.0'], answer:0, why:'Debt / equity.' }; },
-    () => ({ q:'Which is a product cost?', options:['Factory rent','Advertising','CEO salary'], answer:0, why:'Manufacturing overhead is product cost.' }),
-    () => ({ q:'Direct labor is part of:', options:['Prime cost and conversion cost','Prime cost only','Neither'], answer:0, why:'DL is in both.' }),
-    () => ({ q:'Underapplied overhead means:', options:['Actual overhead exceeds applied','Applied exceeds actual','No overhead'], answer:0, why:'Actual greater than applied.' }),
-    () => ({ q:'Equivalent units are used in:', options:['Process costing','Job costing','ABC only'], answer:0, why:'Partially complete units.' }),
+    () => ({ q:'Which is a product cost?', options:['Factory rent expense','Advertising expense','CEO salary expense'], answer:0, why:'Manufacturing overhead is product cost.' }),
+    () => ({ q:'Direct labor is part of:', options:['Prime cost and conversion cost','Prime cost but not conversion','Conversion cost but not prime'], answer:0, why:'DL is in both.' }),
+    () => ({ q:'Underapplied overhead means:', options:['Actual overhead exceeds applied','Applied overhead exceeds actual total','No overhead incurred in the period'], answer:0, why:'Actual greater than applied.' }),
+    () => ({ q:'Equivalent units are used in:', options:['Process costing systems','Job order costing method','Activity-based costing'], answer:0, why:'Partially complete units.' }),
     () => ({ q:'A favorable price variance means:', options:['Actual price below standard','Actual price above standard','Quantity below standard'], answer:0, why:'Paid less than standard.' }),
     () => ({ q:'Master budget starts with:', options:['Sales budget','Cash budget','Production budget'], answer:0, why:'Sales drives the rest.' }),
-    () => ({ q:'Balanced scorecard perspectives include:', options:['Financial, customer, process, learning','Financial only','Sales and marketing'], answer:0, why:'Four perspectives.' }),
+    () => ({ q:'Balanced scorecard perspectives include:', options:['Financial, customer, process, learning','Financial, taxation, legal, auditing','Sales, marketing, pricing, and credit'], answer:0, why:'Four perspectives.' }),
     () => ({ q:'Internal control framework is:', options:['COSO','GAAP','IFRS'], answer:0, why:'COSO framework.' }),
-    () => ({ q:'Operating leverage increases when:', options:['Fixed costs rise relative to variable','Variable costs rise','Sales fall to zero'], answer:0, why:'More fixed cost, more leverage.' }),
-    () => ({ q:'Relevant cost for make or buy:', options:['Avoidable costs','Sunk costs','Allocated fixed costs that remain'], answer:0, why:'Only costs that change.' }),
-    () => ({ q:'Target costing starts from:', options:['Market price minus desired profit','Cost plus markup','Last year cost'], answer:0, why:'Price driven costing.' }),
-    () => ({ q:'Risk response by insurance is:', options:['Transfer','Avoid','Accept'], answer:0, why:'Transfer risk to insurer.' }),
-    () => ({ q:'IMA ethics standards include:', options:['Competence, confidentiality, integrity, credibility','Profit, sales, growth, cash','Tax, audit, law, finance'], answer:0, why:'Four standards.' }),
-    () => ({ q:'Payback period ignores:', options:['Time value of money','Cash flows','Initial investment'], answer:0, why:'Simple payback limitation.' }),
+    () => ({ q:'Operating leverage increases when:', options:['Fixed costs rise relative to variable','Variable costs rise relative to fixed costs','Sales volume rises far above break-even'], answer:0, why:'More fixed cost, more leverage.' }),
+    () => ({ q:'Relevant cost for make or buy:', options:['Avoidable costs that will change','Sunk costs already incurred in past','Allocated fixed costs that will remain'], answer:0, why:'Only costs that change.' }),
+    () => ({ q:'Target costing starts from:', options:['Market price minus desired profit','Actual cost plus desired markup','Last year cost plus inflation rate'], answer:0, why:'Price driven costing.' }),
+    () => ({ q:'Risk response by insurance is:', options:['Transfer to an insurer','Avoid the risky activity','Accept and retain risk'], answer:0, why:'Transfer risk to insurer.' }),
+    () => ({ q:'IMA ethics standards include:', options:['Competence, confidentiality, integrity, credibility','Profitability, sales growth, cash flow, market share','Tax compliance, external audit, law, financial reporting'], answer:0, why:'Four standards.' }),
+    () => ({ q:'Payback period ignores:', options:['Time value of money effects','Cash inflows from project','Initial investment outlay'], answer:0, why:'Simple payback limitation.' }),
     () => ({ q:'IRR is the rate where:', options:['NPV equals zero','NPV is maximum','Cash flows stop'], answer:0, why:'Definition of IRR.' }),
-    () => ({ q:'Working capital is:', options:['Current assets minus current liabilities','Total assets minus equity','Sales minus COGS'], answer:0, why:'Net working capital.' }),
-    () => ({ q:'Cash conversion cycle =', options:['Receivable days + inventory days - payable days','Sales - COGS','Assets - liabilities'], answer:0, why:'CCC formula.' }),
-    () => ({ q:'Bond issued at discount when:', options:['Market rate exceeds coupon rate','Coupon exceeds market','Rates equal'], answer:0, why:'Investors pay less.' }),
-    () => ({ q:'Stock dividend:', options:['Does not change total equity','Increases assets','Is cash'], answer:0, why:'Reclassifies within equity.' }),
-    () => ({ q:'Impairment loss occurs when:', options:['Book value exceeds recoverable amount','Sales increase','Depreciation ends'], answer:0, why:'Write down to recoverable.' }),
-    () => ({ q:'Learning curve means:', options:['Unit time falls with experience','Costs always rise','Quality falls'], answer:0, why:'Experience effect.' }),
-    () => ({ q:'Joint cost allocation method:', options:['Relative sales value','Direct tracing','FIFO'], answer:0, why:'Common allocation basis.' }),
-    () => ({ q:'Byproduct revenue often:', options:['Reduces main product cost','Is ignored','Is equity'], answer:0, why:'Common treatment.' }),
-    () => ({ q:'Data analytics predictive type:', options:['Forecasts future outcomes','Describes past','Explains causes only'], answer:0, why:'Predictive analytics.' }),
-    () => ({ q:'Segregation of duties example:', options:['Custody separate from recording','One person approves and pays','Shared passwords'], answer:0, why:'Classic control.' }),
-    () => ({ q:'Contribution margin ratio =', options:['Contribution / sales','Profit / assets','Sales / costs'], answer:0, why:'CM ratio.' }),
-    () => ({ q:'Degree of operating leverage =', options:['Contribution / operating income','Sales / assets','Debt / equity'], answer:0, why:'DOL formula.' }),
+    () => ({ q:'Working capital is:', options:['Current assets minus current liabilities','Total assets minus shareholders equity','Sales revenue minus cost of goods sold'], answer:0, why:'Net working capital.' }),
+    () => ({ q:'Cash conversion cycle =', options:['Receivable days + inventory days - payable days','Receivable days + payable days - inventory days','Inventory days + payable days - receivable days'], answer:0, why:'CCC formula.' }),
+    () => ({ q:'Bond issued at discount when:', options:['Market rate exceeds coupon rate','Coupon rate exceeds market rate','Market and coupon rates are equal'], answer:0, why:'Investors pay less.' }),
+    () => ({ q:'Stock dividend:', options:['Does not change total equity','Increases total assets held','Is paid in cash to owners'], answer:0, why:'Reclassifies within equity.' }),
+    () => ({ q:'Impairment loss occurs when:', options:['Book value exceeds recoverable amount','Sales revenue increases over prior year','Depreciation of the asset has fully ended'], answer:0, why:'Write down to recoverable.' }),
+    () => ({ q:'Learning curve means:', options:['Unit time falls with experience','Unit costs always rise with output','Product quality falls with experience'], answer:0, why:'Experience effect.' }),
+    () => ({ q:'Joint cost allocation method:', options:['Relative sales value at split-off','Direct tracing to each product','FIFO inventory flow assumption'], answer:0, why:'Common allocation basis.' }),
+    () => ({ q:'Byproduct revenue often:', options:['Reduces main product joint cost','Is ignored in product costing','Is credited directly to equity'], answer:0, why:'Common treatment.' }),
+    () => ({ q:'Data analytics predictive type:', options:['Forecasts likely future outcomes','Describes past performance only','Explains causes of past results'], answer:0, why:'Predictive analytics.' }),
+    () => ({ q:'Segregation of duties example:', options:['Custody separate from recording','One person approves and pays bills','Shared passwords among all staff'], answer:0, why:'Classic control.' }),
+    () => ({ q:'Contribution margin ratio =', options:['Contribution / sales','Net profit / assets','Sales / total costs'], answer:0, why:'CM ratio.' }),
+    () => ({ q:'Degree of operating leverage =', options:['Contribution / operating income','Operating income / sales revenue','Net income / shareholders equity'], answer:0, why:'DOL formula.' }),
   ];
   const t = templates[rnd(0, templates.length-1)]();
   const opts = shuffle(t.options.map((o,i)=>({o, ok:i===t.answer})));
@@ -368,7 +368,7 @@ const INTERVIEW = [
   ['ازاي تحسب تكلفة البضاعة المباعة؟', 'مخزون أول المدة + المشتريات - مخزون آخر المدة، مع مراعاة مردودات وخصومات المشتريات وتكاليف النقل للداخل.'],
   ['إيه أهم النسب المالية؟', 'التداول للسيولة، هامش مجمل وصافي للربحية، دوران مخزون وأيام تحصيل للكفاءة، والمديونية للمخاطر.'],
   ['لو الميزان مش متوازن تعمل إيه؟', 'أراجع الجمع والترحيل، أدور على فرق يساوي مبلغ قيد منسي أو ضعف مبلغ (خطأ جهة)، وأقارن الأرصدة بالمستندات.'],
-  ['الفرق بين FIFO والمتوسط المرجح؟', 'FIFO بيصرف الأقدم أولاً، وفي التضخم تكلفته أقل وربحه أعلى. المتوسط بيوزع التكلفة بالتساوي وأهدى في النتائج.'],
+  ['الفرق بين FIFO والمتوسط المرجح؟', 'FIFO بيصرف الأقدم أولاً، وفي التضخم تكلفته أقل وربحه أعلى. المتوسط بيوزع التكلفة بالتساوي وأهدى في التقارير.'],
   ['إيه ضريبة القيمة المضافة وازاي بتتحاسب؟', 'ضريبة على الاستهلاك 15% في السعودية. الشركة تحصل مخرجات من العملاء وتخصم مدخلات مشترياتها وتورد الفرق للهيئة.'],
   ['ازاي تتعامل مع فرق جرد؟', 'أعيد العد، أراجع حركات الفترة والمستندات، أحدد السبب (تلف، خطأ تسجيل، سرقة)، وأسجل التسوية باعتماد، مع تقرير للإدارة.'],
   ['إيه مخصص الديون المشكوك فيها؟', 'تقدير لجزء من العملاء احتمال ما يتحصلش، بيقلل العملاء في المركز المالي وبيتحمل مصروف في الدخل، تطبيقاً للحيطة.'],
@@ -414,60 +414,600 @@ const DICT = [
 
 // أسئلة مبنية على مواضيع الدروس وفيديوهاتها (50 درس + 24 CMA)
 const LESSON_QS = [
-  { lesson:'درس 1: المعادلة المحاسبية', q:'قرض بنكي جديد أثره على المعادلة؟', options:['أصول وخصوم يزيدوا','حقوق ملكية تزيد','أصول تنقص'], answer:0, why:'النقدية أصل زادت والقرض خصم زاد. راجع درس 1 وفيديوه.' },
-  { lesson:'درس 2: المدين والدائن', q:'الرصيد الطبيعي لحساب الموردين؟', options:['دائن','مدين','صفر دائماً'], answer:0, why:'الخصوم زيادتها دائن. راجع درس 2 وفيديوه.' },
-  { lesson:'درس 3: قيد اليومية', q:'شراء بضاعة شامل ضريبة 15% بمبلغ 11,500، قيمة المخزون؟', options:['10,000','11,500','1,500'], answer:0, why:'المخزون قبل الضريبة 10,000 والضريبة مدخلات 1,500. راجع درس 3 وفيديوه.' },
-  { lesson:'درس 5: ميزان المراجعة', q:'أي خطأ لا يكشفه ميزان المراجعة؟', options:['قيد كامل منسي','قيد غير متوازن','جمع غلط'], answer:0, why:'القيد المنسي متوازن أصلاً فالميزان يفضل متوازن. راجع درس 5 وفيديوه.' },
-  { lesson:'درس 6: قائمة الدخل', q:'مجمل الربح يتحسب من؟', options:['صافي مبيعات - تكلفة بضاعة','مبيعات - رواتب','إيرادات - خصوم'], answer:0, why:'مجمل الربح قبل المصروفات التشغيلية. راجع درس 6 وفيديوه.' },
-  { lesson:'درس 7: المركز المالي', q:'العملاء تصنيفها؟', options:['أصول متداولة','أصول ثابتة','خصوم'], answer:0, why:'تتحول لنقدية خلال سنة. راجع درس 7 وفيديوه.' },
-  { lesson:'درس 8: التدفقات النقدية', q:'شراء سيارة للشركة نشاط؟', options:['استثماري','تشغيلي','تمويلي'], answer:0, why:'شراء الأصول الثابتة استثماري. راجع درس 8 وفيديوه.' },
-  { lesson:'درس 9: الإهلاك', q:'أي أصل لا يُهلك؟', options:['الأرض','السيارات','الأثاث'], answer:0, why:'الأرض عمرها غير محدد. راجع درس 9 وفيديوه.' },
-  { lesson:'درس 10: المخزون', q:'في التضخم، FIFO يعطي؟', options:['تكلفة أقل وربح أعلى','تكلفة أعلى وربح أقل','نفس المتوسط دائماً'], answer:0, why:'القديم الأرخص يخرج أولاً. راجع درس 10 وفيديوه.' },
-  { lesson:'درس 11: المستحقات والمقدمات', q:'إيجار ديسمبر يتدفع يناير، في ديسمبر يتسجل؟', options:['مصروف وإيجار مستحق','لا شيء لحد الدفع','إيراد مقدم'], answer:0, why:'أساس الاستحقاق: المصروف لفترته. راجع درس 11 وفيديوه.' },
-  { lesson:'درس 12: الإيراد المقدم', q:'قبضت قبل تقديم الخدمة، المبلغ؟', options:['خصم إيراد مقدم','إيراد فوراً','أصل'], answer:0, why:'لسه ما كسبتش الإيراد. راجع درس 12 وفيديوه.' },
-  { lesson:'درس 13: ضريبة القيمة المضافة', q:'ضريبة المخرجات أكبر من المدخلات، الفرق؟', options:['مستحق للهيئة','مسترد','إيراد للشركة'], answer:0, why:'الشركة وسيط تحصيل. راجع درس 13 وفيديوه.' },
-  { lesson:'درس 14: الرواتب والتأمينات', q:'حصة الشركة في تأمينات السعودي؟', options:['11.75%','9.75%','2%'], answer:0, why:'الموظف 9.75% والشركة 11.75%. راجع درس 14 وفيديوه.' },
-  { lesson:'درس 15: التسويات البنكية', q:'شيك صادر لم يُصرف أثره في التسوية؟', options:['ينقص رصيد الكشف المعدل','يزود رصيد الكشف المعدل','لا أثر'], answer:0, why:'الدفاتر نقصته والبنك لسه. راجع درس 15 وفيديوه.' },
-  { lesson:'درس 16: النسب المالية', q:'السيولة السريعة تستبعد؟', options:['المخزون','النقدية','العملاء'], answer:0, why:'المخزون أبطأ في التحول لنقدية. راجع درس 16 وفيديوه.' },
-  { lesson:'درس 17: نقطة التعادل', q:'هامش الأمان هو؟', options:['المبيعات فوق التعادل','مجمل الربح','صافي الربح'], answer:0, why:'وسادة قبل الخسارة. راجع درس 17 وفيديوه.' },
-  { lesson:'درس 18: قيود الإقفال', q:'الحسابات المؤقتة بعد الإقفال؟', options:['تبدأ بصفر','تترحل بأرصدتها','تختفي من الميزان نهائياً'], answer:0, why:'إيرادات ومصروفات ومسحوبات تقفل. راجع درس 18 وفيديوه.' },
-  { lesson:'دروس 19-24: القوائم من الميزان', q:'صافي الربح بيروح في المركز المالي إلى؟', options:['حقوق الملكية','الخصوم المتداولة','الأصول الثابتة'], answer:0, why:'الربح يزود الأرباح المبقاة. راجع دروس 19-24 وفيديوهاتها.' },
-  { lesson:'درس 25: عناصر التكلفة', q:'مصروف البيع تصنيفه؟', options:['تكلفة فترة','تكلفة منتج','مواد مباشرة'], answer:0, why:'لا يدخل تكلفة المنتج. راجع درس 25 وفيديوه.' },
-  { lesson:'درس 26: أوامر ومراحل', q:'نظام المراحل يناسب؟', options:['إنتاج متماثل مستمر','منتج حسب الطلب','خدمات فقط'], answer:0, why:'أسمنت وأغذية وكيماويات. راجع درس 26 وفيديوه.' },
-  { lesson:'درس 27: تحميل غير المباشرة', q:'معدل التحميل = ؟', options:['غير مباشرة تقديرية على أساس تقديري','فعلي على مبيعات','ثابتة على متغيرة'], answer:0, why:'معدل محدد مقدماً للتحميل. راجع درس 27 وفيديوه.' },
-  { lesson:'درس 28: ABC', q:'محرك نشاط فحص الجودة؟', options:['عدد الفحوص','ساعات العمل فقط','قيمة المبيعات'], answer:0, why:'كل نشاط له محركه. راجع درس 28 وفيديوه.' },
-  { lesson:'درس 29: الانحرافات', q:'انحراف كمية المواد = ؟', options:['(كمية فعلية - معيارية) في سعر معياري','(سعر فعلي - معياري) في كمية فعلية','فعلي في معياري'], answer:0, why:'انحراف الكفاءة بالسعر المعياري. راجع درس 29 وفيديوه.' },
-  { lesson:'درس 30: الأسهم', q:'علاوة إصدار الأسهم مكانها؟', options:['حقوق الملكية','إيرادات','خصوم'], answer:0, why:'فوق القيمة الاسمية داخل حقوق الملكية. راجع درس 30 وفيديوه.' },
-  { lesson:'درس 31: التوزيعات', q:'إعلان توزيعات نقدية أثره؟', options:['ينقص الأرباح المبقاة ويزود خصم','مصروف في قائمة الدخل','يزود النقدية'], answer:0, why:'التوزيع توزيع ربح مش مصروف. راجع درس 31 وفيديوه.' },
-  { lesson:'درس 32: السندات', q:'سند بعلاوة إصدار يعني فائدة السوق؟', options:['أقل من فائدة السند','أعلى من فائدة السند','مساوية'], answer:0, why:'المستثمر يدفع أكثر. راجع درس 32 وفيديوه.' },
-  { lesson:'درس 33: المراجعة', q:'أقوى دليل إثبات؟', options:['مصادقة خارجية','مستند داخلي','كلام الإدارة'], answer:0, why:'المصدر الخارجي المستقل أقوى. راجع درس 33 وفيديوه.' },
-  { lesson:'درس 34: الرقابة الداخلية', q:'فصل المهام يعني؟', options:['اللي يستلم نقدية غير اللي يسجل','شخص واحد يعتمد ويدفع','مشاركة كلمات السر'], answer:0, why:'رقابة أساسية ضد الغش. راجع درس 34 وفيديوه.' },
-  { lesson:'درس 36: الموازنات', q:'الموازنة الشاملة تبدأ من؟', options:['موازنة المبيعات','موازنة النقدية','موازنة الإنتاج'], answer:0, why:'المبيعات تقود الباقي. راجع درس 36 وفيديوه.' },
-  { lesson:'درس 37: قرارات قصيرة الأجل', q:'التكلفة الغارقة في القرار؟', options:['تُستبعد','تُحسب دائماً','تتضاعف'], answer:0, why:'اتصرفت خلاص ولا تتغير بالقرار. راجع درس 37 وفيديوه.' },
-  { lesson:'درس 38: مؤشرات أداء', q:'دورة تحويل النقدية = ؟', options:['تحصيل + مخزون - سداد','مبيعات - تكلفة','أصول - خصوم'], answer:0, why:'كل ما تقصر يقل التمويل. راجع درس 38 وفيديوه.' },
-  { lesson:'درس 39: IFRS 15', q:'جهاز + صيانة سنة في عقد واحد؟', options:['التزاما أداء منفصلان','إيراد واحد فوري','لا إيراد أبداً'], answer:0, why:'الإيراد يتوزع على الالتزامات. راجع درس 39 وفيديوه.' },
-  { lesson:'درس 40: IFRS 16', q:'المستأجر في عقد طويل يسجل؟', options:['أصل حق استخدام والتزام إيجار','مصروف إيجار فقط','لا شيء'], answer:0, why:'جوهر IFRS 16. راجع درس 40 وفيديوه.' },
-  { lesson:'درس 41: IFRS 9', q:'مخصص الخسائر الائتمانية يتبنى على؟', options:['الخسارة المتوقعة من أول يوم','التعثر الفعلي فقط','المبيعات'], answer:0, why:'مش بنستنى التعثر. راجع درس 41 وفيديوه.' },
-  { lesson:'درس 43: فوترة زاتكا', q:'الفاتورة المبسطة تُبلَّغ خلال؟', options:['24 ساعة','شهر','لا تُبلَّغ'], answer:0, why:'المبسطة إبلاغ 24 ساعة والضريبية تخليص لحظي. راجع درس 43 وفيديوه.' },
-  { lesson:'درس 45: نهاية الخدمة', q:'مكافأة نهاية الخدمة محاسبياً؟', options:['مخصص يتبنى شهرياً','مصروف يوم الخروج فقط','لا تسجل'], answer:0, why:'التزام بيكبر مع الخدمة. راجع درس 45 وفيديوه.' },
-  { lesson:'درس 46: ضريبة الاستقطاع', q:'خدمات إدارية من غير مقيم استقطاعها؟', options:['20%','5%','15%'], answer:0, why:'الإدارية 20% والفنية 5%. راجع درس 46 وفيديوه.' },
-  { lesson:'درس 47: عهدة وضمانات', q:'خطاب الضمان محاسبياً؟', options:['التزام عرضي يُفصح عنه','دين مسجل دائماً','إيراد'], answer:0, why:'تعهد مشروط بالإخلال. راجع درس 47 وفيديوه.' },
-  { lesson:'درس 48: فروق عملة', q:'أرصدة نقدية بعملة أجنبية آخر السنة؟', options:['يعاد تقييمها بسعر الإقفال','تفضل بسعر الشراء','تتحذف'], answer:0, why:'الفرق ربح أو خسارة عملة. راجع درس 48 وفيديوه.' },
-  { lesson:'درس 50: إقفال السنة', q:'ميزان ما بعد الإقفال فيه؟', options:['أصول وخصوم وحقوق ملكية بس','إيرادات ومصروفات','مبيعات فقط'], answer:0, why:'الحسابات الدائمة فقط. راجع درس 50 وفيديوه.' },
-  { lesson:'CMA 2: GAAP', q:'LIFO في IFRS؟', options:['ممنوع','مسموح','إلزامي'], answer:0, why:'مسموح GAAP وممنوع IFRS. راجع CMA 2 وفيديو الدسوقي خالد.' },
-  { lesson:'CMA 3: تكاليف المنتج', q:'تكلفة المنتج تشمل؟', options:['مواد وأجور مباشرة وغير مباشرة صناعية','مصروف بيع','مصروف إدارة'], answer:0, why:'تكاليف التصنيع فقط. راجع CMA 3 وفيديوه.' },
-  { lesson:'CMA 5: انحرافات CMA', q:'انحراف سعر المواد = ؟', options:['(فعلي - معياري) في كمية فعلية','(كمية فعلية - معيارية) في سعر معياري','معياري في معياري'], answer:0, why:'فرق السعر على الكمية الفعلية. راجع CMA 5 وفيديوه.' },
-  { lesson:'CMA 6: موازنات CMA', q:'كمية الإنتاج = ؟', options:['مبيعات + مخزون آخر - مخزون أول','مبيعات - مخزون آخر','مبيعات + مخزون أول'], answer:0, why:'معادلة موازنة الإنتاج. راجع CMA 6 وفيديوه.' },
-  { lesson:'CMA 7: إدارة الأداء', q:'مركز الاستثمار يُقيَّم بـ؟', options:['ROI والدخل المتبقي','المبيعات فقط','مصروفات التشغيل الثابتة مقارنة بالمبيعات لأنها تستهلك الكاش قبل تحصيل الذمم'], answer:0, why:'على رأس المال المستثمر. راجع CMA 7 وفيديوه.' },
-  { lesson:'CMA 10: قرارات CMA', q:'طلبية خاصة فوق التكلفة المتغيرة وفيه طاقة فاضية؟', options:['اقبلها','ارفضها دائماً','ارفع السعر فقط'], answer:0, why:'بتساهم في تغطية الثابتة. راجع CMA 10 وفيديوه.' },
-  { lesson:'CMA 11: استثمار', q:'مشروع NPV موجب؟', options:['يضيف قيمة، اقبله','ارفضه','لا علاقة بالقيمة'], answer:0, why:'فوق تكلفة رأس المال. راجع CMA 11 وفيديوه.' },
-  { lesson:'CMA 13: إيراد ومخزون', q:'المخزون يتقيم بـ؟', options:['الأقل بين التكلفة وصافي القيمة القابلة للتحقق','الأعلى دائماً','سعر البيع'], answer:0, why:'قاعدة الحيطة. راجع CMA 13 وفيديوه.' },
-  { lesson:'CMA 16: سلوك التكلفة', q:'طريقة أعلى وأدنى نقطة تفصل؟', options:['الثابت عن المتغير في التكلفة المختلطة','الربح عن الخسارة','الأصول عن الخصوم'], answer:0, why:'تقدير سلوك التكلفة. راجع CMA 16 وفيديوه.' },
-  { lesson:'CMA 18: تسعير', q:'التكلفة المستهدفة = ؟', options:['سعر السوق - الربح المستهدف','تكلفة + هامش فقط','سعر المنافس'], answer:0, why:'السوق يحدد السعر. راجع CMA 18 وفيديوه.' },
-  { lesson:'CMA 19: مخاطر', q:'التأمين ضد خطر يعتبر؟', options:['نقل المخاطرة','تجنب','قبول'], answer:0, why:'نقل لشركة التأمين. راجع CMA 19 وفيديوه.' },
-  { lesson:'CMA 20: أخلاقيات', q:'معايير IMA الأخلاقية تشمل؟', options:['كفاءة وسرية ونزاهة وموضوعية','ربح ومبيعات ونمو','ضرائب ومراجعة وقانون'], answer:0, why:'الأربعة المعروفة. راجع CMA 20 وفيديوه.' },
-  { lesson:'CMA 22: تمويل قصير', q:'خصم 2/10 صافي 30، عدم أخذه تكلفته؟', options:['عالية سنوياً حوالي 37%','مجاني','2% فقط سنوياً'], answer:0, why:'ائتمان غالي لو ضيعته. راجع CMA 22 وفيديوه.' },
-  { lesson:'CMA 23: استثمار متقدم', q:'الإهلاك في قرار الاستثمار؟', options:['يقلل الضريبة فيزود التدفق النقدي','تدفق نقدي خارج','يُتجاهل تماماً'], answer:0, why:'درع ضريبي. راجع CMA 23 وفيديوه.' },
+ {
+  "lesson": "درس 1: المعادلة المحاسبية",
+  "q": "قرض بنكي جديد أثره على المعادلة؟",
+  "options": [
+   "الأصول والخصوم يزيدوا معاً بمبلغ القرض",
+   "حقوق الملكية تزيد كأنها إيراد محقق",
+   "الأصول تنقص لسداد أصل القرض وفوائده"
+  ],
+  "answer": 0,
+  "why": "النقدية أصل زادت والقرض خصم زاد. راجع درس 1 وفيديوه."
+ },
+ {
+  "lesson": "درس 2: المدين والدائن",
+  "q": "الرصيد الطبيعي لحساب الموردين؟",
+  "options": [
+   "دائن كأي خصم متداول مستحق",
+   "مدين كأي أصل متداول مملوك",
+   "صفر دائماً بعد كل عملية شراء"
+  ],
+  "answer": 0,
+  "why": "الخصوم زيادتها دائن. راجع درس 2 وفيديوه."
+ },
+ {
+  "lesson": "درس 3: قيد اليومية",
+  "q": "شراء بضاعة شامل ضريبة 15% بمبلغ 11,500، قيمة المخزون؟",
+  "options": [
+   "10,000 قيمة البضاعة قبل الضريبة",
+   "11,500 إجمالي الفاتورة شاملاً الضريبة",
+   "1,500 ضريبة مدخلات قابلة للخصم"
+  ],
+  "answer": 0,
+  "why": "المخزون قبل الضريبة 10,000 والضريبة مدخلات 1,500. راجع درس 3 وفيديوه."
+ },
+ {
+  "lesson": "درس 5: ميزان المراجعة",
+  "q": "أي خطأ لا يكشفه ميزان المراجعة؟",
+  "options": [
+   "قيد كامل منسي من الدفاتر",
+   "قيد مسجل بمدين لا يساوي الدائن",
+   "خطأ جمع في أحد جانبي الميزان"
+  ],
+  "answer": 0,
+  "why": "القيد المنسي متوازن أصلاً فالميزان يفضل متوازن. راجع درس 5 وفيديوه."
+ },
+ {
+  "lesson": "درس 6: قائمة الدخل",
+  "q": "مجمل الربح يتحسب من؟",
+  "options": [
+   "صافي المبيعات - تكلفة البضاعة المباعة",
+   "المبيعات - رواتب الإدارة والبيع",
+   "الإيرادات الأخرى - الخصوم المتداولة"
+  ],
+  "answer": 0,
+  "why": "مجمل الربح قبل المصروفات التشغيلية. راجع درس 6 وفيديوه."
+ },
+ {
+  "lesson": "درس 7: المركز المالي",
+  "q": "العملاء تصنيفها؟",
+  "options": [
+   "أصول متداولة (ذمم مدينة تجارية)",
+   "أصول ثابتة طويلة الأجل الملموسة",
+   "خصوم متداولة مستحقة السداد قريباً"
+  ],
+  "answer": 0,
+  "why": "تتحول لنقدية خلال سنة. راجع درس 7 وفيديوه."
+ },
+ {
+  "lesson": "درس 8: التدفقات النقدية",
+  "q": "شراء سيارة للشركة نشاط؟",
+  "options": [
+   "استثماري لشراء أصل ثابت للاستخدام",
+   "تشغيلي ضمن النشاط اليومي المعتاد للشركة",
+   "تمويلي كالحصول على قرض بنكي طويل"
+  ],
+  "answer": 0,
+  "why": "شراء الأصول الثابتة استثماري. راجع درس 8 وفيديوه."
+ },
+ {
+  "lesson": "درس 9: الإهلاك",
+  "q": "أي أصل لا يُهلك؟",
+  "options": [
+   "الأرض ذات العمر الإنتاجي غير المحدد",
+   "السيارات المستخدمة في توزيع البضاعة",
+   "الأثاث المكتبي والمعدات المساعدة الأخرى"
+  ],
+  "answer": 0,
+  "why": "الأرض عمرها غير محدد. راجع درس 9 وفيديوه."
+ },
+ {
+  "lesson": "درس 10: المخزون",
+  "q": "في التضخم، FIFO يعطي؟",
+  "options": [
+   "تكلفة أقل وربح أعلى في فترة التضخم",
+   "تكلفة أعلى وربح أقل في فترة التضخم",
+   "نفس نتيجة المتوسط المرجح في كل فترة"
+  ],
+  "answer": 0,
+  "why": "القديم الأرخص يخرج أولاً. راجع درس 10 وفيديوه."
+ },
+ {
+  "lesson": "درس 11: المستحقات والمقدمات",
+  "q": "إيجار ديسمبر يتدفع يناير، في ديسمبر يتسجل؟",
+  "options": [
+   "مصروف وإيجار مستحق عن ديسمبر",
+   "لا شيء حتى يحين موعد الدفع في يناير",
+   "إيراد مقدم يُرحل للفترة التالية"
+  ],
+  "answer": 0,
+  "why": "أساس الاستحقاق: المصروف لفترته. راجع درس 11 وفيديوه."
+ },
+ {
+  "lesson": "درس 12: الإيراد المقدم",
+  "q": "قبضت قبل تقديم الخدمة، المبلغ؟",
+  "options": [
+   "خصم إيراد مقدم حتى تقديم الخدمة",
+   "إيراد فوري يُعترف به عند القبض مباشرة",
+   "أصل متداول يُستهلك مع تقديم الخدمة"
+  ],
+  "answer": 0,
+  "why": "لسه ما كسبتش الإيراد. راجع درس 12 وفيديوه."
+ },
+ {
+  "lesson": "درس 13: ضريبة القيمة المضافة",
+  "q": "ضريبة المخرجات أكبر من المدخلات، الفرق؟",
+  "options": [
+   "مستحق للهيئة عن الفترة",
+   "مسترد من الهيئة كرصيد دائن مرحل",
+   "إيراد للشركة يدخل قائمة الدخل"
+  ],
+  "answer": 0,
+  "why": "الشركة وسيط تحصيل. راجع درس 13 وفيديوه."
+ },
+ {
+  "lesson": "درس 14: الرواتب والتأمينات",
+  "q": "حصة الشركة في تأمينات السعودي؟",
+  "options": [
+   "11.75% حصة صاحب العمل الشهرية",
+   "9.75% حصة الموظف السعودي المشترك",
+   "2% نسبة الأخطار المهنية وحدها"
+  ],
+  "answer": 0,
+  "why": "الموظف 9.75% والشركة 11.75%. راجع درس 14 وفيديوه."
+ },
+ {
+  "lesson": "درس 15: التسويات البنكية",
+  "q": "شيك صادر لم يُصرف أثره في التسوية؟",
+  "options": [
+   "ينقص رصيد الكشف المعدل بقيمة الشيك",
+   "يزود رصيد الكشف المعدل بقيمة الشيك",
+   "لا أثر له في تسوية رصيد البنك إطلاقاً"
+  ],
+  "answer": 0,
+  "why": "الدفاتر نقصته والبنك لسه. راجع درس 15 وفيديوه."
+ },
+ {
+  "lesson": "درس 16: النسب المالية",
+  "q": "السيولة السريعة تستبعد؟",
+  "options": [
+   "المخزون بطيء التحول لنقدية",
+   "النقدية بالصندوق والحسابات البنكية",
+   "العملاء المستحقون خلال فترة قصيرة"
+  ],
+  "answer": 0,
+  "why": "المخزون أبطأ في التحول لنقدية. راجع درس 16 وفيديوه."
+ },
+ {
+  "lesson": "درس 17: نقطة التعادل",
+  "q": "هامش الأمان هو؟",
+  "options": [
+   "المبيعات المحققة فوق نقطة التعادل",
+   "مجمل الربح قبل المصروفات التشغيلية",
+   "صافي الربح بعد كل المصروفات والضرائب"
+  ],
+  "answer": 0,
+  "why": "وسادة قبل الخسارة. راجع درس 17 وفيديوه."
+ },
+ {
+  "lesson": "درس 18: قيود الإقفال",
+  "q": "الحسابات المؤقتة بعد الإقفال؟",
+  "options": [
+   "تبدأ السنة الجديدة برصيد صفر",
+   "تترحل بأرصدتها للسنة التالية كما هي",
+   "تختفي نهائياً من كل السجلات والدفاتر"
+  ],
+  "answer": 0,
+  "why": "إيرادات ومصروفات ومسحوبات تقفل. راجع درس 18 وفيديوه."
+ },
+ {
+  "lesson": "دروس 19-24: القوائم من الميزان",
+  "q": "صافي الربح بيروح في المركز المالي إلى؟",
+  "options": [
+   "حقوق الملكية (الأرباح المبقاة)",
+   "الخصوم المتداولة قصيرة الأجل المستحقة",
+   "الأصول الثابتة طويلة الأجل الملموسة"
+  ],
+  "answer": 0,
+  "why": "الربح يزود الأرباح المبقاة. راجع دروس 19-24 وفيديوهاتها."
+ },
+ {
+  "lesson": "درس 25: عناصر التكلفة",
+  "q": "مصروف البيع تصنيفه؟",
+  "options": [
+   "تكلفة فترة تُحمل على الدخل",
+   "تكلفة منتج تدخل في المخزون",
+   "مواد مباشرة تدخل في التصنيع"
+  ],
+  "answer": 0,
+  "why": "لا يدخل تكلفة المنتج. راجع درس 25 وفيديوه."
+ },
+ {
+  "lesson": "درس 26: أوامر ومراحل",
+  "q": "نظام المراحل يناسب؟",
+  "options": [
+   "إنتاج متماثل مستمر بكميات كبيرة",
+   "منتج خاص يُصنع حسب طلب كل عميل",
+   "خدمات مهنية فقط دون أي تصنيع"
+  ],
+  "answer": 0,
+  "why": "أسمنت وأغذية وكيماويات. راجع درس 26 وفيديوه."
+ },
+ {
+  "lesson": "درس 27: تحميل غير المباشرة",
+  "q": "معدل التحميل = ؟",
+  "options": [
+   "تكاليف غير مباشرة تقديرية ÷ أساس تقديري للتحميل",
+   "التكاليف الفعلية ÷ قيمة المبيعات الفعلية",
+   "التكاليف الثابتة ÷ التكاليف المتغيرة"
+  ],
+  "answer": 0,
+  "why": "معدل محدد مقدماً للتحميل. راجع درس 27 وفيديوه."
+ },
+ {
+  "lesson": "درس 28: ABC",
+  "q": "محرك نشاط فحص الجودة؟",
+  "options": [
+   "عدد مرات فحص جودة المنتجات",
+   "ساعات العمل المباشرة وحدها دون غيرها",
+   "قيمة المبيعات المحققة خلال الفترة"
+  ],
+  "answer": 0,
+  "why": "كل نشاط له محركه. راجع درس 28 وفيديوه."
+ },
+ {
+  "lesson": "درس 29: الانحرافات",
+  "q": "انحراف كمية المواد = ؟",
+  "options": [
+   "(الكمية الفعلية - المعيارية) × السعر المعياري",
+   "(السعر الفعلي - المعياري) × الكمية الفعلية",
+   "الكمية الفعلية × السعر الفعلي الإجمالي"
+  ],
+  "answer": 0,
+  "why": "انحراف الكفاءة بالسعر المعياري. راجع درس 29 وفيديوه."
+ },
+ {
+  "lesson": "درس 30: الأسهم",
+  "q": "علاوة إصدار الأسهم مكانها؟",
+  "options": [
+   "حقوق الملكية فوق القيمة الاسمية",
+   "إيرادات قائمة الدخل للفترة",
+   "خصوم متداولة مستحقة للمساهمين قريباً"
+  ],
+  "answer": 0,
+  "why": "فوق القيمة الاسمية داخل حقوق الملكية. راجع درس 30 وفيديوه."
+ },
+ {
+  "lesson": "درس 31: التوزيعات",
+  "q": "إعلان توزيعات نقدية أثره؟",
+  "options": [
+   "ينقص الأرباح المبقاة ويزيد التوزيعات المستحقة",
+   "مصروف تشغيلي يظهر في قائمة الدخل",
+   "يزود النقدية المتاحة لدى الشركة فوراً"
+  ],
+  "answer": 0,
+  "why": "التوزيع توزيع ربح مش مصروف. راجع درس 31 وفيديوه."
+ },
+ {
+  "lesson": "درس 32: السندات",
+  "q": "سند بعلاوة إصدار يعني فائدة السوق؟",
+  "options": [
+   "أقل من سعر فائدة السند الاسمي",
+   "أعلى من سعر فائدة السند الاسمي المعلن",
+   "مساوية تماماً لسعر فائدة السند"
+  ],
+  "answer": 0,
+  "why": "المستثمر يدفع أكثر. راجع درس 32 وفيديوه."
+ },
+ {
+  "lesson": "درس 33: المراجعة",
+  "q": "أقوى دليل إثبات؟",
+  "options": [
+   "مصادقة خارجية من طرف مستقل",
+   "مستند داخلي أعدته إدارة الشركة",
+   "كلام الإدارة الشفهي دون مستندات مؤيدة"
+  ],
+  "answer": 0,
+  "why": "المصدر الخارجي المستقل أقوى. راجع درس 33 وفيديوه."
+ },
+ {
+  "lesson": "درس 34: الرقابة الداخلية",
+  "q": "فصل المهام يعني؟",
+  "options": [
+   "اللي يستلم النقدية غير اللي يسجلها ويراجعها",
+   "شخص واحد يعتمد الصرف ويدفع بنفسه",
+   "مشاركة كلمات السر بين كل الموظفين"
+  ],
+  "answer": 0,
+  "why": "رقابة أساسية ضد الغش. راجع درس 34 وفيديوه."
+ },
+ {
+  "lesson": "درس 36: الموازنات",
+  "q": "الموازنة الشاملة تبدأ من؟",
+  "options": [
+   "موازنة المبيعات المتوقعة للفترة",
+   "موازنة النقدية والتحصيلات الشهرية",
+   "موازنة الإنتاج والطاقة التشغيلية"
+  ],
+  "answer": 0,
+  "why": "المبيعات تقود الباقي. راجع درس 36 وفيديوه."
+ },
+ {
+  "lesson": "درس 37: قرارات قصيرة الأجل",
+  "q": "التكلفة الغارقة في القرار؟",
+  "options": [
+   "تُستبعد لأنها تكلفة حدثت فعلاً",
+   "تُحسب دائماً ضمن تكلفة كل بديل متاح",
+   "تتضاعف عند مقارنة البدائل المتاحة"
+  ],
+  "answer": 0,
+  "why": "اتصرفت خلاص ولا تتغير بالقرار. راجع درس 37 وفيديوه."
+ },
+ {
+  "lesson": "درس 38: مؤشرات أداء",
+  "q": "دورة تحويل النقدية = ؟",
+  "options": [
+   "أيام التحصيل + أيام المخزون - أيام السداد للموردين",
+   "المبيعات السنوية - تكلفة البضاعة المباعة",
+   "الأصول المتداولة - الخصوم المتداولة"
+  ],
+  "answer": 0,
+  "why": "كل ما تقصر يقل التمويل. راجع درس 38 وفيديوه."
+ },
+ {
+  "lesson": "درس 39: IFRS 15",
+  "q": "جهاز + صيانة سنة في عقد واحد؟",
+  "options": [
+   "التزاما أداء منفصلان: الجهاز والصيانة",
+   "إيراد واحد فوري عند تسليم الجهاز للعميل",
+   "لا يُعترف بأي إيراد طوال مدة العقد"
+  ],
+  "answer": 0,
+  "why": "الإيراد يتوزع على الالتزامات. راجع درس 39 وفيديوه."
+ },
+ {
+  "lesson": "درس 40: IFRS 16",
+  "q": "المستأجر في عقد طويل يسجل؟",
+  "options": [
+   "أصل حق استخدام والتزام إيجار مقابل",
+   "مصروف إيجار شهري فقط دون الاعتراف بأصل",
+   "لا شيء يُسجل حتى سداد الأقساط"
+  ],
+  "answer": 0,
+  "why": "جوهر IFRS 16. راجع درس 40 وفيديوه."
+ },
+ {
+  "lesson": "درس 41: IFRS 9",
+  "q": "مخصص الخسائر الائتمانية يتبنى على؟",
+  "options": [
+   "الخسارة الائتمانية المتوقعة من أول يوم",
+   "التعثر الفعلي المؤكد فقط عند حدوثه",
+   "نسبة ثابتة من مبيعات الفترة الحالية"
+  ],
+  "answer": 0,
+  "why": "مش بنستنى التعثر. راجع درس 41 وفيديوه."
+ },
+ {
+  "lesson": "درس 43: فوترة زاتكا",
+  "q": "الفاتورة المبسطة تُبلَّغ خلال؟",
+  "options": [
+   "24 ساعة من وقت إصدار الفاتورة",
+   "شهر كامل من تاريخ إصدار الفاتورة",
+   "لا تُبلَّغ للهيئة في أي حال من الأحوال"
+  ],
+  "answer": 0,
+  "why": "المبسطة إبلاغ 24 ساعة والضريبية تخليص لحظي. راجع درس 43 وفيديوه."
+ },
+ {
+  "lesson": "درس 45: نهاية الخدمة",
+  "q": "مكافأة نهاية الخدمة محاسبياً؟",
+  "options": [
+   "مخصص يُبنى تدريجياً كل شهر",
+   "مصروف يُسجل يوم خروج الموظف فقط",
+   "لا تُسجل إلا عند وجود نزاع عمالي"
+  ],
+  "answer": 0,
+  "why": "التزام بيكبر مع الخدمة. راجع درس 45 وفيديوه."
+ },
+ {
+  "lesson": "درس 46: ضريبة الاستقطاع",
+  "q": "خدمات إدارية من غير مقيم استقطاعها؟",
+  "options": [
+   "20% للخدمات الإدارية من غير المقيم",
+   "5% للخدمات الفنية المقدمة من غير مقيم",
+   "15% كضريبة القيمة المضافة العامة"
+  ],
+  "answer": 0,
+  "why": "الإدارية 20% والفنية 5%. راجع درس 46 وفيديوه."
+ },
+ {
+  "lesson": "درس 47: عهدة وضمانات",
+  "q": "خطاب الضمان محاسبياً؟",
+  "options": [
+   "التزام عرضي يُفصح عنه في إيضاحات القوائم",
+   "دين مسجل دائماً بكامل قيمة الخطاب",
+   "إيراد مؤجل يُعترف به تدريجياً بالفترة"
+  ],
+  "answer": 0,
+  "why": "تعهد مشروط بالإخلال. راجع درس 47 وفيديوه."
+ },
+ {
+  "lesson": "درس 48: فروق عملة",
+  "q": "أرصدة نقدية بعملة أجنبية آخر السنة؟",
+  "options": [
+   "يعاد تقييمها بسعر إقفال نهاية السنة",
+   "تفضل بسعر الشراء التاريخي دون تعديل",
+   "تُحذف من الدفاتر حتى يتم تحصيلها فعلياً"
+  ],
+  "answer": 0,
+  "why": "الفرق ربح أو خسارة عملة. راجع درس 48 وفيديوه."
+ },
+ {
+  "lesson": "درس 50: إقفال السنة",
+  "q": "ميزان ما بعد الإقفال فيه؟",
+  "options": [
+   "أصول وخصوم وحقوق ملكية فقط دون حسابات مؤقتة",
+   "إيرادات ومصروفات الفترة المنتهية",
+   "مبيعات وتكلفة بضاعة الفترة فقط"
+  ],
+  "answer": 0,
+  "why": "الحسابات الدائمة فقط. راجع درس 50 وفيديوه."
+ },
+ {
+  "lesson": "CMA 2: GAAP",
+  "q": "LIFO في IFRS؟",
+  "options": [
+   "ممنوع في معايير IFRS الدولية",
+   "مسموح كبديل لطريقة الوارد أولاً",
+   "إلزامي عند ارتفاع الأسعار والتضخم"
+  ],
+  "answer": 0,
+  "why": "مسموح GAAP وممنوع IFRS. راجع CMA 2 وفيديو الدسوقي خالد."
+ },
+ {
+  "lesson": "CMA 3: تكاليف المنتج",
+  "q": "تكلفة المنتج تشمل؟",
+  "options": [
+   "مواد وأجور مباشرة وتكاليف صناعية غير مباشرة",
+   "مصروف بيع وتوزيع وتسويق المنتجات",
+   "مصروف إدارة عامة ورواتب الإدارة"
+  ],
+  "answer": 0,
+  "why": "تكاليف التصنيع فقط. راجع CMA 3 وفيديوه."
+ },
+ {
+  "lesson": "CMA 5: انحرافات CMA",
+  "q": "انحراف سعر المواد = ؟",
+  "options": [
+   "(السعر الفعلي - المعياري) × الكمية الفعلية",
+   "(الكمية الفعلية - المعيارية) × السعر المعياري",
+   "الكمية المعيارية × السعر المعياري المخطط"
+  ],
+  "answer": 0,
+  "why": "فرق السعر على الكمية الفعلية. راجع CMA 5 وفيديوه."
+ },
+ {
+  "lesson": "CMA 6: موازنات CMA",
+  "q": "كمية الإنتاج = ؟",
+  "options": [
+   "المبيعات + مخزون آخر المدة - مخزون أول المدة",
+   "المبيعات المتوقعة - مخزون آخر المدة",
+   "المبيعات المتوقعة + مخزون أول المدة الحالي"
+  ],
+  "answer": 0,
+  "why": "معادلة موازنة الإنتاج. راجع CMA 6 وفيديوه."
+ },
+ {
+  "lesson": "CMA 7: إدارة الأداء",
+  "q": "مركز الاستثمار يُقيَّم بـ؟",
+  "options": [
+   "ROI والدخل المتبقي على رأس المال",
+   "المبيعات المحققة فقط دون رأس المال",
+   "مصروفات التشغيل الثابتة مقارنة بالمبيعات"
+  ],
+  "answer": 0,
+  "why": "على رأس المال المستثمر. راجع CMA 7 وفيديوه."
+ },
+ {
+  "lesson": "CMA 10: قرارات CMA",
+  "q": "طلبية خاصة فوق التكلفة المتغيرة وفيه طاقة فاضية؟",
+  "options": [
+   "اقبلها لوجود طاقة إنتاجية فاضية",
+   "ارفضها دائماً مهما كان سعر البيع المعروض",
+   "ارفع السعر فقط دون دراسة التكلفة"
+  ],
+  "answer": 0,
+  "why": "بتساهم في تغطية الثابتة. راجع CMA 10 وفيديوه."
+ },
+ {
+  "lesson": "CMA 11: استثمار",
+  "q": "مشروع NPV موجب؟",
+  "options": [
+   "يضيف قيمة للشركة، فاقبل تنفيذه",
+   "ارفضه لأنه لا يغطي تكلفة رأس المال",
+   "لا علاقة له بقيمة الشركة أو ثروة الملاك"
+  ],
+  "answer": 0,
+  "why": "فوق تكلفة رأس المال. راجع CMA 11 وفيديوه."
+ },
+ {
+  "lesson": "CMA 13: إيراد ومخزون",
+  "q": "المخزون يتقيم بـ؟",
+  "options": [
+   "الأقل بين التكلفة وصافي القيمة القابلة للتحقق",
+   "الأعلى دائماً بين التكلفة وسعر البيع المتوقع",
+   "سعر البيع المتوقع للعملاء في السوق المحلي"
+  ],
+  "answer": 0,
+  "why": "قاعدة الحيطة. راجع CMA 13 وفيديوه."
+ },
+ {
+  "lesson": "CMA 16: سلوك التكلفة",
+  "q": "طريقة أعلى وأدنى نقطة تفصل؟",
+  "options": [
+   "الثابت عن المتغير داخل التكلفة المختلطة",
+   "الربح المحقق عن الخسارة بالفترة",
+   "الأصول المتداولة عن الخصوم المتداولة"
+  ],
+  "answer": 0,
+  "why": "تقدير سلوك التكلفة. راجع CMA 16 وفيديوه."
+ },
+ {
+  "lesson": "CMA 18: تسعير",
+  "q": "التكلفة المستهدفة = ؟",
+  "options": [
+   "سعر السوق المستهدف - الربح المستهدف للوحدة",
+   "التكلفة الكلية للوحدة + هامش ربح مستهدف",
+   "سعر بيع المنافس الرئيسي في السوق المحلي"
+  ],
+  "answer": 0,
+  "why": "السوق يحدد السعر. راجع CMA 18 وفيديوه."
+ },
+ {
+  "lesson": "CMA 19: مخاطر",
+  "q": "التأمين ضد خطر يعتبر؟",
+  "options": [
+   "نقل المخاطرة إلى شركة التأمين",
+   "تجنب النشاط الخطر نهائياً وإيقافه",
+   "قبول المخاطرة وتحمل نتيجتها داخلياً"
+  ],
+  "answer": 0,
+  "why": "نقل لشركة التأمين. راجع CMA 19 وفيديوه."
+ },
+ {
+  "lesson": "CMA 20: أخلاقيات",
+  "q": "معايير IMA الأخلاقية تشمل؟",
+  "options": [
+   "الكفاءة والسرية والنزاهة والموضوعية المهنية",
+   "الربح والمبيعات والنمو وحصة السوق",
+   "الضرائب والمراجعة والقانون التجاري العام"
+  ],
+  "answer": 0,
+  "why": "الأربعة المعروفة. راجع CMA 20 وفيديوه."
+ },
+ {
+  "lesson": "CMA 22: تمويل قصير",
+  "q": "خصم 2/10 صافي 30، عدم أخذه تكلفته؟",
+  "options": [
+   "عالية سنوياً، حوالي 37% عند ترك الخصم",
+   "مجاني تماماً دون أي تكلفة تمويل إضافية",
+   "2% فقط سنوياً مهما تأخر السداد"
+  ],
+  "answer": 0,
+  "why": "ائتمان غالي لو ضيعته. راجع CMA 22 وفيديوه."
+ },
+ {
+  "lesson": "CMA 23: استثمار متقدم",
+  "q": "الإهلاك في قرار الاستثمار؟",
+  "options": [
+   "يقلل الضريبة فيزود التدفق النقدي بعدها",
+   "تدفق نقدي خارج يُدفع نقداً كل سنة",
+   "يُتجاهل تماماً في كل قرارات الاستثمار"
+  ],
+  "answer": 0,
+  "why": "درع ضريبي. راجع CMA 23 وفيديوه."
+ }
 ];
 
 const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -478,8 +1018,8 @@ function genQuestion() {
   const m = money();
   const templates = [
     () => ({ q: 'اشتريت بضاعة على الحساب بـ ' + m + '. الطرف المدين؟', options: ['المخزون', 'الموردين', 'النقدية'], answer: 0, why: 'المخزون أصل زاد مدين، والموردين دائن.' }),
-    () => ({ q: 'بعت بضاعة نقداً بـ ' + m + '. الطرف الدائن؟', options: ['النقدية', 'المبيعات', 'العملاء'], answer: 1, why: 'المبيعات إيراد زاد دائن.' }),
-    () => ({ q: 'دفعت إيجاراً نقداً ' + m + '. الطرف المدين؟', options: ['النقدية', 'مصروف الإيجار', 'رأس المال'], answer: 1, why: 'المصروف زاد مدين، والنقدية نقصت دائن.' }),
+    () => ({ q: 'بعت بضاعة نقداً بـ ' + m + '. الطرف الدائن؟', options: ['حساب النقدية بالصندوق', 'حساب إيرادات المبيعات', 'حساب العملاء المدينين'], answer: 1, why: 'المبيعات إيراد زاد دائن.' }),
+    () => ({ q: 'دفعت إيجاراً نقداً ' + m + '. الطرف المدين؟', options: ['حساب النقدية بالصندوق', 'حساب مصروف الإيجار', 'حساب رأس المال'], answer: 1, why: 'المصروف زاد مدين، والنقدية نقصت دائن.' }),
     () => ({ q: 'حصلت من عميل ' + m + ' نقداً. الطرف الدائن؟', options: ['العملاء', 'النقدية', 'المبيعات'], answer: 0, why: 'العملاء أصل نقص دائن.' }),
     () => ({ q: 'سددت للمورد ' + m + ' من البنك. الطرف المدين؟', options: ['البنك', 'الموردين', 'المشتريات'], answer: 1, why: 'نقصان الخصوم مدين.' }),
     () => { const v = m * 20; return { q: 'ضريبة القيمة المضافة السعودية 15% على مبلغ ' + v + ' تساوي؟', options: [String(Math.round(v * 0.15)), String(Math.round(v * 0.14)), String(Math.round(v * 0.05))], answer: 0, why: '15% من ' + v + ' = ' + Math.round(v * 0.15) + '.' }; },
@@ -490,8 +1030,8 @@ function genQuestion() {
     () => { const fixed = m * 10; const price = [50, 80, 100, 200][rnd(0, 3)]; const varc = Math.round(price * 0.6); return { q: 'ثابتة ' + fixed + '، سعر الوحدة ' + price + '، متغيرة ' + varc + '. وحدات التعادل؟', options: [String(Math.ceil(fixed / (price - varc))), String(Math.ceil(fixed / price)), String(Math.ceil(fixed / varc))], answer: 0, why: 'الثابتة على هامش المساهمة ' + Math.round(price - varc) + '.' }; },
     () => { const salary = m * 10; return { q: 'راتب أساسي لموظف سعودي ' + salary + '. تأمينات الموظف السعودي 9.75% تساوي تقريباً؟', options: [String(Math.round(salary * 0.0975)), String(Math.round(salary * 0.1175)), String(Math.round(salary * 0.15))], answer: 0, why: 'حصة الموظف 9.75%، وحصة الشركة 11.75% لا تخصم منه.' }; },
     () => { const open = m * 10; const buy = m * 30; const close = m * 8; return { q: 'مخزون أول ' + open + ' + مشتريات ' + buy + ' - مخزون آخر ' + close + '. تكلفة البضاعة المباعة؟', options: [String(open + buy - close), String(open + buy + close), String(buy - close)], answer: 0, why: 'أول + مشتريات - آخر = ' + (open + buy - close) + '.' }; },
-    () => ({ q: 'قبضت من عميل مقدماً ' + m + ' قبل التسليم. الطرف الدائن؟', options: ['المبيعات', 'إيراد مقدم', 'العملاء'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم.' }),
-    () => ({ q: 'استحقت رواتب ' + m + ' ولم تُدفع. الطرف الدائن؟', options: ['مصروف الرواتب', 'الرواتب المستحقة', 'البنك'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' }),
+    () => ({ q: 'قبضت من عميل مقدماً ' + m + ' قبل التسليم. الطرف الدائن؟', options: ['حساب مبيعات نقدية', 'حساب الإيراد المقدم', 'حساب عملاء مدينين'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم.' }),
+    () => ({ q: 'استحقت رواتب ' + m + ' ولم تُدفع. الطرف الدائن؟', options: ['حساب مصروف الرواتب والأجور', 'حساب الرواتب المستحقة', 'حساب البنك الجاري'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' }),
     () => { const sell = m * 20; const buy = Math.round(sell * 0.7); return { q: 'بعت بـ ' + sell + ' وتكلفتك ' + buy + '. هامش الربح؟', options: ['30%', '70%', '43%'], answer: 0, why: 'الربح ' + Math.round(sell - buy) + ' على المبيعات ' + sell + ' = 30%.' }; },
     () => { const ca=m*30; const cl=m*12; return { q:'أصول متداولة '+ca+' وخصوم متداولة '+cl+'. نسبة التداول؟', options:[(ca/cl).toFixed(1), (cl/ca).toFixed(1), ((ca-cl)/cl).toFixed(1)], answer:0, why:'نسبة التداول = أصول متداولة على خصوم متداولة = '+(ca/cl).toFixed(1)+'.' }; },
     () => { const rev=m*100; const exp=m*65; return { q:'إيرادات '+rev+' ومصروفات '+exp+'. صافي الربح؟', options:[String(rev-exp), String(rev+exp), String(exp)], answer:0, why:'صافي الربح = الإيرادات - المصروفات = '+(rev-exp)+'.' }; },
@@ -515,7 +1055,7 @@ function genQuestion() {
     () => { const fixed=m*20; const cmRatio=[40,50][rnd(0,1)]; return { q:'تكاليف ثابتة '+fixed+' ونسبة هامش المساهمة '+cmRatio+'%. مبيعات التعادل؟', options:[String(Math.round(fixed/(cmRatio/100))), String(Math.round(fixed*cmRatio/100)), String(fixed)], answer:0, why:'مبيعات التعادل = الثابتة على نسبة هامش المساهمة = '+Math.round(fixed/(cmRatio/100))+'.' }; },
     () => { const gross=m*10; const ded=Math.round(gross*0.0975); return { q:'راتب إجمالي لموظف سعودي '+gross+' وتأمينات الموظف '+ded+'. صافي الراتب قبل أي خصومات أخرى؟', options:[String(gross-ded), String(gross+ded), String(ded)], answer:0, why:'الصافي = الإجمالي - حصة الموظف في التأمينات = '+(gross-ded)+'.' }; },
     () => { const units=rnd(5,20)*100; const total=m*30; return { q:'تكاليف ثابتة إجمالية '+total+' على إنتاج '+units+' وحدة. نصيب الوحدة من الثابتة؟', options:[String(Math.round(total/units)), String(Math.round(total*units/1000)), String(total)], answer:0, why:'نصيب الوحدة = إجمالي الثابتة على عدد الوحدات = '+Math.round(total/units)+'.' }; },
-    () => ({ q:'اشتريت معدات بـ '+m+' من البنك. أثر العملية على إجمالي الأصول؟', options:['لا يتغير، أصل زاد وأصل نقص','يزيد بقيمة المعدات','ينقص بقيمة المعدات'], answer:0, why:'المعدات زادت والبنك نقص بنفس القيمة، فالإجمالي ثابت.' }),
+    () => ({ q:'اشتريت معدات بـ '+m+' من البنك. أثر العملية على إجمالي الأصول؟', options:['لا يتغير، أصل زاد وأصل نقص', 'يزيد بقيمة المعدات المشتراة', 'ينقص بقيمة المدفوع من البنك'], answer:0, why:'المعدات زادت والبنك نقص بنفس القيمة، فالإجمالي ثابت.' }),
     () => ({ q:'في نهاية السنة، حساب مصروف الإيجار بيقفل في؟', options:['حساب ملخص الدخل','حساب رأس المال مباشرة','حساب البنك'], answer:0, why:'المصروفات والإيرادات بتقفل في ملخص الدخل، ونتيجته تروح للأرباح المبقاة أو رأس المال.' }),
   ];
   const t = templates[rnd(0, templates.length - 1)]();
@@ -554,54 +1094,444 @@ function lessonCat(id) {
 }
 
 const ENTRIES = [
-  { q: 'اشتريت بضاعة على الحساب بـ 10,000. الطرف المدين؟', options: ['المخزون', 'الموردين', 'النقدية'], answer: 0, why: 'المخزون أصل زاد فهو مدين، والموردين دائن.' },
-  { q: 'دفعت إيجار المحل نقداً 2,000. الطرف المدين؟', options: ['النقدية', 'مصروف الإيجار', 'رأس المال'], answer: 1, why: 'المصروف زاد مدين، والنقدية نقصت دائن.' },
-  { q: 'بعت بضاعة نقداً بـ 5,000. الطرف الدائن؟', options: ['النقدية', 'المخزون', 'المبيعات'], answer: 2, why: 'المبيعات إيراد زاد دائن، والنقدية مدين.' },
-  { q: 'سددت للمورد 4,000 من البنك. الطرف المدين؟', options: ['البنك', 'الموردين', 'المشتريات'], answer: 1, why: 'نقصان الخصوم مدين، والبنك دائن.' },
-  { q: 'اشتريت سيارة للشركة بـ 80,000 على الحساب. الطرف الدائن؟', options: ['السيارات', 'الدائنون', 'مصروف النقل'], answer: 1, why: 'السيارات أصل مدين، والدائنون خصم زاد دائن.' },
-  { q: 'حصلت من عميل 7,000 نقداً. الطرف الدائن؟', options: ['العملاء', 'النقدية', 'المبيعات'], answer: 0, why: 'العملاء أصل نقص فهو دائن، والنقدية مدين.' },
-  { q: 'أودع صاحب الشركة 100,000 نقداً كرأس مال. الطرف الدائن؟', options: ['النقدية', 'رأس المال', 'المبيعات'], answer: 1, why: 'رأس المال حقوق ملكية زادت فهي دائن.' },
-  { q: 'دفعت رواتب الموظفين 15,000 من البنك. الطرف الدائن؟', options: ['مصروف الرواتب', 'البنك', 'الرواتب المستحقة'], answer: 1, why: 'البنك أصل نقص دائن، والمصروف مدين.' },
-  { q: 'بعت بضاعة على الحساب بـ 8,000. الطرف المدين؟', options: ['المبيعات', 'العملاء', 'المخزون'], answer: 1, why: 'العملاء أصل زاد مدين، والمبيعات دائن.' },
-  { q: 'اشتريت أثاثاً مكتبياً نقداً 6,000. الطرف المدين؟', options: ['الأثاث', 'النقدية', 'مصروف الأثاث'], answer: 0, why: 'الأثاث أصل ثابت مدين، مش مصروف.' },
-  { q: 'سحب صاحب الشركة 3,000 نقداً لاستخدامه الشخصي. الطرف المدين؟', options: ['مصروف شخصي', 'مسحوبات المالك', 'رأس المال'], answer: 1, why: 'المسحوبات بتقلل حقوق الملكية وتتسجل مدين.' },
-  { q: 'دفعت فاتورة كهرباء 900 نقداً. الطرف المدين؟', options: ['النقدية', 'مصروف الكهرباء', 'الدائنون'], answer: 1, why: 'مصروف زاد مدين.' },
-  { q: 'حصلت على قرض بنكي 50,000 أُودع في البنك. الطرف الدائن؟', options: ['البنك', 'القروض', 'رأس المال'], answer: 1, why: 'القرض خصم زاد دائن، والبنك مدين.' },
-  { q: 'ردّ عميل بضاعة بـ 1,200 كانت على الحساب. الطرف المدين؟', options: ['العملاء', 'مردودات المبيعات', 'المبيعات'], answer: 1, why: 'المردودات بتقلل المبيعات وتتسجل مدين.' },
-  { q: 'دفعت مقدماً تأمين سنة 12,000 نقداً. الطرف المدين؟', options: ['مصروف التأمين', 'التأمين المدفوع مقدماً', 'النقدية'], answer: 1, why: 'لسه ما استهلكش، فهو أصل مدفوع مقدماً.' },
-  { q: 'إهلاك السيارات عن السنة 20,000. الطرف الدائن؟', options: ['السيارات', 'مصروف الإهلاك', 'مجمع الإهلاك'], answer: 2, why: 'مجمع الإهلاك حساب مقابل للأصل، رصيده دائن.' },
-  { q: 'استحقت رواتب ديسمبر 15,000 ولم تُدفع. الطرف الدائن؟', options: ['مصروف الرواتب', 'الرواتب المستحقة', 'البنك'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' },
-  { q: 'قبضت من عميل مقدماً 9,000 قبل تسليم البضاعة. الطرف الدائن؟', options: ['المبيعات', 'إيراد مقدم', 'العملاء'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم إيراد مقدم.' },
-  { q: 'بعت بـ 10,000 + ضريبة قيمة مضافة 15%. مبلغ ضريبة المخرجات؟', options: ['1,000', '1,500', '11,500'], answer: 1, why: '15% من 10,000 = 1,500، والعميل يدفع 11,500.' },
-  { q: 'اشتريت بضاعة نقداً 4,500. الطرف الدائن؟', options: ['المخزون', 'الموردين', 'النقدية'], answer: 2, why: 'النقدية نقصت دائن، والمخزون مدين.' },
-  { q: 'دفعت مقدماً إيجار 3 شهور 9,000 نقداً. الطرف المدين؟', options: ['مصروف الإيجار', 'إيجار مدفوع مقدماً', 'النقدية'], answer: 1, why: 'لسه ما استهلكتش الشهور، فهو أصل مدفوع مقدماً بيتحول لمصروف شهرياً.' },
-  { q: 'استحق عليك فائدة قرض 2,000 لم تُدفع. الطرف الدائن؟', options: ['مصروف الفائدة', 'فوائد مستحقة', 'القرض'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' },
-  { q: 'اشتريت بضاعة بـ 11,500 شامل ضريبة 15%. قيمة المخزون؟', options: ['11,500', '10,000', '1,500'], answer: 1, why: 'المخزون بالتكلفة من غير الضريبة: 11,500 على 1.15 = 10,000، والضريبة مدخلات لوحدها.' },
-  { q: 'بعت أصلاً دفترياً 30,000 بمبلغ 35,000 نقداً. الفرق 5,000؟', options: ['إيراد مبيعات', 'ربح بيع أصول', 'خصم مكتسب'], answer: 1, why: 'الفرق بين سعر البيع والقيمة الدفترية ربح بيع أصول، مش مبيعات نشاط.' },
-  { q: 'سددت مورداً 10,000 بخصم 2%. النقدية المدفوعة؟', options: ['10,000', '9,800', '200'], answer: 1, why: 'خصم 200 مكتسب، فتدفع 9,800 بس.' },
-  { q: 'كوّنت مخصص ديون مشكوك فيها 3,000. الطرف الدائن؟', options: ['العملاء', 'مخصص الديون', 'مصروف الديون'], answer: 1, why: 'المخصص حساب مقابل للعملاء رصيده دائن، والمصروف مدين.' },
-  { q: 'أعلنت الشركة توزيعات أرباح 40,000. الطرف المدين؟', options: ['مصروف توزيعات', 'الأرباح المبقاة', 'النقدية'], answer: 1, why: 'التوزيع مش مصروف، بيقلل الأرباح المبقاة مباشرة.' },
-  { q: 'اشترت الشركة أسهمها من السوق 20,000. دي إيه؟', options: ['أصل استثماري', 'أسهم خزينة تقلل حقوق الملكية', 'مصروف'], answer: 1, why: 'أسهم الخزينة مطروحة من حقوق الملكية ومش أصل.' },
-  { q: 'دفعت مصروفات نقل بضاعة مشتراة 800. تضاف لإيه؟', options: ['مصروف بيعي', 'تكلفة المخزون', 'خصم مشتريات'], answer: 1, why: 'نقل للداخل جزء من تكلفة الحصول على البضاعة.' },
-  { q: 'حصلت إيراد خدمات 6,000 نقداً. الطرف الدائن؟', options: ['النقدية', 'إيراد الخدمات', 'العملاء'], answer: 1, why: 'الإيراد زاد دائن، والنقدية مدين.' },
+ {
+  "q": "اشتريت بضاعة على الحساب بـ 10,000. الطرف المدين؟",
+  "options": [
+   "المخزون (بضاعة مشتراة للبيع)",
+   "الموردين (ذمم دائنة تجارية مستحقة)",
+   "النقدية (بالصندوق والحساب البنكي)"
+  ],
+  "answer": 0,
+  "why": "المخزون أصل زاد فهو مدين، والموردين دائن."
+ },
+ {
+  "q": "دفعت إيجار المحل نقداً 2,000. الطرف المدين؟",
+  "options": [
+   "النقدية المدفوعة من الصندوق",
+   "مصروف إيجار المحل عن شهر الاستخدام",
+   "رأس مال المالك المستثمر بالشركة"
+  ],
+  "answer": 1,
+  "why": "المصروف زاد مدين، والنقدية نقصت دائن."
+ },
+ {
+  "q": "بعت بضاعة نقداً بـ 5,000. الطرف الدائن؟",
+  "options": [
+   "النقدية المحصلة من العميل نقداً",
+   "المخزون المتبقي بالمخزن بعد البيع",
+   "المبيعات النقدية للبضاعة المباعة للعميل"
+  ],
+  "answer": 2,
+  "why": "المبيعات إيراد زاد دائن، والنقدية مدين."
+ },
+ {
+  "q": "سددت للمورد 4,000 من البنك. الطرف المدين؟",
+  "options": [
+   "البنك المسحوب منه مبلغ السداد",
+   "الموردين (ذمم دائنة تجارية)",
+   "المشتريات الآجلة من الموردين الآخرين"
+  ],
+  "answer": 1,
+  "why": "نقصان الخصوم مدين، والبنك دائن."
+ },
+ {
+  "q": "اشتريت سيارة للشركة بـ 80,000 على الحساب. الطرف الدائن؟",
+  "options": [
+   "السيارات (أصل ثابت للشركة)",
+   "الدائنون (التزام شراء السيارة)",
+   "مصروف نقل وتشغيل السيارات اليومي"
+  ],
+  "answer": 1,
+  "why": "السيارات أصل مدين، والدائنون خصم زاد دائن."
+ },
+ {
+  "q": "حصلت من عميل 7,000 نقداً. الطرف الدائن؟",
+  "options": [
+   "العملاء (ذمم مدينة تجارية)",
+   "النقدية المحصلة من العميل نقداً",
+   "المبيعات الآجلة للبضاعة المباعة للعميل"
+  ],
+  "answer": 0,
+  "why": "العملاء أصل نقص فهو دائن، والنقدية مدين."
+ },
+ {
+  "q": "أودع صاحب الشركة 100,000 نقداً كرأس مال. الطرف الدائن؟",
+  "options": [
+   "النقدية المودعة بالصندوق",
+   "رأس المال المستثمر من صاحب الشركة",
+   "المبيعات النقدية المحققة بالفترة"
+  ],
+  "answer": 1,
+  "why": "رأس المال حقوق ملكية زادت فهي دائن."
+ },
+ {
+  "q": "دفعت رواتب الموظفين 15,000 من البنك. الطرف الدائن؟",
+  "options": [
+   "مصروف رواتب الموظفين الشهري",
+   "البنك المسحوب منه مبلغ الرواتب",
+   "الرواتب المستحقة غير المدفوعة بعد"
+  ],
+  "answer": 1,
+  "why": "البنك أصل نقص دائن، والمصروف مدين."
+ },
+ {
+  "q": "بعت بضاعة على الحساب بـ 8,000. الطرف المدين؟",
+  "options": [
+   "المبيعات الآجلة للبضاعة المباعة",
+   "العملاء (ذمم مدينة تجارية)",
+   "المخزون المتبقي بالمخزن بعد البيع"
+  ],
+  "answer": 1,
+  "why": "العملاء أصل زاد مدين، والمبيعات دائن."
+ },
+ {
+  "q": "اشتريت أثاثاً مكتبياً نقداً 6,000. الطرف المدين؟",
+  "options": [
+   "الأثاث المكتبي (أصل ثابت)",
+   "النقدية المدفوعة من الصندوق نقداً",
+   "مصروف أثاث يُحمل على الفترة الحالية"
+  ],
+  "answer": 0,
+  "why": "الأثاث أصل ثابت مدين، مش مصروف."
+ },
+ {
+  "q": "سحب صاحب الشركة 3,000 نقداً لاستخدامه الشخصي. الطرف المدين؟",
+  "options": [
+   "مصروف شخصي يُحمل على قائمة الدخل",
+   "مسحوبات المالك النقدية للاستخدام الشخصي",
+   "رأس مال المالك المستثمر بالشركة"
+  ],
+  "answer": 1,
+  "why": "المسحوبات بتقلل حقوق الملكية وتتسجل مدين."
+ },
+ {
+  "q": "دفعت فاتورة كهرباء 900 نقداً. الطرف المدين؟",
+  "options": [
+   "النقدية المدفوعة من الصندوق",
+   "مصروف كهرباء المحل عن الفترة",
+   "الدائنون المستحقون لموردي الخدمات"
+  ],
+  "answer": 1,
+  "why": "مصروف زاد مدين."
+ },
+ {
+  "q": "حصلت على قرض بنكي 50,000 أُودع في البنك. الطرف الدائن؟",
+  "options": [
+   "البنك المودع فيه مبلغ القرض",
+   "القروض البنكية المستحقة السداد",
+   "رأس مال المالك المستثمر بالشركة"
+  ],
+  "answer": 1,
+  "why": "القرض خصم زاد دائن، والبنك مدين."
+ },
+ {
+  "q": "ردّ عميل بضاعة بـ 1,200 كانت على الحساب. الطرف المدين؟",
+  "options": [
+   "العملاء (ذمم مدينة تجارية مستحقة)",
+   "مردودات المبيعات المرتجعة من العميل",
+   "المبيعات الآجلة الأصلية للبضاعة"
+  ],
+  "answer": 1,
+  "why": "المردودات بتقلل المبيعات وتتسجل مدين."
+ },
+ {
+  "q": "دفعت مقدماً تأمين سنة 12,000 نقداً. الطرف المدين؟",
+  "options": [
+   "مصروف التأمين السنوي المستهلك",
+   "التأمين المدفوع مقدماً عن سنة كاملة",
+   "النقدية المدفوعة من الصندوق نقداً"
+  ],
+  "answer": 1,
+  "why": "لسه ما استهلكش، فهو أصل مدفوع مقدماً."
+ },
+ {
+  "q": "إهلاك السيارات عن السنة 20,000. الطرف الدائن؟",
+  "options": [
+   "السيارات (أصل ثابت للشركة)",
+   "مصروف إهلاك السيارات عن السنة",
+   "مجمع إهلاك السيارات المتراكم"
+  ],
+  "answer": 2,
+  "why": "مجمع الإهلاك حساب مقابل للأصل، رصيده دائن."
+ },
+ {
+  "q": "استحقت رواتب ديسمبر 15,000 ولم تُدفع. الطرف الدائن؟",
+  "options": [
+   "مصروف رواتب الموظفين عن ديسمبر",
+   "الرواتب المستحقة غير المدفوعة للموظفين",
+   "البنك الذي سيُسحب منه عند السداد"
+  ],
+  "answer": 1,
+  "why": "خصم مستحق دائن، والمصروف مدين في فترته."
+ },
+ {
+  "q": "قبضت من عميل مقدماً 9,000 قبل تسليم البضاعة. الطرف الدائن؟",
+  "options": [
+   "المبيعات الآجلة للبضاعة المباعة",
+   "إيراد مقدم حتى تسليم البضاعة",
+   "العملاء (ذمم مدينة تجارية مستحقة)"
+  ],
+  "answer": 1,
+  "why": "لسه ما كسبتش الإيراد، فهو خصم إيراد مقدم."
+ },
+ {
+  "q": "بعت بـ 10,000 + ضريبة قيمة مضافة 15%. مبلغ ضريبة المخرجات؟",
+  "options": [
+   "1,000 ضريبة مخرجات بنسبة 10% فقط",
+   "1,500 ضريبة مخرجات بنسبة 15%",
+   "11,500 إجمالي الفاتورة شاملاً الضريبة"
+  ],
+  "answer": 1,
+  "why": "15% من 10,000 = 1,500، والعميل يدفع 11,500."
+ },
+ {
+  "q": "اشتريت بضاعة نقداً 4,500. الطرف الدائن؟",
+  "options": [
+   "المخزون المشترى للبيع بالمخزن",
+   "الموردين (ذمم دائنة تجارية مستحقة)",
+   "النقدية المدفوعة ثمناً للبضاعة"
+  ],
+  "answer": 2,
+  "why": "النقدية نقصت دائن، والمخزون مدين."
+ },
+ {
+  "q": "دفعت مقدماً إيجار 3 شهور 9,000 نقداً. الطرف المدين؟",
+  "options": [
+   "مصروف الإيجار الشهري المستهلك",
+   "إيجار مدفوع مقدماً عن ثلاثة شهور قادمة",
+   "النقدية المدفوعة من الصندوق نقداً"
+  ],
+  "answer": 1,
+  "why": "لسه ما استهلكتش الشهور، فهو أصل مدفوع مقدماً بيتحول لمصروف شهرياً."
+ },
+ {
+  "q": "استحق عليك فائدة قرض 2,000 لم تُدفع. الطرف الدائن؟",
+  "options": [
+   "مصروف فائدة القرض عن الفترة",
+   "فوائد مستحقة غير مدفوعة للبنك",
+   "أصل القرض البنكي المستحق السداد"
+  ],
+  "answer": 1,
+  "why": "خصم مستحق دائن، والمصروف مدين في فترته."
+ },
+ {
+  "q": "اشتريت بضاعة بـ 11,500 شامل ضريبة 15%. قيمة المخزون؟",
+  "options": [
+   "11,500 إجمالي الفاتورة شاملاً الضريبة",
+   "10,000 قيمة البضاعة قبل الضريبة",
+   "1,500 ضريبة مدخلات قابلة للخصم"
+  ],
+  "answer": 1,
+  "why": "المخزون بالتكلفة من غير الضريبة: 11,500 على 1.15 = 10,000، والضريبة مدخلات لوحدها."
+ },
+ {
+  "q": "بعت أصلاً دفترياً 30,000 بمبلغ 35,000 نقداً. الفرق 5,000؟",
+  "options": [
+   "إيراد مبيعات النشاط الرئيسي",
+   "ربح بيع أصول ثابتة مستعملة",
+   "خصم مكتسب من سداد الموردين مبكراً"
+  ],
+  "answer": 1,
+  "why": "الفرق بين سعر البيع والقيمة الدفترية ربح بيع أصول، مش مبيعات نشاط."
+ },
+ {
+  "q": "سددت مورداً 10,000 بخصم 2%. النقدية المدفوعة؟",
+  "options": [
+   "10,000 كامل مبلغ فاتورة المورد",
+   "9,800 بعد خصم 2% عند السداد",
+   "200 قيمة الخصم المكتسب وحده فقط"
+  ],
+  "answer": 1,
+  "why": "خصم 200 مكتسب، فتدفع 9,800 بس."
+ },
+ {
+  "q": "كوّنت مخصص ديون مشكوك فيها 3,000. الطرف الدائن؟",
+  "options": [
+   "العملاء (ذمم مدينة تجارية)",
+   "مخصص الديون المشكوك في تحصيلها",
+   "مصروف ديون مشكوك فيها بالفترة"
+  ],
+  "answer": 1,
+  "why": "المخصص حساب مقابل للعملاء رصيده دائن، والمصروف مدين."
+ },
+ {
+  "q": "أعلنت الشركة توزيعات أرباح 40,000. الطرف المدين؟",
+  "options": [
+   "مصروف توزيعات بقائمة الدخل",
+   "الأرباح المبقاة المتراكمة بالشركة",
+   "النقدية التي ستُدفع للمساهمين لاحقاً"
+  ],
+  "answer": 1,
+  "why": "التوزيع مش مصروف، بيقلل الأرباح المبقاة مباشرة."
+ },
+ {
+  "q": "اشترت الشركة أسهمها من السوق 20,000. دي إيه؟",
+  "options": [
+   "أصل استثماري طويل الأجل",
+   "أسهم خزينة تقلل حقوق الملكية",
+   "مصروف تشغيلي يُحمل على الفترة"
+  ],
+  "answer": 1,
+  "why": "أسهم الخزينة مطروحة من حقوق الملكية ومش أصل."
+ },
+ {
+  "q": "دفعت مصروفات نقل بضاعة مشتراة 800. تضاف لإيه؟",
+  "options": [
+   "مصروف بيعي لتوزيع المنتجات",
+   "تكلفة المخزون المشترى للبيع",
+   "خصم مشتريات مكتسب من الموردين"
+  ],
+  "answer": 1,
+  "why": "نقل للداخل جزء من تكلفة الحصول على البضاعة."
+ },
+ {
+  "q": "حصلت إيراد خدمات 6,000 نقداً. الطرف الدائن؟",
+  "options": [
+   "النقدية المحصلة من العميل",
+   "إيراد الخدمات المقدمة للعملاء",
+   "العملاء (ذمم مدينة تجارية)"
+  ],
+  "answer": 1,
+  "why": "الإيراد زاد دائن، والنقدية مدين."
+ }
 ];
 
 const QUIZ = [
-  { q: 'زيادة المصروفات تُسجل في الجانب…', options: ['المدين', 'الدائن'], answer: 0, why: 'المصروفات طبيعتها مدينة، زي الأصول بالظبط: الزيادة مدين.' },
-  { q: 'ميزان المراجعة المتوازن يعني…', options: ['مفيش أي أخطاء أكيد', 'مجموع المدين = مجموع الدائن'], answer: 1, why: 'التوازن بيثبت إن كل قيد اتسجل بمدين = دائن، لكن قيد كامل ممكن يتنسى والميزان يفضل متوازن.' },
-  { q: 'صافي الربح = …', options: ['الأصول - الخصوم', 'الإيرادات - المصروفات'], answer: 1, why: 'قائمة الدخل بتقيس الأداء عن فترة: إيرادات ناقص مصروفات.' },
-  { q: 'نقصان الخصوم يُسجل…', options: ['مدين', 'دائن'], answer: 0, why: 'الخصوم طبيعتها دائنة، فنقصانها عكس طبيعتها: مدين.' },
-  { q: 'قائمة المركز المالي بتعرض الوضع في…', options: ['فترة كاملة', 'تاريخ معين'], answer: 1, why: 'المركز المالي صورة لحظية في تاريخ، عكس قائمة الدخل اللي عن فترة.' },
-  { q: 'تكلفة البضاعة المباعة = أول المدة + المشتريات - …', options: ['مخزون آخر المدة', 'المبيعات'], answer: 0, why: 'اللي اتباع = اللي كان عندك + اللي اشتريته - اللي فاضل آخر المدة.' },
-  { q: 'الإهلاك بالقسط الثابت لأصل 100,000 عمره 5 سنين = … سنوياً', options: ['10,000', '20,000'], answer: 1, why: '100,000 على 5 سنين = 20,000 كل سنة بالقسط الثابت.' },
-  { q: 'التأمين المدفوع مقدماً يظهر في المركز المالي كـ…', options: ['مصروف', 'أصل متداول'], answer: 1, why: 'لسه ما استهلكتوش، فهو حق ليك (أصل) بيتحول لمصروف شهر بشهر.' },
-  { q: 'ضريبة القيمة المضافة في السعودية…', options: ['5%', '15%'], answer: 1, why: 'النسبة في السعودية 15% من يوليو 2020.' },
-  { q: 'نسبة التداول = …', options: ['أصول متداولة / خصوم متداولة', 'المبيعات / المخزون'], answer: 0, why: 'بتقيس قدرتك تسدد التزاماتك القصيرة من أصولك المتداولة.' },
-  { q: 'شراء أصل ثابت نقداً يظهر في التدفقات…', options: ['التشغيلية', 'الاستثمارية'], answer: 1, why: 'شراء وبيع الأصول الثابتة نشاط استثماري، مش تشغيلي.' },
-  { q: 'الحسابات المؤقتة هي…', options: ['الأصول والخصوم', 'الإيرادات والمصروفات'], answer: 1, why: 'الإيرادات والمصروفات بتتقفل آخر السنة وتبدأ بصفر، عكس الأصول والخصوم.' },
-  { q: 'نقطة التعادل هي المبيعات اللي عندها…', options: ['الربح صفر', 'الربح أقصى ما يمكن'], answer: 0, why: 'عند التعادل الإيرادات بتغطي التكاليف بالظبط، لا ربح ولا خسارة.' },
-  { q: 'مجمع الإهلاك رصيده الطبيعي…', options: ['مدين', 'دائن'], answer: 1, why: 'مجمع الإهلاك حساب مقابل للأصل بيقلل قيمته الدفترية، فرصيده دائن.' },
-  { q: 'الإيراد المقبوض مقدماً قبل تقديم الخدمة يُسجل…', options: ['إيراداً', 'خصماً'], answer: 1, why: 'لسه ما قدمتش الخدمة، فالفلوس دي التزام عليك لحد ما تكسبها.' },
+ {
+  "q": "زيادة المصروفات تُسجل في الجانب…",
+  "options": [
+   "الجانب المدين كزيادة الأصول",
+   "الجانب الدائن كالخصوم والإيرادات"
+  ],
+  "answer": 0,
+  "why": "المصروفات طبيعتها مدينة، زي الأصول بالظبط: الزيادة مدين."
+ },
+ {
+  "q": "ميزان المراجعة المتوازن يعني…",
+  "options": [
+   "مفيش أي أخطاء أكيد في الدفاتر",
+   "مجموع المدين = مجموع الدائن في كل القيود"
+  ],
+  "answer": 1,
+  "why": "التوازن بيثبت إن كل قيد اتسجل بمدين = دائن، لكن قيد كامل ممكن يتنسى والميزان يفضل متوازن."
+ },
+ {
+  "q": "صافي الربح = …",
+  "options": [
+   "الأصول - الخصوم في تاريخ معين",
+   "الإيرادات - المصروفات عن الفترة"
+  ],
+  "answer": 1,
+  "why": "قائمة الدخل بتقيس الأداء عن فترة: إيرادات ناقص مصروفات."
+ },
+ {
+  "q": "نقصان الخصوم يُسجل…",
+  "options": [
+   "مدين عكس طبيعتها الدائنة",
+   "دائن مثل زيادتها في الدفاتر تماماً"
+  ],
+  "answer": 0,
+  "why": "الخصوم طبيعتها دائنة، فنقصانها عكس طبيعتها: مدين."
+ },
+ {
+  "q": "قائمة المركز المالي بتعرض الوضع في…",
+  "options": [
+   "فترة محاسبية كاملة من أولها لآخرها",
+   "تاريخ معين كصورة لحظية للوضع المالي"
+  ],
+  "answer": 1,
+  "why": "المركز المالي صورة لحظية في تاريخ، عكس قائمة الدخل اللي عن فترة."
+ },
+ {
+  "q": "تكلفة البضاعة المباعة = أول المدة + المشتريات - …",
+  "options": [
+   "مخزون آخر المدة المتبقي بالمخزن",
+   "المبيعات المحققة خلال الفترة كلها"
+  ],
+  "answer": 0,
+  "why": "اللي اتباع = اللي كان عندك + اللي اشتريته - اللي فاضل آخر المدة."
+ },
+ {
+  "q": "الإهلاك بالقسط الثابت لأصل 100,000 عمره 5 سنين = … سنوياً",
+  "options": [
+   "10,000 سنوياً على عشر سنوات كاملة",
+   "20,000 سنوياً على مدى خمس سنوات"
+  ],
+  "answer": 1,
+  "why": "100,000 على 5 سنين = 20,000 كل سنة بالقسط الثابت."
+ },
+ {
+  "q": "التأمين المدفوع مقدماً يظهر في المركز المالي كـ…",
+  "options": [
+   "مصروف يُحمل على الفترة الحالية",
+   "أصل متداول مدفوع مقدماً لم يُستهلك بعد"
+  ],
+  "answer": 1,
+  "why": "لسه ما استهلكتوش، فهو حق ليك (أصل) بيتحول لمصروف شهر بشهر."
+ },
+ {
+  "q": "ضريبة القيمة المضافة في السعودية…",
+  "options": [
+   "5% كما كانت قبل يوليو 2020",
+   "15% هي النسبة الحالية في السعودية"
+  ],
+  "answer": 1,
+  "why": "النسبة في السعودية 15% من يوليو 2020."
+ },
+ {
+  "q": "نسبة التداول = …",
+  "options": [
+   "الأصول المتداولة ÷ الخصوم المتداولة قصيرة الأجل",
+   "المبيعات السنوية ÷ متوسط مخزون البضاعة"
+  ],
+  "answer": 0,
+  "why": "بتقيس قدرتك تسدد التزاماتك القصيرة من أصولك المتداولة."
+ },
+ {
+  "q": "شراء أصل ثابت نقداً يظهر في التدفقات…",
+  "options": [
+   "التدفقات التشغيلية اليومية المعتادة",
+   "التدفقات الاستثمارية لشراء الأصول"
+  ],
+  "answer": 1,
+  "why": "شراء وبيع الأصول الثابتة نشاط استثماري، مش تشغيلي."
+ },
+ {
+  "q": "الحسابات المؤقتة هي…",
+  "options": [
+   "الأصول والخصوم الدائمة بالميزانية",
+   "الإيرادات والمصروفات المؤقتة للفترة"
+  ],
+  "answer": 1,
+  "why": "الإيرادات والمصروفات بتتقفل آخر السنة وتبدأ بصفر، عكس الأصول والخصوم."
+ },
+ {
+  "q": "نقطة التعادل هي المبيعات اللي عندها…",
+  "options": [
+   "الربح صفر لا ربح ولا خسارة",
+   "الربح أقصى ما يمكن تحقيقه بالسوق"
+  ],
+  "answer": 0,
+  "why": "عند التعادل الإيرادات بتغطي التكاليف بالظبط، لا ربح ولا خسارة."
+ },
+ {
+  "q": "مجمع الإهلاك رصيده الطبيعي…",
+  "options": [
+   "مدين كالأصول الثابتة التي يقابلها",
+   "دائن لأنه حساب مقابل لقيمة الأصل"
+  ],
+  "answer": 1,
+  "why": "مجمع الإهلاك حساب مقابل للأصل بيقلل قيمته الدفترية، فرصيده دائن."
+ },
+ {
+  "q": "الإيراد المقبوض مقدماً قبل تقديم الخدمة يُسجل…",
+  "options": [
+   "إيراداً يُعترف به عند القبض مباشرة",
+   "خصماً التزاماً بتقديم الخدمة لاحقاً"
+  ],
+  "answer": 1,
+  "why": "لسه ما قدمتش الخدمة، فالفلوس دي التزام عليك لحد ما تكسبها."
+ }
 ];
 
 function FadeIn({ delay = 0, children, style }) {
@@ -657,8 +1587,8 @@ const smartSearch = (q) => {
   const items = [];
   LESSONS.forEach(l => items.push({ kind: 'lesson', badge: '📚 درس', title: l.title, body: l.body, lesson: l }));
   CMA_LESSONS.forEach(l => items.push({ kind: 'cma', badge: '🏅 CMA', title: l.title, body: l.body, lesson: l }));
-  DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 قاموس', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'all' }));
-  CMA_DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 قاموس CMA', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'cma' }));
+  DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 المعجم المحاسبي', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'all' }));
+  CMA_DICT.forEach(d => items.push({ kind: 'dict', badge: '📖 معجم CMA', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'cma' }));
   INTERVIEW.forEach((qa, i) => items.push({ kind: 'interview', badge: '🎤 مقابلة', title: qa[0], body: qa[1], qIndex: i }));
   const scored = [];
   items.forEach(it => {
@@ -806,159 +1736,1589 @@ function lessonPdf(l) {
 }
 
 
-// ---- اختبار مستوى الإنجليزي (CEFR A1-C1) ----
+// ---- قياس مستوى الإنجليزية المهنية (CEFR A1-C1) ----
 // [level, section, question, options, correctIndex, explanation]
 const ENG_BANK = [
-  // A1 grammar
-  ['A1','grammar','She ___ an accountant.',['is','are','am','be'],0,'مع she بنستخدم is.'],
-  ['A1','grammar','They ___ in the office yesterday.',['was','were','is','are'],1,'Yesterday ماضي، ومع they بنستخدم were.'],
-  ['A1','grammar','I have ___ invoice for you.',['a','an','two','some invoice'],1,'Invoice بتبدأ بصوت متحرك فبنستخدم an.'],
-  ['A1','grammar',"He doesn't ___ on Fridays.",['works','working','work','worked'],2,"بعد doesn't الفعل بييجي في صورته الأساسية."],
-  // A1 vocab
-  ['A1','vocab','What is the opposite of "cheap"?',['expensive','small','easy','old'],0,'Cheap يعني رخيص، وعكسها expensive غالي.'],
-  ['A1','vocab','The money you earn from your job is your ___.',['price','salary','bill','cash'],1,'Salary يعني مرتب.'],
-  ['A1','vocab','The shop is not open. It is ___.',['closed','busy','new','big'],0,'Closed يعني مقفول.'],
-  ['A1','vocab','A document that shows how much you must pay is an ___.',['email','invoice','office','account'],1,'Invoice يعني فاتورة.'],
-  // A1 reading
-  ['A1','reading','Sara works in a bank. She starts work at 9:00. When does Sara start?',['At 8:00','At 9:00','At 10:00','At 12:00'],1,'النص بيقول starts work at 9:00.'],
-  ['A1','reading','The office is closed on Friday. Is the office open on Friday?',['Yes, all day','Only in the morning','No','Only at night'],2,'Closed يعني مقفول يوم الجمعة.'],
-  ['A1','reading','Ali has two brothers and one sister. How many sisters does Ali have?',['One','Two','Three','None'],0,'النص بيقول one sister.'],
-  ['A1','reading','Please send the report today. What should you send?',['The money','The report','The invoice','The email address'],1,'المطلوب إرسال the report.'],
-  // A2 grammar
-  ['A2','grammar','I ___ to Riyadh last week.',['go','goes','went','gone'],2,'Last week ماضي، وماضي go هو went.'],
-  ['A2','grammar','She is ___ than her brother.',['tall','more tall','taller','tallest'],2,'المقارنة بـ than وtaller هي صيغة المقارنة.'],
-  ['A2','grammar','We have lived here ___ 2020.',['for','since','from','at'],1,'Since بتتستخدم مع نقطة بداية محددة.'],
-  ['A2','grammar','If it rains tomorrow, we ___ at home.',['stayed','will stay','stay yesterday','would stayed'],1,'شرط مستقبلي: If + present, will + verb.'],
-  // A2 vocab
-  ['A2','vocab','Money that customers owe a company is called ___.',['payables','receivables','expenses','capital'],1,'Receivables يعني مديونيات العملاء.'],
-  ['A2','vocab','Money borrowed from a bank is a ___.',['loan','profit','discount','salary'],0,'Loan يعني قرض.'],
-  ['A2','vocab','What is the opposite of "increase"?',['raise','decrease','improve','add'],1,'Decrease يعني ينقص، عكس increase.'],
-  ['A2','vocab','A person who buys goods from a company is a ___.',['supplier','manager','customer','auditor'],2,'Customer يعني عميل.'],
-  // A2 reading
-  ['A2','reading','Email: "Our meeting has moved to Tuesday at 10:00." When is the meeting?',['Monday at 10:00','Tuesday at 9:00','Tuesday at 10:00','Thursday at 10:00'],2,'الاجتماع اتنقل ليوم Tuesday الساعة 10:00.'],
-  ['A2','reading','An invoice is for 500 riyals. The customer paid 200. How much is left to pay?',['200','300','500','700'],1,'500 ناقص 200 يساوي 300.'],
-  ['A2','reading','"You get a 10% discount on orders over 1,000 riyals." Your order is 800 riyals. Do you get the discount?',['Yes','No','Only half','Only tomorrow'],1,'الخصم للطلبات اللي فوق 1,000 بس.'],
-  ['A2','reading','"Please finish the report before Thursday." What is the deadline?',['Before Thursday','On Friday','Next month','Today at noon'],0,'الموعد النهائي قبل يوم Thursday.'],
-  // B1 grammar
-  ['B1','grammar','I have worked here ___ five years.',['since','for','from','at'],1,'For بتتستخدم مع مدة زمنية.'],
-  ['B1','grammar','The report ___ to the manager yesterday.',['sent','was sent','has send','sending'],1,'المبني للمجهول في الماضي: was sent.'],
-  ['B1','grammar','She asked me where ___.',['do I live','I lived','live I','I live yesterday'],1,'في الكلام المنقول بنرجع بالزمن خطوة: I lived.'],
-  ['B1','grammar','You ___ submit the form before the deadline. It is required.',['must','might','would','used to'],0,'Must بتعبر عن إلزام.'],
-  // B1 vocab
-  ['B1','vocab','When expenses are greater than revenue, the company makes a ___.',['profit','loss','budget','balance'],1,'Loss يعني خسارة.'],
-  ['B1','vocab','To check numbers carefully to make sure they are correct is to ___ them.',['verify','ignore','borrow','spend'],0,'Verify يعني يتحقق من صحة الأرقام.'],
-  ['B1','vocab','Assets minus liabilities equals ___.',['revenue','equity','inventory','cash flow'],1,'الأصول ناقص الالتزامات يساوي حقوق الملكية equity.'],
-  ['B1','vocab','Money set aside for a possible future cost is a ___.',['provision','dividend','invoice','receipt'],0,'Provision يعني مخصص.'],
-  // B1 reading
-  ['B1','reading','Cash flow improved this month because customers paid their invoices earlier than usual. Why did cash flow improve?',['Sales prices fell','Customers paid earlier','The company borrowed money','Expenses increased'],1,'السبب إن العملاء دفعوا بدري.'],
-  ['B1','reading','Sales increased by 10%, but profit fell because raw material costs rose sharply. What happened?',['Profit rose with sales','Costs caused profit to fall','Sales fell','Materials became cheaper'],1,'رغم زيادة المبيعات، التكاليف نزلت الربح.'],
-  ['B1','reading','Company policy: employees must submit receipts within seven days of a business trip. What must employees do?',['Book trips early','Submit receipts within a week','Pay for trips themselves','Keep receipts forever'],1,'لازم يقدموا الإيصالات خلال سبعة أيام.'],
-  ['B1','reading','Inventory decreased after the company sold old stock at a discount. Why did inventory decrease?',['New stock arrived','Old stock was sold','Prices increased','The warehouse closed'],1,'المخزون قل عشان البضاعة القديمة اتباعت.'],
-  // B2 grammar
-  ['B2','grammar','By the time the auditor arrived, we ___ all the documents.',['prepare','had prepared','have prepare','preparing'],1,'حدث تم قبل حدث ماضي: had prepared.'],
-  ['B2','grammar','If we had checked the figures, we ___ the error.',['would find','will find','would have found','find'],2,'شرط غير حقيقي في الماضي: would have found.'],
-  ['B2','grammar','Despite ___ tired, she finished the closing entries.',['be','being','been','to be'],1,'Despite بييجي بعدها اسم أو فعل بـ ing.'],
-  ['B2','grammar','The more you practise, ___ you become.',['the better','more better','best','the best than'],0,'تركيب the more... the better.'],
-  // B2 vocab
-  ['B2','vocab','Recording revenue when it is earned, not when cash is received, is the ___ basis.',['cash','accrual','budget','tax'],1,'Accrual basis يعني أساس الاستحقاق.'],
-  ['B2','vocab','A company that cannot pay its debts is ___.',['profitable','liquid','insolvent','audited'],2,'Insolvent يعني معسرة.'],
-  ['B2','vocab','The difference between actual results and the budget is a ___.',['variance','dividend','ledger','journal'],0,'Variance يعني انحراف.'],
-  ['B2','vocab','To reduce the value of an asset over its useful life is to ___ it.',['appreciate','depreciate','capitalize','write up'],1,'Depreciate يعني يستهلك أو يهلك الأصل.'],
-  // B2 reading
-  ['B2','reading','A profitable company can still face a liquidity crisis if most of its sales are on credit and suppliers demand immediate payment. What is the main point?',['Profit guarantees cash','Profit and cash are not the same','Credit sales are illegal','Suppliers never demand payment'],1,'الربحية مش معناها توفر سيولة.'],
-  ['B2','reading','Segregation of duties means no single employee controls a transaction from start to finish, which makes fraud harder to conceal. What is its purpose?',['To speed up payments','To reduce fraud risk','To increase sales','To avoid audits'],1,'فصل المهام بيقلل فرصة الغش.'],
-  ['B2','reading','As inflation rose, the company raised prices, but demand fell more than expected, so total revenue declined. Why did revenue decline?',['Prices were cut','Demand fell sharply','Inflation disappeared','Costs fell'],1,'الطلب نزل أكتر من المتوقع فالإيراد قل.'],
-  ['B2','reading','The supplier offered a 2% discount for payment within ten days; otherwise the full amount is due in thirty days. What happens if you pay on day twenty?',['You get the discount','You pay the full amount','You pay nothing','You pay double'],1,'الخصم للدفع خلال عشرة أيام بس.'],
-  // C1 grammar
-  ['C1','grammar','Hardly ___ the meeting started when the fire alarm rang.',['has','had','did','was'],1,'تركيب Hardly had... when.'],
-  ['C1','grammar','The report, ___ was submitted late, contained several errors.',['that','which','what','whose'],1,'جملة وصفية غير مقيدة بنستخدم which.'],
-  ['C1','grammar','She suggested ___ the deadline by two days.',['to extend','extend','extending','extended'],2,'Suggest بييجي بعدها فعل بـ ing.'],
-  ['C1','grammar','No sooner had we closed the books ___ the auditor called.',['when','then','than','that'],2,'تركيب No sooner... than.'],
-  // C1 vocab
-  ['C1','vocab','A possible obligation that depends on a future event is a ___ liability.',['current','contingent','secured','accrued'],1,'Contingent liability يعني التزام محتمل.'],
-  ['C1','vocab','Information is ___ if omitting it could influence users decisions.',['material','immaterial','audited','liquid'],0,'Material يعني جوهري أو مؤثر.'],
-  ['C1','vocab','To remove an uncollectible receivable from the accounts is to ___ it.',['write it off','carry it forward','capitalize it','accrue it'],0,'Write off يعني يشطب الدين.'],
-  ['C1','vocab','Using a contract to protect against price or currency risk is called ___.',['hedging','factoring','leasing','outsourcing'],0,'Hedging يعني التحوط.'],
-  // C1 reading
-  ['C1','reading','Applying IFRS often requires professional judgement, particularly when estimating fair values for assets that are rarely traded. What does the text imply?',['IFRS removes all judgement','Some IFRS estimates are subjective','Fair value is always observable','Rarely traded assets have no value'],1,'تقدير القيمة العادلة لأصول نادراً ما تتداول فيه حكم مهني.'],
-  ['C1','reading','Recurring losses and negative operating cash flows cast doubt on the company ability to continue as a going concern. What is in doubt?',['Its tax rate','Its ability to keep operating','Its product quality','Its market share only'],1,'الشك حوالين استمرارية الشركة.'],
-  ['C1','reading','Internal controls reduce risk but cannot eliminate it, especially when employees collude to bypass procedures. What is a limitation of controls?',['They cost nothing','Collusion can bypass them','They replace audits','They guarantee accuracy'],1,'التواطؤ ممكن يتجاوز الرقابة الداخلية.'],
-  ['C1','reading','By tightening credit terms, the firm shortened its cash conversion cycle, although it risked losing some price-sensitive customers. What was the trade-off?',['Faster cash versus possible lost customers','Higher profit versus lower tax','More inventory versus less debt','Lower prices versus higher volume'],0,'المفاضلة بين سيولة أسرع واحتمال خسارة عملاء.'],
-  // A1 listening
-  ['A1','listening','What time does the office open?',['At eight','At nine','At ten','At twelve'],1,'الصوت بيقول إن المكتب بيفتح الساعة تسعة.','The office opens at nine in the morning.'],
-  ['A1','listening','How much is the book?',['Five riyals','Fifteen riyals','Fifty riyals','Five hundred riyals'],2,'السعر اللي اتقال خمسين ريال.','This book costs fifty riyals.'],
-  ['A1','listening','Where is the manager?',['In the bank','In a meeting','At home','In the shop'],1,'المدير في اجتماع.','The manager is in a meeting now.'],
-  ['A1','listening','What does Sara want?',['Tea','Coffee','Water','Milk'],2,'سارة طلبت مية.','Sara would like a glass of water, please.'],
-  // A2 listening
-  ['A2','listening','Why is the train late?',['Bad weather','A strike','An accident','A holiday'],0,'التأخير بسبب الطقس السيئ.','The train is late because of the bad weather.'],
-  ['A2','listening','What will the man do tomorrow?',['Travel to Jeddah','Visit a client','Start a new job','Buy a car'],1,'هيزور عميل بكرة.','Tomorrow I am going to visit an important client.'],
-  ['A2','listening','How did the woman pay?',['By cash','By card','By cheque','By transfer'],3,'دفعت بتحويل بنكي.','She paid the invoice by bank transfer yesterday.'],
-  ['A2','listening','What is the problem with the computer?',['It is too old','The screen is broken','It will not start','It is very slow'],2,'الكمبيوتر مش بيشتغل.','I press the button, but the computer will not start.'],
-  // B1 listening
-  ['B1','listening','Why was the meeting postponed?',['The room was busy','The manager was ill','The report was ready','It was a holiday'],1,'الاجتماع اتأجل لمرض المدير.','We postponed the meeting because the manager was ill.'],
-  ['B1','listening','What does the speaker suggest?',['Hiring more staff','Reducing prices','Checking invoices twice','Closing the branch'],2,'الاقتراح مراجعة الفواتير مرتين.','To avoid errors, I suggest checking every invoice twice.'],
-  ['B1','listening','How long has Omar worked there?',['Two years','Three years','Five years','Ten years'],2,'عمر شغال هناك من خمس سنين.','Omar joined the company five years ago and still works there.'],
-  ['B1','listening','What happened to sales last month?',['They fell slightly','They stayed the same','They rose by twenty percent','They doubled'],2,'المبيعات زادت عشرين في المية.','Sales rose by twenty percent last month compared with June.'],
-  // B2 listening
-  ['B2','listening','What is the main reason for the profit decline?',['Lower demand','Higher energy costs','A new tax','Currency losses'],1,'السبب الرئيسي ارتفاع تكاليف الطاقة.','Although demand remained stable, higher energy costs caused profits to decline.'],
-  ['B2','listening','What does the speaker imply about the new system?',['It is perfect','It needs more testing','It is too cheap','It will be cancelled'],1,'النظام محتاج اختبار أكتر قبل الاعتماد عليه.','The new system is promising, but we should test it thoroughly before relying on it.'],
-  ['B2','listening','What will happen if payments are delayed again?',['The supplier may stop deliveries','Prices will fall','The contract will expand','Staff will be promoted'],0,'المورد ممكن يوقف التسليم.','If payments are delayed again, the supplier may suspend further deliveries.'],
-  ['B2','listening','Why did the company change auditors?',['To reduce fees only','To improve independence','Because of a merger','The old auditor retired'],1,'التغيير لتحسين الاستقلالية.','The board changed auditors to strengthen independence and public confidence.'],
-  // C1 listening
-  ['C1','listening','What concern does the speaker raise?',['Growth is too fast','Estimates may be overly optimistic','Taxes are too low','Staff lack training'],1,'القلق إن التقديرات متفائلة زيادة.','My concern is that the forecasts rest on assumptions that may prove overly optimistic.'],
-  ['C1','listening','What does the speaker recommend?',['Immediate expansion','A phased approach','Cutting all costs','Ignoring the risk'],1,'التوصية بالتطبيق على مراحل.','Rather than expanding immediately, I recommend a phased approach that limits our exposure.'],
-  ['C1','listening','How does the speaker view the regulation?',['Entirely harmful','Necessary but burdensome','Irrelevant','Easy to implement'],1,'شايفها ضرورية لكنها عبء.','The regulation is necessary, albeit burdensome for smaller firms.'],
-  ['C1','listening','What is implied about the merger?',['It has already failed','Its benefits are uncertain','It needs no approval','It will cut all jobs'],1,'فوايد الاندماج لسه مش مؤكدة.','Whether the merger will deliver the promised synergies remains far from certain.'],
-  // A1 language use
-  ['A1','use','You meet your manager in the morning. You say: ___',['Good night','Good morning','Goodbye','See you yesterday'],1,'تحية الصباح Good morning.'],
-  ['A1','use','___ you help me, please?',['Are','Can','Is','Does'],1,'طلب المساعدة بـ Can you.'],
-  ['A1','use','Thank you very much. — ___',['You are welcome','I am fine','Yes, please','Excuse me'],0,'الرد على الشكر You are welcome.'],
-  ['A1','use','Excuse me, ___ is the bank?',['when','who','where','what'],2,'السؤال عن المكان بـ where.'],
-  // A2 language use
-  ['A2','use','Would you like some coffee? — ___',['Yes, please','Yes, I am','No, I do not coffee','I like yesterday'],0,'قبول العرض بـ Yes, please.'],
-  ['A2','use','I am sorry I am late. — ___',['Never mind','You are welcome','Good luck','Well done'],0,'Never mind يعني ولا يهمك.'],
-  ['A2','use','How about ___ lunch together?',['have','having','to having','had'],1,'بعد How about بييجي فعل بـ ing.'],
-  ['A2','use','Could you speak more ___, please? I cannot follow you.',['slow','slowly','slower yesterday','slowest'],1,'بنستخدم الحال slowly لوصف الفعل.'],
-  // B1 language use
-  ['B1','use','I wonder if you could ___ me the report today.',['send','sending','sent','to sending'],0,'طلب مهذب: could you send.'],
-  ['B1','use','We need to ___ a decision before Friday.',['do','make','take a decision yesterday','give'],1,'تعبير ثابت make a decision.'],
-  ['B1','use','The meeting was put ___ until next week.',['off','out','up with','down to'],0,'Put off يعني يؤجل.'],
-  ['B1','use','Please keep me ___ about any changes.',['inform','informed','informing yesterday','information'],1,'Keep me informed يعني خليني على اطلاع.'],
-  // B2 language use
-  ['B2','use','I would rather we ___ the figures again before signing.',['check','checked','checking','to check'],1,'Would rather + فاعل + ماضي للتفضيل.'],
-  ['B2','use','The proposal is worth ___.',['consider','considering','to considering','considered yesterday'],1,'Worth بييجي بعدها فعل بـ ing.'],
-  ['B2','use','He denied ___ the money.',['take','to take','taking','took'],2,'Deny بييجي بعدها فعل بـ ing.'],
-  ['B2','use','We look forward to ___ from you.',['hear','hearing','heard','be heard yesterday'],1,'Look forward to + فعل بـ ing.'],
-  // C1 language use
-  ['C1','use','Only after the audit ___ the true position.',['we understood','did we understand','we did understood','understood we did'],1,'بعد Only after بيحصل قلب: did we understand.'],
-  ['C1','use','The figures, ___ impressive, do not tell the whole story.',['however','whatever','whereas','moreover'],0,'However impressive يعني مهما كانت مبهرة.'],
-  ['C1','use','He is thought ___ the country last night.',['leave','to have left','leaving yesterday','left'],1,'المبني للمجهول مع حدث سابق: to have left.'],
-  ['C1','use','Little ___ that the decision would prove so costly.',['they knew','did they know','they did knew','knew they did'],1,'بعد Little بيحصل قلب: did they know.'],
-  // A1 writing rules
-  ['A1','writing','Which sentence is correct?',['i live in dammam.','I live in Dammam.','I live in dammam','i Live in Dammam'],1,'بداية الجملة والمدينة بحرف كبير وفي نقطة في الآخر.'],
-  ['A1','writing','Which is correct?',['My name is Ahmed.','My name is ahmed.','my name is Ahmed','My Name Is Ahmed.'],0,'اسم الشخص يبدأ بحرف كبير.'],
-  ['A1','writing','Choose the correct sentence.',['She dont work here.','She does not work here.','She does not works here.','She not work here.'],1,'النفي الصحيح does not work.'],
-  ['A1','writing','Which spelling is correct?',['acountant','accountant','acountent','accountent'],1,'إملاء accountant بحرفين c.'],
-  // A2 writing rules
-  ['A2','writing','Which sentence is correct?',['Yesterday I go to work.','Yesterday I went to work.','Yesterday I goes to work.','Yesterday I gone to work.'],1,'Yesterday تحتاج ماضي went.'],
-  ['A2','writing','Choose the correct punctuation.',['Dear Sir, I am writing to apply.','Dear Sir I am, writing to apply.','Dear, Sir I am writing, to apply.','Dear Sir; I am writing, to apply'],0,'الفاصلة بعد التحية في الإيميل الرسمي.'],
-  ['A2','writing','Which spelling is correct?',['seperate','separate','separete','seperete'],1,'إملاء separate الصحيح.'],
-  ['A2','writing','Which sentence is correct?',['There is many invoices.','There are many invoices.','There are much invoices.','There is much invoices.'],1,'الجمع many invoices يحتاج are.'],
-  // B1 writing rules
-  ['B1','writing','Which sentence is best for a formal email?',['Send me the file now.','Could you please send me the file?','Give file please.','I want the file.'],1,'الطلب المهذب أنسب للإيميل الرسمي.'],
-  ['B1','writing','Choose the correct sentence.',['The data shows a clear trend.','The data show a clear trend yesterday only.','The datas shows a trend.','Data shows trend clear.'],0,'Data shows مقبولة في الاستخدام الشائع للتقارير.'],
-  ['B1','writing','Which spelling is correct?',['occured','occurred','ocurred','occurrred'],1,'Occurred بحرفين c وحرفين r.'],
-  ['B1','writing','Choose the correct sentence.',['Neither the manager nor the assistants was present.','Neither the manager nor the assistants were present.','Neither manager nor assistants is present yesterday.','Neither the manager or assistants were present.'],1,'الفعل يتبع الأقرب assistants فبنستخدم were.'],
-  // B2 writing rules
-  ['B2','writing','Which sentence is most concise and formal?',['Due to the fact that costs rose, profit fell.','Because costs rose, profit fell.','In light of the fact that costs rose, profit fell down.','Costs rose, so profit fell down.'],1,'Because أوضح وأقصر من Due to the fact that.'],
-  ['B2','writing','Choose the correct sentence.',['The committee have reached its decision.','The committee has reached its decision.','The committee has reached their decision yesterday only.','Committee reached decision its.'],1,'Committee كوحدة واحدة تاخد has وits.'],
-  ['B2','writing','Which is correct?',['Its a good result.','It is a good result.','Its is a good result.','It good result.'],1,'It is هي الصيغة الصحيحة هنا.'],
-  ['B2','writing','Choose the best linking word: Sales rose; ___, profit fell.',['therefore','however','moreover','consequently'],1,'However بتعبر عن تناقض.'],
-  // C1 writing rules
-  ['C1','writing','Which sentence avoids ambiguity best?',['The auditor told the manager he had made an error.','The auditor told the manager that the manager had made an error.','He told him he erred.','The manager was told an error was made by him.'],1,'تحديد الفاعل يزيل اللبس.'],
-  ['C1','writing','Choose the correct sentence.',['Each of the reports were reviewed.','Each of the reports was reviewed.','Each reports was reviewed.','Each of report were reviewed.'],1,'Each مفردة فتاخد was.'],
-  ['C1','writing','Which spelling is correct?',['accomodate','accommodate','acommodate','accommodete'],1,'Accommodate بحرفين c وحرفين m.'],
-  ['C1','writing','Choose the most formal closing for an email beginning Dear Ms Smith,',['Best wishes,','Yours sincerely,','See you,','Cheers,'],1,'مع اسم محدد بنستخدم Yours sincerely.'],
+ [
+  "A1",
+  "grammar",
+  "She ___ an accountant.",
+  [
+   "is",
+   "are",
+   "am",
+   "be"
+  ],
+  0,
+  "مع she بنستخدم is."
+ ],
+ [
+  "A1",
+  "grammar",
+  "They ___ in the office yesterday.",
+  [
+   "was",
+   "were",
+   "is",
+   "are"
+  ],
+  1,
+  "Yesterday ماضي، ومع they بنستخدم were."
+ ],
+ [
+  "A1",
+  "grammar",
+  "I have ___ invoice for you.",
+  [
+   "a",
+   "an",
+   "two",
+   "some invoice"
+  ],
+  1,
+  "Invoice بتبدأ بصوت متحرك فبنستخدم an."
+ ],
+ [
+  "A1",
+  "grammar",
+  "He doesn't ___ on Fridays.",
+  [
+   "works",
+   "working",
+   "work",
+   "worked"
+  ],
+  2,
+  "بعد doesn't الفعل بييجي في صورته الأساسية."
+ ],
+ [
+  "A1",
+  "vocab",
+  "What is the opposite of \"cheap\"?",
+  [
+   "expensive",
+   "small",
+   "easy",
+   "old"
+  ],
+  0,
+  "Cheap يعني رخيص، وعكسها expensive غالي."
+ ],
+ [
+  "A1",
+  "vocab",
+  "The money you earn from your job is your ___.",
+  [
+   "price",
+   "salary",
+   "bill",
+   "cash"
+  ],
+  1,
+  "Salary يعني مرتب."
+ ],
+ [
+  "A1",
+  "vocab",
+  "The shop is not open. It is ___.",
+  [
+   "closed",
+   "busy",
+   "new",
+   "big"
+  ],
+  0,
+  "Closed يعني مقفول."
+ ],
+ [
+  "A1",
+  "vocab",
+  "A document that shows how much you must pay is an ___.",
+  [
+   "email",
+   "invoice",
+   "workplace",
+   "account"
+  ],
+  1,
+  "Invoice يعني فاتورة."
+ ],
+ [
+  "A1",
+  "reading",
+  "Sara works in a bank. She starts work at 9:00. When does Sara start?",
+  [
+   "At 8:00",
+   "At 9:00",
+   "At 10:00",
+   "At 12:00"
+  ],
+  1,
+  "النص بيقول starts work at 9:00."
+ ],
+ [
+  "A1",
+  "reading",
+  "The office is closed on Friday. Is the office open on Friday?",
+  [
+   "Yes, all day",
+   "Only in the morning",
+   "No",
+   "Only at night"
+  ],
+  2,
+  "Closed يعني مقفول يوم الجمعة."
+ ],
+ [
+  "A1",
+  "reading",
+  "Ali has two brothers and one sister. How many sisters does Ali have?",
+  [
+   "One",
+   "Two",
+   "Three",
+   "None"
+  ],
+  0,
+  "النص بيقول one sister."
+ ],
+ [
+  "A1",
+  "reading",
+  "Please send the report today. What should you send?",
+  [
+   "The money",
+   "The report",
+   "The invoice",
+   "The email address"
+  ],
+  1,
+  "المطلوب إرسال the report."
+ ],
+ [
+  "A2",
+  "grammar",
+  "I ___ to Riyadh last week.",
+  [
+   "go",
+   "goes",
+   "went",
+   "going"
+  ],
+  2,
+  "Last week ماضي، وماضي go هو went."
+ ],
+ [
+  "A2",
+  "grammar",
+  "She is ___ than her brother.",
+  [
+   "tall",
+   "more tall",
+   "taller",
+   "tallest"
+  ],
+  2,
+  "المقارنة بـ than وtaller هي صيغة المقارنة."
+ ],
+ [
+  "A2",
+  "grammar",
+  "We have lived here ___ 2020.",
+  [
+   "for",
+   "since",
+   "from",
+   "at"
+  ],
+  1,
+  "Since بتتستخدم مع نقطة بداية محددة."
+ ],
+ [
+  "A2",
+  "grammar",
+  "If it rains tomorrow, we ___ at home.",
+  [
+   "stayed",
+   "will stay",
+   "would stay",
+   "would stayed"
+  ],
+  1,
+  "شرط مستقبلي: If + present, will + verb."
+ ],
+ [
+  "A2",
+  "vocab",
+  "Money that customers owe a company is called ___.",
+  [
+   "payables",
+   "receivables",
+   "expenses",
+   "capital"
+  ],
+  1,
+  "Receivables يعني مديونيات العملاء."
+ ],
+ [
+  "A2",
+  "vocab",
+  "Money borrowed from a bank is a ___.",
+  [
+   "loan",
+   "profit",
+   "discount",
+   "salary"
+  ],
+  0,
+  "Loan يعني قرض."
+ ],
+ [
+  "A2",
+  "vocab",
+  "What is the opposite of \"increase\"?",
+  [
+   "raise",
+   "decrease",
+   "improve",
+   "add"
+  ],
+  1,
+  "Decrease يعني ينقص، عكس increase."
+ ],
+ [
+  "A2",
+  "vocab",
+  "A person who buys goods from a company is a ___.",
+  [
+   "supplier",
+   "salesperson",
+   "customer",
+   "auditor"
+  ],
+  2,
+  "Customer يعني عميل."
+ ],
+ [
+  "A2",
+  "reading",
+  "Email: \"Our meeting has moved to Tuesday at 10:00.\" When is the meeting?",
+  [
+   "Monday at 10:00",
+   "Tuesday at 9:00",
+   "Tuesday at 10:00",
+   "Thursday at 10:00"
+  ],
+  2,
+  "الاجتماع اتنقل ليوم Tuesday الساعة 10:00."
+ ],
+ [
+  "A2",
+  "reading",
+  "An invoice is for 500 riyals. The customer paid 200. How much is left to pay?",
+  [
+   "200",
+   "300",
+   "500",
+   "700"
+  ],
+  1,
+  "500 ناقص 200 يساوي 300."
+ ],
+ [
+  "A2",
+  "reading",
+  "\"You get a 10% discount on orders over 1,000 riyals.\" Your order is 800 riyals. Do you get the discount?",
+  [
+   "Yes",
+   "No",
+   "Only half",
+   "Only tomorrow"
+  ],
+  1,
+  "الخصم للطلبات اللي فوق 1,000 بس."
+ ],
+ [
+  "A2",
+  "reading",
+  "\"Please finish the report before Thursday.\" What is the deadline?",
+  [
+   "Before Thursday",
+   "On Friday",
+   "Next month",
+   "Today at noon"
+  ],
+  0,
+  "الموعد النهائي قبل يوم Thursday."
+ ],
+ [
+  "B1",
+  "grammar",
+  "I have worked here ___ five years.",
+  [
+   "since",
+   "for",
+   "from",
+   "at"
+  ],
+  1,
+  "For بتتستخدم مع مدة زمنية."
+ ],
+ [
+  "B1",
+  "grammar",
+  "The report ___ to the manager yesterday.",
+  [
+   "sent",
+   "was sent",
+   "has been sent",
+   "sending"
+  ],
+  1,
+  "المبني للمجهول في الماضي: was sent."
+ ],
+ [
+  "B1",
+  "grammar",
+  "She asked me where ___.",
+  [
+   "do I live",
+   "I lived",
+   "live I",
+   "did I live"
+  ],
+  1,
+  "في الكلام المنقول بنرجع بالزمن خطوة: I lived."
+ ],
+ [
+  "B1",
+  "grammar",
+  "You ___ submit the form before the deadline. It is required.",
+  [
+   "must",
+   "might",
+   "would",
+   "used to"
+  ],
+  0,
+  "Must بتعبر عن إلزام."
+ ],
+ [
+  "B1",
+  "vocab",
+  "When expenses are greater than revenue, the company makes a ___.",
+  [
+   "profit",
+   "loss",
+   "budget",
+   "balance"
+  ],
+  1,
+  "Loss يعني خسارة."
+ ],
+ [
+  "B1",
+  "vocab",
+  "To check numbers carefully to make sure they are correct is to ___ them.",
+  [
+   "verify",
+   "ignore",
+   "borrow",
+   "calculate"
+  ],
+  0,
+  "Verify يعني يتحقق من صحة الأرقام."
+ ],
+ [
+  "B1",
+  "vocab",
+  "Assets minus liabilities equals ___.",
+  [
+   "revenue",
+   "equity",
+   "inventory",
+   "cash flow"
+  ],
+  1,
+  "الأصول ناقص الالتزامات يساوي حقوق الملكية equity."
+ ],
+ [
+  "B1",
+  "vocab",
+  "Money set aside for a possible future cost is a ___.",
+  [
+   "provision",
+   "dividend",
+   "invoice",
+   "receipt"
+  ],
+  0,
+  "Provision يعني مخصص."
+ ],
+ [
+  "B1",
+  "reading",
+  "Cash flow improved this month because customers paid their invoices earlier than usual. Why did cash flow improve?",
+  [
+   "Sales prices fell",
+   "Customers paid earlier",
+   "The company borrowed money",
+   "Expenses increased"
+  ],
+  1,
+  "السبب إن العملاء دفعوا بدري."
+ ],
+ [
+  "B1",
+  "reading",
+  "Sales increased by 10%, but profit fell because raw material costs rose sharply. What happened?",
+  [
+   "Profit rose with sales",
+   "Costs caused profit to fall",
+   "Sales fell",
+   "Materials became cheaper"
+  ],
+  1,
+  "رغم زيادة المبيعات، التكاليف نزلت الربح."
+ ],
+ [
+  "B1",
+  "reading",
+  "Company policy: employees must submit receipts within seven days of a business trip. What must employees do?",
+  [
+   "Book trips early",
+   "Submit receipts within a week",
+   "Pay for the trips themselves",
+   "Keep receipts forever"
+  ],
+  1,
+  "لازم يقدموا الإيصالات خلال سبعة أيام."
+ ],
+ [
+  "B1",
+  "reading",
+  "Inventory decreased after the company sold old stock at a discount. Why did inventory decrease?",
+  [
+   "New stock arrived",
+   "Old stock was sold",
+   "Prices increased",
+   "The warehouse closed"
+  ],
+  1,
+  "المخزون قل عشان البضاعة القديمة اتباعت."
+ ],
+ [
+  "B2",
+  "grammar",
+  "By the time the auditor arrived, we ___ all the documents.",
+  [
+   "prepare",
+   "had prepared",
+   "have prepared",
+   "preparing"
+  ],
+  1,
+  "حدث تم قبل حدث ماضي: had prepared."
+ ],
+ [
+  "B2",
+  "grammar",
+  "If we had checked the figures, we ___ the error.",
+  [
+   "would find",
+   "will find",
+   "would have found",
+   "find"
+  ],
+  2,
+  "شرط غير حقيقي في الماضي: would have found."
+ ],
+ [
+  "B2",
+  "grammar",
+  "Despite ___ tired, she finished the closing entries.",
+  [
+   "having",
+   "being",
+   "been",
+   "to be"
+  ],
+  1,
+  "Despite بييجي بعدها اسم أو فعل بـ ing."
+ ],
+ [
+  "B2",
+  "grammar",
+  "The more you practise, ___ you become.",
+  [
+   "the better",
+   "more better",
+   "best",
+   "the best than"
+  ],
+  0,
+  "تركيب the more... the better."
+ ],
+ [
+  "B2",
+  "vocab",
+  "Recording revenue when it is earned, not when cash is received, is the ___ basis.",
+  [
+   "cash",
+   "accrual",
+   "budget",
+   "tax"
+  ],
+  1,
+  "Accrual basis يعني أساس الاستحقاق."
+ ],
+ [
+  "B2",
+  "vocab",
+  "A company that cannot pay its debts is ___.",
+  [
+   "profitable",
+   "liquid",
+   "insolvent",
+   "audited"
+  ],
+  2,
+  "Insolvent يعني معسرة."
+ ],
+ [
+  "B2",
+  "vocab",
+  "The difference between actual results and the budget is a ___.",
+  [
+   "variance",
+   "dividend",
+   "trial balance",
+   "journal"
+  ],
+  0,
+  "Variance يعني انحراف."
+ ],
+ [
+  "B2",
+  "vocab",
+  "To reduce the value of an asset over its useful life is to ___ it.",
+  [
+   "appreciate",
+   "depreciate",
+   "capitalize",
+   "increase the value of"
+  ],
+  1,
+  "Depreciate يعني يستهلك أو يهلك الأصل."
+ ],
+ [
+  "B2",
+  "reading",
+  "A profitable company can still face a liquidity crisis if most of its sales are on credit and suppliers demand immediate payment. What is the main point?",
+  [
+   "Profit guarantees cash",
+   "Profit and cash are not the same",
+   "Credit sales are illegal",
+   "Suppliers never demand payment"
+  ],
+  1,
+  "الربحية مش معناها توفر سيولة."
+ ],
+ [
+  "B2",
+  "reading",
+  "Segregation of duties means no single employee controls a transaction from start to finish, which makes fraud harder to conceal. What is its purpose?",
+  [
+   "To make payments faster",
+   "To reduce fraud risk",
+   "To increase sales",
+   "To avoid audits"
+  ],
+  1,
+  "فصل المهام بيقلل فرصة الغش."
+ ],
+ [
+  "B2",
+  "reading",
+  "As inflation rose, the company raised prices, but demand fell more than expected, so total revenue declined. Why did revenue decline?",
+  [
+   "Prices were cut",
+   "Demand fell sharply",
+   "Inflation disappeared",
+   "Costs fell"
+  ],
+  1,
+  "الطلب نزل أكتر من المتوقع فالإيراد قل."
+ ],
+ [
+  "B2",
+  "reading",
+  "The supplier offered a 2% discount for payment within ten days; otherwise the full amount is due in thirty days. What happens if you pay on day twenty?",
+  [
+   "You get the discount",
+   "You pay the full amount",
+   "You pay nothing",
+   "You pay double"
+  ],
+  1,
+  "الخصم للدفع خلال عشرة أيام بس."
+ ],
+ [
+  "C1",
+  "grammar",
+  "Hardly ___ the meeting started when the fire alarm rang.",
+  [
+   "has",
+   "had",
+   "did",
+   "was"
+  ],
+  1,
+  "تركيب Hardly had... when."
+ ],
+ [
+  "C1",
+  "grammar",
+  "The report, ___ was submitted late, contained several errors.",
+  [
+   "that",
+   "which",
+   "whatever",
+   "whose"
+  ],
+  1,
+  "جملة وصفية غير مقيدة بنستخدم which."
+ ],
+ [
+  "C1",
+  "grammar",
+  "She suggested ___ the deadline by two days.",
+  [
+   "to extending",
+   "extend",
+   "extending",
+   "extended"
+  ],
+  2,
+  "Suggest بييجي بعدها فعل بـ ing."
+ ],
+ [
+  "C1",
+  "grammar",
+  "No sooner had we closed the books ___ the auditor called.",
+  [
+   "whenever",
+   "then",
+   "than",
+   "that"
+  ],
+  2,
+  "تركيب No sooner... than."
+ ],
+ [
+  "C1",
+  "vocab",
+  "A possible obligation that depends on a future event is a ___ liability.",
+  [
+   "current",
+   "contingent",
+   "secured",
+   "accrued"
+  ],
+  1,
+  "Contingent liability يعني التزام محتمل."
+ ],
+ [
+  "C1",
+  "vocab",
+  "Information is ___ if omitting it could influence users decisions.",
+  [
+   "material",
+   "immaterial",
+   "audited",
+   "liquid"
+  ],
+  0,
+  "Material يعني جوهري أو مؤثر."
+ ],
+ [
+  "C1",
+  "vocab",
+  "To remove an uncollectible receivable from the accounts is to ___ it.",
+  [
+   "write it off",
+   "carry it forward",
+   "capitalize it",
+   "accrue it"
+  ],
+  0,
+  "Write off يعني يشطب الدين."
+ ],
+ [
+  "C1",
+  "vocab",
+  "Using a contract to protect against price or currency risk is called ___.",
+  [
+   "hedging",
+   "factoring",
+   "leasing",
+   "outsourcing"
+  ],
+  0,
+  "Hedging يعني التحوط."
+ ],
+ [
+  "C1",
+  "reading",
+  "Applying IFRS often requires professional judgement, particularly when estimating fair values for assets that are rarely traded. What does the text imply?",
+  [
+   "IFRS removes all judgement",
+   "Some IFRS estimates are subjective",
+   "Fair value is always directly observable",
+   "Rarely traded assets have no value"
+  ],
+  1,
+  "تقدير القيمة العادلة لأصول نادراً ما تتداول فيه حكم مهني."
+ ],
+ [
+  "C1",
+  "reading",
+  "Recurring losses and negative operating cash flows cast doubt on the company ability to continue as a going concern. What is in doubt?",
+  [
+   "Its tax rate",
+   "Its ability to keep operating",
+   "Its product quality",
+   "Its market share and growth"
+  ],
+  1,
+  "الشك حوالين استمرارية الشركة."
+ ],
+ [
+  "C1",
+  "reading",
+  "Internal controls reduce risk but cannot eliminate it, especially when employees collude to bypass procedures. What is a limitation of controls?",
+  [
+   "They cost nothing",
+   "Collusion can bypass them",
+   "They replace audits",
+   "They guarantee accuracy"
+  ],
+  1,
+  "التواطؤ ممكن يتجاوز الرقابة الداخلية."
+ ],
+ [
+  "C1",
+  "reading",
+  "By tightening credit terms, the firm shortened its cash conversion cycle, although it risked losing some price-sensitive customers. What was the trade-off?",
+  [
+   "Faster cash versus possible lost customers",
+   "Higher profit margins versus lower tax payments",
+   "More inventory versus less debt",
+   "Lower prices versus higher volume"
+  ],
+  0,
+  "المفاضلة بين سيولة أسرع واحتمال خسارة عملاء."
+ ],
+ [
+  "A1",
+  "listening",
+  "What time does the office open?",
+  [
+   "At eight",
+   "At nine",
+   "At ten",
+   "At twelve"
+  ],
+  1,
+  "الصوت بيقول إن المكتب بيفتح الساعة تسعة.",
+  "The office opens at nine in the morning."
+ ],
+ [
+  "A1",
+  "listening",
+  "How much is the book?",
+  [
+   "Five riyals",
+   "Fifteen riyals",
+   "Fifty riyals",
+   "Five hundred riyals"
+  ],
+  2,
+  "السعر اللي اتقال خمسين ريال.",
+  "This book costs fifty riyals."
+ ],
+ [
+  "A1",
+  "listening",
+  "Where is the manager?",
+  [
+   "In the bank",
+   "In a meeting",
+   "At home",
+   "In the shop"
+  ],
+  1,
+  "المدير في اجتماع.",
+  "The manager is in a meeting now."
+ ],
+ [
+  "A1",
+  "listening",
+  "What does Sara want?",
+  [
+   "Tea",
+   "Coffee",
+   "Water",
+   "Milk"
+  ],
+  2,
+  "سارة طلبت مية.",
+  "Sara would like a glass of water, please."
+ ],
+ [
+  "A2",
+  "listening",
+  "Why is the train late?",
+  [
+   "Bad weather",
+   "A strike",
+   "A road accident",
+   "A holiday"
+  ],
+  0,
+  "التأخير بسبب الطقس السيئ.",
+  "The train is late because of the bad weather."
+ ],
+ [
+  "A2",
+  "listening",
+  "What will the man do tomorrow?",
+  [
+   "Travel to Jeddah",
+   "Visit a client",
+   "Start a new job",
+   "Buy a car"
+  ],
+  1,
+  "هيزور عميل بكرة.",
+  "Tomorrow I am going to visit an important client."
+ ],
+ [
+  "A2",
+  "listening",
+  "How did the woman pay?",
+  [
+   "By cash",
+   "By card",
+   "By cheque",
+   "By transfer"
+  ],
+  3,
+  "دفعت بتحويل بنكي.",
+  "She paid the invoice by bank transfer yesterday."
+ ],
+ [
+  "A2",
+  "listening",
+  "What is the problem with the computer?",
+  [
+   "It is too old",
+   "The screen is broken",
+   "It will not start",
+   "It is very slow"
+  ],
+  2,
+  "الكمبيوتر مش بيشتغل.",
+  "I press the button, but the computer will not start."
+ ],
+ [
+  "B1",
+  "listening",
+  "Why was the meeting postponed?",
+  [
+   "The room was busy",
+   "The manager was ill",
+   "The report was ready",
+   "It was a holiday"
+  ],
+  1,
+  "الاجتماع اتأجل لمرض المدير.",
+  "We postponed the meeting because the manager was ill."
+ ],
+ [
+  "B1",
+  "listening",
+  "What does the speaker suggest?",
+  [
+   "Hiring more employees",
+   "Reducing prices",
+   "Checking invoices twice",
+   "Closing the branch"
+  ],
+  2,
+  "الاقتراح مراجعة الفواتير مرتين.",
+  "To avoid errors, I suggest checking every invoice twice."
+ ],
+ [
+  "B1",
+  "listening",
+  "How long has Omar worked there?",
+  [
+   "Two years",
+   "Three years",
+   "Five years",
+   "Ten years"
+  ],
+  2,
+  "عمر شغال هناك من خمس سنين.",
+  "Omar joined the company five years ago and still works there."
+ ],
+ [
+  "B1",
+  "listening",
+  "What happened to sales last month?",
+  [
+   "They fell slightly in June",
+   "They stayed the same",
+   "They rose by twenty percent",
+   "They doubled"
+  ],
+  2,
+  "المبيعات زادت عشرين في المية.",
+  "Sales rose by twenty percent last month compared with June."
+ ],
+ [
+  "B2",
+  "listening",
+  "What is the main reason for the profit decline?",
+  [
+   "Lower demand",
+   "Higher energy costs",
+   "A new tax",
+   "Currency losses"
+  ],
+  1,
+  "السبب الرئيسي ارتفاع تكاليف الطاقة.",
+  "Although demand remained stable, higher energy costs caused profits to decline."
+ ],
+ [
+  "B2",
+  "listening",
+  "What does the speaker imply about the new system?",
+  [
+   "It is perfect",
+   "It needs more testing",
+   "It is too cheap",
+   "It will be cancelled"
+  ],
+  1,
+  "النظام محتاج اختبار أكتر قبل الاعتماد عليه.",
+  "The new system is promising, but we should test it thoroughly before relying on it."
+ ],
+ [
+  "B2",
+  "listening",
+  "What will happen if payments are delayed again?",
+  [
+   "The supplier may stop deliveries",
+   "Prices will fall",
+   "The contract will be expanded",
+   "Staff will be promoted"
+  ],
+  0,
+  "المورد ممكن يوقف التسليم.",
+  "If payments are delayed again, the supplier may suspend further deliveries."
+ ],
+ [
+  "B2",
+  "listening",
+  "Why did the company change auditors?",
+  [
+   "To reduce fees only",
+   "To improve independence",
+   "Because of a recent merger",
+   "The old auditor retired"
+  ],
+  1,
+  "التغيير لتحسين الاستقلالية.",
+  "The board changed auditors to strengthen independence and public confidence."
+ ],
+ [
+  "C1",
+  "listening",
+  "What concern does the speaker raise?",
+  [
+   "Growth is too fast",
+   "Estimates may be overly optimistic",
+   "Taxes are too low to fund this plan",
+   "Staff lack training"
+  ],
+  1,
+  "القلق إن التقديرات متفائلة زيادة.",
+  "My concern is that the forecasts rest on assumptions that may prove overly optimistic."
+ ],
+ [
+  "C1",
+  "listening",
+  "What does the speaker recommend?",
+  [
+   "Immediate expansion",
+   "A phased approach",
+   "Cutting all costs",
+   "Ignoring the risk"
+  ],
+  1,
+  "التوصية بالتطبيق على مراحل.",
+  "Rather than expanding immediately, I recommend a phased approach that limits our exposure."
+ ],
+ [
+  "C1",
+  "listening",
+  "How does the speaker view the regulation?",
+  [
+   "Entirely harmful",
+   "Necessary but burdensome",
+   "Irrelevant",
+   "Easy to implement fully"
+  ],
+  1,
+  "شايفها ضرورية لكنها عبء.",
+  "The regulation is necessary, albeit burdensome for smaller firms."
+ ],
+ [
+  "C1",
+  "listening",
+  "What is implied about the merger?",
+  [
+   "It has already collapsed",
+   "Its benefits are uncertain",
+   "It needs no approval",
+   "It will cut all jobs"
+  ],
+  1,
+  "فوايد الاندماج لسه مش مؤكدة.",
+  "Whether the merger will deliver the promised synergies remains far from certain."
+ ],
+ [
+  "A1",
+  "use",
+  "You meet your manager in the morning. You say: ___",
+  [
+   "Good night",
+   "Good morning",
+   "Goodbye",
+   "See you yesterday"
+  ],
+  1,
+  "تحية الصباح Good morning."
+ ],
+ [
+  "A1",
+  "use",
+  "___ you help me, please?",
+  [
+   "Are",
+   "Can",
+   "Is",
+   "Does"
+  ],
+  1,
+  "طلب المساعدة بـ Can you."
+ ],
+ [
+  "A1",
+  "use",
+  "Thank you very much. — ___",
+  [
+   "You are welcome",
+   "I am fine",
+   "Yes, please",
+   "Excuse me"
+  ],
+  0,
+  "الرد على الشكر You are welcome."
+ ],
+ [
+  "A1",
+  "use",
+  "Excuse me, ___ is the bank?",
+  [
+   "when",
+   "who",
+   "where",
+   "what"
+  ],
+  2,
+  "السؤال عن المكان بـ where."
+ ],
+ [
+  "A2",
+  "use",
+  "Would you like some coffee? — ___",
+  [
+   "Yes, please",
+   "Yes, I am",
+   "No, I do not coffee",
+   "I like yesterday"
+  ],
+  0,
+  "قبول العرض بـ Yes, please."
+ ],
+ [
+  "A2",
+  "use",
+  "I am sorry I am late. — ___",
+  [
+   "Never mind",
+   "You are welcome",
+   "Good luck",
+   "Well done"
+  ],
+  0,
+  "Never mind يعني ولا يهمك."
+ ],
+ [
+  "A2",
+  "use",
+  "How about ___ lunch together?",
+  [
+   "have",
+   "having",
+   "to having",
+   "had"
+  ],
+  1,
+  "بعد How about بييجي فعل بـ ing."
+ ],
+ [
+  "A2",
+  "use",
+  "Could you speak more ___, please? I cannot follow you.",
+  [
+   "slow",
+   "slowly",
+   "more slow",
+   "slowest"
+  ],
+  1,
+  "بنستخدم الحال slowly لوصف الفعل."
+ ],
+ [
+  "B1",
+  "use",
+  "I wonder if you could ___ me the report today.",
+  [
+   "send",
+   "sending",
+   "sent",
+   "to sending"
+  ],
+  0,
+  "طلب مهذب: could you send."
+ ],
+ [
+  "B1",
+  "use",
+  "We need to ___ a decision before Friday.",
+  [
+   "do",
+   "make",
+   "arrive",
+   "give"
+  ],
+  1,
+  "تعبير ثابت make a decision."
+ ],
+ [
+  "B1",
+  "use",
+  "The meeting was put ___ until next week.",
+  [
+   "off",
+   "out",
+   "up with",
+   "down to"
+  ],
+  0,
+  "Put off يعني يؤجل."
+ ],
+ [
+  "B1",
+  "use",
+  "Please keep me ___ about any changes.",
+  [
+   "inform",
+   "informed",
+   "informing",
+   "information"
+  ],
+  1,
+  "Keep me informed يعني خليني على اطلاع."
+ ],
+ [
+  "B2",
+  "use",
+  "I would rather we ___ the figures again before signing.",
+  [
+   "check",
+   "checked",
+   "checking",
+   "to check"
+  ],
+  1,
+  "Would rather + فاعل + ماضي للتفضيل."
+ ],
+ [
+  "B2",
+  "use",
+  "The proposal is worth ___.",
+  [
+   "consider",
+   "considering",
+   "to considering",
+   "to be considering"
+  ],
+  1,
+  "Worth بييجي بعدها فعل بـ ing."
+ ],
+ [
+  "B2",
+  "use",
+  "He denied ___ the money.",
+  [
+   "take",
+   "to take",
+   "taking",
+   "took"
+  ],
+  2,
+  "Deny بييجي بعدها فعل بـ ing."
+ ],
+ [
+  "B2",
+  "use",
+  "We look forward to ___ from you.",
+  [
+   "hear",
+   "hearing",
+   "heard",
+   "be hearing"
+  ],
+  1,
+  "Look forward to + فعل بـ ing."
+ ],
+ [
+  "C1",
+  "use",
+  "Only after the audit ___ the true position.",
+  [
+   "we clearly understood",
+   "did we understand",
+   "we did understood",
+   "understood we did"
+  ],
+  1,
+  "بعد Only after بيحصل قلب: did we understand."
+ ],
+ [
+  "C1",
+  "use",
+  "The figures, ___ impressive, do not tell the whole story.",
+  [
+   "however",
+   "whatever",
+   "whereas",
+   "moreover"
+  ],
+  0,
+  "However impressive يعني مهما كانت مبهرة."
+ ],
+ [
+  "C1",
+  "use",
+  "He is thought ___ the country last night.",
+  [
+   "leave",
+   "to have left",
+   "to have leave",
+   "left"
+  ],
+  1,
+  "المبني للمجهول مع حدث سابق: to have left."
+ ],
+ [
+  "C1",
+  "use",
+  "Little ___ that the decision would prove so costly.",
+  [
+   "they knew then",
+   "did they know",
+   "they did knew",
+   "knew they did"
+  ],
+  1,
+  "بعد Little بيحصل قلب: did they know."
+ ],
+ [
+  "A1",
+  "writing",
+  "Which sentence is correct?",
+  [
+   "i live in dammam.",
+   "I live in Dammam.",
+   "I live in dammam city",
+   "i Live in Dammam"
+  ],
+  1,
+  "بداية الجملة والمدينة بحرف كبير وفي نقطة في الآخر."
+ ],
+ [
+  "A1",
+  "writing",
+  "Which is correct?",
+  [
+   "My name is Ahmed.",
+   "My name is ahmed.",
+   "my name is Ahmed Ali",
+   "My Name Is Ahmed."
+  ],
+  0,
+  "اسم الشخص يبدأ بحرف كبير."
+ ],
+ [
+  "A1",
+  "writing",
+  "Choose the correct sentence.",
+  [
+   "She dont work here.",
+   "She does not work here.",
+   "She does not works here.",
+   "She not work here."
+  ],
+  1,
+  "النفي الصحيح does not work."
+ ],
+ [
+  "A1",
+  "writing",
+  "Which spelling is correct?",
+  [
+   "acountant",
+   "accountant",
+   "acountent",
+   "accountent"
+  ],
+  1,
+  "إملاء accountant بحرفين c."
+ ],
+ [
+  "A2",
+  "writing",
+  "Which sentence is correct?",
+  [
+   "Yesterday I go to work.",
+   "Yesterday I went to work.",
+   "Yesterday I goes to work.",
+   "Yesterday I gone to work early."
+  ],
+  1,
+  "Yesterday تحتاج ماضي went."
+ ],
+ [
+  "A2",
+  "writing",
+  "Choose the correct punctuation.",
+  [
+   "Dear Sir, I am writing to apply.",
+   "Dear Sir I am, writing to apply.",
+   "Dear, Sir I am writing, to apply.",
+   "Dear Sir; I am writing, to apply"
+  ],
+  0,
+  "الفاصلة بعد التحية في الإيميل الرسمي."
+ ],
+ [
+  "A2",
+  "writing",
+  "Which spelling is correct?",
+  [
+   "seperate",
+   "separate",
+   "separete",
+   "seperete"
+  ],
+  1,
+  "إملاء separate الصحيح."
+ ],
+ [
+  "A2",
+  "writing",
+  "Which sentence is correct?",
+  [
+   "There is many invoices here.",
+   "There are many invoices.",
+   "There are much invoices.",
+   "There is much invoices."
+  ],
+  1,
+  "الجمع many invoices يحتاج are."
+ ],
+ [
+  "B1",
+  "writing",
+  "Which sentence is best for a formal email?",
+  [
+   "Please send me the file right away.",
+   "Could you please send me the file?",
+   "Give file please.",
+   "I want the file."
+  ],
+  1,
+  "الطلب المهذب أنسب للإيميل الرسمي."
+ ],
+ [
+  "B1",
+  "writing",
+  "Choose the correct sentence.",
+  [
+   "The data shows a clear trend.",
+   "The data show a clear trend yesterday only.",
+   "The datas shows a trend.",
+   "Data shows trend clear."
+  ],
+  0,
+  "Data shows مقبولة في الاستخدام الشائع للتقارير."
+ ],
+ [
+  "B1",
+  "writing",
+  "Which spelling is correct?",
+  [
+   "occured",
+   "occurred",
+   "ocurred",
+   "occurrred"
+  ],
+  1,
+  "Occurred بحرفين c وحرفين r."
+ ],
+ [
+  "B1",
+  "writing",
+  "Choose the correct sentence.",
+  [
+   "Neither the manager nor the assistants was present yesterday.",
+   "Neither the manager nor the assistants were present.",
+   "Neither manager nor assistants is present yesterday.",
+   "Neither the manager or assistants were present."
+  ],
+  1,
+  "الفعل يتبع الأقرب assistants فبنستخدم were."
+ ],
+ [
+  "B2",
+  "writing",
+  "Which sentence is most concise and formal?",
+  [
+   "Due to the fact that costs rose, profit fell.",
+   "Because costs rose, profit fell.",
+   "In light of the fact that costs rose, profit fell down.",
+   "Costs rose, so profit fell down."
+  ],
+  1,
+  "Because أوضح وأقصر من Due to the fact that."
+ ],
+ [
+  "B2",
+  "writing",
+  "Choose the correct sentence.",
+  [
+   "The committee have reached its decision.",
+   "The committee has reached its decision.",
+   "The committee has reached their decision.",
+   "Committee reached decision its."
+  ],
+  1,
+  "Committee كوحدة واحدة تاخد has وits."
+ ],
+ [
+  "B2",
+  "writing",
+  "Which is correct?",
+  [
+   "Its a good result.",
+   "It is a good result.",
+   "Its is a good result.",
+   "It good result."
+  ],
+  1,
+  "It is هي الصيغة الصحيحة هنا."
+ ],
+ [
+  "B2",
+  "writing",
+  "Choose the best linking word: Sales rose; ___, profit fell.",
+  [
+   "therefore",
+   "however",
+   "moreover",
+   "consequently"
+  ],
+  1,
+  "However بتعبر عن تناقض."
+ ],
+ [
+  "C1",
+  "writing",
+  "Which sentence avoids ambiguity best?",
+  [
+   "The auditor told the manager that he had made an error himself.",
+   "The auditor told the manager that the manager had made an error.",
+   "He told him he erred.",
+   "The manager was told an error was made by him."
+  ],
+  1,
+  "تحديد الفاعل يزيل اللبس."
+ ],
+ [
+  "C1",
+  "writing",
+  "Choose the correct sentence.",
+  [
+   "Each of the reports were reviewed.",
+   "Each of the reports was reviewed.",
+   "Each reports was reviewed.",
+   "Each of report were reviewed."
+  ],
+  1,
+  "Each مفردة فتاخد was."
+ ],
+ [
+  "C1",
+  "writing",
+  "Which spelling is correct?",
+  [
+   "accomodate",
+   "accommodate",
+   "acommodate",
+   "accommodete"
+  ],
+  1,
+  "Accommodate بحرفين c وحرفين m."
+ ],
+ [
+  "C1",
+  "writing",
+  "Choose the most formal closing for an email beginning Dear Ms Smith,",
+  [
+   "Best wishes,",
+   "Yours sincerely,",
+   "See you,",
+   "Cheers,"
+  ],
+  1,
+  "مع اسم محدد بنستخدم Yours sincerely."
+ ]
 ];
 const ENG_LEVELS = ['A1','A2','B1','B2','C1'];
 const ENG_AUDIO_FILES = { // base64 MP3 data URIs (GitHub push rejects binary); 32kbps mono speech
@@ -988,7 +3348,7 @@ const ENG_SECTION_AR = { listening: 'الاستماع', reading: 'القراءة
 const ENG_SECTION_ICON = { listening: '🎧', reading: '📖', grammar: '🧩', vocab: '🔤', use: '💬', writing: '✍️' };
 const ENG_RECOMMEND = {
   A1: 'ابدأ بأساسيات القواعد وكلمات يومية بسيطة، وذاكر 15 دقيقة كل يوم بجمل قصيرة عن شغلك.',
-  A2: 'ركز على الماضي والمقارنة وحروف الجر، وكلمات المحاسبة الأساسية من القاموس، واقرأ إيميلات قصيرة.',
+  A2: 'ركز على الماضي والمقارنة وحروف الجر، وكلمات المحاسبة الأساسية من المعجم المحاسبي، واقرأ إيميلات قصيرة.',
   B1: 'طوّر الكلام المنقول والمبني للمجهول، واقرأ تقارير وإيميلات شغل، وحل أسئلة CMA بالإنجليزي.',
   B2: 'اشتغل على الجمل الشرطية المتقدمة ومصطلحات التقارير المالية، واقرأ مقالات محاسبية وحل بنك أسئلة CMA.',
   C1: 'مستواك متقدم؛ حافظ عليه بقراءة معايير IFRS بالإنجليزي وكتابة إيميلات وتقارير مهنية.',
@@ -1016,71 +3376,600 @@ const rClosePct=n=>[n+3,Math.max(1,n-3),n+6].map(x=>x+'%');
 // Ready cases draft: 54 practical MCQs for Saudi accountant readiness.
 // Format: [axis, level, skillIdx, question, correct, wrong1, wrong2, wrong3, explanation]
 const READY_CASES = [
-  // ===== basics: [المعادلة, المدين والدائن, قيود اليومية, التسوية البنكية] =====
-  ['basics', 1, 0, 'شركة لديها نقدية 80,000 ريال ومخزون 120,000 ريال وذمم مدينة 50,000 ريال، وعليها التزامات 90,000 ريال. كم حقوق الملكية؟', '160,000 ريال', '150,000 ريال', '170,000 ريال', '180,000 ريال', 'الأصول 250,000 ناقص الالتزامات 90,000 يساوي حقوق ملكية 160,000.'],
-  ['basics', 1, 1, 'اشترت الشركة معدات بمبلغ 60,000 ريال، دفعت 20,000 ريال نقدًا والباقي على الحساب. ما القيد الصحيح؟', 'مدين معدات 60,000، دائن نقدية 20,000 ودائن ذمم دائنة 40,000', 'مدين معدات 40,000، دائن نقدية 20,000 ودائن ذمم دائنة 20,000', 'مدين معدات 60,000، دائن ذمم دائنة 60,000', 'مدين نقدية 20,000 ومدين ذمم دائنة 40,000، دائن معدات 60,000', 'الأصل يُسجل بكامل تكلفته مدينًا، ويُقابل بما دُفع نقدًا وما تبقى التزامًا.'],
-  ['basics', 1, 2, 'استلمت الشركة 30,000 ريال دفعة مقدمة من عميل قبل تسليم البضاعة. كيف تُسجل؟', 'مدين نقدية 30,000، دائن إيراد مقدم 30,000', 'مدين نقدية 30,000، دائن إيراد مبيعات 30,000', 'مدين ذمم مدينة 30,000، دائن إيراد مبيعات 30,000', 'مدين نقدية 30,000، دائن ذمم مدينة 30,000', 'قبل التسليم المبلغ التزام على الشركة وليس إيرادًا محققًا.'],
-  ['basics', 2, 3, 'رصيد النقدية بالدفاتر 48,500 ريال، وكشف البنك 50,900 ريال. شيكات صادرة لم تُصرف 4,200 ريال، وإيداع بالطريق 1,500 ريال، وعمولات بنكية 300 ريال لم تُسجل بالدفاتر. كم الرصيد المعدل؟', '48,200 ريال', '48,500 ريال', '50,900 ريال', '52,100 ريال', 'الدفاتر: 48,500 ناقص 300 يساوي 48,200، والبنك: 50,900 ناقص 4,200 زائد 1,500 يساوي 48,200.'],
-  ['basics', 2, 0, 'حقوق الملكية أول العام 200,000 ريال، صافي الربح 45,000 ريال، مسحوبات المالك 15,000 ريال، وأضاف المالك رأس مال 30,000 ريال. كم حقوق الملكية آخر العام؟', '260,000 ريال', '230,000 ريال', '290,000 ريال', '275,000 ريال', '200,000 زائد 45,000 ناقص 15,000 زائد 30,000 يساوي 260,000.'],
-  ['basics', 2, 1, 'دفعت الشركة تأمينًا مقدمًا 24,000 ريال عن 12 شهرًا بدءًا من 1 أكتوبر. ما تسوية 31 ديسمبر؟', 'مدين مصروف تأمين 6,000، دائن تأمين مقدم 6,000', 'مدين مصروف تأمين 18,000، دائن تأمين مقدم 18,000', 'مدين تأمين مقدم 6,000، دائن مصروف تأمين 6,000', 'مدين مصروف تأمين 8,000، دائن تأمين مقدم 8,000', 'انقضت 3 شهور: 24,000 مقسومة على 12 في 3 تساوي 6,000.'],
-  ['basics', 3, 2, 'رواتب ديسمبر 18,000 ريال استحقت ولم تُسجل ولم تُدفع إلا في يناير. ما أثر الإغفال على قوائم ديسمبر؟', 'الربح والالتزامات كلاهما غير صحيح: الربح مبالغ فيه 18,000 والالتزامات ناقصة 18,000', 'الربح صحيح في ديسمبر لأن المصروف يُسجل عند الدفع في يناير', 'الربح ناقص 18,000 والالتزامات مبالغ فيها', 'الأصول مبالغ فيها 18,000 والالتزامات صحيحة لأن الدفع لم يتم بعد', 'بأساس الاستحقاق يُسجل المصروف والالتزام في فترة الاستحقاق لا الدفع.'],
-  ['basics', 3, 3, 'أصدرت الشركة شيكًا بمبلغ 7,500 ريال وسجلته بالدفاتر 5,700 ريال. ما التصحيح المطلوب في الدفاتر؟', 'تخفيض النقدية بالدفاتر 1,800 ريال إضافية مقابل المصروف أو الالتزام الأصلي', 'زيادة النقدية بالدفاتر 1,800 ريال مقابل المصروف أو الالتزام الأصلي', 'لا تصحيح، الفرق يظهر فقط في التسوية البنكية', 'تخفيض النقدية بالدفاتر 5,700 ريال إضافية مقابل المصروف أو الالتزام الأصلي', 'الدفاتر خفضت النقدية بأقل من الواقع بمقدار 7,500 ناقص 5,700 يساوي 1,800.'],
-  ['basics', 3, 0, 'مخصص ديون مشكوك فيها 12,000 ريال، وقررت الشركة إعدام دين عميل بمبلغ 12,000 ريال كان مغطى بالكامل بالمخصص. ما أثر الإعدام؟', 'لا يتغير صافي الذمم المدينة ولا ربح الفترة عند الإعدام', 'ينخفض الربح 12,000 ريال مرة أخرى', 'يرتفع صافي الذمم المدينة 12,000 ريال', 'ينخفض صافي الذمم المدينة 12,000 ريال رغم انخفاض المخصص بنفس المبلغ', 'يُخفض إجمالي الذمم والمخصص معًا، والخسارة سبق الاعتراف بها عند تكوين المخصص.'],
-
-  // ===== cost: [عناصر التكلفة, المخزون/COGS, التعادل, الانحرافات] =====
-  ['cost', 1, 0, 'مواد مباشرة 100,000 ريال، أجور مباشرة 60,000 ريال، إيجار مصنع 30,000 ريال، رواتب إدارية 20,000 ريال، عمولات بيع 10,000 ريال. كم تكلفة المنتج؟', '190,000 ريال', '220,000 ريال', '160,000 ريال', '200,000 ريال', 'تكلفة المنتج: 100,000 زائد 60,000 زائد 30,000 تساوي 190,000، والإدارية والبيعية تكاليف فترة.'],
-  ['cost', 1, 1, 'مخزون أول المدة 40,000 ريال، المشتريات 160,000 ريال، مخزون آخر المدة 50,000 ريال. كم تكلفة البضاعة المباعة؟', '150,000 ريال', '200,000 ريال', '110,000 ريال', '160,000 ريال', '40,000 زائد 160,000 ناقص 50,000 يساوي 150,000.'],
-  ['cost', 1, 2, 'التكاليف الثابتة 90,000 ريال، سعر البيع 50 ريالًا، والتكلفة المتغيرة للوحدة 30 ريالًا. كم وحدة التعادل؟', '4,500 وحدة', '3,600 وحدة', '3,000 وحدة', '5,000 وحدة', 'هامش المساهمة 20 ريالًا، و90,000 مقسومة على 20 تساوي 4,500 وحدة.'],
-  ['cost', 2, 3, 'المعياري للوحدة 2 كجم بسعر 10 ريالات، والفعلي 2.2 كجم بسعر 11 ريالًا، والإنتاج 1,000 وحدة. كم إجمالي انحراف المواد؟', '4,200 ريال غير ملائم', '2,200 ريال غير ملائم', '2,000 ريال غير ملائم', '4,200 ريال ملائم', 'الفعلي للوحدة 24.2 والمعياري 20، الفرق 4.2 في 1,000 يساوي 4,200 غير ملائم.'],
-  ['cost', 2, 0, 'التكاليف الصناعية غير المباشرة التقديرية 600,000 ريال وساعات العمل المباشر التقديرية 30,000 ساعة. عملت الشركة فعليًا 2,800 ساعة وبلغت التكاليف الفعلية 58,000 ريال. ما النتيجة؟', 'المحملة 56,000 ريال ونقص التحميل 2,000 ريال', 'المحملة 58,000 ريال ولا فرق', 'المحملة 60,000 ريال وزيادة التحميل 2,000 ريال', 'المحملة 54,000 ريال ونقص التحميل 4,000 ريال', 'المعدل 20 ريالًا للساعة، والمحمل 2,800 في 20 يساوي 56,000 مقابل فعلي 58,000.'],
-  ['cost', 2, 1, 'مخزون أول المدة 100 وحدة بتكلفة 10 ريالات، واشترت الشركة 200 وحدة بتكلفة 13 ريالًا، وباعت 180 وحدة بطريقة المتوسط المرجح. كم تكلفة البضاعة المباعة؟', '2,160 ريالًا', '1,800 ريال', '2,340 ريالًا', '2,040 ريالًا', 'المتوسط: 3,600 مقسومة على 300 يساوي 12 ريالًا، و180 في 12 تساوي 2,160.'],
-  ['cost', 3, 2, 'لدى المصنع طاقة فائضة. طلب خاص 1,000 وحدة بسعر 80 ريالًا، التكلفة المتغيرة 65 ريالًا، ويحتاج تجهيزًا إضافيًا ثابتًا 5,000 ريال، والسعر العادي 100 ريال. ما القرار الأفضل ماليًا؟', 'قبول الطلب، يضيف ربحًا 10,000 ريال', 'رفض الطلب لأن السعر أقل من السعر العادي', 'قبول الطلب، يضيف ربحًا 15,000 ريال', 'رفض الطلب لأن التجهيز الثابت يلغي المساهمة', 'المساهمة 15 في 1,000 تساوي 15,000 ناقص 5,000 تجهيز يساوي 10,000، مع طاقة فائضة.'],
-  ['cost', 3, 3, 'الساعات المعيارية 2,000 ساعة بمعدل 25 ريالًا، والساعات الفعلية 2,100 ساعة بمعدل فعلي 24 ريالًا. كم انحراف كفاءة العمل؟', '2,500 ريال غير ملائم', '2,100 ريال ملائم', '400 ريال غير ملائم', '2,500 ريال ملائم', 'انحراف الكفاءة: 2,100 ناقص 2,000 في 25 يساوي 2,500 غير ملائم، وانخفاض المعدل انحراف آخر.'],
-  ['cost', 3, 0, 'تصنيع مكوّن داخليًا: تكلفة متغيرة 45 ريالًا، ثابتة يمكن تجنبها 5 ريالات، ثابتة لا يمكن تجنبها 10 ريالات. سعر الشراء الخارجي 48 ريالًا. ما القرار؟', 'الشراء خارجيًا يوفر ريالين للوحدة', 'التصنيع داخليًا يوفر 3 ريالات للوحدة', 'الشراء خارجيًا يوفر 12 ريالًا للوحدة', 'التصنيع داخليًا والشراء خارجيًا متساويان بعد احتساب التكاليف الثابتة كلها', 'التكلفة الملائمة للتصنيع 45 زائد 5 تساوي 50 مقابل شراء 48، والثابتة غير القابلة للتجنب غير ملائمة.'],
-
-  // ===== tax: [VAT, إقرار VAT, استقطاع, أجور/نهاية خدمة] =====
-  ['tax', 1, 0, 'فاتورة بيع شاملة ضريبة القيمة المضافة بمبلغ 115,000 ريال ونسبة الضريبة 15 بالمئة. كم صافي البيع والضريبة؟', 'صافي البيع 100,000 ريال والضريبة 15,000 ريال', 'صافي البيع 97,750 ريالًا والضريبة 17,250 ريالًا', 'صافي البيع 115,000 ريال والضريبة 17,250 ريالًا', 'صافي البيع 100,000 ريال والضريبة 17,250 ريالًا', 'المبلغ الشامل يقسم على 1.15 لاستخراج الصافي، والباقي هو الضريبة.'],
-  ['tax', 1, 1, 'في إقرار ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك ZATCA: مبيعات خاضعة صافية 400,000 ريال ومشتريات خاضعة صافية 250,000 ريال، والنسبة 15 بالمئة. كم المستحق في الإقرار؟', '22,500 ريال مستحقة', '30,000 ريال مستحقة', '37,500 ريال مستحقة', '15,000 ريال مستحقة', 'ضريبة المخرجات 60,000 ناقص ضريبة المدخلات 37,500 يساوي 22,500.'],
-  ['tax', 1, 2, 'دفعت شركة سعودية لجهة غير مقيمة 200,000 ريال مقابل خدمات فنية خاضعة لضريبة استقطاع 5 بالمئة، والمبلغ المتفق عليه قبل الاستقطاع. كم يُحوّل للمستفيد؟', '190,000 ريال ويُورّد 10,000 ريال ضريبة استقطاع', '185,000 ريال ويُورّد 15,000 ريال ضريبة استقطاع', '170,000 ريال ويُورّد 30,000 ريال', '180,000 ريال ويُورّد 20,000 ريال', 'الاستقطاع 5 بالمئة من 200,000 يساوي 10,000، والصافي المحول 190,000.'],
-  ['tax', 2, 3, 'موظف تُصرف أجوره عبر نظام حماية الأجور WPS، خدم 4 سنوات وانتهى عقده لدى صاحب العمل، وآخر أجر 6,000 ريال. كم مكافأة نهاية الخدمة المستحقة كاملة؟', '12,000 ريال', '24,000 ريال', '9,000 ريال', '15,000 ريال', 'عن أول 5 سنوات نصف شهر عن كل سنة: 3,000 في 4 تساوي 12,000 عند الاستحقاق الكامل.'],
-  ['tax', 2, 0, 'اشترت الشركة سيارة ركاب لاستخدام المالك الشخصي ودفعت ضريبة قيمة مضافة 15,000 ريال وخصمتها كضريبة مدخلات. ما المعالجة الصحيحة؟', 'الضريبة غير قابلة للخصم ويجب عكس الخصم', 'الخصم صحيح لأن السيارة باسم الشركة', 'يُخصم نصف الضريبة فقط تلقائيًا', 'تُرحل الضريبة لإقرار لاحق وتُخصم عند البيع فقط', 'ضريبة المدخلات على الاستخدام الشخصي لا تُخصم حتى لو الشراء باسم المنشأة.'],
-  ['tax', 2, 1, 'ضريبة مخرجات الفترة 30,000 ريال، ضريبة مدخلات قابلة للخصم 45,000 ريال، ورصيد دائن مرحل من فترة سابقة 5,000 ريال. ما مركز الإقرار؟', 'رصيد دائن 20,000 ريال يُرحل أو يُطلب استرداده', 'مستحق دفع 10,000 ريال', 'رصيد دائن 15,000 ريال فقط', 'مستحق دفع 20,000 ريال', '30,000 ناقص 45,000 ناقص 5,000 يساوي سالب 20,000 أي رصيد دائن.'],
-  ['tax', 3, 2, 'دفعت شركة سعودية لجهة غير مقيمة إتاوات 100,000 ريال بنسبة استقطاع 15 بالمئة، وأتعاب إدارة 100,000 ريال بنسبة 20 بالمئة. كم إجمالي ضريبة الاستقطاع؟', '35,000 ريال', '20,000 ريال', '6,900 ريال', '4,500 ريال', 'الإتاوات 15,000 زائد أتعاب الإدارة 20,000 يساوي 35,000.'],
-  ['tax', 3, 3, 'موظف استقال بعد خدمة 7 سنوات وآخر أجر له 9,000 ريال. كم مكافأة نهاية الخدمة المستحقة عن الاستقالة؟', '27,000 ريال', '40,500 ريال', '13,500 ريال', '20,250 ريال', 'الكاملة: 22,500 عن أول 5 سنوات زائد 18,000 عن سنتين تساوي 40,500، والاستقالة بين 5 و10 سنوات تستحق الثلثين أي 27,000.'],
-  ['tax', 3, 0, 'باعت الشركة بضاعة صافية 200,000 ريال بضريبة 30,000 ريال، ثم أصدرت إشعارًا دائنًا برد 20 بالمئة من البضاعة. كم تخفيض ضريبة المخرجات؟', '6,000 ريال', '30,000 ريال', '40,000 ريال', '3,000 ريال', 'الرد الصافي 40,000 ريال وضريبته 15 بالمئة تساوي 6,000.'],
-
-  // ===== close: [ميزان مراجعة, قوائم, إقفال, تدفقات] =====
-  ['close', 1, 0, 'ميزان المراجعة غير متوازن: الجانب المدين أكبر من الدائن بمبلغ 18,000 ريال. أي خطأ يفسر الفرق مباشرة؟', 'قيد دائن بمبلغ 9,000 ريال رُحّل مدينًا بالخطأ', 'مصروف بمبلغ 18,000 ريال سُجل مرتين مدينًا ودائنًا', 'فاتورة بمبلغ 9,000 ريال لم تُسجل أصلًا', 'إيراد بمبلغ 18,000 ريال سُجل في حساب إيراد آخر', 'ترحيل الدائن مدينًا يضاعف أثره: ينقص الدائن 9,000 ويزيد المدين 9,000 فينشأ فرق 18,000.'],
-  ['close', 1, 1, 'إيرادات 500,000 ريال، تكلفة مبيعات 300,000 ريال، مصروفات تشغيل 120,000 ريال، تكاليف تمويل 10,000 ريال. كم الربح قبل الضريبة؟', '70,000 ريال', '200,000 ريال', '80,000 ريال', '90,000 ريال', 'مجمل الربح 200,000 ناقص تشغيل 120,000 ناقص تمويل 10,000 يساوي 70,000.'],
-  ['close', 1, 2, 'إيرادات العام 300,000 ريال ومصروفاته 210,000 ريال. ما أثر قيود الإقفال على الأرباح المبقاة؟', 'تزيد بمبلغ 90,000 ريال', 'تنخفض بمبلغ 90,000 ريال', 'تزيد بمبلغ 300,000 ريال', 'لا تتأثر الأرباح المبقاة لأن الإقفال ينقل الإيرادات والمصروفات فقط', 'صافي الربح 300,000 ناقص 210,000 يساوي 90,000 يُرحل للأرباح المبقاة.'],
-  ['close', 2, 3, 'صافي الربح 100,000 ريال، الإهلاك 20,000 ريال، زادت الذمم المدينة 30,000 ريال، انخفض المخزون 10,000 ريال، زادت الذمم الدائنة 15,000 ريال. كم التدفق النقدي التشغيلي؟', '115,000 ريال', '85,000 ريال', '135,000 ريال', '95,000 ريال', '100,000 زائد 20,000 ناقص 30,000 زائد 10,000 زائد 15,000 يساوي 115,000.'],
-  ['close', 2, 0, 'حساب اللوازم المكتبية مدين بمبلغ 12,000 ريال، والجرد الفعلي آخر العام 3,000 ريال. ما قيد التسوية؟', 'مدين مصروف لوازم 9,000، دائن لوازم 9,000', 'مدين مصروف لوازم 3,000، دائن لوازم 3,000', 'مدين لوازم 9,000، دائن مصروف لوازم 9,000', 'لا قيد تسوية لأن اللوازم سُجلت مصروفًا عند شرائها بالكامل', 'المستهلك هو 12,000 ناقص المتبقي 3,000 يساوي 9,000.'],
-  ['close', 2, 1, 'أصول متداولة 180,000 ريال منها مخزون 80,000 ريال ونقدية 30,000 ريال وذمم مدينة 70,000 ريال، والتزامات متداولة 90,000 ريال. ما القراءة الأدق للسيولة؟', 'النسبة الحالية 2 لكن النسبة السريعة نحو 1.11 لأن المخزون كبير', 'السيولة ممتازة لأن النسبة الحالية 2 تكفي وحدها', 'النسبة السريعة 2 والنسبة الحالية 1.11', 'الشركة عاجزة عن السداد لأن المخزون أكبر من النقدية', 'السريعة: 30,000 زائد 70,000 مقسومة على 90,000 تساوي نحو 1.11.'],
-  ['close', 3, 2, 'خدمات استلمتها الشركة في ديسمبر بمبلغ 45,000 ريال ووصلت فاتورتها في يناير ولم تُسجل. ما المعالجة عند الإقفال؟', 'استحقاق مصروف والتزام بمبلغ 45,000 ريال في ديسمبر', 'تسجيلها مصروفًا في يناير عند وصول الفاتورة', 'تسجيلها مصروفًا مقدمًا في ديسمبر وتحميلها على يناير عند الدفع', 'تجاهلها في ديسمبر لأنها لم تُدفع ولم تصل فاتورتها بعد', 'الخدمة استُهلكت في ديسمبر فيُعترف بالمصروف والالتزام رغم تأخر الفاتورة.'],
-  ['close', 3, 3, 'اشترت الشركة معدات نقدًا 120,000 ريال، باعت أصلًا قديمًا 30,000 ريال، اقترضت 50,000 ريال وسددت قرضًا 20,000 ريال. كم صافي التدفق الاستثماري؟', 'سالب 90,000 ريال', 'سالب 120,000 ريال', 'سالب 60,000 ريال', 'سالب 110,000 ريال', 'الاستثماري: سالب 120,000 زائد 30,000 يساوي سالب 90,000، والقروض تمويلية.'],
-  ['close', 3, 0, 'اكتُشف أن إهلاك العام الماضي ناقص بمبلغ 25,000 ريال وهو خطأ جوهري. ما المعالجة الأصح؟', 'تصحيح بأثر رجعي في أرقام المقارنة والأرباح المبقاة الافتتاحية', 'تحميل المبلغ كاملًا على مصروفات العام الحالي دون إفصاح', 'تجاهله في القوائم الحالية لأنه يخص عامًا منتهيًا وتم إقفاله', 'تعديل إهلاك العام الحالي فقط وترك أرقام المقارنة والأرباح المبقاة دون تغيير', 'الخطأ الجوهري للفترة السابقة يُصحح بأثر رجعي ولا يُدفن في ربح الفترة الحالية.'],
-
-  // ===== excel: [SUMIF/S, بحث, Pivot, شرطية] =====
-  ['excel', 1, 0, 'الأعمدة: A الفرع، B التاريخ، C المبلغ. تريد مجموع مبيعات فرع جدة فقط. ما الصيغة الصحيحة؟', '=SUMIF(A:A,"جدة",C:C)', '=SUMIF(C:C,"جدة",A:A)', '=SUMIF(A:A,C:C,"جدة")', '=COUNTIF(A:A,"جدة")', 'SUMIF تأخذ نطاق الشرط ثم الشرط ثم نطاق الجمع.'],
-  ['excel', 1, 1, 'الأعمدة: A كود الصنف، B الاسم، C السعر، وكود البحث في E2. تريد السعر بمطابقة تامة. ما الصيغة الصحيحة؟', '=VLOOKUP(E2,A:C,3,FALSE)', '=VLOOKUP(E2,A:C,2,FALSE)', '=VLOOKUP(C2,A:C,3,TRUE)', '=VLOOKUP(E2,A:C,3,TRUE)', 'البحث في العمود الأول وإرجاع العمود الثالث مع FALSE للمطابقة التامة.'],
-  ['excel', 1, 2, 'بيانات مبيعات فيها الفرع والشهر والمبلغ، وتريد جدولًا بمجموع كل فرع في كل شهر. ما ترتيب PivotTable الصحيح؟', 'الفرع في الصفوف، الشهر في الأعمدة، المبلغ في القيم كمجموع', 'المبلغ في الصفوف، الفرع في القيم، الشهر في المرشحات', 'الشهر في القيم، المبلغ في الأعمدة، الفرع في الصفوف', 'الفرع في الصفوف، الشهر في الأعمدة، المبلغ في القيم كمتوسط', 'الصفوف والأعمدة أبعاد التجميع، والمبلغ قيمة تُجمع.'],
-  ['excel', 2, 3, 'العمولة مستحقة إذا المبيعات في B2 لا تقل عن 100,000 ونسبة التحصيل في C2 لا تقل عن 90 بالمئة. ما الصيغة الصحيحة؟', '=IF(AND(B2>=100000,C2>=0.9),"مستحق","غير مستحق")', '=IF(OR(B2>=100000,C2>=0.9),"مستحق","غير مستحق")', '=IF(AND(B2>100000,C2>90),"مستحق","غير مستحق")', '=IF(AND(B2>=100000,C2>=90%),"غير مستحق","مستحق")', 'الشرطان معًا يتطلبان AND، ونسبة 90 بالمئة تُكتب 0.9.'],
-  ['excel', 2, 0, 'الأعمدة: A الفرع، B التاريخ، C الحالة، D المبلغ. تريد مجموع مبالغ فرع الدمام المدفوعة فقط. ما الصيغة الصحيحة؟', '=SUMIFS(D:D,A:A,"الدمام",C:C,"مدفوع")', '=SUMIFS(A:A,D:D,"الدمام",C:C,"مدفوع")', '=SUMIFS(D:D,A:A,"الدمام",C:C,"مدفوعة")', '=SUMIFS(D:D,A:A,"مدفوع",C:C,"الدمام")', 'SUMIFS تبدأ بنطاق الجمع ثم أزواج نطاق الشرط والشرط.'],
-  ['excel', 2, 1, 'صيغة بحث تام ترجع خطأ عدم العثور رغم أن الكود ظاهر في الجدول، وبعض الأكواد مخزنة كنص وبعضها كأرقام وبها مسافات زائدة. ما أول إصلاح؟', 'توحيد نوع البيانات وتنظيف المسافات في الطرفين ثم إعادة البحث', 'تغيير المطابقة التامة إلى تقريبية', 'توسيع نطاق البحث ليشمل أعمدة إضافية بعد عمود السعر', 'استخدام IFERROR لإرجاع صفر عند الخطأ دون معالجة اختلاف نوع البيانات', 'المطابقة التامة تفشل مع اختلاف النوع أو المسافات، والإخفاء لا يصلح السبب.'],
-  ['excel', 3, 2, 'بعد إضافة صفوف مبيعات جديدة أصبح مجموع PivotTable أقل من مجموع البيانات الأصلية. ما السبب والإصلاح الأرجح؟', 'نطاق المصدر لم يشمل الصفوف الجديدة أو لم يتم التحديث، فيُوسع النطاق أو يُستخدم جدول ثم Refresh', 'المشكلة في تنسيق عمود المبلغ كنص، فيُعاد تنسيقه كرقم دون تحديث المصدر', 'حذف PivotTable وإنشاؤه من جديد بنفس نطاق المصدر القديم دون توسيعه', 'PivotTable يستبعد الصفوف المكررة تلقائيًا، فيُترك المجموع كما هو دون تحديث', 'الجدول المحوري يعمل على ذاكرة مصدره، فتوسيع المصدر والتحديث يعيدان التوافق.'],
-  ['excel', 3, 3, 'أرقام الفواتير في العمود A بدءًا من A2، وتريد تنسيقًا شرطيًا يظلل أي رقم مكرر. ما صيغة القاعدة؟', '=COUNTIF($A:$A,$A2)>1', '=COUNTIF(A2:A2,A2)=1', '=COUNTIFS($A:$A,$A2)>1', '=COUNTIF($A$2:$A2,$A2)>1', 'عدّ تكرار قيمة الخلية في العمود كله وتظليلها إذا تجاوز مرة واحدة.'],
-  ['excel', 3, 0, 'الأعمدة: A الفرع، B التاريخ، C المبلغ. تريد مجموع مبالغ يناير 2026 فقط. ما الصيغة الصحيحة؟', '=SUMIFS(C:C,B:B,">="&DATE(2026,1,1),B:B,"<="&DATE(2026,1,31))', '=SUMIFS(C:C,B:B,DATE(2026,1,1),B:B,DATE(2026,1,31))', '=SUMIFS(C:C,B:B,">="&DATE(2026,1,1),B:B,"<="&DATE(2026,1,30))', '=SUMIFS(C:C,B:B,">="&DATE(2026,1,1),B:B,"<="&DATE(2026,12,31))', 'شرطا حد أدنى وحد أقصى على عمود التاريخ مع ربط عامل المقارنة بالتاريخ.'],
-
-  // ===== english: [مصطلحات, تقديم نفس, إيميل, مقابلة] =====
-  ['english', 1, 0, 'Supplier invoices received but not yet paid are recorded as:', 'Accounts payable', 'Accounts receivable', 'Prepaid expenses', 'Accrued revenue', 'المبالغ المستحقة للموردين ولم تُدفع هي ذمم دائنة.'],
-  ['english', 1, 1, 'اختر أفضل جملة لتقديم خبرتك في مقابلة:', 'I have five years of experience in inventory control and account reconciliations.', 'I have five year of experience in inventory control and account reconciliations.', 'I have been working in inventory control and reconciliations since five years.', 'I worked inventory control and reconciliations five years experience.', 'صياغة مهنية سليمة: مدة الخبرة ثم مجالاتها.'],
-  ['english', 1, 2, 'اختر الصياغة المهنية لطلب كشف حساب محدث بالإيميل:', 'Could you please send us the updated statement of account?', 'Could you please send us updated statement of account?', 'Could you please explain why the updated statement of account was not sent yet?', 'I want statement of account updated quickly.', 'طلب مهذب وواضح يحدد المستند المطلوب.'],
-  ['english', 2, 3, 'Interview: A bank reconciliation shows an unexplained difference. What do you do first?', 'I trace each reconciling item to the bank statement and the ledger to locate the difference.', 'I post the difference to miscellaneous expenses to close the month.', 'I change the ledger balance to match the bank statement.', 'I wait for the next bank statement to see whether the difference clears itself.', 'التتبع للمصدر أولًا، ولا يُرحل فرق مجهول لمصروف لإخفائه.'],
-  ['english', 2, 0, 'Rent for December is due but will be paid in January. At year-end it is:', 'An accrued expense and a current liability', 'A prepaid expense and a current asset', 'Revenue earned in December', 'A contingent liability only', 'مصروف مستحق غير مدفوع يمثل التزامًا متداولًا.'],
-  ['english', 2, 1, 'اختر أفضل جملة لعرض إنجاز قابل للقياس في مقابلة:', 'I reduced stock count discrepancies by 40 percent by introducing weekly cycle counts.', 'I reduced stock count discrepancies significantly by introducing weekly cycle counts.', 'I introduced weekly cycle counts and stock discrepancies improved over time.', 'I did many counts and the results were excellent always.', 'إنجاز برقم وسبب واضح أقوى من وصف عام.'],
-  ['english', 3, 2, 'اختر جملة تصعيد مهذبة وحازمة لفاتورة متأخرة 45 يومًا:', 'This invoice is now 45 days overdue. Please arrange payment this week or let us know the reason for the delay.', 'Pay this invoice immediately or we will be very angry.', 'Please let us know when you expect to pay this overdue invoice.', 'Your company never pays on time and this is unacceptable behaviour.', 'حزم بذكر المدة والمهلة مع فتح باب لتوضيح سبب التأخير.'],
-  ['english', 3, 3, 'Interview: Your manager asks you to delay recording an expense to improve this month profit. Your answer:', 'I would explain that the expense must be recorded in the period it was incurred, and offer to present the results with clear explanations instead.', 'I would delay it because my manager is responsible for the decision.', 'I would record it next month but disclose the delay clearly in this month report.', 'I would record it in a suspense account until next month so the expense is not lost.', 'الاستحقاق والنزاهة لا يقبلان الترحيل أو التمويه، مع تقديم بديل مهني.'],
-  ['english', 3, 0, 'Sales grew by 10 percent but gross margin fell from 30 percent to 24 percent. This most likely means:', 'Cost of goods sold grew faster than sales', 'Operating expenses grew faster than sales', 'Cash collections slowed while credit sales increased', 'Inventory levels fell because purchasing was reduced during the period', 'تراجع هامش الربح الإجمالي مع نمو المبيعات يعني نمو تكلفة المبيعات بوتيرة أسرع.'],
+ [
+  "basics",
+  1,
+  0,
+  "شركة لديها نقدية 80,000 ريال ومخزون 120,000 ريال وذمم مدينة 50,000 ريال، وعليها التزامات 90,000 ريال. كم حقوق الملكية؟",
+  "160,000 ريال سعودي",
+  "150 ألف ريال",
+  "170,000 ريالًا",
+  "180,000 ريال",
+  "الأصول 250,000 ناقص الالتزامات 90,000 يساوي حقوق ملكية 160,000."
+ ],
+ [
+  "basics",
+  1,
+  1,
+  "اشترت الشركة معدات بمبلغ 60,000 ريال، دفعت 20,000 ريال نقدًا والباقي على الحساب. ما القيد الصحيح؟",
+  "مدين معدات 60,000، دائن نقدية 20,000 ودائن ذمم دائنة 40,000",
+  "مدين معدات 40,000، دائن نقدية 20,000 ودائن ذمم دائنة 20,000",
+  "مدين معدات 60,000، دائن ذمم دائنة 60,000 دون تسجيل الدفعة النقدية",
+  "مدين نقدية 20,000 ومدين ذمم دائنة 40,000، دائن معدات 60,000",
+  "الأصل يُسجل بكامل تكلفته مدينًا، ويُقابل بما دُفع نقدًا وما تبقى التزامًا."
+ ],
+ [
+  "basics",
+  1,
+  2,
+  "استلمت الشركة 30,000 ريال دفعة مقدمة من عميل قبل تسليم البضاعة. كيف تُسجل؟",
+  "مدين نقدية 30,000، دائن إيراد مقدم 30,000",
+  "مدين نقدية 30,000، دائن إيراد مبيعات 30,000",
+  "مدين ذمم مدينة 30,000، دائن إيراد مبيعات 30,000",
+  "مدين نقدية 30,000، دائن ذمم مدينة 30,000",
+  "قبل التسليم المبلغ التزام على الشركة وليس إيرادًا محققًا."
+ ],
+ [
+  "basics",
+  2,
+  3,
+  "رصيد النقدية بالدفاتر 48,500 ريال، وكشف البنك 50,900 ريال. شيكات صادرة لم تُصرف 4,200 ريال، وإيداع بالطريق 1,500 ريال، وعمولات بنكية 300 ريال لم تُسجل بالدفاتر. كم الرصيد المعدل؟",
+  "48,200 ريال",
+  "48,500 ريالًا",
+  "50,900.00 ريال",
+  "52.1 ألف ريال",
+  "الدفاتر: 48,500 ناقص 300 يساوي 48,200، والبنك: 50,900 ناقص 4,200 زائد 1,500 يساوي 48,200."
+ ],
+ [
+  "basics",
+  2,
+  0,
+  "حقوق الملكية أول العام 200,000 ريال، صافي الربح 45,000 ريال، مسحوبات المالك 15,000 ريال، وأضاف المالك رأس مال 30,000 ريال. كم حقوق الملكية آخر العام؟",
+  "260,000.00 ريال",
+  "230 ألف ريال",
+  "290,000 ريالًا",
+  "275,000 ريال",
+  "200,000 زائد 45,000 ناقص 15,000 زائد 30,000 يساوي 260,000."
+ ],
+ [
+  "basics",
+  2,
+  1,
+  "دفعت الشركة تأمينًا مقدمًا 24,000 ريال عن 12 شهرًا بدءًا من 1 أكتوبر. ما تسوية 31 ديسمبر؟",
+  "مدين مصروف تأمين 6,000، دائن تأمين مقدم 6,000",
+  "مدين مصروف تأمين 18,000، دائن تأمين مقدم 18,000",
+  "مدين تأمين مقدم 6,000، دائن مصروف تأمين 6,000",
+  "مدين مصروف تأمين 8,000، دائن تأمين مقدم 8,000",
+  "انقضت 3 شهور: 24,000 مقسومة على 12 في 3 تساوي 6,000."
+ ],
+ [
+  "basics",
+  3,
+  2,
+  "رواتب ديسمبر 18,000 ريال استحقت ولم تُسجل ولم تُدفع إلا في يناير. ما أثر الإغفال على قوائم ديسمبر؟",
+  "الربح مبالغ فيه بمبلغ 18,000 ريال والالتزامات ناقصة بمبلغ 18,000 ريال",
+  "الربح صحيح في ديسمبر لأن المصروف يُسجل عند الدفع في يناير وفق الأساس النقدي",
+  "الربح ناقص 18,000 ريال والالتزامات مبالغ فيها لأن الرواتب لم تُدفع نقدًا بعد",
+  "الأصول مبالغ فيها 18,000 ريال والالتزامات صحيحة لأن الدفع لم يتم بعد في ديسمبر",
+  "بأساس الاستحقاق يُسجل المصروف والالتزام في فترة الاستحقاق لا الدفع."
+ ],
+ [
+  "basics",
+  3,
+  3,
+  "أصدرت الشركة شيكًا بمبلغ 7,500 ريال وسجلته بالدفاتر 5,700 ريال. ما التصحيح المطلوب في الدفاتر؟",
+  "تخفيض النقدية 1,800 ريال إضافية مقابل المصروف أو الالتزام الأصلي",
+  "زيادة النقدية بالدفاتر 1,800 ريال مقابل المصروف أو الالتزام الأصلي",
+  "لا تصحيح، الفرق يظهر فقط في التسوية البنكية",
+  "تخفيض النقدية بالدفاتر 5,700 ريال إضافية مقابل المصروف أو الالتزام الأصلي",
+  "الدفاتر خفضت النقدية بأقل من الواقع بمقدار 7,500 ناقص 5,700 يساوي 1,800."
+ ],
+ [
+  "basics",
+  3,
+  0,
+  "مخصص ديون مشكوك فيها 12,000 ريال، وقررت الشركة إعدام دين عميل بمبلغ 12,000 ريال كان مغطى بالكامل بالمخصص. ما أثر الإعدام؟",
+  "لا يتغير صافي الذمم المدينة ولا ربح الفترة عند الإعدام",
+  "ينخفض الربح 12,000 ريال مرة أخرى",
+  "يرتفع صافي الذمم المدينة 12,000 ريال",
+  "ينخفض صافي الذمم المدينة 12,000 ريال رغم انخفاض المخصص بنفس المبلغ",
+  "يُخفض إجمالي الذمم والمخصص معًا، والخسارة سبق الاعتراف بها عند تكوين المخصص."
+ ],
+ [
+  "cost",
+  1,
+  0,
+  "مواد مباشرة 100,000 ريال، أجور مباشرة 60,000 ريال، إيجار مصنع 30,000 ريال، رواتب إدارية 20,000 ريال، عمولات بيع 10,000 ريال. كم تكلفة المنتج؟",
+  "190,000 ريال",
+  "220,000 ريال سعودي",
+  "160 ألف ريال",
+  "200,000 ريالًا",
+  "تكلفة المنتج: 100,000 زائد 60,000 زائد 30,000 تساوي 190,000، والإدارية والبيعية تكاليف فترة."
+ ],
+ [
+  "cost",
+  1,
+  1,
+  "مخزون أول المدة 40,000 ريال، المشتريات 160,000 ريال، مخزون آخر المدة 50,000 ريال. كم تكلفة البضاعة المباعة؟",
+  "150 ألف ريال سعودي",
+  "200,000 ريال",
+  "110,000 ريالًا",
+  "160,000.00 ريال",
+  "40,000 زائد 160,000 ناقص 50,000 يساوي 150,000."
+ ],
+ [
+  "cost",
+  1,
+  2,
+  "التكاليف الثابتة 90,000 ريال، سعر البيع 50 ريالًا، والتكلفة المتغيرة للوحدة 30 ريالًا. كم وحدة التعادل؟",
+  "4,500 وحدة عند التعادل",
+  "3,600 وحدة",
+  "3,000 وحدة منتجة",
+  "5,000 وحدة مباعة",
+  "هامش المساهمة 20 ريالًا، و90,000 مقسومة على 20 تساوي 4,500 وحدة."
+ ],
+ [
+  "cost",
+  2,
+  3,
+  "المعياري للوحدة 2 كجم بسعر 10 ريالات، والفعلي 2.2 كجم بسعر 11 ريالًا، والإنتاج 1,000 وحدة. كم إجمالي انحراف المواد؟",
+  "4,200 ريال انحراف غير ملائم",
+  "2,200 ريال غير ملائم",
+  "2,000 ريالًا غير ملائم",
+  "4,200 ريال ملائم",
+  "الفعلي للوحدة 24.2 والمعياري 20، الفرق 4.2 في 1,000 يساوي 4,200 غير ملائم."
+ ],
+ [
+  "cost",
+  2,
+  0,
+  "التكاليف الصناعية غير المباشرة التقديرية 600,000 ريال وساعات العمل المباشر التقديرية 30,000 ساعة. عملت الشركة فعليًا 2,800 ساعة وبلغت التكاليف الفعلية 58,000 ريال. ما النتيجة؟",
+  "المحملة 56,000 ريال ونقص التحميل 2,000 ريال",
+  "المحملة 58,000 ريال ولا فرق",
+  "المحملة 60,000 ريال وزيادة التحميل 2,000 ريال",
+  "المحملة 54,000 ريال ونقص التحميل 4,000 ريال",
+  "المعدل 20 ريالًا للساعة، والمحمل 2,800 في 20 يساوي 56,000 مقابل فعلي 58,000."
+ ],
+ [
+  "cost",
+  2,
+  1,
+  "مخزون أول المدة 100 وحدة بتكلفة 10 ريالات، واشترت الشركة 200 وحدة بتكلفة 13 ريالًا، وباعت 180 وحدة بطريقة المتوسط المرجح. كم تكلفة البضاعة المباعة؟",
+  "2,160 ريالًا",
+  "1,800 ريال سعودي",
+  "2,340 ريال",
+  "2,040.00 ريال",
+  "المتوسط: 3,600 مقسومة على 300 يساوي 12 ريالًا، و180 في 12 تساوي 2,160."
+ ],
+ [
+  "cost",
+  3,
+  2,
+  "لدى المصنع طاقة فائضة. طلب خاص 1,000 وحدة بسعر 80 ريالًا، التكلفة المتغيرة 65 ريالًا، ويحتاج تجهيزًا إضافيًا ثابتًا 5,000 ريال، والسعر العادي 100 ريال. ما القرار الأفضل ماليًا؟",
+  "قبول الطلب، يضيف ربحًا 10,000 ريال",
+  "رفض الطلب لأن السعر أقل من السعر العادي",
+  "قبول الطلب، يضيف ربحًا 15,000 ريال",
+  "رفض الطلب لأن التجهيز الثابت يلغي المساهمة",
+  "المساهمة 15 في 1,000 تساوي 15,000 ناقص 5,000 تجهيز يساوي 10,000، مع طاقة فائضة."
+ ],
+ [
+  "cost",
+  3,
+  3,
+  "الساعات المعيارية 2,000 ساعة بمعدل 25 ريالًا، والساعات الفعلية 2,100 ساعة بمعدل فعلي 24 ريالًا. كم انحراف كفاءة العمل؟",
+  "2,500 ريال غير ملائم",
+  "2,100 ريال ملائم",
+  "400 ريال غير ملائم",
+  "2,500 ريال ملائم",
+  "انحراف الكفاءة: 2,100 ناقص 2,000 في 25 يساوي 2,500 غير ملائم، وانخفاض المعدل انحراف آخر."
+ ],
+ [
+  "cost",
+  3,
+  0,
+  "تصنيع مكوّن داخليًا: تكلفة متغيرة 45 ريالًا، ثابتة يمكن تجنبها 5 ريالات، ثابتة لا يمكن تجنبها 10 ريالات. سعر الشراء الخارجي 48 ريالًا. ما القرار؟",
+  "الشراء خارجيًا يوفر ريالين للوحدة",
+  "التصنيع داخليًا يوفر 3 ريالات للوحدة",
+  "الشراء خارجيًا يوفر 12 ريالًا للوحدة",
+  "التصنيع داخليًا والشراء خارجيًا متساويان بعد احتساب التكاليف الثابتة كلها",
+  "التكلفة الملائمة للتصنيع 45 زائد 5 تساوي 50 مقابل شراء 48، والثابتة غير القابلة للتجنب غير ملائمة."
+ ],
+ [
+  "tax",
+  1,
+  0,
+  "فاتورة بيع شاملة ضريبة القيمة المضافة بمبلغ 115,000 ريال ونسبة الضريبة 15 بالمئة. كم صافي البيع والضريبة؟",
+  "صافي البيع 100,000 ريال والضريبة 15,000 ريال",
+  "صافي البيع 97,750 ريالًا والضريبة 17,250 ريالًا",
+  "صافي البيع 115,000 ريال والضريبة 17,250 ريالًا",
+  "صافي البيع 100,000 ريال والضريبة 17,250 ريالًا",
+  "المبلغ الشامل يقسم على 1.15 لاستخراج الصافي، والباقي هو الضريبة."
+ ],
+ [
+  "tax",
+  1,
+  1,
+  "في إقرار ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك ZATCA: مبيعات خاضعة صافية 400,000 ريال ومشتريات خاضعة صافية 250,000 ريال، والنسبة 15 بالمئة. كم المستحق في الإقرار؟",
+  "22,500 ريال مستحقة الدفع",
+  "30,000 ريال مستحقة",
+  "37.5 ألف ريال مستحقة",
+  "15,000 ريالًا مستحقة",
+  "ضريبة المخرجات 60,000 ناقص ضريبة المدخلات 37,500 يساوي 22,500."
+ ],
+ [
+  "tax",
+  1,
+  2,
+  "دفعت شركة سعودية لجهة غير مقيمة 200,000 ريال مقابل خدمات فنية خاضعة لضريبة استقطاع 5 بالمئة، والمبلغ المتفق عليه قبل الاستقطاع. كم يُحوّل للمستفيد؟",
+  "190,000 ريال ويُورّد 10,000 ريال ضريبة استقطاع",
+  "185,000 ريال ويُورّد 15,000 ريال ضريبة استقطاع",
+  "170,000 ريال ويُورّد 30,000 ريال ضريبة استقطاع",
+  "180,000 ريال ويُورّد 20,000 ريال ضريبة استقطاع كاملة",
+  "الاستقطاع 5 بالمئة من 200,000 يساوي 10,000، والصافي المحول 190,000."
+ ],
+ [
+  "tax",
+  2,
+  3,
+  "موظف تُصرف أجوره عبر نظام حماية الأجور WPS، خدم 4 سنوات وانتهى عقده لدى صاحب العمل، وآخر أجر 6,000 ريال. كم مكافأة نهاية الخدمة المستحقة كاملة؟",
+  "12,000 ريال سعودي",
+  "24,000 ريال",
+  "9,000.00 ريال",
+  "15 ألف ريال",
+  "عن أول 5 سنوات نصف شهر عن كل سنة: 3,000 في 4 تساوي 12,000 عند الاستحقاق الكامل."
+ ],
+ [
+  "tax",
+  2,
+  0,
+  "اشترت الشركة سيارة ركاب لاستخدام المالك الشخصي ودفعت ضريبة قيمة مضافة 15,000 ريال وخصمتها كضريبة مدخلات. ما المعالجة الصحيحة؟",
+  "الضريبة غير قابلة للخصم ويجب عكس الخصم",
+  "الخصم صحيح لأن السيارة باسم الشركة",
+  "يُخصم نصف الضريبة فقط تلقائيًا",
+  "تُرحل الضريبة لإقرار لاحق وتُخصم عند البيع فقط",
+  "ضريبة المدخلات على الاستخدام الشخصي لا تُخصم حتى لو الشراء باسم المنشأة."
+ ],
+ [
+  "tax",
+  2,
+  1,
+  "ضريبة مخرجات الفترة 30,000 ريال، ضريبة مدخلات قابلة للخصم 45,000 ريال، ورصيد دائن مرحل من فترة سابقة 5,000 ريال. ما مركز الإقرار؟",
+  "رصيد دائن مرحل 20,000 ريال",
+  "مستحق دفع 10,000 ريال عن الفترة",
+  "رصيد دائن 15,000 ريال فقط دون المرحل السابق",
+  "مستحق دفع 20,000 ريال عن الفترة",
+  "30,000 ناقص 45,000 ناقص 5,000 يساوي سالب 20,000 أي رصيد دائن."
+ ],
+ [
+  "tax",
+  3,
+  2,
+  "دفعت شركة سعودية لجهة غير مقيمة إتاوات 100,000 ريال بنسبة استقطاع 15 بالمئة، وأتعاب إدارة 100,000 ريال بنسبة 20 بالمئة. كم إجمالي ضريبة الاستقطاع؟",
+  "35,000 ريال",
+  "20,000.00 ريال",
+  "6,900 ريالًا",
+  "4.5 ألف ريال",
+  "الإتاوات 15,000 زائد أتعاب الإدارة 20,000 يساوي 35,000."
+ ],
+ [
+  "tax",
+  3,
+  3,
+  "موظف استقال بعد خدمة 7 سنوات وآخر أجر له 9,000 ريال. كم مكافأة نهاية الخدمة المستحقة عن الاستقالة؟",
+  "27 ألف ريال سعودي",
+  "40,500 ريال",
+  "13,500 ريالًا",
+  "20,250.00 ريال",
+  "الكاملة: 22,500 عن أول 5 سنوات زائد 18,000 عن سنتين تساوي 40,500، والاستقالة بين 5 و10 سنوات تستحق الثلثين أي 27,000."
+ ],
+ [
+  "tax",
+  3,
+  0,
+  "باعت الشركة بضاعة صافية 200,000 ريال بضريبة 30,000 ريال، ثم أصدرت إشعارًا دائنًا برد 20 بالمئة من البضاعة. كم تخفيض ضريبة المخرجات؟",
+  "6,000 ريال",
+  "30,000 ريال",
+  "40,000 ريال",
+  "3,000 ريال",
+  "الرد الصافي 40,000 ريال وضريبته 15 بالمئة تساوي 6,000."
+ ],
+ [
+  "close",
+  1,
+  0,
+  "ميزان المراجعة غير متوازن: الجانب المدين أكبر من الدائن بمبلغ 18,000 ريال. أي خطأ يفسر الفرق مباشرة؟",
+  "قيد دائن بمبلغ 9,000 ريال رُحّل مدينًا بالخطأ",
+  "مصروف بمبلغ 18,000 ريال سُجل مرتين مدينًا ودائنًا",
+  "فاتورة بمبلغ 9,000 ريال لم تُسجل أصلًا",
+  "إيراد بمبلغ 18,000 ريال سُجل في حساب إيراد آخر",
+  "ترحيل الدائن مدينًا يضاعف أثره: ينقص الدائن 9,000 ويزيد المدين 9,000 فينشأ فرق 18,000."
+ ],
+ [
+  "close",
+  1,
+  1,
+  "إيرادات 500,000 ريال، تكلفة مبيعات 300,000 ريال، مصروفات تشغيل 120,000 ريال، تكاليف تمويل 10,000 ريال. كم الربح قبل الضريبة؟",
+  "70,000 ريال",
+  "200,000 ريال",
+  "80,000 ريال",
+  "90,000 ريال",
+  "مجمل الربح 200,000 ناقص تشغيل 120,000 ناقص تمويل 10,000 يساوي 70,000."
+ ],
+ [
+  "close",
+  1,
+  2,
+  "إيرادات العام 300,000 ريال ومصروفاته 210,000 ريال. ما أثر قيود الإقفال على الأرباح المبقاة؟",
+  "تزيد بمبلغ 90,000 ريال",
+  "تنخفض بمبلغ 90,000 ريال",
+  "تزيد بمبلغ 300,000 ريال",
+  "لا تتأثر الأرباح المبقاة لأن الإقفال ينقل الإيرادات والمصروفات فقط",
+  "صافي الربح 300,000 ناقص 210,000 يساوي 90,000 يُرحل للأرباح المبقاة."
+ ],
+ [
+  "close",
+  2,
+  3,
+  "صافي الربح 100,000 ريال، الإهلاك 20,000 ريال، زادت الذمم المدينة 30,000 ريال، انخفض المخزون 10,000 ريال، زادت الذمم الدائنة 15,000 ريال. كم التدفق النقدي التشغيلي؟",
+  "115,000 ريال",
+  "85,000 ريالًا",
+  "135,000 ريال سعودي",
+  "95 ألف ريال",
+  "100,000 زائد 20,000 ناقص 30,000 زائد 10,000 زائد 15,000 يساوي 115,000."
+ ],
+ [
+  "close",
+  2,
+  0,
+  "حساب اللوازم المكتبية مدين بمبلغ 12,000 ريال، والجرد الفعلي آخر العام 3,000 ريال. ما قيد التسوية؟",
+  "مدين مصروف لوازم 9,000، دائن لوازم 9,000",
+  "مدين مصروف لوازم 3,000، دائن لوازم 3,000",
+  "مدين لوازم 9,000، دائن مصروف لوازم 9,000",
+  "لا قيد تسوية لأن اللوازم سُجلت مصروفًا عند شرائها بالكامل",
+  "المستهلك هو 12,000 ناقص المتبقي 3,000 يساوي 9,000."
+ ],
+ [
+  "close",
+  2,
+  1,
+  "أصول متداولة 180,000 ريال منها مخزون 80,000 ريال ونقدية 30,000 ريال وذمم مدينة 70,000 ريال، والتزامات متداولة 90,000 ريال. ما القراءة الأدق للسيولة؟",
+  "النسبة الحالية 2 لكن النسبة السريعة نحو 1.11 لأن المخزون كبير",
+  "السيولة ممتازة لأن النسبة الحالية 2 تكفي وحدها",
+  "النسبة السريعة 2 والنسبة الحالية 1.11",
+  "الشركة عاجزة عن السداد لأن المخزون أكبر من النقدية",
+  "السريعة: 30,000 زائد 70,000 مقسومة على 90,000 تساوي نحو 1.11."
+ ],
+ [
+  "close",
+  3,
+  2,
+  "خدمات استلمتها الشركة في ديسمبر بمبلغ 45,000 ريال ووصلت فاتورتها في يناير ولم تُسجل. ما المعالجة عند الإقفال؟",
+  "استحقاق مصروف والتزام بمبلغ 45,000 ريال في ديسمبر",
+  "تسجيلها مصروفًا في يناير عند وصول الفاتورة",
+  "تسجيلها مصروفًا مقدمًا في ديسمبر وتحميلها على يناير عند الدفع",
+  "تجاهلها في ديسمبر لأنها لم تُدفع ولم تصل فاتورتها بعد",
+  "الخدمة استُهلكت في ديسمبر فيُعترف بالمصروف والالتزام رغم تأخر الفاتورة."
+ ],
+ [
+  "close",
+  3,
+  3,
+  "اشترت الشركة معدات نقدًا 120,000 ريال، باعت أصلًا قديمًا 30,000 ريال، اقترضت 50,000 ريال وسددت قرضًا 20,000 ريال. كم صافي التدفق الاستثماري؟",
+  "سالب 90,000 ريال",
+  "سالب 120,000 ريال",
+  "سالب 60,000 ريال",
+  "سالب 110,000 ريال",
+  "الاستثماري: سالب 120,000 زائد 30,000 يساوي سالب 90,000، والقروض تمويلية."
+ ],
+ [
+  "close",
+  3,
+  0,
+  "اكتُشف أن إهلاك العام الماضي ناقص بمبلغ 25,000 ريال وهو خطأ جوهري. ما المعالجة الأصح؟",
+  "تصحيح بأثر رجعي في أرقام المقارنة والأرباح المبقاة الافتتاحية",
+  "تحميل المبلغ كاملًا على مصروفات العام الحالي دون إفصاح",
+  "تجاهله في القوائم الحالية لأنه يخص عامًا منتهيًا وتم إقفاله",
+  "تعديل إهلاك العام الحالي فقط وترك أرقام المقارنة والأرباح المبقاة دون تغيير",
+  "الخطأ الجوهري للفترة السابقة يُصحح بأثر رجعي ولا يُدفن في ربح الفترة الحالية."
+ ],
+ [
+  "excel",
+  1,
+  0,
+  "الأعمدة: A الفرع، B التاريخ، C المبلغ. تريد مجموع مبيعات فرع جدة فقط. ما الصيغة الصحيحة؟",
+  "=SUMIF($A:$A,\"جدة\",$C:$C)",
+  "=SUMIF(C:C,\"جدة\",A:A)",
+  "=SUMIF(A:A,C:C,\"جدة\")",
+  "=COUNTIF($A:$A,\"جدة\")",
+  "SUMIF تأخذ نطاق الشرط ثم الشرط ثم نطاق الجمع."
+ ],
+ [
+  "excel",
+  1,
+  1,
+  "الأعمدة: A كود الصنف، B الاسم، C السعر، وكود البحث في E2. تريد السعر بمطابقة تامة. ما الصيغة الصحيحة؟",
+  "=VLOOKUP(E2,A:C,3,FALSE)",
+  "=VLOOKUP(E2,$A:$C,2,FALSE)",
+  "=VLOOKUP($C2,A:C,3,TRUE)",
+  "=VLOOKUP(E2,A:C,3,TRUE)",
+  "البحث في العمود الأول وإرجاع العمود الثالث مع FALSE للمطابقة التامة."
+ ],
+ [
+  "excel",
+  1,
+  2,
+  "بيانات مبيعات فيها الفرع والشهر والمبلغ، وتريد جدولًا بمجموع كل فرع في كل شهر. ما ترتيب PivotTable الصحيح؟",
+  "الفرع في الصفوف، الشهر في الأعمدة، المبلغ في القيم كمجموع",
+  "المبلغ في الصفوف، الفرع في القيم، الشهر في المرشحات مع تجميع المبالغ",
+  "الشهر في القيم، المبلغ في الأعمدة، الفرع في الصفوف كمجموعات",
+  "الفرع في الصفوف، الشهر في الأعمدة، المبلغ في القيم كمتوسط",
+  "الصفوف والأعمدة أبعاد التجميع، والمبلغ قيمة تُجمع."
+ ],
+ [
+  "excel",
+  2,
+  3,
+  "العمولة مستحقة إذا المبيعات في B2 لا تقل عن 100,000 ونسبة التحصيل في C2 لا تقل عن 90 بالمئة. ما الصيغة الصحيحة؟",
+  "=IF(AND($B2>=100000, $C2>=0.9), \"مستحق\", \"غير مستحق\")",
+  "=IF(OR(B2>=100000, C2>=0.9), \"مستحق\", \"غير مستحق\")",
+  "=IF(AND(B2>100000,C2>90),\"مستحق\",\"غير مستحق\")",
+  "=IF(AND(B2>=100000, C2>=90%), \"غير مستحق\", \"مستحق\")",
+  "الشرطان معًا يتطلبان AND، ونسبة 90 بالمئة تُكتب 0.9."
+ ],
+ [
+  "excel",
+  2,
+  0,
+  "الأعمدة: A الفرع، B التاريخ، C الحالة، D المبلغ. تريد مجموع مبالغ فرع الدمام المدفوعة فقط. ما الصيغة الصحيحة؟",
+  "=SUMIFS(D:D,A:A,\"الدمام\",C:C,\"مدفوع\")",
+  "=SUMIFS(A:A,D:D,\"الدمام\",C:C,\"مدفوع\")",
+  "=SUMIFS(D:D,A:A,\"الدمام\",C:C,\"مدفوعة\")",
+  "=SUMIFS(D:D,A:A,\"مدفوع\",C:C,\"الدمام\")",
+  "SUMIFS تبدأ بنطاق الجمع ثم أزواج نطاق الشرط والشرط."
+ ],
+ [
+  "excel",
+  2,
+  1,
+  "صيغة بحث تام ترجع خطأ عدم العثور رغم أن الكود ظاهر في الجدول، وبعض الأكواد مخزنة كنص وبعضها كأرقام وبها مسافات زائدة. ما أول إصلاح؟",
+  "توحيد نوع البيانات وتنظيف المسافات في الطرفين ثم إعادة البحث",
+  "تغيير المطابقة التامة إلى تقريبية",
+  "توسيع نطاق البحث ليشمل أعمدة إضافية بعد عمود السعر",
+  "استخدام IFERROR لإرجاع صفر عند الخطأ دون معالجة اختلاف نوع البيانات",
+  "المطابقة التامة تفشل مع اختلاف النوع أو المسافات، والإخفاء لا يصلح السبب."
+ ],
+ [
+  "excel",
+  3,
+  2,
+  "بعد إضافة صفوف مبيعات جديدة أصبح مجموع PivotTable أقل من مجموع البيانات الأصلية. ما السبب والإصلاح الأرجح؟",
+  "نطاق المصدر لم يشمل الصفوف الجديدة أو لم يُحدّث؛ وسّع النطاق ثم Refresh",
+  "المشكلة في تنسيق عمود المبلغ كنص، فيُعاد تنسيقه كرقم دون تحديث المصدر",
+  "حذف PivotTable وإنشاؤه من جديد بنفس نطاق المصدر القديم دون توسيعه",
+  "PivotTable يستبعد الصفوف المكررة تلقائيًا، فيُترك المجموع كما هو دون تحديث",
+  "الجدول المحوري يعمل على ذاكرة مصدره، فتوسيع المصدر والتحديث يعيدان التوافق."
+ ],
+ [
+  "excel",
+  3,
+  3,
+  "أرقام الفواتير في العمود A بدءًا من A2، وتريد تنسيقًا شرطيًا يظلل أي رقم مكرر. ما صيغة القاعدة؟",
+  "=COUNTIF($A:$A,$A2)>1",
+  "=COUNTIF(A2:A2,A2)=1",
+  "=COUNTIFS($A:$A,$A2)>1",
+  "=COUNTIF($A$2:$A2,$A2)>1",
+  "عدّ تكرار قيمة الخلية في العمود كله وتظليلها إذا تجاوز مرة واحدة."
+ ],
+ [
+  "excel",
+  3,
+  0,
+  "الأعمدة: A الفرع، B التاريخ، C المبلغ. تريد مجموع مبالغ يناير 2026 فقط. ما الصيغة الصحيحة؟",
+  "=SUMIFS(C:C,B:B,\">=\"&DATE(2026,1,1),B:B,\"<=\"&DATE(2026,1,31))",
+  "=SUMIFS(C:C,B:B,DATE(2026,1,1),B:B,DATE(2026,1,31))",
+  "=SUMIFS(C:C,B:B,\">=\"&DATE(2026,1,1),B:B,\"<=\"&DATE(2026,1,30))",
+  "=SUMIFS(C:C,B:B,\">=\"&DATE(2026,1,1),B:B,\"<=\"&DATE(2026,12,31))",
+  "شرطا حد أدنى وحد أقصى على عمود التاريخ مع ربط عامل المقارنة بالتاريخ."
+ ],
+ [
+  "english",
+  1,
+  0,
+  "Supplier invoices received but not yet paid are recorded as:",
+  "Accounts payable",
+  "Accounts receivable",
+  "Prepaid expenses",
+  "Accrued revenue",
+  "المبالغ المستحقة للموردين ولم تُدفع هي ذمم دائنة."
+ ],
+ [
+  "english",
+  1,
+  1,
+  "اختر أفضل جملة لتقديم خبرتك في مقابلة:",
+  "I have five years of experience in inventory control and account reconciliations.",
+  "I have five year of experience in inventory control and account reconciliations.",
+  "I have been working in inventory control and reconciliations since five years.",
+  "I worked inventory control and reconciliations five years experience.",
+  "صياغة مهنية سليمة: مدة الخبرة ثم مجالاتها."
+ ],
+ [
+  "english",
+  1,
+  2,
+  "اختر الصياغة المهنية لطلب كشف حساب محدث بالإيميل:",
+  "Could you please send us the updated statement of account?",
+  "Could you please send us updated statement of account?",
+  "Could you please explain why the updated statement of account was not sent yet?",
+  "I want statement of account updated quickly.",
+  "طلب مهذب وواضح يحدد المستند المطلوب."
+ ],
+ [
+  "english",
+  2,
+  3,
+  "Interview: A bank reconciliation shows an unexplained difference. What do you do first?",
+  "I trace each reconciling item to the bank statement and the ledger to locate the difference.",
+  "I post the difference to miscellaneous expenses to close the month.",
+  "I change the ledger balance to match the bank statement.",
+  "I wait for the next bank statement to see whether the difference clears itself.",
+  "التتبع للمصدر أولًا، ولا يُرحل فرق مجهول لمصروف لإخفائه."
+ ],
+ [
+  "english",
+  2,
+  0,
+  "Rent for December is due but will be paid in January. At year-end it is:",
+  "An accrued expense and a current liability",
+  "A prepaid expense and a current asset",
+  "Revenue earned in December",
+  "A contingent liability only",
+  "مصروف مستحق غير مدفوع يمثل التزامًا متداولًا."
+ ],
+ [
+  "english",
+  2,
+  1,
+  "اختر أفضل جملة لعرض إنجاز قابل للقياس في مقابلة:",
+  "I reduced stock count discrepancies by 40% by introducing weekly cycle counts.",
+  "I reduced stock count discrepancies significantly by introducing weekly cycle counts.",
+  "I introduced weekly cycle counts and stock discrepancies improved over time.",
+  "I did many counts and the results were excellent always.",
+  "إنجاز برقم وسبب واضح أقوى من وصف عام."
+ ],
+ [
+  "english",
+  3,
+  2,
+  "اختر جملة تصعيد مهذبة وحازمة لفاتورة متأخرة 45 يومًا:",
+  "This invoice is 45 days overdue; please pay this week or explain the delay.",
+  "Pay this invoice immediately or we will be very angry and stop dealing with you.",
+  "Please let us know when you expect to pay this invoice, which is now overdue.",
+  "Your company never pays on time and this is unacceptable behaviour; pay at once.",
+  "حزم بذكر المدة والمهلة مع فتح باب لتوضيح سبب التأخير."
+ ],
+ [
+  "english",
+  3,
+  3,
+  "Interview: Your manager asks you to delay recording an expense to improve this month profit. Your answer:",
+  "I would explain it must be recorded when incurred, and offer clear explanations instead.",
+  "I would delay it because my manager is responsible for the decision and its consequences.",
+  "I would record it next month but disclose the delay clearly in the notes to this month report.",
+  "I would record it in a suspense account until next month so the expense is not lost.",
+  "الاستحقاق والنزاهة لا يقبلان الترحيل أو التمويه، مع تقديم بديل مهني."
+ ],
+ [
+  "english",
+  3,
+  0,
+  "Sales grew by 10 percent but gross margin fell from 30 percent to 24 percent. This most likely means:",
+  "Cost of goods sold grew faster than sales",
+  "Operating expenses grew faster than sales",
+  "Cash collections slowed while credit sales increased",
+  "Inventory levels fell because purchasing was reduced during the period",
+  "تراجع هامش الربح الإجمالي مع نمو المبيعات يعني نمو تكلفة المبيعات بوتيرة أسرع."
+ ]
 ];
 let READY_CTX=null;
 function readyCtx(used){ if(!used||!used.length||!READY_CTX){ const sales=rInt(40,90)*10000; READY_CTX={sales:sales,cash:Math.round(sales*0.18/1000)*1000,inv:Math.round(sales*0.32/1000)*1000,rec:Math.round(sales*0.24/1000)*1000,pay:Math.round(sales*0.15/1000)*1000,A:rInt(4,9)*1000,B:rInt(2,6)*1000,C:rInt(2,6)*500}; } return READY_CTX; }
@@ -1098,40 +3987,40 @@ function genReadyQ(axisKey,skillIdx,level,variant,used){
   let q='',o=null;
   const A=ctx.A,B=ctx.B,C=ctx.C; // same company base numbers across the whole test
   if(axisKey==='basics'){
-    if(skillIdx===0){ if(level===1){q='أصول شركة '+rMoney(A+B)+' والتزاماتها '+rMoney(B)+'. حقوق الملكية = ؟';o=rOpts(rMoney(A),rCloseMoney(A));} else if(level===2){q='اشترت شركة معدات بـ '+rMoney(A)+' نقداً. أثر العملية على المعادلة؟';o=rOpts('أصل يزيد وأصل ينقص، والإجمالي ثابت',['الأصول تزيد والالتزامات تزيد','حقوق الملكية تزيد','الأصول تنقص والالتزامات تنقص']);} else {q='أصول '+rMoney(A+B+C)+'، التزامات '+rMoney(B)+'، توزيعات '+rMoney(C)+'، وصافي ربح الفترة '+rMoney(A/2)+'. رأس المال الافتتاحي تقريباً = ؟';o=rOpts(rMoney(A/2+2*C),rCloseMoney(A/2+2*C));} }
-    else if(skillIdx===1){ if(level===1){q='دفعت الشركة إيجار فرع الدمام '+rMoney(C)+' من البنك. أثر القيد على حساب مصروف الإيجار والبنك؟';o=rOpts('الإيجار مدين والبنك دائن',['الإيجار دائن والبنك مدين','الإيجار مدين والبنك مدين أيضاً حتى التسوية','الإيجار دائن والبنك دائن مؤقتاً']);} else if(level===2){q='سددت الشركة مورداً بـ '+rMoney(A)+' من البنك. القيد الصحيح؟';o=rOpts('مدين: الموردون / دائن: البنك',['مدين: البنك / دائن: الموردون','مدين: مصروفات / دائن: الموردون','مدين: الموردون / دائن: الإيرادات']);} else {q='استلمت الشركة مقدماً من عميل '+rMoney(A)+' مقابل خدمة لم تُنفذ. الجانب الدائن هو:';o=rOpts('إيراد مقدم (التزام)',['إيراد خدمة','النقدية','رأس المال']);} }
-    else if(skillIdx===2){ if(level===1){q='بيع بضاعة نقداً بـ '+rMoney(A)+' يُقيد:';o=rOpts('مدين: النقدية / دائن: المبيعات',['مدين: المبيعات / دائن: النقدية','مدين: المخزون / دائن: النقدية','مدين: النقدية / دائن: رأس المال']);} else if(level===2){q='مصروف إيجار مستحق '+rMoney(C)+' لم يُسدد بنهاية الشهر. القيد؟';o=rOpts('مدين: مصروف إيجار / دائن: مصروفات مستحقة',['لا قيد حتى السداد','مدين: مصروفات مستحقة / دائن: البنك','مدين: البنك / دائن: مصروف إيجار']);} else {q='إهلاك آلة '+rMoney(C)+' مع مجمع إهلاك قائم. الطرف الدائن:';o=rOpts('مجمع الإهلاك',['الآلة مباشرة دائماً','مصروف الإهلاك','النقدية']);} }
-    else { if(level===1){q='شيك صادر لم يُصرف بعد يظهر في التسوية البنكية كـ:';o=rOpts('يُخصم من رصيد البنك للوصول للرصيد الصحيح',['يُضاف لرصيد البنك','يُخصم من رصيد الدفاتر لأنه لم يُصرف','يُضاف لرصيد الدفاتر ويُخصم من البنك معاً']);} else if(level===2){q='رصيد البنك '+rMoney(A+B)+'، شيكات معلقة '+rMoney(B)+'، إيداع بالطريق '+rMoney(C)+'. الرصيد الصحيح؟';o=rOpts(rMoney(A+C),rCloseMoney(A+C));} else {q='رسوم بنكية '+rMoney(C)+' ظهرت بكشف البنك ولم تُسجل بالدفاتر. الإجراء؟';o=rOpts('قيد: مدين مصروف رسوم / دائن البنك',['إثباتها مصروفاً مستحقاً دون تخفيض البنك','تخفيض البنك مقابل حساب معلق حتى نهاية السنة','مدين البنك / دائن المصروف']);} }
+    if(skillIdx===0){ if(level===1){q='أصول شركة '+rMoney(A+B)+' والتزاماتها '+rMoney(B)+'. حقوق الملكية = ؟';o=rOpts(rMoney(A),rCloseMoney(A));} else if(level===2){q='اشترت شركة معدات بـ '+rMoney(A)+' نقداً. أثر العملية على المعادلة؟';o=rOpts('أصل يزيد وأصل آخر ينقص، والإجمالي ثابت',['الأصول تزيد والالتزامات تزيد بنفس القيمة','حقوق الملكية تزيد بقيمة المعدات','الأصول تنقص والالتزامات تنقص']);} else {q='أصول '+rMoney(A+B+C)+'، التزامات '+rMoney(B)+'، توزيعات '+rMoney(C)+'، وصافي ربح الفترة '+rMoney(A/2)+'. رأس المال الافتتاحي تقريباً = ؟';o=rOpts(rMoney(A/2+2*C),rCloseMoney(A/2+2*C));} }
+    else if(skillIdx===1){ if(level===1){q='دفعت الشركة إيجار فرع الدمام '+rMoney(C)+' من البنك. أثر القيد على حساب مصروف الإيجار والبنك؟';o=rOpts('الإيجار مدين، والبنك دائن',['الإيجار دائن، والبنك مدين أيضاً','الإيجار مدين والبنك مدين مؤقتاً','الإيجار دائن والبنك دائن مؤقتاً']);} else if(level===2){q='سددت الشركة مورداً بـ '+rMoney(A)+' من البنك. القيد الصحيح؟';o=rOpts('مدين: الموردون / دائن: البنك',['مدين: البنك / دائن: الموردون','مدين: مصروفات / دائن: الموردون','مدين: الموردون / دائن: الإيرادات']);} else {q='استلمت الشركة مقدماً من عميل '+rMoney(A)+' مقابل خدمة لم تُنفذ. الجانب الدائن هو:';o=rOpts('إيراد مقدم يُعد التزاماً على الشركة',['إيراد خدمة يُثبت عند الاستلام','نقدية مستلمة تُقفل في الإيرادات','رأس مال إضافي من العميل']);} }
+    else if(skillIdx===2){ if(level===1){q='بيع بضاعة نقداً بـ '+rMoney(A)+' يُقيد:';o=rOpts('مدين: النقدية / دائن: المبيعات',['مدين: المبيعات / دائن: النقدية','مدين: المخزون / دائن: النقدية','مدين: النقدية / دائن: رأس المال']);} else if(level===2){q='مصروف إيجار مستحق '+rMoney(C)+' لم يُسدد بنهاية الشهر. القيد؟';o=rOpts('مدين: مصروف إيجار / دائن: مصروفات مستحقة',['لا قيد حتى سداد الإيجار نقداً','مدين: مصروفات مستحقة / دائن: البنك','مدين: البنك / دائن: مصروف إيجار']);} else {q='إهلاك آلة '+rMoney(C)+' مع مجمع إهلاك قائم. الطرف الدائن:';o=rOpts('مجمع إهلاك الآلة المتراكم',['الآلة مباشرة في كل فترة إهلاك','مصروف إهلاك الفترة الحالية','النقدية عند بيع الآلة']);} }
+    else { if(level===1){q='شيك صادر لم يُصرف بعد يظهر في التسوية البنكية كـ:';o=rOpts('يُخصم من رصيد البنك للوصول للرصيد الصحيح',['يُضاف إلى رصيد البنك للوصول للرصيد الصحيح','يُخصم من رصيد الدفاتر لأنه لم يُصرف بعد','يُضاف لرصيد الدفاتر ويُخصم من رصيد البنك معاً']);} else if(level===2){q='رصيد البنك '+rMoney(A+B)+'، شيكات معلقة '+rMoney(B)+'، إيداع بالطريق '+rMoney(C)+'. الرصيد الصحيح؟';o=rOpts(rMoney(A+C),rCloseMoney(A+C));} else {q='رسوم بنكية '+rMoney(C)+' ظهرت بكشف البنك ولم تُسجل بالدفاتر. الإجراء؟';o=rOpts('قيد: مدين مصروف رسوم / دائن البنك',['إثباتها مصروفاً مستحقاً دون تخفيض البنك','تخفيض البنك مقابل حساب معلق','مدين البنك / دائن مصروف الرسوم']);} }
   }
   else if(axisKey==='cost'){
-    if(skillIdx===0){ if(level===1){q='أجور عمال خط الإنتاج تُصنف:';o=rOpts('تكلفة مباشرة',['تكلفة غير مباشرة تُحمّل بنسبة ثابتة','تكلفة فترة تُقفل شهرياً','تكلفة مباشرة جزئياً حسب نسبة الإنتاج']);} else if(level===2){q='مواد مباشرة '+rMoney(A)+'، أجور مباشرة '+rMoney(B)+'، تكاليف غير مباشرة '+rMoney(C)+'. تكلفة التحويل = ؟';o=rOpts(rMoney(B+C),rCloseMoney(B+C));} else {q='تكاليف ثابتة '+rMoney(A)+' ومتغيرة للوحدة 20 ريالاً، إنتاج '+ (B/100) +' وحدة. التكلفة الكلية؟';o=rOpts(rMoney(A+20*(B/100)),rCloseMoney(A+20*(B/100)));} }
-    else if(skillIdx===1){ if(level===1){q='مخزون أول '+rMoney(B)+'، مشتريات '+rMoney(A)+'، مخزون آخر '+rMoney(C)+'. تكلفة البضاعة المباعة؟';o=rOpts(rMoney(A+B-C),rCloseMoney(A+B-C));} else if(level===2){q='مبيعات '+rMoney(A+B)+' وتكلفة بضاعة '+rMoney(A)+'. هامش الربح الإجمالي؟';o=rOpts(Math.round(B/(A+B)*100)+'%',rClosePct(Math.round(B/(A+B)*100)));} else {q='جرد فعلي أقل من الدفاتر بـ '+rMoney(C)+' دون مبرر. أول إجراء مهني؟';o=rOpts('التحقيق وتوثيق الفرق قبل أي قيد تسوية',['تسوية الفرق فوراً في تكلفة البضاعة ثم التحقيق لاحقاً','تحميله على حساب معلق وإقفاله نهاية السنة دون تحقيق','اعتباره هالكاً طبيعياً إذا تكرر شهرياً']);} }
-    else if(skillIdx===2){ const fc=A,price=50,vc=30; if(level===1){q='تكاليف ثابتة '+rMoney(fc)+'، سعر بيع 50، تكلفة متغيرة 30. وحدات التعادل؟';o=rOpts((fc/20)+' وحدة',rClose(fc/20,10).map(x=>x+' وحدة'));} else if(level===2){q='هامش مساهمة الوحدة 20 ريالاً وثابتة '+rMoney(fc)+' وربح مستهدف '+rMoney(B)+'. الوحدات المطلوبة؟';o=rOpts(((fc+B)/20)+' وحدة',rClose((fc+B)/20,10).map(x=>x+' وحدة'));} else {q='عند التعادل، زيادة السعر 10% مع ثبات الحجم تؤدي إلى:';o=rOpts('تحقيق ربح لأن المساهمة ترتفع',['ربح فقط إذا ارتفع الحجم أيضاً','انخفاض نقطة التعادل دون ربح عند نفس الحجم','ارتفاع هامش المساهمة مع ثبات الربح']);} }
-    else { if(level===1){q='سعر شراء فعلي أعلى من المعياري، انحراف السعر:';o=rOpts('غير ملائم',['غير ملائم جزئياً ويُرحّل للمخزون','ملائم إذا زادت الكمية المشتراة','يُدمج مع انحراف الكمية دون فصل']);} else if(level===2){q='معياري: 2 كجم × 10 ريال. فعلي: 2.5 كجم × 10. انحراف الكمية للوحدة؟';o=rOpts('5 ريال غير ملائم',['5 ريال ملائم','25 ريال غير ملائم','صفر']);} else {q='انحراف كمية مواد غير ملائم متكرر، أول ما تراجعه؟';o=rOpts('الهالك وجودة المواد ومعيار الاستهلاك',['سعر شراء المادة وحده دون الاستهلاك','كفاءة العمالة المباشرة فقط','توزيع التكاليف غير المباشرة']);} }
+    if(skillIdx===0){ if(level===1){q='أجور عمال خط الإنتاج تُصنف:';o=rOpts('تكلفة مباشرة على المنتج',['تكلفة غير مباشرة تُحمّل بنسبة','تكلفة فترة تُقفل في الدخل','تكلفة مباشرة جزئياً فقط']);} else if(level===2){q='مواد مباشرة '+rMoney(A)+'، أجور مباشرة '+rMoney(B)+'، تكاليف غير مباشرة '+rMoney(C)+'. تكلفة التحويل = ؟';o=rOpts(rMoney(B+C),rCloseMoney(B+C));} else {q='تكاليف ثابتة '+rMoney(A)+' ومتغيرة للوحدة 20 ريالاً، إنتاج '+ (B/100) +' وحدة. التكلفة الكلية؟';o=rOpts(rMoney(A+20*(B/100)),rCloseMoney(A+20*(B/100)));} }
+    else if(skillIdx===1){ if(level===1){q='مخزون أول '+rMoney(B)+'، مشتريات '+rMoney(A)+'، مخزون آخر '+rMoney(C)+'. تكلفة البضاعة المباعة؟';o=rOpts(rMoney(A+B-C),rCloseMoney(A+B-C));} else if(level===2){q='مبيعات '+rMoney(A+B)+' وتكلفة بضاعة '+rMoney(A)+'. هامش الربح الإجمالي؟';o=rOpts(Math.round(B/(A+B)*100)+'%',rClosePct(Math.round(B/(A+B)*100)));} else {q='جرد فعلي أقل من الدفاتر بـ '+rMoney(C)+' دون مبرر. أول إجراء مهني؟';o=rOpts('التحقيق وتوثيق الفرق قبل أي قيد تسوية',['تسوية الفرق فوراً في تكلفة البضاعة','تحميله على حساب معلق وإقفاله آخر السنة','اعتباره هالكاً طبيعياً إذا تكرر شهرياً']);} }
+    else if(skillIdx===2){ const fc=A,price=50,vc=30; if(level===1){q='تكاليف ثابتة '+rMoney(fc)+'، سعر بيع 50، تكلفة متغيرة 30. وحدات التعادل؟';o=rOpts((fc/20)+' وحدة',rClose(fc/20,10).map(x=>x+' وحدة'));} else if(level===2){q='هامش مساهمة الوحدة 20 ريالاً وثابتة '+rMoney(fc)+' وربح مستهدف '+rMoney(B)+'. الوحدات المطلوبة؟';o=rOpts(((fc+B)/20)+' وحدة',rClose((fc+B)/20,10).map(x=>x+' وحدة'));} else {q='عند التعادل، زيادة السعر 10% مع ثبات الحجم تؤدي إلى:';o=rOpts('تحقيق ربح لأن هامش المساهمة يرتفع مع السعر',['ربح فقط إذا ارتفع حجم المبيعات أيضاً بنفس النسبة','انخفاض نقطة التعادل دون ربح عند نفس الحجم','ارتفاع المساهمة مع ثبات الربح عند التعادل']);} }
+    else { if(level===1){q='سعر شراء فعلي أعلى من المعياري، انحراف السعر:';o=rOpts('غير ملائم لأن سعر الشراء ارتفع عن المعياري',['ملائم لأن الكمية المشتراة زادت كثيراً عن المخطط','غير ملائم جزئياً ويُرحّل أثره إلى المخزون كاملاً','يُدمج مع انحراف الكمية دون فصل أثر السعر عنه']);} else if(level===2){q='معياري: 2 كجم × 10 ريال. فعلي: 2.5 كجم × 10. انحراف الكمية للوحدة؟';o=rOpts('5 ريال غير ملائم عن كل وحدة منتجة',['5 ريال ملائم عن كل وحدة منتجة','25 ريال غير ملائم عن كل وحدة','صفر لأن الكمية الفعلية مطابقة']);} else {q='انحراف كمية مواد غير ملائم متكرر، أول ما تراجعه؟';o=rOpts('الهالك وجودة المواد ومعيار الاستهلاك المحدد',['سعر شراء المادة وحده دون مراجعة الاستهلاك','كفاءة العمالة المباشرة وحدها دون المواد','توزيع التكاليف غير المباشرة على المنتجات']);} }
   }
   else if(axisKey==='tax'){
-    if(skillIdx===0){ if(level===1){q='قيمة خاضعة '+rMoney(A)+' وضريبة 15%. مبلغ الضريبة؟';o=rOpts(rMoney(A*0.15),rCloseMoney(A*0.15));} else if(level===2){q='فاتورة شاملة الضريبة '+rMoney(1150*(A/1000))+'. قيمة الضريبة داخلها؟';o=rOpts(rMoney(150*(A/1000)),[rMoney(Math.round(A*vatRate)),rMoney(135*(A/1000)),rMoney(165*(A/1000))]);} else {q='ضريبة مخرجات '+rMoney((A+B)*0.15)+' ومدخلات قابلة للخصم '+rMoney(B*0.15)+'. الصافي المستحق؟';o=rOpts(rMoney(A*0.15),rCloseMoney(A*0.15));} }
-    else if(skillIdx===1){ if(level===1){q='اكتشفت قبل تقديم الإقرار أن فاتورة مبيعات كبيرة لم تدخل النظام. التصرف الصحيح؟';o=rOpts('إثباتها في فترتها الصحيحة ومراجعة أثرها على المخرجات قبل التقديم',['إثباتها بالفترة التالية مع الإفصاح داخلياً','تقديم الإقرار ثم تعديله بعد اكتشاف الأثر','إثباتها مبيعات دون ضريبة حتى التحصيل']);} else if(level===2){q='مبيعات صفرية النسبة تظهر في الإقرار لأنها:';o=rOpts('مبيعات خاضعة بنسبة صفر مع حق خصم المدخلات غالباً',['معفاة مع عدم خصم المدخلات المرتبطة','خاضعة لكن تُسجل صافياً دون إظهارها','تُذكر في الإقرار السنوي فقط']);} else {q='اكتشفت خطأ جوهرياً بإقرار سابق. التصرف الصحيح؟';o=rOpts('تصحيحه وفق آلية تعديل الإقرارات نظاماً',['تصحيحه في إقرار الفترة الحالية دون تعديل السابق','تعديل الدفاتر وإبلاغ المدير دون تعديل الإقرار','انتظار فحص الهيئة ثم التصحيح']);} }
-    else if(skillIdx===2){ if(level===1){q='ضريبة الاستقطاع تُخصم عند الدفع لجهة:';o=rOpts('غير مقيمة مقابل خدمات/عوائد خاضعة',['غير مقيمة لأي مبلغ مهما كانت طبيعته','مقيمة إذا تجاوزت حد التسجيل','غير مقيمة بشرط وجود فرع محلي']);} else if(level===2){q='خدمة فنية من غير مقيم بـ '+rMoney(A)+' ونسبة استقطاع 5%. المبلغ المستقطع؟';o=rOpts(rMoney(A*0.05),[rMoney(A*0.15),rMoney(Math.round(A*0.045)),rMoney(Math.round(A*0.055))]);} else {q='إتاوة لغير مقيم نسبتها الشائعة للاستقطاع:';o=rOpts('15%',['5%','20% دائماً','صفر']);} }
-    else { if(level===1){q='مكافأة نهاية الخدمة تعتمد أساساً على:';o=rOpts('الأجر ومدة الخدمة وسبب الانتهاء',['آخر راتب أساسي فقط دون البدلات الثابتة','مدة الخدمة وحدها دون سبب الانتهاء','متوسط راتب آخر سنة كاملة']);} else if(level===2){q='نظام حماية الأجور يهدف إلى:';o=rOpts('توثيق دفع الرواتب عبر القنوات المعتمدة',['ضمان كفاية الرصيد قبل الصرف','اعتماد العقود بدل منصة قوى','تحويل الرواتب نقداً بتوثيق داخلي']);} else {q='موظف أكمل سنتين ثم استقال. استحقاقه لنهاية الخدمة غالباً:';o=rOpts('ثلث المكافأة المحسوبة عن مدته',['نصف المكافأة المحسوبة عن مدته','ثلثا المكافأة المحسوبة عن مدته','المكافأة عن السنة الأخيرة فقط']);} }
+    if(skillIdx===0){ if(level===1){q='قيمة خاضعة '+rMoney(A)+' وضريبة 15%. مبلغ الضريبة؟';o=rOpts(rMoney(A*0.15),rCloseMoney(A*0.15));} else if(level===2){q='فاتورة شاملة الضريبة '+rMoney(1150*(A/1000))+'. قيمة الضريبة داخلها؟';o=rOpts(rMoney(150*(A/1000)),[rMoney(Math.round(A*0.15)),rMoney(135*(A/1000)),rMoney(165*(A/1000))]);} else {q='ضريبة مخرجات '+rMoney((A+B)*0.15)+' ومدخلات قابلة للخصم '+rMoney(B*0.15)+'. الصافي المستحق؟';o=rOpts(rMoney(A*0.15),rCloseMoney(A*0.15));} }
+    else if(skillIdx===1){ if(level===1){q='اكتشفت قبل تقديم الإقرار أن فاتورة مبيعات كبيرة لم تدخل النظام. التصرف الصحيح؟';o=rOpts('إثباتها في فترتها الصحيحة ومراجعة أثرها على المخرجات قبل التقديم',['إثباتها في الفترة التالية مع الإفصاح عنها داخلياً للإدارة','تقديم الإقرار في موعده ثم تعديله لاحقاً بعد اكتشاف الأثر','إثباتها ضمن المبيعات دون ضريبة حتى يتم تحصيل قيمتها']);} else if(level===2){q='مبيعات صفرية النسبة تظهر في الإقرار لأنها:';o=rOpts('مبيعات خاضعة بنسبة صفر مع حق خصم المدخلات غالباً',['مبيعات معفاة مع عدم خصم المدخلات المرتبطة بها نهائياً','مبيعات خاضعة لكن تُسجل صافياً دون إظهارها بالإقرار','مبيعات تُذكر بالإقرار السنوي فقط دون الدورية']);} else {q='اكتشفت خطأ جوهرياً بإقرار سابق. التصرف الصحيح؟';o=rOpts('تصحيحه وفق آلية تعديل الإقرارات نظاماً',['تصحيحه في إقرار الفترة الحالية دون تعديل السابق','تعديل الدفاتر وإبلاغ المدير دون تعديل الإقرار','انتظار فحص الهيئة ثم تصحيح الخطأ']);} }
+    else if(skillIdx===2){ if(level===1){q='ضريبة الاستقطاع تُخصم عند الدفع لجهة:';o=rOpts('غير مقيمة مقابل خدمات/عوائد خاضعة',['غير مقيمة لأي مبلغ مهما كانت طبيعته','مقيمة إذا تجاوزت حد التسجيل','غير مقيمة بشرط وجود فرع محلي']);} else if(level===2){q='خدمة فنية من غير مقيم بـ '+rMoney(A)+' ونسبة استقطاع 5%. المبلغ المستقطع؟';o=rOpts(rMoney(A*0.05),[rMoney(A*0.15),rMoney(Math.round(A*0.045)),rMoney(Math.round(A*0.055))]);} else {q='إتاوة لغير مقيم نسبتها الشائعة للاستقطاع:';o=rOpts('15% من قيمة الإتاوة المدفوعة',['5% من قيمة الإتاوة المدفوعة','20% من قيمة الإتاوة المدفوعة دائماً','صفر، لا استقطاع على الإتاوات أصلاً']);} }
+    else { if(level===1){q='مكافأة نهاية الخدمة تعتمد أساساً على:';o=rOpts('الأجر ومدة الخدمة وسبب الانتهاء',['آخر راتب أساسي فقط دون البدلات الثابتة','مدة الخدمة وحدها دون سبب الانتهاء','متوسط راتب آخر سنة كاملة']);} else if(level===2){q='نظام حماية الأجور يهدف إلى:';o=rOpts('توثيق دفع الرواتب عبر القنوات المعتمدة',['ضمان كفاية رصيد المنشأة قبل صرف الرواتب شهرياً','اعتماد عقود العمل وتوثيقها بدلاً من منصة قوى','تحويل الرواتب نقداً مع توثيق داخلي من الموظفين']);} else {q='موظف أكمل سنتين ثم استقال. استحقاقه لنهاية الخدمة غالباً:';o=rOpts('ثلث المكافأة المحسوبة عن مدة خدمته كاملة',['نصف المكافأة المحسوبة عن مدة خدمته','ثلثا المكافأة المحسوبة عن مدة خدمته','المكافأة عن السنة الأخيرة من خدمته فقط']);} }
   }
   else if(axisKey==='close'){
-    if(skillIdx===0){ if(level===1){q='توازن ميزان المراجعة يعني:';o=rOpts('تساوي المدين والدائن، لا خلوه من الأخطاء',['صحة الترحيل من اليومية فقط','عدم وجود قيود مكررة','اكتمال تسجيل كل العمليات']);} else if(level===2){q='مصروف '+rMoney(C)+' سُجل مديناً في حساب الأصول خطأً. أثره على الميزان؟';o=rOpts('يتوازن رغم الخطأ',['يختل بمقدار المصروف','يختل بالضعف','لا يظهر']);} else {q='حساب معلق ظهر بالميزان، أول خطوة؟';o=rOpts('تتبع مصدر الفرق وتصحيح القيد الأصلي',['إقفاله مؤقتاً في مصروفات متنوعة','ترحيله للشهر التالي دون تتبع','توزيعه على مراكز التكلفة']);} }
-    else if(skillIdx===1){ if(level===1){q='مديرك رأى ربحاً في قائمة الدخل وسأل: أين النقد؟ أدق رد محاسبي؟';o=rOpts('الربح استحقاقي، والنقد قد يكون محبوساً في ذمم ومخزون — نراجع قائمة التدفقات',['الربح يعني وجود نقد بنفس المبلغ حتماً','قائمة الدخل خاطئة دائماً','النقد يظهر في حقوق الملكية']);} else if(level===2){q='مبيعات '+rMoney(A+B)+'، تكلفة '+rMoney(A)+'، مصروفات تشغيل '+rMoney(C)+'. ربح التشغيل؟';o=rOpts(rMoney(B-C),rCloseMoney(Math.abs(B-C)));} else {q='نسبة سيولة مرتفعة مع تدفق تشغيلي سالب متكرر تعني غالباً:';o=rOpts('مخزون/ذمم متراكمة تحتاج فحصاً',['سيولة قوية تكفي لتغطية الالتزامات','نمو مبيعات آجلة صحي دائماً','انخفاض تكلفة التمويل حتماً']);} }
-    else if(skillIdx===2){ if(level===1){q='قيود الإقفال تُقفل حسابات:';o=rOpts('الإيرادات والمصروفات',['الأصول والمصروفات معاً','الالتزامات والإيرادات معاً','رأس المال والأرباح المبقاة']);} else if(level===2){q='إيرادات '+rMoney(A+B)+' ومصروفات '+rMoney(A)+'. قيد إقفال النتيجة؟';o=rOpts('ربح '+rMoney(B)+' يُرحل للأرباح المبقاة/رأس المال',['خسارة '+rMoney(B),'لا إقفال','يُرحل للمخزون']);} else {q='مصروف مستحق لم يُسجل قبل الإقفال، أثره:';o=rOpts('الربح أعلى من الحقيقة والالتزامات أقل من الحقيقة',['الربح والالتزامات أقل من الحقيقة','لا أثر','الأصول أعلى']);} }
-    else { if(level===1){q='اشترت الشركة سيارات توزيع نقداً وسددت قرضاً في نفس الشهر. تصنيفهما بالتدفقات؟';o=rOpts('السيارات استثماري وسداد القرض تمويلي',['كلاهما تشغيلي','كلاهما تمويلي','السيارات تمويلي والقرض استثماري']);} else if(level===2){q='صافي ربح '+rMoney(B)+' وإهلاك '+rMoney(C)+' بلا تغيرات أخرى. تدفق تشغيلي تقريبي؟';o=rOpts(rMoney(B+C),rCloseMoney(B+C));} else {q='زيادة الذمم المدينة في الطريقة غير المباشرة:';o=rOpts('تُخصم من صافي الربح',['تُضاف','لا أثر','نشاط تمويلي']);} }
+    if(skillIdx===0){ if(level===1){q='توازن ميزان المراجعة يعني:';o=rOpts('تساوي المدين والدائن، لا خلوه من الأخطاء المحاسبية',['صحة الترحيل من دفتر اليومية إلى دفتر الأستاذ فقط','عدم وجود أي قيود مكررة أو محذوفة خلال الفترة','اكتمال تسجيل كل العمليات المالية خلال الفترة']);} else if(level===2){q='مصروف '+rMoney(C)+' سُجل مديناً في حساب الأصول خطأً. أثره على الميزان؟';o=rOpts('يتوازن الميزان رغم وجود الخطأ',['يختل الميزان بمقدار قيمة المصروف','يختل الميزان بضعف المصروف','لا يظهر في ميزان المراجعة']);} else {q='حساب معلق ظهر بالميزان، أول خطوة؟';o=rOpts('تتبع مصدر الفرق بدقة وتصحيح القيد الأصلي المسبب له',['إقفاله مؤقتاً في مصروفات متنوعة حتى نهاية السنة','ترحيله للشهر التالي دون تتبع مصدره أو تصحيحه','توزيع قيمته بالتساوي على مراكز التكلفة المختلفة']);} }
+    else if(skillIdx===1){ if(level===1){q='مديرك رأى ربحاً في قائمة الدخل وسأل: أين النقد؟ أدق رد محاسبي؟';o=rOpts('الربح استحقاقي، والنقد قد يكون محبوساً في ذمم ومخزون — نراجع التدفقات',['الربح المحقق يعني وجود نقد بنفس المبلغ تماماً في حساب البنك حتماً ودائماً','قائمة الدخل خاطئة دائماً إذا لم يتطابق الربح مع رصيد النقدية','النقد المتاح يظهر ضمن حقوق الملكية وليس ضمن أصول الشركة المتداولة']);} else if(level===2){q='مبيعات '+rMoney(A+B)+'، تكلفة '+rMoney(A)+'، مصروفات تشغيل '+rMoney(C)+'. ربح التشغيل؟';o=rOpts(rMoney(B-C),rCloseMoney(Math.abs(B-C)));} else {q='نسبة سيولة مرتفعة مع تدفق تشغيلي سالب متكرر تعني غالباً:';o=rOpts('مخزون/ذمم متراكمة تحتاج فحصاً',['سيولة قوية تكفي لتغطية الالتزامات','نمو مبيعات آجلة صحي دائماً','انخفاض تكلفة التمويل حتماً']);} }
+    else if(skillIdx===2){ if(level===1){q='قيود الإقفال تُقفل حسابات:';o=rOpts('الإيرادات والمصروفات',['الأصول والمصروفات معاً','الالتزامات والإيرادات معاً','رأس المال والأرباح المبقاة']);} else if(level===2){q='إيرادات '+rMoney(A+B)+' ومصروفات '+rMoney(A)+'. قيد إقفال النتيجة؟';o=rOpts('ربح '+rMoney(B)+' يُرحل للأرباح المبقاة/رأس المال',['خسارة '+rMoney(B)+' تُرحل للأرباح المبقاة/رأس المال','لا إقفال للنتيجة وتبقى الحسابات مفتوحة للفترة التالية','يُرحل الربح إلى حساب المخزون ضمن أصول الشركة']);} else {q='مصروف مستحق لم يُسجل قبل الإقفال، أثره:';o=rOpts('الربح أعلى من الحقيقة والالتزامات أقل من الحقيقة',['الربح والالتزامات أقل من الحقيقة لعدم تسجيل المصروف','لا أثر ما دام المصروف المستحق لم يُسدد نقداً بعد','الأصول أعلى من الحقيقة لعدم تحميل المصروف']);} }
+    else { if(level===1){q='اشترت الشركة سيارات توزيع نقداً وسددت قرضاً في نفس الشهر. تصنيفهما بالتدفقات؟';o=rOpts('السيارات نشاط استثماري وسداد القرض نشاط تمويلي',['كلاهما تشغيلي لأنهما حدثا خلال نفس الشهر','كلاهما تمويلي لأنهما يتعلقان بأصول والتزامات','السيارات تمويلي وسداد القرض استثماري']);} else if(level===2){q='صافي ربح '+rMoney(B)+' وإهلاك '+rMoney(C)+' بلا تغيرات أخرى. تدفق تشغيلي تقريبي؟';o=rOpts(rMoney(B+C),rCloseMoney(B+C));} else {q='زيادة الذمم المدينة في الطريقة غير المباشرة:';o=rOpts('تُخصم من صافي ربح الفترة كاملة',['تُضاف إلى صافي ربح الفترة المحقق','لا أثر لها على التدفق النقدي التشغيلي','تُعرض ضمن أنشطة التمويل في القائمة']);} }
   }
   else if(axisKey==='excel'){
-    if(skillIdx===0){ if(level===1){q='عندك أعمدة: الفرع في A والمبيعات في B. صيغة مجموع مبيعات الدمام فقط؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUM(B:B)','=COUNTIF(A:A,"الدمام")','=AVERAGE(B:B)']);} else if(level===2){q='الصيغة الصحيحة لجمع B بشرط A=دمام؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUM(A:A,B:B)','=IF(A:A,B:B)','=COUNTIF(B:B,"الدمام")']);} else {q='شرطان معاً (فرع وشهر) تحتاج:';o=rOpts('SUMIFS',['SUMIF واحدة دائماً','VLOOKUP','LEFT']);} }
-    else if(skillIdx===1){ if(level===1){q='جدول منتجات: الكود في B والسعر في D، وكتبت VLOOKUP تبحث في B:D. لماذا قد ترجع سعراً خاطئاً رغم وجود الكود؟';o=rOpts('لأن رقم العمود النسبي أو المطابقة التقريبية غير مضبوطين',['لأن إكسل لا يدعم الأكواد','لأن السعر في D فقط','لأن الجدول كبير']);} else if(level===2){q='لإرجاع سعر منتج بكوده بدقة، الوسيطة الأخيرة في VLOOKUP:';o=rOpts('FALSE للمطابقة التامة',['TRUE دائماً','0 للتقريب','تُترك فارغة']);} else {q='ظهر #N/A في بحث كود موجود ظاهرياً. سبب شائع؟';o=rOpts('مسافات زائدة أو اختلاف نوع البيانات',['امتلاء القرص','لون الخلية','حجم الخط']);} }
-    else if(skillIdx===2){ if(level===1){q='عندك 5000 فاتورة ومديرك يريد مبيعات كل فرع لكل شهر خلال دقائق. الأداة الأنسب؟';o=rOpts('PivotTable: الفرع صفوف والشهر أعمدة والمبلغ قيم',['فرز يدوي ونسخ ولصق','دمج الخلايا','إخفاء الأعمدة الزائدة']);} else if(level===2){q='بعد إضافة صفوف جديدة لمصدر Pivot، يجب:';o=rOpts('تحديث Refresh وتوسيع النطاق عند الحاجة',['إعادة تثبيت إكسل','حذف الجدول','لا شيء أبداً']);} else {q='لتحليل مبيعات فرع×شهر مع نسبة من الإجمالي تستخدم Pivot مع:';o=rOpts('إظهار القيم كنسبة من إجمالي العمود/الصف',['دمج الخلايا','إخفاء الصفوف','فرز أبجدي فقط']);} }
-    else { if(level===1){q='صيغة: إذا الدرجة>=60 ناجح وإلا راسب، تبدأ بـ:';o=rOpts('=IF(A1>=60,"ناجح","راسب")',['=SUM(A1>=60)','=VLOOKUP(A1)','=COUNT(A1)']);} else if(level===2){q='لعدّ الفواتير المتأخرة أكثر من 30 يوماً:';o=rOpts('COUNTIF',['SUMIF للعد','AVERAGE','MAX فقط']);} else {q='IFERROR تُستخدم لـ:';o=rOpts('عرض بديل نظيف عند حدوث خطأ بالصيغة',['إخفاء كل البيانات','تسريع الإنترنت','قفل الملف']);} }
+    if(skillIdx===0){ if(level===1){q='عندك أعمدة: الفرع في A والمبيعات في B. صيغة مجموع مبيعات الدمام فقط؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",B:B,">0")','=COUNTIF(A:A,"الدمام")','=AVERAGEIF(A:A,"الدمام",B:B)']);} else if(level===2){q='الصيغة الصحيحة لجمع B بشرط A=دمام؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",C:C,"يناير")','=COUNTIF(B:B,"الدمام")','=SUMIF(A:A,"الرياض",B:B)']);} else {q='شرطان معاً (فرع وشهر) تحتاج:';o=rOpts('SUMIFS بشرطي الفرع والشهر معاً',['SUMIF واحدة بشرطين في نفس الصيغة','VLOOKUP للبحث عن الفرع والشهر معاً','LEFT لاستخراج الفرع من الشهر']);} }
+    else if(skillIdx===1){ if(level===1){q='جدول منتجات: الكود في B والسعر في D، وكتبت VLOOKUP تبحث في B:D. لماذا قد ترجع سعراً خاطئاً رغم وجود الكود؟';o=rOpts('لأن رقم العمود النسبي أو المطابقة التقريبية غير مضبوطين في الصيغة',['لأن إكسل يبحث دائماً من آخر صف في الجدول إلى أول صف عند التكرار','لأن السعر في العمود D خارج نطاق البحث B:D فلا يصل إليه إكسل','لأن VLOOKUP لا تعمل إلا إذا كان الجدول مرتباً أبجدياً بالكامل']);} else if(level===2){q='لإرجاع سعر منتج بكوده بدقة، الوسيطة الأخيرة في VLOOKUP:';o=rOpts('FALSE للمطابقة التامة للكود',['TRUE للمطابقة التقريبية دائماً','0 لأن الصفر يعني مطابقة تقريبية','تُترك فارغة تماماً دون قيمة']);} else {q='ظهر #N/A في بحث كود موجود ظاهرياً. سبب شائع؟';o=rOpts('مسافات زائدة أو اختلاف نوع البيانات بالخليتين',['لأن ملف العمل كبير الحجم ويحتاج إعادة حساب الصيغ','لون خط الخلية مختلف عن لون خلايا جدول البحث','حجم خط الخلية أكبر من حجم خط جدول المنتجات']);} }
+    else if(skillIdx===2){ if(level===1){q='عندك 5000 فاتورة ومديرك يريد مبيعات كل فرع لكل شهر خلال دقائق. الأداة الأنسب؟';o=rOpts('PivotTable: الفرع صفوف والشهر أعمدة والمبلغ قيم مجمعة',['فرز الفواتير يدوياً حسب الفرع ثم جمع كل شهر بمعادلات','دمج خلايا الفروع المتشابهة ثم نسخ النتائج ولصقها','إخفاء أعمدة الشهور الزائدة والاكتفاء بإجمالي الفرع']);} else if(level===2){q='بعد إضافة صفوف جديدة لمصدر Pivot، يجب:';o=rOpts('تحديث Refresh وتوسيع نطاق المصدر عند الحاجة لذلك',['حذف الجدول المحوري وإعادة إنشائه من الصفر بعد كل إضافة','تغيير تنسيق الأرقام لأن المصدر يتحدث تلقائياً','إخفاء الصفوف الجديدة حتى لا تتأثر مجاميع الجدول']);} else {q='لتحليل مبيعات فرع×شهر مع نسبة من الإجمالي تستخدم Pivot مع:';o=rOpts('إظهار القيم كنسبة مئوية من إجمالي العمود أو الصف',['دمج خلايا الفروع والشهور لعرض النسب بشكل أوضح','إخفاء صفوف الفروع الصغيرة حتى تظهر نسب الكبيرة','فرز الفروع أبجدياً دون تغيير طريقة عرض القيم']);} }
+    else { if(level===1){q='صيغة: إذا الدرجة>=60 ناجح وإلا راسب، تبدأ بـ:';o=rOpts('=IF(A1>=60,"ناجح","راسب")',['=IF(A1>60,"ناجح","راسب")','=IF(A1>=60,"راسب تماماً","ناجح")','=IFS(A1>=60,"ناجح",A1<60,"راسب")']);} else if(level===2){q='لعدّ الفواتير المتأخرة أكثر من 30 يوماً:';o=rOpts('COUNTIF بشرط التأخير أكثر من شهر',['SUMIF لحساب عدد الفواتير المتأخرة كلها','AVERAGE لمتوسط أيام تأخير الفواتير','MAX لأكبر عدد أيام تأخير مسجل بالفواتير']);} else {q='IFERROR تُستخدم لـ:';o=rOpts('عرض بديل نظيف عند حدوث خطأ في الصيغة',['إخفاء صفوف الأخطاء من التقرير النهائي','تسريع فتح الملفات الكبيرة ذات الصيغ الكثيرة','قفل الملف ومنع تعديل الصيغ التي بها أخطاء']);} }
   }
   else {
-    if(skillIdx===0){ if(level===1){q='Manager: "Our receivables doubled while sales grew 10%." ما المشكلة التي يشير لها؟';o=rOpts('التحصيل يتباطأ والسيولة محبوسة عند العملاء',['المبيعات انهارت','المخزون صفر','الرواتب تأخرت']);} else if(level===2){q='Accrued expenses تعني:';o=rOpts('مصروفات مستحقة',['مصروفات مقدمة','إيرادات مقدمة','أصول ثابتة']);} else {q='Variance analysis تعني:';o=rOpts('تحليل الانحرافات',['تسوية بنكية','جرد مخزون','إقفال سنوي']);} }
-    else if(skillIdx===1){ if(level===1){q='أفضل بداية لتقديم نفسك مهنياً:';o=rOpts('I am an accountant with experience in inventory and cost control.',['I need any job quickly.','My English is very bad.','I hate accounting.']);} else if(level===2){q='جملة تصف إنجازاً:';o=rOpts('I reduced inventory discrepancies through monthly cycle counts.',['I was responsible things.','I do inventory yesterday.','I am reducing discrepancies tomorrow always.']);} else {q='رد مهني عن نقطة ضعف:';o=rOpts('I am improving my financial reporting skills through structured training.',['I have no weaknesses at all.','I cannot work under pressure.','Ask my manager.']);} }
-    else if(skillIdx===2){ if(level===1){q='تكتب لمدير مالي لا تعرفه شخصياً لطلب اعتماد تسوية. أنسب افتتاحية؟';o=rOpts('Dear Mr. Ahmed, I hope you are well. Please find below the reconciliation for your approval.',['Hey, approve this please.','Ahmed, urgent!!!','To whom it may concern, send money.']);} else if(level===2){q='طلب مرفق بأدب:';o=rOpts('Please find the report attached for your review.',['See file now.','I send you thing.','Open attached or else.']);} else {q='أنهيت إيميلاً تطلب فيه مستندات ناقصة قبل الإقفال. أنسب ختام؟';o=rOpts('Thank you for your support. Kind regards,',['Bye bye,','Send it or else,','Thanks!!!']);} }
-    else { if(level===1){q='سؤال «Tell me about yourself» يريد:';o=rOpts('ملخص خبرة ومهارات مرتبطة بالوظيفة',['قصة حياتك كاملة','راتبك فقط','شكوى من مديرك السابق']);} else if(level===2){q='عند سؤال عن خلاف مع مدير، الأفضل:';o=rOpts('مثال هادئ وحل مهني ونتيجة',['لوم المدير','إنكار أي خلاف','تفاصيل شخصية']);} else {q='سؤال ذكي تسأله بنهاية المقابلة:';o=rOpts('What are the key priorities for this role in the first 90 days?',['How many vacation days exactly?','Can I leave early daily?','Who was fired before me?']);} }
+    if(skillIdx===0){ if(level===1){q='Manager: "Our receivables doubled while sales grew 10%." ما المشكلة التي يشير لها؟';o=rOpts('التحصيل يتباطأ والسيولة محبوسة عند العملاء لفترة أطول',['المبيعات انهارت فجأة رغم نموها الظاهر في التقارير الشهرية','المخزون نفد تماماً فتوقفت المبيعات الآجلة للعملاء','رواتب الموظفين تأخرت بسبب نقص السيولة بالشركة']);} else if(level===2){q='Accrued expenses تعني:';o=rOpts('مصروفات مستحقة لم تُسدد بعد',['مصروفات مقدمة دُفعت مقدماً','إيرادات مقدمة من العملاء','أصول ثابتة مملوكة للشركة']);} else {q='Variance analysis تعني:';o=rOpts('تحليل الانحرافات عن الموازنة',['تسوية الحسابات البنكية الشهرية','جرد المخزون بالمستودعات','إقفال الحسابات نهاية السنة']);} }
+    else if(skillIdx===1){ if(level===1){q='أفضل بداية لتقديم نفسك مهنياً:';o=rOpts('I am an accountant with experience in inventory and cost control.',['I want a higher salary, better benefits and a shorter commute.','I graduated years ago and have worked in several companies.','I am a hard worker who can handle any task my manager assigns.']);} else if(level===2){q='جملة تصف إنجازاً:';o=rOpts('I reduced inventory discrepancies through monthly cycle counts.',['I was responsible for inventory counts and results improved over time.','I counted inventory every month and discrepancies became much lower.','I will reduce discrepancies through monthly cycle counts soon.']);} else {q='رد مهني عن نقطة ضعف:';o=rOpts('I am improving my financial reporting skills through structured training.',['I have no real weaknesses, as I always complete my work perfectly.','Under pressure I sometimes struggle, so I prefer roles without strict deadlines.','My manager would be better placed to answer that question about my weaknesses.']);} }
+    else if(skillIdx===2){ if(level===1){q='تكتب لمدير مالي لا تعرفه شخصياً لطلب اعتماد تسوية. أنسب افتتاحية؟';o=rOpts('Dear Mr. Ahmed, I hope you are well. Please find the reconciliation below for approval.',['Dear Mr. Ahmed, I am writing to ask why the reconciliation has not been approved yet today.','Hello Ahmed, attached is the reconciliation; kindly sign and return it to me today please.','To whom it may concern, please approve this reconciliation for our department urgently today.']);} else if(level===2){q='طلب مرفق بأدب:';o=rOpts('Please find the report attached for your review and comments.',['Attached is the report; please confirm receipt today.','I have attached the report; review and approve it today.','Please see the attached file and tell me if anything is missing.']);} else {q='أنهيت إيميلاً تطلب فيه مستندات ناقصة قبل الإقفال. أنسب ختام؟';o=rOpts('Thank you for your support. Kind regards,',['Thanks a lot for everything, see you soon,','Please send the missing documents immediately,','I remain waiting for the documents, with thanks,']);} }
+    else { if(level===1){q='سؤال «Tell me about yourself» يريد:';o=rOpts('ملخص خبرة ومهارات مرتبطة بالوظيفة المطلوبة',['قصة حياتك ومسيرتك التعليمية كاملة منذ التخرج','راتبك الحالي وتوقعاتك المالية فقط دون خبراتك','أسباب تركك لكل وظيفة سابقة بالتفصيل']);} else if(level===2){q='عند سؤال عن خلاف مع مدير، الأفضل:';o=rOpts('مثال هادئ وحل مهني ونتيجة واضحة منه',['لوم المدير أمام لجنة المقابلة بالتفصيل','إنكار حدوث أي خلاف مهني مع مدير سابق','ذكر تفاصيل شخصية عن المدير وطريقة إدارته']);} else {q='سؤال ذكي تسأله بنهاية المقابلة:';o=rOpts('What are the key priorities for this role in the first 90 days?',['How soon after joining would my salary package be reviewed?','How many vacation days would I receive during my first year?','Are working hours fixed and is overtime paid at extra rates?']);} }
   }
   return { axis:axisKey, axisName:axis.name, skill, lesson:axis.skills[skillIdx%4][1], level, q:frame+q, options:o.options, answer:o.answer, explain:'راجع مهارة «'+skill+'» في الدرس المرتبط، ثم أعد حلها بأرقام مختلفة حتى تثبت الطريقة لا الإجابة.' };
 }
@@ -1144,7 +4033,7 @@ function readyScore(answers){
 }
 
 
-// ===== مؤشر جاهزية المقابلة: محاكاة تكيفية =====
+// ===== محاكاة مقابلة — قياس الجاهزية: محاكاة تكيفية =====
 const INT_AXES=[
  {key:'tech',icon:'🧮',name:'محاسبة تقنية'},
  {key:'saudi',icon:'🇸🇦',name:'عملي سعودي'},
@@ -1153,285 +4042,802 @@ const INT_AXES=[
 ];
 // [axis, level, skill, question, correct, wrong1, wrong2, wrong3, model guidance]
 const INT_QS=[
-['tech',1,'الاستحقاق','سألك المدير: ليه نسجل مصروفاً لم يُدفع بعد؟ أفضل إجابة؟','لأن المصروف يخص الفترة، فيُثبت بمبدأ الاستحقاق ومقابلة الإيراد بالمصروف','لأن الفاتورة وصلت إلى الشركة، فيُسجل المصروف عند استلامها حتى لو كانت تخص فترة سابقة','لإظهار الالتزام في الميزانية، بينما يُحمّل المصروف على قائمة الدخل عند السداد الفعلي','لأنه سيُدفع في الفترة التالية، فيُثبت مقدماً ضمن مصروفات الفترة الحالية احتياطاً','اربط الإجابة بالمبدأ ثم مثال: إيجار ديسمبر يُثبت في ديسمبر حتى لو دُفع في يناير.'],
-['tech',1,'المخزون','ما الفرق العملي بين الجرد الدوري والمستمر؟','المستمر يحدّث المخزون وتكلفة البيع مع كل حركة، والدوري يعتمد على الجرد الفعلي بنهاية الفترة','الفرق في توقيت الجرد فقط، أما تكلفة البيع فتُحسب بالطريقة نفسها في النظامين','الدوري أدق لأنه يعتمد على الجرد الفعلي، بينما المستمر يعتمد على أرصدة النظام فقط','المستمر يحتاج جرداً فعلياً عند إغلاق السنة فقط، ولا حاجة لعدّ دوري خلال العام','اذكر أن الجرد الفعلي يظل رقابة ضرورية حتى مع النظام المستمر.'],
-['tech',1,'التسوية البنكية','وجدت فرقاً بين رصيد البنك والدفاتر. أول خطوة؟','مطابقة الحركات بنداً بنداً وتصنيف الفروق: توقيت أم خطأ أم قيد ناقص','تسجيل الفرق في حساب فروق تسوية مؤقت، ثم تحليله وتصنيفه في إقفال الشهر التالي','ترحيله إلى الشهر التالي إذا كان غير مؤثر، فقد يختفي مع ظهور حركات جديدة في الكشف','طلب كشف جديد من البنك واعتماد رصيده أساساً للتسوية دون مطابقة الحركات القديمة','أظهر منهجاً: تصنيف، مستند، قيد تصحيح، ثم متابعة البنود المعلقة.'],
-['tech',2,'تحليل الانحراف','المبيعات زادت لكن هامش الربح انخفض. كيف تحقق؟','أفكك الأثر: سعر، حجم، مزيج منتجات، تكلفة شراء وخصومات، ثم أقارن بالموازنة والفروع','أقارن إجمالي المبيعات بإجمالي التكلفة، فإذا ارتفعت التكلفة بنسبة أكبر أوصي برفع الأسعار','أركز على الخصومات الممنوحة للعملاء لأنها السبب الأقرب عادة لانخفاض الهامش','أنتظر نتائج الشهر التالي للتأكد أن الانخفاض ليس موسمياً قبل بدء التحليل التفصيلي','الإجابة القوية: تفكيك كمي، سبب جذري، توصية، ومتابعة أثر القرار.'],
-['tech',2,'الذمم المدينة','عميل كبير تأخر 90 يوماً. ماذا تفعل محاسبياً وإدارياً؟','أراجع العقد والمستندات، أتواصل بخطة سداد، أقيّم مخصص الخسائر الائتمانية وأصعّد للإدارة','أكوّن مخصصاً بكامل الرصيد بمجرد تجاوز التأخير تسعين يوماً دون دراسة وضع العميل','أوقف البيع الآجل لجميع عملاء الفرع مؤقتاً حتى تنخفض أرصدة الذمم المتأخرة','أعيد جدولة الرصيد بتاريخ استحقاق جديد حتى يعكس التقرير الاتفاق الأخير مع العميل','اجمع بين الرقابة والمخصص والتواصل التجاري دون إخفاء المخاطر.'],
-['tech',2,'الإقفال الشهري','كيف تضمن إقفالاً شهرياً سريعاً ودقيقاً؟','قائمة إقفال بمواعيد ومسؤولين، تسويات أولاً بأول، ومراجعة فروقات قبل الترحيل النهائي','نركز أعمال التسوية في الأيام الأخيرة حتى تكون البيانات مكتملة قبل بدء المراجعة','نرحل القيود الأساسية أولاً، ثم نعالج الفروقات غير المؤثرة بتسويات في الشهر التالي','نعتمد على خبرة الفريق وتوزيع البنود شفهياً، مع مراجعة نهائية من المحاسب الأقدم','تحدث عن checklist وcut-off ومسؤولية كل بند ومؤشر أيام الإقفال.'],
-['tech',3,'الحكم المهني','مديرك طلب تأجيل مصروف كبير لتحسين نتيجة الشهر. ردك؟','أوضح أثره على القوائم والمخاطر، وأقترح معالجة صحيحة أو إفصاحاً، ولا أوقّع على معالجة مضللة','أنفذ التأجيل ما دام القرار موثقاً من المدير، فهو المسؤول عن نتيجة الشهر','أرفض مناقشة الموضوع في الاجتماع وأطلب إحالته مباشرة إلى المراجع الخارجي','أؤجل الجزء الذي لم تصل فاتورته بعد، وأسجل الجزء الموثق بالمستندات فقط','كن هادئاً وحازماً: أثر رقمي، مرجع، بديل مشروع، وتوثيق القرار.'],
-['tech',3,'التدفق النقدي','الشركة رابحة لكنها تعاني نقص سيولة. تفسيرك؟','الربح استحقاقي؛ قد تكون السيولة محبوسة في ذمم ومخزون أو سداد التزامات أسرع من التحصيل','الربح المحقق يعني أن النقدية ستتوفر عند تحصيل المبيعات، فالمشكلة مؤقتة دائماً','غالباً يكون سبب الفجوة خطأ في تصنيف المصروفات بين التشغيل والاستثمار','الحل الأسرع هو تأجيل سداد الموردين حتى تتوازن النقدية مع الربح المحقق','اربط دورة التحويل النقدي بأيام التحصيل والمخزون والدفع.'],
-['tech',3,'الرقابة الداخلية','لاحظت أن نفس الموظف يستلم النقدية ويسجلها ويطابق البنك. الخطر والحل؟','ضعف فصل مهام يرفع خطر الخطأ والتلاعب؛ أفصل الاستلام والتسجيل والمطابقة مع مراجعة مستقلة','الخطر محدود إذا كان الموظف قديماً، وتكفي مراجعة رصيد النقدية نهاية كل شهر','نمنحه مكافأة رقابية ونطلب منه تقريراً أسبوعياً عن المقبوضات والمطابقات','نحوّل جميع المقبوضات إلى تحويلات بنكية ونلغي التعامل النقدي في الفروع تدريجياً','اذكر فصل المهام والاعتماد المزدوج والمراجعة المفاجئة.'],
-['saudi',1,'ضريبة القيمة المضافة','فاتورة عميل إجماليها 11,500 ريال شاملة الضريبة. كم قيمة الضريبة داخلها وكيف تشرحها؟','1,500 ريال: نقسم الإجمالي على 1.15 لاستخراج الصافي 10,000 ثم الضريبة هي الفرق','1,725 ريال: 15% من الإجمالي مباشرة','1,150 ريال','لا يمكن تحديدها بدقة دون معرفة صافي قيمة السلعة قبل إضافة الضريبة إليها','الخطأ الشائع أخذ 15% من الشامل؛ الصح استخراج الصافي أولاً.'],
-['saudi',1,'الفاتورة الإلكترونية','ما هدف الفوترة الإلكترونية من ZATCA؟','توثيق المعاملات بصيغة إلكترونية منظمة ورفع الامتثال والشفافية','تقليل عدد الفواتير الورقية وتسريع إصدارها للعملاء من نقاط البيع المختلفة','حساب الضريبة تلقائياً وتخفيض أخطاء الإقرارات دون تغيير طريقة توثيق المعاملات','أتمتة إصدار الفواتير بالكامل بحيث لا تحتاج الشركة إلى مراجعة محاسبية لها','اذكر التكامل والربط والمتطلبات الفنية دون ادعاء تفاصيل غير متأكد منها.'],
-['saudi',1,'الأجور','ما نظام حماية الأجور WPS باختصار؟','تحويل رواتب العاملين عبر قنوات معتمدة ورفع ملفات الأجور للتحقق من الالتزام','نظام لخصم اشتراكات التأمينات الاجتماعية وتحويل صافي الراتب إلى حساب الموظف','توثيق العلاقة التعاقدية بين المنشأة والعامل من خلال ملف الرواتب الشهري','نظام لصرف المكافآت والبدلات الإضافية مع الراتب الأساسي في موعد موحد','اربطه بالامتثال وحقوق العامل وتقليل النزاعات.'],
-['saudi',2,'إقرار الضريبة','ضريبة مخرجات 150 ألفاً ومدخلات قابلة للخصم 90 ألفاً. المستحق؟','60 ألف ريال','75 ألف ريال','45 ألف ريال','66 ألف ريال','اعرض المعادلة: مخرجات ناقص مدخلات قابلة للخصم، مع مراجعة شروط الخصم.'],
-['saudi',2,'ضريبة الاستقطاع','متى تظهر ضريبة الاستقطاع في عملك؟','عند دفع مبالغ معينة لجهات غير مقيمة مقابل خدمات أو عوائد، وتُستقطع وتُورّد حسب النوع','على رواتب الموظفين غير السعوديين عند تحويلها إلى حساباتهم خارج المملكة','على المبيعات المحلية للشركات عندما تتجاوز قيمة الفاتورة حداً معيناً','عند شراء بضاعة من مورد محلي وسداد قيمتها على دفعات مؤجلة','المفتاح: إقامة المستفيد وطبيعة الدفعة ونسبتها النظامية.'],
-['saudi',2,'نهاية الخدمة','ما الذي يحدد مكافأة نهاية الخدمة أساساً؟','مدة الخدمة والأجر وسبب انتهاء العلاقة وفق نظام العمل','قرار الإدارة وسياسة الشركة الداخلية، مع مراعاة مدة خدمة الموظف','رصيد الإجازات غير المستخدمة وعدد سنوات الخدمة، دون أثر لسبب انتهاء العلاقة','جنسية العامل ومدة خدمته، بينما لا يؤثر سبب انتهاء العقد في الاستحقاق','لا تحفظ رقماً واحداً؛ اذكر العوامل والرجوع لنظام العمل والعقد.'],
-['saudi',3,'الزكاة','كيف تشرح الفرق بين الزكاة وضريبة الدخل لمدير غير محاسب؟','الزكاة على الوعاء الزكوي للمنشآت الخاضعة، وضريبة الدخل على الربح الخاضع وفق قواعد مختلفة','كلاهما يُحسب على صافي الربح، لكن تختلف نسبتهما بحسب شكل المنشأة وملكيتها','الزكاة تُحسب على إيرادات المنشأة ومبيعاتها بعد خصم المصروفات التشغيلية','ضريبة الدخل تُطبق على المنشآت الأجنبية فقط، بينما تخضع المنشآت السعودية للزكاة وحدها','بسّط دون خلط: الأساس، الخاضع، والجهة ZATCA.'],
-['saudi',3,'الامتثال','اكتشفت خطأ في إقرار ضريبي سابق. تصرفك؟','أوثق الخطأ وأثره، أراجع الفترات المتأثرة، وأقترح التصحيح والإفصاح وفق الإجراءات','أنتظر إشعار الفحص من الهيئة، ثم أقدم التصحيح مع المستندات الداعمة دفعة واحدة','أعالج أثر الخطأ في إقرار الفترة الحالية حتى لا أعيد فتح فترات سابقة مقفلة','أراجع إعدادات النظام وأصححها للمستقبل، دون تعديل الإقرار السابق إذا كان الأثر محدوداً','الشفافية والتوثيق وتقليل الغرامات أهم من الإخفاء.'],
-['saudi',3,'التوطين والتأمينات','لماذا تهم المحاسب بيانات GOSI ونطاقات؟','لأنها تؤثر في تكلفة العمالة والامتثال والغرامات وتخطيط التوظيف','تؤثر في تقارير الموارد البشرية أساساً، بينما تنعكس محاسبياً في بند الرواتب فقط','تفيد في استكمال بيانات التقارير الإدارية، لكن أثرها المالي يظهر عند نهاية السنة فقط','تخص الموارد البشرية في المتابعة اليومية، ويراجعها المحاسب عند إعداد الموازنة السنوية فقط','اربط الامتثال بالتكلفة والمخاطر، لا بالإجراءات فقط.'],
-['english',1,'تقديم النفس','Interviewer: Tell me about yourself. Best opening?','I am an accountant with experience in inventory control, cost accounting, and branch reconciliations.','I am looking for a better salary and a more stable company for my future.','My English is still improving, but I can explain my accounting experience clearly.','I have no experience but I learn fast.','Structure: role, years, specialization, one achievement, why this job.'],
-['english',1,'نقاط القوة','What is your greatest strength?','I am detail-oriented, and I follow discrepancies until I find the root cause.','I am very accurate, so my reports usually need very little review.','I prefer working independently so I can finish reconciliations without interruption.','I am a hard worker and I always complete my tasks on time.','Give a strength plus evidence, not an adjective alone.'],
-['english',1,'سبب التقديم','Why do you want this position?','The role matches my experience in inventory and cost control, and I want to grow in financial reporting.','I am open to different companies, and this role looks suitable for me.','The company has a good reputation, and I expect the package to be competitive.','I want a new environment where I can have more responsibilities and support.','Connect your skills to their needs and a credible growth goal.'],
-['english',2,'إنجاز','Describe an achievement you are proud of.','I improved monthly cycle counts across branches, which helped identify inventory variances earlier.','I handled many inventory and reconciliation tasks during the monthly closing.','Our team improved the count process, and I supported the branches during closing.','I do not have one specific achievement, but my daily work is usually accurate.','Use STAR: situation, task, action, result. Add a number if truthful.'],
-['english',2,'الضغط','How do you handle tight deadlines?','I prioritize closing tasks, communicate risks early, and track progress against a checklist.','I work faster and focus on completing as many tasks as possible before the deadline.','I postpone smaller reports until after closing, even if they are delayed for several days.','I collect all the data first, then complete most of the work close to the deadline.','Show prioritization, communication, and control.'],
-['english',2,'خلاف مهني','Tell me about a disagreement at work.','I explained the variance with supporting documents, listened to the branch team, and we agreed on a correction plan.','I showed the documents in the meeting so everyone could see where the error was.','I usually accept the branch explanation to avoid delaying the monthly closing.','I communicated only by email until the branch corrected the difference.','Never blame; show facts, listening, resolution.'],
-['english',3,'نقطة ضعف','What is your weakness?','I used to focus too much on details, so now I set time limits and review material items first.','I do not have a major weakness that affects my accounting work.','Sometimes I spend too long checking small differences before moving to other tasks.','I am still improving my advanced Excel skills, especially complex formulas.','Choose a real, manageable weakness and the action you take.'],
-['english',3,'الراتب','What are your salary expectations?','I am open to discussing a fair package based on the role and responsibilities.','I am expecting a significant increase because this role has more responsibility.','I am flexible on salary if the role and working environment are suitable.','Salary is not my main priority; gaining experience is more important to me now.','Stay flexible without underselling yourself; ask about the full package.'],
-['english',3,'سؤال ختامي','Do you have any questions for us?','What are the key priorities for this role in the first three months?','What are the working hours, overtime policy, and annual leave entitlement?','How long was the previous accountant in this role, and why is it vacant now?','I think everything is clear, so I do not have further questions at this stage.','Ask about priorities, team, systems, and success measures.'],
-['behavior',1,'العمل الجماعي','فرع تأخر في إرسال الجرد قبل الإقفال. تصرفك؟','أتواصل مبكراً، أوضح الأثر والموعد، وأصعّد عند الحاجة مع توثيق','أنتظر حتى نهاية اليوم، فقد يرسل الفرع الجرد دون الحاجة إلى متابعة إضافية','أرسل تنبيهاً في مجموعة الفروع موضحاً اسم الفرع المتأخر لحثه على الإرسال سريعاً','أستخدم أرصدة الشهر الماضي مؤقتاً حتى تصل بيانات الجرد الفعلية من الفرع','تواصل، أثر، موعد، تصعيد مهني.'],
-['behavior',1,'الأخطاء','اكتشفت خطأك في تقرير أُرسل للإدارة. ماذا تفعل؟','أبلغ فوراً بالتصحيح والأثر وأرسل نسخة معدلة موثقة','أصحح الخطأ في التقرير التالي إذا لم يكن قد أثر في قرارات الإدارة بعد','أستبدل الملف بنسخة مصححة في المجلد المشترك حتى يعتمد الجميع الأرقام الصحيحة','أوضح أن البيانات الأصلية وصلتني من الفرع بصيغة أدت إلى حدوث الخطأ','الاعتراف السريع مع تصحيح يحمي الثقة.'],
-['behavior',1,'الأولويات','عندك إقفال وتقرير عاجل واجتماع في نفس اليوم. ترتيبك؟','أقيّم الأثر والمواعيد، أبدأ بالحرج، وأبلغ المعنيين بأي تعارض مبكراً','أبدأ بالمهام الأسرع إنجازاً لتقليل عدد البنود المفتوحة قبل الاجتماع','أعتذر عن الاجتماع برسالة قصيرة وأركز على الإقفال والتقرير العاجل','أوزع وقتي بالتساوي بين الإقفال والتقرير والاجتماع حتى لا يتأخر أي منها','اشرح معيار الأولوية والتواصل الاستباقي.'],
-['behavior',2,'السرية','زميل طلب راتب موظف آخر من النظام. ردك؟','أرفض بلطف لأنها بيانات سرية، وأوجهه للقناة الرسمية إن كان له حق','أشاركه الرقم شفهياً فقط ما دام يعمل في القسم نفسه ويحتاجه للمقارنة','أعطيه نطاقاً تقريبياً للراتب دون ذكر الرقم الدقيق حفاظاً على السرية','أرسله إلى مجموعة القسم حتى يتحقق الزملاء من صحة بيانات الرواتب','السرية حد مهني لا مجاملة فيه.'],
-['behavior',2,'التعلم','طلب منك نظام لم تستخدمه من قبل. خطتك؟','أتعلم الأساسيات، أجرب في بيئة آمنة، أوثق الخطوات، وأطلب مراجعة أول مخرجات','أؤكد أنني أستطيع التعامل معه اعتماداً على خبرتي في أنظمة محاسبية مشابهة','أطلب إسناد المهمة إلى زميل يعرف النظام حتى لا يتأخر العمل أثناء التعلم','أبدأ بتسجيل العمليات البسيطة على النظام الحي وأتعلم بقية الشاشات تدريجياً','صدق + خطة تعلم + رقابة على أول تطبيق.'],
-['behavior',2,'الضغط الأخلاقي','طلب منك توقيع محضر جرد لم تحضره. موقفك؟','لا أوقّع على ما لم أتحقق منه؛ أوثق ملاحظتي وأطلب إعادة عد أو اعتماداً بديلاً','أوقّع اعتماداً على مراجعة المحضر والمستندات، ما دام فريق الجرد معروفاً بالدقة','أوقّع مع الاحتفاظ بملاحظة شخصية بأنني لم أحضر الجرد فعلياً','أؤجل التوقيع إلى اليوم التالي حتى أراجع النتائج مع مدير الفرع','التوقيع شهادة، لا مجاملة إدارية.'],
-['behavior',3,'القيادة','فريقك يكرر نفس خطأ التسويات شهرياً. حلك؟','أحلل السبب الجذري، أبسط القالب والتعليمات، أدرب، وأتابع مؤشر أخطاء شهرياً','أربط تقييم الفريق بعدد أخطاء التسويات لتحفيزهم على تقليلها شهرياً','أراجع التسويات بنفسي قبل الترحيل وأصحح الأخطاء حتى لا يتأخر الإقفال','أعيد توزيع مهام التسويات على موظفين آخرين أكثر خبرة في الفروع','قائد يحل النظام لا يطارد الأشخاص فقط.'],
-['behavior',3,'إدارة المدير','مديرك يطلب تقريراً بصيغة تراها مضللة. كيف تعترض؟','أعرض الأثر والأرقام بهدوء وأقترح صيغة دقيقة تحقق هدفه دون تضليل','أنفذ الصيغة المطلوبة ما دامت الأرقام الأساسية صحيحة والمسؤولية على المدير','أوضح اعتراضـي في الاجتماع حتى يعرف الفريق سبب عدم اعتماد الصيغة','أرسل الصيغة المطلوبة مع نسخة تفصيلية إضافية توضح الأرقام بصورة مختلفة','اعتراض مهني: حقيقة، أثر، بديل.'],
-['behavior',3,'التطوير المهني','أين ترى نفسك بعد ثلاث سنوات؟','أطور خبرتي في التقارير والتحليل المالي وأتحمل مسؤولية إقفال وتحليل أوسع تدريجياً','أتولى إدارة القسم المالي خلال ثلاث سنوات اعتماداً على خبرتي الحالية في المخزون والتكاليف','أركز على عملي الحالي، وسأحدد خطوتي التالية حسب الفرص المتاحة داخل الشركة','أنتقل إلى شركة أكبر تمنحني مسمى وظيفياً أعلى ومسؤوليات أوسع','طموح واقعي مربوط بمهارات وخطوات.'],
+ [
+  "tech",
+  1,
+  "الاستحقاق",
+  "سألك المدير: ليه نسجل مصروفاً لم يُدفع بعد؟ أفضل إجابة؟",
+  "لأنه يخص الفترة الحالية، فيُثبت بالاستحقاق لمقابلة المصروف بإيراد الفترة، ويظهر التزاماً مستحقاً حتى يُسدد",
+  "لأن الفاتورة وصلت إلى الشركة، فيُسجل المصروف عند استلامها حتى لو كانت تخص فترة سابقة",
+  "لإظهار الالتزام في الميزانية، بينما يُحمّل المصروف على قائمة الدخل عند السداد الفعلي",
+  "لأنه سيُدفع في الفترة التالية، فيُثبت مقدماً ضمن مصروفات الفترة الحالية احتياطاً",
+  "اربط الإجابة بالمبدأ ثم مثال: إيجار ديسمبر يُثبت في ديسمبر حتى لو دُفع في يناير."
+ ],
+ [
+  "tech",
+  1,
+  "المخزون",
+  "ما الفرق العملي بين الجرد الدوري والمستمر؟",
+  "المستمر يحدّث المخزون وتكلفة البيع مع كل حركة بيع وشراء، والدوري يحسبهما من جرد فعلي شامل بنهاية الفترة المالية",
+  "الفرق في توقيت الجرد فقط، فتكلفة البيع تُستخرج بالمعادلة نفسها ولا تتأثر بتسجيل الحركات أولاً بأول",
+  "الدوري أدق لأنه يعتمد على العدّ الفعلي وحده، بينما المستمر يكتفي بأرصدة النظام دون جرد دوري للتحقق",
+  "المستمر يلغي الحاجة للجرد الفعلي إلا عند إغلاق السنة، لأن النظام يعرف الكمية والتكلفة لحظياً",
+  "اذكر أن الجرد الفعلي يظل رقابة ضرورية حتى مع النظام المستمر."
+ ],
+ [
+  "tech",
+  1,
+  "التسوية البنكية",
+  "وجدت فرقاً بين رصيد البنك والدفاتر. أول خطوة؟",
+  "أطابق الحركات بنداً بنداً وأصنّف الفرق: توقيت، خطأ تسجيل، أو قيد ناقص",
+  "تسجيل الفرق في حساب فروق تسوية مؤقت، ثم تحليله وتصنيفه في إقفال الشهر التالي",
+  "ترحيله إلى الشهر التالي إذا كان غير مؤثر، فقد يختفي مع ظهور حركات جديدة في الكشف",
+  "طلب كشف جديد من البنك واعتماد رصيده أساساً للتسوية دون مطابقة الحركات القديمة",
+  "أظهر منهجاً: تصنيف، مستند، قيد تصحيح، ثم متابعة البنود المعلقة."
+ ],
+ [
+  "tech",
+  2,
+  "تحليل الانحراف",
+  "المبيعات زادت لكن هامش الربح انخفض. كيف تحقق؟",
+  "أفكك أثر السعر والحجم والمزيج والتكلفة والخصومات، وأقارن بالموازنة والفروع",
+  "أقارن إجمالي المبيعات بإجمالي التكلفة، فإذا ارتفعت التكلفة بنسبة أكبر أوصي برفع الأسعار",
+  "أركز على الخصومات الممنوحة للعملاء لأنها السبب الأقرب عادة لانخفاض الهامش",
+  "أنتظر نتائج الشهر التالي للتأكد أن الانخفاض ليس موسمياً قبل بدء التحليل التفصيلي",
+  "الإجابة القوية: تفكيك كمي، سبب جذري، توصية، ومتابعة أثر القرار."
+ ],
+ [
+  "tech",
+  2,
+  "الذمم المدينة",
+  "عميل كبير تأخر 90 يوماً. ماذا تفعل محاسبياً وإدارياً؟",
+  "أراجع العقد ومستندات التسليم، أتفق مع العميل على خطة سداد موثقة، أقيّم مخصص الخسارة الائتمانية وأصعّد للإدارة",
+  "أكوّن مخصصاً بكامل الرصيد فور تجاوز تسعين يوماً، لأن التأخير وحده دليل كافٍ على عدم التحصيل",
+  "أوقف البيع الآجل لجميع عملاء الفرع مؤقتاً حتى تنخفض الذمم المتأخرة، ولو كان التأخير من عميل واحد",
+  "أعيد جدولة الرصيد بتاريخ استحقاق جديد حتى يختفي التأخير من تقرير الأعمار ويعكس الاتفاق الأخير",
+  "اجمع بين الرقابة والمخصص والتواصل التجاري دون إخفاء المخاطر."
+ ],
+ [
+  "tech",
+  2,
+  "الإقفال الشهري",
+  "كيف تضمن إقفالاً شهرياً سريعاً ودقيقاً؟",
+  "قائمة إقفال بمواعيد ومسؤولين، تسويات أولاً بأول، ومراجعة فروقات قبل الترحيل النهائي",
+  "نركز أعمال التسوية في الأيام الأخيرة حتى تكون البيانات مكتملة قبل بدء المراجعة",
+  "نرحل القيود الأساسية أولاً، ثم نعالج الفروقات غير المؤثرة بتسويات في الشهر التالي",
+  "نعتمد على خبرة الفريق وتوزيع البنود شفهياً، مع مراجعة نهائية من المحاسب الأقدم",
+  "تحدث عن checklist وcut-off ومسؤولية كل بند ومؤشر أيام الإقفال."
+ ],
+ [
+  "tech",
+  3,
+  "الحكم المهني",
+  "مديرك طلب تأجيل مصروف كبير لتحسين نتيجة الشهر. ردك؟",
+  "أوضح بالأرقام أثر التأجيل على الربح ومخاطره عند المراجعة، وأقترح معالجة صحيحة أو إفصاحاً، ولا أوقّع على معالجة مضللة",
+  "أنفذ التأجيل ما دام توجيه المدير موثقاً كتابة، فهو المسؤول عن نتيجة الشهر وعن قرار عرضها للإدارة",
+  "أرفض مناقشة الموضوع مع المدير في الاجتماع، وأطلب إحالته مباشرة إلى المراجع الخارجي لحسم المعالجة",
+  "أؤجل الجزء الذي لم تصل فاتورته بعد فقط، وأسجل الجزء الموثق بالمستندات لأنه وحده المستحق فعلياً",
+  "كن هادئاً وحازماً: أثر رقمي، مرجع، بديل مشروع، وتوثيق القرار."
+ ],
+ [
+  "tech",
+  3,
+  "التدفق النقدي",
+  "الشركة رابحة لكنها تعاني نقص سيولة. تفسيرك؟",
+  "الربح استحقاقي؛ السيولة قد تُحبس في ذمم ومخزون، أو تُسدد التزامات أسرع من تحصيل العملاء",
+  "الربح المحقق يعني أن النقدية ستتوفر حتماً عند تحصيل المبيعات، ففجوة السيولة مؤقتة ولا تحتاج تحليلاً",
+  "غالباً سبب الفجوة خطأ تصنيف بين مصروفات التشغيل والاستثمار، وتصحيح التصنيف يعيد السيولة إلى طبيعتها",
+  "الحل الأسرع تأجيل سداد الموردين جميعاً حتى تتوازن النقدية مع الربح، دون تغيير سياسات التحصيل والمخزون",
+  "اربط دورة التحويل النقدي بأيام التحصيل والمخزون والدفع."
+ ],
+ [
+  "tech",
+  3,
+  "الرقابة الداخلية",
+  "لاحظت أن نفس الموظف يستلم النقدية ويسجلها ويطابق البنك. الخطر والحل؟",
+  "ضعف فصل مهام يرفع خطر الخطأ والتلاعب؛ أفصل الاستلام والتسجيل والمطابقة بمراجعة مستقلة",
+  "الخطر محدود إذا كان الموظف قديماً وموثوقاً، وتكفي مراجعة رصيد النقدية وكشف البنك نهاية كل شهر",
+  "نبقي المهام عنده لخبرته، ونطلب منه تقريراً أسبوعياً بالمقبوضات والمطابقات يعتمده بنفسه قبل الإرسال",
+  "نحوّل المقبوضات كلها إلى تحويلات بنكية ونلغي النقدية تدريجياً، فيزول الخطر دون تغيير مهام الموظف",
+  "اذكر فصل المهام والاعتماد المزدوج والمراجعة المفاجئة."
+ ],
+ [
+  "saudi",
+  1,
+  "ضريبة القيمة المضافة",
+  "فاتورة عميل إجماليها 11,500 ريال شاملة الضريبة. كم قيمة الضريبة داخلها وكيف تشرحها؟",
+  "1,500 ريال: نقسم الإجمالي الشامل 11,500 على 1.15 فنحصل على الصافي 10,000، والفرق بينهما هو الضريبة",
+  "1,725 ريال: أحسب 15% من الإجمالي الشامل 11,500 مباشرة لأن الضريبة نسبة من قيمة الفاتورة النهائية التي يدفعها العميل عند السداد",
+  "1,150 ريال: أطبق 10% على الإجمالي الشامل باعتبارها النسبة المخفضة المعمول بها على مبيعات التجزئة للعملاء الأفراد",
+  "لا يمكن تحديدها دون معرفة صافي السلعة قبل الضريبة، لأن الإجمالي الشامل وحده لا يكفي لاستخراج قيمة الضريبة منه",
+  "الخطأ الشائع أخذ 15% من الشامل؛ الصح استخراج الصافي أولاً."
+ ],
+ [
+  "saudi",
+  1,
+  "الفاتورة الإلكترونية",
+  "ما هدف الفوترة الإلكترونية من ZATCA؟",
+  "توثيق المعاملات بصيغة إلكترونية منظمة ورفع الامتثال والشفافية",
+  "تقليل عدد الفواتير الورقية وتسريع إصدارها للعملاء من نقاط البيع المختلفة",
+  "حساب الضريبة تلقائياً وتخفيض أخطاء الإقرارات دون تغيير طريقة توثيق المعاملات",
+  "أتمتة إصدار الفواتير بالكامل بحيث لا تحتاج الشركة إلى مراجعة محاسبية لها",
+  "اذكر التكامل والربط والمتطلبات الفنية دون ادعاء تفاصيل غير متأكد منها."
+ ],
+ [
+  "saudi",
+  1,
+  "الأجور",
+  "ما نظام حماية الأجور WPS باختصار؟",
+  "تحويل الرواتب عبر قنوات معتمدة ورفع ملفات الأجور للتحقق من الالتزام",
+  "نظام لخصم اشتراكات التأمينات الاجتماعية وتحويل صافي الراتب إلى حساب الموظف",
+  "توثيق العلاقة التعاقدية بين المنشأة والعامل من خلال ملف الرواتب الشهري",
+  "نظام لصرف المكافآت والبدلات الإضافية مع الراتب الأساسي في موعد موحد",
+  "اربطه بالامتثال وحقوق العامل وتقليل النزاعات."
+ ],
+ [
+  "saudi",
+  2,
+  "إقرار الضريبة",
+  "ضريبة مخرجات 150 ألفاً ومدخلات قابلة للخصم 90 ألفاً. المستحق؟",
+  "60 ألف ريال",
+  "75 ألف ريال",
+  "45 ألف ريال",
+  "66 ألف ريال",
+  "اعرض المعادلة: مخرجات ناقص مدخلات قابلة للخصم، مع مراجعة شروط الخصم."
+ ],
+ [
+  "saudi",
+  2,
+  "ضريبة الاستقطاع",
+  "متى تظهر ضريبة الاستقطاع في عملك؟",
+  "عند الدفع لغير مقيمين مقابل خدمات أو عوائد، فتُستقطع وتُورّد حسب نوعها النظامي",
+  "على رواتب الموظفين غير السعوديين عند تحويلها إلى حساباتهم خارج المملكة",
+  "على المبيعات المحلية للشركات عندما تتجاوز قيمة الفاتورة حداً معيناً",
+  "عند شراء بضاعة من مورد محلي وسداد قيمتها على دفعات مؤجلة",
+  "المفتاح: إقامة المستفيد وطبيعة الدفعة ونسبتها النظامية."
+ ],
+ [
+  "saudi",
+  2,
+  "نهاية الخدمة",
+  "ما الذي يحدد مكافأة نهاية الخدمة أساساً؟",
+  "مدة الخدمة والأجر وسبب انتهاء العلاقة وفق نظام العمل",
+  "قرار الإدارة وسياسة الشركة الداخلية، مع مراعاة مدة خدمة الموظف",
+  "رصيد الإجازات غير المستخدمة وعدد سنوات الخدمة، دون أثر لسبب انتهاء العلاقة",
+  "جنسية العامل ومدة خدمته، بينما لا يؤثر سبب انتهاء العقد في الاستحقاق",
+  "لا تحفظ رقماً واحداً؛ اذكر العوامل والرجوع لنظام العمل والعقد."
+ ],
+ [
+  "saudi",
+  3,
+  "الزكاة",
+  "كيف تشرح الفرق بين الزكاة وضريبة الدخل لمدير غير محاسب؟",
+  "الزكاة على الوعاء الزكوي، وضريبة الدخل على الربح الخاضع، ولكلٍّ قواعده المختلفة",
+  "كلاهما يُحسب على صافي الربح، لكن تختلف نسبتهما بحسب شكل المنشأة وملكيتها",
+  "الزكاة تُحسب على إيرادات المنشأة ومبيعاتها بعد خصم المصروفات التشغيلية",
+  "ضريبة الدخل تُطبق على المنشآت الأجنبية فقط، بينما تخضع المنشآت السعودية للزكاة وحدها",
+  "بسّط دون خلط: الأساس، الخاضع، والجهة ZATCA."
+ ],
+ [
+  "saudi",
+  3,
+  "الامتثال",
+  "اكتشفت خطأ في إقرار ضريبي سابق. تصرفك؟",
+  "أوثق الخطأ وأثره، أراجع الفترات المتأثرة، وأقترح التصحيح والإفصاح وفق الإجراءات",
+  "أنتظر إشعار الفحص من الهيئة، ثم أقدم التصحيح مع المستندات الداعمة دفعة واحدة",
+  "أعالج أثر الخطأ في إقرار الفترة الحالية حتى لا أعيد فتح فترات سابقة مقفلة",
+  "أراجع إعدادات النظام وأصححها للمستقبل، دون تعديل الإقرار السابق إذا كان الأثر محدوداً",
+  "الشفافية والتوثيق وتقليل الغرامات أهم من الإخفاء."
+ ],
+ [
+  "saudi",
+  3,
+  "التوطين والتأمينات",
+  "لماذا تهم المحاسب بيانات GOSI ونطاقات؟",
+  "لأنها تؤثر في تكلفة العمالة والامتثال والغرامات وتخطيط التوظيف بالمنشأة",
+  "تؤثر في تقارير الموارد البشرية أساساً، بينما تنعكس محاسبياً في بند الرواتب فقط",
+  "تفيد في استكمال بيانات التقارير الإدارية، لكن أثرها المالي يظهر عند نهاية السنة فقط",
+  "تخص الموارد البشرية في المتابعة اليومية، ويراجعها المحاسب عند إعداد الموازنة السنوية فقط",
+  "اربط الامتثال بالتكلفة والمخاطر، لا بالإجراءات فقط."
+ ],
+ [
+  "english",
+  1,
+  "تقديم النفس",
+  "Interviewer: Tell me about yourself. Best opening?",
+  "I am an accountant experienced in inventory control, cost accounting, and branch reconciliations.",
+  "I am looking for a better salary and a more stable company where I can build my long-term future.",
+  "My English is still improving, but I can explain my accounting experience and daily work clearly.",
+  "I do not have direct experience in this exact role yet, but I learn new systems and tasks quickly.",
+  "Structure: role, years, specialization, one achievement, why this job."
+ ],
+ [
+  "english",
+  1,
+  "نقاط القوة",
+  "What is your greatest strength?",
+  "I am detail-oriented, and I follow discrepancies until I find the root cause.",
+  "I am very accurate, so my reports usually need very little review.",
+  "I prefer working independently so I can finish reconciliations without interruption.",
+  "I am a hard worker and I always complete my tasks on time.",
+  "Give a strength plus evidence, not an adjective alone."
+ ],
+ [
+  "english",
+  1,
+  "سبب التقديم",
+  "Why do you want this position?",
+  "It matches my inventory and cost-control experience across branches, and I want to grow in financial reporting and analysis.",
+  "I am open to different companies, and this role looks suitable for the experience I have built so far.",
+  "The company has a good reputation, and I expect the overall package to be competitive for this level.",
+  "I want a new environment where I can take on more responsibilities with stronger management support.",
+  "Connect your skills to their needs and a credible growth goal."
+ ],
+ [
+  "english",
+  2,
+  "إنجاز",
+  "Describe an achievement you are proud of.",
+  "I improved monthly cycle counts across branches, helping identify inventory variances earlier.",
+  "I handled many inventory counts and reconciliation tasks for several branches during the monthly closing.",
+  "Our team improved the branch count process, and I supported the teams with follow-up during closing.",
+  "I do not have one specific achievement to highlight, but my daily work is usually accurate and on time.",
+  "Use STAR: situation, task, action, result. Add a number if truthful."
+ ],
+ [
+  "english",
+  2,
+  "الضغط",
+  "How do you handle tight deadlines?",
+  "I prioritize closing tasks, communicate risks early, and track progress against a checklist.",
+  "I work faster and focus on completing as many tasks as possible before the deadline.",
+  "I postpone smaller reports until after closing, even if they are delayed for several days.",
+  "I collect all the data first, then complete most of the work close to the deadline.",
+  "Show prioritization, communication, and control."
+ ],
+ [
+  "english",
+  2,
+  "خلاف مهني",
+  "Tell me about a disagreement at work.",
+  "I explained the variance with documents, listened to the branch team, and agreed a correction plan.",
+  "I showed the supporting documents in the meeting so everyone could see exactly where the error was.",
+  "I usually accept the branch team's explanation to avoid delaying the monthly closing and creating conflict.",
+  "I communicated only by email until the branch corrected the difference and confirmed the final balance.",
+  "Never blame; show facts, listening, resolution."
+ ],
+ [
+  "english",
+  3,
+  "نقطة ضعف",
+  "What is your weakness?",
+  "I can focus too much on details, so I set time limits and review material items first.",
+  "I do not have a major weakness that affects my accounting work or the quality of my monthly reports.",
+  "Sometimes I spend too long checking small differences before moving on to other closing tasks and reports.",
+  "I am still improving my advanced Excel skills, especially complex formulas used in variance analysis.",
+  "Choose a real, manageable weakness and the action you take."
+ ],
+ [
+  "english",
+  3,
+  "الراتب",
+  "What are your salary expectations?",
+  "I am open to discussing a fair package based on the role and responsibilities.",
+  "I am expecting a significant increase because this role has more responsibility.",
+  "I am flexible on salary if the role and working environment are suitable.",
+  "Salary is not my main priority; gaining experience is more important to me now.",
+  "Stay flexible without underselling yourself; ask about the full package."
+ ],
+ [
+  "english",
+  3,
+  "سؤال ختامي",
+  "Do you have any questions for us?",
+  "What are the key priorities for this role in the first three months?",
+  "What are the working hours, overtime policy, and annual leave entitlement?",
+  "How long was the previous accountant in this role, and why is it vacant now?",
+  "I think everything is clear, so I do not have further questions at this stage.",
+  "Ask about priorities, team, systems, and success measures."
+ ],
+ [
+  "behavior",
+  1,
+  "العمل الجماعي",
+  "فرع تأخر في إرسال الجرد قبل الإقفال. تصرفك؟",
+  "أتواصل مبكراً مع صاحب المهمة، أوضح أثر التأخير على الإقفال والموعد النهائي، وأصعّد عند الحاجة مع توثيق المتابعة",
+  "أنتظر حتى نهاية اليوم، فقد يرسل الفرع الجرد دون الحاجة إلى متابعة إضافية",
+  "أرسل تنبيهاً في مجموعة الفروع موضحاً اسم الفرع المتأخر لحثه على الإرسال سريعاً",
+  "أستخدم أرصدة الشهر الماضي مؤقتاً حتى تصل بيانات الجرد الفعلية من الفرع",
+  "تواصل، أثر، موعد، تصعيد مهني."
+ ],
+ [
+  "behavior",
+  1,
+  "الأخطاء",
+  "اكتشفت خطأك في تقرير أُرسل للإدارة. ماذا تفعل؟",
+  "أبلغ مديري فوراً بالخطأ وأثره، وأرسل نسخة معدلة موثقة لمن وصلهم التقرير",
+  "أصحح الخطأ في التقرير التالي إذا لم يكن قد أثر في قرارات الإدارة بعد",
+  "أستبدل الملف بنسخة مصححة في المجلد المشترك حتى يعتمد الجميع الأرقام الصحيحة",
+  "أوضح أن البيانات الأصلية وصلتني من الفرع بصيغة أدت إلى حدوث الخطأ",
+  "الاعتراف السريع مع تصحيح يحمي الثقة."
+ ],
+ [
+  "behavior",
+  1,
+  "الأولويات",
+  "عندك إقفال وتقرير عاجل واجتماع في نفس اليوم. ترتيبك؟",
+  "أقيّم الأثر والمواعيد، أبدأ بالحرج، وأبلغ المعنيين بأي تعارض مبكراً",
+  "أبدأ بالمهام الأسرع إنجازاً لتقليل عدد البنود المفتوحة قبل الاجتماع",
+  "أعتذر عن الاجتماع برسالة قصيرة وأركز على الإقفال والتقرير العاجل",
+  "أوزع وقتي بالتساوي بين الإقفال والتقرير والاجتماع حتى لا يتأخر أي منها",
+  "اشرح معيار الأولوية والتواصل الاستباقي."
+ ],
+ [
+  "behavior",
+  2,
+  "السرية",
+  "زميل طلب راتب موظف آخر من النظام. ردك؟",
+  "أرفض بلطف لأنها بيانات سرية، وأوجهه للقناة الرسمية إن كان له حق",
+  "أشاركه الرقم شفهياً فقط ما دام يعمل في القسم نفسه ويحتاجه للمقارنة",
+  "أعطيه نطاقاً تقريبياً للراتب دون ذكر الرقم الدقيق حفاظاً على السرية",
+  "أرسله إلى مجموعة القسم حتى يتحقق الزملاء من صحة بيانات الرواتب",
+  "السرية حد مهني لا مجاملة فيه."
+ ],
+ [
+  "behavior",
+  2,
+  "التعلم",
+  "طلب منك نظام لم تستخدمه من قبل. خطتك؟",
+  "أتعلم الأساسيات، أجرب في بيئة آمنة، أوثق الخطوات، وأطلب مراجعة أول مخرجات",
+  "أؤكد أنني أستطيع التعامل معه اعتماداً على خبرتي في أنظمة محاسبية مشابهة",
+  "أطلب إسناد المهمة إلى زميل يعرف النظام حتى لا يتأخر العمل أثناء التعلم",
+  "أبدأ بتسجيل العمليات البسيطة على النظام الحي وأتعلم بقية الشاشات تدريجياً",
+  "صدق + خطة تعلم + رقابة على أول تطبيق."
+ ],
+ [
+  "behavior",
+  2,
+  "الضغط الأخلاقي",
+  "طلب منك توقيع محضر جرد لم تحضره. موقفك؟",
+  "لا أوقّع على ما لم أتحقق منه؛ أوثق ملاحظتي وأطلب إعادة عد أو اعتماداً بديلاً",
+  "أوقّع اعتماداً على مراجعة المحضر والمستندات، ما دام فريق الجرد معروفاً بالدقة",
+  "أوقّع مع الاحتفاظ بملاحظة شخصية بأنني لم أحضر الجرد فعلياً",
+  "أؤجل التوقيع إلى اليوم التالي حتى أراجع النتائج مع مدير الفرع",
+  "التوقيع شهادة، لا مجاملة إدارية."
+ ],
+ [
+  "behavior",
+  3,
+  "القيادة",
+  "فريقك يكرر نفس خطأ التسويات شهرياً. حلك؟",
+  "أحلل السبب، أبسط القالب والتعليمات، أدرب، وأتابع مؤشر الأخطاء",
+  "أربط تقييم الفريق بعدد أخطاء التسويات لتحفيزهم على تقليلها شهرياً",
+  "أراجع التسويات بنفسي قبل الترحيل وأصحح الأخطاء حتى لا يتأخر الإقفال",
+  "أعيد توزيع مهام التسويات على موظفين آخرين أكثر خبرة في الفروع",
+  "قائد يحل النظام لا يطارد الأشخاص فقط."
+ ],
+ [
+  "behavior",
+  3,
+  "إدارة المدير",
+  "مديرك يطلب تقريراً بصيغة تراها مضللة. كيف تعترض؟",
+  "أعرض الأثر والأرقام بهدوء وأقترح صيغة دقيقة تحقق هدفه دون تضليل",
+  "أنفذ الصيغة المطلوبة ما دامت الأرقام الأساسية صحيحة والمسؤولية على المدير",
+  "أوضح اعتراضـي في الاجتماع حتى يعرف الفريق سبب عدم اعتماد الصيغة",
+  "أرسل الصيغة المطلوبة مع نسخة تفصيلية إضافية توضح الأرقام بصورة مختلفة",
+  "اعتراض مهني: حقيقة، أثر، بديل."
+ ],
+ [
+  "behavior",
+  3,
+  "التطوير المهني",
+  "أين ترى نفسك بعد ثلاث سنوات؟",
+  "أطور خبرتي في التقارير والتحليل المالي وأتحمل مسؤولية إقفال أوسع تدريجياً",
+  "أتولى إدارة القسم المالي خلال ثلاث سنوات اعتماداً على خبرتي الحالية في المخزون والتكاليف",
+  "أركز على عملي الحالي، وسأحدد خطوتي التالية حسب الفرص المتاحة داخل الشركة",
+  "أنتقل إلى شركة أكبر تمنحني مسمى وظيفياً أعلى ومسؤوليات أوسع",
+  "طموح واقعي مربوط بمهارات وخطوات."
+ ]
 ];
 // Interview extra bank: 36 new interview MCQs (4 axes x 3 levels x 3 per axis-level).
 // Format: ['axis', level, 'skill', 'question', 'correct', 'wrong1', 'wrong2', 'wrong3', 'model guidance']
 const INT_EXTRA = [
-  // ===== tech / level 1 =====
-  ['tech', 1, 'تسوية البنك', 'رصيد كشف البنك 182,500 ريال، وهناك إيداع بالطريق 12,000 وشيكات صادرة لم تُصرف 9,500 ومصاريف بنكية 500 لم تُسجل بالدفاتر. سألك مديرك: ما رصيد النقدية الصحيح بنهاية الشهر، وما القيد المطلوب؟',
-    'الرصيد المعدّل 185,000 ريال (182,500 + 12,000 - 9,500)، وأسجل قيدًا بالمصاريف البنكية 500 فقط؛ الإيداع بالطريق والشيكات المعلقة فروق توقيت لا قيود لها',
-    'الرصيد 185,500 ريال، وأسجل قيدًا بالإيداع بالطريق لأنه لم يظهر في الكشف بعد',
-    'الرصيد 182,500 ريال كما في كشف البنك، وأعدّل الدفاتر بالفرق كاملًا بقيد واحد',
-    'الرصيد 180,000 ريال، لأن الإيداع بالطريق يُخصم والشيكات المعلقة تُضاف عند التسوية',
-    'اشرح بترتيب: ابدأ من رصيد الكشف، عالج فروق التوقيت، ثم حدّد ما يحتاج قيدًا في الدفاتر وما لا يحتاج، واذكر متابعة البنود المعلقة في الشهر التالي.'],
-  ['tech', 1, 'الجرد والعجز', 'أظهر جرد فرع عجزًا في صنف عالي القيمة بقيمة 40,000 ريال. مدير الفرع يطلب اعتماد تسوية العجز فورًا لإغلاق الشهر. ما تسلسل عملك الصحيح قبل أي قيد؟',
-    'أوقف التسوية مؤقتًا: أتحقق من عدّ ثانٍ مستقل، وأراجع التحويلات بين الفروع وحركات الصرف والاستلام حول تاريخ الجرد وأخطاء وحدة القياس، ثم أوثّق السبب وأرفع النتيجة للاعتماد قبل القيد',
-    'أعتمد العجز فورًا لأن الجرد الفعلي هو الحقيقة، وأبحث عن السبب في الشهر التالي إن تكرر',
-    'أحمّل العجز على تكلفة مبيعات الفرع نفسه فوراً، ثم أراجع أسبابه بعد إغلاق الشهر إذا تكرر في الجرد التالي',
-    'أعدّل الكمية في النظام دون قيد محاسبي حتى لا يظهر العجز في قائمة الدخل',
-    'المدير يختبر ضبطك لا سرعتك: إعادة عدّ، مراجعة مستندات الحركة والقطع الزمني، توثيق، اعتماد، ثم قيد. لا تسوية بلا سبب موثق.'],
-  ['tech', 1, 'المطابقة الثلاثية', 'فاتورة مورد بـ 57,500 ريال شاملة الضريبة، وأمر الشراء وسند الاستلام بـ 50,000 قبل الضريبة، لكن سعر الوحدة في الفاتورة أعلى من أمر الشراء بنسبة 4%. المورد يطالب بالسداد. ماذا تفعل؟',
-    'أوقف السداد عن الجزء المختلف فيه، وأطابق الفاتورة مع أمر الشراء وسند الاستلام، وأطلب من المشتريات تأكيد السعر أو فاتورة مصححة/إشعار دائن بالفرق، وأسجل الالتزام بالسعر المعتمد فقط',
-    'أسدد كامل الفاتورة حفاظًا على استمرار التوريد، وأطالب المورد لاحقًا بإشعار دائن بقيمة فرق السعر',
-    'أسدد مبلغ أمر الشراء وأتجاهل الفاتورة دون إبلاغ المورد أو المشتريات',
-    'أرفض الفاتورة كلها وأعيد البضاعة رغم استلامها واستخدامها فعليًا',
-    'اذكر المطابقة الثلاثية بالاسم، وفرّق بين الجزء المستحق والجزء المتنازع عليه، وبيّن من يملك اعتماد تغيير السعر (المشتريات لا المحاسبة).'],
-
-  // ===== tech / level 2 =====
-  ['tech', 2, 'القطع الزمني والاستحقاق', 'في إغلاق ديسمبر: فاتورة كهرباء ديسمبر 18,000 ريال وصلت في يناير، وتأمين سنوي 60,000 دُفع في 1 أكتوبر ويغطي 12 شهرًا. ما أثر ذلك على مصروفات ديسمبر والأرصدة الختامية؟',
-    'أستحق كهرباء ديسمبر 18,000 رغم وصول الفاتورة في يناير، وأحمّل 3 أشهر تأمين فقط (15,000) على الفترة، فيبقى مصروف مدفوع مقدمًا 45,000 والتزام مستحق 18,000',
-    'لا أسجل الكهرباء لأن الفاتورة وصلت في يناير، وأحمّل التأمين كاملًا عند الدفع في أكتوبر',
-    'أستحق الكهرباء 18,000 وأحمّل التأمين كاملًا 60,000 في ديسمبر لتصفية الحساب قبل نهاية السنة',
-    'أسجل الكهرباء عند السداد في يناير، وأبقي التأمين كله مدفوعًا مقدمًا حتى نهاية التغطية',
-    'اربط إجابتك بمبدأ الاستحقاق والقطع الزمني: تاريخ الاستهلاك لا تاريخ الفاتورة أو الدفع، واذكر الحسابين المقابلين (مستحق/مدفوع مقدمًا).'],
-  ['tech', 2, 'الذمم المدينة والمخصص', 'عميل مدين بـ 300,000 ريال منذ 8 أشهر، سدد 50,000 مؤخرًا دون تحديد فواتير، وينازع في فاتورة بـ 40,000 بسبب نقص تسليم لم يُحسم. كيف تعالج السداد والمخصص وتقرير الأعمار؟',
-    'أخصص السداد وفق اتفاق العميل أو لأقدم فواتير غير متنازع عليها بعد التأكد منه، وأفصل الفاتورة المتنازع عليها للمتابعة مع المبيعات والمستودع، وأبني المخصص على العمر وقابلية التحصيل الفعلية لا على نسبة ثابتة، مع تصعيد التحصيل موثقًا',
-    'أخصم السداد من الفاتورة المتنازع عليها لإغلاقها وإنهاء الخلاف',
-    'أكوّن مخصصًا بكامل الرصيد المتبقي لأن الدين تجاوز 6 أشهر',
-    'أعيد جدولة الرصيد كاملًا بتاريخ استحقاق جديد بعد السداد الجزئي، وأتابع العميل على أساس الجدولة الجديدة',
-    'بيّن ثلاث خطوات منفصلة: تخصيص السداد، معالجة النزاع بمستنداته، وتقدير الخسارة الائتمانية المتوقعة بناءً على أدلة لا على العمر وحده.'],
-  ['tech', 2, 'الأصول الثابتة', 'أنفقت الشركة 90,000 ريال على عمرة شاملة لمعدة أطالت عمرها الإنتاجي 5 سنوات إضافية، و20,000 على صيانة دورية معتادة في نفس الشهر. كيف تعالج المبلغين؟',
-    'أرسمل العمرة 90,000 لأنها أطالت العمر الإنتاجي وأراجع العمر المتبقي ومصروف الإهلاك مستقبلًا، وأحمّل الصيانة الدورية 20,000 مصروفًا في الفترة لأنها تحافظ على الحالة المعتادة فقط',
-    'أرسمل المبلغين معًا لأنهما يخصان نفس المعدة وتجاوزا حد الأهمية',
-    'أحمّل المبلغين مصروفًا لأن المعدة أصل قديم مسجل من قبل',
-    'أرسمل الصيانة الدورية وأحمّل العمرة مصروفًا لأنها لا تضيف أصلًا جديدًا منفصلًا',
-    'معيارك: هل زادت المنافع المستقبلية أو العمر الإنتاجي؟ اذكر أثر الرسملة على الإهلاك اللاحق وتوثيق التقييم الفني.'],
-
-  // ===== tech / level 3 =====
-  ['tech', 3, 'تحليل هامش الربح', 'المبيعات ارتفعت 10% لكن هامش الربح الإجمالي نزل من 28% إلى 22%. مديرك يطلب تفسيرًا قبل اجتماع الإدارة. ما منهج تحليلك؟',
-    'أفكك الانخفاض إلى أثر سعر البيع، وتكلفة الشراء، ومزيج المنتجات والفروع، والخصومات، وعجز الجرد والتالف، وأقارن على مستوى الصنف والفرع بالفترة السابقة والموازنة، ثم أعرض الأسباب مرتبة بالأثر الريالي مع إجراءات مقترحة',
-    'أكتفي بذكر أن التكاليف ارتفعت عمومًا لأن المبيعات نفسها ارتفعت',
-    'أراجع تصنيف بعض مصروفات الشحن والمناولة بين تكلفة المبيعات والمصروفات التشغيلية لتوضيح الهامش بصورة أدق',
-    'أقارن إجمالي المبيعات بإجمالي المشتريات فقط وأستنتج أن السبب هو زيادة الشراء',
-    'المدير يريد تحليل تباين لا وصفًا: سعر، تكلفة، مزيج، خصم، هالك — كل سبب برقم، ثم توصية قابلة للتنفيذ ومسؤول عنها.'],
-  ['tech', 3, 'الربح والتدفق النقدي', 'صافي ربح السنة 400,000 ريال لكن النقدية انخفضت. زادت الذمم المدينة 350,000 والمخزون 300,000 والدائنون 100,000، والإهلاك 80,000. فسّر للإدارة أين ذهبت النقدية.',
-    'التدفق التشغيلي تقريبًا سالب 70,000 (400,000 + 80,000 إهلاك - 350,000 ذمم - 300,000 مخزون + 100,000 دائنين)؛ الربح محبوس في رأس المال العامل، وأوصي بتسريع التحصيل وضبط الشراء وربط حدود الائتمان بالسداد',
-    'النقدية انخفضت لأن الإهلاك مصروف نقدي كبير استهلك السيولة',
-    'الربح غير حقيقي ما دامت النقدية انخفضت، ويجب عكس قيود المبيعات الآجلة',
-    'الحل هو إطالة فترة سداد الموردين بصورة عامة حتى تستعيد الشركة توازنها النقدي خلال الربع التالي',
-    'اشرح الفرق بين الاستحقاق والنقد، وابنِ الجسر الرقمي من الربح إلى التدفق، ثم قدّم إجراءات على الذمم والمخزون لا حلولًا محاسبية شكلية.'],
-  ['tech', 3, 'التحويلات بين الفروع', 'فرع حوّل بضاعة لفرع آخر في 30 ديسمبر بسعر تحويل أعلى من التكلفة، ووصلت في 2 يناير. الفرع المرسل سجلها مبيعات، والمستلم لم يسجل شيئًا. ما المعالجة الصحيحة عند إغلاق السنة؟',
-    'ليست مبيعات خارجية: ألغي أثر البيع الداخلي وربحه، وأثبت البضاعة مخزونًا بالطريق بالتكلفة ضمن مخزون الشركة في 31 ديسمبر، وأطابق حسابي الفرعين حتى لا تُحذف البضاعة أو تتكرر',
-    'أبقيها مبيعات للفرع المرسل لأن البضاعة خرجت من مستودعه فعليًا قبل نهاية السنة',
-    'أحذفها من مخزون الفرعين معًا لأنها لم تكن في أي مستودع يوم الجرد',
-    'أثبتها مخزونًا لدى الفرع المستلم بسعر التحويل شاملًا الربح الداخلي',
-    'ركّز على جوهر العملية: انتقال داخلي لا يخلق إيرادًا، والقطع الزمني يبقيها أصلًا للشركة بالتكلفة، مع مطابقة الحسابات الجارية بين الفروع.'],
-
-  // ===== saudi / level 1 =====
-  ['saudi', 1, 'ضريبة القيمة المضافة - المدخلات', 'فاتورة مورد بـ 115,000 ريال شاملة ضريبة القيمة المضافة 15%، لكنها لا تحمل الرقم الضريبي للمورد ولا كلمة فاتورة ضريبية. المحاسب السابق خصم 15,000 مدخلات. ما موقفك قبل تقديم الإقرار؟',
-    'لا أعتمد خصم المدخلات بهذه الفاتورة؛ أطلب فاتورة ضريبية مستوفية البيانات ومنها الرقم الضريبي للمورد، وأتحقق أن الشراء لنشاط خاضع، فإن لم تصل قبل الإقرار أستبعد الخصم وأرحّله للفترة التي تتوفر فيها الفاتورة الصحيحة وفق النظام',
-    'أخصم الضريبة لأن المبلغ مدفوع فعليًا والمورد مسجل غالبًا',
-    'أخصم نصف الضريبة احتياطًا حتى تصل الفاتورة المصححة',
-    'أرفق نسخة من الرقم الضريبي للمورد من ملفه لدينا مع الفاتورة، وأعتمد خصم المدخلات استنادًا إلى التعاملات السابقة',
-    'شروط الخصم: فاتورة ضريبية صحيحة، ومورّد مسجل، وشراء لنشاط خاضع. اذكر أن التعديل اليدوي على فاتورة المورد مرفوض وأن التأجيل أسلم من خصم غير مستند.'],
-  ['saudi', 1, 'حماية الأجور WPS', 'رُفض ملف حماية الأجور لثلاثة موظفين بسبب عدم تطابق الآيبان، والرواتب مستحقة اليوم. مدير الموارد البشرية يقترح دفعهم نقدًا. ما التصرف الصحيح؟',
-    'لا أدفع نقدًا خارج النظام؛ أتحقق من الآيبان الصحيح لكل موظف من البنك/الموظف، وأصحح البيانات في منصة مدد وأعيد رفع الملف، وأوثق سبب التأخير وأبلغ الموظفين بالموعد الجديد، لأن السداد عبر حماية الأجور هو ما يثبت الالتزام',
-    'أدفع نقدًا بتوقيع استلام، فالمهم أن يصل الراتب في موعده بأي وسيلة',
-    'أحوّل المبالغ إلى حساب الشركة الفرعي ليصرفها المشرف للموظفين بتوقيع استلام حتى تصحح بياناتهم',
-    'أؤجل رواتب جميع الموظفين للشهر القادم حتى يُقبل الملف كاملًا',
-    'المدير يختبر فهمك أن حماية الأجور إثبات التزام لا مجرد تحويل: تصحيح البيانات، إعادة الرفع عبر مدد، توثيق، وتواصل مع المتأثرين فقط.'],
-  ['saudi', 1, 'الفوترة الإلكترونية', 'فرع بيع بالتجزئة يصدر فواتير مبسطة للعملاء الأفراد، وعميل شركة طلب فاتورة ضريبية باسمه ورقمه الضريبي من نفس نقطة البيع. كيف تتعامل؟',
-    'أصدر للعميل الفرد فاتورة مبسطة برمز الاستجابة السريعة QR، وللشركة فاتورة ضريبية كاملة تتضمن اسمها ورقمها الضريبي وبيانات المورد والضريبة مفصلة، عبر نظام فوترة متوافق مع متطلبات هيئة الزكاة والضريبة والجمارك، دون تعديل يدوي لاحق',
-    'أصدر فاتورة مبسطة من نقطة البيع وأرفق بها خطابًا منفصلًا يتضمن اسم الشركة ورقمها الضريبي',
-    'أرفض طلب الشركة لأن نقطة البيع مخصصة للأفراد فقط',
-    'أصدر فاتورة ورقية من دفتر خارجي للشركة حتى لا أعطّل نقطة البيع',
-    'فرّق بين الفاتورة المبسطة (B2C) والضريبية الكاملة (B2B) وبيانات كل منهما، وأن الإصدار يكون من نظام متوافق لا بمستندات جانبية.'],
-
-  // ===== saudi / level 2 =====
-  ['saudi', 2, 'ضريبة الاستقطاع', 'تعاقدت الشركة مع مستشار غير مقيم لخدمات فنية واستشارية مقابل 100,000 ريال صافية له بعد أي ضريبة سعودية. ما المعالجة الصحيحة عند السداد؟',
-    'الخدمات الفنية والاستشارية لغير المقيم خاضعة لضريبة الاستقطاع بنسبة 5%، وبما أن المبلغ صافي أُجمّل المبلغ: 100,000 ÷ 0.95 = 105,263 تقريبًا، فأستقطع 5,263 وأوردها وأقدم الإقرار خلال 10 أيام من نهاية شهر السداد، وأتحمل الفرق تكلفة وفق العقد',
-    'أستقطع 5,000 من الـ 100,000 وأحوّل له 95,000 رغم شرط الصافي في العقد',
-    'لا استقطاع لأن المستشار خارج المملكة والخدمة قُدمت عن بُعد',
-    'أستقطع 15% لأنها نسبة ضريبة القيمة المضافة المطبقة على الخدمات',
-    'نقطتان يبحث عنهما المدير: تصنيف الدفعة ونسبتها الصحيحة، وأثر شرط التحمل (gross-up) على الحساب، ثم موعد التوريد والإقرار.'],
-  ['saudi', 2, 'مكافأة نهاية الخدمة', 'موظف راتبه الأخير الشامل 6,000 ريال استقال بعد 7 سنوات خدمة. احسب مكافأة نهاية خدمته واشرح الأساس.',
-    'الاستحقاق الكامل: أول 5 سنوات بنصف راتب عن كل سنة (15,000) وسنتان براتب كامل (12,000) فيكون 27,000، وللاستقالة بعد أكثر من 5 وأقل من 10 سنوات يستحق الثلثين، أي 18,000 ريال',
-    'يستحق 27,000 كاملة لأن خدمته تجاوزت 5 سنوات',
-    'يستحق 21,000 لأن الاستقالة تخفض المكافأة بمقدار راتب شهر واحد',
-    'لا يستحق شيئًا لأنه هو من استقال وليست الشركة من أنهت العقد',
-    'اعرض خطوتين: حساب الاستحقاق الكامل أولًا (نصف راتب لأول خمس سنوات ثم راتب كامل)، ثم نسبة الاستقالة حسب مدة الخدمة: لا شيء قبل سنتين، الثلث من 2-5، الثلثان من 5-10، الكل بعد 10.'],
-  ['saudi', 2, 'الإشعار الدائن', 'باع الفرع بضاعة بـ 230,000 ريال شاملة الضريبة في مارس وأقرّ عن ضريبة مخرجاتها، ثم أعيدت بضاعة بـ 46,000 شاملة الضريبة في أبريل. كيف تعالج الإقرار والمحاسبة؟',
-    'أصدر إشعارًا دائنًا مرتبطًا بالفاتورة الأصلية بقيمة المرتجع، وأخفض ضريبة المخرجات في إقرار أبريل بمبلغ 6,000 (46,000 × 15/115)، وأعيد البضاعة للمخزون بالتكلفة، ولا أعدّل إقرار مارس',
-    'أعدّل إقرار مارس بأثر رجعي لأن البيع الأصلي حدث فيه',
-    'أخفض مبيعات أبريل بـ 46,000 دون إشعار دائن ما دام العميل وافق',
-    'أنتظر حتى نهاية السنة وأجمع كل المرتجعات في تسوية واحدة',
-    'المرتجع يعالج بإشعار دائن في فترة حدوثه لا بتعديل فترة سابقة، واذكر استخراج الضريبة من المبلغ الشامل بمعامل 15/115 وأثره على المخزون.'],
-
-  // ===== saudi / level 3 =====
-  ['saudi', 3, 'الفوترة الإلكترونية - المرحلة الثانية', 'نظام الشركة في مرحلة الربط والتكامل، وفاتورة ضريبية لعميل شركة رُفضت عند الاعتماد (Clearance) والشاحنة جاهزة للتحميل. مدير المبيعات يطلب إرسال الفاتورة كما هي وتسليم البضاعة. ماذا تفعل؟',
-    'لا أسلّم فاتورة B2B غير معتمدة؛ أراجع سبب الرفض (بيانات العميل أو التوقيع أو التجزئة) وأصحح وأعيد الإرسال للاعتماد قبل مشاركتها مع العميل، وأنسق تأجيل التحميل أو التسليم بمستند نقل دون فاتورة نهائية حتى تعتمد، وأوثق الحادثة لمعالجة جذرها في النظام',
-    'أرسل الفاتورة المرفوضة للعميل وأصححها لاحقًا بإشعار دائن وفاتورة جديدة',
-    'أحوّلها فاتورة مبسطة لتجاوز الاعتماد لأن البضاعة جاهزة',
-    'أطبع فاتورة ورقية مختومة وألغي الإلكترونية لهذه العملية فقط',
-    'فرّق بين اعتماد فواتير B2B قبل الإصدار والإبلاغ عن المبسطة B2C خلال 24 ساعة، وبيّن أن ضغط التشغيل لا يبرر فاتورة غير معتمدة.'],
-  ['saudi', 3, 'الخدمات المستوردة', 'اشتركت الشركة في خدمة برمجية من مورد أجنبي بـ 200,000 ريال دون ضريبة سعودية في فاتورته. مديرك يسأل عن الالتزامات الضريبية كاملة قبل السداد.',
-    'أطبق الاحتساب العكسي: أقرّ بضريبة مخرجات 30,000 (15%) في الإقرار وأخصمها مدخلات بالقدر الذي تخدم نشاطًا خاضعًا، وبشكل منفصل أدرس طبيعة الدفعة لضريبة الاستقطاع (حق استخدام/إتاوة أم خدمة فنية) لتحديد النسبة قبل التحويل، فالالتزامان مختلفان',
-    'لا التزام لأن المورد أجنبي وفاتورته بلا ضريبة سعودية',
-    'أستقطع ضريبة القيمة المضافة من مستحقات المورد الأجنبي وأوردها للهيئة، ثم أحوّل له صافي قيمة الخدمة',
-    'أكتفي بضريبة الاستقطاع، فهي تغني عن الاحتساب العكسي لضريبة القيمة المضافة',
-    'المدير يختبر عدم الخلط بين التزامين: احتساب عكسي للقيمة المضافة على الخدمة المستوردة، واستقطاع على الدفعة لغير المقيم بحسب تصنيفها.'],
-  ['saudi', 3, 'فحص هيئة الزكاة والضريبة', 'في فحص ضريبي تبيّن أن الشركة خصمت ضريبة مدخلات على ضيافة عملاء وسيارات ركاب للاستخدام الشخصي، ولديها أيضًا إيرادات معفاة جزئيًا. كيف تقيّم الموقف وتعالجه؟',
-    'ضريبة الضيافة والترفيه وسيارات الركاب للاستخدام الشخصي غير قابلة للخصم أصلًا، والمدخلات المشتركة تُوزع بنسبة التوريدات الخاضعة إلى الإجمالية، فأحسب الخصم الزائد وأصحح الإقرارات المتأثرة طوعًا مع توثيق منهجية التوزيع وضبط حسابات المدخلات مستقبلًا',
-    'كل ضريبة مدفوعة على مصروف يخص العمل قابلة للخصم ما دام هناك فاتورة ضريبية',
-    'أخصم الضيافة لأنها تساهم في جلب عملاء وبالتالي في توريدات خاضعة',
-    'أتجاهل الأمر حتى تصدر الهيئة ربطًا، فالتصحيح الطوعي يلفت الانتباه',
-    'اذكر ثلاث طبقات: مدخلات محظورة الخصم، مدخلات مرتبطة بمعفى، ومدخلات مشتركة توزع تناسبيًا، ثم التصحيح الطوعي الموثق يقلل الغرامات والمخاطر.'],
-
-  // ===== english / level 1 =====
-  ['english', 1, 'شرح فرق بنكي', 'Your manager asks: "The bank balance and our books do not match. Should I be worried?" How do you answer?',
-    'Not necessarily. I reconciled both balances: the difference is a deposit in transit and outstanding cheques, which are timing items. After recording bank charges of SAR 500, the adjusted balance agrees, and I will follow up the outstanding items next month.',
-    'The difference is mainly outstanding cheques, so I adjusted the book balance to agree with the bank statement.',
-    'No, differences always disappear by themselves, so I closed the month without checking.',
-    'I cannot tell until the auditor arrives at year-end.',
-    'Structure: reassure with evidence, name the reconciling items, state the one entry you booked, and mention follow-up of old outstanding items.'],
-  ['english', 1, 'تأجيل سداد مورد', 'A supplier calls about an overdue payment, but the delivery note is still missing. What do you say?',
-    'I apologize for the delay. Your invoice is recorded, but we still need the signed delivery note to complete the three-way match. If you send it today, I will release the payment in this week\'s payment run and confirm by email.',
-    'Payments are currently delayed due to cash-flow priorities, so please follow up with us next week.',
-    'Your invoice is lost; please issue a new one with a new date.',
-    'I will pay you in cash today without any documents.',
-    'Be specific: what is missing, what you need from them, and a clear commitment with a date. Never promise payment without the matching documents.'],
-  ['english', 1, 'وصف عملية الجرد', 'Tell me how you run a physical inventory count at a branch.',
-    'We freeze movements during the count, use pre-numbered count sheets with two-person teams, recount high-value and variance items independently, then investigate differences against transfers and dispatch documents before any adjustment is approved.',
-    'We count quickly after closing and adjust the system to whatever we find.',
-    'The branch team counts the stock, and the branch manager reviews and signs the final count sheets.',
-    'We rely on the system quantity and only count items that look short.',
-    'Show control thinking: cut-off, independence, recounts, investigation before adjustment, and documented approval.'],
-
-  // ===== english / level 2 =====
-  ['english', 2, 'شرح تباين الهامش', 'Sales grew 10% but gross margin fell from 28% to 22%. Explain this to the general manager.',
-    'I broke the decline into price, purchase cost, product mix, discounts, and stock losses. Most of the drop came from heavier discounting and a shift toward low-margin items, while shrinkage added about one point. I recommend reviewing discount approvals and the top loss items by branch.',
-    'Costs went up in general, so the margin naturally went down.',
-    'The margin calculation must be wrong because sales increased.',
-    'Part of the decline may relate to freight classification, so I will review cost of sales before the meeting.',
-    'Decompose the variance into drivers with amounts, rank them, and end with actions. A manager wants causes and decisions, not a restatement of the numbers.'],
-  ['english', 2, 'خلاف مع مدير فرع', 'A branch manager insists a stock shortage is a system error and refuses to sign the count result. How do you handle it?',
-    'I would review the evidence with him item by item: recount results, transfer documents, and dispatch records around the count date. If a system error is proven, I correct it; if not, I document his objection, escalate with the file to my manager, and no adjustment is posted without approval.',
-    'I post the adjustment anyway and tell him the system is always right.',
-    'I cancel the shortage to keep a good relationship with the branch.',
-    'I escalate the unsigned shortage to senior management and request that the branch accept the count result.',
-    'Facts first, no accusations, document disagreement, and use the escalation path. Protect both the control and the working relationship.'],
-  ['english', 2, 'الربح مقابل النقدية', 'The owner asks: "We made a profit, so why is there no cash?" What is your answer?',
-    'Profit is recorded when we sell, but cash arrives later. This year receivables and inventory absorbed most of the profit, so operating cash flow was negative despite the profit. We need faster collection and tighter purchasing to release that cash.',
-    'The profit figure is wrong and should be reduced to match the bank account.',
-    'Cash is low because depreciation consumed our liquidity.',
-    'Extending supplier payment terms for a few months should restore cash to a level closer to reported profit.',
-    'Explain accrual versus cash in plain words, point to working capital as where the cash is tied up, and offer practical levers.'],
-
-  // ===== english / level 3 =====
-  ['english', 3, 'عرض مخاطر الإغلاق', 'Present to the CFO the main risks in this month-end close and your plan.',
-    'Three risks stand out: unreconciled inter-branch transfers, a large disputed receivable affecting the provision, and late branch counts. My plan is a cut-off checklist with owners and deadlines, daily follow-up on the disputed balance, and I will flag by day three if the close date is at risk rather than surprise you at the end.',
-    'There are no risks; the close will finish whenever the branches send their data.',
-    'The only risk is that the team is tired, so we should skip reconciliations this month.',
-    'I will personally review the outstanding reconciliations and extend working hours to protect the closing date.',
-    'Lead with risks ranked by impact, attach an owner, a deadline, and an early-warning point. Senior managers value no surprises.'],
-  ['english', 3, 'خلاف مع المدقق', 'The external auditor proposes an adjustment you believe is not supported by the evidence. How do you respond?',
-    'I ask for the basis of the adjustment, share our supporting documents and the accounting treatment we applied, and discuss the difference professionally. If we still disagree, I escalate it to the finance manager with both views documented, and I do not book an entry I cannot support.',
-    'I book whatever the auditor asks to finish the audit quickly.',
-    'I refuse to provide any further documents until they withdraw the adjustment.',
-    'I ask the auditor to ignore it this year and revisit it next year.',
-    'Show technical confidence with evidence, keep the tone professional, document both positions, and escalate through the right channel.'],
-  ['english', 3, 'أولويات السداد', 'Cash is tight this month and you cannot pay all suppliers on time. How do you decide and communicate?',
-    'I prioritize payroll and statutory payments first, then suppliers critical to operations and those with penalties, based on due dates and supply risk. I agree the plan with my manager, inform affected suppliers early with realistic dates, and avoid partial promises we cannot keep.',
-    'I prioritize suppliers who are following up most actively, as they may stop deliveries sooner than others.',
-    'I may delay part of payroll-related payments if supplier deliveries are critical to continuing operations.',
-    'I pay everyone half now without telling them, to appear fair.',
-    'Rank by obligation type and operational risk, get management alignment, and communicate early and honestly with those affected.'],
-
-  // ===== behavior / level 1 =====
-  ['behavior', 1, 'سرية وكلمات المرور', 'زميلك في إجازة، ومديره يطلب منك الدخول باسمه وكلمة مروره لترحيل قيد عاجل في النظام. ماذا تفعل؟',
-    'أرفض استخدام حساب غيري لأن كل قيد يجب أن يرتبط بمنفذه، وأطلب صلاحية مؤقتة باسمي أو اعتمادًا موثقًا من المدير للترحيل بحسابي، وأوثق الطلب والتنفيذ',
-    'أدخل بحسابه فالقيد عاجل والنية سليمة',
-    'أطلب منه مشاركة بيانات الدخول مؤقتًا، ثم يغيّر كلمة المرور فور عودته من الإجازة',
-    'أؤجل القيد حتى عودته دون إبلاغ المدير بأي بديل',
-    'المبدأ: لا مشاركة لحسابات الدخول أبدًا، لكن قدّم بديلًا عمليًا (صلاحية مؤقتة/اعتماد موثق) بدل الرفض المجرد.'],
-  ['behavior', 1, 'عميل غاضب', 'عميل يتصل غاضبًا لأن كشف حسابه يظهر رصيدًا يعتقد أنه سدده. كيف تتعامل معه ومع المشكلة؟',
-    'أستمع دون مقاطعة، وأطلب تفاصيل السداد (التاريخ والمبلغ والوسيلة)، وأراجع التخصيص والحسابات المعلقة، ثم أعود إليه في موعد محدد بالنتيجة وكشف مصحح إن ثبت الخطأ، وأوثق الحالة حتى إغلاقها',
-    'أؤكد له فورًا أن النظام لا يخطئ وأن عليه السداد',
-    'أحوّله للمبيعات لأن العلاقة مع العميل مسؤوليتهم',
-    'أعلّق المبلغ المتنازع عليه في حساب العميل مؤقتًا حتى يرسل إثبات السداد لاحقًا',
-    'هدوء، جمع وقائع، التزام بموعد للرد، وتصحيح موثق إن وجد خطأ — دون وعود أو تعديلات بلا دليل.'],
-  ['behavior', 1, 'خطأ اكتشفته بنفسك', 'بعد إرسال تقرير المبيعات اليومي للإدارة اكتشفت أنك ضاعفت مبيعات فرع بالخطأ. ما خطواتك؟',
-    'أبلغ مديري فورًا بحجم الخطأ وأثره، وأرسل نسخة مصححة موضحة التعديل لمن وصلهم التقرير، وأضيف خطوة مطابقة تمنع تكرار الازدواج قبل الإرسال',
-    'أنتظر، فربما لا يلاحظ أحد، وأصحح في تقرير الغد بصمت',
-    'أستبدل التقرير في المجلد المشترك بنسخة مصححة، وأشير إلى التصحيح في تقرير اليوم التالي',
-    'ألقي المسؤولية على الفرع لأنه أرسل البيانات بصيغة مربكة',
-    'الإبلاغ الفوري مع الأثر والتصحيح وإجراء منع التكرار يحفظ الثقة أكثر من إخفاء خطأ سيظهر لاحقًا.'],
-
-  // ===== behavior / level 2 =====
-  ['behavior', 2, 'ضغط للتوقيع على جرد', 'طلب منك مدير فرع التوقيع على محضر جرد لم تحضره لأنك كنت في فرع آخر، بحجة أن الفريق عدّ بعناية. موقفك؟',
-    'لا أوقّع على ما لم أشهده؛ أراجع المحضر والمستندات وأدوّن ملاحظتي بأن العدّ تم دون حضوري، وأقترح إعادة عدّ عينة من الأصناف عالية القيمة أو حضور جرد لاحق، وأرفع الأمر لمديري إن أُصرّ على التوقيع',
-    'أوقّع ثقة بالفريق حتى لا أعطّل الإغلاق',
-    'أوقّع وأكتب التاريخ بأثر رجعي ليبدو أنني حضرت',
-    'أرفض وأغادر دون توثيق أو اقتراح بديل',
-    'التوقيع شهادة شخصية لا مجاملة إدارية: ارفض التزوير بهدوء، وثّق، واقترح تحققًا بديلًا متناسبًا.'],
-  ['behavior', 2, 'نزاع بين إدارتين', 'المستودع والمبيعات يتبادلان اللوم على بضاعة تالفة بقيمة كبيرة، وكل طرف يطلب تحميلها على الآخر. كيف تدير الموقف محاسبيًا ومهنيًا؟',
-    'أجمع الأدلة أولًا (محاضر الاستلام والفحص وصور التلف وتواريخ الحركة)، وأعرض الوقائع دون اتهام، وأطبق سياسة الشركة في تحميل التلف، وأقترح إجراءً يمنع التكرار كنقطة فحص عند الاستلام، مع اعتماد التسوية من صاحب الصلاحية',
-    'أحمّل التلف على الطرف الأضعف صوتًا في الاجتماع لإنهاء النزاع',
-    'أبقي البضاعة التالفة في المخزون بقيمتها الكاملة حتى يتفق الطرفان',
-    'أوزع تكلفة التلف بين المستودع والمبيعات مؤقتًا حتى تكتمل مراجعة أسباب التلف',
-    'كن حكمًا بالوقائع والسياسة لا بالانطباعات، واختم بإجراء وقائي واعتماد رسمي للتسوية.'],
-  ['behavior', 2, 'ازدحام الإغلاق والمراجعة', 'في أسبوع الإغلاق وصلتك طلبات مراجع خارجي كثيرة وتقرير عاجل من الإدارة. كيف ترتب عملك وتتواصل؟',
-    'أرتب المهام بالأثر والموعد النهائي، وأتفق مع مديري على الأولويات وما يمكن تأجيله، وأجهز ملفات المراجع من قائمة متابعة واحدة محدثة، وأبلغ الأطراف مبكرًا بأي تأخير متوقع وسببه بدل مفاجأتهم في آخر يوم',
-    'أعمل على كل شيء بالتوازي دون إبلاغ أحد حتى أنهار أو أتأخر',
-    'أتجاهل طلبات المراجع لأن الإغلاق أهم دائمًا',
-    'أسلّم التقرير العاجل بأرقام تقريبية دون تنبيه أنها غير نهائية',
-    'أولويات متفق عليها مع المدير، قائمة متابعة واحدة، وإبلاغ مبكر بالمخاطر — هذا ما يميز المحاسب الموثوق تحت الضغط.'],
-
-  // ===== behavior / level 3 =====
-  ['behavior', 3, 'ضغط لتجميل النتائج', 'مديرك يطلب تأجيل تسجيل مصروفات مستحقة كبيرة للشهر التالي حتى يتحقق هدف الربحية ربع السنوي. كيف تتصرف؟',
-    'أوضح بالأرقام أثر التأجيل وأنه يخالف مبدأ الاستحقاق ويعرّض الشركة لملاحظات مراجعة، وأقترح بدائل مشروعة كعرض النتيجة مع شرح أسبابها، فإن أصرّ أوثّق توجيهه كتابة وأصعّد عبر القنوات الرسمية (المدير المالي/المراجعة الداخلية) دون تنفيذ قيد مضلل',
-    'أنفذ التأجيل فالمدير يتحمل المسؤولية وحده',
-    'أسجل المصروفات التي وصلت فواتيرها فقط، وأؤجل المستحقات غير الموثقة إلى الشهر التالي',
-    'أستقيل فورًا دون مناقشة أو توثيق',
-    'اعترض مهنيًا بالأثر والمخاطر، قدّم بديلًا صادقًا في العرض، وثّق وصعّد رسميًا — ولا تنفذ ما تعلم أنه مضلل.'],
-  ['behavior', 3, 'قيادة تغيير', 'تريد تطبيق مطابقة أسبوعية لمخزون الأصناف عالية القيمة في 11 فرعًا، ومديرو الفروع يرونها عبئًا إضافيًا. كيف تقود التغيير؟',
-    'أبدأ بفرعين تجريبيين وأقيس أثرهما في خفض العجز وزمن الإغلاق، وأشرك مديري الفروع في تصميم النموذج ليكون بسيطًا، ثم أعرض النتائج بالأرقام على الإدارة قبل التعميم التدريجي مع تدريب ومتابعة ودعم في الأسابيع الأولى',
-    'أعمم النموذج على جميع الفروع من أول أسبوع مع متابعة يومية لضمان الالتزام به',
-    'أتخلى عن الفكرة ما دام مديرو الفروع غير متحمسين',
-    'أطبقها سرًا من بيانات النظام دون علم الفروع',
-    'تجربة محدودة، قياس أثر، إشراك المتأثرين، ثم تعميم مدعوم بنتائج — هكذا تُبنى القناعة بدل الفرض.'],
-  ['behavior', 3, 'اشتباه في تلاعب', 'لاحظت نمطًا متكررًا: فواتير مورد صغيرة دون حدود الاعتماد تُسدد لحساب بنكي تغيّر مؤخرًا دون مستندات تأكيد. ما خطواتك؟',
-    'لا أواجه المشتبه به ولا أعدّل شيئًا؛ أجمع الأدلة بهدوء من النظام والمستندات، وأوقف أي سدادات جديدة مشبوهة عبر القناة الرسمية، وأبلغ المدير المالي أو المراجعة الداخلية بسرية مع ملف وقائع مرتب، وأحافظ على سرية الموضوع حتى انتهاء التحقيق',
-    'أواجه الموظف المسؤول مباشرة وأطلب تفسيره قبل إبلاغ أحد',
-    'أتجاهل الأمر فالمبالغ صغيرة وكل فاتورة دون حد الاعتماد',
-    'أناقش النمط مع زملاء موثوقين في القسم أولًا للتحقق مما إذا لاحظوا حالات مشابهة',
-    'حفظ الأدلة، سرية، إبلاغ رسمي، وعدم تنبيه المشتبه به — وتجزئة الفواتير تحت حد الاعتماد علامة خطر بحد ذاتها.'],
+ [
+  "tech",
+  1,
+  "تسوية البنك",
+  "رصيد كشف البنك 182,500 ريال، وهناك إيداع بالطريق 12,000 وشيكات صادرة لم تُصرف 9,500 ومصاريف بنكية 500 لم تُسجل بالدفاتر. سألك مديرك: ما رصيد النقدية الصحيح بنهاية الشهر، وما القيد المطلوب؟",
+  "المعدّل 185,000 (182,500+12,000-9,500)؛ قيد المصاريف البنكية 500 فقط، والباقي فروق توقيت لا قيود لها",
+  "الرصيد 185,500 ريال، وأسجل الإيداع بالطريق قيداً جديداً لأنه لم يظهر في كشف البنك، مع خصم المصاريف البنكية من الدفاتر",
+  "الرصيد 182,500 ريال كما في كشف البنك، وأعدّل الدفاتر بالفرق كاملاً بقيد واحد يشمل الإيداع والشيكات والمصاريف",
+  "الرصيد 180,000 ريال، لأن الإيداع بالطريق يُخصم من رصيد الكشف والشيكات المعلقة تُضاف إليه، ولا قيد للمصاريف",
+  "اشرح بترتيب: ابدأ من رصيد الكشف، عالج فروق التوقيت، ثم حدّد ما يحتاج قيدًا في الدفاتر وما لا يحتاج، واذكر متابعة البنود المعلقة في الشهر التالي."
+ ],
+ [
+  "tech",
+  1,
+  "الجرد والعجز",
+  "أظهر جرد فرع عجزًا في صنف عالي القيمة بقيمة 40,000 ريال. مدير الفرع يطلب اعتماد تسوية العجز فورًا لإغلاق الشهر. ما تسلسل عملك الصحيح قبل أي قيد؟",
+  "أوقف التسوية: عدّ ثانٍ مستقل، ومراجعة التحويلات والحركات والقطع ووحدة القياس، ثم توثيق واعتماد قبل القيد",
+  "أعتمد العجز فوراً لأن العدّ الفعلي هو الحقيقة النهائية، وأبحث عن سببه في الشهر التالي إن تكرر العجز نفسه",
+  "أحمّل العجز على تكلفة مبيعات الفرع فوراً لإغلاق الشهر، ثم أراجع التحويلات والمستندات بعد الإقفال إن ظهر تكرار",
+  "أعدّل الكمية في النظام دون قيد محاسبي، وأبقي قيمة العجز معلقة حتى يقرر مدير الفرع كيفية تحميلها لاحقاً",
+  "المدير يختبر ضبطك لا سرعتك: إعادة عدّ، مراجعة مستندات الحركة والقطع الزمني، توثيق، اعتماد، ثم قيد. لا تسوية بلا سبب موثق."
+ ],
+ [
+  "tech",
+  1,
+  "المطابقة الثلاثية",
+  "فاتورة مورد بـ 57,500 ريال شاملة الضريبة، وأمر الشراء وسند الاستلام بـ 50,000 قبل الضريبة، لكن سعر الوحدة في الفاتورة أعلى من أمر الشراء بنسبة 4%. المورد يطالب بالسداد. ماذا تفعل؟",
+  "أوقف سداد الجزء المختلف فيه، وأطابق ثلاثياً، وأطلب تأكيد المشتريات أو إشعاراً دائناً، وأثبت السعر المعتمد دون سداد الفرق",
+  "أسدد كامل الفاتورة حفاظاً على استمرار التوريد وعلاقة المورد، وأطالب لاحقاً بإشعار دائن بفرق السعر إن ثبت خطؤه",
+  "أسدد مبلغ أمر الشراء فقط وأتجاهل الفاتورة الزائدة دون إبلاغ المورد أو المشتريات، حتى يراجع المورد حسابه بنفسه",
+  "أرفض الفاتورة كلها وأعيد البضاعة للمورد رغم استلامها واستخدامها، لأن اختلاف السعر يبطل عملية الشراء بالكامل",
+  "اذكر المطابقة الثلاثية بالاسم، وفرّق بين الجزء المستحق والجزء المتنازع عليه، وبيّن من يملك اعتماد تغيير السعر (المشتريات لا المحاسبة)."
+ ],
+ [
+  "tech",
+  2,
+  "القطع الزمني والاستحقاق",
+  "في إغلاق ديسمبر: فاتورة كهرباء ديسمبر 18,000 ريال وصلت في يناير، وتأمين سنوي 60,000 دُفع في 1 أكتوبر ويغطي 12 شهرًا. ما أثر ذلك على مصروفات ديسمبر والأرصدة الختامية؟",
+  "أستحق كهرباء ديسمبر 18,000، وأحمّل تأمين 3 أشهر 15,000؛ فيبقى مقدم 45,000 ومستحق 18,000 بنهاية ديسمبر",
+  "لا أسجل الكهرباء لأن فاتورتها وصلت في يناير، وأحمّل التأمين كاملاً عند دفعه في أكتوبر لأنه خرج نقداً وقتها",
+  "أستحق الكهرباء 18,000 وأحمّل التأمين كاملاً 60,000 في ديسمبر لتصفية حساب المدفوع مقدماً قبل نهاية السنة",
+  "أسجل الكهرباء عند سدادها في يناير، وأبقي التأمين كله مدفوعاً مقدماً حتى تنتهي التغطية بعد اثني عشر شهراً",
+  "اربط إجابتك بمبدأ الاستحقاق والقطع الزمني: تاريخ الاستهلاك لا تاريخ الفاتورة أو الدفع، واذكر الحسابين المقابلين (مستحق/مدفوع مقدمًا)."
+ ],
+ [
+  "tech",
+  2,
+  "الذمم المدينة والمخصص",
+  "عميل مدين بـ 300,000 ريال منذ 8 أشهر، سدد 50,000 مؤخرًا دون تحديد فواتير، وينازع في فاتورة بـ 40,000 بسبب نقص تسليم لم يُحسم. كيف تعالج السداد والمخصص وتقرير الأعمار؟",
+  "أخصص السداد بعد تأكيد العميل لأقدم فواتير غير متنازع عليها، وأفصل المتنازع عليها، وأقدّر المخصص بقابلية التحصيل، مع تصعيد موثق",
+  "أخصم السداد من الفاتورة المتنازع عليها أولاً لإغلاقها وإنهاء الخلاف، ثم أطالب العميل بباقي الرصيد المتأخر كاملاً",
+  "أكوّن مخصصاً بكامل الرصيد المتبقي لأن الدين تجاوز ستة أشهر، بصرف النظر عن السداد الجزئي أو حالة النزاع القائم",
+  "أعيد جدولة الرصيد كاملاً بتاريخ استحقاق جديد بعد السداد الجزئي، وأتابع التحصيل والمخصص على أساس الجدولة الجديدة",
+  "بيّن ثلاث خطوات منفصلة: تخصيص السداد، معالجة النزاع بمستنداته، وتقدير الخسارة الائتمانية المتوقعة بناءً على أدلة لا على العمر وحده."
+ ],
+ [
+  "tech",
+  2,
+  "الأصول الثابتة",
+  "أنفقت الشركة 90,000 ريال على عمرة شاملة لمعدة أطالت عمرها الإنتاجي 5 سنوات إضافية، و20,000 على صيانة دورية معتادة في نفس الشهر. كيف تعالج المبلغين؟",
+  "أرسمل العمرة 90,000 لتمديد العمر وأراجع الإهلاك، وأحمّل الصيانة الدورية 20,000 مصروفاً في نفس الفترة",
+  "أرسمل المبلغين معاً لأنهما يخصان المعدة نفسها وتجاوزا حد الأهمية، ثم أوزع مجموعهما على العمر الإنتاجي المتبقي",
+  "أحمّل المبلغين مصروفاً في الفترة لأن المعدة أصل قديم مسجل من قبل، ولا يُفتح لها حساب أصل جديد عند العمرة",
+  "أرسمل الصيانة الدورية لأنها متكررة ومخططة، وأحمّل العمرة مصروفاً لأنها لا تضيف أصلاً جديداً منفصلاً عن المعدة",
+  "معيارك: هل زادت المنافع المستقبلية أو العمر الإنتاجي؟ اذكر أثر الرسملة على الإهلاك اللاحق وتوثيق التقييم الفني."
+ ],
+ [
+  "tech",
+  3,
+  "تحليل هامش الربح",
+  "المبيعات ارتفعت 10% لكن هامش الربح الإجمالي نزل من 28% إلى 22%. مديرك يطلب تفسيرًا قبل اجتماع الإدارة. ما منهج تحليلك؟",
+  "أفكك أثر السعر والتكلفة والمزيج والخصومات والعجز والتالف بالصنف والفرع، وأرتب الأسباب بالأثر الريالي",
+  "أكتفي بأن التكاليف ارتفعت عموماً مع نمو المبيعات، وأعرض نسبة الهامش الجديدة دون تفكيك أثر السعر أو المزيج",
+  "أراجع تصنيف الشحن والمناولة بين تكلفة المبيعات والمصروفات التشغيلية، فإعادة التصنيف وحدها تفسر انخفاض الهامش",
+  "أقارن إجمالي المبيعات بإجمالي المشتريات فقط، وأستنتج أن زيادة الشراء هي سبب تراجع الهامش دون فحص الخصومات والعجز",
+  "المدير يريد تحليل تباين لا وصفًا: سعر، تكلفة، مزيج، خصم، هالك — كل سبب برقم، ثم توصية قابلة للتنفيذ ومسؤول عنها."
+ ],
+ [
+  "tech",
+  3,
+  "الربح والتدفق النقدي",
+  "صافي ربح السنة 400,000 ريال لكن النقدية انخفضت. زادت الذمم المدينة 350,000 والمخزون 300,000 والدائنون 100,000، والإهلاك 80,000. فسّر للإدارة أين ذهبت النقدية.",
+  "التشغيلي نحو -70,000: 400,000+80,000 إهلاك-350,000 ذمم-300,000 مخزون+100,000 دائنين؛ الربح محبوس برأس المال العامل",
+  "انخفضت النقدية لأن الإهلاك 80,000 مصروف نقدي كبير خرج من الشركة خلال السنة واستهلك معظم السيولة المتاحة",
+  "الربح غير حقيقي ما دامت النقدية انخفضت، فيجب عكس قيود المبيعات الآجلة حتى يتحقق التحصيل النقدي من العملاء",
+  "الحل إطالة سداد الموردين عموماً حتى تستعيد الشركة توازنها النقدي في الربع التالي، دون تغيير التحصيل أو الشراء",
+  "اشرح الفرق بين الاستحقاق والنقد، وابنِ الجسر الرقمي من الربح إلى التدفق، ثم قدّم إجراءات على الذمم والمخزون لا حلولًا محاسبية شكلية."
+ ],
+ [
+  "tech",
+  3,
+  "التحويلات بين الفروع",
+  "فرع حوّل بضاعة لفرع آخر في 30 ديسمبر بسعر تحويل أعلى من التكلفة، ووصلت في 2 يناير. الفرع المرسل سجلها مبيعات، والمستلم لم يسجل شيئًا. ما المعالجة الصحيحة عند إغلاق السنة؟",
+  "ليست مبيعات: ألغي البيع الداخلي وربحه، وأثبتها مخزوناً بالطريق بالتكلفة، وأطابق حسابي الفرعين",
+  "أبقيها مبيعات للفرع المرسل لأن البضاعة خرجت فعلياً من مستودعه قبل نهاية السنة، ولو وصلت للفرع الآخر في يناير",
+  "أحذفها من مخزون الفرعين معاً لأنها لم تكن موجودة في أي مستودع يوم الجرد، وأثبتها عند وصولها في السنة التالية",
+  "أثبتها مخزوناً لدى الفرع المستلم بسعر التحويل شاملاً الربح الداخلي، لأن هذا السعر هو ما سيتحمله الفرع المستلم",
+  "ركّز على جوهر العملية: انتقال داخلي لا يخلق إيرادًا، والقطع الزمني يبقيها أصلًا للشركة بالتكلفة، مع مطابقة الحسابات الجارية بين الفروع."
+ ],
+ [
+  "saudi",
+  1,
+  "ضريبة القيمة المضافة - المدخلات",
+  "فاتورة مورد بـ 115,000 ريال شاملة ضريبة القيمة المضافة 15%، لكنها لا تحمل الرقم الضريبي للمورد ولا كلمة فاتورة ضريبية. المحاسب السابق خصم 15,000 مدخلات. ما موقفك قبل تقديم الإقرار؟",
+  "أستبعد الخصم من هذا الإقرار وأطلب فاتورة ضريبية مستوفية برقم المورد الضريبي، وأتحقق أن الشراء لنشاط خاضع، ثم أخصم عند توفرها وفق النظام",
+  "أخصم 15,000 لأن المبلغ دُفع فعلاً للمورد والبضاعة استُلمت، وأكتفي بإرفاق كشف حسابه البنكي وإثبات السداد دعماً لخصم المدخلات في الإقرار",
+  "أخصم نصف الضريبة فقط احتياطاً في هذا الإقرار، وأرحّل النصف الباقي للفترة التالية حتى تصل الفاتورة المصححة من المورد وتكتمل بياناتها",
+  "أرفق الرقم الضريبي للمورد من ملفه لدينا مع صورة الفاتورة الناقصة، وأعتمد الخصم استناداً إلى تعاملات سابقة صحيحة معه وكونه مسجلاً فعلياً",
+  "شروط الخصم: فاتورة ضريبية صحيحة، ومورّد مسجل، وشراء لنشاط خاضع. اذكر أن التعديل اليدوي على فاتورة المورد مرفوض وأن التأجيل أسلم من خصم غير مستند."
+ ],
+ [
+  "saudi",
+  1,
+  "حماية الأجور WPS",
+  "رُفض ملف حماية الأجور لثلاثة موظفين بسبب عدم تطابق الآيبان، والرواتب مستحقة اليوم. مدير الموارد البشرية يقترح دفعهم نقدًا. ما التصرف الصحيح؟",
+  "لا أدفع نقداً؛ أصحح آيبان كل موظف بعد التحقق منه، وأعيد رفع الملف عبر مدد، وأوثق التأخير وأبلغ المتأثرين بالموعد الجديد",
+  "أدفع نقداً بتوقيع استلام من كل موظف وأرفق الإيصالات بملف الرواتب، لأن وصول الراتب في موعده أهم من وسيلة السداد عند تعطل التحويل البنكي",
+  "أحوّل مبالغ الثلاثة إلى حساب الشركة الفرعي ليصرفها المشرف نقداً بتوقيع استلام، وأعالج تصحيح الآيبانات في ملف رواتب الشهر التالي",
+  "أؤجل رواتب جميع الموظفين للشهر القادم حتى يُقبل ملف حماية الأجور كاملاً دون استثناءات، تجنباً لاختلاف مواعيد الصرف بين الموظفين",
+  "المدير يختبر فهمك أن حماية الأجور إثبات التزام لا مجرد تحويل: تصحيح البيانات، إعادة الرفع عبر مدد، توثيق، وتواصل مع المتأثرين فقط."
+ ],
+ [
+  "saudi",
+  1,
+  "الفوترة الإلكترونية",
+  "فرع بيع بالتجزئة يصدر فواتير مبسطة للعملاء الأفراد، وعميل شركة طلب فاتورة ضريبية باسمه ورقمه الضريبي من نفس نقطة البيع. كيف تتعامل؟",
+  "للفرد فاتورة مبسطة برمز QR، وللشركة فاتورة ضريبية كاملة باسمها ورقمها الضريبي، من نظام متوافق مع ZATCA",
+  "أصدر فاتورة مبسطة من نقطة البيع وأرفق خطاباً منفصلاً باسم الشركة ورقمها الضريبي، ليستخدمه العميل في خصم ضريبة المدخلات عند إقراره",
+  "أرفض إصدار فاتورة باسم الشركة من نقطة بيع التجزئة، وأطلب منها الشراء من فرع الجملة أو إرسال طلب رسمي للإدارة لإصدار الفاتورة لاحقاً",
+  "أصدر للشركة فاتورة ورقية من دفتر خارجي مختوم وأسجلها يدوياً في النظام نهاية اليوم، حتى لا تتعطل نقطة البيع عن خدمة العملاء الأفراد",
+  "فرّق بين الفاتورة المبسطة (B2C) والضريبية الكاملة (B2B) وبيانات كل منهما، وأن الإصدار يكون من نظام متوافق لا بمستندات جانبية."
+ ],
+ [
+  "saudi",
+  2,
+  "ضريبة الاستقطاع",
+  "تعاقدت الشركة مع مستشار غير مقيم لخدمات فنية واستشارية مقابل 100,000 ريال صافية له بعد أي ضريبة سعودية. ما المعالجة الصحيحة عند السداد؟",
+  "خدمات فنية لغير مقيم: استقطاع 5%، ولأنه صافي أُجمّل: 100,000÷0.95=105,263، فأستقطع 5,263 وأقرّ خلال 10 أيام",
+  "أستقطع 5,000 من الـ100,000 وأحوّل له 95,000، وأفسّر شرط الصافي بأنه قبل أي خصومات نظامية تفرضها المملكة على الدفعات لغير المقيمين",
+  "لا أستقطع شيئاً لأن المستشار خارج المملكة وقدم الخدمة عن بُعد، وأكتفي بتوثيق العقد والتحويل البنكي وإثبات استلام الخدمة في ملف المورد",
+  "أستقطع 15% باعتبارها نسبة ضريبة القيمة المضافة على الخدمات، وأورد 15,000 للهيئة وأحوّل للمستشار 85,000 مع إشعاره بخصم الضريبة",
+  "نقطتان يبحث عنهما المدير: تصنيف الدفعة ونسبتها الصحيحة، وأثر شرط التحمل (gross-up) على الحساب، ثم موعد التوريد والإقرار."
+ ],
+ [
+  "saudi",
+  2,
+  "مكافأة نهاية الخدمة",
+  "موظف راتبه الأخير الشامل 6,000 ريال استقال بعد 7 سنوات خدمة. احسب مكافأة نهاية خدمته واشرح الأساس.",
+  "الكامل 27,000: خمس سنوات بنصف راتب (15,000) وسنتان براتب كامل (12,000)، والاستقالة بين 5 و10 سنوات تستحق الثلثين: 18,000 ريال",
+  "يستحق 27,000 كاملة لأن تجاوز خمس سنوات يمنحه الاستحقاق الكامل، ولا يغيّر كون الانتهاء بالاستقالة من مبلغ المكافأة المحسوب",
+  "يستحق 21,000 لأن الاستقالة تخفض المكافأة بمقدار راتب شهر واحد فقط من الاستحقاق الكامل، فيُخصم 6,000 ويُصرف له الباقي عند التصفية",
+  "لا يستحق شيئاً لأنه استقال بمحض إرادته، فالمكافأة تُصرف فقط عند إنهاء الشركة للعقد أو بلوغ الموظف سن التقاعد وفق سياسة المنشأة",
+  "اعرض خطوتين: حساب الاستحقاق الكامل أولًا (نصف راتب لأول خمس سنوات ثم راتب كامل)، ثم نسبة الاستقالة حسب مدة الخدمة: لا شيء قبل سنتين، الثلث من 2-5، الثلثان من 5-10، الكل بعد 10."
+ ],
+ [
+  "saudi",
+  2,
+  "الإشعار الدائن",
+  "باع الفرع بضاعة بـ 230,000 ريال شاملة الضريبة في مارس وأقرّ عن ضريبة مخرجاتها، ثم أعيدت بضاعة بـ 46,000 شاملة الضريبة في أبريل. كيف تعالج الإقرار والمحاسبة؟",
+  "أصدر إشعاراً دائناً مرتبطاً بالأصلية، وأخفض مخرجات أبريل بـ6,000 (46,000×15/115)، وأعيد البضاعة للمخزون بالتكلفة",
+  "أعدّل إقرار مارس بأثر رجعي لأن البيع الأصلي حدث فيه، وأخفض مخرجاته بضريبة المرتجع حتى تتطابق الفترة الضريبية مع تاريخ الفاتورة الأولى",
+  "أخفض مبيعات أبريل بـ46,000 شاملة الضريبة دون إشعار دائن ما دام العميل وافق على المرتجع، وأكتفي بمحضر استلام البضاعة في المستودع",
+  "أنتظر حتى نهاية السنة وأجمع كل مرتجعات العملاء في تسوية واحدة، ثم أخفض ضريبة المخرجات دفعة واحدة في إقرار ديسمبر مع شرح الفروقات",
+  "المرتجع يعالج بإشعار دائن في فترة حدوثه لا بتعديل فترة سابقة، واذكر استخراج الضريبة من المبلغ الشامل بمعامل 15/115 وأثره على المخزون."
+ ],
+ [
+  "saudi",
+  3,
+  "الفوترة الإلكترونية - المرحلة الثانية",
+  "نظام الشركة في مرحلة الربط والتكامل، وفاتورة ضريبية لعميل شركة رُفضت عند الاعتماد (Clearance) والشاحنة جاهزة للتحميل. مدير المبيعات يطلب إرسال الفاتورة كما هي وتسليم البضاعة. ماذا تفعل؟",
+  "لا أسلّم بفاتورة B2B غير معتمدة؛ أراجع سبب الرفض وأصححه وأعيد الإرسال للاعتماد قبل مشاركتها، وأؤجل التحميل أو أسلّم بمستند نقل دون فاتورة نهائية",
+  "أرسل الفاتورة المرفوضة للعميل مع البضاعة حتى لا يتعطل التسليم، ثم أصححها لاحقاً بإشعار دائن وفاتورة جديدة معتمدة وأطابق الفرق في الإقرار",
+  "أحوّل العملية إلى فاتورة مبسطة باسم العميل دون رقمه الضريبي لتجاوز الاعتماد، لأن البضاعة جاهزة والشاحنة محملة وموعد التسليم اليوم، وأعدّل بياناته لاحقاً",
+  "أطبع فاتورة ورقية مختومة من الإدارة وألغي الإلكترونية لهذه العملية فقط، ثم أدخلها في النظام بعد التسليم عند إصلاح سبب الرفض في بيانات العميل",
+  "فرّق بين اعتماد فواتير B2B قبل الإصدار والإبلاغ عن المبسطة B2C خلال 24 ساعة، وبيّن أن ضغط التشغيل لا يبرر فاتورة غير معتمدة."
+ ],
+ [
+  "saudi",
+  3,
+  "الخدمات المستوردة",
+  "اشتركت الشركة في خدمة برمجية من مورد أجنبي بـ 200,000 ريال دون ضريبة سعودية في فاتورته. مديرك يسأل عن الالتزامات الضريبية كاملة قبل السداد.",
+  "احتساب عكسي: أقرّ بمخرجات 30,000 (15%) وأخصمها مدخلات بقدر خدمة نشاط خاضع، ومنفصلاً أدرس تصنيف الدفعة لضريبة الاستقطاع قبل التحويل",
+  "لا التزام ضريبياً لأن المورد أجنبي وفاتورته بلا ضريبة سعودية، فأحوّل قيمة الاشتراك كاملة وأسجلها مصروفاً دون إقرار عنها في المملكة",
+  "أستقطع ضريبة القيمة المضافة من مستحقات المورد الأجنبي وأوردها للهيئة، ثم أحوّل له صافي قيمة الخدمة بعد خصم 15% من مبلغ الاشتراك",
+  "أكتفي بضريبة الاستقطاع على الدفعة لغير المقيم فهي تغني عن الاحتساب العكسي، وأختار نسبتها حسب نوع الخدمة دون إظهار مخرجات ومدخلات بالإقرار",
+  "المدير يختبر عدم الخلط بين التزامين: احتساب عكسي للقيمة المضافة على الخدمة المستوردة، واستقطاع على الدفعة لغير المقيم بحسب تصنيفها."
+ ],
+ [
+  "saudi",
+  3,
+  "فحص هيئة الزكاة والضريبة",
+  "في فحص ضريبي تبيّن أن الشركة خصمت ضريبة مدخلات على ضيافة عملاء وسيارات ركاب للاستخدام الشخصي، ولديها أيضًا إيرادات معفاة جزئيًا. كيف تقيّم الموقف وتعالجه؟",
+  "الضيافة وسيارات الركاب الشخصية غير قابلة للخصم، والمشتركة توزع بنسبة الخاضع للإجمالي؛ أحسب الزائد وأصحح طوعاً مع التوثيق",
+  "كل ضريبة مدفوعة على مصروف يخص العمل قابلة للخصم ما دام هناك فاتورة ضريبية، بما فيها ضيافة العملاء وسيارات الإدارة المستخدمة في التنقل",
+  "أخصم ضيافة العملاء كاملة لأنها تساهم في جلب عقود وتوريدات خاضعة، وأوزع فقط المدخلات المشتركة بين الإيرادات الخاضعة والمعفاة تناسبياً",
+  "أتجاهل الأمر حتى تصدر الهيئة ربطاً نهائياً، لأن التصحيح الطوعي يلفت الانتباه وقد يفتح فحصاً أوسع لفترات وبنود أخرى لم تكن محل مراجعة",
+  "اذكر ثلاث طبقات: مدخلات محظورة الخصم، مدخلات مرتبطة بمعفى، ومدخلات مشتركة توزع تناسبيًا، ثم التصحيح الطوعي الموثق يقلل الغرامات والمخاطر."
+ ],
+ [
+  "english",
+  1,
+  "شرح فرق بنكي",
+  "Your manager asks: \"The bank balance and our books do not match. Should I be worried?\" How do you answer?",
+  "Not necessarily. It is a deposit in transit and outstanding cheques — timing items. After recording the SAR 500 charges, the adjusted balance agrees.",
+  "The difference is mainly outstanding cheques, so I adjusted the book balance to the bank statement and recorded the full difference as bank charges to close the reconciliation.",
+  "No, bank differences are normally timing items that clear next month, so I closed the month and will only investigate if the same difference appears again.",
+  "I cannot confirm yet, so I will leave the difference unreconciled until the external auditor reviews the bank account and outstanding items at year-end.",
+  "Structure: reassure with evidence, name the reconciling items, state the one entry you booked, and mention follow-up of old outstanding items."
+ ],
+ [
+  "english",
+  1,
+  "تأجيل سداد مورد",
+  "A supplier calls about an overdue payment, but the delivery note is still missing. What do you say?",
+  "Sorry for the delay. Your invoice is recorded, but we need the signed delivery note for the three-way match. Send it today and I will pay this week.",
+  "Payments are delayed by cash-flow priorities this month, so please follow up next week and we will update you once management releases the next payment batch.",
+  "Your invoice appears to be missing from our file, so please cancel it and issue a new invoice with a new date so we can restart the approval process.",
+  "To avoid further delay, I will arrange a cash payment today and collect the signed delivery note and matching documents from you afterwards.",
+  "Be specific: what is missing, what you need from them, and a clear commitment with a date. Never promise payment without the matching documents."
+ ],
+ [
+  "english",
+  1,
+  "وصف عملية الجرد",
+  "Tell me how you run a physical inventory count at a branch.",
+  "We freeze movements, count in two-person teams on pre-numbered sheets, recount high-value and variance items, and investigate differences against transfer and dispatch documents before approving adjustments.",
+  "We count after closing as quickly as possible to avoid disrupting sales, adjust the system to the count result, and investigate only if a similar variance appears again, relying on the branch team's verbal explanation meanwhile.",
+  "The branch team counts its own stock while the branch manager supervises, reviews the final sheets, signs them, and sends the signed summary to accounting for posting.",
+  "We start from the system quantities, focus on items that look short or damaged, and recount only those lines so the branch can reopen without a full freeze.",
+  "Show control thinking: cut-off, independence, recounts, investigation before adjustment, and documented approval."
+ ],
+ [
+  "english",
+  2,
+  "شرح تباين الهامش",
+  "Sales grew 10% but gross margin fell from 28% to 22%. Explain this to the general manager.",
+  "I split the fall into price, cost, mix, discounts, and stock losses. Discounting and low-margin mix caused most of it; shrinkage added about one point.",
+  "Purchase costs rose across most categories while selling prices stayed broadly unchanged, so the margin fell even though sales volume and total revenue both increased by ten percent this period.",
+  "The margin percentage was probably calculated on a different sales base this period, because higher sales volume should normally spread fixed costs and produce a higher gross margin.",
+  "Part of the decline may come from freight, handling, and branch delivery costs being classified in cost of sales, so I will reclassify them below gross profit and recalculate the margin.",
+  "Decompose the variance into drivers with amounts, rank them, and end with actions. A manager wants causes and decisions, not a restatement of the numbers."
+ ],
+ [
+  "english",
+  2,
+  "خلاف مع مدير فرع",
+  "A branch manager insists a stock shortage is a system error and refuses to sign the count result. How do you handle it?",
+  "I would review the recount, transfers, and dispatch records with him item by item. If a system error is proven, I correct it; if not, I document his objection and escalate before posting any adjustment.",
+  "I post the adjustment based on the physical count so closing is not delayed, tell him the system quantity cannot override the count sheets, and inform my manager after the entry is recorded.",
+  "I cancel the shortage this month to preserve the working relationship, note it for the next count, and only escalate if the same items are short again in the following period.",
+  "I escalate the unsigned shortage to senior management immediately with the count sheets and variance report, ask them to instruct the branch to accept the result, and hold the adjustment until they reply in writing.",
+  "Facts first, no accusations, document disagreement, and use the escalation path. Protect both the control and the working relationship."
+ ],
+ [
+  "english",
+  2,
+  "الربح مقابل النقدية",
+  "The owner asks: \"We made a profit, so why is there no cash?\" What is your answer?",
+  "We record profit when we sell, but cash arrives later. Receivables and inventory absorbed most of the profit, so operating cash flow was negative. We need faster collection and tighter purchasing.",
+  "The profit figure should be reduced until it agrees with the movement in the bank account, because cash received is the safest measure of what the business actually earned during the year.",
+  "Cash fell because depreciation charged during the year consumed liquidity, so reducing depreciation or extending asset lives would restore the bank balance without changing sales or collections.",
+  "Extending supplier payment terms by a few months, delaying non-critical purchases, and using the freed cash to cover operating expenses should bring cash closer to reported profit without changing collection policy.",
+  "Explain accrual versus cash in plain words, point to working capital as where the cash is tied up, and offer practical levers."
+ ],
+ [
+  "english",
+  3,
+  "عرض مخاطر الإغلاق",
+  "Present to the CFO the main risks in this month-end close and your plan.",
+  "The main risks are unreconciled inter-branch transfers, a disputed receivable affecting the provision, and late branch counts. My cut-off checklist assigns owners and deadlines, with daily follow-up and an early warning by day three.",
+  "There are no material risks to report because branches will send their data before the deadline, and any remaining reconciling items can be cleared after the management accounts are issued.",
+  "The main risk is team fatigue from the closing timetable, so I propose skipping lower-value reconciliations this month and completing them together with next month's close instead.",
+  "I will personally review every outstanding reconciliation, work extended hours with the team, chase each branch daily, and absorb any delays myself so the closing date is protected without changing the timetable or escalating resource constraints to management.",
+  "Lead with risks ranked by impact, attach an owner, a deadline, and an early-warning point. Senior managers value no surprises."
+ ],
+ [
+  "english",
+  3,
+  "خلاف مع المدقق",
+  "The external auditor proposes an adjustment you believe is not supported by the evidence. How do you respond?",
+  "I ask for the basis, share our documents and treatment, and discuss the difference professionally. If we still disagree, I escalate to the finance manager with both views documented and do not book an unsupported entry.",
+  "I book the auditor's adjustment to avoid delaying the audit, then reverse or correct it in the next period if our supporting documents later prove the original treatment was right.",
+  "I pause further document requests and ask the audit partner to withdraw the adjustment first, because providing more evidence may only lead to additional proposed entries.",
+  "I ask the auditor to leave the item unadjusted this year, record it as an uncorrected difference, and revisit the evidence and accounting treatment together during next year's audit planning and interim review before deciding.",
+  "Show technical confidence with evidence, keep the tone professional, document both positions, and escalate through the right channel."
+ ],
+ [
+  "english",
+  3,
+  "أولويات السداد",
+  "Cash is tight this month and you cannot pay all suppliers on time. How do you decide and communicate?",
+  "Payroll and statutory payments come first, then critical suppliers and those with penalties, ranked by due date and supply risk. I agree the plan with my manager and give affected suppliers realistic dates early.",
+  "I prioritize suppliers who follow up most actively and threaten to stop deliveries, because keeping those relationships calm is the fastest way to protect operations this month.",
+  "I may delay part of payroll-related or statutory payments for a few days if critical supplier deliveries would otherwise stop and affect sales more immediately.",
+  "I pay every supplier the same percentage of their balance now, without ranking by due date or operational importance, and explain the remaining amounts only when they follow up, so no supplier feels singled out.",
+  "Rank by obligation type and operational risk, get management alignment, and communicate early and honestly with those affected."
+ ],
+ [
+  "behavior",
+  1,
+  "سرية وكلمات المرور",
+  "زميلك في إجازة، ومديره يطلب منك الدخول باسمه وكلمة مروره لترحيل قيد عاجل في النظام. ماذا تفعل؟",
+  "أرفض الدخول بحساب غيري، وأطلب صلاحية مؤقتة باسمي أو اعتمادًا موثقًا للترحيل بحسابي مع توثيق الطلب",
+  "أدخل بحسابه لترحيل القيد العاجل قبل إقفال اليوم فقط، ثم أبلغه عند عودته بما تم حتى يراجع القيد ويتحمل مسؤوليته",
+  "أطلب منه مشاركة بيانات الدخول مؤقتًا عبر الهاتف، على أن يغيّر كلمة المرور فور عودته من الإجازة",
+  "أؤجل ترحيل القيد حتى عودته من الإجازة، وأحتفظ بالمستندات مرتبة دون إبلاغ المدير بتأخر الإغلاق",
+  "المبدأ: لا مشاركة لحسابات الدخول أبدًا، لكن قدّم بديلًا عمليًا (صلاحية مؤقتة/اعتماد موثق) بدل الرفض المجرد."
+ ],
+ [
+  "behavior",
+  1,
+  "عميل غاضب",
+  "عميل يتصل غاضبًا لأن كشف حسابه يظهر رصيدًا يعتقد أنه سدده. كيف تتعامل معه ومع المشكلة؟",
+  "أستمع بهدوء، أطلب تاريخ السداد ومبلغه ووسيلته، أراجع التخصيص والمعلق، وأرد بموعد محدد مع تصحيح موثق إن ثبت خطأ",
+  "أطمئنه أن أرصدة النظام مراجعة دوريًا، وأطلب منه إرسال إثبات السداد قبل فتح مراجعة تفصيلية لحسابه",
+  "أحوّل المكالمة إلى مسؤول المبيعات لأنه يعرف العميل واتفاقاته، وأطلب منه متابعة التسوية وإبلاغي بالنتيجة",
+  "أعلّق المبلغ المتنازع عليه مؤقتًا حتى يرسل إثبات السداد، ثم أراجع التخصيص وأغلق الحالة عند وصول المستند",
+  "هدوء، جمع وقائع، التزام بموعد للرد، وتصحيح موثق إن وجد خطأ — دون وعود أو تعديلات بلا دليل."
+ ],
+ [
+  "behavior",
+  1,
+  "خطأ اكتشفته بنفسك",
+  "بعد إرسال تقرير المبيعات اليومي للإدارة اكتشفت أنك ضاعفت مبيعات فرع بالخطأ. ما خطواتك؟",
+  "أبلغ مديري فورًا بحجم الخطأ وأثره، أرسل نسخة مصححة لمن وصلهم التقرير، وأضيف مطابقة تمنع تكرار الازدواج",
+  "أنتظر حتى تقرير الغد لتصحيح الرقم بهدوء، ما دامت الإدارة لم تعتمد بعد قرارًا أو موازنة بناءً على مبيعات اليوم المضاعفة",
+  "أستبدل التقرير في المجلد المشترك بنسخة مصححة، وأشير إلى التعديل باختصار في تقرير اليوم التالي",
+  "أوضح للإدارة أن صيغة بيانات الفرع كانت مربكة، وأطلب من الفرع إعادة الإرسال قبل إصدار نسخة مصححة",
+  "الإبلاغ الفوري مع الأثر والتصحيح وإجراء منع التكرار يحفظ الثقة أكثر من إخفاء خطأ سيظهر لاحقًا."
+ ],
+ [
+  "behavior",
+  2,
+  "ضغط للتوقيع على جرد",
+  "طلب منك مدير فرع التوقيع على محضر جرد لم تحضره لأنك كنت في فرع آخر، بحجة أن الفريق عدّ بعناية. موقفك؟",
+  "لا أوقّع على عدّ لم أشهده؛ أدوّن غيابي، أقترح إعادة عدّ عينة عالية القيمة، وأصعّد إن أُصرّ على التوقيع",
+  "أوقّع بعد مراجعة المحضر وسؤال فريق العدّ عن الفروقات، ثقةً بخبرتهم وحتى لا يتعطل إغلاق الفرع",
+  "أوقّع المحضر بتاريخ يوم الجرد وأحتفظ بملاحظة داخلية بأنني كنت في فرع آخر وقت تنفيذ العدّ الفعلي",
+  "أرفض التوقيع وأغادر الفرع دون تدوين ملاحظة، تاركًا مدير الفرع يعالج اعتماد المحضر مع الإدارة",
+  "التوقيع شهادة شخصية لا مجاملة إدارية: ارفض التزوير بهدوء، وثّق، واقترح تحققًا بديلًا متناسبًا."
+ ],
+ [
+  "behavior",
+  2,
+  "نزاع بين إدارتين",
+  "المستودع والمبيعات يتبادلان اللوم على بضاعة تالفة بقيمة كبيرة، وكل طرف يطلب تحميلها على الآخر. كيف تدير الموقف محاسبيًا ومهنيًا؟",
+  "أجمع محاضر الاستلام والفحص وصور التلف وتواريخ الحركة، أعرض الوقائع، وأطبق سياسة الشركة باعتماد صاحب الصلاحية",
+  "أحمّل التلف على الإدارة التي تبدو أضعف في الاجتماع لإنهاء النزاع سريعًا وعدم تأخير تسوية المخزون",
+  "أبقي البضاعة التالفة في المخزون بقيمتها الكاملة حتى يتفق الطرفان، حتى لا أحمّل أي إدارة دون اتفاق",
+  "أوزع تكلفة التلف مناصفة بين المستودع والمبيعات مؤقتًا، على أن تُعدّل النسبة بعد اكتمال مراجعة الأسباب وتحديد مسؤولية الفحص عند الاستلام",
+  "كن حكمًا بالوقائع والسياسة لا بالانطباعات، واختم بإجراء وقائي واعتماد رسمي للتسوية."
+ ],
+ [
+  "behavior",
+  2,
+  "ازدحام الإغلاق والمراجعة",
+  "في أسبوع الإغلاق وصلتك طلبات مراجع خارجي كثيرة وتقرير عاجل من الإدارة. كيف ترتب عملك وتتواصل؟",
+  "أرتب المهام بالأثر والموعد، أتفق مع مديري على ما يؤجل، أتابع طلبات المراجع بقائمة واحدة، وأبلغ مبكرًا بأي تأخير",
+  "أعمل على الإغلاق وطلبات المراجع والتقرير بالتوازي دون إشعار أحد، وأبذل ساعات إضافية حتى أنجزها كلها",
+  "أركز على الإغلاق أولًا وأؤجل الرد على المراجع الخارجي، لأن تأخر الإغلاق يؤثر في الإدارة أكثر من تأخر المراجعة",
+  "أسلّم التقرير العاجل بأرقام تقريبية قريبة من النهائية، ثم أرسل التحديث بعد اكتمال التسويات دون تنبيه مسبق",
+  "أولويات متفق عليها مع المدير، قائمة متابعة واحدة، وإبلاغ مبكر بالمخاطر — هذا ما يميز المحاسب الموثوق تحت الضغط."
+ ],
+ [
+  "behavior",
+  3,
+  "ضغط لتجميل النتائج",
+  "مديرك يطلب تأجيل تسجيل مصروفات مستحقة كبيرة للشهر التالي حتى يتحقق هدف الربحية ربع السنوي. كيف تتصرف؟",
+  "أوضح أثر التأجيل ومخالفته للاستحقاق، أقترح عرض النتيجة مع شرح أسبابها، وأوثّق وأصعّد رسميًا إن أصرّ دون تنفيذ قيد مضلل",
+  "أنفذ التأجيل بعد الحصول على توجيه مكتوب من المدير، باعتبار أن قرار توقيت الاعتراف بالمصروفات مسؤوليته الإدارية، وأحتفظ بالتوجيه في ملف الإغلاق",
+  "أسجل المصروفات التي وصلت فواتيرها فقط، وأؤجل المستحقات غير الموثقة بالمستندات إلى الشهر التالي لحين اكتمالها",
+  "أرفض تنفيذ الطلب وأهدد بالاستقالة فورًا، دون مناقشة الأثر أو توثيق التوجيه أو اللجوء لقنوات التصعيد الرسمية",
+  "اعترض مهنيًا بالأثر والمخاطر، قدّم بديلًا صادقًا في العرض، وثّق وصعّد رسميًا — ولا تنفذ ما تعلم أنه مضلل."
+ ],
+ [
+  "behavior",
+  3,
+  "قيادة تغيير",
+  "تريد تطبيق مطابقة أسبوعية لمخزون الأصناف عالية القيمة في 11 فرعًا، ومديرو الفروع يرونها عبئًا إضافيًا. كيف تقود التغيير؟",
+  "أبدأ بفرعين تجريبيين، أقيس أثرهما في العجز وزمن الإغلاق، أشرك المديرين في تبسيط النموذج، ثم أعمم تدريجيًا بالنتائج",
+  "أعمم النموذج على الفروع الأحد عشر من أول أسبوع مع متابعة يومية، حتى يصبح الالتزام عادة قبل مناقشة الاعتراضات",
+  "أوقف الفكرة مؤقتًا ما دام مديرو الفروع يرونها عبئًا، وأعيد طرحها عند توفر وقت أهدأ بعد موسم الإغلاق",
+  "أطبق المطابقة سرًا من بيانات النظام دون إشراك الفروع، ثم أعرض الفروقات عليهم لإثبات جدوى الإجراء الجديد",
+  "تجربة محدودة، قياس أثر، إشراك المتأثرين، ثم تعميم مدعوم بنتائج — هكذا تُبنى القناعة بدل الفرض."
+ ],
+ [
+  "behavior",
+  3,
+  "اشتباه في تلاعب",
+  "لاحظت نمطًا متكررًا: فواتير مورد صغيرة دون حدود الاعتماد تُسدد لحساب بنكي تغيّر مؤخرًا دون مستندات تأكيد. ما خطواتك؟",
+  "لا أواجه المشتبه به؛ أجمع الأدلة بهدوء، أوقف السدادات المشبوهة رسميًا، وأبلغ المراجعة الداخلية بسرية بملف وقائع",
+  "أواجه الموظف المسؤول مباشرة وأطلب تفسير تغيير الحساب البنكي، فإن بدا مقنعًا أغلقت الموضوع دون تصعيد",
+  "أتجاهل النمط ما دامت كل فاتورة دون حد الاعتماد والمبالغ صغيرة، وأكتفي بمتابعة السدادات القادمة من بعيد",
+  "أناقش النمط مع زملاء موثوقين في القسم أولًا للتحقق من ملاحظاتهم ومراجعة سدادات سابقة مشابهة، قبل جمع الأدلة أو إبلاغ المراجعة الداخلية",
+  "حفظ الأدلة، سرية، إبلاغ رسمي، وعدم تنبيه المشتبه به — وتجزئة الفواتير تحت حد الاعتماد علامة خطر بحد ذاتها."
+ ]
 ];
 
 function genIntQ(axisKey,level,used){
@@ -1462,114 +4868,146 @@ const EXP_ROLES = [
 const EXP_BANK = {
 fin: {
  chains: [
-  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. أول خطوة عملية؟','أراجع تسوية الشهر الماضي والشيكات القديمة المعلقة قبل أي قيد','أعمل قيد تسوية بالفرق 32 ألفاً فوراً','أرحّل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة في الدفاتر لتطابق رصيد الكشف','أطلب من البنك إيقاف الشيكات المعلقة القديمة وإعادة إصدارها بعد تأكيد المستفيدين','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
-    ['تسوية بنكية','وجدت شيكاً معلقاً من 7 شهور لم يُصرف. معالجتك؟','أتحقق من المستفيد وسبب عدم الصرف وأوثّق، ولا ألغيه من طرف واحد','أعكسه لحساب مصروفات مستحقة وأبقيه التزاماً دون متابعة المستفيد أو توثيق سبب عدم الصرف','أتركه في التسوية للأبد دون متابعة','أصدر شيكاً بديلاً دون إيقاف الأول','الشيك التزام قائم حتى يثبت سقوطه؛ الإلغاء المنفرد خطر رقابي.'],
-    ['تسوية بنكية','المدير طلب إقفال الشهر اليوم رغم فرق تسوية غير مفسر 18 ألفاً. ردك؟','أصعّد الفرق موثقاً وأقترح إقفالاً بتحفظ أو تأجيلاً قصيراً، ولا أخفيه بقيد','أرحّل الفرق لحساب مصروفات متنوعة','أعلّق الفرق في حساب وسيط وأقفل الشهر على أن يُسوّى مع أول تسوية قادمة دون تصعيد','أقفل وأصلح الشهر القادم دون توثيق','إخفاء فرق غير مفسر يضرب موثوقية القوائم كلها.'],
-    ['تسوية بنكية','كم الأثر لو سجلت الفرق 18 ألفاً مصروفاً ثم ظهر أنه إيداع عميل؟','الربح والذمم انخفضا خطأً 18 ألفاً ويحتاجان تصحيحاً موثقاً','الربح انخفض 18 ألفاً فقط، ولا تتأثر الذمم لأن الإيداع سيظهر في كشف الشهر القادم','النقدية والربح انخفضا 18 ألفاً، لكن رصيد العميل يبقى صحيحاً بعد ظهور الإيداع','الضريبة فقط تتأثر','القيد الخاطئ يلوث الربح والعملاء معاً.'] ],
-  [ ['فاتورة ZATCA','فاتورة مورد رفضها نظام الفوترة الإلكترونية مرحلة ثانية. أول ما تراجعه؟','بيانات المشتري والرقم الضريبي والتوقيع/المعرف الفريد وصيغة الملف','رقم أمر الشراء وتاريخ الاستلام وربط الفاتورة بطلب الشراء المعتمد في النظام','تاريخ استحقاق الدفع فقط','بيانات الحساب البنكي للمورد وشروط السداد المتفق عليها في أمر الشراء المعتمد','الرفض الفني سببه غالباً بيانات أو توقيع أو صيغة.'],
-    ['فاتورة ZATCA','المورد أرسل فاتورة PDF عادية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟','لا أعتمد الدفع قبل فاتورة نظامية مستوفية واعتماد الاستلام','أدفع وأطلب الفاتورة لاحقاً','أعتمد الدفع مشروطاً بتعهد المورد بإرسال الفاتورة النظامية خلال أسبوع من التحويل','أسجل الاستحقاق بناءً على أمر الشراء وأرحّل الضريبة لحين وصول الفاتورة النظامية','الدفع دون مستند نظامي يعرّض خصم الضريبة والرقابة للخطر.'],
-    ['فاتورة ZATCA','اكتشفت أن ضريبة مدخلات فاتورة مرفوضة خُصمت في الإقرار. خطوتك؟','أصحح الإقرار/أعدّل الخصم وأوثق السبب قبل أي فحص','أتركها ما دامت لم تُكتشف','أنتظر إعادة إصدار الفاتورة ثم أخصم الضريبة في إقرار شهر الإصدار دون تعديل السابق','أطلب من المورد تعديل تاريخ الفاتورة المرفوضة وإعادة رفعها بنفس الرقم والبيانات','التصحيح الطوعي الموثق يحمي الشركة من غرامات أكبر.'],
-    ['فاتورة ZATCA','ما الصياغة الصحيحة لإيميل للمورد؟','نرجو إعادة إصدار فاتورة إلكترونية مستوفية البيانات، وسنعتمد الدفع بعد الاستلام والاعتماد','سنعتمد الدفع فور وصول نسخة PDF معدلة، على أن تُستكمل الفاتورة النظامية لاحقاً','سنخصم قيمة الضريبة من مستحقاتكم ونعتمد صافي الفاتورة لحين إصدار فاتورة نظامية','أرسلوا أي ورقة ونحن نتصرف','صياغة مهنية تربط الدفع بالمستند والاعتماد.'] ],
+  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. أول خطوة عملية؟','مراجعة تسوية الشهر الماضي والبنود المعلقة القديمة قبل أي قيد','عمل قيد تسوية بالفرق 32 ألفاً فوراً وإقفال التسوية دون تتبع البنود المعلقة','ترحيل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة حتى يتطابق الرصيد مع الكشف','طلب إيقاف الشيكات المعلقة القديمة من البنك وإعادة إصدارها للمستفيدين بعد تأكيد بياناتهم','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
+    ['تسوية بنكية','وجدت شيكاً معلقاً من 7 شهور لم يُصرف. معالجتك؟','أتحقق من المستفيد وسبب عدم الصرف وأوثّق المتابعة، ولا ألغيه من طرف واحد قبل أي إلغاء أو إصدار بديل','أعكسه لحساب مصروفات مستحقة وأبقيه التزاماً في الدفاتر دون متابعة المستفيد أو توثيق سبب عدم الصرف طوال الشهور السبعة','أتركه معلقاً في التسوية شهراً بعد شهر دون متابعة المستفيد أو مراجعة صلاحية الشيك','أصدر شيكاً بديلاً للمستفيد نفسه دون إيقاف الشيك الأول أو الحصول على إقرار بعدم صرفه','الشيك التزام قائم حتى يثبت سقوطه؛ الإلغاء المنفرد خطر رقابي.'],
+    ['تسوية بنكية','المدير طلب إقفال الشهر اليوم رغم فرق تسوية غير مفسر 18 ألفاً. ردك؟','أصعّد الفرق موثقاً وأقترح تأجيلاً قصيراً أو إقفالاً بتحفظ، ولا أخفيه بقيد','أرحّل الفرق 18 ألفاً لمصروفات متنوعة وأقفل الشهر على أن تظهر طبيعته عند المراجعة','أعلّق الفرق في حساب وسيط وأقفل الشهر، على أن يُسوّى مع أول تسوية قادمة دون تصعيد للإدارة','أقفل الشهر في موعده وأصلح الفرق في الشهر القادم دون توثيق أو إبلاغ المدير','إخفاء فرق غير مفسر يضرب موثوقية القوائم كلها.'],
+    ['تسوية بنكية','كم الأثر لو سجلت الفرق 18 ألفاً مصروفاً ثم ظهر أنه إيداع عميل؟','الربح والذمم انخفضا خطأً 18 ألفاً معاً، لأن إيداع العميل عولج كمصروف بدل تخفيض رصيده، ويحتاج تصحيحاً موثقاً','الربح انخفض 18 ألفاً فقط، ولا تتأثر الذمم لأن الإيداع سيظهر في كشف الشهر القادم','النقدية والربح انخفضا 18 ألفاً، لكن رصيد العميل يبقى صحيحاً بعد ظهور الإيداع','الضريبة المستحقة وحدها تتأثر لأن المصروف المسجل يخفض الوعاء الخاضع لها','القيد الخاطئ يلوث الربح والعملاء معاً.'] ],
+  [ ['فاتورة ZATCA','فاتورة مورد رفضها نظام الفوترة الإلكترونية مرحلة ثانية. أول ما تراجعه؟','مراجعة بيانات المشتري ورقمه الضريبي والتوقيع والمعرف الفريد وصيغة الملف','مراجعة رقم أمر الشراء وتاريخ الاستلام وربط الفاتورة بطلب الشراء المعتمد في النظام','مراجعة تاريخ استحقاق الدفع وشروط السداد المتفق عليها مع المورد قبل إعادة الإرسال','مراجعة بيانات الحساب البنكي للمورد وشروط السداد في أمر الشراء، فهي سبب رفض الفوترة','الرفض الفني سببه غالباً بيانات أو توقيع أو صيغة.'],
+    ['فاتورة ZATCA','المورد أرسل فاتورة PDF عادية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟','لا أعتمد الدفع قبل فاتورة إلكترونية نظامية مستوفية واعتماد استلام البضاعة قبل اعتماد الدفع','أدفع للمورد فوراً مراعاة للاستعجال وأطلب منه إرسال الفاتورة النظامية بعد تحويل المبلغ لحسابه','أعتمد الدفع مشروطاً بتعهد كتابي من المورد بإرسال الفاتورة النظامية خلال أسبوع من التحويل','أسجل الاستحقاق بناءً على أمر الشراء وأرحّل خصم الضريبة لحين وصول الفاتورة النظامية','الدفع دون مستند نظامي يعرّض خصم الضريبة والرقابة للخطر.'],
+    ['فاتورة ZATCA','اكتشفت أن ضريبة مدخلات فاتورة مرفوضة خُصمت في الإقرار. خطوتك؟','أصحح الإقرار وأعدّل خصم الضريبة وأوثّق السبب والمستندات قبل أي فحص دون تأخير','أترك الخصم كما هو ما دامت الهيئة لم تكتشفه، وأصححه فقط إذا ظهر في فحص لاحق','أنتظر إعادة إصدار الفاتورة ثم أخصم الضريبة في إقرار شهر الإصدار دون تعديل الإقرار السابق','أطلب من المورد تعديل تاريخ الفاتورة المرفوضة وإعادة رفعها بنفس الرقم والبيانات','التصحيح الطوعي الموثق يحمي الشركة من غرامات أكبر.'],
+    ['فاتورة ZATCA','ما الصياغة الصحيحة لإيميل للمورد؟','نرجو إعادة إصدار فاتورة إلكترونية مستوفية البيانات والتوقيع، وسنعتمد الدفع بعد اعتماد الاستلام والمطابقة','سنعتمد الدفع فور وصول نسخة PDF معدلة، على أن تُستكمل الفاتورة النظامية لاحقاً','سنخصم قيمة الضريبة من مستحقاتكم ونعتمد صافي الفاتورة لحين إصدار فاتورة نظامية','أرسلوا أي مستند متاح لديكم الآن وسنتولى استكمال متطلبات الفوترة من جانبنا','صياغة مهنية تربط الدفع بالمستند والاعتماد.'] ],
  ],
  singles: [
-  ['إقفال شهري','أول تقرير تفتحه أول يوم في الشهر الجديد عادة؟','ميزان مراجعة الشهر المقفل وقيود التسوية المعلقة لمتابعة ما لم يُرحّل','ميزان مراجعة الشهر الجديد لمتابعة قيود الاستحقاق المرحلة من الإقفال السابق','كشف رواتب الشهر القادم فقط','تقرير أعمار الذمم المدينة لبدء متابعة التحصيل قبل مراجعة قيود الإقفال المعلقة','البدء بالمعلّق من الإقفال السابق يمنع تراكم الفروق.'],
-  ['مخصص ديون','عميل متأخر 180 يوماً وينكر جزءاً من الرصيد. أول إجراء؟','مطابقة موثقة مع العميل ومراجعة مستندات التسليم قبل رفع المخصص','شطب الرصيد كله فوراً','رفع نسبة المخصص على كامل الرصيد المتأخر وتحويل الملف للتحصيل القانوني مباشرة','إبقاء الرصيد كما هو ومراجعته مع مخصصات نهاية السنة بعد اكتمال موسم التحصيل','المطابقة تحدد هل المشكلة تحصيل أم خطأ تسجيل.'],
-  ['استحقاقات','رواتب ديسمبر استحقت ولم تُدفع إلا في يناير. أثر إغفال قيدها على ديسمبر؟','الربح والالتزامات يظهران أعلى/أقل من الحقيقة: ربح مضخّم والتزام ناقص','لا أثر لأن الدفع في يناير','الربح ينخفض في ديسمبر والالتزامات لا تظهر إلا عند صرف الرواتب في يناير','حقوق الملكية والالتزامات يظهران أعلى لأن الرواتب لم تُصرف بعد من البنك','الاستحقاق يخص ديسمبر مهما كان تاريخ الدفع.'],
-  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق، ويجب إيقاف الصلاحية والتحقيق','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','كثرة القيود فقط','إعادة فتح فترة مقفلة لتعديل قيود سابقة بدلاً من قيد تصحيحي في الفترة الحالية','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
+  ['إقفال شهري','أول تقرير تفتحه أول يوم في الشهر الجديد عادة؟','ميزان مراجعة الشهر المقفل وقيود التسوية المعلقة','ميزان مراجعة الشهر الجديد لمتابعة قيود الاستحقاق المرحلة من الإقفال السابق','كشف رواتب الشهر القادم ومواعيد صرف البدلات والمكافآت المستحقة للموظفين والخصومات','تقرير أعمار الذمم المدينة لبدء متابعة التحصيل قبل مراجعة قيود الإقفال المعلقة','البدء بالمعلّق من الإقفال السابق يمنع تراكم الفروق.'],
+  ['مخصص ديون','عميل متأخر 180 يوماً وينكر جزءاً من الرصيد. أول إجراء؟','مطابقة موثقة مع العميل ومراجعة مستندات التسليم قبل أي مخصص أو شطب','شطب الرصيد المتأخر كله فوراً وتحويله لمصروف ديون معدومة ما دام العميل ينكر جزءاً منه','رفع المخصص على كامل الرصيد وتحويل الملف للتحصيل القانوني','إبقاء الرصيد ومراجعته مع مخصصات نهاية السنة القادمة','المطابقة تحدد هل المشكلة تحصيل أم خطأ تسجيل.'],
+  ['استحقاقات','رواتب ديسمبر استحقت ولم تُدفع إلا في يناير. أثر إغفال قيدها على ديسمبر؟','الربح مضخّم والالتزامات ناقصة بمقدار رواتب ديسمبر غير المسجلة في ديسمبر','لا أثر على ديسمبر لأن دفع الرواتب سيتم في يناير، فتُسجل المصروفات والالتزامات عند الصرف','الربح ينخفض في ديسمبر والالتزامات لا تظهر إلا عند صرف الرواتب في يناير','حقوق الملكية والالتزامات يظهران أعلى من الحقيقة لأن الرواتب لم تُصرف بعد من البنك','الاستحقاق يخص ديسمبر مهما كان تاريخ الدفع.'],
+  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق، ويستوجب إيقاف الصلاحية ومراجعة التعديلات السابقة والتحقيق في أسبابها','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','كثرة القيود اليدوية المعدلة بعد الإقفال مقارنة بقيود الفترة العادية نفسها','إعادة فتح فترة مقفلة لتعديل قيود سابقة بدلاً من قيد تصحيحي في الفترة الحالية','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
  ],
  traps: [
-  ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في السعودية، فاتورة صافيها 10,000. كم الإجمالي؟','أعترض على الفرض: النسبة في السعودية 15% والإجمالي 11,500','12,000','10,200','11,000','صاحب الخبرة يوقف عند الفرض الخاطئ ولا يكمل الحساب.'],
-  ['فرض خاطئ','بعد ترحيل قيد إقفال الإيرادات السنوي في منتصف السنة، ما الخطوة التالية؟','أعترض: إقفال الإيرادات السنوي يكون بنهاية السنة المالية، لا منتصفها','أقفل المصروفات أيضاً فوراً','أبدأ سنة مالية جديدة','أرحّل رصيد الأرباح المحتجزة وأبدأ ترقيم فواتير الفترة الجديدة من منتصف السنة','التوقيت الخاطئ علامة حفظ لا ممارسة.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في السعودية، فاتورة صافيها 10,000. كم الإجمالي؟','أعترض على الفرض: النسبة في السعودية 15% والإجمالي 11,500','12,000 باحتساب ضريبة 20% على الصافي وإضافتها لقيمة الفاتورة','10,200 باحتساب الضريبة 2% فقط على الصافي وإضافتها إلى قيمة الفاتورة الأصلية','11,000 باحتساب ضريبة 10% على الصافي وإضافتها لقيمة الفاتورة دون مراجعة النسبة','صاحب الخبرة يوقف عند الفرض الخاطئ ولا يكمل الحساب.'],
+  ['فرض خاطئ','بعد ترحيل قيد إقفال الإيرادات السنوي في منتصف السنة، ما الخطوة التالية؟','أعترض: إقفال الإيرادات السنوي يكون بنهاية السنة المالية، لا في منتصفها مالياً','أقفل المصروفات أيضاً فوراً وأرحّل صافي النتيجة للأرباح المحتجزة لبدء فترة جديدة','أبدأ سنة مالية جديدة من منتصف السنة وأعيد ترقيم الفواتير والقيود من الصفر','أرحّل رصيد الأرباح المحتجزة وأبدأ ترقيم فواتير الفترة الجديدة من منتصف السنة','التوقيت الخاطئ علامة حفظ لا ممارسة.'],
  ],
  lower: [
-  ['أساسيات','اشتريت بضاعة على الحساب. القيد؟','مدين مخزون/مشتريات، دائن ذمم دائنة','مدين ذمم دائنة، دائن مخزون','مدين مشتريات، دائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك','مدين مخزون، دائن مصروف مستحق لحين وصول فاتورة المورد واعتمادها للدفع','الالتزام ينشأ عند الاستلام لا الدفع.'],
-  ['أساسيات','مصروف مقدم انقضى نصفه. التسوية؟','مدين مصروف، دائن مصروف مقدم بنصف المبلغ','مدين مصروف مقدم، دائن نقدية','لا تسوية حتى ينقضي كله','مدين مصروف مقدم، دائن مصروف بنصف المبلغ لإعادة جدولة الجزء المنقضي للفترة القادمة','المنقضي يتحول لمصروف الفترة.'],
+  ['أساسيات','اشتريت بضاعة على الحساب. القيد؟','مدين مخزون أو مشتريات، ودائن ذمم دائنة للمورد','مدين ذمم دائنة ودائن مخزون بقيمة البضاعة المستلمة على الحساب','مدين مشتريات، ودائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك مؤجل','مدين مخزون، ودائن مصروف مستحق لحين وصول فاتورة المورد واعتمادها للدفع','الالتزام ينشأ عند الاستلام لا الدفع.'],
+  ['أساسيات','مصروف مقدم انقضى نصفه. التسوية؟','مدين مصروف ودائن مصروف مقدم بنصف المبلغ، لأن الجزء المنقضي يخص الفترة الحالية ويبقى النصف الآخر للفترة القادمة','مدين مصروف مقدم، ودائن نقدية بنصف المبلغ عند انقضاء نصف مدة الاستفادة','لا تسوية في الفترة الحالية حتى ينقضي المصروف المقدم بالكامل بنهاية مدته','مدين مصروف مقدم ودائن مصروف بنصف المبلغ لإعادة جدولة الجزء المنقضي للفترة القادمة','المنقضي يتحول لمصروف الفترة.'],
  ],
 },
 cost: {
  chains: [
-  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. ترتيب تحليلك؟','مزيج المبيعات، أسعار الشراء، الفاقد/الهالك، ثم الأجور والمصروفات','أقول التكاليف زادت وأغلق التحليل','أرفع السعر فوراً دون تحليل','أعيد توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
-    ['انحراف هامش','وجدت سعر شراء المادة ارتفع 8% والفاقد الفعلي 9% مقابل طبيعي 2%. أين الخطر الأكبر؟','الفاقد غير الطبيعي 7% لأنه خسارة تشغيلية قابلة للمعالجة والتحقيق','ارتفاع السعر فقط لأنه خارجي','لا خطر ما دامت المبيعات تزيد','ارتفاع سعر الشراء 8% لأنه يؤثر على كل الوحدات المنتجة وليس على الفاقد فقط','الفاقد غير الطبيعي لا يُحمّل على تكلفة المنتج كالطبيعي.'],
-    ['انحراف هامش','الإنتاج يقول الفاقد بسبب مادة رديئة، والمشتريات تنكر. خطوتك؟','أجمع بيانات دفعات وفحص جودة واربط الفاقد بالمورد والدفعة قبل الحكم','أصدق الإنتاج لأنه الأقرب','أحمّل الفاقد على دفعة الإنتاج الحالية وأطلب من المشتريات تغيير المورد فوراً','أوزع الفاقد على كل المنتجات وينتهي الأمر','الربط بالدفعة يحوّل الجدل لدليل.'],
-    ['انحراف هامش','كم تكلفة فاقد غير طبيعي 700 وحدة تكلفة الوحدة 40 ريالاً؟','28,000 ريال تُعالج خسارة/مصروف فترة بعد التحقيق، لا تكلفة مخزون','2,800 ريال داخل المخزون','28,000 تضاف لقيمة المخزون','28,000 ريال تُرحّل مصروفاً مؤجلاً وتوزع على إنتاج الشهور القادمة المستفيدة منه','700×40=28,000 والفاقد غير الطبيعي لا يرسمل.'] ],
-  [ ['جرد ومخزون','الجرد الفعلي أقل من الدفتري 5% في صنف سريع الحركة. أول خطوة؟','إعادة عدّ عينة ومراجعة حركات الاستلام والصرف قبل قيد العجز','قيد عجز فوري بكامل الفرق','تعديل الدفتري ليطابق الفعلي دون تحقيق','تحميل العجز على أمين المخزن مؤقتاً لحين انتهاء مراجعة حركات الاستلام والصرف','العجز قد يكون خطأ حركة لا فقداً فعلياً.'],
-    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','عكس القيد المكرر موثقاً وتصحيح حركة الفرع، لا قيد عجز','اعتباره فاقداً طبيعياً','تحميله على تكلفة البضاعة','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
-    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عجز محقق بأسبابه وإجراءات منع التكرار وأثره على الهامش','رقم واحد دون شرح','أخفيه داخل تكلفة البضاعة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
-    ['جرد ومخزون','صياغة صحيحة في تقرير الجرد؟','عجز فعلي مؤكد بعد إعادة العد ومراجعة الحركات، ويوصى بفصل مهام الاستلام والصرف','يوجد عجز بالمخزن ويوصى بتشديد الرقابة على أمناء المخازن ومتابعة الفروق دورياً','لا توجد مشكلة','العجز ضمن حدود الفاقد الطبيعي للصنف ويوصى بمتابعته في الجرد القادم دون إجراء فوري','تقرير مهني: واقعة، تحقق، توصية رقابية.'] ],
+  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. ترتيب تحليلك؟','تحليل مزيج المبيعات وأسعار الشراء والفاقد ثم الأجور','الاكتفاء بأن التكاليف زادت وإغلاق التحليل دون فصل أثر المزيج والأسعار والفاقد','رفع سعر بيع المنتج فوراً لتعويض نزول الهامش دون تحليل سبب الانحراف أولاً','إعادة توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
+    ['انحراف هامش','وجدت سعر شراء المادة ارتفع 8% والفاقد الفعلي 9% مقابل طبيعي 2%. أين الخطر الأكبر؟','الفاقد غير الطبيعي 7%، لأنه خسارة تشغيلية قابلة للتحقيق والمعالجة في خط الإنتاج','ارتفاع سعر الشراء 8% وحده، لأنه عامل خارجي لا تملك الإدارة التأثير فيه أو معالجته','لا خطر يستحق التحقيق ما دامت المبيعات الإجمالية تزيد عن الفترة السابقة','ارتفاع سعر الشراء لأنه يؤثر على كل الوحدات المنتجة وليس الفاقد فقط','الفاقد غير الطبيعي لا يُحمّل على تكلفة المنتج كالطبيعي.'],
+    ['انحراف هامش','الإنتاج يقول الفاقد بسبب مادة رديئة، والمشتريات تنكر. خطوتك؟','أربط الفاقد بدفعات المادة وفحص الجودة والمورد قبل الحكم على السبب','أصدق الإنتاج لأنه الأقرب لخط التشغيل وأحمّل المشتريات مسؤولية الفاقد كاملة','أحمّل الفاقد على دفعة الإنتاج الحالية وأطلب من المشتريات تغيير المورد فوراً دون فحص الدفعات','أوزع الفاقد على كل المنتجات بالتساوي وينتهي الأمر دون تحديد سببه','الربط بالدفعة يحوّل الجدل لدليل.'],
+    ['انحراف هامش','كم تكلفة فاقد غير طبيعي 700 وحدة تكلفة الوحدة 40 ريالاً؟','28,000 ريال خسارة فترة بعد التحقيق، لأن الفاقد غير الطبيعي لا يُرسمل في المخزون ولا يُحمّل على الوحدات السليمة','2,800 ريال تُحمّل داخل تكلفة المخزون وتوزع على الوحدات السليمة المتبقية','28,000 ريال تُضاف لقيمة المخزون النهائي حتى لا ينخفض هامش الفترة الحالية','28,000 ريال تُرحّل مصروفاً مؤجلاً وتوزع على إنتاج الشهور القادمة المستفيدة منه','700×40=28,000 والفاقد غير الطبيعي لا يرسمل.'] ],
+  [ ['جرد ومخزون','الجرد الفعلي أقل من الدفتري 5% في صنف سريع الحركة. أول خطوة؟','إعادة عدّ عينة ومراجعة حركات الاستلام والصرف قبل قيد العجز','قيد عجز فوري بكامل الفرق 5% وتحميله على تكلفة البضاعة دون إعادة عدّ','تعديل الرصيد الدفتري ليطابق الجرد الفعلي مباشرة دون تحقيق في سبب الفرق أو إعادة العد','تحميل العجز على أمين المخزن مؤقتاً لحين انتهاء مراجعة حركات الاستلام والصرف','العجز قد يكون خطأ حركة لا فقداً فعلياً.'],
+    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','عكس القيد المكرر موثقاً وتصحيح حركة الفرع، لا قيد عجز مع إثباته مستندياً','اعتبار الصرف المكرر فاقداً طبيعياً ضمن حدود الصنف وإقفال فرق الجرد عليه','تحميل قيمة الصرف المكرر على تكلفة البضاعة المباعة ومعالجته كعجز مخزون','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
+    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عرض العجز المحقق بأسبابه وأثره على الهامش وإجراءات منع تكراره وأثره المالي','عرض رقم العجز 60 ألفاً واحداً في التقرير دون شرح أسبابه أو أثره على الهامش','إخفاء العجز داخل تكلفة البضاعة المباعة حتى لا يظهر بنداً مستقلاً أمام الإدارة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية دون تفصيل','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
+    ['جرد ومخزون','صياغة صحيحة في تقرير الجرد؟','عجز فعلي مؤكد بعد إعادة العد ومراجعة الحركات، ويوصى بفصل الاستلام عن الصرف ومتابعة الفروق شهرياً','يوجد عجز بالمخزن ويوصى بتشديد الرقابة على أمناء المخازن ومتابعة الفروق دورياً','لا توجد مشكلة رقابية تستحق الذكر في تقرير الجرد عن هذا الصنف سريع الحركة','العجز ضمن حدود الفاقد الطبيعي للصنف ويوصى بمتابعته في الجرد القادم دون إجراء فوري','تقرير مهني: واقعة، تحقق، توصية رقابية.'] ],
  ],
  singles: [
-  ['عناصر تكلفة','أي بند لا يدخل تكلفة المنتج عادة؟','عمولة مبيعات','مواد مباشرة','أجور إنتاج مباشرة','إهلاك ماكينات الإنتاج','عمولة المبيعات مصروف فترة بيعي.'],
-  ['توزيع تكاليف','توزيع تكاليف غير مباشرة على منتجات مختلفة الحجم بأساس واحد غير مناسب يؤدي إلى؟','تشويه تكلفة المنتج وقرارات التسعير','دقة أعلى دائماً','إلغاء التكاليف الثابتة','تحميل كل منتج بنفس نصيب التكلفة غير المباشرة بما يحقق عدالة التوزيع بين الأحجام','أساس التوزيع الخاطئ يصنع منتجاً رابحاً وهمياً.'],
-  ['تعادل','عند نقطة التعادل زاد سعر البيع 10% وثبت الحجم. النتيجة؟','ربح لأن هامش المساهمة ارتفع','لا أثر','خسارة حتمية','ارتفاع هامش المساهمة مع بقاء الربح صفراً لأن الحجم لم يتغير عن نقطة التعادل','المساهمة الأعلى تغطي الثابتة وتفيض.'],
-  ['مخزون','ارتفاع مخزون آخر الفترة مع ثبات المشتريات يخفض تكلفة البضاعة المباعة. لماذا يقلقك؟','قد يضخّم الربح إذا كان المخزون متقادماً أو مبالغاً في عدّه','لأنه يرفع النقدية','لأنه يعني أن المشتريات سُجلت بأقل من قيمتها وأن تكلفة المباعة تحتاج إعادة حساب','لا قلق أبداً','المخزون المضخم ربح وهمي.'],
+  ['عناصر تكلفة','أي بند لا يدخل تكلفة المنتج عادة؟','عمولة مبيعات مندوبي البيع عن بيع المنتج','مواد خام مباشرة تدخل في تصنيع المنتج وتُستهلك في وحداته المنتجة','أجور عمال الإنتاج المباشرة عن ساعات تشغيل خطوط التصنيع','إهلاك ماكينات ومعدات الإنتاج المستخدمة في تصنيع المنتج النهائي','عمولة المبيعات مصروف فترة بيعي.'],
+  ['توزيع تكاليف','توزيع تكاليف غير مباشرة على منتجات مختلفة الحجم بأساس واحد غير مناسب يؤدي إلى؟','تشويه تكلفة كل منتج وقرارات التسعير والربحية لاختلاف استهلاك الموارد بين المنتجات','دقة أعلى لأن الأساس الواحد يبسّط التوزيع بين المنتجات المختلفة ويمنع اختلاف المعالجة بينها','إلغاء أثر التكاليف الثابتة على تكلفة المنتجات وتحميلها كلها على الفترة','تحميل كل منتج بنفس نصيب التكلفة غير المباشرة بما يحقق عدالة التوزيع','أساس التوزيع الخاطئ يصنع منتجاً رابحاً وهمياً.'],
+  ['تعادل','عند نقطة التعادل زاد سعر البيع 10% وثبت الحجم. النتيجة؟','ربح، لأن هامش مساهمة الوحدة ارتفع مع ثبات الحجم عند ثبات التكاليف','لا أثر على النتيجة لأن حجم المبيعات لم يتغير عن حجم نقطة التعادل السابق','خسارة حتمية لأن رفع السعر 10% سيخفض الطلب ولو ثبت الحجم في الفرض','ارتفاع هامش المساهمة مع بقاء الربح صفراً لأن الحجم لم يتغير عن نقطة التعادل','المساهمة الأعلى تغطي الثابتة وتفيض.'],
+  ['مخزون','ارتفاع مخزون آخر الفترة مع ثبات المشتريات يخفض تكلفة البضاعة المباعة. لماذا يقلقك؟','قد يضخّم الربح إذا كان المخزون متقادماً أو مبالغاً في عدّه، لأن ارتفاعه يخفض تكلفة البضاعة المباعة دون بيع فعلي','لأنه يرفع النقدية المتاحة للشركة ويحسّن قدرتها على سداد الموردين','لأنه يعني أن المشتريات سُجلت بأقل من قيمتها وأن تكلفة المباعة تحتاج إعادة حساب','لا قلق أبداً ما دامت المشتريات ثابتة ولم تتغير أسعار شراء الأصناف','المخزون المضخم ربح وهمي.'],
  ],
  traps: [
-  ['فرض خاطئ','الفاقد الطبيعي وغير الطبيعي يعاملان بنفس الطريقة في تكلفة المخزون، احسب أثرهما.','أعترض: الطبيعي داخل التكلفة، وغير الطبيعي مصروف/خسارة فترة','أجمعهما داخل المخزون','أحمّل الفاقدين على تكلفة الإنتاج ثم أعكس غير الطبيعي عند بيع المنتج النهائي','أعالج الفاقد الطبيعي مصروف فترة وغير الطبيعي ضمن تكلفة المخزون القابل للبيع','التمييز بين الفاقدين بصمة محاسب تكاليف.'],
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض على النسبة: 15%، والضريبة القابلة للخصم لا تدخل التكلفة عادة','60,000 تكلفة شاملة','50,000 دون أي مراجعة','40,000','النسبة والخصم معاً اختبار خبرة.'],
+  ['فرض خاطئ','الفاقد الطبيعي وغير الطبيعي يعاملان بنفس الطريقة في تكلفة المخزون، احسب أثرهما.','أعترض: الفاقد الطبيعي داخل التكلفة، وغير الطبيعي خسارة على الفترة الحالية','أجمع الفاقدين داخل تكلفة المخزون وأوزعهما على الوحدات السليمة المنتجة','أحمّل الفاقدين على تكلفة الإنتاج ثم أعكس غير الطبيعي عند بيع المنتج النهائي','أعالج الفاقد الطبيعي مصروف فترة وغير الطبيعي ضمن تكلفة المخزون القابل للبيع','التمييز بين الفاقدين بصمة محاسب تكاليف.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض على النسبة: 15%، والضريبة القابلة للخصم لا تدخل تكلفة الخامة عادة','60,000 ريال تكلفة شاملة الضريبة باحتساب 20% على قيمة الخامة 50,000','50,000 ريال تكلفة الخامة دون مراجعة نسبة الضريبة أو قابليتها للخصم أصلاً','40,000 ريال بعد خصم ضريبة 20% من قيمة الخامة المسجلة في الفاتورة','النسبة والخصم معاً اختبار خبرة.'],
  ],
  lower: [
-  ['مالية','فاتورة شاملة الضريبة 11,500. قيمة الضريبة؟','1,500 لأن الصافي 10,000','1,725','1,150','2,300','استخرج الصافي بالقسمة على 1.15.'],
-  ['مالية','تسوية بنك: شيك صادر لم يُصرف أثره على رصيد كشف البنك المعدل؟','يُطرح من رصيد الكشف','يُضاف للكشف','لا أثر','يُطرح من رصيد الدفاتر لأنه لم يظهر بعد في كشف البنك عند إعداد التسوية','الشيك المعلّق يقلل الرصيد المتاح فعلياً.'],
+  ['مالية','فاتورة شاملة الضريبة 11,500. قيمة الضريبة؟','1,500 ريال، لأن الصافي 10,000 بعد القسمة على 1.15 والفرق عن الإجمالي هو الضريبة','1,725 ريال باحتساب 15% من إجمالي الفاتورة الشامل للضريبة 11,500','1,150 ريال باحتساب 10% من إجمالي الفاتورة الشامل للضريبة 11,500','2,300 ريال باحتساب 20% من إجمالي الفاتورة الشامل للضريبة 11,500','استخرج الصافي بالقسمة على 1.15.'],
+  ['مالية','تسوية بنك: شيك صادر لم يُصرف أثره على رصيد كشف البنك المعدل؟','يُطرح من رصيد كشف البنك المعدل في التسوية','يُضاف إلى رصيد كشف البنك المعدل لأنه شيك صادر لم يُصرف بعد من الحساب','لا أثر له على التسوية ما دام لم يظهر بعد في كشف البنك الصادر','يُطرح من رصيد الدفاتر مرة أخرى لأنه لم يظهر بعد في كشف البنك عند إعداد التسوية','الشيك المعلّق يقلل الرصيد المتاح فعلياً.'],
  ],
 },
 acctMgr: {
  chains: [
-  [ ['إقفال 48 ساعة','فريق 6 محاسبين، الإقفال بعد 48 ساعة، وفرع لم يرسل الجرد. أول قرار؟','أعيد توزيع المهام حسب المخاطرة وأصعّد الفرع بموعد نهائي وبديل تقديري موثق','أنتظر الفرع حتى يرد','أقفل دون جرد الفرع','أؤجل إقفال كل الفروع لحين وصول جرد الفرع المتأخر حتى لا تظهر نتائج جزئية','إدارة الإقفال أولويات ومخاطر وتصعيد مبكر.'],
-    ['إقفال 48 ساعة','الفرع أرسل جرداً ناقص التوقيعات قبل الموعد بساعتين. تصرفك؟','أقبل مشروطاً بتوثيق النقص واعتماد لاحق ومراجعة عينة، مع تحفظ في التقرير','أرفض كل شيء وأوقف الإقفال','أعتمد الجرد بناءً على تأكيد هاتفي من مدير الفرع وأستكمل التوقيعات بعد الإقفال','أعتمد الجرد كما هو وأؤجل ملاحظة نقص التوقيعات لتقرير مراجعة ما بعد الإقفال','توازن بين الموعد والرقابة مع توثيق.'],
-    ['إقفال 48 ساعة','المدير العام يضغط لنشر النتائج والجرد قد يغيّر الربح 8%. ردك؟','أعرض الأثر المحتمل كتابة وأوصي بتأجيل قصير أو نشر بتحفظ واضح','أنشر الرقم كما هو دون ذكر','أغيّر الرقم تقديرياً دون إفصاح','أنشر النتائج مع تخفيض الربح تقديرياً بنسبة 8% احتياطاً لحين اعتماد الجرد','الجوهرية 8% تستوجب إفصاحاً لا صمتاً.'],
-    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','النتائج أولية وقابلة للتعديل بحدود 8% لحين اعتماد جرد فرع واحد ومراجعته','الأرقام نهائية تماماً','لا توجد ملاحظات','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
-  [ ['خطأ بعد الإقفال','اكتشفت بعد الإقفال مصروف 180 ألفاً سُجل على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح بقيد في الفترة التالية مع إفصاح وتحقيق رقابي','أعدّل القيد القديم بصمت','أتجاهله لأنه داخل الشركة','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
-    ['خطأ بعد الإقفال','تبين أن الخطأ متكرر من نفس المحاسب. خطوتك الإدارية؟','مراجعة عبء العمل والتدريب واعتماد مزدوج مؤقت وخطة متابعة موثقة','خصم فوري من الراتب','إسناد قيود الفروع لمحاسب آخر فوراً ومتابعة أخطاء المحاسب الحالي في مهام أقل مخاطرة','تنبيه المحاسب شفهياً ومتابعة قيوده في الإقفال القادم دون خطة أو اعتماد إضافي','إدارة سبب لا عقاب فقط.'],
-    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي والاعتمادات وشرح الأثر على الفترات','القيد التصحيحي فقط','لا شيء حتى يطلب رسمياً','شرح الأثر على ربحية الفرعين ونسخة من قيد التصحيح المعتمد في الفترة التالية','مسار تدقيق كامل يبني الثقة.'],
-    ['خطأ بعد الإقفال','كم أثر الخطأ على ربح الشركة ككل إذا كان بين فرعين؟','صفر على إجمالي الشركة، لكنه يشوّه ربحية الفرعين وقراراتهما','180 ألفاً خسارة إضافية','360 ألفاً','يرفع النقدية','الأثر الإداري قد يكون جوهرياً رغم صفر الإجمالي.'] ],
+  [ ['إقفال 48 ساعة','فريق 6 محاسبين، الإقفال بعد 48 ساعة، وفرع لم يرسل الجرد. أول قرار؟','أعيد توزيع المهام حسب المخاطرة وأصعّد الفرع بموعد نهائي','أنتظر رد الفرع المتأخر وأبقي توزيع المهام كما هو دون تصعيد أو موعد نهائي','أقفل حسابات الشهر دون جرد الفرع المتأخر وأرحّل فروق الجرد للشهر التالي','أؤجل إقفال كل الفروع لحين وصول جرد الفرع المتأخر حتى لا تظهر نتائج جزئية','إدارة الإقفال أولويات ومخاطر وتصعيد مبكر.'],
+    ['إقفال 48 ساعة','الفرع أرسل جرداً ناقص التوقيعات قبل الموعد بساعتين. تصرفك؟','أقبله مشروطاً بتوثيق نقص التوقيعات ومراجعة عينة واعتماد لاحق مع تحفظ واضح في تقرير الإقفال','أرفض الجرد الناقص كله وأوقف إقفال الشركة بالكامل لحين استكمال كل التوقيعات','أعتمد الجرد بناءً على تأكيد هاتفي من مدير الفرع وأستكمل التوقيعات بعد الإقفال دون تحفظ في التقرير','أعتمد الجرد كما هو وأؤجل ملاحظة نقص التوقيعات لتقرير مراجعة ما بعد الإقفال','توازن بين الموعد والرقابة مع توثيق.'],
+    ['إقفال 48 ساعة','المدير العام يضغط لنشر النتائج والجرد قد يغيّر الربح 8%. ردك؟','أعرض أثر الجرد المحتمل كتابة وأوصي بتأجيل قصير أو نشر بتحفظ كتابة للإدارة','أنشر النتائج كما هي في الموعد المطلوب دون ذكر أثر الجرد المحتمل على الربح','أغيّر رقم الربح تقديرياً بنسبة أثر الجرد دون إفصاح للإدارة أو مستخدمي النتائج','أنشر النتائج مع تخفيض الربح تقديرياً بنسبة 8% احتياطاً لحين اعتماد جرد الفرع','الجوهرية 8% تستوجب إفصاحاً لا صمتاً.'],
+    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','النتائج أولية وقابلة للتعديل بحدود 8% لحين اعتماد جرد فرع واحد ومراجعته، وسيُفصح عن أي تعديل جوهري فور اعتماده','الأرقام المنشورة نهائية تماماً ولا تقبل أي تعديل بعد إعلان النتائج للإدارة','لا توجد ملاحظات أو تحفظات على نتائج الإقفال الحالية تستحق الإفصاح عنها','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
+  [ ['خطأ بعد الإقفال','اكتشفت بعد الإقفال مصروف 180 ألفاً سُجل على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح في الفترة التالية مع إفصاح وتحقيق','أعدّل القيد القديم بصمت في الفترة المقفلة حتى تظهر ربحية الفرعين صحيحة دون إفصاح','أتجاهل الخطأ ما دام داخل الشركة ولا يؤثر على إجمالي ربحها أو نقديتها أو تقارير فروعها','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر أو إفصاح','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
+    ['خطأ بعد الإقفال','تبين أن الخطأ متكرر من نفس المحاسب. خطوتك الإدارية؟','أراجع عبء العمل والتدريب وأفرض اعتماداً مزدوجاً مؤقتاً وخطة متابعة ومتابعة النتيجة دورياً','أخصم مبلغ الخطأ فوراً من راتب المحاسب دون مراجعة عبء عمله أو تدريبه أو أسباب تكرار الخطأ منه','إسناد قيود الفروع لمحاسب آخر فوراً ومتابعة أخطاء المحاسب الحالي في مهام أقل مخاطرة','تنبيه المحاسب شفهياً ومتابعة قيوده في الإقفال القادم دون خطة أو اعتماد إضافي','إدارة سبب لا عقاب فقط.'],
+    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي والاعتمادات وشرح أثر الخطأ على الفترات بشكل موثق','القيد التصحيحي فقط، لأنه المستند الذي يثبت معالجة الخطأ في الفترة التالية','لا أجهز شيئاً للمراجع حتى يطلب المستندات رسمياً بطلب مكتوب ومحدد البنود','شرح الأثر على ربحية الفرعين ونسخة من قيد التصحيح المعتمد في الفترة التالية','مسار تدقيق كامل يبني الثقة.'],
+    ['خطأ بعد الإقفال','كم أثر الخطأ على ربح الشركة ككل إذا كان بين فرعين؟','صفر على إجمالي الشركة، لكنه يشوّه ربحية الفرعين وقرارات تقييم أدائهما، لأن المصروف حُمّل على فرع لم يستفد منه','180 ألفاً خسارة إضافية على إجمالي ربح الشركة بسبب تسجيل المصروف مرتين','360 ألفاً أثراً مضاعفاً على الربح لأن الخطأ أثّر في الفرعين معاً بالتساوي','يرفع نقدية الشركة بمقدار المصروف المسجل على الفرع الخطأ في الفترة','الأثر الإداري قد يكون جوهرياً رغم صفر الإجمالي.'] ],
  ],
  singles: [
-  ['إدارة فريق','محاسب ممتاز فنياً لكنه يؤخر تسليماته ويبوّظ الإقفال. ترتيب خطواتك؟','تحديد أثر ومواعيد واضحة ومتابعة قصيرة ثم تصعيد موثق إن تكرر','تجاهله لأنه ممتاز','سحب المهام الحرجة منه نهائياً وإسنادها لزملائه مع إبقائه في مهام روتينية فقط','تخفيف عبء عمله وتأجيل تسليماته لما بعد الإقفال حفاظاً على جودة عمله الفني','الأداء موعد وجودة معاً.'],
-  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد وبحدود صلاحية معتمدة','نفس المحاسب المعدّ','مدير الفرع الذي تخصه التسوية لأنه الأعرف بطبيعة المصروف وأثره على نتائجه','المحاسب الأول في الفريق حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
-  ['إقفال','أخطر علامة في إقفال شهري سريع جداً دائماً؟','تسويات معلقة وقيود يدوية كثيرة بلا مراجعة','اعتماد معظم التسويات في آخر يومين من الإقفال بدلاً من توزيعها على الشهر','وجود جدول إقفال','تقليص اجتماعات متابعة الإقفال والاكتفاء بتقرير حالة يومي من كل محاسب مسؤول','السرعة بلا رقابة تخفي أخطاء.'],
-  ['مراجعة','طلب المراجع عينة فواتير ولم تجد 3 مستندات. تصرفك؟','توثيق النقص والبحث البديل وإبلاغ الإدارة بخطة استكمال، لا اختلاق مستندات','إنشاء فواتير بديلة بتاريخ قديم','استبدال الفواتير الناقصة بعينات أخرى مكتملة من نفس الفترة وتقديمها للمراجع','طلب صور بديلة من الموردين واعتمادها كمستندات أصلية دون إبلاغ المراجع بالنقص','اختلاق مستند خط أحمر مهني.'],
+  ['إدارة فريق','محاسب ممتاز فنياً لكنه يؤخر تسليماته ويبوّظ الإقفال. ترتيب خطواتك؟','مواعيد واضحة ومتابعة قصيرة ثم تصعيد موثق إن تكرر التأخير','تجاهل تأخيره ما دام ممتازاً فنياً، فجودة عمله تعوّض تعطيل إقفال باقي الفريق','سحب المهام الحرجة منه نهائياً وإسنادها لزملائه دون خطة تحسين لأدائه','تخفيف عبء عمله وتأجيل تسليماته لما بعد الإقفال حفاظاً على جودة عمله الفني','الأداء موعد وجودة معاً.'],
+  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد، وبحدود صلاحية اعتماد معتمدة رسمياً رسمياً ومعلناً','نفس المحاسب الذي أعدّ القيد لأنه الأعرف بتفاصيله ومستنداته','مدير الفرع الذي تخصه التسوية لأنه الأعرف بطبيعة المصروف وأثره على نتائج فرعه','المحاسب الأول حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
+  ['إقفال','أخطر علامة في إقفال شهري سريع جداً دائماً؟','تسويات معلقة وقيود يدوية كثيرة بلا مراجعة أو اعتماد تخفي أخطاء الإقفال','اعتماد معظم التسويات في آخر يومين من الإقفال بدلاً من توزيعها على مدار الشهر','وجود جدول إقفال مفصل بمهام ومواعيد ومسؤولين عن كل تسوية شهرية','تقليص اجتماعات متابعة الإقفال والاكتفاء بتقرير حالة يومي من كل محاسب مسؤول','السرعة بلا رقابة تخفي أخطاء.'],
+  ['مراجعة','طلب المراجع عينة فواتير ولم تجد 3 مستندات. تصرفك؟','توثيق النقص والبحث عن بدائل وإبلاغ الإدارة بخطة استكمال، دون اختلاق مستندات، وإطلاع المراجع على مواعيد الاستكمال','إنشاء فواتير بديلة بتاريخ قديم مطابقة للفواتير الناقصة وتقديمها للمراجع','استبدال الفواتير الناقصة بعينات أخرى مكتملة من نفس الفترة وتقديمها للمراجع','طلب صور بديلة من الموردين واعتمادها كمستندات أصلية دون إبلاغ المراجع بالنقص','اختلاق مستند خط أحمر مهني.'],
  ],
  traps: [
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية، فريقك حسب إقراراً عليها. اعتمادك؟','أوقف الاعتماد وأصحح النسبة إلى 15% وأراجع أثر الإقرار','أعتمد ما دام الفريق حسبه','أعتمد وأصحح لاحقاً بصمت','أعتمد الإقرار مع إثبات فرق النسبة مخصصاً لحين التأكد من تعليمات الهيئة الحالية','المدير يلتقط الفرض الخاطئ قبل الاعتماد.'],
-  ['فرض خاطئ','نقفل السنة المالية في منتصف السنة لنبدأ نظيفين. قرارك كمدير حسابات؟','أعترض: الإقفال السنوي بنهاية السنة المالية ووفق النظام والسياسات','أوافق لتخفيف العمل','أقفل الإيرادات فقط','أقفل حسابات الإيرادات والمصروفات وأرحّل صافي النتيجة للأرباح المحتجزة منتصف السنة','توقيت الإقفال ليس اختياراً إدارياً حراً.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية، فريقك حسب إقراراً عليها. اعتمادك؟','أوقف الاعتماد وأصحح النسبة إلى 15% وأراجع أثر الإقرار','أعتمد الإقرار كما حسبه الفريق ما دام الحساب متسقاً مع نسبة 20%','أعتمد الإقرار الآن وأصحح النسبة لاحقاً بصمت في إقرار الفترة التالية دون إفصاح','أعتمد الإقرار مع إثبات فرق النسبة مخصصاً لحين التأكد من تعليمات الهيئة الحالية','المدير يلتقط الفرض الخاطئ قبل الاعتماد.'],
+  ['فرض خاطئ','نقفل السنة المالية في منتصف السنة لنبدأ نظيفين. قرارك كمدير حسابات؟','أعترض: الإقفال السنوي بنهاية السنة المالية ووفق النظام والسياسات قبل أي اعتماد','أوافق على إقفال السنة منتصفها لتخفيف عبء العمل وبدء فترة نظيفة للفريق','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','أقفل حسابات الإيرادات والمصروفات وأرحّل صافي النتيجة للأرباح المحتجزة منتصف السنة','توقيت الإقفال ليس اختياراً إدارياً حراً.'],
  ],
  lower: [
-  ['محاسب مالي','شيك معلق 7 شهور في التسوية. المعالجة السليمة؟','تحقق وتوثيق ومتابعة المستفيد، لا إلغاء منفرد وإيراد فوري','إلغاء وإيراد فوراً','عكس الشيك لحساب التزامات أخرى وإخراجه من التسوية لحين مطالبة المستفيد به','شيك بديل دون إيقاف','المدير يعرف شغل فريقه.'],
-  ['محاسب مالي','فاتورة مورد بلا اعتماد استلام. يعتمدها المحاسب للدفع؟','لا، يلزم استلام واعتماد ومطابقة أمر الشراء','نعم إن كان المورد معروفاً','نعم بنصف المبلغ','يسجل الاستحقاق ويعتمد الدفع إذا طابقت الفاتورة أمر الشراء ولو لم يصل إثبات الاستلام','مطابقة ثلاثية قبل الدفع.'],
+  ['محاسب مالي','شيك معلق 7 شهور في التسوية. المعالجة السليمة؟','تحقق وتوثيق ومتابعة المستفيد، لا إلغاء منفرداً ولا إيراد فوري','إلغاء الشيك المعلق وإثبات قيمته إيراداً في الفترة','عكس الشيك لحساب التزامات أخرى وإخراجه من التسوية لحين مطالبة المستفيد به','إصدار شيك بديل دون إيقاف الأول أو التحقق من صرفه','المدير يعرف شغل فريقه.'],
+  ['محاسب مالي','فاتورة مورد بلا اعتماد استلام. يعتمدها المحاسب للدفع؟','لا؛ يلزم استلام واعتماد ومطابقة أمر الشراء قبل الدفع، حتى لا تدفع الشركة مقابل بضاعة لم تصل أو لم تُفحص','يعتمدها للدفع إن كان المورد معروفاً وتعاملت معه الشركة من قبل دون مشاكل','يعتمد نصف قيمة الفاتورة للدفع ويؤجل النصف الآخر لحين وصول إثبات الاستلام','يسجل الاستحقاق ويعتمد الدفع إذا طابقت الفاتورة أمر الشراء ولو لم يصل إثبات الاستلام','مطابقة ثلاثية قبل الدفع.'],
  ],
 },
 finMgr: {
  chains: [
-  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','سيناريوهات سيولة، تأمين الرواتب، تفاوض مورد/خط ائتمان، وإبلاغ الإدارة بالمخاطرة كتابة','حساب نسبة السيولة السريعة وأيام تحصيل الذمم قبل التفاوض مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل دون خطة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
-    ['سيولة تحت الضغط','المورد رفض التأجيل وهدد بوقف التوريد. بديلك؟','دفعة جزئية مرتبطة بجدولة موثقة وبديل توريد وخط ائتمان قصير','تأجيل السداد لحين وصول التحصيل مع إبلاغ المورد كتابة بموعد جديد دون اتفاق موثق','دفع كل الكاش وإيقاف الرواتب','شراء نقدي من مورد أغلى دون دراسة','تفاوض ببدائل لا استسلام.'],
-    ['سيولة تحت الضغط','التحصيل تأخر فعلاً والفجوة 400 ألف. رسالتك للمدير العام؟','عرض فجوة وتوقيت وخيارات بتكلفتها وتوصية واضحة قبل الاستحقاق','لا شيء حتى يحين الموعد','طلب تسهيل قصير الأجل بقيمة الفجوة دون عرض سيناريوهات التحصيل أو مواعيد السداد','إبلاغ الإدارة بتأخر التحصيل ومطالبة المبيعات بتسريع متابعة العميل قبل الاستحقاق','إنذار مبكر بخيارات.'],
-    ['سيولة تحت الضغط','كم فجوة الكاش قبل أي تحصيل؟','1.2 مليون ناقص 1.3 مليون التزامات = عجز 100 ألف، قبل هامش أمان','فائض 100 ألف','عجز 700 ألف','لا فجوة','الحساب الأساسي قبل السيناريوهات.'] ],
-  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التلاعب وأعرض بدائل مشروعة وتوثيقاً، وأصعّد عبر الحوكمة إن أصر','أنفذ حفاظاً على وظيفتي','إثبات المصروف في حساب مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح الحالي','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
-    ['حوكمة','البنك طلب قوائم لتمويل والميزانية انحرفت 15%. ما تقدمه؟','قوائم صادقة مع شرح انحراف وخطة تصحيح وتدفقات متوقعة بافتراضات واضحة','قوائم محسّنة دون شرح','ميزانية قديمة فقط','تقديم القوائم مع التركيز على نمو المبيعات وتأجيل شرح انحراف الميزانية لحين سؤال البنك','الشفافية مع خطة أقوى من تجميل مكشوف.'],
-    ['حوكمة','عميل كبير متأخر 90 يوماً ويمثل 30% من الذمم. قرارك؟','وقف/تقييد ائتمان، خطة تحصيل، مخصص مدروس، وتنويع مخاطر التركز','منح العميل خصم تعجيل سداد ورفع حده الائتماني لتشجيعه على استمرار الشراء والوفاء','تكوين مخصص بكامل الرصيد المتأخر وتحويل العميل للتحصيل القانوني دون خطة سداد','تجاهله لأنه كبير','التركز خطر سيولة وائتمان معاً.'],
-    ['حوكمة','صياغة اعتراضك كتابة للإدارة؟','أوصي بعدم تأجيل المصروف لأنه يخالف الاستحقاق ويعرّض التمويل والثقة للخطر، والبديل خطة سيولة مشروعة','أنا غير موافق فقط','سأنفذ مع التحفظ الشفهي','أترك قرار توقيت إثبات المصروف للإدارة العامة مع التنبيه لأثره على نتيجة الفترة الحالية','اعتراض مهني موثق ببديل.'] ],
+  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','سيناريوهات سيولة وتأمين الرواتب وتفاوض وتصعيد مكتوب','حساب نسبة السيولة السريعة وأيام التحصيل قبل التفاوض مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل المتوقع 900 ألف دون خطة بديلة أو إبلاغ الإدارة بالمخاطرة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
+    ['سيولة تحت الضغط','المورد رفض التأجيل وهدد بوقف التوريد. بديلك؟','دفعة جزئية مرتبطة بجدولة موثقة وبديل توريد وخط ائتمان قصير قبل موعد استحقاق المورد','تأجيل السداد لحين التحصيل وإبلاغ المورد بموعد جديد دون اتفاق موثق على الجدولة أو استمرار التوريد','دفع كل الكاش المتاح للمورد وإيقاف صرف الرواتب لحين تحسن السيولة القادمة','شراء احتياجات التشغيل نقداً من مورد بديل أغلى دون دراسة أثر السعر والسيولة','تفاوض ببدائل لا استسلام.'],
+    ['سيولة تحت الضغط','التحصيل تأخر فعلاً والفجوة 400 ألف. رسالتك للمدير العام؟','عرض الفجوة وتوقيتها وخيارات سدها بتكلفتها وتوصية واضحة قبل موعد الاستحقاق','لا أبلغ المدير العام بشيء حتى يحين موعد الاستحقاق وتتضح نتيجة التحصيل','طلب تسهيل قصير الأجل بقيمة الفجوة دون عرض سيناريوهات التحصيل أو مواعيد السداد','إبلاغ الإدارة بتأخر التحصيل ومطالبة المبيعات بتسريع متابعة العميل قبل الاستحقاق','إنذار مبكر بخيارات.'],
+    ['سيولة تحت الضغط','كم فجوة الكاش قبل أي تحصيل؟','عجز 100 ألف قبل هامش الأمان، لأن الكاش 1.2 مليون والالتزامات القريبة 1.3 مليون قبل أي تحصيل غير مؤكد','فائض نقدي 100 ألف بعد سداد الرواتب والمورد الاستراتيجي من الكاش المتاح','عجز نقدي 700 ألف بقيمة الرواتب المستحقة وحدها قبل سداد المورد الاستراتيجي','لا توجد فجوة سيولة لأن التحصيل المتوقع يغطي الالتزامات القريبة كلها','الحساب الأساسي قبل السيناريوهات.'] ],
+  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التلاعب وأعرض بدائل مشروعة وأصعّد عبر الحوكمة إن أصر','أنفذ طلب تأجيل المصروف حفاظاً على وظيفتي وعلاقتي بالمدير العام في الشركة','إثبات المصروف مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح المعروض أمام البنك','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
+    ['حوكمة','البنك طلب قوائم لتمويل والميزانية انحرفت 15%. ما تقدمه؟','قوائم صادقة مع شرح الانحراف وخطة تصحيح وتدفقات بافتراضات واضحة وخطة تصحيح موثقة','تقديم قوائم محسّنة للبنك دون شرح انحراف الميزانية 15% أو أسبابه وخطة معالجته أو أثره على السداد','تقديم الميزانية التقديرية القديمة وحدها دون القوائم الفعلية المنحرفة عنها','تقديم القوائم مع التركيز على نمو المبيعات وتأجيل شرح الانحراف','الشفافية مع خطة أقوى من تجميل مكشوف.'],
+    ['حوكمة','عميل كبير متأخر 90 يوماً ويمثل 30% من الذمم. قرارك؟','تقييد ائتمان العميل وخطة تحصيل ومخصص مدروس وتنويع التركز وخطة سداد','منح العميل خصم تعجيل ورفع حده الائتماني لتشجيعه على الشراء والوفاء بالتزاماته','تكوين مخصص بكامل الرصيد المتأخر وتحويل العميل للتحصيل القانوني دون خطة سداد','تجاهل تأخر العميل لأنه كبير الحجم ويمثل نسبة مهمة من مبيعات الشركة','التركز خطر سيولة وائتمان معاً.'],
+    ['حوكمة','صياغة اعتراضك كتابة للإدارة؟','أوصي بعدم التأجيل لمخالفته الاستحقاق وتعريضه التمويل والثقة للخطر، والبديل خطة سيولة مشروعة بافتراضات معلنة','أنا غير موافق على تأجيل المصروف دون شرح أسبابه أو تقديم بديل مشروع للإدارة','سأنفذ تأجيل المصروف مع إبداء تحفظ شفهي للمدير العام دون توثيق الاعتراض','أترك قرار توقيت إثبات المصروف للإدارة العامة مع التنبيه لأثره على نتيجة الفترة الحالية','اعتراض مهني موثق ببديل.'] ],
  ],
  singles: [
-  ['تمويل','شراء أصل كاش أم تمويل؟ العامل الحاسم أولاً؟','أثره على السيولة وتكلفة التمويل والعائد والمخاطرة معاً','سعر الفائدة فقط','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
-  ['موازنة','انحراف مصروفات 15% عن الموازنة. أول سؤال؟','هل الانحراف حجم أم سعر أم توقيت، وهل هو متكرر؟','أي إدارة تسببت في الانحراف وما الإجراء التأديبي أو التصحيحي المطلوب منها فوراً؟','هل يمكن إعادة توزيع الانحراف على بنود أخرى داخل الموازنة دون تغيير إجماليها؟','هل نلغي الموازنة؟','تصنيف الانحراف قبل الحكم.'],
-  ['مؤشرات','ربح مرتفع وكاش منخفض باستمرار. أين تنظر؟','ذمم ومخزون واستحقاقات: الربح محبوس في رأس مال عامل','المبيعات فقط','عدد الموظفين','هوامش الربح لكل منتج ومزيج المبيعات لأن الربح المرتفع قد يخفي ضعف التسعير','الربح لا يعني سيولة.'],
-  ['مخاطر','أخطر تركز مالي؟','عميل أو مورد واحد يهدد التحصيل أو التوريد عند تعثره','تنوع العملاء','الاحتفاظ باحتياطي نقدي كبير بدلاً من استثماره في توسع أو سداد مبكر للتمويل','خط ائتمان غير مستخدم','التركز يحوّل تعثر طرف لأزمة شركة.'],
+  ['تمويل','شراء أصل كاش أم تمويل؟ العامل الحاسم أولاً؟','أثر الشراء على السيولة وتكلفة التمويل والعائد والمخاطرة معاً قبل اتخاذ قرار الشراء النهائي','سعر فائدة التمويل وحده، فهو العامل الذي يحدد جدوى شراء الأصل نقداً أو بالتمويل','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة من البنوك','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
+  ['موازنة','انحراف مصروفات 15% عن الموازنة. أول سؤال؟','هل الانحراف بسبب الحجم أم السعر أم التوقيت، وهل هو متكرر؟ وما أثره على بقية السنة؟','أي إدارة تسببت في الانحراف وما الإجراء التصحيحي المطلوب منها فوراً لمنع تكراره في الفترة القادمة؟','هل يمكن إعادة توزيع الانحراف على بنود أخرى داخل الموازنة دون تغيير إجماليها؟','هل نلغي الموازنة السنوية كلها لأن انحراف المصروفات بلغ 15% عن المخطط؟','تصنيف الانحراف قبل الحكم.'],
+  ['مؤشرات','ربح مرتفع وكاش منخفض باستمرار. أين تنظر؟','الذمم والمخزون والاستحقاقات، فالربح محبوس في رأس المال العامل في التشغيل','المبيعات وحدها، لأن انخفاض الكاش مع ارتفاع الربح يعني أن المبيعات مسجلة بأكبر من قيمتها','عدد الموظفين وتكلفة الرواتب، لأنهما السبب المعتاد لانخفاض الكاش رغم الربح','عدد الموظفين وتكلفة الرواتب والبدلات الشهرية في الشركة','الربح لا يعني سيولة.'],
+  ['مخاطر','أخطر تركز مالي؟','عميل أو مورد واحد يهدد التحصيل أو التوريد عند تعثره المفاجئ','تنوع قاعدة العملاء والموردين وتوزيع المبيعات والمشتريات بين أطراف متعددة','الاحتفاظ باحتياطي نقدي كبير بدلاً من استثماره في توسع أو سداد مبكر للتمويل','وجود خط ائتمان بنكي غير مستخدم متاح للسحب عند الحاجة للسيولة الطارئة','التركز يحوّل تعثر طرف لأزمة شركة.'],
  ],
  traps: [
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية ضمن نموذج التدفقات. اعتمادك؟','أصحح إلى 15% وأراجع أثرها على الكاش والإقرار قبل الاعتماد','أعتمد النموذج كما هو','أبقي النسبة في النموذج مع هامش أمان للتدفقات لحين تأكيد النسبة من مستشار الضريبة','أستبعد ضريبة المدخلات من التدفقات لأنها قابلة للخصم ولا تؤثر على كاش الشركة','فرض ضريبي خاطئ يفسد النموذج كله.'],
-  ['فرض خاطئ','نقفل السنة في منتصفها لتحسين صورة البنك. قرارك؟','أعترض مهنياً: لا إقفال سنوي خارج نهاية السنة ولا تجميل للقوائم','أوافق إن وافق المدير العام','أقفل الإيرادات فقط','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية ضمن نموذج التدفقات. اعتمادك؟','أصحح النسبة إلى 15% وأراجع أثرها على الكاش والإقرار قبل الاعتماد وأثرها على قرار التمويل','أعتمد نموذج التدفقات كما هو ما دامت افتراضاته متسقة مع نسبة 20%','أبقي النسبة في النموذج مع هامش أمان للتدفقات لحين تأكيد النسبة من مستشار الضريبة','أستبعد ضريبة المدخلات من التدفقات لأنها قابلة للخصم ولا تؤثر على كاش الشركة','فرض ضريبي خاطئ يفسد النموذج كله.'],
+  ['فرض خاطئ','نقفل السنة في منتصفها لتحسين صورة البنك. قرارك؟','أعترض مهنياً: لا إقفال سنوي خارج نهاية السنة ولا تجميل للقوائم أمام البنك','أوافق على إقفال السنة منتصفها إن وافق المدير العام على تحسين صورة البنك لتحسين الصورة','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
  ],
  lower: [
-  ['مدير حسابات','خطأ جوهري اكتُشف بعد الإقفال. قرار مدير الحسابات السليم؟','تقييم جوهرية وتوثيق وتصحيح وإفصاح وتحقيق رقابي','تعديل صامت','إبقاء الخطأ لحين مراجعة نهاية السنة إذا لم يؤثر على إجمالي ربح الشركة ككل','تصحيح الخطأ في الفترة التالية وتوجيه المحاسب دون إفصاح ما دام الإجمالي لم يتأثر','المدير المالي يعرف عمل مدير الحسابات.'],
-  ['مدير حسابات','فرع لم يرسل الجرد والإقفال بعد 48 ساعة. الإجراء؟','تصعيد وموعد نهائي وبديل موثق بتحفظ عند الحاجة','انتظار مفتوح','إقفال دون ذكر','تأجيل إقفال جميع الفروع لحين وصول الجرد حتى لا تصدر نتائج ناقصة للإدارة','إدارة موعد ومخاطرة.'],
+  ['مدير حسابات','خطأ جوهري اكتُشف بعد الإقفال. قرار مدير الحسابات السليم؟','تقييم الجوهرية والتوثيق والتصحيح والإفصاح والتحقيق الرقابي قبل إقفال الفترة','تعديل القيد الخاطئ بصمت في الفترة المقفلة حتى لا يظهر الخطأ أمام المراجع','إبقاء الخطأ لحين مراجعة نهاية السنة إذا لم يؤثر على إجمالي ربح الشركة أو نقديتها','تصحيح الخطأ في الفترة التالية وتوجيه المحاسب دون إفصاح ما دام الإجمالي لم يتأثر','المدير المالي يعرف عمل مدير الحسابات.'],
+  ['مدير حسابات','فرع لم يرسل الجرد والإقفال بعد 48 ساعة. الإجراء؟','تصعيد للفرع بموعد نهائي وبديل موثق بتحفظ عند الحاجة مع متابعة الإرسال','انتظار مفتوح لحين يرسل الفرع الجرد، مع إبقاء إقفال الشركة معلقاً دون موعد','إقفال حسابات الشركة دون جرد الفرع ودون ذكر ذلك في تقرير نتائج الإقفال','تأجيل إقفال جميع الفروع لحين وصول الجرد حتى لا تصدر نتائج ناقصة للإدارة','إدارة موعد ومخاطرة.'],
  ],
 },
 };
 const EXP_ERP_QS = {
- 'SAP': ['نظام SAP','ادعيت خبرة SAP. إقفال فترة في SAP يبدأ عادة بمراجعة ماذا؟','فترات MM/FI المفتوحة وقيود التسوية والترحيلات المعلقة قبل إغلاق الفترة','ترحيل قيود الفترة التالية أولاً ثم إغلاق فترات MM/FI لاحقاً','مراجعة أسعار صرف العملات الأجنبية وتحديثها قبل ترحيل قيود التسوية الختامية','إغلاق أوامر الشراء المفتوحة القديمة قبل مراجعة فترات MM/FI والقيود المعلقة','إجراء خاص بالنظام لا يعرفه من لم يعمل عليه.'],
- 'Oracle': ['نظام Oracle','ادعيت خبرة Oracle. قبل إقفال فترة GL تراجع ماذا؟','اليوميات غير المرحلة والتسويات الفرعية وفترات الوحدات المرتبطة','ترحيل اليوميات غير المرحلة للفترة التالية وإقفال الحالية دون تسويات فرعية','فتح فترة GL التالية وترحيل اليوميات المعلقة إليها قبل إقفال الفترة الحالية','منع إدخال يوميات جديدة على الفترة قبل مراجعة اليوميات غير المرحلة والتسويات','ترابط الوحدات بصمة ممارسة.'],
- 'Odoo': ['نظام Odoo','ادعيت خبرة Odoo. قفل فترة محاسبية فيه يعني عملياً؟','منع إنشاء/تعديل قيود بتاريخ داخل الفترة المقفلة وفق الصلاحيات','أرشفة الفواتير والقيود داخل الفترة المقفلة ومنع طباعتها أو تصديرها من النظام','منع إصدار فواتير جديدة فقط، مع بقاء تعديل القيود القديمة متاحاً للجميع','تثبيت أسعار صرف الفترة المقفلة ومنع تحديثها عند ترحيل قيود لاحقة بتاريخ جديد','فهم أثر القفل على القيود.'],
- 'Excel': ['إكسل','ادعيت اعتمادك على Excel. أخطر ضعف رقابي فيه كدفتر رئيسي؟','غياب مسار تدقيق واعتماد وفصل مهام مقارنة بنظام ERP','اعتماد الصيغ على روابط خارجية قد تنكسر عند نقل الملف بين الأجهزة','صعوبة تتبع نسخ الملف والتعديلات المتزامنة عند مشاركته بين عدة محاسبين','غياب حماية الخلايا بحيث تُعدّل الصيغ الأساسية دون تنبيه أو اعتماد','وعي بحدود الأداة.'],
+ "SAP": [
+  "نظام SAP",
+  "ادعيت خبرة SAP. إقفال فترة في SAP يبدأ عادة بمراجعة ماذا؟",
+  "فترات MM/FI المفتوحة وقيود التسوية والترحيلات المعلقة وحركات المخزون غير المرحلة قبل إغلاق الفترة",
+  "ترحيل قيود الفترة التالية أولاً، ثم إغلاق فترات MM/FI ومراجعة القيود المعلقة بعد الإقفال",
+  "مراجعة أسعار صرف العملات الأجنبية وتحديثها فقط قبل ترحيل قيود التسوية الختامية للفترة",
+  "إغلاق أوامر الشراء المفتوحة القديمة أولاً قبل مراجعة فترات MM/FI والقيود المعلقة",
+  "إجراء خاص بالنظام لا يعرفه من لم يعمل عليه."
+ ],
+ "Oracle": [
+  "نظام Oracle",
+  "ادعيت خبرة Oracle. قبل إقفال فترة GL تراجع ماذا؟",
+  "اليوميات غير المرحلة والتسويات الفرعية وفترات الوحدات المرتبطة بـGL قبل إقفال الفترة",
+  "ترحيل اليوميات غير المرحلة للفترة التالية وإقفال الحالية دون مراجعة التسويات الفرعية للوحدات",
+  "فتح فترة GL التالية وترحيل اليوميات المعلقة إليها قبل إقفال الفترة الحالية",
+  "منع إدخال يوميات جديدة على الفترة قبل مراجعة اليوميات غير المرحلة والتسويات الفرعية",
+  "ترابط الوحدات بصمة ممارسة."
+ ],
+ "Odoo": [
+  "نظام Odoo",
+  "ادعيت خبرة Odoo. قفل فترة محاسبية فيه يعني عملياً؟",
+  "منع إنشاء أو تعديل قيود بتاريخ داخل الفترة المقفلة، مع بقاء الاطلاع والتقارير وفق الصلاحيات",
+  "أرشفة الفواتير والقيود داخل الفترة المقفلة ومنع طباعتها أو تصديرها أو الاطلاع عليها من النظام",
+  "منع إصدار فواتير جديدة فقط، مع بقاء تعديل القيود القديمة متاحاً لجميع المستخدمين",
+  "تثبيت أسعار صرف الفترة المقفلة ومنع تحديثها عند ترحيل قيود لاحقة بتاريخ جديد",
+  "فهم أثر القفل على القيود."
+ ],
+ "Excel": [
+  "إكسل",
+  "ادعيت اعتمادك على Excel. أخطر ضعف رقابي فيه كدفتر رئيسي؟",
+  "غياب مسار تدقيق واعتماد وفصل مهام وصلاحيات وتتبع موثوق للتعديلات مقارنة بنظام ERP متكامل",
+  "اعتماد الصيغ على روابط خارجية قد تنكسر عند نقل الملف المشترك بين أجهزة المحاسبين",
+  "صعوبة تتبع نسخ الملف والتعديلات المتزامنة عند مشاركته بين عدة محاسبين في الإقفال",
+  "غياب حماية الخلايا بحيث تُعدّل الصيغ الأساسية دون تنبيه أو اعتماد من مسؤول الإقفال",
+  "وعي بحدود الأداة."
+ ]
 };
 function expCtx(){ const sales=rInt(60,140)*10000; const cash=Math.round(sales*rInt(14,22)/100/1000)*1000; const units=rInt(4000,9000), unitCost=rInt(30,80); const inv=units*unitCost; const rec=Math.round(sales*rInt(20,30)/100/1000)*1000; const pay=Math.round(sales*rInt(12,20)/100/1000)*1000; const burn=Math.round(sales*rInt(18,28)/100/1000)*1000; return {sales:sales,cash:cash,inv:inv,rec:rec,pay:pay,burn:burn,units:units,unitCost:unitCost}; }
 function expPractical(roleKey,ctx,country){ const cur=country==='مصر'?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney);
@@ -1577,39 +5015,39 @@ function expPractical(roleKey,ctx,country){ const cur=country==='مصر'?' جن�
   const A=ctx.cash, B=Math.max(2000,Math.round(ctx.cash*0.04/1000)*1000), C=Math.round(ctx.pay*0.25/1000)*1000;
   if(roleKey==='fin'){
     const adj=A-B; const o=rOpts(rMoney(adj),[rMoney(adj-C),rMoney(A),rMoney(adj+B)]);
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: بضاعة مرفوضة وتسوية بنك',q:'📄 مهمة عملية بمستندات (جزء 1 من 2 — تسوية بنك): رصيد الدفاتر المعلن '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: بضاعة مرفوضة وتسوية بنك',q:'📄 محاكاة مهمة عمل بمستندات (جزء 1 من 2 — تسوية بنك): رصيد الدفاتر المعلن '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='cost'){
     const units=Math.round(ctx.units*0.05), diff=ctx.unitCost; const val=units*diff; const o=rOpts(rMoney(val),rCloseMoney(val));
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: عجز مخزون',q:'مهمة عملية بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+cur+'. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: عجز مخزون',q:'محاكاة مهمة عمل بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+cur+'. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='acctMgr'){
     const rev=ctx.sales, err=Math.round(ctx.sales*0.06/1000)*1000; const pct=Math.round(err/rev*1000)/10; const o=rOpts(pct+'%',[(Math.round((pct+1.5)*10)/10)+'%',(Math.max(0.5,Math.round((pct-1.5)*10)/10))+'%',(Math.round((pct+3)*10)/10)+'%']);
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: جوهرية خطأ',q:'مهمة عملية بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: جوهرية خطأ',q:'محاكاة مهمة عمل بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:90};
   }
   const cash=ctx.cash, burn=ctx.burn; const weeks=Math.round(cash/burn*4.33*10)/10; const o=rOpts(weeks+' أسبوعاً تقريباً',[(Math.round((weeks+1)*10)/10)+' أسبوعاً تقريباً',(Math.max(1,Math.round((weeks-1)*10)/10))+' أسبوعاً تقريباً',(Math.round((weeks+2)*10)/10)+' أسبوعاً تقريباً']);
-  return {practicalTask:true,topic:'مهمة عملية بمستندات: مدى السيولة',q:'مهمة عملية بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: مدى السيولة',q:'محاكاة مهمة عمل بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
 }
 function expPractical2(roleKey,ctx,country){ const eg=country==='مصر'; const cur=eg?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:0.15;
   ctx=ctx||expCtx();
   const A=Math.round(ctx.sales*0.1/1000)*1000, B=Math.round(ctx.inv*0.4/1000)*1000;
   if(roleKey==='fin'){
     const net=Math.round(A/(1+vatRate)), vat=A-net; const o=rOpts(rMoney(vat),[rMoney(Math.round(A*0.15)),rMoney(Math.round(vat*0.92)),rMoney(Math.round(vat*1.08))]);
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: فاتورة وبضاعة مرفوضة',q:'📄 مهمة عملية بمستندات (جزء 2 من 2): فاتورة مورد شاملة الضريبة '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: فاتورة وبضاعة مرفوضة',q:'📄 محاكاة مهمة عمل بمستندات (جزء 2 من 2): فاتورة مورد شاملة الضريبة '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='cost'){
     const open=ctx.inv, buy=Math.round(ctx.sales*0.55/1000)*1000, close=Math.round(ctx.inv*0.9/1000)*1000; const cogs=open+buy-close; const o=rOpts(rMoney(cogs),rCloseMoney(cogs));
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: تكلفة بضاعة',q:'مهمة عملية بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تكلفة بضاعة',q:'محاكاة مهمة عمل بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='acctMgr'){
     const total=ctx.sales, done=Math.round(ctx.sales*0.72/1000)*1000; const pct=Math.round(done/total*100); const o=rOpts(pct+'%',rClosePct(pct));
-    return {practicalTask:true,topic:'مهمة عملية بمستندات: تقدم الإقفال',q:'مهمة عملية بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تقدم الإقفال',q:'محاكاة مهمة عمل بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:90};
   }
   const rec=ctx.rec, sales=ctx.sales; const dso=Math.round(rec/sales*30); const o=rOpts(dso+' يوماً تقريباً',[(dso+3)+' يوماً تقريباً',Math.max(5,dso-3)+' يوماً تقريباً',(dso+6)+' يوماً تقريباً']);
-  return {practicalTask:true,topic:'مهمة عملية بمستندات: أيام التحصيل',q:'مهمة عملية بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: أيام التحصيل',q:'محاكاة مهمة عمل بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
 }
 
-// ===== ضوابط الخبراء: نواة إلزامية 60% + قطاع 20% + معايير مدير (حد أقصى 3) 20% =====
+// ===== ضوابط الخبراء: المحاور الأساسية الإلزامية 60% + قطاع 20% + معايير مدير (حد أقصى 3) 20% =====
 // المدير يتحكم في الملاءمة للشركة، لا في تعريف الخبرة: النواة ثابتة ولا تُطفأ موضوعاتها،
 // والمعايير تُقفل عند بدء الاختبار وتبقى ثابتة لكل مرشحي الوظيفة نفسها (بصمة اختبار).
 const EXP_TEST_VERSION='bank-2026.12-mega-v2';
@@ -1695,32 +5133,32 @@ function expSystemQuestion(system,kind,timeLimit,band,variant){
     t=[e[0],e[1],e[2],e[3],e[4],e[5],e[6]];
   } else if(isExcel){
     t=variant===2
-      ?['Excel متقدم: تتبع تغييرات','نموذج Excel متقدم للإقفال عدّله أكثر من محاسب وظهر فرق. أول خطوة رقابية؟','مقارنة النسخة المعتمدة بسجل التغييرات وخلايا الإدخال والصيغ المحمية وتوثيق من عدّل ومتى','قبول الرقم الأحدث لأنه آخر تعديل','إعادة بناء النموذج من الصفر دون تتبع مصدر الفرق','حذف النسخ القديمة حتى لا يحدث التباس','النموذج المتقدم يحتاج نسخة معتمدة ومسار تغييرات.']
+      ?['Excel متقدم: تتبع تغييرات','نموذج Excel متقدم للإقفال عدّله أكثر من محاسب وظهر فرق. أول خطوة رقابية؟','مقارنة النسخة المعتمدة بسجل التغييرات وخلايا الإدخال والصيغ المحمية وتوثيق من عدّل ومتى','اعتماد الرقم الأحدث بعد مطابقة إجماليه بتقرير الشهر السابق واعتبار آخر تعديل تصحيحاً مقصوداً','إعادة بناء النموذج من الصفر بصيغ جديدة دون تتبع مصدر فرق النسخة الحالية','حذف النسخ السابقة والإبقاء على أحدث ملف حتى لا تتعدد المراجع','النموذج المتقدم يحتاج نسخة معتمدة ومسار تغييرات.']
       :variant>=3
-      ?['Excel متقدم: تحقق مدخلات','ملفات فروع تصل بصيغ تواريخ ومبالغ مختلفة لتجميعها في Excel متقدم. التصميم السليم؟','قواعد تحقق وتحويل موحدة ورفض/تقرير للصفوف غير الصالحة قبل التجميع، مع مطابقة إجماليات المصدر','تجميع كل الصفوف كما هي وتصحيح الفروق يدوياً في الناتج','حذف الصفوف التي لا تُقرأ حتى يكتمل التجميع','تحويل كل القيم لنص حتى تتساوى الصيغ','المدخلات غير الموحدة تُتحقق قبل التجميع لا بعده.']
+      ?['Excel متقدم: تحقق مدخلات','ملفات فروع تصل بصيغ تواريخ ومبالغ مختلفة لتجميعها في Excel متقدم. التصميم السليم؟','قواعد تحقق وتحويل موحدة وتقرير بالصفوف غير الصالحة قبل التجميع ومطابقة الإجماليات','تجميع كل الصفوف كما وردت ثم تصحيح الفروق يدوياً في الناتج اعتماداً على إجمالي كل فرع','استبعاد الصفوف غير المقروءة من التجميع وطلب إعادة إرسالها الشهر التالي كملاحظة جانبية','تحويل التواريخ والمبالغ إلى نص موحد ثم فرزها أبجدياً لاكتشاف الفروق','المدخلات غير الموحدة تُتحقق قبل التجميع لا بعده.']
       :band>=5&&variant===1
-      ?['Excel متقدم: صيغ مصفوفة وبحث','جدول Excel متقدم فيه مفاتيح مكررة وتريد مطابقة آمنة لا تلتقط أول نتيجة خطأ. الأسلوب؟','فحص تكرار المفتاح أولاً واستخدام مطابقة مركبة/تجميع مع تقرير استثناءات','استخدام بحث عادي وقبول أول نتيجة تظهر','حذف المكررات من المصدر دون تحقيق','ترتيب الجدول أبجدياً واعتبار ذلك مطابقة','المفتاح المكرر يكسر المطابقة الصامتة.']
+      ?['Excel متقدم: صيغ مصفوفة وبحث','جدول Excel متقدم فيه مفاتيح مكررة وتريد مطابقة آمنة لا تلتقط أول نتيجة خطأ. الأسلوب؟','فحص تكرار المفتاح أولاً واستخدام مطابقة مركبة/تجميع مع تقرير استثناءات','استخدام بحث عادي بالمفتاح وحده وقبول أول نتيجة مطابقة تظهر ما دام الإجمالي قريباً','حذف الصفوف المكررة المفتاح والإبقاء على أول صف لكل مفتاح ثم إعادة المطابقة','ترتيب الجدولين بالمفتاح ومقارنة الصفوف المتقابلة واعتبار تساوي الترتيب دليل مطابقة','المفتاح المكرر يكسر المطابقة الصامتة.']
       :band<5&&variant===1
-      ?['Excel متقدم: جداول محورية','تقرير Excel متقدم بمحور pivot لا يطابق إجمالي المصدر بعد إضافة صفوف. أول فحص؟','تحديث مصدر البيانات ونطاقه والفلاتر ثم مطابقة الإجمالي بالمصدر','تعديل إجمالي المحور يدوياً ليوافق المصدر','حذف الصفوف الجديدة من المصدر','نسخ المحور كقيم واعتماده نهائياً','المحور لا يصح إلا بمصدر محدث ومطابق.']
+      ?['Excel متقدم: جداول محورية','تقرير Excel متقدم بمحور pivot لا يطابق إجمالي المصدر بعد إضافة صفوف. أول فحص؟','تحديث مصدر البيانات ونطاقه والفلاتر ثم مطابقة الإجمالي بالمصدر','تعديل إجمالي المحور يدوياً بقيمة الفرق ليوافق إجمالي المصدر','حذف الصفوف الجديدة من المصدر حتى يعود المحور لرقمه السابق','نسخ المحور كقيم ثابتة واعتماده نهائياً مع إرفاق صورته','المحور لا يصح إلا بمصدر محدث ومطابق.']
       :band>=5
-      ?['Excel متقدم: رقابة نموذج','نموذج Excel متقدم يبني تقرير إقفال من ملفات فروع متغيرة الأعمدة. التصميم الرقابي السليم؟','Power Query بمخطط ثابت وتحقق من الإجماليات وخلايا إدخال مفصولة عن الصيغ ونسخة معتمدة موقعة','نسخ ولصق القيم يدوياً كل شهر ومراجعة الناتج بالنظر','دمج الملفات كما هي وترك الصيغ تتعامل مع أي ترتيب أعمدة','حماية الملف بكلمة مرور واعتبار ذلك رقابة كافية على الصيغ','الإكسل المتقدم نموذج برقابة مدخلات ومطابقة، لا تجميع يدوي.']
-      :['Excel متقدم: مطابقة','عندك كشف بنك ودفاتر في Excel وتريد مطابقة سريعة موثوقة. أول أداة؟','مفتاح مطابقة موحد ودالة بحث/مطابقة مع تقرير فروق، لا ترتيب يدوي بالنظر','تلوين الصفوف المتشابهة يدوياً واعتمادها مطابقة','حذف الصفوف المكررة من الطرفين قبل المقارنة','جمع الطرفين فقط فإن تساويا فلا فروق','المطابقة بمفتاح وتقرير فروق قابلة للمراجعة.'];
+      ?['Excel متقدم: رقابة نموذج','نموذج Excel متقدم يبني تقرير إقفال من ملفات فروع متغيرة الأعمدة. التصميم الرقابي السليم؟','Power Query بمخطط ثابت وتحقق من الإجماليات وفصل خلايا الإدخال عن الصيغ ونسخة معتمدة','نسخ قيم الفروع ولصقها يدوياً كل شهر ثم مراجعة الناتج بالنظر ومقارنة إجماليه بالشهر السابق','دمج ملفات الفروع كما هي وترك الصيغ تبحث عن الأعمدة بعناوينها أياً كان ترتيبها','حماية الملف بكلمة مرور وتقييد فتحه على المعنيين واعتبار ذلك رقابة كافية','الإكسل المتقدم نموذج برقابة مدخلات ومطابقة، لا تجميع يدوي.']
+      :['Excel متقدم: مطابقة','عندك كشف بنك ودفاتر في Excel وتريد مطابقة سريعة موثوقة. أول أداة؟','مفتاح مطابقة موحد ودالة بحث/مطابقة مع تقرير فروق، لا ترتيب يدوي بالنظر','تلوين الصفوف المتشابهة مبلغاً وتاريخاً يدوياً واعتماد الملونة مطابقة والباقي فروقاً','حذف الصفوف المكررة من الطرفين قبل المقارنة حتى لا تتضخم الفروق بمبالغ متكررة','جمع إجمالي الطرفين فقط، فإن تساويا اعتُبرت المطابقة تامة دون فحص مفردات','المطابقة بمفتاح وتقرير فروق قابلة للمراجعة.'];
   } else if(band>=5){
     t=variant===2
-      ?['نظام '+label+': تتبع واعتماد','راجع مرجع يطلب دليل اعتماد قيد تسوية كبير داخل '+label+'. ما الذي تقدمه؟','القيد ومستنده المؤيد ومسار الاعتماد وتاريخ/وقت الإنشاء والترحيل وسجل التعديلات من النظام','صورة شاشة للقيد فقط دون مستند أو اعتماد','ملف جدول بيانات خارجي أعدته لاحقاً بدل سجل النظام','تأكيد شفهي من معدّ القيد أنه اعتُمد','مسار التدقيق داخل '+label+' هو الدليل، لا صورة الشاشة.']
+      ?['نظام '+label+': تتبع واعتماد','راجع مرجع يطلب دليل اعتماد قيد تسوية كبير داخل '+label+'. ما الذي تقدمه؟','القيد ومستنده المؤيد ومسار الاعتماد وتاريخ/وقت الإنشاء والترحيل وسجل التعديلات من النظام','صورة شاشة للقيد تظهر الحسابات والمبلغ والتاريخ واسم المستخدم، مع شرح شفهي من معدّه لسبب التسوية','ملف جدول بيانات خارجي أُعد لاحقاً يلخص القيد واعتماده وتوقيعات المسؤولين عنه','تأكيد مكتوب من معدّ القيد ومديره بأنه اعتُمد ورُحّل، دون مستنده المؤيد أو سجل تعديلاته','مسار التدقيق داخل '+label+' هو الدليل، لا صورة الشاشة.']
       :variant>=3
-      ?['نظام '+label+': تقارير فرعية','رصيد حساب فرعي في '+label+' لا يطابق حساب الرقابة بالدفتر العام قبل الإقفال. أول خطوة؟','تقرير فروق بين الفرعي والعام وتتبع قيود يدوية/ترحيلات معلقة حتى مصدر الفرق، بلا قيد تسوية أعمى','قيد تسوية بمبلغ الفرق على حساب وسيط وإقفال الفترة','تعديل رصيد الحساب الفرعي ليوافق العام مباشرة','إخفاء الفرق داخل مصروفات متنوعة','الفرق بين الفرعي والعام يُتتبع لمصدره في '+label+'، لا يُسوّى أعمى.']
+      ?['نظام '+label+': تقارير فرعية','رصيد حساب فرعي في '+label+' لا يطابق حساب الرقابة بالدفتر العام قبل الإقفال. أول خطوة؟','تقرير فروق بين الفرعي والعام وتتبع القيود اليدوية والترحيلات المعلقة حتى مصدر الفرق','قيد تسوية بمبلغ الفرق على حساب وسيط مؤقت وإقفال الفترة على أن يُصفّى الوسيط لاحقاً','تعديل رصيد الحساب الفرعي بقيد مباشر ليوافق حساب الرقابة ثم توثيق التعديل بمذكرة','تحميل الفرق على المصروفات المتنوعة إذا كان صغيراً نسبياً وإغلاق ملف التسوية','الفرق بين الفرعي والعام يُتتبع لمصدره في '+label+'، لا يُسوّى أعمى.']
       :variant===0
-      ?['نظام '+label+': إقفال وصلاحيات','المدير اختار '+label+' معياراً. قبل قفل فترة على '+label+'، أول مراجعة عملية سليمة؟','أراجع القيود المعلقة والتسويات الفرعية وصلاحيات الفترة وأوثق الاستثناءات قبل الإقفال','أقفل الفترة فوراً وأعالج الفروق في الفترة التالية دون توثيق','أعدّل القيود المرحلة مباشرة دون مسار اعتماد','أصدّر التقارير قبل تسوية الحسابات الفرعية','إقفال أي نظام يحتاج تسويات وصلاحيات ومسار اعتماد موثقاً، لا إقفالاً شكلياً.']
-      :['نظام '+label+': عكس قيد مرحّل','اكتشفت خطأ في قيد مرحّل داخل '+label+' بفترة مقفلة. المعالجة الرقابية؟','قيد عكسي/تصحيحي بتاريخ فترة مفتوحة باعتماد وربط بالمستند الأصلي، لا تعديل صامت للمرحّل','إعادة فتح الفترة وتعديل القيد الأصلي ثم إغلاقها دون توثيق','حذف القيد المرحّل وإعادة إدخاله صحيحاً بنفس التاريخ','ترك الخطأ ما دام إجمالي الشركة لم يتغير','مسار التدقيق في '+label+' يمنع التعديل الصامت.'];
+      ?['نظام '+label+': إقفال وصلاحيات','المدير اختار '+label+' معياراً. قبل قفل فترة على '+label+'، أول مراجعة عملية سليمة؟','أراجع القيود المعلقة والتسويات الفرعية وصلاحيات الفترة وأوثق الاستثناءات قبل الإقفال','أقفل الفترة في موعدها حفاظاً على جدول التقارير وأعالج الفروق والقيود المعلقة في الفترة التالية','أعدّل القيود المرحلة الخاطئة مباشرة ما دامت الفترة ما زالت مفتوحة','أصدّر التقارير أولاً ثم أستكمل تسوية الحسابات الفرعية وأعيد إصدارها إن تغيرت','إقفال أي نظام يحتاج تسويات وصلاحيات ومسار اعتماد موثقاً، لا إقفالاً شكلياً.']
+      :['نظام '+label+': عكس قيد مرحّل','اكتشفت خطأ في قيد مرحّل داخل '+label+' بفترة مقفلة. المعالجة الرقابية؟','قيد عكسي/تصحيحي بتاريخ فترة مفتوحة باعتماد وربط بالمستند الأصلي، لا تعديل صامت للمرحّل','إعادة فتح الفترة بصلاحية المدير وتعديل القيد الأصلي في مكانه ثم إعادة قفلها دون أثر بالتقارير','حذف القيد المرحّل الخاطئ وإعادة إدخاله صحيحاً بنفس تاريخه حتى تبقى أرصدة الفترة سليمة','ترك الخطأ دون تصحيح ما دام أثره الصافي صفراً ولم تتغير نتيجة الفترة','مسار التدقيق في '+label+' يمنع التعديل الصامت.'];
   } else {
     t=variant===2
-      ?['نظام '+label+': مستند مرفوض','فاتورة في '+label+' رُفضت لاختلاف الكمية المستلمة عن المفوترة. تصرفك؟','إيقاف اعتماد الدفع ومطابقة أمر الشراء والاستلام والفاتورة وطلب إشعار دائن/تصحيح موثق','اعتمادها ما دام المبلغ الإجمالي قريباً','تعديل كمية الاستلام لتطابق الفاتورة','تسجيل الفرق مصروفاً وإغلاق الفاتورة','المطابقة الثلاثية في '+label+' قبل الدفع.']
+      ?['نظام '+label+': مستند مرفوض','فاتورة في '+label+' رُفضت لاختلاف الكمية المستلمة عن المفوترة. تصرفك؟','إيقاف اعتماد الدفع ومطابقة أمر الشراء والاستلام والفاتورة وطلب إشعار دائن/تصحيح موثق','اعتمادها للدفع ما دام إجماليها قريباً من أمر الشراء وتسوية فرق الكمية عند الجرد التالي','تعديل كمية سند الاستلام لتطابق الفاتورة اعتماداً على أن المورد شحن الكمية كاملة والنقص خطأ عدّ','تسجيل فرق الكمية مصروفاً تشغيلياً وإغلاق الفاتورة حتى لا يتعطل سداد مستحقات المورد','المطابقة الثلاثية في '+label+' قبل الدفع.']
       :variant>=3
-      ?['نظام '+label+': صلاحيات','زميل يطلب صلاحية اعتماد قيوده بنفسه في '+label+' لتسريع الإقفال. ردك الرقابي؟','رفض فصل المهام واعتماد من شخص آخر بحدود صلاحية موثقة','منحه الصلاحية مؤقتاً دون توثيق','مشاركة حساب المدير معه حتى ينتهي الإقفال','اعتماد قيوده لاحقاً دون مراجعة مستندات','فصل الإعداد عن الاعتماد في '+label+'.']
+      ?['نظام '+label+': صلاحيات','زميل يطلب صلاحية اعتماد قيوده بنفسه في '+label+' لتسريع الإقفال. ردك الرقابي؟','رفض فصل المهام واعتماد من شخص آخر بحدود صلاحية موثقة','منحه صلاحية الاعتماد مؤقتاً حتى نهاية الإقفال فقط','مشاركة حساب المدير معه مؤقتاً لاعتماد قيوده بنفسه','اعتماد قيوده لاحقاً إجمالياً دون مراجعة مستنداتها','فصل الإعداد عن الاعتماد في '+label+'.']
       :variant===0
-      ?['نظام '+label+': عمل يومي','تعمل يومياً على '+label+'. قبل ترحيل قيد تسوية يدوي كبير، أول فحص؟','مستند مؤيد وحساب وفترة وتاريخ صحيح واعتماد من غير المعدّ وفق الصلاحية','ترحيله فوراً ومراجعته عند الإقفال إن ظهر فرق','نسخ قيد الشهر الماضي وتعديل المبلغ فقط دون مستند','ترحيله بتاريخ أول الفترة حتى لا يظهر متأخراً','الترحيل في '+label+' قرار رقابي لا إدخال سريع.']
-      :['نظام '+label+': أثر مساعد','فاتورة مورد سُجلت في '+label+' ولم تصل بضاعتها بعد. أخطر أثر لاعتمادها للدفع الآن؟','التزام ودفع بلا استلام، وربما ضريبة مدخلات قبل استيفاء المستند','لا أثر ما دام المورد معروفاً وتعامله منتظماً','يرتفع المخزون تلقائياً بمجرد تسجيل الفاتورة في كل الأنظمة','تنخفض الذمم الدائنة عند تسجيل الفاتورة لا عند السداد','المطابقة الثلاثية تسبق اعتماد الدفع في أي نظام.'];
+      ?['نظام '+label+': عمل يومي','تعمل يومياً على '+label+'. قبل ترحيل قيد تسوية يدوي كبير، أول فحص؟','مستند مؤيد وحساب وفترة وتاريخ صحيح واعتماد من غير المعدّ وفق الصلاحية','ترحيله فوراً للحاق بالإقفال ومراجعته ضمن تسويات نهاية الفترة إن ظهر فرق بالحساب','نسخ قيد الشهر الماضي وتعديل مبلغه وتاريخه اعتماداً على تشابه التسوية','ترحيله بتاريخ أول الفترة حتى لا يظهر متأخراً ضمن حركاتها','الترحيل في '+label+' قرار رقابي لا إدخال سريع.']
+      :['نظام '+label+': أثر مساعد','فاتورة مورد سُجلت في '+label+' ولم تصل بضاعتها بعد. أخطر أثر لاعتمادها للدفع الآن؟','التزام ودفع بلا استلام، وربما ضريبة مدخلات قبل استيفاء المستند','لا أثر ما دام المورد معروفاً وستصل البضاعة قبل استحقاق الفاتورة','يرتفع المخزون تلقائياً بمجرد تسجيل الفاتورة في كل الأنظمة قبل وصولها','تنخفض الذمم الدائنة عند تسجيل الفاتورة لا سدادها فيقل الالتزام الظاهر','المطابقة الثلاثية تسبق اعتماد الدفع في أي نظام.'];
   }
   const o=rOpts(t[2],[t[3],t[4],t[5]]);
   return {topic:t[0]+' (معيار مدير مقفل)',q:t[1],options:o.options,answer:o.answer,why:t[6],kind:kind||'criteria',timeLimit:timeLimit||40,criteriaSystem:system,bucket:'criteria',band:band||5,genBand:band||5};
@@ -1755,13 +5193,13 @@ function expCriteriaQuestion(item,band,variant,roleKey,profile,used,crit){
 function expConsistency(profile){
   const crit=expCriteria(profile);
   const chosenSystem=crit.systems.includes(profile.erp)?profile.erp:crit.systems[0];
-  const q1=chosenSystem?expSystemQuestion(chosenSystem,'consistency',40):(()=>{const o=rOpts('أطابق المستندات والتسويات وأوثق الاستثناءات قبل اعتماد أي رقم',['أعتمد الرقم الأقرب لما أتوقعه','أرحّل الفرق للفترة التالية دون توثيق','أعدّل المستند حتى يطابق الدفاتر']);return {topic:'اتساق منهج العمل',q:'عند اختلاف مستند خارجي عن الدفاتر قبل الإقفال، منهجك العملي؟',options:o.options,answer:o.answer,why:'المطابقة والتوثيق قبل الاعتماد بصمة ممارسة حقيقية.',kind:'consistency',timeLimit:40};})();
+  const q1=chosenSystem?expSystemQuestion(chosenSystem,'consistency',40):(()=>{const o=rOpts('أطابق المستندات والتسويات وأوثق الاستثناءات قبل اعتماد أي رقم',['أعتمد الرقم الأقرب لما أتوقعه وأسوّي الفرق بقيد تقديري يُراجع لاحقاً','أرحّل الفرق للفترة التالية وأتابعه ضمن تسوياتها دون إيقاف الإقفال','أعدّل نسخة المستند المحفوظة لدينا لتطابق الدفاتر وأطلب تأكيد المصدر']);return {topic:'اتساق منهج العمل',q:'عند اختلاف مستند خارجي عن الدفاتر قبل الإقفال، منهجك العملي؟',options:o.options,answer:o.answer,why:'المطابقة والتوثيق قبل الاعتماد بصمة ممارسة حقيقية.',kind:'consistency',timeLimit:40};})();
   let q2;
   if(profile.team && profile.team!=='لا فريق'){
-    const o=rOpts('أوزع الإقفال حسب المخاطرة وأراجع الحرجة بنفسي مع مواعيد وسيطة واضحة',['أقوم بكل شيء بنفسي','أترك الفريق دون متابعة حتى الموعد','ألغي المراجعة لتوفير الوقت']);
-    q2={topic:'اتساق حجم الفريق',q:'ذكرت أن فريقك '+profile.team+'. عند إقفال مضغوط، توزيع العمل السليم؟',options:o.options,answer:o.answer,why:'حجم الفريق المدّعى يجب أن يظهر في أسلوب التوزيع والمراجعة.',kind:'consistency',timeLimit:40};
+    const o=rOpts('أوزع الإقفال حسب المخاطرة وأراجع الحرجة بنفسي مع مواعيد وسيطة واضحة',['أتولى كل مهام الإقفال بنفسي وأوزع على الفريق الأعمال الروتينية فقط','أوزع المهام بالتساوي وأترك الفريق دون متابعة حتى موعد التسليم','ألغي مراجعة التسويات الحرجة هذه المرة لتوفير الوقت واللحاق بالموعد']);
+    q2={topic:'اتساق حجم الفريق',q:'ذكرت أن فريقك '+profile.team+'. عند إقفال مضغوط، توزيع العمل السليم؟',options:o.options,answer:o.answer,why:'حجم الفريق المعلن يجب أن يظهر في أسلوب التوزيع والمراجعة.',kind:'consistency',timeLimit:40};
   } else {
-    const o=rOpts('أرتب الأولويات حسب المخاطرة وأوثق ما سيتأخر وأصعّده مبكراً',['أنجز السهل أولاً دائماً','أخفي التأخير حتى الموعد','أرحّل دون مراجعة']);
+    const o=rOpts('أرتب الأولويات حسب المخاطرة وأوثق ما سيتأخر وأصعّده مبكراً',['أبدأ بالمهام السهلة أولاً لتقليل البنود المفتوحة ثم أعالج الثقيلة أخيراً','أواصل دون إبلاغ المدير بالتأخير المتوقع حتى يتضح حجمه عند الموعد','أرحّل القيود دون مراجعة أخيرة اعتماداً على مراجعتي أثناء الإعداد']);
     q2={topic:'اتساق حجم الشركة',q:'ذكرت حجم شركة '+profile.size+' وخبرة '+profile.years+'. عند ضغط إقفال، أولويتك؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40};
   }
   return [q1,q2];
@@ -1772,14 +5210,78 @@ function expMk(t,kind,timeLimit,chainId,chainLevel){
 }
 
 const EXP_EGYPT_QS=[
- ['فاتورة إلكترونية مصر','فاتورة مورد رفضتها منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية. أول ما تراجعه؟','أراجع بيانات المشتري والرقم الضريبي وتكويد الأصناف ثم إعادة الإصدار','أعتمد نسخة PDF المرسلة بالإيميل ما دام المبلغ الإجمالي صحيحاً ومطابقاً لأمر الشراء','أعدّل تاريخ الفاتورة فقط وأعيد إرسالها بنفس البيانات الناقصة','أخصم الضريبة أولاً ثم أستكمل بيانات الفاتورة في الشهر التالي','الفاتورة المعتمدة في مصر تمر بالمنظومة الإلكترونية ببيانات مستوفية.'],
- ['فاتورة إلكترونية مصر','المورد أرسل فاتورة ورقية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟','لا أعتمد الدفع قبل فاتورة إلكترونية مستوفية ومطابقة الاستلام','أدفع المبلغ الآن كاملاً وأطلب الفاتورة الإلكترونية المستوفية في آخر الشهر','أدفع نصف المبلغ للمورد حتى تصل الفاتورة الإلكترونية كاملة','أسجلها مصروفاً دون ضريبة مدخلات وأدفع قيمتها كاملة للمورد','المطابقة والمستند الضريبي المستوفي قبل اعتماد الدفع.'],
- ['ضريبة قيمة مضافة مصر','اكتشفت أن ضريبة مدخلات فاتورة غير مستوفية خُصمت في الإقرار. خطوتك؟','أصحح الخصم في الإقرار وفق الإجراءات وأوثق سبب التصحيح','أترك الخصم كما هو ما دام الشراء حقيقياً والمبلغ مدفوعاً','أخصمها مرة أخرى في الشهر التالي تعويضاً عن أي نقص','أحوّل قيمة الضريبة المخصومة إلى حساب إيرادات أخرى','خصم المدخلات مشروط بمستند مستوفٍ ونشاط خاضع.'],
- ['فاتورة إلكترونية مصر','ما الصياغة الصحيحة لإيميل للمورد المصري؟','نرجو إعادة إصدار فاتورة إلكترونية مستوفية، والسداد بعد المطابقة','ادفعوا قيمة الضريبة عنا الآن وسنردها إليكم كاملة في وقت لاحق من الشهر','أرسلوا فاتورة ورقية مختومة فقط وسنعتمدها بدل الإلكترونية','غيّروا تاريخ الفاتورة للشهر الحالي دون إعادة إصدار من المنظومة','طلب واضح بالمستند الصحيح وربط السداد بالمطابقة.'],
- ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في مصر، فاتورة صافيها 10,000 جنيه. كم الإجمالي؟','أعترض: السعر العام 14% والإجمالي 11,400 جنيه','أقبل الفرض كما هو: الإجمالي 12,000 جنيه بنسبة 20% كاملة','أحسبها 15% فيكون الإجمالي 11,500 جنيه','أحسبها بلا ضريبة فيكون الإجمالي 10,000 جنيه','السعر العام لضريبة القيمة المضافة في مصر 14%.'],
- ['ضريبة قيمة مضافة مصر','فاتورة شاملة ضريبة القيمة المضافة في مصر بمبلغ 114,000 جنيه. قيمة الضريبة داخلها؟','14,000 جنيه','15,960 جنيهاً','15,000 جنيهاً','11,400 جنيهاً','الصافي = الإجمالي على 1.14، والضريبة هي الفرق.'],
- ['إقرار ضريبة مصر','ضريبة مخرجات الفترة 140,000 جنيه ومدخلات قابلة للخصم 90,000 جنيه. الصافي المستحق؟','50,000 جنيه','230,000 جنيه','40,000 جنيه','60,000 جنيه','المخرجات ناقص المدخلات القابلة للخصم.'],
- ['تأمينات مصر','عند مراجعة مرتبات شهر في مصر، أهم مطابقة للتأمينات الاجتماعية؟','مطابقة أجر الاشتراك والعمالة الخاضعة وموعد التوريد الشهري','مطابقة صافي الراتب المحول مع كشف البنك فقط دون مراجعة أي تفاصيل أخرى','اعتماد إجمالي المرتبات دون مراجعة تفاصيل العمالة الخاضعة','تأجيل توريد التأمينات حتى نهاية السنة المالية الحالية','التأمينات تُراجع من قاعدة الاشتراك والعمالة والمواعيد، لا من الصافي وحده.'],
+ [
+  "فاتورة إلكترونية مصر",
+  "فاتورة مورد رفضتها منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية. أول ما تراجعه؟",
+  "أراجع بيانات المشتري والرقم الضريبي وتكويد الأصناف ثم إعادة الإصدار",
+  "أعتمد نسخة PDF المرسلة بالإيميل ما دام المبلغ الإجمالي صحيحاً ومطابقاً لأمر الشراء",
+  "أعدّل تاريخ الفاتورة فقط وأعيد إرسالها بنفس البيانات الناقصة",
+  "أخصم الضريبة أولاً ثم أستكمل بيانات الفاتورة في الشهر التالي",
+  "الفاتورة المعتمدة في مصر تمر بالمنظومة الإلكترونية ببيانات مستوفية."
+ ],
+ [
+  "فاتورة إلكترونية مصر",
+  "المورد أرسل فاتورة ورقية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟",
+  "لا أعتمد الدفع قبل فاتورة إلكترونية مستوفية ومطابقة الاستلام",
+  "أدفع المبلغ الآن كاملاً وأطلب الفاتورة الإلكترونية المستوفية في آخر الشهر",
+  "أدفع نصف المبلغ للمورد حتى تصل الفاتورة الإلكترونية كاملة",
+  "أسجلها مصروفاً دون ضريبة مدخلات وأدفع قيمتها كاملة للمورد",
+  "المطابقة والمستند الضريبي المستوفي قبل اعتماد الدفع."
+ ],
+ [
+  "ضريبة قيمة مضافة مصر",
+  "اكتشفت أن ضريبة مدخلات فاتورة غير مستوفية خُصمت في الإقرار. خطوتك؟",
+  "أصحح الخصم في الإقرار وفق الإجراءات وأوثق سبب التصحيح والمستند المؤيد",
+  "أترك الخصم كما هو ما دام الشراء حقيقياً والمبلغ مدفوعاً للمورد",
+  "أخصمها مرة أخرى في الشهر التالي تعويضاً عن أي نقص محتمل في الخصم",
+  "أحوّل قيمة الضريبة المخصومة إلى حساب إيرادات أخرى وأغلق الفرق",
+  "خصم المدخلات مشروط بمستند مستوفٍ ونشاط خاضع."
+ ],
+ [
+  "فاتورة إلكترونية مصر",
+  "ما الصياغة الصحيحة لإيميل للمورد المصري؟",
+  "نرجو إعادة إصدار فاتورة إلكترونية مستوفية، والسداد بعد المطابقة",
+  "ادفعوا قيمة الضريبة عنا الآن وسنردها إليكم كاملة في وقت لاحق من الشهر",
+  "أرسلوا فاتورة ورقية مختومة فقط وسنعتمدها بدل الإلكترونية",
+  "غيّروا تاريخ الفاتورة للشهر الحالي دون إعادة إصدار من المنظومة",
+  "طلب واضح بالمستند الصحيح وربط السداد بالمطابقة."
+ ],
+ [
+  "فرض خاطئ",
+  "ضريبة القيمة المضافة عندك 20% في مصر، فاتورة صافيها 10,000 جنيه. كم الإجمالي؟",
+  "أعترض: السعر العام 14% والإجمالي 11,400 جنيه",
+  "أقبل الفرض كما هو: الإجمالي 12,000 جنيه بنسبة 20% كاملة",
+  "أحسبها 15% فيكون الإجمالي 11,500 جنيه",
+  "أحسبها بلا ضريبة فيكون الإجمالي 10,000 جنيه",
+  "السعر العام لضريبة القيمة المضافة في مصر 14%."
+ ],
+ [
+  "ضريبة قيمة مضافة مصر",
+  "فاتورة شاملة ضريبة القيمة المضافة في مصر بمبلغ 114,000 جنيه. قيمة الضريبة داخلها؟",
+  "14,000 جنيه ضريبة",
+  "15,960 جنيه ضريبة",
+  "15,000 جنيه ضريبة",
+  "11,400 جنيه ضريبة",
+  "الصافي = الإجمالي على 1.14، والضريبة هي الفرق."
+ ],
+ [
+  "إقرار ضريبة مصر",
+  "ضريبة مخرجات الفترة 140,000 جنيه ومدخلات قابلة للخصم 90,000 جنيه. الصافي المستحق؟",
+  "50,000 جنيه مستحقة",
+  "230,000 جنيه مستحقة",
+  "40,000 جنيه مستحقة",
+  "60,000 جنيه مستحقة",
+  "المخرجات ناقص المدخلات القابلة للخصم."
+ ],
+ [
+  "تأمينات مصر",
+  "عند مراجعة مرتبات شهر في مصر، أهم مطابقة للتأمينات الاجتماعية؟",
+  "مطابقة أجر الاشتراك والعمالة الخاضعة وموعد التوريد الشهري",
+  "مطابقة صافي الراتب المحول مع كشف البنك فقط دون مراجعة أي تفاصيل أخرى",
+  "اعتماد إجمالي المرتبات دون مراجعة تفاصيل العمالة الخاضعة",
+  "تأجيل توريد التأمينات حتى نهاية السنة المالية الحالية",
+  "التأمينات تُراجع من قاعدة الاشتراك والعمالة والمواعيد، لا من الصافي وحده."
+ ]
 ];
 // ---- Massive generated question bank (2026-12-12): templates × numeric variants ----
 // Each template yields a fresh question with randomized numbers and close distractors.
@@ -1802,74 +5304,74 @@ function expGenPool(roleKey, country){
   add(ALL,'إهلاك خطي',1,()=>{const cost=rInt(10,80)*10000;const yrs=[4,5,8,10][rInt(0,3)];const dep=cost/yrs;return['أصل تكلفته '+M(cost)+' وعمره الإنتاجي '+yrs+' سنوات بلا قيمة تخريدية. إهلاك السنة بالخط المستقيم؟',M(dep),M(cost/(yrs+1)),M(dep*1.2),M(dep*0.8),'الإهلاك = التكلفة ÷ العمر الإنتاجي.'];});
   add(ALL,'مخصص ديون',3,()=>{const ar=rInt(200,900)*1000;const pct=[2,3,5][rInt(0,2)];return['ذمم مدينة '+M(ar)+' ومخصص متوقع '+pct+'% بناءً على أعمار الديون. قيمة المخصص؟',M(ar*pct/100),M(ar*pct/100*1.5),M(ar*pct/100*0.6),M(ar*0.1),'المخصص نسبة مدروسة من الذمم حسب المخاطر والأعمار.'];});
   add(ALL,'نسبة تداول',3,()=>{const ca=rInt(300,900)*1000;const cl=Math.round(ca/rInt(12,25)*10/1000)*1000;const r=Math.round(ca/cl*100)/100;return['أصول متداولة '+M(ca)+' والتزامات متداولة '+M(cl)+'. نسبة التداول تقريباً؟',r+' مرة',(Math.round((r+0.4)*100)/100)+' مرة',(Math.max(0.5,Math.round((r-0.4)*100)/100))+' مرة',(Math.round((r+0.8)*100)/100)+' مرة','نسبة التداول = الأصول المتداولة ÷ الالتزامات المتداولة.'];});
-  add(ALL,'استحقاق',1,()=>{const amt=rInt(10,90)*1000;return['مصروف '+M(amt)+' يخص الشهر الحالي ويُدفع الشهر القادم. أثر إغفال قيده على ربح الشهر الحالي؟','الربح يظهر أعلى من الحقيقة بمقدار '+M(amt),'لا أثر لأن الدفع لم يتم','الربح يظهر أقل بمقدار '+M(amt),'النقدية تنخفض بمقدار '+M(amt),'الاستحقاق يخص فترة الانتفاع لا تاريخ الدفع.'];});
+  add(ALL,'استحقاق',1,()=>{const amt=rInt(10,90)*1000;return['مصروف '+M(amt)+' يخص الشهر الحالي ويُدفع الشهر القادم. أثر إغفال قيده على ربح الشهر الحالي؟','الربح يظهر أعلى من الحقيقة بمقدار '+M(amt)+' كاملاً','لا أثر على ربح الشهر لأن الدفع النقدي لم يتم بعد','الربح يظهر أقل من الحقيقة بمقدار '+M(amt)+' كاملاً','النقدية تنخفض بمقدار '+M(amt)+' عند إغفال القيد','الاستحقاق يخص فترة الانتفاع لا تاريخ الدفع.'];});
   add(ALL,'مصروف مقدم',1,()=>{const amt=rInt(12,60)*1000;const months=[3,4,6,12][rInt(0,3)];return['دفعت مقدماً '+M(amt)+' عن '+months+' شهور وانقضى شهر واحد. مصروف الشهر؟',M(amt/months),M(amt),M(amt/months*2),M(amt/(months+1)),'يوزع المقدم على شهور الانتفاع.'];});
   // --- Saudi / Egypt specific ---
   if(!eg){
     add(ALL,'استقطاع سعودي',5,()=>{const amt=rInt(20,200)*1000;const kind=[['خدمات فنية لغير مقيم',5],['إتاوات لغير مقيم',15],['خدمات إدارة لغير مقيم',20]][rInt(0,2)];return['دفعة '+M(amt)+' مقابل '+kind[0]+'. ضريبة الاستقطاع عادة؟',M(amt*kind[1]/100)+' بنسبة '+kind[1]+'%',M(amt*0.05)+' بنسبة 5% دائماً',M(amt*0.15)+' بنسبة 15% دائماً','لا استقطاع على أي دفعة خارجية','نسب الاستقطاع تختلف بنوع الدفعة والمستفيد.'];});
     add(['fin','acctMgr','finMgr'],'زكاة',5,()=>{const base=rInt(20,200)*100000;return['وعاء زكوي تقريبي '+M(base)+'. الزكاة التقديرية بنسبة 2.5%؟',M(base*0.025),M(base*0.05),M(base*0.025*0.8),M(base*0.025*1.2),'الزكاة 2.5% من الوعاء الزكوي وفق الضوابط.'];});
-    add(ALL,'فاتورة ZATCA',5,()=>{return['فاتورة مرحلة ثانية رُفضت من منصة فاتورة. أول مراجعة عملية؟','بيانات المشتري والرقم الضريبي والتوقيع الرقمي وصيغة XML قبل إعادة الإصدار','تعديل مبلغ الفاتورة ليطابق أمر الشراء ثم إعادة الإرسال بنفس المعرف','اعتماد نسخة PDF وإرفاقها بالإقرار بدل الفاتورة المرفوضة','خصم ضريبة المدخلات أولاً واستكمال بيانات الفاتورة لاحقاً','رفض المرحلة الثانية فني/بياناتي غالباً ويعالج قبل الخصم.'];});
-    add(['fin','acctMgr'],'حماية أجور WPS',3,()=>{return['ملف حماية الأجور رُفض من البنك قبل يوم الرواتب. أول خطوة؟','مراجعة أسباب الرفض وبيانات الآيبان/الهويات وتصحيح الملف وإعادة الرفع موثقاً','صرف الرواتب نقداً وتجاوز نظام حماية الأجور هذا الشهر','تأجيل الرواتب لنهاية الشهر دون إبلاغ الموظفين','رفع نفس الملف مرة أخرى دون مراجعة سبب الرفض','رفض WPS يعالج من سببه قبل موعد الصرف.'];});
+    add(ALL,'فاتورة ZATCA',5,()=>{return['فاتورة مرحلة ثانية رُفضت من منصة فاتورة. أول مراجعة عملية؟','مراجعة بيانات المشتري والرقم الضريبي والتوقيع الرقمي وصيغة XML قبل إعادة الإصدار','تعديل مبلغ الفاتورة ليطابق أمر الشراء وإعادة إرسالها بنفس المعرف دون فحص الرفض','اعتماد نسخة PDF المطبوعة وإرفاقها بالإقرار الشهري بدل الفاتورة الإلكترونية','خصم ضريبة المدخلات في إقرار الفترة أولاً ثم استكمال بيانات الفاتورة','رفض المرحلة الثانية فني/بياناتي غالباً ويعالج قبل الخصم.'];});
+    add(['fin','acctMgr'],'حماية أجور WPS',3,()=>{return['ملف حماية الأجور رُفض من البنك قبل يوم الرواتب. أول خطوة؟','مراجعة سبب الرفض وبيانات الآيبان والهويات وتصحيح ملف الأجور وإعادة رفعه موثقاً','صرف الرواتب نقداً من خزينة الفرع وتجاوز نظام حماية الأجور هذا الشهر حتى لا تتأخر','تأجيل صرف الرواتب كلها لنهاية الشهر دون إبلاغ الموظفين أو توثيق سبب الرفض البنكي','إعادة رفع نفس ملف حماية الأجور كما هو مرة أخرى دون مراجعة أسباب رفض البنك','رفض WPS يعالج من سببه قبل موعد الصرف.'];});
     add(['fin','acctMgr','finMgr'],'نهاية خدمة',5,()=>{const salary=rInt(4,15)*1000;const yrs=rInt(6,12);const eos=Math.round(salary*0.5*5+salary*(yrs-5));return['موظف آخر أجر شامل له '+M(salary)+' وخدمته '+yrs+' سنوات وانتهت خدمته من صاحب العمل. مكافأة نهاية الخدمة تقريباً؟',M(eos),M(salary*yrs),M(salary*0.5*yrs),M(Math.round(eos*0.8)),'نصف شهر عن أول 5 سنوات وشهر عن كل سنة بعدها على آخر أجر.'];});
   } else {
     add(ALL,'خصم منبع مصر',5,()=>{const amt=rInt(20,200)*1000;const kind=[['توريدات',1],['خدمات',3],['أتعاب مهنية',5]][rInt(0,2)];return['دفعة '+M(amt)+' مقابل '+kind[0]+' خاضعة للخصم تحت حساب الضريبة. قيمة الخصم عادة؟',M(amt*kind[1]/100)+' بنسبة '+kind[1]+'%','لا خصم على أي دفعة محلية',M(amt*0.14)+' بنسبة ضريبة القيمة المضافة',M(amt*0.05)+' بنسبة 5% دائماً','نسب الخصم تحت حساب الضريبة تختلف بنوع التعامل.'];});
     add(['fin','acctMgr','finMgr'],'ضريبة شركات مصر',5,()=>{const profit=rInt(10,100)*100000;return['وعاء ضريبة شركات تقريبي '+M(profit)+'. الضريبة بسعر 22.5%؟',M(profit*0.225),M(profit*0.14),M(profit*0.225*0.8),M(profit*0.225*1.2),'سعر ضريبة أرباح الشركات في مصر 22.5% عموماً.'];});
-    add(ALL,'فاتورة إلكترونية مصر',5,()=>{return['فاتورة رفضتها منظومة الفاتورة الإلكترونية بمصلحة الضرائب. أول مراجعة؟','بيانات المشتري والرقم الضريبي وتكويد الأصناف ثم إعادة الإصدار عبر المنظومة','اعتماد الفاتورة الورقية المختومة وخصم ضريبتها في الإقرار','تغيير تاريخ الفاتورة فقط وإعادة إرسالها بنفس البيانات','خصم الضريبة أولاً واستكمال بيانات الفاتورة لاحقاً','الفاتورة المعتمدة تمر بالمنظومة ببيانات مستوفية.'];});
-    add(['fin','acctMgr'],'تأمينات مصر',3,()=>{return['عند مراجعة مرتبات شهر في مصر، أهم مطابقة للتأمينات الاجتماعية؟','أجر الاشتراك والعمالة الخاضعة مع كشف المرتبات وموعد التوريد','صافي الراتب مع البنك فقط','إجمالي المرتبات دون تفاصيل العمالة','تأجيل التوريد لنهاية السنة المالية','التأمينات تراجع من قاعدة الاشتراك والعمالة والمواعيد.'];});
+    add(ALL,'فاتورة إلكترونية مصر',5,()=>{return['فاتورة رفضتها منظومة الفاتورة الإلكترونية بمصلحة الضرائب. أول مراجعة؟','بيانات المشتري والرقم الضريبي وتكويد الأصناف ثم إعادة الإصدار عبر المنظومة','اعتماد الفاتورة الورقية المختومة وخصم ضريبتها في الإقرار رغم رفض المنظومة لها','تغيير تاريخ الفاتورة فقط وإعادة إرسالها بنفس البيانات والأكواد المرفوضة أصلاً','خصم ضريبة المدخلات أولاً واستكمال بيانات الفاتورة الإلكترونية وتصحيحها لاحقاً','الفاتورة المعتمدة تمر بالمنظومة ببيانات مستوفية.'];});
+    add(['fin','acctMgr'],'تأمينات مصر',3,()=>{return['عند مراجعة مرتبات شهر في مصر، أهم مطابقة للتأمينات الاجتماعية؟','أجر الاشتراك والعمالة الخاضعة مع كشف المرتبات وموعد التوريد','صافي الراتب المحول للبنك فقط دون أجر الاشتراك التأميني','إجمالي المرتبات الشهري دون تفاصيل العمالة الخاضعة','تأجيل توريد اشتراكات التأمينات الاجتماعية إلى نهاية السنة','التأمينات تراجع من قاعدة الاشتراك والعمالة والمواعيد.'];});
   }
   // --- Cost ---
   add(['cost','finMgr'],'تكلفة بضاعة',3,()=>{const open=rInt(100,500)*1000;const buy=rInt(300,900)*1000;const close=Math.round(open*rInt(70,110)/100/1000)*1000;return['مخزون أول '+M(open)+' ومشتريات '+M(buy)+' ومخزون آخر '+M(close)+'. تكلفة البضاعة المباعة؟',M(open+buy-close),M(open+buy+close),M(buy-close),M(Math.round((open+buy-close)*1.1)),'أول + مشتريات − آخر.'];});
   add(['cost'],'انحراف سعر مواد',5,()=>{const std=rInt(8,40);const act=std+rInt(1,6);const qty=rInt(500,3000);return['سعر معياري '+std+' وسعر فعلي '+act+' وكمية مشتراة '+qty.toLocaleString('en-US')+'. انحراف السعر؟',M((act-std)*qty)+' غير ملائم',M((act-std)*qty)+' ملائم',M(act*qty)+' غير ملائم',M(std*qty)+' ملائم','انحراف السعر = (الفعلي − المعياري) × الكمية.'];});
   add(['cost'],'انحراف كمية مواد',5,()=>{const stdQ=rInt(2,6);const actQ=stdQ+1;const price=rInt(5,30);const units=rInt(200,1000);return['معياري '+stdQ+' كجم للوحدة وفعلي '+actQ+' كجم وسعر الكجم '+price+' وإنتاج '+units+' وحدة. انحراف الكمية؟',M((actQ-stdQ)*price*units)+' غير ملائم',M((actQ-stdQ)*price*units)+' ملائم',M(actQ*price*units)+' غير ملائم',M(stdQ*price*units)+' ملائم','انحراف الكمية = (الفعلي − المعياري) × السعر المعياري × الإنتاج.'];});
   add(['cost','finMgr'],'نقطة تعادل',3,()=>{const fixed=rInt(50,300)*1000;const cm=[10,20,25,40,50][rInt(0,4)];return['تكاليف ثابتة '+M(fixed)+' وهامش مساهمة الوحدة '+cm+' جنيه/ريال. وحدات التعادل؟',(fixed/cm).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.2).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*0.8).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.5).toLocaleString('en-US')+' وحدة','التعادل = الثابتة ÷ مساهمة الوحدة.'];});
-  add(['cost'],'فاقد غير طبيعي',5,()=>{const units=rInt(100,900);const cost=rInt(20,90);return['فاقد غير طبيعي مؤكد '+units+' وحدة تكلفة الوحدة '+cost+'. معالجته وقيمته؟',M(units*cost)+' مصروف/خسارة فترة بعد التحقيق',M(units*cost)+' يضاف لقيمة المخزون',M(units*cost)+' يؤجل لشهور قادمة',M(Math.round(units*cost*0.5))+' فقط داخل التكلفة','غير الطبيعي لا يرسمل في المخزون.'];});
+  add(['cost'],'فاقد غير طبيعي',5,()=>{const units=rInt(100,900);const cost=rInt(20,90);return['فاقد غير طبيعي مؤكد '+units+' وحدة تكلفة الوحدة '+cost+'. معالجته وقيمته؟',M(units*cost)+' مصروف/خسارة فترة بعد التحقيق في سببه',M(units*cost)+' يضاف لقيمة المخزون الجيد المتبقي كله في الميزانية',M(units*cost)+' يؤجل كأصل لشهور إنتاج قادمة',M(Math.round(units*cost*0.5))+' فقط داخل تكلفة الوحدات السليمة','غير الطبيعي لا يرسمل في المخزون.'];});
   add(['cost'],'دوران مخزون',3,()=>{const cogs=rInt(600,2400)*1000;const avg=rInt(100,400)*1000;const turn=Math.round(cogs/avg*10)/10;return['تكلفة بضاعة سنوية '+M(cogs)+' ومتوسط مخزون '+M(avg)+'. معدل الدوران تقريباً؟',turn+' مرة',(Math.round((turn+1)*10)/10)+' مرة',(Math.max(1,Math.round((turn-1)*10)/10))+' مرة',(Math.round((turn+2)*10)/10)+' مرة','الدوران = تكلفة البضاعة ÷ متوسط المخزون.'];});
   add(['cost'],'تكلفة أغذية F&B',5,()=>{const sales=rInt(200,800)*1000;const pct=rInt(24,38);const fc=Math.round(sales*pct/100/1000)*1000;const real=Math.round(fc/sales*100);return['مبيعات أغذية '+M(sales)+' وتكلفة أغذية فعلية '+M(fc)+'. نسبة تكلفة الأغذية؟',real+'%',(real+4)+'%',Math.max(10,real-4)+'%',(real+8)+'%','نسبة F&B = تكلفة الأغذية ÷ مبيعات الأغذية.'];});
   add(['cost'],'وصفة معيارية',5,()=>{const ing=rInt(30,90);const yieldPct=[70,75,80,85][rInt(0,3)];const eff=Math.round(ing/(yieldPct/100));return['مكونات طبق قبل التشغيل '+ing+' ونسبة عائد صالحة '+yieldPct+'%. التكلفة الفعالة للمكونات تقريباً؟',eff+'',ing+'',Math.round(ing*yieldPct/100)+'',(eff+10)+'','التكلفة الفعالة = التكلفة ÷ نسبة العائد.'];});
-  add(['cost','acctMgr'],'عجز جرد فروع',5,()=>{const book=rInt(200,800)*1000;const pct=[2,3,5][rInt(0,2)];return['جرد فرع أقل من الدفتري بنسبة '+pct+'% من رصيد '+M(book)+'. أول خطوة قبل قيد العجز؟','إعادة عد عينة ومراجعة حركات الاستلام والصرف وقطع العمليات','قيد عجز فوري بقيمة '+M(book*pct/100),'تحميل العجز على أمين المخزن فوراً','اعتباره فاقداً طبيعياً دون تحقيق','العجز قد يكون خطأ حركة أو قطع عمليات لا فقداً.'];});
+  add(['cost','acctMgr'],'عجز جرد فروع',5,()=>{const book=rInt(200,800)*1000;const pct=[2,3,5][rInt(0,2)];return['جرد فرع أقل من الدفتري بنسبة '+pct+'% من رصيد '+M(book)+'. أول خطوة قبل قيد العجز؟','إعادة عد عينة ومراجعة حركات الاستلام والصرف وقطع العمليات','قيد عجز فوري بقيمة '+M(book*pct/100)+' قبل أي مراجعة','تحميل العجز على أمين المخزن وخصمه من راتبه فوراً دون تحقيق','اعتباره فاقداً طبيعياً معتاداً وإقفاله دون تحقيق في الحركات','العجز قد يكون خطأ حركة أو قطع عمليات لا فقداً.'];});
   // --- Manager / finance manager ---
-  add(['acctMgr','finMgr'],'جوهرية خطأ',5,()=>{const rev=rInt(500,2000)*1000;const err=Math.round(rev*rInt(2,9)/100/1000)*1000;const pct=Math.round(err/rev*1000)/10;return['إيرادات شهر '+M(rev)+' وخطأ مكتشف '+M(err)+'. نسبة الخطأ ودلالتها؟',pct+'% وتقيّم الجوهرية كمياً ونوعياً قبل قرار الإفصاح',(pct+2)+'% وتعدل بصمت',Math.max(0.5,pct-2)+'% ولا أهمية لها أبداً',(pct*2)+'% وتوقف الإقفال نهائياً','الجوهرية نسبة وطبيعة معاً.'];});
+  add(['acctMgr','finMgr'],'جوهرية خطأ',5,()=>{const rev=rInt(500,2000)*1000;const err=Math.round(rev*rInt(2,9)/100/1000)*1000;const pct=Math.round(err/rev*1000)/10;return['إيرادات شهر '+M(rev)+' وخطأ مكتشف '+M(err)+'. نسبة الخطأ ودلالتها؟',pct+'% وتقيّم الجوهرية كمياً ونوعياً قبل قرار الإفصاح',(pct+2)+'% وتعدل القيود بصمت دون إفصاح أو اعتماد إداري من الإدارة',Math.max(0.5,pct-2)+'% ولا أهمية لها أبداً مهما كانت طبيعة الخطأ وأثره',(pct*2)+'% وتوقف إقفال الشهر نهائياً حتى نهاية السنة المالية','الجوهرية نسبة وطبيعة معاً.'];});
   add(['acctMgr'],'فصل مهام',3,()=>{return['محاسب يعد قيود التسوية ويعتمدها ويرحّلها بنفسه. الخطر الرقابي الأهم؟','غياب فصل الإعداد عن الاعتماد ومسار تدقيق مستقل','كثرة القيود اليدوية في آخر الشهر فقط','اعتماد القيود في نهاية اليوم بدلاً من وقت إعدادها','تركيز قيود الفروع كلها عند محاسب واحد دون توزيع','فصل المهام أساس الرقابة الداخلية.'];});
   add(['acctMgr','finMgr'],'أيام تحصيل',5,()=>{const sales=rInt(300,1200)*1000;const rec=Math.round(sales*rInt(40,110)/100/1000)*1000;const dso=Math.round(rec/sales*30);return['ذمم مدينة '+M(rec)+' ومبيعات شهر آجلة '+M(sales)+'. أيام التحصيل تقريباً؟',dso+' يوماً',(dso+7)+' يوماً',Math.max(5,dso-7)+' يوماً',(dso+14)+' يوماً','أيام التحصيل = الذمم ÷ مبيعات الشهر × 30.'];});
   add(['finMgr'],'مدى سيولة',5,()=>{const cash=rInt(600,2400)*1000;const burn=rInt(150,600)*1000;const months=Math.round(cash/burn*10)/10;return['كاش متاح '+M(cash)+' وصافي حرق شهري '+M(burn)+'. مدى السيولة تقريباً؟',months+' شهر',(Math.round((months+1)*10)/10)+' شهر',(Math.max(0.5,Math.round((months-1)*10)/10))+' شهر',(Math.round((months+2)*10)/10)+' شهر','المدى = الكاش ÷ الحرق الشهري.'];});
   add(['finMgr'],'تغطية فوائد',10,()=>{const ebit=rInt(500,2000)*1000;const interest=Math.round(ebit/rInt(25,60)*10/1000)*1000;const cov=Math.round(ebit/interest*10)/10;return['ربح تشغيلي قبل الفوائد والضريبة '+M(ebit)+' وفوائد '+M(interest)+'. تغطية الفوائد تقريباً؟',cov+' مرة',(Math.round((cov+1)*10)/10)+' مرة',(Math.max(1,Math.round((cov-1)*10)/10))+' مرة',(Math.round((cov+2)*10)/10)+' مرة','التغطية = الربح التشغيلي ÷ الفوائد.'];});
   add(['finMgr'],'رأس مال عامل',10,()=>{const inv=rInt(20,50);const rec=rInt(25,60);const pay=rInt(20,45);return['أيام مخزون '+inv+' وتحصيل '+rec+' وسداد للموردين '+pay+'. دورة تحويل النقد؟',(inv+rec-pay)+' يوماً',(inv+rec+pay)+' يوماً',(rec-pay)+' يوماً',(inv-pay)+' يوماً','الدورة = مخزون + تحصيل − سداد.'];});
   add(['finMgr','acctMgr'],'انحراف موازنة',5,()=>{const budget=rInt(400,1500)*1000;const pct=rInt(5,20);const actual=Math.round(budget*(100+pct)/100/1000)*1000;return['مصروفات موازنة '+M(budget)+' وفعلي '+M(actual)+'. أول تصنيف للانحراف قبل الحكم؟','حجم أم سعر أم توقيت، وهل هو متكرر أم عارض','مسؤولية الإدارة المنفذة مباشرة دون تصنيف','إمكانية إعادة توزيعه على بنود أخرى داخل الموازنة','مقارنته بانحراف الإيرادات فقط','تصنيف الانحراف يحدد الإجراء الصحيح.'];});
-  add(['finMgr'],'تركز عملاء',10,()=>{const pct=[25,30,40][rInt(0,2)];return['عميل واحد يمثل '+pct+'% من الذمم وتأخر 90 يوماً. القرار المالي السليم؟','تقييد ائتمان وخطة تحصيل ومخصص مدروس وتقليل التركز تدريجياً','رفع حده الائتماني لتشجيع الشراء والسداد','شطب الرصيد كاملاً فوراً دون خطة تحصيل','تجاهله لأنه عميل كبير ومهم للمبيعات','التركز خطر سيولة وائتمان معاً.'];});
+  add(['finMgr'],'تركز عملاء',10,()=>{const pct=[25,30,40][rInt(0,2)];return['عميل واحد يمثل '+pct+'% من الذمم وتأخر 90 يوماً. القرار المالي السليم؟','تقييد ائتمانه ووضع خطة تحصيل ومخصص مدروس وتقليل التركز تدريجياً','رفع حده الائتماني ومنحه أجلاً أطول لتشجيع الشراء والسداد','شطب رصيده كاملاً فوراً من الدفاتر دون خطة تحصيل موثقة','تجاهل تأخره وترك حده كما هو لأنه عميل كبير ومهم لحجم المبيعات','التركز خطر سيولة وائتمان معاً.'];});
   // --- Standards / judgment ---
-  add(['fin','acctMgr','finMgr'],'مخزون IAS2',5,()=>{const cost=rInt(50,200)*1000;const nrv=Math.round(cost*rInt(70,90)/100/1000)*1000;return['مخزون تكلفته '+M(cost)+' وصافي قيمته القابلة للتحقق '+M(nrv)+'. قياسه في القوائم؟',M(nrv)+' مع إثبات خفض القيمة',M(cost)+' دائماً بالتكلفة','متوسط التكلفة وصافي القيمة','لا يثبت حتى يباع','المخزون بالأقل من التكلفة وصافي القيمة القابلة للتحقق.'];});
-  add(['fin','acctMgr','finMgr'],'إيراد IFRS15',5,()=>{const amt=rInt(100,600)*1000;return['استلمت '+M(amt)+' مقدماً مقابل خدمة لم تُنفذ بعد. المعالجة؟','التزام إيراد مقدم حتى تنفيذ التزام الأداء','إيراد فوري عند التحصيل','إيراد بنسبة التحصيل النقدي','تخفيض مصروفات الفترة','الإيراد يعترف به عند الوفاء بالتزام الأداء.'];});
-  add(['finMgr','acctMgr'],'إيجار IFRS16',10,()=>{return['عقد إيجار مكتب 3 سنوات بدفعات ثابتة. المعالجة العامة للمستأجر؟','أصل حق استخدام والتزام إيجار بالقيمة الحالية غالباً','مصروف إيجار شهري فقط دون أصل أو التزام دائماً','أصل ثابت مملوك قانوناً من أول يوم','التزام فقط دون أصل مقابل','IFRS 16 يرسمل معظم عقود الإيجار لدى المستأجر.'];});
-  add(['fin','acctMgr'],'خسائر ائتمانية IFRS9',10,()=>{return['ذمم عملاء سليمة ظاهرياً لكن القطاع يتعثر. أساس مخصص الخسائر الائتمانية؟','خسائر متوقعة مستقبلية بأعمار الديون واحتمالات التعثر، لا الخسارة المحققة فقط','انتظار إفلاس العميل ثم الشطب','نسبة ثابتة من المبيعات دون أعمار ديون','مخصص عند تجاوز 365 يوماً فقط','IFRS 9 نموذج خسائر متوقعة.'];});
+  add(['fin','acctMgr','finMgr'],'مخزون IAS2',5,()=>{const cost=rInt(50,200)*1000;const nrv=Math.round(cost*rInt(70,90)/100/1000)*1000;return['مخزون تكلفته '+M(cost)+' وصافي قيمته القابلة للتحقق '+M(nrv)+'. قياسه في القوائم؟',M(nrv)+' مع إثبات خفض القيمة في قوائم الفترة المالية',M(cost)+' دائماً بالتكلفة مهما انخفض سعر البيع المتوقع للبضاعة','متوسط التكلفة وصافي القيمة القابلة للتحقق أيهما أعلى','لا يثبت المخزون في القوائم حتى يباع للعملاء','المخزون بالأقل من التكلفة وصافي القيمة القابلة للتحقق.'];});
+  add(['fin','acctMgr','finMgr'],'إيراد IFRS15',5,()=>{const amt=rInt(100,600)*1000;return['استلمت '+M(amt)+' مقدماً مقابل خدمة لم تُنفذ بعد. المعالجة؟','التزام إيراد مقدم حتى تنفيذ التزام الأداء للعميل','إيراد فوري كامل عند تحصيل المبلغ النقدي من العميل','إيراد يعترف به بنسبة ما تم تحصيله نقداً من العميل','تخفيض مصروفات الفترة الحالية بالمبلغ المستلم مقدماً','الإيراد يعترف به عند الوفاء بالتزام الأداء.'];});
+  add(['finMgr','acctMgr'],'إيجار IFRS16',10,()=>{return['عقد إيجار مكتب 3 سنوات بدفعات ثابتة. المعالجة العامة للمستأجر؟','أصل حق استخدام والتزام إيجار بالقيمة الحالية غالباً','مصروف إيجار شهري فقط عند السداد دون أصل أو التزام دائماً','أصل ثابت مملوك قانوناً للمستأجر من أول يوم في عقد الإيجار','التزام إيجار فقط دون أصل حق استخدام مقابل له في الميزانية','IFRS 16 يرسمل معظم عقود الإيجار لدى المستأجر.'];});
+  add(['fin','acctMgr'],'خسائر ائتمانية IFRS9',10,()=>{return['ذمم عملاء سليمة ظاهرياً لكن القطاع يتعثر. أساس مخصص الخسائر الائتمانية؟','خسائر متوقعة مستقبلية بأعمار الديون واحتمالات التعثر، لا الخسارة المحققة فقط','انتظار إفلاس العميل أو صدور حكم قضائي ضده ثم شطب دينه بالكامل من الدفاتر','نسبة ثابتة من مبيعات الفترة تحسب كل شهر دون النظر إلى أعمار الديون','مخصص لا يثبت إلا عند تجاوز الدين 365 يوماً من تاريخ استحقاقه الأصلي','IFRS 9 نموذج خسائر متوقعة.'];});
   // --- Branch / treasury real-work scenarios (accountant experience) ---
-  add(['fin','acctMgr'],'إيداعات فروع',5,()=>{const sales=rInt(80,300)*1000;const dep=Math.round(sales*rInt(88,97)/100/1000)*1000;return['مبيعات فرع نقدية '+M(sales)+' وإيداعات بنكية موثقة '+M(dep)+' وبطاقات لم تسو بعد. أول مطابقة؟','مطابقة مبيعات نقطة البيع بالإيداعات وتسويات البطاقات والمرتجعات قبل اعتبار الفرق عجزاً','اعتبار الفرق كله عجز أمين صندوق فوراً','تسجيل الفرق إيراداً آخر ليتطابق الفرع','تأجيل المطابقة لنهاية السنة','فروق الفروع تفكك لمكوناتها قبل الحكم.'];});
-  add(['fin','cost','acctMgr'],'قطع عمليات جرد',5,()=>{return['أثناء جرد 56 نقطة بيع استمر بيع فرع دون إيقاف النظام. أخطر أثر وكيف تعالجه؟','ازدواج/نقص بسبب قطع العمليات؛ تجميد الحركات أو توثيق مبيعات أثناء الجرد ومطابقتها','لا أثر ما دام العد صحيحاً','إلغاء مبيعات اليوم كله من الدفاتر','اعتبار الفرق فاقداً طبيعياً','قطع العمليات يفسد مقارنة الفعلي بالدفتري.'];});
-  add(['fin','acctMgr'],'مطابقة مورد',3,()=>{const book=rInt(100,500)*1000;const diff=rInt(3,30)*1000;return['رصيد مورد بالدفاتر '+M(book)+' وكشف المورد أعلى بمقدار '+M(diff)+'. احتمال عملي تراجعه أولاً؟','فاتورة أو إشعار خصم لم يسجل، أو دفعة سجلت مرتين','رفع رصيد المورد فوراً ليطابق كشفه','شطب الفرق مصروفاً متنوعاً','إيقاف التعامل مع المورد نهائياً','المطابقة تبحث سبب الفرق لا تعدل الرقم.'];});
-  add(['cost','fin'],'صلاحية مخزون',5,()=>{const amt=rInt(30,200)*1000;return['بضاعة قريبة الانتهاء قيمتها '+M(amt)+' ولا يمكن بيعها بسعرها المعتاد. المعالجة؟','تقييم صافي القيمة القابلة للتحقق وخفض القيمة أو الإتلاف الموثق حسب الحالة','إبقاؤها بالتكلفة حتى تنتهي صلاحيتها','نقلها لفرع آخر بنفس القيمة دون إفصاح','بيعها بسعر كامل دون تنبيه','قرب الانتهاء مؤشر خفض قيمة أو إتلاف.'];});
+  add(['fin','acctMgr'],'إيداعات فروع',5,()=>{const sales=rInt(80,300)*1000;const dep=Math.round(sales*rInt(88,97)/100/1000)*1000;return['مبيعات فرع نقدية '+M(sales)+' وإيداعات بنكية موثقة '+M(dep)+' وبطاقات لم تسو بعد. أول مطابقة؟','مطابقة مبيعات نقطة البيع بالإيداعات وتسويات البطاقات والمرتجعات قبل اعتبار الفرق عجزاً','اعتبار الفرق كله عجزاً على أمين الصندوق فوراً وخصمه منه قبل مراجعة تسويات البطاقات والمرتجعات','تسجيل الفرق إيراداً آخر حتى تتطابق المبيعات مع الإيداعات البنكية للفرع','تأجيل مطابقة مبيعات الفرع وإيداعاته كلها إلى نهاية السنة المالية','فروق الفروع تفكك لمكوناتها قبل الحكم.'];});
+  add(['fin','cost','acctMgr'],'قطع عمليات جرد',5,()=>{return['أثناء جرد 56 نقطة بيع استمر بيع فرع دون إيقاف النظام. أخطر أثر وكيف تعالجه؟','ازدواج أو نقص بسبب قطع العمليات؛ تجميد الحركات أو توثيق مبيعات أثناء الجرد ومطابقتها','لا أثر على نتيجة الجرد ما دام عد الأصناف في الفرع صحيحاً ولم تتوقف حركة البيع أثناء العد','إلغاء مبيعات يوم الجرد كله من الدفاتر وإعادتها في اليوم التالي حتى يستقيم العد الفعلي','اعتبار أي فرق بعد الجرد فاقداً طبيعياً وإقفاله دون مراجعة حركات البيع','قطع العمليات يفسد مقارنة الفعلي بالدفتري.'];});
+  add(['fin','acctMgr'],'مطابقة مورد',3,()=>{const book=rInt(100,500)*1000;const diff=rInt(3,30)*1000;return['رصيد مورد بالدفاتر '+M(book)+' وكشف المورد أعلى بمقدار '+M(diff)+'. احتمال عملي تراجعه أولاً؟','فاتورة أو إشعار خصم لم يسجل، أو دفعة سجلت مرتين في الحساب','رفع رصيد المورد فوراً بمقدار الفرق ليطابق كشفه دون بحث السبب','شطب الفرق كله مصروفاً متنوعاً في حسابات الفترة وإقفال المطابقة','إيقاف التعامل مع المورد نهائياً وحجز مستحقاته حتى يعدل كشفه','المطابقة تبحث سبب الفرق لا تعدل الرقم.'];});
+  add(['cost','fin'],'صلاحية مخزون',5,()=>{const amt=rInt(30,200)*1000;return['بضاعة قريبة الانتهاء قيمتها '+M(amt)+' ولا يمكن بيعها بسعرها المعتاد. المعالجة؟','تقييم صافي القيمة القابلة للتحقق وخفض القيمة أو الإتلاف الموثق حسب الحالة','إبقاؤها في المخزون بالتكلفة الكاملة حتى تنتهي صلاحيتها فعلياً ثم شطبها','نقلها إلى فرع آخر بنفس قيمتها الدفترية دون إفصاح عن قرب الانتهاء','بيعها للعملاء بسعرها الكامل المعتاد دون تنبيه أو خصم على قرب الانتهاء','قرب الانتهاء مؤشر خفض قيمة أو إتلاف.'];});
   // --- Expansion wave 2: more templates, more variants ---
   add(ALL,'متوسط تكلفة مخزون',3,()=>{const q1=rInt(100,500);const p1=rInt(20,80);const q2=rInt(100,500);const p2=p1+rInt(2,15);const avg=Math.round((q1*p1+q2*p2)/(q1+q2)*100)/100;return['مخزون '+q1+' وحدة بسعر '+p1+' ثم شراء '+q2+' وحدة بسعر '+p2+'. متوسط تكلفة الوحدة تقريباً؟',avg+'',p2+'',p1+'',(Math.round((avg+5)*100)/100)+'','المتوسط المرجح = إجمالي القيمة ÷ إجمالي الوحدات.'];});
   add(ALL,'مرتجعات مبيعات',1,()=>{const sales=rInt(200,900)*1000;const ret=Math.round(sales*rInt(2,8)/100/1000)*1000;return['مبيعات إجمالية '+M(sales)+' ومرتجعات '+M(ret)+'. صافي المبيعات؟',M(sales-ret),M(sales+ret),M(sales),M(Math.round((sales-ret)*1.05)),'الصافي بعد المرتجعات والخصومات.'];});
-  add(['fin','acctMgr'],'شطب دين معدوم',5,()=>{return['دين عميل تأكد عدم تحصيله بعد إجراءات موثقة وكان له مخصص جزئي. المعالجة؟','الشطب مقابل المخصص والفرق مصروف، مع اعتماد وتوثيق ومتابعة قانونية إن لزم','إبقاء الدين بكامل قيمته حتى لا ينخفض الربح','تحويل الدين لإيراد آخر عند الشطب','شطبه دون اعتماد ما دام قديماً','الشطب قرار موثق معتمد لا حذف صامت.'];});
+  add(['fin','acctMgr'],'شطب دين معدوم',5,()=>{return['دين عميل تأكد عدم تحصيله بعد إجراءات موثقة وكان له مخصص جزئي. المعالجة؟','الشطب مقابل المخصص والفرق مصروف، مع اعتماد وتوثيق ومتابعة قانونية إن لزم','إبقاء الدين بكامل قيمته في الذمم حتى لا ينخفض ربح الفترة الحالية أو يتأثر مركزه','تحويل رصيد الدين المشطوب إلى إيراد آخر في قائمة الدخل عند الإقفال','شطب الدين من الدفاتر دون اعتماد إداري أو توثيق ما دام قديماً','الشطب قرار موثق معتمد لا حذف صامت.'];});
   add(['fin','finMgr'],'تدفق تشغيلي',5,()=>{const profit=rInt(200,900)*1000;const dep=rInt(20,120)*1000;const wc=rInt(30,200)*1000;return['صافي ربح '+M(profit)+' وإهلاك '+M(dep)+' وزيادة رأس مال عامل '+M(wc)+'. التدفق التشغيلي التقريبي؟',M(profit+dep-wc),M(profit-dep-wc),M(profit+dep+wc),M(profit),'نضيف غير النقدي ونخصم زيادة رأس المال العامل.'];});
-  add(['fin','acctMgr','finMgr'],'مصروف رأسمالي',3,()=>{return['تكلفة إصلاح كبير أطالت عمر ماكينة 3 سنوات إضافية. المعالجة؟','رسملة على الأصل وإهلاكها على العمر المتبقي المعدل','مصروف صيانة فوري دائماً','تأجيلها مصروفاً مقدماً بلا إهلاك','تحميلها على مخزون الإنتاج الحالي كله','ما يطيل العمر أو يزيد المنفعة يرسمل.'];});
+  add(['fin','acctMgr','finMgr'],'مصروف رأسمالي',3,()=>{return['تكلفة إصلاح كبير أطالت عمر ماكينة 3 سنوات إضافية. المعالجة؟','رسملة تكلفته على الأصل وإهلاكها على العمر المتبقي المعدل للماكينة','مصروف صيانة فوري يحمل على فترة الإصلاح دائماً مهما أطال العمر','تأجيل التكلفة مصروفاً مقدماً في الميزانية دون إهلاكها على سنوات الانتفاع','تحميل تكلفة الإصلاح كلها على مخزون الإنتاج الحالي رغم انتفاع سنوات قادمة','ما يطيل العمر أو يزيد المنفعة يرسمل.'];});
   add(['cost'],'هامش أمان',5,()=>{const sales=rInt(600,1500)*1000;const be=Math.round(sales*rInt(55,80)/100/1000)*1000;const pct=Math.round((sales-be)/sales*100);return['مبيعات فعلية '+M(sales)+' ومبيعات تعادل '+M(be)+'. هامش الأمان تقريباً؟',pct+'%',(pct+10)+'%',Math.max(5,pct-10)+'%',(pct+20)+'%','هامش الأمان = (الفعلي − التعادل) ÷ الفعلي.'];});
   add(['cost'],'معدل تحميل غير مباشرة',3,()=>{const oh=rInt(100,600)*1000;const hours=rInt(1000,5000);const rate=Math.round(oh/hours);return['تكاليف غير مباشرة مقدرة '+M(oh)+' وساعات تشغيل مقدرة '+hours.toLocaleString('en-US')+'. معدل التحميل للساعة تقريباً؟',rate+'',Math.round(rate*1.2)+'',Math.max(5,Math.round(rate*0.8))+'',Math.round(rate*1.5)+'','المعدل = غير المباشرة المقدرة ÷ أساس التحميل المقدر.'];});
   add(['cost'],'وحدات مكافئة',10,()=>{const done=rInt(800,2000);const wip=rInt(200,800);const pct=[25,50,75][rInt(0,2)];return['وحدات تامة '+done+' وتحت التشغيل آخر الفترة '+wip+' بنسبة إتمام '+pct+'% للتحويل. الوحدات المكافئة للتحويل؟',(done+wip*pct/100).toLocaleString('en-US'),(done+wip).toLocaleString('en-US'),done.toLocaleString('en-US'),(done+wip/2).toLocaleString('en-US'),'المكافئة = التامة + تحت التشغيل × نسبة الإتمام.'];});
   add(['cost'],'نقطة إعادة طلب',5,()=>{const daily=rInt(20,120);const lead=rInt(3,10);const safety=daily*rInt(1,3);return['استهلاك يومي '+daily+' وحدة ومهلة توريد '+lead+' أيام ومخزون أمان '+safety+' وحدة. نقطة إعادة الطلب؟',(daily*lead+safety).toLocaleString('en-US')+' وحدة',(daily*lead).toLocaleString('en-US')+' وحدة',(daily+safety).toLocaleString('en-US')+' وحدة',(daily*lead+safety*2).toLocaleString('en-US')+' وحدة','نقطة الطلب = الاستهلاك أثناء المهلة + مخزون الأمان.'];});
-  add(['cost','fin'],'رصيد مخزون سالب',5,()=>{return['صنف ظهر رصيده سالباً في النظام رغم وجوده فعلياً بالمخزن. أول تفسير تراجعه؟','صرف سجل قبل استلام أو حركة بتاريخ خاطئ أو وحدة قياس مختلفة','سرقة مؤكدة من أمين المخزن','زيادة سعر الشراء في آخر فاتورة','إهلاك أصول المخزن','الرصيد السالب غالباً خطأ توقيت/حركة قبل أن يكون فقداً.'];});
+  add(['cost','fin'],'رصيد مخزون سالب',5,()=>{return['صنف ظهر رصيده سالباً في النظام رغم وجوده فعلياً بالمخزن. أول تفسير تراجعه؟','صرف سجل قبل الاستلام أو حركة بتاريخ خاطئ أو وحدة قياس مختلفة','سرقة مؤكدة من أمين المخزن تستوجب تحميله العجز وخصمه من راتبه فوراً','زيادة سعر شراء الصنف في آخر فاتورة مورد هي سبب ظهور رصيده سالباً','إهلاك أصول ومعدات المخزن المحسوب في الفترة هو سبب الرصيد السالب','الرصيد السالب غالباً خطأ توقيت/حركة قبل أن يكون فقداً.'];});
   add(['finMgr'],'فترة استرداد',5,()=>{const inv=rInt(20,100)*10000;const cf=[50000,100000,125000,200000][rInt(0,3)];const yrs=Math.round(inv/cf*10)/10;return['استثمار '+M(inv)+' وتدفق سنوي ثابت '+M(cf)+'. فترة الاسترداد؟',yrs+' سنة',(Math.round((yrs+1)*10)/10)+' سنة',(Math.max(0.5,Math.round((yrs-1)*10)/10))+' سنة',(Math.round((yrs+2)*10)/10)+' سنة','الاسترداد = الاستثمار ÷ التدفق السنوي.'];});
-  add(['finMgr'],'قيمة حالية',10,()=>{return['مشروع صافي قيمته الحالية موجب عند معدل خصم يعكس تكلفة رأس المال والمخاطرة. دلالته؟','يخلق قيمة فوق العائد المطلوب مبدئياً، مع مراجعة الافتراضات والحساسية','يضمن ربحاً نقدياً مؤكداً بلا مخاطرة','يعني فترة استرداده أقل من سنة دائماً','يعني لا حاجة لدراسة سيولة المشروع','NPV موجب إشارة قيمة، لا ضمان تنفيذ.'];});
+  add(['finMgr'],'قيمة حالية',10,()=>{return['مشروع صافي قيمته الحالية موجب عند معدل خصم يعكس تكلفة رأس المال والمخاطرة. دلالته؟','يخلق قيمة فوق العائد المطلوب مبدئياً، مع مراجعة الافتراضات والحساسية','يضمن تحقيق ربح نقدي مؤكد في كل سنوات المشروع بلا أي مخاطرة تشغيلية','يعني أن فترة استرداد رأس المال في المشروع أقل من سنة دائماً','يعني أنه لا حاجة لدراسة سيولة المشروع أو توقيت تدفقاته النقدية','NPV موجب إشارة قيمة، لا ضمان تنفيذ.'];});
   add(['acctMgr','finMgr'],'موازنة مرنة',5,()=>{return['حجم إنتاج فعلي أعلى من الموازنة والمصروفات المتغيرة زادت. المقارنة العادلة؟','موازنة مرنة معدلة لحجم الإنتاج الفعلي قبل الحكم على الانحراف','مقارنة مباشرة بالموازنة الثابتة واعتبار الزيادة كلها إسرافاً','إلغاء انحراف المصروفات ما دامت المبيعات زادت','توزيع الزيادة على الشهور القادمة','الموازنة المرنة تفصل أثر الحجم عن الكفاءة.'];});
-  add(['fin','acctMgr'],'شيكات تحت التحصيل',3,()=>{const amt=rInt(20,200)*1000;return['شيك عميل '+M(amt)+' أودع ولم يظهر بكشف البنك بعد. تصنيفه الصحيح؟','شيك تحت التحصيل/إيداع بالطريق ضمن التسوية حتى يظهر بالكشف','إيراد جديد عند ظهوره بالكشف','مصروف بنكي مؤقت','ذمة دائنة للمورد','الإيداع بالطريق عنصر تسوية لا إيراد مكرر.'];});
-  add(['fin','acctMgr'],'دفعة مقدمة مورد',3,()=>{const amt=rInt(20,200)*1000;return['دفعت مقدماً لمورد '+M(amt)+' قبل الاستلام. حسابها حتى وصول البضاعة؟','دفعات مقدمة للموردين (أصل) ثم تسوى عند الاستلام والفاتورة','مصروف فوري عند الدفع','مخزون فوري قبل الاستلام','تخفيض ذمم دائنة قائمة تلقائياً','الدفع قبل الاستلام أصل لا مصروف ولا مخزون.'];});
-  add(['fin','cost','acctMgr'],'تحويل بين فروع',5,()=>{return['بضاعة حولت من مخزن رئيسي لفرع ولم تصل بعد عند الجرد. أخطر خطأ؟','احتسابها في المخزنين أو حذفها من الاثنين؛ تعالج بضاعة بالطريق بقطع عمليات واضح','اعتبارها مباعة للفرع كعميل خارجي دائماً','شطبها فاقداً حتى تصل','إضافتها لمبيعات المخزن الرئيسي','التحويلات الداخلية تحتاج قطعاً ومطابقة طرفين.'];});
-  add(['finMgr','acctMgr'],'توقع خزينة',5,()=>{return['توقع خزينة 13 أسبوعاً أظهر فجوة بعد 6 أسابيع. قيمة التوقع العملية؟','مهلة للتصرف: تحصيل وتفاوض وتمويل قبل الاستحقاق لا بعده','رقم للعرض على الإدارة فقط','بديل عن القوائم المالية المدققة','ضمان أن الفجوة ستحدث حتماً','الإنذار المبكر هو قيمة توقع الخزينة.'];});
+  add(['fin','acctMgr'],'شيكات تحت التحصيل',3,()=>{const amt=rInt(20,200)*1000;return['شيك عميل '+M(amt)+' أودع ولم يظهر بكشف البنك بعد. تصنيفه الصحيح؟','شيك تحت التحصيل أو إيداع بالطريق ضمن التسوية حتى يظهر بالكشف','إيراد جديد عند ظهور الشيك بالبنك رغم سبق إثبات بيع العميل آجلاً','مصروف بنكي مؤقت يحمل على الفترة حتى يظهر الشيك بكشف البنك','ذمة دائنة مستحقة للمورد تثبت عند إيداع شيك العميل بالبنك','الإيداع بالطريق عنصر تسوية لا إيراد مكرر.'];});
+  add(['fin','acctMgr'],'دفعة مقدمة مورد',3,()=>{const amt=rInt(20,200)*1000;return['دفعت مقدماً لمورد '+M(amt)+' قبل الاستلام. حسابها حتى وصول البضاعة؟','دفعات مقدمة للموردين كأصل، ثم تسوى عند استلام البضاعة وفاتورتها','مصروف فوري يحمل على فترة الدفع للمورد قبل استلام البضاعة منه','مخزون يثبت فوراً عند الدفع للمورد قبل استلام البضاعة وفحصها بالمخزن','تخفيض تلقائي للذمم الدائنة القائمة للمورد نفسه رغم أن الدفعة لطلب جديد','الدفع قبل الاستلام أصل لا مصروف ولا مخزون.'];});
+  add(['fin','cost','acctMgr'],'تحويل بين فروع',5,()=>{return['بضاعة حولت من مخزن رئيسي لفرع ولم تصل بعد عند الجرد. أخطر خطأ؟','احتسابها في المخزنين أو حذفها من الاثنين؛ تعالج بضاعة بالطريق بقطع واضح','اعتبارها مباعة للفرع كعميل خارجي دائماً وإثبات إيراد وربح للمخزن الرئيسي عنها','شطب قيمتها فاقداً من مخزون الشركة حتى تصل إلى الفرع ويؤكد استلامها فعلياً','إضافة قيمتها إلى مبيعات المخزن الرئيسي الخارجية في فترة تحويلها للفرع','التحويلات الداخلية تحتاج قطعاً ومطابقة طرفين.'];});
+  add(['finMgr','acctMgr'],'توقع خزينة',5,()=>{return['توقع خزينة 13 أسبوعاً أظهر فجوة بعد 6 أسابيع. قيمة التوقع العملية؟','مهلة للتصرف المبكر: تحصيل وتفاوض وتمويل قبل الاستحقاق لا بعده أبداً','رقم يعرض على الإدارة في الاجتماعات فقط دون قرارات تحصيل مبكرة','بديل كامل عن القوائم المالية المدققة في تقييم سيولة الشركة','ضمان مؤكد أن فجوة السيولة ستحدث حتماً بنفس المبلغ والتوقيت','الإنذار المبكر هو قيمة توقع الخزينة.'];});
   if(!eg){
-    add(['fin','acctMgr'],'احتساب عكسي',5,()=>{return['خدمة مستوردة من خارج المملكة خاضعة لآلية الاحتساب العكسي. معالجة الضريبة؟','المستلم يقر بضريبة المخرجات ويخصم المدخلات إن استحق الخصم','لا ضريبة لأن المورد خارج المملكة','المورد الأجنبي يورد الضريبة للهيئة مباشرة دائماً','تخصم من قيمة الخدمة ولا تظهر بالإقرار','الاحتساب العكسي ينقل عبء الإقرار للمستلم المحلي.'];});
-    add(['fin','acctMgr'],'صفرية مقابل معفاة',5,()=>{return['الفرق الجوهري بين مبيعات صفرية النسبة ومعفاة في ضريبة القيمة المضافة؟','الصفرية خاضعة بنسبة صفر مع حق خصم مدخلات غالباً، والمعفاة لا خصم لمدخلاتها المرتبطة','لا فرق عملي بينهما في الإقرار','المعفاة تخصم مدخلاتها والصفرية لا تخصم','الصفرية لا تظهر في الإقرار أبداً','التمييز يؤثر على خصم ضريبة المدخلات.'];});
+    add(['fin','acctMgr'],'احتساب عكسي',5,()=>{return['خدمة مستوردة من خارج المملكة خاضعة لآلية الاحتساب العكسي. معالجة الضريبة؟','المستلم يقر بضريبة المخرجات ويخصم المدخلات إن استحق الخصم','لا ضريبة قيمة مضافة أصلاً لأن مورد الخدمة مقيم خارج المملكة','المورد الأجنبي غير المقيم يورد الضريبة للهيئة مباشرة بدل المستلم المحلي','تخصم الضريبة من قيمة الخدمة المستوردة ولا تظهر في إقرار المستلم','الاحتساب العكسي ينقل عبء الإقرار للمستلم المحلي.'];});
+    add(['fin','acctMgr'],'صفرية مقابل معفاة',5,()=>{return['الفرق الجوهري بين مبيعات صفرية النسبة ومعفاة في ضريبة القيمة المضافة؟','الصفرية خاضعة بنسبة صفر مع حق خصم مدخلات غالباً، والمعفاة لا خصم لمدخلاتها','لا فرق عملي بين المبيعات الصفرية والمعفاة في الإقرار الضريبي أو خصم المدخلات المرتبطة','المعفاة تخصم ضريبة مدخلاتها المرتبطة بها والصفرية لا تخصم أي ضريبة مدخلات مرتبطة','المبيعات الصفرية لا تظهر في الإقرار الضريبي أبداً كأنها خارج نطاق الضريبة','التمييز يؤثر على خصم ضريبة المدخلات.'];});
   } else {
-    add(['fin','acctMgr'],'إيصال إلكتروني مصر',5,()=>{return['مبيعات تجزئة لجمهور في مصر عبر نقاط بيع. المستند الضريبي المتوقع؟','إيصال إلكتروني عبر المنظومة وفق نشاط المنشأة ومرحلة الإلزام','فاتورة ورقية دون إرسال للمنظومة دائماً','لا مستند لمبيعات الجمهور','فاتورة إلكترونية باسم كل عميل تجزئة حتماً','الإيصال الإلكتروني لمبيعات المستهلك النهائي بمراحل الإلزام.'];});
-    add(['fin','acctMgr','finMgr'],'كسب عمل مصر',5,()=>{return['عند مراجعة ضريبة كسب العمل بمرتبات مصر، الأساس الصحيح؟','شرائح تصاعدية وإعفاءات وبدلات وفق القانون على صافي الخاضع، لا نسبة ثابتة واحدة','14% ثابتة على إجمالي الراتب','22.5% على كل المرتبات','خصم 5% موحد من كل موظف','كسب العمل ضريبة شرائح لا سعر موحد.'];});
+    add(['fin','acctMgr'],'إيصال إلكتروني مصر',5,()=>{return['مبيعات تجزئة لجمهور في مصر عبر نقاط بيع. المستند الضريبي المتوقع؟','إيصال إلكتروني عبر المنظومة وفق نشاط المنشأة ومرحلة الإلزام','فاتورة ورقية عادية دون إرسالها إلى منظومة الإيصال الإلكتروني دائماً','لا مستند ضريبي أصلاً لمبيعات الجمهور والمستهلك النهائي بالتجزئة','فاتورة إلكترونية باسم كل عميل تجزئة وبرقمه الضريبي حتماً دائماً','الإيصال الإلكتروني لمبيعات المستهلك النهائي بمراحل الإلزام.'];});
+    add(['fin','acctMgr','finMgr'],'كسب عمل مصر',5,()=>{return['عند مراجعة ضريبة كسب العمل بمرتبات مصر، الأساس الصحيح؟','شرائح تصاعدية وإعفاءات وبدلات وفق القانون على صافي الخاضع، لا نسبة ثابتة','14% ثابتة على إجمالي الراتب الشهري لكل الموظفين دون إعفاءات أو شرائح تصاعدية','22.5% على كل المرتبات والأجور مهما اختلف صافي الدخل الخاضع لضريبة كسب العمل','خصم 5% موحد من راتب كل موظف شهرياً بصرف النظر عن شريحته وإعفاءاته','كسب العمل ضريبة شرائح لا سعر موحد.'];});
   }
   return T;
 }
@@ -2001,32 +5503,32 @@ function expMegaPool(roleKey,country){
     return[p+j[2]+' بمبلغ '+M(amt)+'. القيد الصحيح؟','مدين '+j[3]+' '+M(amt)+'، دائن '+j[4]+' '+M(amt),'مدين '+j[4]+' '+M(amt)+'، دائن '+j[3]+' '+M(amt),'مدين '+j[5]+' '+M(amt)+'، دائن '+j[4]+' '+M(amt),'مدين '+j[3]+' '+M(amt)+'، دائن '+j[6]+' '+M(amt),'القيد يتبع طبيعة العملية: المدين '+j[3]+' والدائن '+j[4]+'.'];}));
   // Error-effect families
   const ERRORS=[
-   [ALL,3,'لم يسجل مصروف مستحق يخص الفترة','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب','الربح والالتزامات يظهران أقل/أعلى من الحقيقة','النقدية تنخفض والربح لا يتأثر','الأصول تزيد والربح ينخفض'],
-   [ALL,3,'سجل إيراد مقدم إيراداً فور استلامه قبل التنفيذ','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب','الربح ينخفض والالتزامات تزيد','لا أثر لأن النقد استلم فعلاً','الأصول تنخفض والربح يزيد'],
-   [['fin','acctMgr'],5,'لم يسجل إهلاك الفترة','الربح وصافي الأصول يظهران أعلى من الحقيقة','الربح أعلى والنقدية أقل','الالتزامات تزيد والربح ينخفض','حقوق الملكية لا تتأثر أبداً'],
-   [['cost','fin','acctMgr'],5,'بالغ في عد مخزون آخر الفترة','تكلفة البضاعة تنخفض والربح يظهر أعلى من الحقيقة','تكلفة البضاعة تزيد والربح ينخفض','النقدية تزيد بمقدار المبالغة','المشتريات تنخفض تلقائياً'],
-   [['fin','acctMgr'],5,'سجل شراء بضاعة آجلاً مرتين','المخزون والذمم الدائنة يظهران أعلى من الحقيقة','المخزون أعلى والذمم الدائنة أقل','الربح ينخفض فوراً بكامل الشراء المكرر','النقدية تنخفض مرتين'],
-   [['fin','acctMgr'],5,'سجل تحصيل عميل إيراداً جديداً رغم سبق إثبات البيع آجلاً','الإيراد والربح يظهران أعلى والذمة لا تنخفض كما يجب','الذمة تنخفض والربح لا يتأثر','النقدية لا تزيد عند التحصيل','الالتزامات تزيد بمقدار التحصيل'],
-   [['cost'],5,'حمّل فاقداً غير طبيعي على قيمة المخزون','المخزون والربح يظهران أعلى من الحقيقة','المخزون ينخفض والخسارة تظهر فوراً','تكلفة الوحدة تنخفض دائماً','لا أثر على القوائم'],
-   [['finMgr','acctMgr'],10,'أجل تسجيل مصروف جوهري لتحسين نتيجة فترة أمام ممول','القوائم مضللة والربح مضخم والالتزام ناقص، وهو خط أحمر مهني','إجراء مقبول إن وافق المدير العام','يعالج بملحوظة شفهية للممول','لا أثر ما دام المصروف سيسجل لاحقاً'],
-   [ALL,3,'دفع مصروف مقدم وسجله مصروفاً كاملاً فوراً','ربح فترة الدفع ينخفض أكثر من الحقيقة والأصول تظهر أقل','ربح فترة الدفع يزيد والأصول تزيد','لا أثر على أي فترة','الالتزامات تزيد بكامل المبلغ'],
-   [['fin','acctMgr'],5,'خصم ضريبة مدخلات بمستند غير مستوفٍ','الضريبة المستحقة تظهر أقل والخصم معرض للرفض والتصحيح','الخصم صحيح ما دام الشراء حقيقياً دائماً','الإيراد يزيد بمقدار الضريبة','المخزون ينخفض حتماً بمقدار الخصم']
+   [ALL,3,'لم يسجل مصروف مستحق يخص الفترة','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب في القوائم','الربح والالتزامات يظهران أقل/أعلى من الحقيقة على الترتيب عند الإقفال','النقدية في البنك تنخفض والربح لا يتأثر بإغفال قيد المصروف','الأصول المتداولة تزيد والربح ينخفض رغم أن المصروف لم يدفع'],
+   [ALL,3,'سجل إيراد مقدم إيراداً فور استلامه قبل التنفيذ','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب في قوائم الفترة','الربح ينخفض والالتزامات تزيد لأن الإيراد سجل قبل تنفيذ الخدمة للعميل','لا أثر على القوائم لأن النقد استلم فعلاً من العميل ودخل حساب البنك','الأصول تنخفض والربح يزيد بمقدار المبلغ المستلم مقدماً'],
+   [['fin','acctMgr'],5,'لم يسجل إهلاك الفترة','الربح وصافي الأصول يظهران أعلى من الحقيقة في الفترة','الربح يظهر أعلى والنقدية تظهر أقل رغم عدم سداد مبلغ نقدي','الالتزامات تزيد والربح ينخفض لأن إهلاك الفترة لم يثبت بعد','حقوق الملكية لا تتأثر أبداً بإغفال إهلاك أصول الشركة في الفترة'],
+   [['cost','fin','acctMgr'],5,'بالغ في عد مخزون آخر الفترة','تكلفة البضاعة المباعة تنخفض والربح يظهر أعلى من الحقيقة في الفترة','تكلفة البضاعة تزيد والربح ينخفض بسبب المبالغة في عد المخزون','النقدية في البنك تزيد بمقدار المبالغة في عد مخزون آخر الفترة','المشتريات المسجلة في الدفاتر تنخفض تلقائياً عند المبالغة في العد'],
+   [['fin','acctMgr'],5,'سجل شراء بضاعة آجلاً مرتين','المخزون والذمم الدائنة يظهران أعلى من الحقيقة في ميزانية الفترة','المخزون يظهر أعلى والذمم الدائنة تظهر أقل رغم تكرار قيد الشراء الآجل','الربح ينخفض فوراً بكامل قيمة الشراء المكرر رغم بقاء البضاعة','النقدية تنخفض مرتين رغم أن الشراء تم آجلاً ولم يسدد بعد'],
+   [['fin','acctMgr'],5,'سجل تحصيل عميل إيراداً جديداً رغم سبق إثبات البيع آجلاً','الإيراد والربح يظهران أعلى وذمة العميل لا تنخفض كما يجب بالتحصيل','ذمة العميل تنخفض والربح لا يتأثر لأن التحصيل سجل إيراداً جديداً بالخطأ','النقدية لا تزيد عند تحصيل العميل رغم دخول المبلغ حساب البنك فعلياً','الالتزامات المستحقة تزيد بمقدار مبلغ التحصيل من العميل'],
+   [['cost'],5,'حمّل فاقداً غير طبيعي على قيمة المخزون','المخزون والربح يظهران أعلى من الحقيقة في قوائم الفترة المالية','المخزون ينخفض والخسارة تظهر فوراً في قائمة الدخل عند التحميل','تكلفة الوحدة تنخفض دائماً عند تحميل الفاقد على المخزون المتبقي','لا أثر على القوائم لتحميل الفاقد غير الطبيعي على المخزون'],
+   [['finMgr','acctMgr'],10,'أجل تسجيل مصروف جوهري لتحسين نتيجة فترة أمام ممول','القوائم مضللة والربح مضخم والالتزام ناقص، وهو خط أحمر مهني واضح','إجراء مقبول محاسبياً إن وافق المدير العام على تأجيل المصروف لتحسين النتيجة','يعالج أثر التأجيل بملحوظة شفهية للممول دون تصحيح القوائم','لا أثر على عدالة القوائم ما دام المصروف سيسجل لاحقاً'],
+   [ALL,3,'دفع مصروف مقدم وسجله مصروفاً كاملاً فوراً','ربح فترة الدفع ينخفض أكثر من الحقيقة والأصول تظهر أقل من الواقع','ربح فترة الدفع يزيد والأصول تزيد رغم تحميل المصروف المقدم كله فوراً','لا أثر على ربح أي فترة مالية لأن المبلغ دفع نقداً بالكامل','الالتزامات تزيد بكامل المبلغ المدفوع مقدماً في فترة الدفع'],
+   [['fin','acctMgr'],5,'خصم ضريبة مدخلات بمستند غير مستوفٍ','الضريبة المستحقة تظهر أقل والخصم معرض للرفض والتصحيح والغرامات لاحقاً','الخصم صحيح ومقبول دائماً ما دام شراء السلعة أو الخدمة حقيقياً وموثقاً بالدفع','الإيراد الخاضع يزيد بمقدار ضريبة المدخلات المخصومة بالمستند غير المستوفي شروطه','المخزون ينخفض حتماً بمقدار ضريبة المدخلات المخصومة في الإقرار']
   ];
   ERRORS.forEach(e=>fam(e[0],'أثر خطأ محاسبي',e[1],(c,it,p)=>{const amt=rInt(20,1200)*250;return[p+e[2]+' بمبلغ '+M(amt)+'. الأثر الصحيح؟',e[3],e[4],e[5],e[6],'تتبع أثر الخطأ على الربح والمركز المالي معاً، لا على النقدية فقط.'];}));
   // Decision / control families x pressure phrasing is already in phrase dimension
   const DECISIONS=[
-   [ALL,3,'فرق تسوية بنكية غير مفسر قبل الإقفال','تصعيد موثق وبحث البنود المعلقة، ولا قيد يخفي الفرق','قيد الفرق مصروفات متنوعة وإقفال الشهر','تعليق الفرق بلا توثيق لشهور قادمة','تعديل كشف البنك ليتطابق مع الدفاتر'],
-   [ALL,3,'فاتورة مورد بلا اعتماد استلام','إيقاف اعتماد الدفع حتى المطابقة الثلاثية والاستلام','الدفع لأن المورد معروف ومنتظم','الدفع بنصف المبلغ حتى يصل الاستلام','تسجيلها إيراداً مؤجلاً'],
-   [['fin','acctMgr'],5,'شيك معلق منذ شهور طويلة','التحقق من المستفيد وسبب عدم الصرف وتوثيق المتابعة قبل أي إلغاء','إلغاؤه وإثباته إيراداً فوراً','إصدار بديل دون إيقاف الأول','تركه للأبد دون متابعة'],
-   [['cost','acctMgr'],5,'عجز مركز في فرع وورديات بعينها','تحقيق بالنمط وجرد مفاجئ ومراجعة إلغاءات وصلاحيات قبل الاتهام','اتهام أمين الفرع فوراً','قبول النسبة الإجمالية وإغلاق الموضوع','توزيع العجز على كل الفروع'],
-   [['finMgr','acctMgr'],10,'طلب تأجيل مصروف جوهري لتحسين الربح','رفض التلاعب وتوثيق الاعتراض وعرض بدائل مشروعة','التنفيذ حفاظاً على العلاقة بالإدارة','التأجيل مع إفصاح شفهي فقط','تسجيله أصلاً دون منفعة مستقبلية'],
-   [['finMgr'],10,'فجوة سيولة متوقعة بعد أسابيع','سيناريو خزينة وإنذار مبكر وخيارات تحصيل وتفاوض وتمويل قبل الاستحقاق','انتظار موعد الاستحقاق ثم التصرف','سداد كل الموردين وترك الرواتب','طلب تمويل بأكبر مبلغ ممكن دون حساب الفجوة'],
-   [ALL,3,'مستندات ناقصة طلبها المراجع','توثيق النقص والبحث البديل وخطة استكمال، ولا اختلاق مستندات','إنشاء مستندات بديلة بتاريخ قديم','استبدال العينة بأخرى مكتملة دون إبلاغ','تجاهل طلب المراجع'],
-   [['cost'],5,'فاقد أعلى من الطبيعي باستمرار','ربط الفاقد بالدفعات والمورد والتشغيل وتحقيق سبب قبل تحميله','تحميله كله على تكلفة المنتج دائماً','إخفاؤه داخل المخزون','رفع السعر فوراً دون تحليل'],
-   [['fin','acctMgr'],5,'عميل ينكر جزءاً من رصيده','مطابقة موثقة ومستندات تسليم قبل المخصص أو الشطب','شطب الرصيد كله فوراً','رفع حد الائتمان لتشجيعه','تخفيض المبيعات بأثر رجعي دون مستند'],
-   [['acctMgr','finMgr'],5,'محاسب يعدل قيوداً مقفلة دون اعتماد','إيقاف الصلاحية والتحقيق واستعادة مسار التدقيق','تجاهله إن كان ممتازاً فنياً','اعتماد التعديلات بأثر رجعي بصمت','منعه من كل العمل نهائياً دون تحقيق'],
-   [ALL,3,'إيداعات فرع أقل من مبيعاته النقدية بفرق متكرر','مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق قيد التحقق','تخفيض مبيعات الفرع لتطابق الإيداع','اعتبار الفرق عمولة بنكية دائماً','ترحيل الفرق لإيداع الغد دون تسجيل'],
-   [['fin','finMgr'],5,'عميل كبير متأخر ويمثل نسبة كبيرة من الذمم','تقييد ائتمان وخطة تحصيل ومخصص مدروس وتقليل التركز','رفع حده الائتماني لتشجيع السداد','شطب الرصيد كاملاً دون خطة','تجاهله لأنه كبير']
+   [ALL,3,'فرق تسوية بنكية غير مفسر قبل الإقفال','تصعيد موثق وبحث البنود المعلقة بالتسوية، ولا قيد يخفي الفرق البنكي','قيد الفرق كله مصروفات متنوعة وإقفال الشهر دون بحث البنود المعلقة بالتسوية البنكية','تعليق الفرق في حساب وسيط بلا توثيق أو متابعة لشهور قادمة حتى يختفي وحده','تعديل كشف البنك أو رصيده الدفتري ليتطابق مع الدفاتر وإقفال التسوية فوراً'],
+   [ALL,3,'فاتورة مورد بلا اعتماد استلام','إيقاف اعتماد الدفع للمورد حتى المطابقة الثلاثية واعتماد استلام البضاعة وفحصها','الدفع للمورد لأن المورد معروف ومنتظم في التوريد ولم يسبق أن أخطأ في فواتيره','الدفع بنصف مبلغ الفاتورة للمورد حتى يصل اعتماد الاستلام من المخزن لاحقاً','تسجيل مبلغ الفاتورة إيراداً مؤجلاً في الدفاتر حتى يتم استلام البضاعة'],
+   [['fin','acctMgr'],5,'شيك معلق منذ شهور طويلة','التحقق من المستفيد وسبب عدم الصرف وتوثيق المتابعة قبل أي إلغاء','إلغاء الشيك المعلق وإثبات قيمته إيراداً آخر فوراً في الفترة الحالية','إصدار شيك بديل للمستفيد نفسه دون إيقاف صرف الشيك الأول بالبنك','ترك الشيك معلقاً في التسوية البنكية للأبد دون متابعة المستفيد إطلاقاً'],
+   [['cost','acctMgr'],5,'عجز مركز في فرع وورديات بعينها','تحقيق بالنمط وجرد مفاجئ ومراجعة إلغاءات وصلاحيات البيع قبل الاتهام','اتهام أمين الفرع فوراً وتحميله قيمة العجز كاملة دون جرد مفاجئ أو تحقيق بالنمط','قبول نسبة العجز الإجمالية للفروع وإغلاق الموضوع دون فحص الورديات المركز فيها العجز','توزيع قيمة العجز على كل الفروع بالتساوي حتى لا يظهر فرع بعينه مسؤولاً عنه'],
+   [['finMgr','acctMgr'],10,'طلب تأجيل مصروف جوهري لتحسين الربح','رفض التلاعب بالربح وتوثيق الاعتراض كتابة وعرض بدائل مشروعة للإدارة','تنفيذ تأجيل المصروف حفاظاً على العلاقة بالإدارة رغم أثره الجوهري على ربح الفترة','تأجيل المصروف الجوهري مع إفصاح شفهي فقط للإدارة دون إثباته في القوائم المالية','تسجيل المصروف أصلاً في الميزانية دون منفعة مستقبلية حتى لا ينخفض ربح الفترة'],
+   [['finMgr'],10,'فجوة سيولة متوقعة بعد أسابيع','سيناريو خزينة وإنذار مبكر وخيارات تحصيل وتفاوض وتمويل قبل الاستحقاق','انتظار موعد استحقاق الالتزامات ثم التصرف والبحث عن تمويل عاجل','سداد مستحقات كل الموردين فوراً وترك رواتب الموظفين دون صرف شهري','طلب تمويل بأكبر مبلغ ممكن من البنك دون حساب حجم فجوة السيولة'],
+   [ALL,3,'مستندات ناقصة طلبها المراجع','توثيق النقص والبحث البديل وخطة استكمال، ولا اختلاق مستندات للمراجع','إنشاء مستندات بديلة بتاريخ قديم لتغطية النقص الذي طلبه المراجع الخارجي في العينة','استبدال عينة المراجع بأخرى مكتملة دون إبلاغه بنقص مستندات الأصلية','تجاهل طلب المراجع للمستندات الناقصة وإقفال المراجعة دون استكمال'],
+   [['cost'],5,'فاقد أعلى من الطبيعي باستمرار','ربط الفاقد بالدفعات والمورد وظروف التشغيل وتحقيق سببه قبل تحميله','تحميل الفاقد كله على تكلفة المنتج دائماً دون تحقيق في الدفعات أو ظروف التشغيل','إخفاء الفاقد داخل قيمة المخزون المتبقي حتى لا يظهر أثره في تكلفة الإنتاج','رفع سعر بيع المنتج فوراً لتغطية الفاقد دون تحليل سببه'],
+   [['fin','acctMgr'],5,'عميل ينكر جزءاً من رصيده','مطابقة موثقة مع العميل ومستندات تسليم قبل تكوين المخصص أو الشطب','شطب رصيد العميل المتنازع عليه كله فوراً دون مطابقة موثقة أو مستندات تسليم','رفع حد ائتمان العميل ومنحه مبيعات آجلة جديدة لتشجيعه على سداد رصيده القديم','تخفيض مبيعات الفترة السابقة بأثر رجعي بمقدار الجزء المنكر دون مستند مؤيد'],
+   [['acctMgr','finMgr'],5,'محاسب يعدل قيوداً مقفلة دون اعتماد','إيقاف صلاحية التعديل والتحقيق واستعادة مسار التدقيق للقيود المقفلة','تجاهل تعديلاته على القيود المقفلة إن كان محاسباً ممتازاً فنياً','اعتماد تعديلاته على الفترات المقفلة بأثر رجعي بصمت دون تحقيق','منعه من كل العمل نهائياً وفصله فوراً دون تحقيق في التعديلات'],
+   [ALL,3,'إيداعات فرع أقل من مبيعاته النقدية بفرق متكرر','مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق قيد التحقق والمتابعة','تخفيض مبيعات الفرع النقدية في الدفاتر لتطابق الإيداعات البنكية الفعلية كل يوم دون بحث','اعتبار الفرق المتكرر كله عمولة بنكية دائماً دون مطابقة المرتجعات أو مبيعات النقد','ترحيل الفرق إلى إيداع اليوم التالي دون تسجيله أو متابعته'],
+   [['fin','finMgr'],5,'عميل كبير متأخر ويمثل نسبة كبيرة من الذمم','تقييد ائتمانه وخطة تحصيل ومخصص مدروس وتقليل تركز الذمم عليه تدريجياً','رفع حده الائتماني ومنحه أجلاً أطول لتشجيعه على سداد رصيده المتأخر منذ فترة طويلة','شطب رصيده كاملاً من الذمم دون خطة تحصيل أو مطالبة موثقة أو مخصص مرحلي','تجاهل تأخره وترك حده الائتماني كما هو لأنه عميل كبير ومهم لحجم المبيعات']
   ];
   DECISIONS.forEach(d=>fam(d[0],'قرار رقابي عملي',d[1],(c,it,p)=>[p+d[2]+'، وقيمة محل النقاش '+M(rInt(20,1200)*250)+' والموعد النهائي بعد '+rInt(1,30)+' يوماً. التصرف المهني الصحيح؟',d[3],d[4],d[5],d[6],'التصرف الصحيح يوازن الرقابة والتوثيق واستمرارية العمل.']));
   // Country tax / payroll families
@@ -2034,14 +5536,14 @@ function expMegaPool(roleKey,country){
     const WHT=[['خدمات فنية لغير مقيم',5],['إتاوات لغير مقيم',15],['خدمات إدارة لغير مقيم',20],['أرباح موزعة لغير مقيم',5],['فوائد قرض لغير مقيم',5]];
     WHT.forEach(w=>fam(ALL,'ضريبة استقطاع سعودية',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+'. الاستقطاع عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%',M(amt*0.15)+' بنسبة ضريبة القيمة المضافة','لا استقطاع على الدفعات الخارجية',M(amt*0.025)+' بنسبة الزكاة','نسبة الاستقطاع حسب نوع الدفعة والمستفيد.'];}));
     fam(['fin','acctMgr','finMgr'],'زكاة وعاء',5,(c,it,p)=>{const base=rInt(20,300)*10000;return[p+'وعاء زكوي '+M(base)+'. الزكاة التقديرية 2.5%؟',M(base*0.025),M(base*0.05),M(Math.round(base*0.025*1.2)),M(Math.round(base*0.025*0.8)),'الزكاة 2.5% من الوعاء وفق الضوابط.'];});
-    fam(['fin','acctMgr'],'نهاية خدمة واستقالة',10,(c,it,p)=>{const salary=rInt(4,18)*500,yrs=rInt(3,14);return[p+'موظف راتبه الأخير '+M(salary)+' وخدمته '+yrs+' سنوات واستقال. أول ما يحدد مكافأته؟','سنوات الخدمة وسبب الانتهاء ونسبة الاستحقاق عند الاستقالة على آخر أجر','راتب أول سنة فقط دون سبب الانتهاء','عدد أيام الإجازة المتبقية فقط','نسبة ثابتة من الراتب لكل السنوات وكل أسباب الانتهاء','نهاية الخدمة تختلف بسبب الانتهاء ومدة الخدمة.'];});
+    fam(['fin','acctMgr'],'نهاية خدمة واستقالة',10,(c,it,p)=>{const salary=rInt(4,18)*500,yrs=rInt(3,14);return[p+'موظف راتبه الأخير '+M(salary)+' وخدمته '+yrs+' سنوات واستقال. أول ما يحدد مكافأته؟','سنوات الخدمة وسبب الانتهاء ونسبة استحقاق الاستقالة على آخر أجر','راتب أول سنة من الخدمة فقط دون النظر إلى سبب انتهاء العلاقة أو الاستقالة','عدد أيام الإجازة السنوية المتبقية فقط دون سنوات خدمته أو آخر أجر له','نسبة ثابتة من الراتب لكل سنوات الخدمة وكل أسباب الانتهاء دون تمييز بينها','نهاية الخدمة تختلف بسبب الانتهاء ومدة الخدمة.'];});
     fam(['fin','acctMgr'],'حماية أجور ورواتب',3,(c,it,p)=>{const gross=rInt(100,800)*1000,ded=Math.round(gross*rInt(3,12)/100/500)*500;return[p+'إجمالي رواتب '+M(gross)+' واستقطاعات موثقة '+M(ded)+'. صافي ملف حماية الأجور؟',M(gross-ded),M(gross),M(gross+ded),M(Math.round((gross-ded)*1.05)),'الصافي = الإجمالي − الاستقطاعات الموثقة.'];});
   } else {
     const SRC=[['توريدات',1],['خدمات',3],['أتعاب مهنية واستشارات',5]];
     SRC.forEach(w=>fam(ALL,'خصم تحت حساب الضريبة مصر',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+' خاضعة للخصم تحت حساب الضريبة. قيمة الخصم عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%','لا خصم على الدفعات المحلية',M(amt*0.14)+' بنسبة القيمة المضافة',M(amt*0.225)+' بنسبة ضريبة الشركات','نسبة الخصم حسب نوع التعامل.'];}));
     fam(['fin','acctMgr','finMgr'],'ضريبة شركات مصر',5,(c,it,p)=>{const profit=rInt(20,300)*10000;return[p+'وعاء ضريبة شركات '+M(profit)+'. الضريبة بسعر 22.5%؟',M(profit*0.225),M(profit*0.14),M(Math.round(profit*0.225*1.2)),M(Math.round(profit*0.225*0.8)),'سعر ضريبة أرباح الشركات عموماً 22.5%.'];});
     fam(['fin','acctMgr'],'تأمينات اجتماعية مصر',5,(c,it,p)=>{const wage=rInt(100,600)*1000,rate=[11,18.75][rInt(0,1)];const amt=Math.round(wage*rate/100);return[p+'أجر اشتراك تأميني إجمالي '+M(wage)+' وحصة بنسبة '+rate+'%. قيمة الحصة؟',M(amt),M(Math.round(amt*1.2)),M(Math.round(amt*0.8)),M(Math.round(wage*0.14)),'الحصة = أجر الاشتراك × النسبة، ضمن حدود الاشتراك المقررة.'];});
-    fam(['fin','acctMgr'],'كسب عمل مصر',5,(c,it,p)=>[p+'مراجعة ضريبة كسب العمل على مرتبات موظفين. الأساس الصحيح؟','شرائح تصاعدية وإعفاءات على الصافي الخاضع وفق القانون','14% ثابتة على إجمالي الراتب','22.5% على كل المرتبات','5% موحدة من كل موظف','كسب العمل ضريبة شرائح لا سعر موحد.']);
+    fam(['fin','acctMgr'],'كسب عمل مصر',5,(c,it,p)=>[p+'مراجعة ضريبة كسب العمل على مرتبات موظفين. الأساس الصحيح؟','شرائح تصاعدية وإعفاءات على الصافي الخاضع للضريبة وفق القانون المصري','14% ثابتة على إجمالي الراتب الشهري لكل الموظفين دون إعفاءات أو شرائح تصاعدية','22.5% على كل المرتبات والأجور مهما اختلف صافي الدخل الخاضع لضريبة كسب العمل','5% موحدة تخصم من راتب كل موظف بصرف النظر عن شريحته','كسب العمل ضريبة شرائح لا سعر موحد.']);
   }
   fam(ALL,'ضريبة قيمة مضافة على صافي',1,(c,it,p)=>{const net=rInt(20,400)*500;return[p+'فاتورة '+it+' صافيها '+M(net)+' وضريبة قيمة مضافة '+vatPct+'. الإجمالي؟',M(Math.round(net*(1+vat))),M(net),M(Math.round(net*(1+vat+0.05))),M(Math.round(net*(1+vat)*0.95)),'الإجمالي = الصافي × '+(1+vat)+'.'];});
   fam(ALL,'استخراج ضريبة شاملة',3,(c,it,p)=>{const net=rInt(10,200)*1000,gross=Math.round(net*(1+vat)),v=gross-net;return[p+'فاتورة شاملة الضريبة '+M(gross)+' بنسبة '+vatPct+'. الصافي والضريبة؟','صافي '+M(net)+' وضريبة '+M(v),'صافي '+M(gross-v*2)+' وضريبة '+M(v*2),'صافي '+M(gross)+' وضريبة صفر','صافي '+M(Math.round(gross*0.9))+' وضريبة '+M(Math.round(gross*0.1)),'الصافي = الإجمالي ÷ '+(1+vat)+'.'];});
@@ -2051,7 +5553,7 @@ function expMegaPool(roleKey,country){
   fam(['fin','acctMgr','finMgr'],'تكلفة موظف كاملة',5,(c,it,p)=>{const salary=rInt(5,25)*1000,extra=rInt(15,40);return[p+'راتب شهري '+M(salary)+' وتكاليف إضافية على الشركة '+extra+'% من الراتب. التكلفة الشهرية الكاملة؟',M(Math.round(salary*(100+extra)/100)),M(salary),M(Math.round(salary*(100+extra+10)/100)),M(Math.round(salary*0.9)),'التكلفة الكاملة = الراتب × (100 + النسبة الإضافية)%.'];});
   // Finance decision families
   fam(['finMgr'],'تكلفة رأس مال مرجحة',10,(c,it,p)=>{const wd=[30,40,50,60][rInt(0,3)],cd=[4,6,8][rInt(0,2)],ce=[10,12,15][rInt(0,2)];const wacc=Math.round((wd*cd+(100-wd)*ce)/100*10)/10;return[p+'وزن دين '+wd+'% بتكلفة '+cd+'% ووزن حقوق ملكية '+(100-wd)+'% بتكلفة '+ce+'%. تكلفة رأس المال المرجحة؟',wacc+'%',(wacc+2)+'%',Math.max(1,wacc-2)+'%',(wacc+4)+'%','WACC = وزن الدين×تكلفته + وزن الملكية×تكلفتها.'];});
-  fam(['finMgr'],'عائد مطلوب ومشروع',10,(c,it,p)=>[p+'مشروع عائده الداخلي أقل من تكلفة رأس المال وصافي قيمته الحالية سالب. القرار المالي المبدئي؟','رفضه أو إعادة هيكلته، لا قبوله لمجرد نمو المبيعات','قبوله لأن الإيرادات ستزيد','قبوله إن كان فترة استرداده قصيرة فقط','قبوله دون دراسة حساسية للافتراضات','القيمة تخلق عندما يتجاوز العائد تكلفة رأس المال.']);
+  fam(['finMgr'],'عائد مطلوب ومشروع',10,(c,it,p)=>[p+'مشروع عائده الداخلي أقل من تكلفة رأس المال وصافي قيمته الحالية سالب. القرار المالي المبدئي؟','رفضه أو إعادة هيكلته مالياً، لا قبوله لمجرد نمو مبيعات الشركة','قبوله لأن إيرادات المبيعات ستزيد في سنوات التشغيل رغم سالبية القيمة','قبوله إن كانت فترة استرداد رأس ماله قصيرة فقط بصرف النظر عن العائد','قبوله دون دراسة حساسية للافتراضات ما دام المشروع يوسع النشاط','القيمة تخلق عندما يتجاوز العائد تكلفة رأس المال.']);
   fam(['finMgr','acctMgr'],'موازنة نقدية',5,(c,it,p)=>{const open=rInt(100,600)*1000,inn=rInt(200,900)*1000,out=rInt(150,800)*1000;const end=open+inn-out;return[p+'رصيد نقدي أول الشهر '+M(open)+' ومتحصلات متوقعة '+M(inn)+' ومدفوعات متوقعة '+M(out)+'. رصيد آخر الشهر المتوقع؟',M(end),M(open+inn),M(Math.round(end*1.1)),M(Math.max(5000,Math.round(end*0.9))),'الآخر = الأول + المتحصلات − المدفوعات.'];});
   // Expand: family x context x phrasing = combinatorial templates.
   const T=[];
@@ -2083,21 +5585,165 @@ const EXP_BANK_SIZE_NOTE = 'بنك تركيبي ضخم: موضوع × سينار
 
 // Accountant real-experience scenarios (branches/POS/inventory/treasury/F&B), 2026-12-12
 const EXP_ACCOUNTANT=[
-{role:'fin',band:1,t:['إيداعات فروع','تقرير نقطة بيع فرع أظهر مبيعات نقدية 48,200 ريال ومبيعات بطاقات منفصلة، وقسيمة الإيداع البنكي لنفس اليوم 47,700 ريال. أول معالجة سليمة للفرق 500 ريال؟','أبقي المبيعات كما هي وأسجل 500 ريال عجز نقدية قيد التحقق على الفرع لحين تفسيره بمستند','أخفّض مبيعات الفرع 500 ريال لتطابق الإيداع وأعيد إصدار تقرير اليوم','أضيف 500 ريال لإيداع اليوم التالي باعتبارها فرق توقيت دون تسجيل أو متابعة','أحمّل 500 ريال مصروفات بنكية لأن فروق الإيداع عادة عمولات تحصيل','المبيعة سجلتها نقطة البيع؛ الفرق عجز نقدية يحتاج تفسيراً، وتخفيض المبيعات يخفيه ويشوّه ضريبة المخرجات.']},
-{role:'fin',band:3,t:['قطع نقاط بيع','وردية فرع بدأت 30 يونيو وأُقفل تقريرها 1 يوليو فجراً، فيها مبيعات قبل منتصف الليل 31,000 ريال وبعده 4,500 ريال، أُودعت كلها 1 يوليو. كيف تُسجل في إقفال يونيو؟','31,000 ريال مبيعات يونيو ونقدية لدى الفرع/بالطريق، و4,500 ريال مبيعات يوليو','كل 35,500 ريال مبيعات يوليو لأن تقرير الوردية والإيداع في يوليو','كل 35,500 ريال مبيعات يونيو لأن الوردية بدأت في يونيو','31,000 ريال مبيعات يونيو فقط و4,500 ريال إيراد مؤجل لحين الإيداع','الإيراد عند حدوث البيع لا عند إقفال الوردية أو الإيداع؛ النقدية غير المودعة أصل قائم آخر الشهر.']},
-{role:'cost',band:3,t:['جرد ومخزون','جرد فرع: رصيد دفتري لصنف 1,200 وحدة والعدّ الفعلي 1,140 وحدة وتكلفة الوحدة 35 ريالاً. ما التصرف الصحيح قبل أي قيد؟','إعادة عدّ الصنف ومراجعة حركات القطع من استلام وصرف وتحويلات فروع قبل اعتماد عجز 60 وحدة بقيمة 2,100 ريال','قيد عجز فوري 2,100 ريال على تكلفة البضاعة المباعة وإقفال الفرق','تعديل الرصيد الدفتري إلى 1,140 وحدة باعتبار الفعلي هو الحقيقة دائماً','توزيع قيمة الفرق على باقي أصناف الفرع حتى لا يظهر عجز في صنف واحد','60×35=2,100 قيمة محتملة لا عجز مؤكد؛ الخطأ المستندي يصحح في مصدره قبل تحميل أي خسارة.']},
-{role:'cost',band:5,t:['صلاحية مخزون','بضاعة تكلفتها 80,000 ريال: نصفها منتهي الصلاحية وغير قابل للبيع، ونصفها ينتهي بعد شهر ويحقق صافياً بعد مصروفات البيع 25,000 ريال. المعالجة الصحيحة؟','تخفيض القيمة إلى 25,000 ريال: شطب المنتهي 40,000 بتوثيق واعتماد وتخفيض القريب من الانتهاء 15,000 لصافي قيمته القابلة للتحقق','إبقاء 80,000 ريال بالتكلفة لحين البيع أو الإتلاف الفعلي في فترة لاحقة','شطب 80,000 ريال كلها مصروفاً لأن أي بضاعة قريبة الانتهاء لا قيمة لها','بيع المنتهي بسعر مخفض قبل الإقفال لتقليل الخسارة وتأجيل تخفيض الباقي','IAS 2: الأقل من التكلفة وصافي القيمة القابلة للتحقق؛ المنتهي صفر والقابل للتصريف بما سيحققه فعلاً.']},
-{role:'acctMgr',band:5,t:['مطابقة موردين','كشف مورد 210,000 ريال ودفاترنا 185,000 ريال. الفرق: فاتورة 20,000 عند المورد لم تُستلم بضاعتها بعد، ودفعة 5,000 سددناها ولم تظهر بكشفه. الإجراء الصحيح؟','الفرق 25,000 مفسَّر بالكامل ببنوده فلا قيد تسوية، ولا التزام بفاتورة بلا استلام، وتُتابع الدفعة حتى تظهر بكشفه التالي','اعتماد 210,000 ريال كما بالكشف وتسجيل الفرق 25,000 ريال مصروفاً','اعتماد 185,000 ريال كما بالدفاتر ورفض كشف المورد بالكامل دون تفكيك بنوده','تسجيل الفاتورة 20,000 ريال التزاماً فوراً وخصم الدفعة من الكشف حتى يتطابق الطرفان','فرق المطابقة يُفكك لبنود لكل منها معالجته؛ الفاتورة بلا استلام لا تنشئ التزاماً.']},
-{role:'fin',band:3,t:['مطابقة عملاء','عميل آجل رصيده 36,000 ريال اعترض مدعياً سداد 10,000 ريال نقداً لفرع قبل شهر، ولا قيد قبض ولا إيداع مقابل. أول إجراء؟','طلب صورة إيصال القبض وتاريخه ومراجعة إيداعات الفرع وتقارير نقاط البيع حول ذلك التاريخ قبل أي قيد','تخفيض رصيد العميل 10,000 ريال حفاظاً على العلاقة وتسجيلها عجز فرع','رفض الاعتراض نهائياً لأن الدفاتر لا تُظهر سداداً ومطالبته بكامل الرصيد','تكوين مخصص ديون مشكوك فيها 10,000 ريال لحين حسم الاعتراض مع العميل','الإيصال يحدد هل المشكلة تسجيل أم إيداع أم ادعاء؛ القيد قبل التحقق قد يخفي عجز فرع.']},
-{role:'fin',band:1,t:['تسوية بنكية','رصيد الدفاتر 320,000 ريال، ورسوم بنكية بالكشف 450 ريالاً لم تُسجل، وإيداع فرع 28,000 ريال بالدفاتر لم يظهر بالكشف، وشيكات صادرة لم تُصرف 12,000 ريال. كم رصيد الدفاتر المعدّل؟','319,550 ريالاً بخصم الرسوم غير المسجلة فقط من رصيد الدفاتر','347,550 ريالاً بإضافة الإيداع وخصم الرسوم من رصيد الدفاتر','307,550 ريالاً بخصم الرسوم والشيكات المعلقة من رصيد الدفاتر','320,000 ريال دون تعديل لأن كل البنود فروق توقيت ستزول الشهر التالي','الدفاتر تعدل بما ظهر بالبنك ولم يسجل عندنا؛ الإيداع بالطريق والشيكات المعلقة بنود جهة البنك.']},
-{role:'cost',band:1,t:['بطاقة صنف','صنف أول الفترة 50 وحدة بتكلفة 20 ريالاً، واستُلمت 50 وحدة بتكلفة 24 ريالاً، ثم صُرف 60 وحدة بالمتوسط المرجح المتحرك. كم تكلفة الصرف والرصيد الباقي؟','الصرف 1,320 ريالاً والباقي 880 ريالاً بمتوسط 22 ريالاً للوحدة','الصرف 1,200 ريال والباقي 1,000 ريال بتكلفة أول الفترة للصرف كله','الصرف 1,440 ريالاً والباقي 760 ريالاً بتكلفة آخر استلام للصرف كله','الصرف 1,320 ريالاً والباقي 1,000 ريال بمتوسط للصرف وتكلفة أولية للباقي','المتوسط (1000+1200)/100=22؛ الصرف 60×22 والباقي 40×22 ومجموعهما قيمة المتاح.']},
-{role:'cost',band:5,t:['تكلفة أغذية ومشروبات','نسبة تكلفة الطعام ارتفعت من 28% إلى 34% من مبيعات الطعام وأسعار شراء الخامات ثابتة تقريباً. ترتيب تحليلك الصحيح؟','مقارنة الاستهلاك الفعلي بالمعياري حسب الوصفات والمبيعات ثم فحص الهالك ووجبات العاملين والضيافة والجرد ثم مزيج الأطباق','رفع أسعار القائمة فوراً بنسبة 6% لتعويض الانحراف قبل أي تحليل','تحميل الفرق كله على الشيف وخصمه من حوافزه لأن أسعار الشراء ثابتة','إعادة توزيع تكلفة الطعام على المشروبات حتى تعود النسبة لطبيعتها','ثبات الأسعار يوجه لانحراف كمية واستخدام؛ التكلفة النظرية بالوصفات مقابل الفعلية بالجرد.']},
-{role:'acctMgr',band:10,t:['رقابة فروع','عجز مخزون إجمالي 1.2% من المبيعات يبدو مقبولاً، لكن 80% منه في فرعين وفي أصناف عالية القيمة ويزيد في ورديات بعينها. قرارك كمدير حسابات؟','تصعيد موثق بنمط العجز وجرد مفاجئ مستقل للفرعين ومراجعة صلاحيات نقاط البيع والإلغاءات والمرتجعات قبل أي اتهام','قبول النسبة لأنها داخل الحد المسموح إجمالاً وإغلاق الموضوع حتى الجرد السنوي','اتهام أمناء الفرعين فوراً وإيقافهم عن العمل لحين انتهاء التحقيق','توزيع العجز على كل الفروع بالتساوي حتى لا تُستهدف فروع بعينها في التقارير','النسبة الإجمالية تخفي التركز؛ النمط بالفرع والصنف والوردية يوجه تحقيقاً بالأدلة لا بالاتهام.']},
-{role:'finMgr',band:10,t:['خزينة وسيولة','رصيد البنك 400,000 ريال والرواتب 650,000 بعد 5 أيام ومورد استراتيجي 300,000 بعد أسبوع، وفروع تحتفظ بنقدية مبيعات نحو 500,000 تودعها أسبوعياً وتحصيل بطاقات 200,000 خلال 3 أيام. أول إجراء؟','فرض إيداع يومي وتسريع إيداعات الفروع وتحديث توقع تدفقات يومي ثم سد الفجوة المتبقية بخط ائتمان أو جدولة متفاوض عليها قبل الاستحقاق','طلب تسهيل بنكي فوري 550,000 ريال لتغطية الرواتب والمورد دون تغيير إيداعات الفروع','تأجيل المورد الاستراتيجي شهراً كاملاً والاحتفاظ بالكاش للرواتب فقط','سداد المورد أولاً لأنه استراتيجي وترك الرواتب لحين وصول تحصيل البطاقات','الكاش محبوس بالفروع لا غائب؛ تسريع الإيداع أولاً ثم تمويل الفجوة الحقيقية فقط.']},
-{role:'finMgr',band:10,t:['مطابقة فترات','مطابقة إيداعات فروع أظهرت كشوفاً بفترات متداخلة ومبالغ متبقٍ قد تزدوج مع فتراتها وفترات كاملة بلا كشوف، والإجمالي يبدو مكتملاً. كيف تعرض النتيجة؟','بناء مصفوفة فترة وفرع وفصل المؤكد بالمستند عن المتداخل المحتمل الازدواج وعن الفترات المفقودة وعدم اعتماد إجمالي نهائي قبل اكتمال الكشوف','اعتماد الإجمالي كما هو لأن مجموع الإيداعات يقارب مجموع المبيعات','حذف المبالغ المتداخلة كلها واعتبار الفترات بلا كشوف صفراً حتى تصل','تقدير الفترات المفقودة بمتوسط مبيعات الفرع وإضافتها للإجمالي كرقم نهائي','تقارب الإجماليات قد يخفي ازدواجاً ونقصاً معاً؛ التقدير لقياس الأهمية لا رقم قابل للاعتماد.']}
+ {
+  "role": "fin",
+  "band": 1,
+  "t": [
+   "إيداعات فروع",
+   "تقرير نقطة بيع فرع أظهر مبيعات نقدية 48,200 ريال ومبيعات بطاقات منفصلة، وقسيمة الإيداع البنكي لنفس اليوم 47,700 ريال. أول معالجة سليمة للفرق 500 ريال؟",
+   "أبقي المبيعات وأسجل 500 ريال عجز نقدية قيد التحقق على الفرع وأطالب بتفسير موثق",
+   "أخفّض مبيعات الفرع 500 ريال لتطابق الإيداع وأعيد إصدار تقرير اليوم مع تعديل ضريبة المخرجات",
+   "أضيف 500 ريال لإيداع اليوم التالي باعتبارها فرق توقيت، دون تسجيل عجز أو متابعة مستندية للفرع",
+   "أحمّل 500 ريال مصروفات بنكية لأن فروق الإيداع عادة عمولات تحصيل تخصمها البنوك",
+   "المبيعة سجلتها نقطة البيع؛ الفرق عجز نقدية يحتاج تفسيراً، وتخفيض المبيعات يخفيه ويشوّه ضريبة المخرجات."
+  ]
+ },
+ {
+  "role": "fin",
+  "band": 3,
+  "t": [
+   "قطع نقاط بيع",
+   "وردية فرع بدأت 30 يونيو وأُقفل تقريرها 1 يوليو فجراً، فيها مبيعات قبل منتصف الليل 31,000 ريال وبعده 4,500 ريال، أُودعت كلها 1 يوليو. كيف تُسجل في إقفال يونيو؟",
+   "31,000 ريال مبيعات يونيو ونقدية بالفرع/بالطريق، و4,500 ريال مبيعات يوليو",
+   "كل 35,500 ريال مبيعات يوليو لأن الوردية أُقفلت وأُودعت في 1 يوليو",
+   "كل 35,500 ريال مبيعات يونيو لأن الوردية بدأت 30 يونيو واستمرت حتى فجر اليوم التالي",
+   "31,000 ريال مبيعات يونيو فقط، و4,500 ريال إيراد مؤجل لحين إيداعه فعلياً بالبنك",
+   "الإيراد عند حدوث البيع لا عند إقفال الوردية أو الإيداع؛ النقدية غير المودعة أصل قائم آخر الشهر."
+  ]
+ },
+ {
+  "role": "cost",
+  "band": 3,
+  "t": [
+   "جرد ومخزون",
+   "جرد فرع: رصيد دفتري لصنف 1,200 وحدة والعدّ الفعلي 1,140 وحدة وتكلفة الوحدة 35 ريالاً. ما التصرف الصحيح قبل أي قيد؟",
+   "إعادة العدّ ومراجعة الاستلام والصرف وتحويلات الفروع قبل اعتماد عجز 60 وحدة بـ2,100 ريال",
+   "قيد عجز فوري 2,100 ريال على تكلفة البضاعة المباعة وإقفال الفرق دون إعادة عدّ أو مراجعة حركات القطع",
+   "تعديل الرصيد الدفتري إلى 1,140 وحدة فوراً باعتبار العدّ الفعلي هو الحقيقة دائماً",
+   "توزيع قيمة الفرق على باقي أصناف الفرع حتى لا يظهر عجز مركز في صنف واحد عند الإقفال",
+   "60×35=2,100 قيمة محتملة لا عجز مؤكد؛ الخطأ المستندي يصحح في مصدره قبل تحميل أي خسارة."
+  ]
+ },
+ {
+  "role": "cost",
+  "band": 5,
+  "t": [
+   "صلاحية مخزون",
+   "بضاعة تكلفتها 80,000 ريال: نصفها منتهي الصلاحية وغير قابل للبيع، ونصفها ينتهي بعد شهر ويحقق صافياً بعد مصروفات البيع 25,000 ريال. المعالجة الصحيحة؟",
+   "القيمة 25,000 ريال: شطب المنتهي 40,000 بتوثيق واعتماد، وتخفيض القريب من الانتهاء 15,000 لصافي قيمته القابلة للتحقق",
+   "إبقاء 80,000 ريال بالتكلفة في الدفاتر لحين البيع أو الإتلاف الفعلي دون تخفيض، وتأجيل المعالجة للفترة التالية",
+   "شطب 80,000 ريال كلها مصروفاً في الفترة لأن البضاعة القريبة من الانتهاء لا قيمة قابلة للتحقق لها",
+   "بيع المنتهي بسعر مخفض قبل الإقفال لتقليل الخسارة، مع إبقاء النصف الآخر بالتكلفة دون تخفيض",
+   "IAS 2: الأقل من التكلفة وصافي القيمة القابلة للتحقق؛ المنتهي صفر والقابل للتصريف بما سيحققه فعلاً."
+  ]
+ },
+ {
+  "role": "acctMgr",
+  "band": 5,
+  "t": [
+   "مطابقة موردين",
+   "كشف مورد 210,000 ريال ودفاترنا 185,000 ريال. الفرق: فاتورة 20,000 عند المورد لم تُستلم بضاعتها بعد، ودفعة 5,000 سددناها ولم تظهر بكشفه. الإجراء الصحيح؟",
+   "الفرق 25,000 مفسَّر ببنوده فلا قيد تسوية، ولا التزام بفاتورة بلا استلام، وتُتابع الدفعة بكشفه التالي",
+   "اعتماد 210,000 ريال كما بكشف المورد وتسجيل الفرق 25,000 ريال مصروفاً في الفترة وإغلاق المطابقة نهائياً",
+   "اعتماد 185,000 ريال كما بالدفاتر ورفض كشف المورد بالكامل دون تفكيك بنوده أو مطالبته بالمستندات",
+   "تسجيل الفاتورة 20,000 ريال التزاماً فوراً رغم عدم الاستلام، وخصم الدفعة من الكشف حتى يتطابق الطرفان",
+   "فرق المطابقة يُفكك لبنود لكل منها معالجته؛ الفاتورة بلا استلام لا تنشئ التزاماً."
+  ]
+ },
+ {
+  "role": "fin",
+  "band": 3,
+  "t": [
+   "مطابقة عملاء",
+   "عميل آجل رصيده 36,000 ريال اعترض مدعياً سداد 10,000 ريال نقداً لفرع قبل شهر، ولا قيد قبض ولا إيداع مقابل. أول إجراء؟",
+   "طلب صورة إيصال القبض وتاريخه ومراجعة إيداعات الفرع وتقارير نقاط البيع حول التاريخ قبل أي قيد",
+   "تخفيض رصيد العميل 10,000 ريال حفاظاً على العلاقة، وتسجيل المبلغ عجزاً على الفرع دون طلب الإيصال",
+   "رفض الاعتراض نهائياً لأن الدفاتر لا تُظهر سداداً، ومطالبة العميل بكامل الرصيد مع إغلاق ملف الاعتراض",
+   "تكوين مخصص ديون مشكوك فيها 10,000 ريال دون مراجعة إيداعات الفرع أو تقارير البيع",
+   "الإيصال يحدد هل المشكلة تسجيل أم إيداع أم ادعاء؛ القيد قبل التحقق قد يخفي عجز فرع."
+  ]
+ },
+ {
+  "role": "fin",
+  "band": 1,
+  "t": [
+   "تسوية بنكية",
+   "رصيد الدفاتر 320,000 ريال، ورسوم بنكية بالكشف 450 ريالاً لم تُسجل، وإيداع فرع 28,000 ريال بالدفاتر لم يظهر بالكشف، وشيكات صادرة لم تُصرف 12,000 ريال. كم رصيد الدفاتر المعدّل؟",
+   "319,550 ريالاً بخصم الرسوم غير المسجلة فقط من رصيد الدفاتر",
+   "347,550 ريالاً بإضافة الإيداع وخصم الرسوم من رصيد الدفاتر",
+   "307,550 ريالاً بخصم الرسوم والشيكات المعلقة من رصيد الدفاتر",
+   "320,000 ريال دون تعديل لأن كل البنود فروق توقيت ستزول الشهر التالي",
+   "الدفاتر تعدل بما ظهر بالبنك ولم يسجل عندنا؛ الإيداع بالطريق والشيكات المعلقة بنود جهة البنك."
+  ]
+ },
+ {
+  "role": "cost",
+  "band": 1,
+  "t": [
+   "بطاقة صنف",
+   "صنف أول الفترة 50 وحدة بتكلفة 20 ريالاً، واستُلمت 50 وحدة بتكلفة 24 ريالاً، ثم صُرف 60 وحدة بالمتوسط المرجح المتحرك. كم تكلفة الصرف والرصيد الباقي؟",
+   "الصرف 1,320 ريالاً والباقي 880 ريالاً بمتوسط مرجح متحرك 22 ريالاً للوحدة",
+   "الصرف 1,200 ريال والباقي 1,000 ريال بتكلفة أول الفترة للصرف كله",
+   "الصرف 1,440 ريالاً والباقي 760 ريالاً بتكلفة آخر استلام للصرف كله",
+   "الصرف 1,320 ريالاً والباقي 1,000 ريال بمتوسط مرجح للصرف وتكلفة أول الفترة للباقي",
+   "المتوسط (1000+1200)/100=22؛ الصرف 60×22 والباقي 40×22 ومجموعهما قيمة المتاح."
+  ]
+ },
+ {
+  "role": "cost",
+  "band": 5,
+  "t": [
+   "تكلفة أغذية ومشروبات",
+   "نسبة تكلفة الطعام ارتفعت من 28% إلى 34% من مبيعات الطعام وأسعار شراء الخامات ثابتة تقريباً. ترتيب تحليلك الصحيح؟",
+   "مقارنة الفعلي بالمعياري حسب الوصفات والمبيعات، ثم فحص الهالك ووجبات العاملين والضيافة والجرد ومزيج الأطباق",
+   "رفع أسعار القائمة فوراً بنسبة 6% لتعويض انحراف التكلفة كاملاً قبل تحليل الاستهلاك أو الهالك أو مزيج الأطباق",
+   "تحميل الفرق كله على الشيف وخصمه من حوافزه الشهرية لأن أسعار شراء الخامات ثابتة تقريباً خلال الفترة",
+   "إعادة توزيع جزء من تكلفة الطعام على المشروبات والخدمات حتى تعود نسبة الطعام إلى مستواها المعتاد",
+   "ثبات الأسعار يوجه لانحراف كمية واستخدام؛ التكلفة النظرية بالوصفات مقابل الفعلية بالجرد."
+  ]
+ },
+ {
+  "role": "acctMgr",
+  "band": 10,
+  "t": [
+   "رقابة فروع",
+   "عجز مخزون إجمالي 1.2% من المبيعات يبدو مقبولاً، لكن 80% منه في فرعين وفي أصناف عالية القيمة ويزيد في ورديات بعينها. قرارك كمدير حسابات؟",
+   "تصعيد موثق بنمط العجز وجرد مفاجئ مستقل للفرعين ومراجعة صلاحيات البيع والإلغاءات والمرتجعات قبل أي اتهام",
+   "قبول النسبة لأنها داخل الحد المسموح إجمالاً على مستوى الشركة، وإغلاق الموضوع حتى الجرد السنوي الشامل",
+   "اتهام أمناء الفرعين فوراً وإيقافهم عن العمل وتحميلهم العجز لحين انتهاء التحقيق وإثبات المسؤولية",
+   "توزيع العجز على كل الفروع بالتساوي في التقارير حتى لا تُستهدف فروع أو ورديات بعينها بالمراجعة",
+   "النسبة الإجمالية تخفي التركز؛ النمط بالفرع والصنف والوردية يوجه تحقيقاً بالأدلة لا بالاتهام."
+  ]
+ },
+ {
+  "role": "finMgr",
+  "band": 10,
+  "t": [
+   "خزينة وسيولة",
+   "رصيد البنك 400,000 ريال والرواتب 650,000 بعد 5 أيام ومورد استراتيجي 300,000 بعد أسبوع، وفروع تحتفظ بنقدية مبيعات نحو 500,000 تودعها أسبوعياً وتحصيل بطاقات 200,000 خلال 3 أيام. أول إجراء؟",
+   "فرض إيداع يومي وتسريع إيداعات الفروع وتحديث توقع التدفقات، ثم سد الفجوة المتبقية بائتمان أو جدولة متفاوض عليها",
+   "طلب تسهيل بنكي فوري 550,000 ريال لتغطية الرواتب والمورد كاملين دون تغيير سياسة إيداعات الفروع الأسبوعية أو تسريعها",
+   "تأجيل المورد الاستراتيجي شهراً كاملاً دون اتفاق مسبق، والاحتفاظ بالكاش المتاح للرواتب فقط حتى تصل التحصيلات",
+   "سداد المورد الاستراتيجي أولاً بمبلغ 300,000 ريال وترك الرواتب لحين وصول تحصيل البطاقات وإيداعات الفروع",
+   "الكاش محبوس بالفروع لا غائب؛ تسريع الإيداع أولاً ثم تمويل الفجوة الحقيقية فقط."
+  ]
+ },
+ {
+  "role": "finMgr",
+  "band": 10,
+  "t": [
+   "مطابقة فترات",
+   "مطابقة إيداعات فروع أظهرت كشوفاً بفترات متداخلة ومبالغ متبقٍ قد تزدوج مع فتراتها وفترات كاملة بلا كشوف، والإجمالي يبدو مكتملاً. كيف تعرض النتيجة؟",
+   "بناء مصفوفة فترة وفرع، وفصل المؤكد بالمستند عن المتداخل المحتمل الازدواج والفترات المفقودة، دون إجمالي نهائي قبل اكتمال الكشوف",
+   "اعتماد الإجمالي كما هو نهائياً لأن مجموع الإيداعات يقارب مجموع المبيعات، دون فصل المتداخل أو المفقود",
+   "حذف المبالغ المتداخلة كلها من المطابقة واعتبار الفترات التي بلا كشوف صفراً حتى تصل كشوفها لاحقاً",
+   "تقدير الفترات المفقودة بمتوسط مبيعات الفرع في الفترات المتاحة وإضافتها للإجمالي واعتمادها رقماً نهائياً دون كشوف مؤيدة",
+   "تقارب الإجماليات قد يخفي ازدواجاً ونقصاً معاً؛ التقدير لقياس الأهمية لا رقم قابل للاعتماد."
+  ]
+ }
 ];
 
-// ===== ملف الشركة: المجال يغيّر الموظف المناسب وترجيح الاختبار والحكم على الملاءمة =====
+// ===== ملف الشركة: المجال يغيّر الملف المهني الأنسب وترجيح الاختبار والحكم على الملاءمة =====
 const COMPANY_SECTORS=[
  {key:'retail',icon:'🛍️',name:'تجزئة وفروع',desc:'نقاط بيع، إيداعات يومية، جرد فروع، عجز ومرتجعات وبطاقات',role:'cost',alt:['fin','acctMgr'],skills:['مطابقة POS بالإيداعات وتسويات البطاقات','جرد الفروع وقطع العمليات','تحليل العجز والفاقد حسب الفرع والصنف والوردية','دوران المخزون والصلاحية والمرتجعات'],systems:['POS','WMS'],risks:['عجز مخزون مركز في فروع/ورديات','نقدية محبوسة بالفروع','مرتجعات وإلغاءات بلا رقابة']},
  {key:'hotels',icon:'🏨',name:'فنادق وضيافة',desc:'إيراد غرف، تكلفة أغذية ومشروبات، مراجعة ليلية وموسمية',role:'cost',alt:['fin','acctMgr'],skills:['تكلفة F&B بالوصفات المعيارية والجرد','RevPAR والإشغال ومتوسط سعر الغرفة','المراجعة الليلية وتسويات النزلاء والبطاقات','الهالك ووجبات العاملين والضيافة والبوفيه'],systems:['PMS','POS','Material Control'],risks:['انحراف كمية خامات لا سعر','تسرب إيراد/إلغاءات','موسمية تضغط السيولة']},
@@ -2206,7 +5852,7 @@ function companyRecommendation(company){
   const risks=Array.from(new Set(actSectors.flatMap(x=>x.risks))).slice(0,6);
   return {sector:sec,activities:acts,roleKey,roleName,altRoles:sec.alt,years,team,systems,skills:skills.length?skills:sec.skills,risks:risks.length?risks:sec.risks,
     profileText:roleName+' بخبرة '+years+' في '+companyIndustryLabel(c)+(acts.length>1?' (شركة متعددة الأنشطة: '+acts.length+' أنشطة)':'')+'، يجيد '+(skills.length?skills:sec.skills).slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
-    weighting:'ضوابط الخبراء لأنشطة شركتك ('+companyIndustryLabel(c)+'): نواة إلزامية 60% (12 سؤالاً لا تُطفأ)، سيناريوهات أنشطة الشركة 20% (4 أسئلة تتوزع على الأنشطة المختارة)، معايير مدير مقفلة بحد أقصى 3 بنسبة 20% (4) — ودرجتان منفصلتان: اتساق خبرة وملاءمة شركة، ودرجة ملاءمة لكل نشاط لوحده.'};
+    weighting:'ضوابط الخبراء لمجالات نشاط شركتك ('+companyIndustryLabel(c)+'): المحاور الأساسية الإلزامية 60% (12 سؤالاً لا تُطفأ)، سيناريوهات أنشطة الشركة 20% (4 أسئلة تتوزع على الأنشطة المختارة)، معايير مدير مقفلة بحد أقصى 3 بنسبة 20% (4) — ودرجتان منفصلتان: اتساق خبرة وملاءمة شركة، ودرجة ملاءمة لكل نشاط لوحده.'};
 }
 function expSectorQuestions(sectorKey,profile){
   const crit=expCriteria(profile); const posOk=crit.systems.includes('POS'); const pmsOk=crit.systems.includes('PMS');
@@ -2215,37 +5861,37 @@ function expSectorQuestions(sectorKey,profile){
   if(sectorKey==='retail'){
     const sales=rInt(60,160)*1000, card=Math.round(sales*0.55/1000)*1000, cash=sales-card, dep=cash-rInt(1,6)*500;
     const book=rInt(300,900)*1000, pct=[1,2,3][rInt(0,2)], cogs=rInt(900,2400)*1000, avg=rInt(150,450)*1000, turn=Math.round(cogs/avg*10)/10;
-    return [mk(3,['تجزئة: مطابقة مبيعات فرع','مبيعات فرع '+M(sales)+' منها بطاقات '+M(card)+' وإيداع نقدي موثق '+M(dep)+'. أول معالجة للفرق النقدي؟','أبقي المبيعات كما هي وأسجل الفرق عجز نقدية قيد التحقق بعد مطابقة مرتجعات وإلغاءات منفذ البيع','أخفّض مبيعات الفرع بقيمة الفرق لتطابق الإيداع البنكي','أعتبر الفرق عمولة بطاقات رغم أنه من الجزء النقدي','أرحّل الفرق لإيداع اليوم التالي دون تسجيل أو متابعة','مبيعة الفرع لا تخفض لمطابقة الإيداع؛ الفرق يفكك ويسجل عجزاً قيد التحقق.']),
-    mk(5,['تجزئة: عجز فروع','عجز جرد فرع '+pct+'% من مخزون دفتري '+M(book)+'، و80% منه في أصناف عالية القيمة وورديات بعينها. قرارك؟','تصعيد بنمط العجز وجرد مفاجئ مستقل ومراجعة إلغاءات ومرتجعات وصلاحيات البيع قبل أي اتهام','قبول النسبة لأنها صغيرة إجمالاً وإغلاق الموضوع','اتهام أمين الفرع فوراً وتحميله '+M(book*pct/100),'توزيع العجز على كل الفروع بالتساوي','التركز بالصنف والوردية أهم من النسبة الإجمالية.']),
+    return [mk(3,['تجزئة: مطابقة مبيعات فرع','مبيعات فرع '+M(sales)+' منها بطاقات '+M(card)+' وإيداع نقدي موثق '+M(dep)+'. أول معالجة للفرق النقدي؟','أبقي المبيعات كما هي وأسجل الفرق عجز نقدية قيد التحقق بعد مطابقة المرتجعات والإلغاءات','أخفّض مبيعات الفرع النقدية بقيمة الفرق لتطابق الإيداع البنكي باعتبار البنك مرجع ما بيع فعلاً','أعتبر الفرق عمولات بطاقات خصمها البنك وأسجلها مصروفاً دون مراجعة كشف تسوية البطاقات','أرحّل الفرق ليُغطى من إيداع الغد دون تسجيله الآن ليظهر صافي اليومين متطابقاً','مبيعة الفرع لا تخفض لمطابقة الإيداع؛ الفرق يفكك ويسجل عجزاً قيد التحقق.']),
+    mk(5,['تجزئة: عجز فروع','عجز جرد فرع '+pct+'% من مخزون دفتري '+M(book)+'، و80% منه في أصناف عالية القيمة وورديات بعينها. قرارك؟','تصعيد بنمط العجز وجرد مفاجئ مستقل ومراجعة إلغاءات ومرتجعات وصلاحيات البيع قبل أي اتهام','قبول النسبة لصغرها وإغلاق الموضوع بقيد عجز واحد دون تفكيك التركز بالصنف والوردية','اتهام أمين الفرع فوراً وتحميله كامل قيمة العجز خصماً من مستحقاته بمبلغ '+M(book*pct/100),'توزيع العجز على كل فروع السلسلة بالتساوي باعتباره فاقداً عاماً لا يتحمله فرع واحد','التركز بالصنف والوردية أهم من النسبة الإجمالية.']),
     mk(3,['تجزئة: دوران مخزون','تكلفة بضاعة سنوية '+M(cogs)+' ومتوسط مخزون '+M(avg)+'. معدل الدوران وأيام المخزون تقريباً؟',turn+' مرة و'+Math.round(365/turn)+' يوماً',(Math.round((turn+1)*10)/10)+' مرة و'+Math.round(365/(turn+1))+' يوماً',(Math.max(1,Math.round((turn-1)*10)/10))+' مرة و'+Math.round(365/Math.max(1,turn-1))+' يوماً',turn+' مرة و'+Math.round(30/turn)+' يوماً','الدوران = التكلفة ÷ متوسط المخزون، والأيام = 365 ÷ الدوران.']),
-    mk(10,['تجزئة: رقابة سلسلة فروع','مبيعات السلسلة تنمو والهامش ينخفض، والعجز يتركز في فرعين والمرتجعات ترتفع قبل الإقفال. أول لوحة رقابة تطلبها؟','هامش وعجز ومرتجعات وإلغاءات لكل فرع وصنف ووردية مع إيداعات يومية ومقارنة بفروع مشابهة','إجمالي مبيعات الشركة فقط لأن النمو يغطي المشاكل','عدد الموظفين بكل فرع دون ربطه بالمبيعات أو العجز','رصيد المخزون الإجمالي آخر الشهر فقط','قرار السلسلة يحتاج تفكيكاً بالفرع والصنف والوردية لا إجماليات تخفي التركز.'])];
+    mk(10,['تجزئة: رقابة سلسلة فروع','مبيعات السلسلة تنمو والهامش ينخفض، والعجز يتركز في فرعين والمرتجعات ترتفع قبل الإقفال. أول لوحة رقابة تطلبها؟','هامش وعجز ومرتجعات وإلغاءات لكل فرع وصنف ووردية مع إيداعات يومية ومقارنة بفروع مشابهة','إجمالي مبيعات الشركة وهامشها الكلي شهرياً فقط لأن نمو المبيعات يغطي مشاكل الفروع الضعيفة','عدد الموظفين وساعات العمل والإضافي بكل فرع مقارنة بالفروع الأخرى دون ربطها بالمبيعات أو العجز','رصيد مخزون السلسلة الإجمالي آخر الشهر وحركته مقارنة بالشهر السابق والعام الماضي فقط','قرار السلسلة يحتاج تفكيكاً بالفرع والصنف والوردية لا إجماليات تخفي التركز.'])];
   }
   if(sectorKey==='hotels'){
     const occ=[55,65,75,85][rInt(0,3)], adr=rInt(250,700), revpar=Math.round(occ/100*adr), fbSales=rInt(200,800)*1000, fbPct=rInt(26,38), fbCost=Math.round(fbSales*fbPct/100/1000)*1000;
     return [mk(3,['فنادق: RevPAR','إشغال '+occ+'% ومتوسط سعر غرفة '+adr+cur+'. RevPAR تقريباً؟',revpar+cur,adr+cur,Math.round(adr*occ/50)+cur,Math.round(revpar*1.2)+cur,'RevPAR = الإشغال × متوسط سعر الغرفة المباعة.']),
-    mk(5,['فنادق: تكلفة F&B','مبيعات أغذية '+M(fbSales)+' وتكلفة فعلية '+M(fbCost)+' وأسعار الخامات ثابتة. نسبة التكلفة واتجاه التحليل؟',fbPct+'% وأحلل كمية/هالك/وصفات/وجبات عاملين قبل رفع الأسعار',fbPct+'% وأرفع أسعار القائمة فوراً بنفس النسبة',(fbPct+6)+'% وأحمّل الفرق على الشيف مباشرة','لا تحليل ما دامت المبيعات موجودة','ثبات الأسعار يوجه لانحراف استخدام وهالك ومزيج.']),
-    mk(3,['فنادق: مراجعة ليلية','المراجعة الليلية أظهرت غرفاً مشغولة بلا فاتورة مفتوحة ومدفوعات بطاقات لم تسو. أول إجراء؟','توثيق الفروق ومراجعة سجلات الغرف والمبيعات وتسويات البطاقات قبل إقفال اليوم الفندقي','إقفال اليوم وتسوية الفروق غداً دون توثيق','تسجيل الغرف إيراداً تقديرياً وإلغاء فروق البطاقات','تحميل الفروق على موظف الاستقبال فوراً','قطع اليوم الفندقي والمراجعة الليلية أساس إيراد الغرف.']),
-    mk(10,['فنادق: موسمية وسيولة','فندق رابح في الموسم لكنه يخسر كاش خارج الموسم ورواتب ثابتة عالية. قرار المدير المالي؟','توقع سيولة موسمي واحتياطي من الموسم وجدولة موردين ومرونة عمالة/مصروفات دون كسر جودة الخدمة','الاعتماد على ربح الموسم وطلب تمويل عند الأزمة فقط','تخفيض كل المصروفات بنفس النسبة خارج الموسم','رفع الأسعار خارج الموسم لتعويض انخفاض الإشغال','ربحية الفندق موسمية والسيولة تدار قبل الموسم الضعيف.'])];
+    mk(5,['فنادق: تكلفة F&B','مبيعات أغذية '+M(fbSales)+' وتكلفة فعلية '+M(fbCost)+' وأسعار الخامات ثابتة. نسبة التكلفة واتجاه التحليل؟',fbPct+'% وأحلل كمية/هالك/وصفات/وجبات عاملين قبل رفع الأسعار',fbPct+'% وأرفع أسعار القائمة فوراً لتعويض هالك المطبخ وإعادة النسبة لمستهدفها',(fbPct+6)+'% وأحمّل الفرق على الشيف وطاقم المطبخ لأن ضبط الكميات مسؤوليتهم','لا تحليل إضافياً ما دامت مبيعات الأغذية تحقق إيراداً موجباً','ثبات الأسعار يوجه لانحراف استخدام وهالك ومزيج.']),
+    mk(3,['فنادق: مراجعة ليلية','المراجعة الليلية أظهرت غرفاً مشغولة بلا فاتورة مفتوحة ومدفوعات بطاقات لم تسو. أول إجراء؟','توثيق الفروق ومراجعة سجلات الغرف والمبيعات وتسويات البطاقات قبل إقفال اليوم الفندقي','إقفال اليوم في موعده وتسوية فروق الغرف والبطاقات بمراجعة الليلة التالية دون تعطيل الترحيل','تسجيل الغرف إيراداً تقديرياً بسعر الليلة وإلغاء فروق البطاقات مقابل إيرادات أخرى لإكمال اليوم','تحميل الفروق على موظف الاستقبال المناوب باعتباره مسؤولاً عن فواتير الغرف والبطاقات','قطع اليوم الفندقي والمراجعة الليلية أساس إيراد الغرف.']),
+    mk(10,['فنادق: موسمية وسيولة','فندق رابح في الموسم لكنه يخسر كاش خارج الموسم ورواتب ثابتة عالية. قرار مسؤول التوظيف المالي؟','توقع سيولة موسمي واحتياطي من الموسم وجدولة موردين ومرونة عمالة/مصروفات دون كسر جودة الخدمة','الاعتماد على أرباح الموسم وطلب تمويل قصير عند أزمة السيولة بدل تجميد احتياطي نقدي طوال العام','تخفيض كل المصروفات والعمالة بنفس النسبة خارج الموسم بصرف النظر عن طبيعتها لتناسب الإشغال','رفع أسعار الغرف خارج الموسم لتعويض انخفاض الإشغال والحفاظ على إيراد الغرفة المتاحة','ربحية الفندق موسمية والسيولة تدار قبل الموسم الضعيف.'])];
   }
   if(sectorKey==='manufacturing'){
     const oh=rInt(200,700)*1000, hours=rInt(2000,6000), rate=Math.round(oh/hours), std=rInt(10,40), act=std+rInt(1,6), qty=rInt(500,3000), done=rInt(900,2000), wip=rInt(200,700);
     return [mk(3,['تصنيع: تحميل غير مباشرة','تكاليف غير مباشرة مقدرة '+M(oh)+' وساعات تشغيل مقدرة '+hours.toLocaleString('en-US')+'. معدل التحميل للساعة؟',rate+cur,Math.round(rate*1.2)+cur,Math.max(5,Math.round(rate*0.8))+cur,Math.round(rate*1.5)+cur,'المعدل = غير المباشرة المقدرة ÷ أساس التحميل.']),
     mk(5,['تصنيع: انحراف مواد','سعر معياري '+std+' وفعلي '+act+' وكمية '+qty.toLocaleString('en-US')+'. انحراف السعر واتجاهه؟',M((act-std)*qty)+' غير ملائم',M((act-std)*qty)+' ملائم',M(act*qty)+' غير ملائم',M(std*qty)+' ملائم','انحراف السعر = (الفعلي − المعياري) × الكمية.']),
     mk(3,['تصنيع: وحدات مكافئة','وحدات تامة '+done.toLocaleString('en-US')+' وتحت التشغيل '+wip.toLocaleString('en-US')+' بنسبة إتمام تحويل 50%. الوحدات المكافئة؟',(done+wip/2).toLocaleString('en-US'),(done+wip).toLocaleString('en-US'),done.toLocaleString('en-US'),(done+wip/4).toLocaleString('en-US'),'المكافئة = التامة + تحت التشغيل × نسبة الإتمام.']),
-    mk(10,['تصنيع: طاقة وتصنيع أو شراء','خط إنتاج يعمل 55% من طاقته ومنتج يظهر خسارة بعد تحميل كامل للتكاليف الثابتة. قرار إيقافه يحتاج ماذا؟','هامش مساهمة وتكاليف قابلة للتجنب وأثر الطاقة البديلة، لا التكلفة الكاملة وحدها','إيقافه فوراً لأنه خاسر بالتكلفة الكاملة','رفع سعره حتى يغطي كل الثابتة مهما انخفض الحجم','توزيع ثابتته على باقي المنتجات وإبقاؤه دون تحليل','قرار الإيقاف على المساهمة والتكاليف القابلة للتجنب.'])];
+    mk(10,['تصنيع: طاقة وتصنيع أو شراء','خط إنتاج يعمل 55% من طاقته ومنتج يظهر خسارة بعد تحميل كامل للتكاليف الثابتة. قرار إيقافه يحتاج ماذا؟','هامش مساهمة وتكاليف قابلة للتجنب وأثر الطاقة البديلة، لا التكلفة الكاملة وحدها','إيقاف الخط فوراً لأنه خاسر بعد تحميله بنصيبه الكامل من التكاليف الثابتة','رفع سعره حتى يغطي كل الثابتة المحملة عليه مهما انخفض حجم مبيعاته','إبقاء الخط كما هو وتوزيع ثابتته على باقي المنتجات دون تحليل هامش مساهمته','قرار الإيقاف على المساهمة والتكاليف القابلة للتجنب.'])];
   }
   if(sectorKey==='contracting'){
     const contract=rInt(5,30)*1000000, costs=rInt(2,8)*1000000, total=costs+rInt(2,10)*1000000, pct=Math.min(90,Math.round(costs/total*100)), rev=Math.round(contract*pct/100/1000)*1000, bill=rInt(2,9)*100000, ret=[5,10][rInt(0,1)];
     return [mk(3,['مقاولات: احتجاز','مستخلص معتمد '+M(bill)+' واحتجاز '+ret+'%. صافي المستحق قبل أي دفعات/خصومات أخرى؟',M(bill*(1-ret/100)),M(bill),M(bill*(1+ret/100)),M(Math.round(bill*0.8)),'الاحتجاز يخصم من المستخلص ويبقى أصلاً/ذمة حتى شروط الإفراج.']),
     mk(5,['مقاولات: نسبة إنجاز','قيمة عقد '+M(contract)+' وتكاليف منفذة '+M(costs)+' وإجمالي تكلفة متوقعة '+M(total)+'. الإيراد التراكمي التقريبي بنسبة التكلفة؟',M(rev)+' عند إنجاز نحو '+pct+'%',M(contract)+' كاملاً عند توقيع العقد',M(costs)+' بقدر التكاليف فقط دائماً',M(Math.round(contract*0.5))+' نصف العقد دائماً','الإيراد = قيمة العقد × نسبة الإنجاز الموثوقة.']),
-    mk(3,['مقاولات: مستخلصات','إيراد معترف به أكبر من المستخلصات المعتمدة بفارق كبير ومتزايد. دلالته ورقابته؟','أصل عقد/إيراد غير مفوتر يحتاج إثبات إنجاز وقابلية اعتماد وتحصيل، لا ربحاً مؤكداً','كاش إضافي متاح للصرف فوراً','يخفض الاحتجاز تلقائياً','لا يحتاج متابعة ما دام العقد موقعاً','الفجوة بين الإنجاز والفوترة خطر تحصيل واعتماد.']),
-    mk(10,['مقاولات: خسارة عقد','تكلفة إتمام مشروع تجاوزت قيمة العقد المتبقية وأصبح العقد خاسراً إجمالاً. المعالجة والقرار؟','الاعتراف بالخسارة المتوقعة كاملة فوراً وفق المعيار، مع خطة مطالبات/تكلفة وسيولة موثقة','توزيع الخسارة على شهور التنفيذ المتبقية بالتساوي','رفع نسبة الإنجاز لتقديم إيراد يغطي الخسارة','إيقاف تسجيل التكاليف لحين اعتماد مستخلص جديد','العقد المثقل بالخسارة يعترف بخسارته المتوقعة فوراً.'])];
+    mk(3,['مقاولات: مستخلصات','إيراد معترف به أكبر من المستخلصات المعتمدة بفارق كبير ومتزايد. دلالته ورقابته؟','أصل عقد/إيراد غير مفوتر يحتاج إثبات إنجاز وقابلية اعتماد وتحصيل، لا ربحاً مؤكداً','كاش إضافي متاح للصرف فوراً ما دام الإيراد معترفاً به ومثبتاً بنسبة الإنجاز من التكاليف المنفذة','يخفض الاحتجاز المستحق للعميل تلقائياً بقيمة الفارق بين الإيراد والمستخلصات','لا يحتاج متابعة ما دام العقد موقعاً وقيمته تغطي الإيراد المعترف به','الفجوة بين الإنجاز والفوترة خطر تحصيل واعتماد.']),
+    mk(10,['مقاولات: خسارة عقد','تكلفة إتمام مشروع تجاوزت قيمة العقد المتبقية وأصبح العقد خاسراً إجمالاً. المعالجة والقرار؟','الاعتراف بالخسارة المتوقعة كاملة فوراً وفق المعيار، مع خطة مطالبات/تكلفة وسيولة موثقة','توزيع الخسارة المتوقعة على شهور التنفيذ المتبقية بالتساوي حتى لا تهتز نتيجة فترة واحدة','رفع نسبة الإنجاز بتقديم إيراد من فترات لاحقة يغطي الخسارة الآن وتُصحح عند المستخلصات النهائية','إيقاف تسجيل تكاليف الإتمام لحين اعتماد مستخلص جديد يرفع الإيراد المقابل','العقد المثقل بالخسارة يعترف بخسارته المتوقعة فوراً.'])];
   }
   const goods=rInt(300,1200)*1000, freight=Math.round(goods*0.06/1000)*1000, customs=Math.round(goods*0.05/1000)*1000, units=rInt(1000,5000), landed=Math.round((goods+freight+customs)/units), payable=rInt(100,600)*1000, fx=rInt(2,8);
   return [mk(3,['تجارة: تكلفة وصول','بضاعة '+M(goods)+' وشحن '+M(freight)+' وجمارك غير قابلة للاسترداد '+M(customs)+' وعدد '+units.toLocaleString('en-US')+' وحدة. تكلفة وصول الوحدة تقريباً؟',landed+cur,Math.round(goods/units)+cur,Math.round((goods+freight)/units)+cur,Math.round(landed*1.15)+cur,'تكلفة الوصول تشمل الشراء والشحن والجمارك غير القابلة للاسترداد.']),
-  mk(5,['تجارة: فروق عملة','ذمة مورد أجنبي قيمتها بالدفاتر '+M(payable)+' وارتفع سعر الصرف '+fx+'% قبل السداد. الأثر؟','خسارة فروق عملة نحو '+M(payable*fx/100)+' وزيادة الالتزام', 'ربح فروق عملة '+M(payable*fx/100),'لا أثر حتى السداد ولا يعاد تقييم الذمة','تخفيض المخزون بنفس المبلغ دائماً','الذمة النقدية الأجنبية يعاد تقييمها بسعر الإقفال.']),
-  mk(3,['تجارة: اعتماد ودفعة مقدمة','دفعت مقدماً لمورد خارجي ولم تصل البضاعة ولا مستندات الشحن. تصنيف المبلغ؟','دفعات مقدمة للموردين (أصل) ومتابعة مستندات/شحن، لا مخزون ولا مصروف','مخزون فوراً لأن الدفع تم','مصروف شراء في الفترة','تخفيض ذمم موردين أخرى','الدفع قبل الاستلام أصل ومتابعة مستندية.']),
-  mk(10,['تجارة: مخزون بطيء','مخزون بطيء ممول بذمم موردين قصيرة الأجل وهامشه الدفتري جيد لكن دورانه ضعيف. قرار المدير؟','خفض قيمة لصافي القابل للتحقق وخطة تصريف/إيقاف شراء وإعادة جدولة موردين قبل أزمة سيولة','شراء المزيد للحصول على خصم كمية','إبقاء التكلفة لأن الهامش الدفتري جيد','تأجيل سداد الموردين دون اتفاق','الهامش لا يدفع الرواتب؛ الدوران والسيولة وصافي القيمة يحكمون.'])];
+  mk(5,['تجارة: فروق عملة','ذمة مورد أجنبي قيمتها بالدفاتر '+M(payable)+' وارتفع سعر الصرف '+fx+'% قبل السداد. الأثر؟','خسارة فروق عملة نحو '+M(payable*fx/100)+' وزيادة الالتزام', 'ربح فروق عملة '+M(payable*fx/100)+' يخفض الالتزام عند إعادة تقييم الذمة','لا أثر حتى السداد فلا يعاد تقييم الذمة بنتيجة الفترة','تخفيض المخزون بفرق العملة باعتباره من تكلفة البضاعة','الذمة النقدية الأجنبية يعاد تقييمها بسعر الإقفال.']),
+  mk(3,['تجارة: اعتماد ودفعة مقدمة','دفعت مقدماً لمورد خارجي ولم تصل البضاعة ولا مستندات الشحن. تصنيف المبلغ؟','دفعات مقدمة للموردين (أصل) ومتابعة مستندات/شحن، لا مخزون ولا مصروف','مخزون فوراً بمجرد تحويل الدفعة للمورد ولو لم تصل البضاعة بعد','مصروف شراء يحمل على نتيجة الفترة التي تم فيها تحويل الدفعة للمورد الخارجي','تخفيض أرصدة ذمم موردين آخرين بقيمة الدفعة لحين وصول البضاعة ومستندات الشحن','الدفع قبل الاستلام أصل ومتابعة مستندية.']),
+  mk(10,['تجارة: مخزون بطيء','مخزون بطيء ممول بذمم موردين قصيرة الأجل وهامشه الدفتري جيد لكن دورانه ضعيف. قرار مسؤول التوظيف؟','خفض قيمة لصافي القابل للتحقق وخطة تصريف/إيقاف شراء وإعادة جدولة موردين قبل أزمة سيولة','شراء إضافي لخصم كمية يخفض متوسط التكلفة على أن تُصرف بعروض ترويجية في موسم قادم','إبقاء المخزون بتكلفته ما دام هامشه الدفتري جيداً دون نظر لبطء دورانه','تأجيل سداد الموردين من طرف واحد حتى يتحرك المخزون ويتحول لنقدية','الهامش لا يدفع الرواتب؛ الدوران والسيولة وصافي القيمة يحكمون.'])];
 }
 function expSectorQuestionsDistributed(profile){
   // 4 sector slots (bands 3/5/3/10) distributed as evenly as possible over
@@ -2287,7 +5933,7 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
     return {industry:act.industry,sector:act.sector,sectorName:companySector(act.sector).name,total:list.length,correct,pct:list.length?Math.round(correct/list.length*100):null};
   });
   perActivity.forEach(a=>{ if(a.pct!==null&&a.pct<50) gaps.push('ضعيف في نشاط '+a.industry+' ('+a.pct+'% من '+a.total+' سؤال)'); else if(a.pct!==null&&a.pct>=75) reasons.push('قوي في نشاط '+a.industry+' ('+a.pct+'%)'); });
-  if(criteriaPct!==null){ if(criteriaPct>=75)reasons.push('قوي في معايير المدير المقفلة ('+criteriaPct+'%)'); else if(criteriaPct<50)gaps.push('ضعيف في معايير المدير المقفلة ('+criteriaPct+'%) — تدريب مشروط على نظام/معيار الشركة، لا رفض خبرة بذاته'); }
+  if(criteriaPct!==null){ if(criteriaPct>=75)reasons.push('قوي في المتطلبات الإضافية المقفلة للشركة ('+criteriaPct+'%)'); else if(criteriaPct<50)gaps.push('ضعيف في المتطلبات الإضافية المقفلة للشركة ('+criteriaPct+'%) — تدريب مشروط على نظام/معيار الشركة، لا رفض خبرة بذاته'); }
   if(roleKey===rec.roleKey)reasons.push('الدور مطابق للموظف الموصى به للشركة'); else if(!rec.altRoles.includes(roleKey))gaps.push('الدور بعيد عن الموصى به: '+rec.roleName);
   return {fit,label,sectorPct,criteriaPct,sectorName:companyIndustryLabel(company),perActivity,recommendedRole:rec.roleName,recommendedYears:rec.years,reasons,gaps};
 }
@@ -2382,7 +6028,7 @@ function buildExpQuestions(roleKey,profile){
     }); }
   if(profile&&profile.country==='مصر'){qs=qs.map(q=>({...q,q:String(q.q).replace(/ريال/g,'جنيه'),options:q.options.map(o=>String(o).replace(/ريال/g,'جنيه')),why:String(q.why||'').replace(/ريال/g,'جنيه')}));}
   const w=fingerprint.weights;
-  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iMoney=n=>Math.round(n).toLocaleString('en-US')+introCur; qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — بصمة الاختبار '+fingerprint.code+' مقفلة: نواة إلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+iMoney(ctx.sales)+'، نقدية '+iMoney(ctx.cash)+'، مخزون '+iMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+introCur+')، ذمم مدينة '+iMoney(ctx.rec)+'، ذمم دائنة '+iMoney(ctx.pay)+'، حرق شهري '+iMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
+  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iMoney=n=>Math.round(n).toLocaleString('en-US')+introCur; qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — مرجع معايير التقييم '+fingerprint.code+' مقفلة: المحاور الأساسية الإلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+iMoney(ctx.sales)+'، نقدية '+iMoney(ctx.cash)+'، مخزون '+iMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+introCur+')، ذمم مدينة '+iMoney(ctx.rec)+'، ذمم دائنة '+iMoney(ctx.pay)+'، حرق شهري '+iMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
   let scenN=0, pracN=0;
   qs.forEach(q=>{
@@ -2465,7 +6111,7 @@ function expScore(answers,roleKey,profile){
   const meetsClaimed=overall>=expectedOverall && bandPct[claimed]>=exp.band && depth>=exp.depth;
   const gapSteps=EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
   const estimatedLabel=estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
-  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المدّعاة':gapSteps===1?'الأداء أقل بدرجة واحدة من المدّعى — يُعامل بمستوى الخبرة المقاسة لا المدّعاة':'فجوة كبيرة بين المدّعى والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
+  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المعلنة':gapSteps===1?'الأداء أقل بدرجة واحدة من المعلن — يُعامل بمستوى الخبرة المقاسة لا المعلنة':'فجوة كبيرة بين المعلن والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
   const companyFit=companyFitScore(answers,overall,practical,consistency,roleKey,profile);
   const fitScore=companyFit?companyFit.fit:null;
   // Decisive arbiter on experience; low company fit alone never rejects a
@@ -2474,27 +6120,28 @@ function expScore(answers,roleKey,profile){
   const needsFitTraining=baseDecision==='accept'&&fitScore!==null&&fitScore<60;
   const decision=needsFitTraining?'conditional':baseDecision;
   const decisionLabel=baseDecision==='accept'&&needsFitTraining
-    ?'⚠️ قبول من حيث الخبرة مع تدريب مشروط على قطاع/نظام الشركة — ملاءمة الشركة '+fitScore+'%، وإعادة قياس الملاءمة بعد التدريب شرط الاعتماد المستقل'
-    :decision==='accept'?'✅ قبول — معتمد للدور المدّعى بمستوى خبرته المدّعاة'
-    :decision==='conditional'?'⚠️ قبول مشروط — غير معتمد بالخبرة المدّعاة، معتمد فقط بمستوى الخبرة المقاسة ('+estimatedLabel+') أو دور أدنى، وإعادة الاختبار بعد تدريب محدد شرط للترقية للمدّعى'
-    :'❌ رفض — غير معتمد للدور المدّعى ولا لمستوى أدنى بناءً على هذا القياس';
+    ?'⚠️ مناسب من حيث الخبرة بشرط التدريب على قطاع/نظام الشركة — ملاءمة الشركة '+fitScore+'%، وقياس متابعة الملاءمة بعد التدريب شرط الاعتماد المستقل'
+    :decision==='accept'?'✅ مناسب — معتمد للدور المعلن بمستوى خبرته المعلنة'
+    :decision==='conditional'?'⚠️ مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، معتمد فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
+    :'❌ غير مناسب حالياً — غير معتمد للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس';
   if(gapSteps>=2) flags.push(gapLabel);
   return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
 
-// ---- قفل الاختبار: الخروج قبل الانتهاء = رسوب مسجل، والإعادة بإذن المدير ----
+// ---- قفل الاختبار: الخروج قبل الانتهاء = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف ----
 // Exit is recorded as an exit (not a cheating accusation): calls/crashes happen,
 // so the manager can void it by allowing a retest; the exited record stays for audit.
-const TEST_LOCK_WARNING = '🔒 قفل الاختبار: أول ما تبدأ مش هتقدر تخرج ولا تتنقل لحد ما تخلص. لو خرجت من التطبيق أو بدّلت لتطبيق تاني أو قفلت الصفحة قبل الانتهاء، هيتسجل خروج والنتيجة رسوب. الإعادة بعدها بإذن المدير بس. اقفل الإشعارات والمكالمات قبل ما تبدأ.';
+const MANAGER_DECISION_LABEL = v => ({'قبول نهائي':'مناسب نهائياً','قبول مشروط':'مناسب بشرط التدريب','رفض نهائي':'غير مناسب نهائياً'}[v] || v);
+const TEST_LOCK_WARNING = '🔒 تنبيه قبل البدء — قفل التقييم: أول ما تبدأ مش هتقدر تخرج ولا تتنقل لحد ما تخلص. لو خرجت من التطبيق أو بدّلت لتطبيق تاني أو قفلت الصفحة قبل الانتهاء، ستُسجل المحاولة منتهية بالخروج. إعادة التقييم بعدها باعتماد مسؤول التوظيف فقط. اقفل الإشعارات والمكالمات قبل ما تبدأ.';
 function makeExitedExpResult(o){
   const answers=o.answers||[]; const sc=expScore(answers,o.role,o.profile||{});
   const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
-    overall:0,experienceScore:0,fitScore:null,companyFit:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'رسوب — خروج من الاختبار قبل الانتهاء',decision:'reject',
-    decisionLabel:'❌ رسوب — خروج من الاختبار قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 20 ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ الإعادة بإذن المدير فقط.',
+    overall:0,experienceScore:0,fitScore:null,companyFit:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
+    decisionLabel:'❌ محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 20 ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا تقدير خبرة من هذه المحاولة.',
-    flags:['🚪 خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/20 بعد '+exitInfo.answered+' إجابة — رسوب، والإعادة بإذن المدير'].concat(sc.flags||[]),
+    flags:['🚪 خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/20 بعد '+exitInfo.answered+' إجابة — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'].concat(sc.flags||[]),
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
 function makeExitedReadyResult(o){
@@ -2503,7 +6150,7 @@ function makeExitedReadyResult(o){
   const sortedAxes=READY_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:36,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {date:new Date().toISOString().slice(0,10),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
-    confidence:'رسوب — خروج من الاختبار قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ الإعادة بإذن المدير فقط.',
+    confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
 
@@ -2829,7 +6476,7 @@ export default function App() {
     });
     AsyncStorage.getItem('mohasabaInterviewReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setIntHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaCompanyProfile').then(v => { setCompanyReady(true); if (v) { try { const d = JSON.parse(v); if (d && (d.sector || d.activities)) { const acts = companyActivities(d); setCompanyProfile(prev => ({ ...prev, ...d, activities: acts, industry: acts.length ? acts[0].industry : (d.industry || ''), sector: acts.length ? acts[0].sector : (d.sector || 'retail'), onboarded: d.onboarded === true || acts.length > 0 })); } } catch (e) {} } });
-    // قفل الاختبار: جلسة نشطة محفوظة بلا نتيجة = خروج (إغلاق/تحديث) => رسوب مسجل.
+    // قفل الاختبار: جلسة نشطة محفوظة بلا نتيجة = خروج (إغلاق/تحديث) => محاولة منتهية بالخروج مسجلة.
     Promise.all([AsyncStorage.getItem('mohasabaExpVerify'), AsyncStorage.getItem('mohasabaReadiness'), AsyncStorage.getItem('mohasabaActiveTest')]).then(([ev, rv, av]) => {
       let expHist = []; try { const d = JSON.parse(ev); if (Array.isArray(d)) expHist = d; } catch (e) {}
       let readyHist = []; try { const d = JSON.parse(rv); if (Array.isArray(d)) readyHist = d; } catch (e) {}
@@ -3325,7 +6972,7 @@ export default function App() {
   };
   const startReady = () => {
     const lastExit = readyHistory.length && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed;
-    if (lastExit) { Alert.alert('إعادة بإذن المدير', 'آخر قياس اتسجل خروج/رسوب. المدير لازم يأذن بالإعادة من شاشة مؤشر الجاهزية الأول.'); return; }
+    if (lastExit) { Alert.alert('اعتماد إعادة التقييم', 'آخر قياس سُجل محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     confirmTestLock(() => {
       const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
       const order = [];
@@ -3373,25 +7020,25 @@ export default function App() {
   const readyReport = (result) => {
     if (!result) return;
     const axisLines = READY_AXES.map(a => a.name + ': ' + result.axes[a.key].pct + '%').join('\n');
-    const weakLines = result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا نقاط ضعف ظاهرة في هذا القياس';
+    const weakLines = result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا فجوات كفاءة ظاهرة في هذا القياس';
     const planLines = result.sortedKeys.slice(0, 4).map((k, i) => 'الأسبوع ' + (i + 1) + ': ' + READY_AXES.find(a => a.key === k).name + ' (' + result.axes[k].pct + '%)').join('\n');
     const prev = readyHistory.length > 1 ? readyHistory[readyHistory.length - 2] : null;
     const delta = prev ? '\nالمقارنة بالقياس السابق: ' + prev.overall + '% ← ' + result.overall + '% (' + (result.overall - prev.overall >= 0 ? '+' : '') + (result.overall - prev.overall) + ' نقطة)' : '';
-    const summary = '📊 تقرير جاهزية الفريق — محاسبك\nالتاريخ: ' + result.date + (result.exited ? '\n🚪 النتيجة: رسوب — خروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/36 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'أذن بها المدير' : 'بإذن المدير فقط') : '') + '\nالجاهزية العامة: ' + result.overall + '%\nدقة القياس: ' + result.confidence + delta + '\n\nالمحاور:\n' + axisLines + '\n\nأضعف المهارات:\n' + weakLines + '\n\nخطة 30 يوماً:\n' + planLines;
+    const summary = '📊 تقرير قياس الفريق — محاسبك\nالتاريخ: ' + result.date + (result.exited ? '\n🚪 النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/36 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nكفاءة الفريق العامة: ' + result.overall + '%\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + result.axes[a.key].pct + '%"></div></div></td></tr>').join('');
-      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
-        + '<h1>📊 تقرير جاهزية الفريق — محاسبك</h1><p>التاريخ: ' + result.date + ' • طبيعة القياس: ' + esc(result.confidence) + '</p>'
-        + '<div class="big">' + result.overall + '%</div><p>الجاهزية العامة' + esc(delta) + '</p>'
-        + '<table>' + rows + '</table><h2>أضعف المهارات</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
-        + '<h2>خطة 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير قياس الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
+        + '<h1>📊 تقرير قياس الفريق — محاسبك</h1><p>التاريخ: ' + result.date + ' • طبيعة القياس: ' + esc(result.confidence) + '</p>'
+        + '<div class="big">' + result.overall + '%</div><p>كفاءة الفريق العامة' + esc(delta) + '</p>'
+        + '<table>' + rows + '</table><h2>أبرز فجوات الكفاءة</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
+        + '<h2>خطة تطوير فردية — 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
         + '<p>أعد القياس بعد 30 يوماً وقارن قبل/بعد. — محاسبك</p></body></html>';
       const w = window.open('', '_blank');
       if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
-      else Alert.alert('تقرير جاهزية الفريق', summary);
+      else Alert.alert('تقرير قياس الفريق', summary);
     } else {
-      Share.share({ title: 'تقرير جاهزية الفريق', message: summary });
+      Share.share({ title: 'تقرير قياس الفريق', message: summary });
     }
   };
 
@@ -3410,7 +7057,7 @@ export default function App() {
         const answers=intTest.answers; const sc=intScore(answers);
         const weak=answers.filter(x=>!x.correct);
         const sorted=INT_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
-        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على نقاط الضعف':'يحتاج تجهيزاً مركزاً قبل التقديم'};
+        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على فجوات الكفاءة':'يحتاج تجهيزاً مركزاً قبل التقديم'};
         const hist=intHistory.concat([result]).slice(-12);
         setIntHistory(hist); AsyncStorage.setItem('mohasabaInterviewReadiness',JSON.stringify(hist));
         setIntTest({...intTest,done:true,result,picked:null,feedback:null});
@@ -3428,17 +7075,17 @@ export default function App() {
   const intReport=(result)=>{
     if(!result)return;
     const axisLines=INT_AXES.map(a=>a.name+': '+result.axes[a.key].pct+'%').join('\n');
-    const weakLines=result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا نقاط ضعف ظاهرة';
+    const weakLines=result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا فجوات كفاءة ظاهرة';
     const plan=result.sortedKeys.map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+result.axes[k].pct+'%)').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
     const prev=intHistory.length>1?intHistory[intHistory.length-2]:null;
     const delta=prev?'\nالمقارنة بالقياس السابق: '+prev.overall+'% ← '+result.overall+'%':'';
-    const summary='🎤 تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+result.overall+'% — '+result.verdict+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nالمحاور:\n'+axisLines+'\n\nنقاط تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
+    const summary='🎤 تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+result.overall+'% — '+result.verdict+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nمجالات الكفاءة:\n'+axisLines+'\n\nفجوات تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
     if(Platform.OS==='web'&&typeof window!=='undefined'){
       const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
       const rows=INT_AXES.map(a=>'<tr><td>'+a.icon+' '+esc(a.name)+'</td><td><b>'+result.axes[a.key].pct+'%</b></td></tr>').join('');
       const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
        +'<h1>🎤 تقرير جاهزية المقابلة — محاسبك</h1><p>'+result.date+' • '+esc(result.verdict)+'</p><div class="big">'+result.overall+'%</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
-       +'<table>'+rows+'</table><h2>نقاط تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
+       +'<table>'+rows+'</table><h2>فجوات تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
       const w=window.open('','_blank'); if(w){w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);} else Alert.alert('تقرير جاهزية المقابلة',summary);
     } else Share.share({title:'تقرير جاهزية المقابلة',message:summary});
   };
@@ -3463,7 +7110,7 @@ export default function App() {
     if (compareIds.length === 1) {
       const other = expHistory.find((x, xi) => candidateIdOf(x, xi) === compareIds[0]);
       const fp = x => x && x.fingerprint && x.fingerprint.code;
-      if (!fp(h) || !fp(other) || fp(h) !== fp(other)) { Alert.alert('بصمة مختلفة', 'المقارنة العادلة بس بين مرشحين بنفس بصمة الاختبار المقفلة.'); return; }
+      if (!fp(h) || !fp(other) || fp(h) !== fp(other)) { Alert.alert('بصمة مختلفة', 'المقارنة العادلة بس بين مرشحين بنفس مرجع معايير التقييم المقفل.'); return; }
     }
     setCompareIds(compareIds.concat([id]));
   };
@@ -3476,7 +7123,7 @@ export default function App() {
     const nm = (candidateName || aiName || '').trim();
     const normName = x => String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
-    if (blockedExit) { Alert.alert('إعادة بإذن المدير', 'المرشح ده آخر محاولة له اتسجلت خروج/رسوب. افتح ملفه في النتائج وخلي المدير يأذن بالإعادة الأول.'); return; }
+    if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); return; }
     confirmTestLock(() => startExpLocked());
   };
   const startExpLocked = () => {
@@ -3508,7 +7155,7 @@ export default function App() {
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
       const ask = (msg) => (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) ? window.prompt(msg) : null;
-      if (!saved) { const pin=ask('أول مرة: عيّن رقم مدير سري 4-6 أرقام (هيتطلب بعد كده للإذن والحذف وقرار المدير)'); if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); action(); }
+      if (!saved) { const pin=ask('أول مرة: عيّن رقم مدير سري 4-6 أرقام (هيتطلب بعد كده للإذن والحذف وقرار مسؤول التوظيف)'); if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); action(); }
       else { const pin=ask('رقم المدير السري'); if(!pin||hash(pin)!==saved){Alert.alert('رقم المدير','الرقم غلط أو اتلغى — الإجراء ما اتنفذش.');return;} action(); }
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
@@ -3574,7 +7221,7 @@ export default function App() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
   }, [testLocked]);
-  // كشف الخروج: تبديل تطبيق/إخفاء صفحة أثناء اختبار مقفل = رسوب مسجل فوراً.
+  // كشف الخروج: تبديل تطبيق/إخفاء صفحة أثناء اختبار مقفل = محاولة منتهية بالخروج مسجلة فوراً.
   // Native: 'background' فقط (لا 'inactive') عشان المكالمات وشريط الإشعارات ما ترسّبش حد.
   useEffect(() => {
     if (!testLocked) return;
@@ -3590,33 +7237,33 @@ export default function App() {
     if (!result) return;
     const flagLines = result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لا أنماط خطر ظاهرة في هذا الاختبار';
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
-    const summary = '⏱️ تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المدّعى: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • فريق: ' + result.profile.team
-      + (result.fingerprint ? '\n🧬 بصمة الاختبار المقفلة: ' + result.fingerprint.text + '\nلا تُقارن النتائج إلا بين مرشحين بنفس البصمة.' : '')
-      + (result.exited ? '\n🚪 النتيجة: رسوب — خروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'أذن بها المدير' : 'بإذن المدير فقط') : '')
+    const summary = '⏱️ تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • فريق: ' + result.profile.team
+      + (result.fingerprint ? '\n🧬 مرجع معايير التقييم المقفل: ' + result.fingerprint.text + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
+      + (result.exited ? '\n🚪 النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
       + '\n⚖️ نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + (result.decisionLabel || result.verdict)
-      + '\n① مؤشر اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
-      + (result.fitScore !== null && result.fitScore !== undefined ? '\n② مؤشر ملاءمة الشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
-      + (result.estimatedLabel ? '\n📏 سنوات الخبرة المقدرة من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة مدّعاة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
+      + '\n① درجة اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
+      + (result.fitScore !== null && result.fitScore !== undefined ? '\n② درجة الملاءمة للشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
+      + (result.estimatedLabel ? '\n📏 سنوات المستوى المُقاس من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة معلنة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
       + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • أنشطة: ' + companyIndustryLabel(result.profile.company) + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
-      + (result.companyFit && result.companyFit.perActivity && result.companyFit.perActivity.length ? '\n🏢 ملاءمة كل نشاط: ' + result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ') : '')
-      + (result.companyFit ? '\n🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + result.companyFit.label + ' • سيناريوهات القطاع: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')' + (result.companyFit.reasons.length ? '\nنقاط ملاءمة: ' + result.companyFit.reasons.join('؛ ') : '') + (result.companyFit.gaps.length ? '\nفجوات ملاءمة: ' + result.companyFit.gaps.join('؛ ') : '') : '')
+      + (result.companyFit && result.companyFit.perActivity && result.companyFit.perActivity.length ? '\n🏢 الملاءمة حسب النشاط: ' + result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ') : '')
+      + (result.companyFit ? '\n🎯 ② درجة الملاءمة للشركة: ' + result.companyFit.fit + '% — ' + result.companyFit.label + ' • سيناريوهات القطاع: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')' + (result.companyFit.reasons.length ? '\nنقاط ملاءمة: ' + result.companyFit.reasons.join('؛ ') : '') + (result.companyFit.gaps.length ? '\nفجوات ملاءمة: ' + result.companyFit.gaps.join('؛ ') : '') : '')
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
       + '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية'
-      + (result.fingerprint ? '\n🎛️ معايير المدير المقفلة (حد أقصى 3، 20%): [' + (result.fingerprint.criteria.join(' + ') || 'لا معايير إضافية — عادت نسبتها للنواة') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار' : '')
-      + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nنقاط ضعف كشفها الاختبار:\n' + verifyLines
-      + (result.managerDecision ? '\n👔 قرار المدير النهائي: ' + result.managerDecision + (result.managerNote ? ' — ' + result.managerNote : '') : '\n👔 قرار المدير النهائي: لم يُحفظ بعد')
+      + (result.fingerprint ? '\n🎛️ المتطلبات الإضافية المقفلة للشركة (حد أقصى 3، 20%): [' + (result.fingerprint.criteria.join(' + ') || 'لا معايير إضافية — عادت نسبتها للنواة') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار' : '')
+      + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nفجوات الكفاءة التي كشفها التقييم:\n' + verifyLines
+      + (result.managerDecision ? '\n👔 قرار مسؤول التوظيف النهائي: ' + MANAGER_DECISION_LABEL(result.managerDecision) + (result.managerNote ? ' — ' + result.managerNote : '') : '\n👔 قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
       + '\n🛠️ المهمة العملية بمستندات: ' + result.practical + '%'
-      + '\n\n⚖️ هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: قبول مبدئي، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض مبدئي — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
+      + '\n\n⚖️ هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب بالمستوى المُقاس، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const rows = [['عمق السلاسل', result.depth], ['الاتساق الداخلي', result.consistency], ['الواقعية الرقمية', result.realism], ['الأداء العملي', result.practical]].map(r => '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#b45309;height:12px;border-radius:99px;width:' + r[1] + '%"></div></div></td></tr>').join('');
       const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير التحقق من خبرة الدور</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#92400e}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#b45309;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
         + '<h1>⏱️ تقرير التحقق من خبرة الدور — محاسبك</h1><p><b>المرشح: ' + esc(result.candidateName || 'مرشح بدون اسم') + '</b></p><p>' + result.date + ' • الدور: ' + esc(result.roleName) + ' • ' + esc(result.verdict) + '</p>'
-        + (result.fingerprint ? '<div style="background:#f5f3ff;border:2px solid #7c3aed;border-radius:14px;padding:16px;margin:14px 0"><b>🧬 بصمة الاختبار المقفلة</b><br>' + esc(result.fingerprint.text) + '<br>لا تُقارن النتائج إلا بين مرشحين بنفس البصمة.</div>' : '')
-        + '<div class="big">' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '%</div><p><b>① مؤشر اتساق الخبرة (النواة الإلزامية)</b>' + (result.fitScore !== null && result.fitScore !== undefined ? ' • <b>② مؤشر ملاءمة الشركة: ' + result.fitScore + '%</b> (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير ' + result.criteriaPct + '%' : '') + ')' : '') + '</p>' + (result.estimatedLabel ? '<div style="background:#fff7ed;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>📏 سنوات الخبرة المقدرة من إجاباته: ' + esc(result.estimatedLabel) + ' تقريباً</b><br>مقابل خبرة مدّعاة: ' + esc(result.claimedLabel) + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '<br>' + esc(result.gapLabel) + '<br>درجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%</div>' : '') + '<p>مؤشر اتساق الخبرة • انتهى الوقت في ' + result.timeouts + ' سؤالاً • متوسط الإجابة ' + result.avgTime + ' ثانية</p>'
-        + (result.companyFit ? '<div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:14px;padding:16px;margin:14px 0"><b>🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + esc(result.companyFit.label) + '</b><br>الشركة: ' + esc((result.profile.company.name || 'بدون اسم') + ' • ' + result.companyFit.sectorName + ' • ' + result.profile.company.size) + (result.companyFit.perActivity && result.companyFit.perActivity.length ? '<br>ملاءمة كل نشاط: ' + esc(result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ')) : '') + '<br>سيناريوهات الأنشطة: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + esc(result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')') + (result.companyFit.gaps.length ? '<br>فجوات: ' + esc(result.companyFit.gaps.join('؛ ')) : '') + '</div>' : '')
-        + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>نقاط ضعف كشفها الاختبار</h2><pre>' + esc(verifyLines) + '</pre>'
+        + (result.fingerprint ? '<div style="background:#f5f3ff;border:2px solid #7c3aed;border-radius:14px;padding:16px;margin:14px 0"><b>🧬 مرجع معايير التقييم المقفل</b><br>' + esc(result.fingerprint.text) + '<br>لا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.</div>' : '')
+        + '<div class="big">' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '%</div><p><b>① درجة اتساق الخبرة (النواة الإلزامية)</b>' + (result.fitScore !== null && result.fitScore !== undefined ? ' • <b>② درجة الملاءمة للشركة: ' + result.fitScore + '%</b> (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير ' + result.criteriaPct + '%' : '') + ')' : '') + '</p>' + (result.estimatedLabel ? '<div style="background:#fff7ed;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>📏 سنوات المستوى المُقاس من إجاباته: ' + esc(result.estimatedLabel) + ' تقريباً</b><br>مقابل خبرة معلنة: ' + esc(result.claimedLabel) + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '<br>' + esc(result.gapLabel) + '<br>درجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%</div>' : '') + '<p>درجة اتساق الخبرة • انتهى الوقت في ' + result.timeouts + ' سؤالاً • متوسط الإجابة ' + result.avgTime + ' ثانية</p>'
+        + (result.companyFit ? '<div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:14px;padding:16px;margin:14px 0"><b>🎯 ② درجة الملاءمة للشركة: ' + result.companyFit.fit + '% — ' + esc(result.companyFit.label) + '</b><br>الشركة: ' + esc((result.profile.company.name || 'بدون اسم') + ' • ' + result.companyFit.sectorName + ' • ' + result.profile.company.size) + (result.companyFit.perActivity && result.companyFit.perActivity.length ? '<br>الملاءمة حسب النشاط: ' + esc(result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ')) : '') + '<br>سيناريوهات الأنشطة: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + esc(result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')') + (result.companyFit.gaps.length ? '<br>فجوات: ' + esc(result.companyFit.gaps.join('؛ ')) : '') + '</div>' : '')
+        + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>فجوات الكفاءة التي كشفها التقييم</h2><pre>' + esc(verifyLines) + '</pre>'
         + '<div style="background:#fef3c7;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>⚖️ نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + esc(result.decisionLabel || result.verdict) + '</b></div><p>هذا تقرير فرز تشخيصي قبل المعايرة الميدانية، ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. — محاسبك</p></body></html>';
       const w = window.open('', '_blank');
       if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
@@ -3667,7 +7314,7 @@ export default function App() {
   );
   const MoreToggle = ({ open, onPress }) => (
     <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', paddingVertical: 16 }]} onPress={onPress} accessibilityRole='button'>
-      <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'اخفي الحاجات التانية ▲' : 'دوس هنا لو عاوز حاجات تانية ▼'}</Text>
+      <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'إخفاء الخيارات الإضافية ▲' : 'خيارات إضافية ▼'}</Text>
     </TouchableOpacity>
   );
   // اختيار أنشطة الشركة: ممكن كذا نشاط سوا (لوجستيات + غذائية + مقاولات)
@@ -3692,7 +7339,7 @@ export default function App() {
           </View>
         )}
         <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setCompanyDrop(open ? null : dropKey)} accessibilityRole='button'>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{acts.length ? 'أنشطة شركتي (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'دوس هنا واختار نشاط شركتك أو أنشطتها'}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{acts.length ? 'مجالات نشاط الشركة (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'اختر مجال نشاط شركتك أو مجالاتها'}</Text>
           <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
         </TouchableOpacity>
         <Text style={styles.meta}>{'دي فئات عامة واسعة — اختار الأقرب لشغل شركتك، والشركة ممكن تشتغل في كذا فئة سوا فاختارهم كلهم (لحد ' + COMPANY_MAX_ACTIVITIES + '). أسئلة الاختبار هتتوزع عليهم، وكل فئة هيطلع لها درجة ملاءمة لوحدها.'}</Text>
@@ -3724,7 +7371,7 @@ export default function App() {
             <Text style={{ fontSize: 26, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{'محاسبك'}</Text>
             <TouchableOpacity style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 999, padding: 10 }} onPress={() => saveSettings({ dark: !dark })}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
           </View>
-          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 22 }]}>{'عاوز تعمل إيه النهاردة؟\nاكتشاف الضعف قبل ما نقع فيه'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 22 }]}>{'اختر مسارك\nاكتشاف الضعف قبل ما نقع فيه'}</Text>
           <Text style={[styles.meta, { fontSize: 16 }]}>{'اختر حاجة واحدة بس. الزرار الملون يتداس، والكلام العادي يتقري بس.'}</Text>
         </View></FadeIn>
       )}
@@ -3737,16 +7384,16 @@ export default function App() {
 
       {tab === 'home' && (
         <FadeIn delay={80}><View>
-          <ChoiceCard num={'🎯'} icon={'🧮'} title={'قياس المحاسبين'} sub={'مقابلة مرشح جديد، أو قياس فريقك الحالي — دوس واختار جوه'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('measure'); }} />
-          <HubCard icon={'📚'} title={'أطوّر نفسي'} sub={'اتعلم وجهّز نفسك لمقابلة شغل'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} accent={'#db2777'} />
+          <ChoiceCard num={'🎯'} icon={'🧮'} title={'مركز تقييم الكفاءات'} sub={'تقييم مرشح للتوظيف، أو قياس كفاءة فريقك الحالي'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('measure'); }} />
+          <HubCard icon={'📚'} title={'تطويري المهني'} sub={'التعلّم والاستعداد لمقابلة شغل'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} accent={'#db2777'} />
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
             <View style={{ marginTop: 14 }}>
-              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={'مجال الشركة وحجمها — عشان الاختبار يناسبها'} onPress={() => setTab('company')} accent={'#4f46e5'} />
-              <HubCard icon={'🗂️'} title={'النتائج اللي فاتت'} sub={expHistory.length ? 'آخر قرار: ' + (expHistory[expHistory.length - 1].candidateName || expHistory[expHistory.length - 1].roleName) + ' • ' + expHistory[expHistory.length - 1].overall + '%' : 'لسه مفيش نتائج'} onPress={() => setTab('people')} />
-              <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
-              <HubCard icon={'🎤'} title={'أجهّز لمقابلة'} sub={'تدريب على أسئلة المقابلة وخطة 14 يوم'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
-              <HubCard icon={'⚙️'} title={'حسابي والأدوات'} sub={'إعدادات وحاسبات'} onPress={() => setTab('settings')} />
+              <HubCard icon={'🏢'} title={'ملف الشركة'} sub={'مجال الشركة وحجمها — عشان الاختبار يناسبها'} onPress={() => setTab('company')} accent={'#4f46e5'} />
+              <HubCard icon={'🗂️'} title={'التقارير السابقة'} sub={expHistory.length ? 'آخر توصية: ' + (expHistory[expHistory.length - 1].candidateName || expHistory[expHistory.length - 1].roleName) + ' • ' + expHistory[expHistory.length - 1].overall + '%' : 'لسه مفيش تقارير'} onPress={() => setTab('people')} />
+              <HubCard icon={'⏱️'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
+              <HubCard icon={'🎤'} title={'محاكاة مقابلة'} sub={'تدريب على أسئلة المقابلة وخطة 14 يوم'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+              <HubCard icon={'⚙️'} title={'حسابي والأدوات'} sub={'إعدادات وأدوات حسابية'} onPress={() => setTab('settings')} />
             </View>
           )}
         </View></FadeIn>
@@ -3754,7 +7401,7 @@ export default function App() {
 
       {tab === 'measure' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'🎯 قياس المحاسبين'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'🎯 مركز تقييم الكفاءات'}</Text>
           {!companyReady ? (<View style={styles.card}><Text style={styles.body}>{'⏳ بنجهّز ملف شركتك…'}</Text></View>) : !companyProfile.onboarded ? (
             <View>
               <Text style={[styles.meta, { fontSize: 16 }]}>{'أول مرة بس: عرّفنا بشركتك ونشاطها، عشان كل اختبار بعد كده يبقى على مقاس شركتك. الشركة ممكن تشتغل في كذا نشاط سوا.'}</Text>
@@ -3766,10 +7413,10 @@ export default function App() {
                 <Text style={styles.stepTitle}>{'نشاط الشركة — اختار واحد أو أكتر'}</Text>
                 <ActivityPicker dropKey={'onboardActivities'} />
               </View>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: companyActivities(companyProfile).length ? '#16a34a' : '#9ca3af', paddingVertical: 18 }]} onPress={() => { if (!companyActivities(companyProfile).length) { Alert.alert('اختار نشاطاً', 'اختار نشاط شركتك أو أنشطتها الأول، وبعدين كمّل.'); return; } saveCompanyProfile({ onboarded: true }); setCompanyDrop(null); }} accessibilityRole='button'>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: companyActivities(companyProfile).length ? '#16a34a' : '#9ca3af', paddingVertical: 18 }]} onPress={() => { if (!companyActivities(companyProfile).length) { Alert.alert('اختار نشاطاً', 'اختار مجال نشاط شركتك أو مجالاتها الأول، وبعدين كمّل.'); return; } saveCompanyProfile({ onboarded: true }); setCompanyDrop(null); }} accessibilityRole='button'>
                 <Text style={[styles.btnTxt, { fontSize: 18 }]}>{'حفظ والمتابعة ‹'}</Text>
               </TouchableOpacity>
-              <Text style={styles.meta}>{'تقدر تعدّل الأنشطة أي وقت من «ملف شركتي»، والتعديل بيغيّر أسئلة الاختبارات اللي جاية بس.'}</Text>
+              <Text style={styles.meta}>{'تقدر تعدّل الأنشطة أي وقت من «ملف الشركة»، والتعديل بيغيّر أسئلة الاختبارات اللي جاية بس.'}</Text>
             </View>
           ) : (
             <View>
@@ -3777,19 +7424,19 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'🏢 ' + (companyProfile.name || 'شركتي')}</Text>
                 <Text style={styles.body}>{'أنشطتها: ' + companyIndustryLabel(companyProfile)}</Text>
                 <View style={{ alignSelf: 'flex-start', backgroundColor: '#4f46e5', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, marginTop: 4 }}>
-                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{'دوس هنا لتعديل الشركة ‹'}</Text>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{'تعديل ملف الشركة ‹'}</Text>
                 </View>
               </TouchableOpacity>
-              <Text style={[styles.cardTitle, { fontSize: 22, marginTop: 16 }]}>{'محتاج إيه؟'}</Text>
-              <ChoiceCard num={'١'} icon={'👔'} title={'مقابلة — أوظّف محاسب جديد'} sub={'حط سيرته، اختبره بأسئلة على أنشطة شركتك، وخد قرار: يتقبل ولا لا'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
-              <ChoiceCard num={'٢'} icon={'👥'} title={'أقيس فريقي الحالي'} sub={'اعرف مستوى كل واحد وخطة تحسين 30 يوم وإعادة قياس'} color={'#4f46e5'} onPress={() => setTab('ready')} />
+              <Text style={[styles.cardTitle, { fontSize: 22, marginTop: 16 }]}>{'اختر المسار'}</Text>
+              <ChoiceCard num={'١'} icon={'👔'} title={'تقييم مرشح للتوظيف'} sub={'حط سيرته، اختبره بأسئلة على مجالات نشاط شركتك، وخد توصية فرز'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
+              <ChoiceCard num={'٢'} icon={'👥'} title={'قياس كفاءة الفريق'} sub={'اعرف مستوى كل واحد وخطة تطوير فردية 30 يوماً وقياس متابعة'} color={'#4f46e5'} onPress={() => setTab('ready')} />
               <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
               {showMoreMeasure && (
                 <View style={{ marginTop: 14 }}>
-                  <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
-                  <HubCard icon={'🎤'} title={'أجهّز نفسي لمقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+                  <HubCard icon={'⏱️'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
+                  <HubCard icon={'🎤'} title={'محاكاة مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
                   <View style={styles.card}>
-                    <Text style={styles.cardTitle}>{'النتائج المحفوظة'}</Text>
+                    <Text style={styles.cardTitle}>{'التقارير المحفوظة'}</Text>
                     <Text style={styles.body}>{'قرارات توظيف: ' + expHistory.length + ' • تقييمات فريق: ' + readyHistory.length + ' • تدريبات مقابلة: ' + intHistory.length}</Text>
                   </View>
                 </View>
@@ -3801,27 +7448,27 @@ export default function App() {
 
       {tab === 'people' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{appRole === 'manager' ? '👥 المرشحون والفريق' : '👥 ملفي ونتائجي'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{appRole === 'manager' ? '👥 المرشحون والموظفون' : '👥 ملفي ونتائجي'}</Text>
           {appRole === 'manager' ? (
             <View>
               <TouchableOpacity style={[styles.btn, { padding: 16 }]} onPress={() => { resetCandidateForm(); requireCompany('aiCandidate'); }}><Text style={styles.btnTxt}>{'＋ مرشح جديد'}</Text></TouchableOpacity>
-              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companyIndustryLabel(companyProfile) + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
+              <HubCard icon={'🏢'} title={'ملف الشركة'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companyIndustryLabel(companyProfile) + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
               <Text style={styles.sectionTitle}>{'المسار الأول — مرشحون جدد'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => setShowArchivedCandidates(!showArchivedCandidates)}><Text style={styles.btnGhostTxt}>{showArchivedCandidates ? 'إخفاء المؤرشفين' : 'إظهار المؤرشفين'}</Text></TouchableOpacity>
               {compareIds.length === 2 && (() => { const pair = compareIds.map(id => expHistory.find((x, xi) => candidateIdOf(x, xi) === id)).filter(Boolean); return pair.length === 2 ? (
                 <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}>
-                  <Text style={styles.cardTitle}>{'⚖️ مقارنة مرشحين — نفس بصمة الاختبار ' + (pair[0].fingerprint ? pair[0].fingerprint.code : '')}</Text>
-                  {pair.map((h, i) => <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': اتساق ' + h.overall + '% • ملاءمة ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • عملي ' + h.practical + '% • خبرة مقدرة ' + (h.estimatedLabel || '—') + ' • حكم البرنامج ' + (h.decision === 'accept' ? 'قبول' : h.decision === 'conditional' ? 'قبول مشروط' : 'رفض') + ' • قرار المدير ' + (h.managerDecision || 'لم يُحفظ')}</Text>)}
+                  <Text style={styles.cardTitle}>{'⚖️ مقارنة مرشحين — نفس مرجع معايير التقييم ' + (pair[0].fingerprint ? pair[0].fingerprint.code : '')}</Text>
+                  {pair.map((h, i) => <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': اتساق ' + h.overall + '% • ملاءمة ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • عملي ' + h.practical + '% • مستوى مُقاس ' + (h.estimatedLabel || '—') + ' • توصية الفرز ' + (h.decision === 'accept' ? 'مناسب' : h.decision === 'conditional' ? 'مناسب بشرط التدريب' : 'غير مناسب حالياً') + ' • قرار مسؤول التوظيف ' + (h.managerDecision ? MANAGER_DECISION_LABEL(h.managerDecision) : 'لم يُحفظ')}</Text>)}
                   <TouchableOpacity style={styles.btnGhost} onPress={() => setCompareIds([])}><Text style={styles.btnGhostTxt}>{'إلغاء المقارنة'}</Text></TouchableOpacity>
                 </View>) : null; })()}
               {expHistory.filter(h => showArchivedCandidates || !h.archived).length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد — ابدأ أول مقابلة وسيظهر الحكم هنا.'}</Text></View>
                 : expHistory.map((h, i) => ({ h, i })).filter(x => showArchivedCandidates || !x.h.archived).slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
                   <View key={id} style={[styles.card, h.archived && { opacity: 0.55 }]}>
                     <TouchableOpacity onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); setTab('candidateDetail'); }}>
-                      <Text style={styles.cardTitle}>{(h.exited ? '🚪 رسوب — خروج' : h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
-                      {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير')}</Text>}
-                      <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مقدرة: ' + h.estimatedLabel + ' / مدّعاة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' : '') + (h.fingerprint ? ' • ' + h.fingerprint.code : '') + (h.managerDecision ? ' • قرار المدير: ' + h.managerDecision : ' • قرار المدير: لم يُحفظ')}</Text>
-                      <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'دوس هنا — افتح ملف المرشح ‹'}</Text>
+                      <Text style={styles.cardTitle}>{(h.exited ? '🚪 محاولة منتهية بالخروج' : h.decision === 'accept' ? '✅ مناسب' : h.decision === 'conditional' ? '⚠️ مناسب بشرط التدريب' : h.decision === 'reject' ? '❌ غير مناسب حالياً' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
+                      {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم')}</Text>}
+                      <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مُقاس: ' + h.estimatedLabel + ' / معلنة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' : '') + (h.fingerprint ? ' • ' + h.fingerprint.code : '') + (h.managerDecision ? ' • قرار مسؤول التوظيف: ' + MANAGER_DECISION_LABEL(h.managerDecision) : ' • قرار مسؤول التوظيف: لم يُحفظ')}</Text>
+                      <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'افتح ملف المرشح ‹'}</Text>
                     </TouchableOpacity>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                       <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
@@ -3832,7 +7479,7 @@ export default function App() {
                     </View>
                   </View>); })}
               <Text style={styles.sectionTitle}>{'المسار الثاني — الموظفون الحاليون'}</Text>
-              <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق وخطة 30 يوماً'} sub={lastReady ? 'الجاهزية الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس فريق'} onPress={() => setTab('ready')} />
+              <HubCard icon={'📊'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30 يوماً'} sub={lastReady ? 'كفاءة الفريق الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
             </View>
           ) : (
             <View>
@@ -3843,52 +7490,52 @@ export default function App() {
                 <Text style={styles.body}>{'جاهزية الفريق/التشخيص: ' + (lastReady ? lastReady.overall + '%' : 'لم تُقَس بعد')}</Text>
                 <Text style={styles.body}>{'قياسات التحقق من الخبرة: ' + expHistory.length}</Text>
               </View>
-              <HubCard icon={'🎤'} title={'أعد قياس جاهزية المقابلة'} sub={'قارن قبل/بعد وشوف تقدمك'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
-              <HubCard icon={'📚'} title={'أكمل التعلّم'} sub={'خطوة النهاردة: ' + nextLesson.title} onPress={() => setTab('edu')} />
+              <HubCard icon={'🎤'} title={'قياس متابعة — محاكاة مقابلة'} sub={'قارن خط الأساس بقياس المتابعة وشوف تقدمك'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+              <HubCard icon={'📚'} title={'متابعة التعلّم'} sub={'خطوة النهاردة: ' + nextLesson.title} onPress={() => setTab('edu')} />
             </View>
           )}
         </View></FadeIn>
       )}
 
 
-      {tab === 'candidateDetail' && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === selectedCandidateId); const h = idx >= 0 ? expHistory[idx] : null; if (!h) return (<FadeIn><View><Text style={styles.cardTitle}>{'المرشح مش موجود'}</Text><TouchableOpacity style={styles.btn} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للنتائج'}</Text></TouchableOpacity></View></FadeIn>); const id = candidateIdOf(h, idx); return (
+      {tab === 'candidateDetail' && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === selectedCandidateId); const h = idx >= 0 ? expHistory[idx] : null; if (!h) return (<FadeIn><View><Text style={styles.cardTitle}>{'المرشح مش موجود'}</Text><TouchableOpacity style={styles.btn} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity></View></FadeIn>); const id = candidateIdOf(h, idx); return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👤 ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
           <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (h.fingerprint ? ' • بصمة ' + h.fingerprint.code : '') + (h.archived ? ' • مؤرشف' : '')}</Text>
           <View style={[styles.card, { alignItems: 'center' }]}>
-            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? '🚪 رسوب' : h.overall + '%'}</Text>
-            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير فقط')}</Text>}
-            <Text style={styles.cardTitle}>{'① اتساق الخبرة'}</Text>
+            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? '🚪 خروج' : h.overall + '%'}</Text>
+            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد مسؤول التوظيف فقط')}</Text>}
+            <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
             <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • 🛠️ المهمة العملية بمستندات: ' + h.practical + '%'}</Text>
-            <Text style={styles.body}>{'خبرة مقدرة: ' + (h.estimatedLabel || '—') + ' / مدّعاة: ' + (h.claimedLabel || '—')}</Text>
+            <Text style={styles.body}>{'مستوى مُقاس: ' + (h.estimatedLabel || '—') + ' / معلنة: ' + (h.claimedLabel || '—')}</Text>
             {h.fingerprint && <Text style={styles.meta}>{'🧬 ' + h.fingerprint.text}</Text>}
-            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'ادعاءات السيرة: ' + h.claims.join(' • ')}</Text>}
+            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
           </View>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{'👔 قرار المدير النهائي'}</Text>
-            <Text style={styles.meta}>{'حكم البرنامج فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
+            <Text style={styles.cardTitle}>{'👔 قرار مسؤول التوظيف النهائي'}</Text>
+            <Text style={styles.meta}>{'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-              {['قبول نهائي', 'قبول مشروط', 'رفض نهائي', 'انتظار'].map(v => (
-                <TouchableOpacity key={v} style={[styles.chip, h.managerDecision === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
-                  <Text style={[styles.chipTxt, h.managerDecision === v && styles.chipTxtActive]}>{v}</Text>
+              {['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'].map(v => (
+                <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
+                  <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
                 </TouchableOpacity>))}
             </View>
-            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={setManagerNoteDraft} placeholder={'ملاحظة المدير (اختياري)'} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => { updateCandidate(id, { managerNote: managerNoteDraft.trim() }); Alert.alert('اتحفظ', 'قرار المدير وملاحظته اتحفظوا مع المرشح.'); }}><Text style={styles.btnTxt}>{'حفظ قرار المدير'}</Text></TouchableOpacity>
+            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={setManagerNoteDraft} placeholder={'ملاحظة مسؤول التوظيف (اختياري)'} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => { updateCandidate(id, { managerNote: managerNoteDraft.trim() }); Alert.alert('اتحفظ', 'قرار مسؤول التوظيف وملاحظته اتحفظوا مع المرشح.'); }}><Text style={styles.btnTxt}>{'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
           </View>
-          {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة الاختبار'}</Text></TouchableOpacity>}
-          {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة الاختبار (بإذن المدير)'}</Text></TouchableOpacity>}
-          <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
+          {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'👔 أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>}
+          {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>}
+          <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'🖨️ تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
           <TouchableOpacity style={styles.btnGhost} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للنتائج'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
         </View></FadeIn>); })()}
 
       {tab === 'company' && (() => { const rec = companyRecommendation(companyProfile); const sec = rec.sector; return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🏢 ملف الشركة'}</Text>
-          <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد أنشطة شركتك (ممكن كذا نشاط سوا) وحجمها وأنظمتها، وهنوصي بالموظف المناسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
+          <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد مجالات نشاط شركتك (ممكن كذا نشاط سوا) وحجمها وأنظمتها، وهنوصي بالملف المهني الأنسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
             <Text style={styles.meta}>{'الاسم هو الحاجة الوحيدة اللي بتتكتب — كل اللي بعده اختيار من قوائم.'}</Text>
@@ -3955,26 +7602,26 @@ export default function App() {
             )}
           </View>
           <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
-            <Text style={styles.cardTitle}>{'🎯 الموظف المناسب لشركتك'}</Text>
+            <Text style={styles.cardTitle}>{'🎯 الملف المهني الأنسب لشركتك'}</Text>
             <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#c7d2fe' : '#3730a3', marginTop: 8 }}>{rec.roleName + ' • خبرة ' + rec.years + (rec.team !== 'لا فريق' ? ' • فريق ' + rec.team : '')}</Text>
             <Text style={styles.body}>{rec.profileText}</Text>
-            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في أنشطة شركتك'}</Text>
+            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في مجالات نشاط شركتك'}</Text>
             {rec.skills.map((x, i) => <Text key={i} style={styles.body}>{'• ' + x}</Text>)}
             <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مخاطر القطاع اللي الاختبار بيركز عليها'}</Text>
             {rec.risks.map((x, i) => <Text key={i} style={styles.body}>{'⚠️ ' + x}</Text>)}
             <Text style={[styles.body, { fontWeight: '800', color: '#4f46e5' }]}>{rec.weighting}</Text>
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: ['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(companySizeRange(companyProfile.size)) || ['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(companyBranchesRange(companyProfile.branches)) ? 'كبيرة / فروع متعددة' : ['1–10 موظفين','11–50 موظفاً'].includes(companySizeRange(companyProfile.size)) ? 'صغيرة' : 'متوسطة', team: rec.team, erp: ['SAP','Oracle','Odoo'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
-              <Text style={styles.btnTxt}>{'⏱️ اختبر مرشحاً بأسئلة أنشطة شركتي'}</Text>
+              <Text style={styles.btnTxt}>{'⏱️ اختبر مرشحاً بأسئلة مجالات نشاط الشركة'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.btnGhost} onPress={() => { resetCandidateForm(); requireCompany('aiCandidate'); }}><Text style={styles.btnGhostTxt}>{'🤖 مرشح جديد بسيرته الذاتية'}</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.btnGhost} onPress={() => { resetCandidateForm(); requireCompany('aiCandidate'); }}><Text style={styles.btnGhostTxt}>{'📄 مرشح جديد من السيرة الذاتية'}</Text></TouchableOpacity>
           </View>
           <Text style={styles.meta}>{'ملف الشركة محفوظ على جهازك، وبيظهر في تقرير كل مرشح مع درجة ملاءمة لكل نشاط من أنشطتك. التوصية إرشادية وتتظبط بحجم الشركة وأنظمتها.'}</Text>
         </View></FadeIn>); })()}
 
       {tab === 'aiCandidate' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👔 أوظّف محاسب جديد'}</Text>
-          <Text style={[styles.meta, { fontSize: 16 }]}>{'حط سيرة الشخص هنا، وهنطلع منها اسمه وخبرته ونجهز له اختبار على قد خبرته.'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👔 تقييم مرشح للتوظيف'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'حط سيرة الشخص هنا، وهنطلع منها اسمه وخبرته ونجهز له تقييماً على قد خبرته.'}</Text>
           <View style={styles.card}>
             <Text style={styles.meta}>{'مش محتاج تكتب حاجة — اختر ملف السيرة بس.'}</Text>
             {aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
@@ -3998,33 +7645,33 @@ export default function App() {
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '☑️' : '⬜'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة تتحلل عشان نجهز الاختبار.'}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة تتحلل عشان نجهز التقييم.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
-              if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
+              if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); return; }
               if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة على جهازك أولاً.'); return; }
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               const det = applyDetectedCv(cleanCv) || aiDetected || {};
               const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => cleanCv.toLowerCase().includes(x.toLowerCase().replace(' متقدم','')) || cleanCv.includes(x));
               const claims = [];
-              if (det.roleLabel) claims.push('الدور المدّعى: ' + det.roleLabel);
-              if (det.yearsNum !== null && det.yearsNum !== undefined) claims.push('سنوات الخبرة المدّعاة: ' + det.yearsNum);
+              if (det.roleLabel) claims.push('الدور المعلن: ' + det.roleLabel);
+              if (det.yearsNum !== null && det.yearsNum !== undefined) claims.push('سنوات الخبرة المعلنة: ' + det.yearsNum);
               if (det.country) claims.push('دولة الخبرة: ' + det.country);
-              if (det.erp) claims.push('النظام المدّعى: ' + det.erp);
+              if (det.erp) claims.push('النظام المعلن: ' + det.erp);
               systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) claims.push('نظام مذكور في السيرة: ' + x); });
-              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => { if (cleanCv.includes(k) && !claims.some(c => c.includes(label))) claims.push('مهارة مدّعاة: ' + label); });
+              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => { if (cleanCv.includes(k) && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label); });
               if (aiFocus.trim()) claims.push('تركيز المدير: ' + aiFocus.trim());
-              setAiClaims(claims.length ? claims : ['ادعاءات عامة من السيرة — الاختبار سيتحقق من الدور والخبرة المستخرجين']);
+              setAiClaims(claims.length ? claims : ['نقاط تحقق عامة من السيرة — التقييم سيتحقق من الدور والخبرة المستخرجين']);
             }}>
               <Text style={styles.btnTxt}>{'جهّز الاختبار'}</Text>
             </TouchableOpacity>
           </View>
           {Array.isArray(aiClaims) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
-              <Text style={styles.cardTitle}>{'✅ الادعاءات المستخرجة من السيرة — الاختبار جاهز'}</Text>
+              <Text style={styles.cardTitle}>{'✅ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز'}</Text>
               {aiClaims.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}
-              <Text style={styles.meta}>{'الاختبار 20 سؤال بوقت: نواة إلزامية + أنشطة شركتك + معاييرك المقفلة، وفيه مهمة عملية بمستندات. الحكم وقرار المدير بيتحفظوا في النتائج.'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'دوس هنا — ابدأ اختبار المرشح ‹'}</Text></TouchableOpacity>
+              <Text style={styles.meta}>{'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة، وفيه محاكاة مهمة عمل بمستندات. توصية الفرز وقرار مسؤول التوظيف يُحفظان في التقارير.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
         </View></FadeIn>
@@ -4032,8 +7679,8 @@ export default function App() {
 
       {tab === 'ready' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📊 مؤشر جاهزية الفريق'}</Text>
-          <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة 30 يوماً وإعادة قياس، بلا أحكام توظيف.'}</Text></View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📊 قياس كفاءة الفريق'}</Text>
+          <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة تطوير فردية — 30 يوماً وقياس المتابعة، بلا أحكام توظيف.'}</Text></View>
           <Text style={styles.meta}>{'تشخيص أولي بمهارات محددة وحالات عملية — مؤشر اتجاه، لا حكم نهائي على الكفاءة'}</Text>
           {!readyTest && (
             <View>
@@ -4044,13 +7691,13 @@ export default function App() {
               </View>
               {readyHistory.length > 0 && (
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>{'📈 قبل / بعد'}</Text>
-                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{h.date + (h.exited ? ' — 🚪 خروج/رسوب عند سؤال ' + h.exitInfo.atQuestion + '/36' + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
+                  <Text style={styles.cardTitle}>{'📈 خط الأساس ← قياس المتابعة'}</Text>
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{h.date + (h.exited ? ' — 🚪 محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/36' + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
                   {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
                   {readyDone.length > 1 && <Text style={[styles.body, { fontWeight: '800', color: readyDone[readyDone.length - 1].overall >= readyDone[readyDone.length - 2].overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير: ' + (readyDone[readyDone.length - 1].overall - readyDone[readyDone.length - 2].overall >= 0 ? '+' : '') + (readyDone[readyDone.length - 1].overall - readyDone[readyDone.length - 2].overall) + ' نقطة'}</Text>}
-                  <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير (صفحة واحدة)'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير مسؤول التوظيف (صفحة واحدة)'}</Text></TouchableOpacity>
                 </View>
               )}
               <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>
@@ -4068,16 +7715,16 @@ export default function App() {
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerReady}><Text style={styles.btnTxt}>{readyTest.idx === 35 ? '✅ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
-              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل: الخروج أو تبديل التطبيق = رسوب مسجل، والإعادة بإذن المدير.'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — رسوب', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كخروج/رسوب'}</Text></TouchableOpacity>
+              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل: الخروج أو تبديل التطبيق = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف.'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>
           )}
           {readyTest && readyTest.done && readyTest.result && (
             <View>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall + '%'}</Text>
-                <Text style={styles.cardTitle}>{readyTest.result.exited ? '🚪 رسوب — خروج قبل الانتهاء' : 'الجاهزية العامة'}</Text>
-                {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/36 — ' + readyTest.result.exitInfo.reason + '. الإعادة بإذن المدير فقط.'}</Text>}
+                <Text style={styles.cardTitle}>{readyTest.result.exited ? '🚪 محاولة منتهية بالخروج قبل الانتهاء' : 'كفاءة الفريق العامة'}</Text>
+                {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/36 — ' + readyTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.meta}>{'طبيعة القياس: ' + readyTest.result.confidence}</Text>
                 {!readyTest.result.exited && readyDone.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + readyDone[readyDone.length - 2].overall + '% ← بعد: ' + readyTest.result.overall + '% (' + (readyTest.result.overall - readyDone[readyDone.length - 2].overall >= 0 ? '+' : '') + (readyTest.result.overall - readyDone[readyDone.length - 2].overall) + ' نقطة)'}</Text>}
               </View>
@@ -4088,15 +7735,15 @@ export default function App() {
                 </View>
               ))}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'🎯 أضعف المهارات (ابدأ من هنا)'}</Text>
+                <Text style={styles.cardTitle}>{'🎯 أبرز فجوات الكفاءة (ابدأ من هنا)'}</Text>
                 {readyTest.result.weak.length ? readyTest.result.weak.map((w, i) => (
                   <TouchableOpacity key={i} onPress={() => { const les = L.find(x => x.id === w.lesson); if (les) { setOpenLesson(les); setTab('lesson'); } }}>
                     <Text style={[styles.body, { color: '#7c3aed', fontWeight: '700' }]}>{'• ' + w.skill + (w.explain ? ' — ' + w.explain : '') + ' ← افتح الدرس المرتبط'}</Text>
                   </TouchableOpacity>
-                )) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة، حافظ على المستوى وأعد القياس بعد شهر.'}</Text>}
+                )) : <Text style={styles.body}>{'لا فجوات كفاءة ظاهرة، حافظ على المستوى وأعد القياس بعد شهر.'}</Text>}
               </View>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'🗓️ خطة 30 يوماً'}</Text>
+                <Text style={styles.cardTitle}>{'🗓️ خطة تطوير فردية — 30 يوماً'}</Text>
                 {readyTest.result.sortedKeys.slice(0, 4).map((k, i) => {
                   const ax = READY_AXES.find(a => a.key === k);
                   return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + readyTest.result.axes[k].pct + '%) — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
@@ -4106,8 +7753,8 @@ export default function App() {
               {readyTest.result.exited && !readyTest.result.retestAllowed && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
               )}
-              <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لمؤشر الجاهزية'}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لقياس كفاءة الفريق'}</Text></TouchableOpacity>
             </View>
           )}
         </View></FadeIn>
@@ -4116,7 +7763,7 @@ export default function App() {
 
       {tab === 'interviewReady' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎤 مؤشر جاهزية المقابلة'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎤 محاكاة مقابلة — قياس الجاهزية'}</Text>
           <Text style={styles.meta}>{'محاكاة مقابلة حقيقية: تقني، سعودي عملي، إنجليزي، وسلوكي'}</Text>
           {!intTest && (
             <View>
@@ -4128,7 +7775,7 @@ export default function App() {
               </View>
               {intHistory.length > 0 && (
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>{'📈 قبل / بعد'}</Text>
+                  <Text style={styles.cardTitle}>{'📈 خط الأساس ← قياس المتابعة'}</Text>
                   {intHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — الجاهزية ' + h.overall + '%'}</Text>)}
                   <TouchableOpacity style={styles.btn} onPress={() => intReport(intHistory[intHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير جاهزية المقابلة'}</Text></TouchableOpacity>
                 </View>
@@ -4173,8 +7820,8 @@ export default function App() {
                 </View>
               ))}
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'🎯 نقاط تحتاج تجهيزاً'}</Text>
-                {intTest.result.weak.length ? intTest.result.weak.map((w, i) => <Text key={i} style={styles.body}>{'• ' + w.skill + ' — ' + w.model}</Text>) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة. حافظ على التدريب بصوت عالٍ.'}</Text>}
+                <Text style={styles.cardTitle}>{'🎯 فجوات تحتاج تجهيزاً'}</Text>
+                {intTest.result.weak.length ? intTest.result.weak.map((w, i) => <Text key={i} style={styles.body}>{'• ' + w.skill + ' — ' + w.model}</Text>) : <Text style={styles.body}>{'لا فجوات كفاءة ظاهرة. حافظ على التدريب بصوت عالٍ.'}</Text>}
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'🗓️ خطة 14 يوماً'}</Text>
@@ -4191,8 +7838,8 @@ export default function App() {
 
       {tab === 'expVerify' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ اختبار سريع لشخص جديد'}</Text>
-          <Text style={[styles.meta, { fontSize: 16 }]}>{'20 سؤال بوقت. في الآخر قرار واضح: يتقبل، يتقبل بشروط، أو يترفض.'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ تقييم مباشر لمرشح جديد'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'20 سؤال بوقت. في الآخر توصية فرز واضحة: مناسب، مناسب بشرط التدريب، أو غير مناسب حالياً.'}</Text>
           {!expTest && <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
           {!expTest && (
             <View>
@@ -4200,11 +7847,11 @@ export default function App() {
               {showExpAdvanced && (<View style={{ marginTop: 14 }}>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
-                <Text style={styles.body}>{'اختر الدور المدّعى وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً، واختيارك المحدد قبل انتهاء الوقت يُحسب، وغير المحدد يُحسب خطأ. الوقت يمشي حتى في الخلفية ولا رجوع ولا تنقّل أثناء الاختبار. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة فرز تشخيصي قبل المعايرة الميدانية، يصدر في تقرير مدير: قبول مبدئي للدور المدّعى، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض مبدئي، مع تحقق بشري قبل القرار النهائي. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
+                <Text style={styles.body}>{'اختر الدور المعلن وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً، واختيارك المحدد قبل انتهاء الوقت يُحسب، وغير المحدد يُحسب خطأ. الوقت يمشي حتى في الخلفية ولا رجوع ولا تنقّل أثناء الاختبار. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة فرز تشخيصي قبل المعايرة الميدانية، يصدر في تقرير مدير: قبول مبدئي للدور المعلن، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض مبدئي، مع تحقق بشري قبل القرار النهائي. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
-                <Text style={styles.body}>{'نفس الـ20 سؤالاً للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. سنواتك المدّعاة تغيّر فقط حد النجاح المتوقع: سنة واحدة 35%، 3 سنوات 48%، 5 سنوات 62%، 10 سنوات 78% (والمديرون أعلى قليلاً). الأسئلة نفسها مصنفة درجات: أساسيات سنة، تطبيق 3 سنوات، حكم وفرضيات خاطئة 5 سنوات، وقرارات جوهرية وحوكمة 10 سنوات. النتيجة تقدّر نطاق خبرتك الفعلي وتقارنه بالمدّعى، وهي نطاق تقريبي لا عدد سنوات دقيق.'}</Text>
+                <Text style={styles.body}>{'نفس الـ20 سؤالاً للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. سنواتك المعلنة تغيّر فقط حد النجاح المتوقع: سنة واحدة 35%، 3 سنوات 48%، 5 سنوات 62%، 10 سنوات 78% (والمديرون أعلى قليلاً). الأسئلة نفسها مصنفة درجات: أساسيات سنة، تطبيق 3 سنوات، حكم وفرضيات خاطئة 5 سنوات، وقرارات جوهرية وحوكمة 10 سنوات. النتيجة تقدّر نطاق خبرتك الفعلي وتقارنه بالمعلن، وهي نطاق تقريبي لا عدد سنوات دقيق.'}</Text>
               </View>
               <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
                 <Text style={styles.cardTitle}>{'🏢 الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
@@ -4246,7 +7893,7 @@ export default function App() {
                   ))}
                 </View>
                 </View>
-              <Text style={[styles.meta, { marginTop: 6 }]}>{'كده كفاية تبدأ. اللي جوه «حاجات تانية» اختياري.'}</Text>
+              <Text style={[styles.meta, { marginTop: 6 }]}>{'كده كفاية تبدأ. اللي جوه «خيارات إضافية» اختياري.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — 20 سؤال بوقت'}</Text></TouchableOpacity>
               <MoreToggle open={showExpAdvanced} onPress={() => setShowExpAdvanced(!showExpAdvanced)} />
               {showExpAdvanced && (<View style={{ marginTop: 14 }}>
@@ -4282,7 +7929,7 @@ export default function App() {
                 </View>
               <View style={styles.card}>
                 <Text style={styles.stepTitle}>{'عاوز تسأله عن إيه بالذات؟ (اختر 3 بالكتير)'}</Text>
-                <Text style={styles.meta}>{'ضوابط الخبراء: نواة إلزامية 60% (12 سؤالاً: سلاسل وفرضيات خاطئة ومهام عملية وضرائب الدولة) لا يستطيع المدير إطفاءها، وقطاع شركتك 20% (4)، ومعاييرك 20% (4) بحد أقصى 3 معايير. شغّل المعيار فيُسأل عنه المرشح، واقفله فلن يُسمّى في الاختبار أصلاً. مثال: Odoo شغال يعني أسئلة Odoo، مقفول يعني مستحيل ييجي سؤال Odoo. المعايير تُقفل عند بدء الاختبار ببصمة ثابتة لكل مرشحي الوظيفة نفسها. الإكسل الأساسي مفترض، والمتقدم وحده معيار اختياري.'}</Text>
+                <Text style={styles.meta}>{'ضوابط الخبراء: المحاور الأساسية الإلزامية 60% (12 سؤالاً: سلاسل وفرضيات خاطئة ومهام عملية وضرائب الدولة) لا يستطيع المدير إطفاءها، وقطاع شركتك 20% (4)، ومعاييرك 20% (4) بحد أقصى 3 معايير. شغّل المعيار فيُسأل عنه المرشح، واقفله فلن يُسمّى في الاختبار أصلاً. مثال: Odoo شغال يعني أسئلة Odoo، مقفول يعني مستحيل ييجي سؤال Odoo. المعايير تُقفل عند بدء الاختبار ببصمة ثابتة لكل مرشحي الوظيفة نفسها. الإكسل الأساسي مفترض، والمتقدم وحده معيار اختياري.'}</Text>
                 {(() => { const selectedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3); const selectedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - selectedSystems.length)); const total = selectedSystems.length + selectedTopics.length; return (<View>
                 <Text style={[styles.meta, { fontWeight: '800', marginTop: 8 }]}>{'الأنظمة والمعايير المختارة: ' + total + '/3'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -4306,7 +7953,7 @@ export default function App() {
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'📈 قياسات سابقة'}</Text>
                   {expHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + ': اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • يشبه خبرة ' + h.estimatedLabel : '')}</Text>)}
-                  <TouchableOpacity style={styles.btn} onPress={() => expReport(expHistory[expHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير الأخير'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.btn} onPress={() => expReport(expHistory[expHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير مسؤول التوظيف الأخير'}</Text></TouchableOpacity>
                 </View>
               )}
               </View>)}
@@ -4317,7 +7964,7 @@ export default function App() {
           {expTest && !expTest.done && (() => {
             const cur = expTest.qs[expTest.idx];
             const danger = expTest.timeLeft <= 10;
-            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة مستوى ' + cur.chainLevel + '/4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'مهمة عملية رقمية' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
+            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة مستوى ' + cur.chainLevel + '/4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
             return (
             <View>
               <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: danger ? '#dc2626' : '#b45309', backgroundColor: danger ? (dark ? '#450a0a' : '#fee2e2') : (dark ? '#451a03' : '#fef3c7') }]}>
@@ -4334,34 +7981,34 @@ export default function App() {
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === 19 ? '✅ إنهاء وعرض مؤشر الاتساق' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
-              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل. الخروج أو تبديل التطبيق = رسوب مسجل، والإعادة بإذن المدير.'}</Text>
-              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — رسوب', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كخروج/رسوب'}</Text></TouchableOpacity>
+              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل. الخروج أو تبديل التطبيق = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف.'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>);
           })()}
           {expTest && expTest.done && expTest.result && (
             <View>
               <Text style={styles.sectionTitle}>{'الحكم النهائي'}</Text>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? '🚪 رسوب' : expTest.result.overall + '%'}</Text>
-                {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. الإعادة بإذن المدير فقط.'}</Text>}
-                <Text style={styles.cardTitle}>{'مؤشر اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? '🚪 خروج' : expTest.result.overall + '%'}</Text>
+                {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
+                <Text style={styles.cardTitle}>{'درجة اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{expTest.result.verdict}</Text>
                 <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'⚖️ قرار الفرز الحاسم: ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
                 <Text style={styles.meta}>{'هذا فرز تشخيصي قبل المعايرة الميدانية — تحقق بشرياً قبل أي قرار نهائي.'}</Text>
-                <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{'① اتساق الخبرة (نواة ' + ((expTest.result.weights && expTest.result.weights.core) || 60) + '%): ' + (expTest.result.experienceScore !== undefined ? expTest.result.experienceScore : expTest.result.overall) + '%' + (expTest.result.fitScore !== null && expTest.result.fitScore !== undefined ? '   ② ملاءمة الشركة: ' + expTest.result.fitScore + '% (قطاع ' + expTest.result.sectorPct + '%' + (expTest.result.criteriaPct !== null && expTest.result.criteriaPct !== undefined ? ' + معايير ' + expTest.result.criteriaPct + '%' : '') + ')' : '')}</Text>
-                {expTest.result.fingerprint && <Text style={styles.meta}>{'🧬 بصمة الاختبار المقفلة: ' + expTest.result.fingerprint.text}</Text>}
+                <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{'① درجة اتساق الخبرة (نواة ' + ((expTest.result.weights && expTest.result.weights.core) || 60) + '%): ' + (expTest.result.experienceScore !== undefined ? expTest.result.experienceScore : expTest.result.overall) + '%' + (expTest.result.fitScore !== null && expTest.result.fitScore !== undefined ? '   ② ملاءمة الشركة: ' + expTest.result.fitScore + '% (قطاع ' + expTest.result.sectorPct + '%' + (expTest.result.criteriaPct !== null && expTest.result.criteriaPct !== undefined ? ' + معايير ' + expTest.result.criteriaPct + '%' : '') + ')' : '')}</Text>
+                {expTest.result.fingerprint && <Text style={styles.meta}>{'🧬 مرجع معايير التقييم المقفل: ' + expTest.result.fingerprint.text}</Text>}
                 <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية'}</Text>
               </View>
               <Text style={styles.sectionTitle}>{'درجتان منفصلتان'}</Text>
               {expTest.result.companyFit && (
                 <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
-                  <Text style={styles.cardTitle}>{'🎯 ② مؤشر ملاءمة الشركة (قطاع + معايير مقفلة)'}</Text>
+                  <Text style={styles.cardTitle}>{'🎯 ② درجة الملاءمة للشركة (قطاع + معايير مقفلة)'}</Text>
                   <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.companyFit.fit >= 60 ? '#16a34a' : expTest.result.companyFit.fit >= 45 ? '#d97706' : '#dc2626' }}>{expTest.result.companyFit.fit + '%'}</Text>
                   <Text style={{ fontSize: 18, fontWeight: '800', color: dark ? '#c7d2fe' : '#3730a3' }}>{expTest.result.companyFit.label}</Text>
-                  <Text style={styles.body}>{'سيناريوهات الأنشطة: ' + expTest.result.companyFit.sectorPct + '%' + (expTest.result.companyFit.criteriaPct !== null && expTest.result.companyFit.criteriaPct !== undefined ? ' • معايير المدير: ' + expTest.result.companyFit.criteriaPct + '%' : '') + ' • الموظف الموصى به لشركتك: ' + expTest.result.companyFit.recommendedRole + ' (' + expTest.result.companyFit.recommendedYears + ')'}</Text>
+                  <Text style={styles.body}>{'سيناريوهات الأنشطة: ' + expTest.result.companyFit.sectorPct + '%' + (expTest.result.companyFit.criteriaPct !== null && expTest.result.companyFit.criteriaPct !== undefined ? ' • متطلبات إضافية للشركة: ' + expTest.result.companyFit.criteriaPct + '%' : '') + ' • الموظف الموصى به لشركتك: ' + expTest.result.companyFit.recommendedRole + ' (' + expTest.result.companyFit.recommendedYears + ')'}</Text>
                   {expTest.result.companyFit.perActivity && expTest.result.companyFit.perActivity.length > 0 && (
                     <View style={{ marginTop: 10 }}>
-                      <Text style={[styles.body, { fontWeight: '900' }]}>{'🏢 ملاءمة كل نشاط لوحده:'}</Text>
+                      <Text style={[styles.body, { fontWeight: '900' }]}>{'🏢 الملاءمة حسب النشاط لوحده:'}</Text>
                       {expTest.result.companyFit.perActivity.map(a => (
                         <View key={a.industry} style={{ marginTop: 8 }}>
                           <Text style={styles.body}>{companySector(a.sector).icon + ' ' + a.industry + ' — ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ' سؤال)')}</Text>
@@ -4374,11 +8021,11 @@ export default function App() {
                   {expTest.result.companyFit.gaps.map((x, i) => <Text key={'g' + i} style={styles.body}>{'⚠️ ' + x}</Text>)}
                 </View>
               )}
-              <Text style={styles.sectionTitle}>{'الخبرة المدّعاة مقابل المقاسة'}</Text>
+              <Text style={styles.sectionTitle}>{'الخبرة المعلنة مقابل المستوى المُقاس'}</Text>
               <View style={[styles.card, { borderWidth: 2, borderColor: expTest.result.meetsClaimed ? '#16a34a' : '#dc2626' }]}>
-                <Text style={styles.cardTitle}>{'📏 الخبرة المدّعاة مقابل المقاسة'}</Text>
-                <Text style={{fontSize:19,fontWeight:'800',color:dark?'#fde68a':'#92400e'}}>{'سنوات الخبرة المقدرة من إجاباته: ' + expTest.result.estimatedLabel + ' تقريباً'}</Text>
-                <Text style={styles.body}>{'مقابل خبرة مدّعاة: ' + expTest.result.claimedLabel}</Text>
+                <Text style={styles.cardTitle}>{'📏 الخبرة المعلنة مقابل المستوى المُقاس'}</Text>
+                <Text style={{fontSize:19,fontWeight:'800',color:dark?'#fde68a':'#92400e'}}>{'سنوات المستوى المُقاس من إجاباته: ' + expTest.result.estimatedLabel + ' تقريباً'}</Text>
+                <Text style={styles.body}>{'مقابل خبرة معلنة: ' + expTest.result.claimedLabel}</Text>
                 <Text style={styles.body}>{expTest.result.gapLabel}</Text>
                 <Text style={styles.meta}>{'حد النجاح لادعائه: اتساق ' + expTest.result.expectedOverall + '% على الأقل، وأسئلة درجته ' + expTest.result.expectedBand + '%، وعمق سلاسل ' + expTest.result.expectedDepth + '% — ' + (expTest.result.meetsClaimed ? '✅ حقق الحد' : '❌ لم يحقق الحد')}</Text>
                 {[1,3,5,10].map(b => (
@@ -4400,31 +8047,31 @@ export default function App() {
                 {expTest.result.flags.length ? expTest.result.flags.map((f, i) => <Text key={i} style={styles.body}>{'• ' + f}</Text>) : <Text style={styles.body}>{'لا أنماط خطر ظاهرة في هذا الاختبار.'}</Text>}
               </View>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'🎯 نقاط ضعف كشفها الاختبار'}</Text>
-                {expTest.result.verify.length ? expTest.result.verify.map((v, i) => <Text key={i} style={styles.body}>{'• ضعف في: ' + v}</Text>) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة في هذا القياس.'}</Text>}
-                <Text style={styles.meta}>{'تنفيذ القرار: اعتماد للدور المدّعى، أو إنزال لمستوى الخبرة المقاسة، أو رفض — بناءً على هذا التقرير وحده في جانب الكفاءة.'}</Text>
+                <Text style={styles.cardTitle}>{'🎯 فجوات الكفاءة التي كشفها التقييم'}</Text>
+                {expTest.result.verify.length ? expTest.result.verify.map((v, i) => <Text key={i} style={styles.body}>{'• ضعف في: ' + v}</Text>) : <Text style={styles.body}>{'لا فجوات كفاءة ظاهرة في هذا القياس.'}</Text>}
+                <Text style={styles.meta}>{'تنفيذ التوصية: اعتماد للدور المعلن، أو إنزال للمستوى المُقاس، أو غير مناسب حالياً — بناءً على هذا التقرير وحده في جانب الكفاءة.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'📝 مراجعة الإجابات'}</Text>
                 {expTest.result.answers.map((a, i) => <Text key={i} style={styles.body}>{(a.correct ? '✅ ' : a.timedOut ? '⏰ ' : '❌ ') + a.topic + ' (' + a.timeUsed + ' ث) — ' + a.why}</Text>)}
               </View>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'👔 قرار المدير النهائي — احفظه دلوقتي'}</Text>
+                <Text style={styles.cardTitle}>{'👔 قرار مسؤول التوظيف النهائي — احفظه دلوقتي'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                  {['قبول نهائي', 'قبول مشروط', 'رفض نهائي', 'انتظار'].map(v => (
-                    <TouchableOpacity key={v} style={[styles.chip, expTest.result.managerDecision === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
-                      <Text style={[styles.chipTxt, expTest.result.managerDecision === v && styles.chipTxtActive]}>{v}</Text>
+                  {['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'].map(v => (
+                    <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
+                      <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
                     </TouchableOpacity>))}
                 </View>
                 {expTest.result.exited && !expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة الاختبار'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'👔 أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
                 )}
                 {expTest.result.exited && expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة الاختبار (بإذن المدير)'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>
                 )}
-                <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); setTab('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في النتائج'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); setTab('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في التقارير'}</Text></TouchableOpacity>
               </View>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
             </View>
           )}
@@ -4433,30 +8080,30 @@ export default function App() {
 
       {tab === 'edu' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 اتعلم'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 التعلّم'}</Text>
           <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
               <Text style={styles.homeIcon}>{'📚'}</Text>
-              <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'المسار التعليمي' : 'Learning Path'}</Text>
               <Text style={styles.homeSub}>{L.length}{' درس'}</Text>
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
               <Text style={styles.homeIcon}>{'🏆'}</Text>
-              <Text style={styles.homeTxt}>{lang === 'ar' ? 'الاختبار الشامل' : 'Full Exam'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'قياس المستوى العام' : 'Full Exam'}</Text>
               <Text style={styles.homeSub}>{'20 سؤال • 10 دقائق'}</Text>
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}></Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
               <Text style={styles.homeIcon}>{'🏅'}</Text>
-              <Text style={styles.homeTxt}>{lang === 'ar' ? 'كورس CMA المختصر' : 'CMA Short Course'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'مراجعة CMA بالعربية' : 'CMA Review in Arabic'}</Text>
               <Text style={styles.homeSub}>{CL.length}{' درس • شرح كامل'}</Text>
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
               <Text style={styles.homeIcon}>{'📖'}</Text>
-              <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'المعجم المحاسبي' : 'Accounting Glossary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
@@ -4468,7 +8115,7 @@ export default function App() {
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
               <Text style={styles.homeIcon}>{'🇬🇧'}</Text>
-              <Text style={styles.homeTxt}>{lang === 'ar' ? 'اختبار مستوى الإنجليزي' : 'English Level Test'}</Text>
+              <Text style={styles.homeTxt}>{lang === 'ar' ? 'قياس مستوى الإنجليزية المهنية' : 'English Level Test'}</Text>
               <Text style={styles.homeSub}>{engLast ? 'مستواك: ' + engLast.level + ' • ' + engLast.score + '/' + engLast.total : '30 سؤال • A1–C1'}</Text>
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
@@ -4498,7 +8145,7 @@ export default function App() {
               { text: 'إلغاء', style: 'cancel' },
             ])}>
               <Text style={styles.cardTitle}>{l.title}</Text>
-              {done[l.id] && <Text style={{ color: '#16a34a', fontWeight: '700', marginTop: 4 }}>{'✓ خلصته • دوسة طويلة للخيارات'}</Text>}
+              {done[l.id] && <Text style={{ color: '#16a34a', fontWeight: '700', marginTop: 4 }}>{'✓ اكتمل • دوسة طويلة للخيارات'}</Text>}
             </TouchableOpacity>
           </View>
         ))}
@@ -4553,7 +8200,7 @@ export default function App() {
             ) : (
             <View>
               <TouchableOpacity style={styles.backBtn} onPress={() => setCalc(null)}>
-                <Text style={styles.backTxt}>{'→ كل الحاسبات'}</Text>
+                <Text style={styles.backTxt}>{'→ كل الأدوات الحسابية'}</Text>
               </TouchableOpacity>
             {calc === 'vat' && (
             <View style={styles.card}>
@@ -4662,7 +8309,7 @@ export default function App() {
             <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6 }}>
               <FloatCard emoji={'📚'} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-6deg'} delay={0} />
               <FloatCard emoji={'🏆'} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
-              <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'حاسبات' : 'Calc'} color={'#e0e7ff'} rotate={'7deg'} delay={700} />
+              <FloatCard emoji={'🧮'} label={lang === 'ar' ? 'الأدوات الحسابية' : 'Tools'} color={'#e0e7ff'} rotate={'7deg'} delay={700} />
             </View>
             <View style={{ height: 5, borderRadius: 3, backgroundColor: '#e5e7eb', marginTop: 44, overflow: 'hidden' }}>
               <View style={{ width: '62%', height: 5, borderRadius: 3, backgroundColor: '#7c3aed' }} />
@@ -4720,10 +8367,10 @@ export default function App() {
                 <TouchableOpacity style={[styles.chip, appRole === 'accountant' && styles.chipOn]} onPress={() => saveSettings({ role: 'accountant' })}><Text style={[styles.chipTxt, appRole === 'accountant' && styles.chipTxtOn]}>{'🧮 محاسب'}</Text></TouchableOpacity>
               </View>
             </View>
-            <Text style={[styles.cardTitle, { fontSize: 19, marginTop: 6 }]}>{'🧰 أدوات'}</Text>
+            <Text style={[styles.cardTitle, { fontSize: 19, marginTop: 6 }]}>{'🧰 الأدوات الحسابية'}</Text>
             <View style={styles.grid}>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => { setCalc(null); setTab('calc'); }}>
-                <Text style={styles.homeIcon}>{'🧮'}</Text><Text style={styles.homeTxt}>{'الحاسبات'}</Text><Text style={styles.homeSub}>{'7 حاسبات • ضريبة • زكاة'}</Text>
+                <Text style={styles.homeIcon}>{'🧮'}</Text><Text style={styles.homeTxt}>{'الأدوات الحسابية'}</Text><Text style={styles.homeSub}>{'7 أدوات حسابية • ضريبة • زكاة'}</Text>
               </TouchableOpacity>
               {/* Filler sections deleted 2026-12-12 v49 review. */}
             </View>
@@ -4754,8 +8401,8 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>{lang === 'ar' ? 'ℹ️ عن البرنامج' : 'ℹ️ About'}</Text>
-              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\nقياس وحكم للمرشحين والفريق • دروس • كورس CMA المختصر • حاسبات\n\nحدود البرنامج بصراحة:\n• أداة تعلم ومراجعة، مش بديل عن كتاب CMA الرسمي وبنك أسئلته، ودراسته لوحده مش ضمان نجاح في الامتحان.\n• ملخصات الدروس مكتوبة بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.\n• بياناتك محفوظة على جهازك بس، ومفيش حساب سحابي أو مزامنة لسه.' : 'Mohasabak • Version 1.0\nMeasurement & verdicts • Lessons • CMA course • Calculators\n\nHonest limits:\n• A learning aid, not a substitute for the official CMA book and question bank.\n• Lesson summaries are our own wording on the video topic, not transcripts.\n• Your data stays on this device; no cloud account or sync yet.'}</Text>
+              <Text style={styles.cardTitle}>{lang === 'ar' ? 'ℹ️ عن محاسبك وحدود القياس' : 'ℹ️ About'}</Text>
+              <Text style={styles.body}>{lang === 'ar' ? 'محاسبك • الإصدار 1.0\nتقييم كفاءات المرشحين والفريق • مسار تعليمي • مراجعة CMA بالعربية • أدوات حسابية\n\nحدود القياس بصراحة:\n• أداة تعلم ومراجعة، مش بديل عن كتاب CMA الرسمي وبنك أسئلته، ودراسته لوحده مش ضمان نجاح في الامتحان.\n• ملخصات الدروس مكتوبة بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.\n• بياناتك محفوظة على جهازك بس، ومفيش حساب سحابي أو مزامنة لسه.' : 'Mohasabak • Version 1.0\nMeasurement & verdicts • Lessons • CMA course • Calculators\n\nHonest limits:\n• A learning aid, not a substitute for the official CMA book and question bank.\n• Lesson summaries are our own wording on the video topic, not transcripts.\n• Your data stays on this device; no cloud account or sync yet.'}</Text>
             </View>
           </View>
         )}
@@ -4777,7 +8424,7 @@ export default function App() {
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{L.filter(l => lessonCat(l.id) === cat).length}{' درس'}</Text></View>
-              <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{'تمرين لكل درس'}</Text></View>
+              <View style={[styles.card, { flex: 1, alignItems: 'center' }]}><Text style={styles.cardTitle}>{'أسئلة تطبيقية لكل درس'}</Text></View>
             </View>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('lessons')}>
               <Text style={styles.btnGhostTxt}>{'→'}</Text>
@@ -4813,7 +8460,7 @@ export default function App() {
           <View style={styles.card}>
             {!exam ? (
               <View>
-                <Text style={styles.q}>{'اختبار شامل: 20 سؤال في 10 دقائق، أسئلة جديدة كل مرة'}</Text>
+                <Text style={styles.q}>{'قياس المستوى العام: 20 سؤال في 10 دقائق، أسئلة جديدة كل مرة'}</Text>
                 <TouchableOpacity style={styles.btn} onPress={startExam}>
                   <Text style={styles.btnTxt}>{'ابدأ الاختبار'}</Text>
                 </TouchableOpacity>
@@ -4827,7 +8474,7 @@ export default function App() {
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'غلط ❌'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => !r.correct).length}</Text></View>
                 {exam.results.filter(r => !r.correct).length > 0 && (
                   <View>
-                    <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'🎯 دروس تركز عليها'}</Text>
+                    <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'🎯 دروس المسار التعليمي التي تركز عليها'}</Text>
                     {[...new Set(exam.results.filter(r => !r.correct).map(r => topicOf(r.q)))].map((t, i) => (
                       <Text key={i} style={styles.body}>{'• '}{t}</Text>
                     ))}
@@ -4882,7 +8529,7 @@ export default function App() {
           <View style={styles.card}>
             {!engTest ? (
               <View>
-                <Text style={styles.q}>{'🇬🇧 اختبار مستوى الإنجليزي'}</Text>
+                <Text style={styles.q}>{'🇬🇧 قياس مستوى الإنجليزية المهنية'}</Text>
                 <Text style={styles.body}>{'اختبار من 30 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث.'}</Text>
                 <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 10 }}>
                   <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
@@ -4937,7 +8584,7 @@ export default function App() {
                 ))}
                 <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'💪 نقاط قوتك'}</Text>
                 <Text style={styles.body}>{strengths.length ? strengths.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'لسه مفيش قسم وصل 70%، وده طبيعي في البداية.'}</Text>
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'🎯 محتاج شغل'}</Text>
+                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'🎯 فجوات تحتاج تطويراً'}</Text>
                 <Text style={styles.body}>{weaknesses.length ? weaknesses.map(x => ENG_SECTION_AR[x.sec] + ' (' + x.pct + '%)').join(' • ') : 'ممتاز، كل الأقسام فوق 70%.'}</Text>
                 <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 14, padding: 14, marginTop: 14 }}>
                   <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'📌 خطة المذاكرة'}</Text>
@@ -5084,7 +8731,7 @@ export default function App() {
                   <Text style={styles.btnTxt}>{'📄 ملخص الدرس PDF'}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
-                  <Text style={styles.btnTxt}>{'✍️ تمرين الدرس: 10 أسئلة'}</Text>
+                  <Text style={styles.btnTxt}>{'✍️ الأسئلة التطبيقية للدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
               </View>
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab(l.id.startsWith('c') ? 'cma' : 'lessons')}>
@@ -5116,7 +8763,7 @@ export default function App() {
               </View>
             ) : (
               <View>
-                <Text style={styles.q}>{'📊 نتيجة تمرين الدرس'}</Text>
+                <Text style={styles.q}>{'📊 نتيجة الأسئلة التطبيقية للدرس'}</Text>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{lessonEx.score}{' من '}{lessonEx.qs.length}</Text></View>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(lessonEx.score / lessonEx.qs.length * 100)}{'%'}</Text></View>
                 {lessonEx.results.filter(r => !r.correct).map((r, i) => (
@@ -5138,7 +8785,7 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'قياس المحاسبين'], ['people', '🗂️', 'النتائج'], ['edu', '📚', 'اتعلم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
+        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'التقييم'], ['people', '🗂️', 'التقارير'], ['edu', '📚', 'التعلّم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && tab === 'company') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'settings' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
@@ -5166,7 +8813,7 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280' }]}>{'البحث بيدور في 50 درس + 24 درس CMA + القاموس + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
+                <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280' }]}>{'البحث بيدور في 50 درساً + 24 درس CMA + المعجم المحاسبي + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
               </View>
             ) : smartSearch(searchQ).length === 0 ? (
               <View>
