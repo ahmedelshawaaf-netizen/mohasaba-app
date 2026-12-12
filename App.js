@@ -6527,7 +6527,7 @@ function expScore(answers,roleKey,profile){
   if(scenario>=75&&practical<=50)flags.push('نظري/سيناريو قوي وعملي ضعيف: نمط مذاكرة حديثة أكثر منه خبرة دور');
   if(depth<=38)flags.push('عمق سلاسل ضعيف: يقف عند المستوى الأول أو الثاني');
   if(consistency<=50)flags.push('اتساق نواة منخفض: فرضيات خاطئة/اتساق لم يصمد تحت ضغط الاختبار');
-  if(answers.filter(x=>x.timedOut).length>=4)flags.push('انتهى الوقت في أسئلة كثيرة تحت الضغط');
+  if(answers.filter(x=>x.bucket!=='doc'&&x.timedOut).length>=4)flags.push('انتهى الوقت في أسئلة كثيرة تحت الضغط');
   const verify=coreAnswers.filter(x=>!x.correct).map(x=>x.topic);
   const verdict=overall>=75?'اتساق خبرة قوي':overall>=55?'اتساق خبرة متوسط':overall>=40?'اتساق خبرة ضعيف':'اتساق خبرة منخفض جداً';
   // Experience bands are estimated from core answers only, so sector/system
@@ -6560,7 +6560,257 @@ function expScore(answers,roleKey,profile){
     :decision==='conditional'?' مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، معتمد فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
     :'✕ غير مناسب حالياً — غير معتمد للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس';
   if(gapSteps>=2) flags.push(gapLabel);
-  return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
+  return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.bucket!=='doc'&&x.timedOut).length,avgTime:answers.filter(x=>x.bucket!=='doc').length?Math.round(answers.filter(x=>x.bucket!=='doc').reduce((s,x)=>s+(x.timeUsed||0),0)/answers.filter(x=>x.bucket!=='doc').length):0,docTask:docTaskScore(answers),bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
+}
+
+
+// ---- مهمة المستندات العملية (v68): تسوية بنكية بأخطاء مزروعة ----
+// Manager-enabled extra phase after the timed questions. Separate diagnostic
+// component scored by a fixed rubric in code (never AI), excluded from the
+// experience verdict and from candidate comparison. Candidate sees the two
+// documents and structured choices only, no correction during; the manager
+// sees the score with per-error evidence. Saudi version: VAT 15% + ZATCA
+// tax-invoice context. Egypt version: VAT 14% + ETA e-invoice context.
+// Selected by the candidate's experience country (Egypt only when مصر).
+const DOC_RUBRIC = { bankCharge: 15, transposition: 20, outstandingCheque: 10, depositInTransit: 10, vatOnFee: 15, duplicatePayment: 10, adjustedBalance: 20 };
+function docFmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function buildDocTaskQuestions(country) {
+  const egypt = country === 'مصر';
+  const cur = egypt ? 'جنيه' : 'ريال';
+  const vatRate = egypt ? 14 : 15;
+  const authority = egypt ? 'منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية (ETA)' : 'هيئة الزكاة والضريبة والجمارك (ZATCA)';
+  const rnd = (lo, hi, step) => lo + Math.floor(Math.random() * ((hi - lo) / step + 1)) * step;
+  // Planted items (all amounts distinct so no two discrepancies coincide).
+  const feeBase = rnd(200, 600, 50);                       // bank fee before VAT
+  const feeVat = Math.round(feeBase * vatRate / 100);
+  const feeTotal = feeBase + feeVat;                       // debited in statement, absent from books
+  const receipt = rnd(12000, 28000, 10) + rnd(1, 8, 1) * 10 + rnd(1, 9, 1); // e.g. 18,453
+  const recStr = String(receipt);
+  // Transposition: swap the middle two digits in the books (diff divisible by 9).
+  let swapped = receipt, guard = 0;
+  while ((swapped === receipt || Math.abs(swapped - receipt) < 180) && guard++ < 20) {
+    const i = 1 + Math.floor(Math.random() * (recStr.length - 2));
+    const arr = recStr.split(''); const t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
+    swapped = parseInt(arr.join(''), 10);
+  }
+  if (Math.abs(swapped - receipt) < 180) swapped = receipt + 180;
+  const transpDiff = swapped - receipt;                    // books overstated if positive
+  let outstanding = rnd(4000, 9000, 250);                // cheque in books, not yet in statement
+  let deposit = rnd(6000, 14000, 250);                   // deposit in books, not yet in statement
+  let duplicate = rnd(3000, 8000, 250);                  // supplier payment recorded twice in books, once in statement
+  let returned = rnd(2500, 7000, 250);                   // returned cheque in statement, absent from books (context line)
+  // Keep every planted amount distinct so no discrepancy can be confused with another.
+  const planted = [outstanding, deposit, duplicate, returned];
+  for (let i = 0; i < planted.length; i++) while (planted.indexOf(planted[i]) !== i) planted[i] += 250;
+  const adjusted = rnd(60000, 140000, 500);                // true adjusted balance both sides must reach
+  outstanding = planted[0]; deposit = planted[1]; duplicate = planted[2]; returned = planted[3];
+  // Statement: adjusted = statement + deposit - outstanding.
+  const statementBalance = adjusted - deposit + outstanding;
+  // Books: adjusted = books - feeTotal - returned - transpDiff + duplicate.
+  const booksBalance = adjusted + feeTotal + returned + transpDiff - duplicate;
+  const docData = {
+    title: 'مهمة مستندات — تسوية بنكية (' + (egypt ? 'مصر' : 'السعودية') + ')',
+    intro: 'راجع كشف البنك مقابل دفاتر الشركة لشهر الإقفال، وحدد الفروق. المبالغ بـ' + cur + '. لا تصحيح أثناء المهمة.',
+    statement: [
+      ['تحصيل من عميل (تحويل وارد)', '+' + docFmt(receipt)],
+      ['سداد مورد (تحويل صادر)', '-' + docFmt(duplicate)],
+      ['شيك مرتجع من عميل', '-' + docFmt(returned)],
+      ['رسوم بنكية شاملة ضريبة القيمة المضافة', '-' + docFmt(feeTotal)],
+      ['رصيد كشف البنك آخر الشهر', docFmt(statementBalance)],
+    ],
+    books: [
+      ['تحصيل من عميل مسجل في الدفاتر', '+' + docFmt(swapped)],
+      ['إيداع نقدي مسجل آخر يوم', '+' + docFmt(deposit)],
+      ['شيك صادر لمورد مسجل في الدفاتر', '-' + docFmt(outstanding)],
+      ['سداد مورد مسجل في الدفاتر (قيد أول)', '-' + docFmt(duplicate)],
+      ['سداد مورد مسجل في الدفاتر (قيد ثانٍ)', '-' + docFmt(duplicate)],
+      ['رصيد البنك في الدفاتر آخر الشهر', docFmt(booksBalance)],
+    ],
+    note: 'فاتورة الرسوم البنكية الضريبية متاحة من البنك ومستوفاة لمتطلبات ' + authority + '.',
+  };
+  const mk = (key, q, options, answer, why, evidence, timeLimit) => {
+    const order = rShuf([0, 1, 2, 3]);
+    return { topic: 'مهمة مستندات: تسوية بنكية', q, options: order.map(i => options[i]), answer: order.indexOf(answer),
+      why, kind: 'document', bucket: 'doc', timeLimit: timeLimit || 60, band: 5, genBand: 5,
+      docKey: key, docPoints: DOC_RUBRIC[key], docEvidence: evidence, docData };
+  };
+  const numOpts = (correct, deltas) => {
+    const vals = [correct].concat(deltas.map(d => correct + d));
+    return vals.map(v => docFmt(v) + ' ' + cur);
+  };
+  const qs = [
+    mk('bankCharge',
+      'ما المعالجة الصحيحة للرسوم البنكية الظاهرة في كشف البنك وغير المسجلة في الدفاتر؟',
+      ['تسجيلها مصروفاً في الدفاتر وخصمها من رصيد البنك الدفتري',
+       'تجاهلها تماماً لأنها تخص البنك ولا تخص حسابات الشركة',
+       'إضافتها إلى رصيد البنك الدفتري كإيراد آخر من إيرادات الشركة',
+       'ترحيلها إلى شهر قادم دون أي قيد حتى تصل فاتورة الرسوم البنكية'],
+      0,
+      'الرسوم خصم فعلي من الحساب: تُسجل في الدفاتر وتُخصم من الرصيد الدفتري قبل التسوية.',
+      'رسوم بنكية ' + docFmt(feeTotal) + ' ' + cur + ' في الكشف وغير مسجلة في الدفاتر', 90),
+    mk('transposition',
+      'تحصيل العميل في الكشف ' + docFmt(receipt) + ' ' + cur + ' وفي الدفاتر ' + docFmt(swapped) + ' ' + cur + '. ما قيمة فرق التسجيل الواجب تصحيحه في الدفاتر؟',
+      numOpts(Math.abs(transpDiff), [-90, 90, 180]),
+      0,
+      'الفرق ' + docFmt(Math.abs(transpDiff)) + ' ' + cur + ' ناتج عن قلب رقمين عند التسجيل، ويُصحح في الدفاتر باتجاه الكشف.',
+      'قلب أرقام في تحصيل العميل: كشف ' + docFmt(receipt) + ' مقابل دفاتر ' + docFmt(swapped) + '، فرق ' + docFmt(Math.abs(transpDiff)) + ' ' + cur),
+    mk('outstandingCheque',
+      'الشيك الصادر المسجل في الدفاتر بمبلغ ' + docFmt(outstanding) + ' ' + cur + ' ولم يظهر في الكشف بعد: ما تصنيفه في التسوية؟',
+      ['فرق توقيت يخصم من رصيد كشف البنك ولا يحتاج قيداً جديداً',
+       'خطأ تسجيل يضاف إلى رصيد الدفاتر بقيد تصحيح فوري الآن',
+       'مصروف بنكي يخصم من رصيد الدفاتر بقيد إضافي آخر اليوم',
+       'إيراد مؤجل يضاف إلى رصيد الكشف دون أي معالجة محاسبية'],
+      0,
+      'شيك صادر لم يُصرف بعد: فرق توقيت طبيعي، يظهر في التسوية ولا يُقيد مرة أخرى.',
+      'شيك صادر ' + docFmt(outstanding) + ' ' + cur + ' في الدفاتر ولم يُصرف من البنك بعد'),
+    mk('depositInTransit',
+      'الإيداع المسجل في الدفاتر بمبلغ ' + docFmt(deposit) + ' ' + cur + ' ولم يظهر في الكشف بعد: ما تصنيفه في التسوية؟',
+      ['فرق توقيت يضاف إلى رصيد الكشف ولا يحتاج قيداً جديداً',
+       'خطأ تسجيل يخصم من رصيد الدفاتر بقيد تصحيح فوري الآن',
+       'خصم بنكي يخصم من رصيد الكشف بقيد إضافي آخر اليوم الآن',
+       'مصروف مؤجل يخصم من رصيد الدفاتر دون معالجة محاسبية'],
+      0,
+      'إيداع بالطريق: فرق توقيت طبيعي، يضاف لرصيد الكشف في التسوية ولا يُقيد مرة أخرى.',
+      'إيداع بالطريق ' + docFmt(deposit) + ' ' + cur + ' في الدفاتر ولم يظهر في الكشف بعد'),
+    mk('vatOnFee',
+      'الرسوم البنكية ' + docFmt(feeTotal) + ' ' + cur + ' شاملة ضريبة قيمة مضافة ' + vatRate + '% وفاتورتها الضريبية مستوفاة. ما المعالجة الصحيحة للضريبة؟',
+      ['مدخلات ' + docFmt(feeVat) + ' ' + cur + ' تُسترد في الإقرار والمصروف ' + docFmt(feeBase) + ' ' + cur,
+       'مدخلات ' + docFmt(feeVat) + ' ' + cur + ' تُضاف إلى المصروف فيصبح ' + docFmt(feeTotal) + ' ' + cur,
+       'مخرجات ' + docFmt(feeVat) + ' ' + cur + ' تُورَّد إلى الهيئة والمصروف ' + docFmt(feeBase) + ' ' + cur,
+       'مستقطعة ' + docFmt(feeVat) + ' ' + cur + ' تُخصم من المورد والمصروف ' + docFmt(feeTotal) + ' ' + cur],
+      0,
+      'ضريبة الرسوم البنكية بفاتورة ضريبية مستوفاة ضريبة مدخلات قابلة للخصم في الإقرار، والمصروف هو الصافي قبل الضريبة.',
+      'ضريبة قيمة مضافة ' + vatRate + '% على الرسوم = ' + docFmt(feeVat) + ' ' + cur + ' بفاتورة مستوفاة (' + (egypt ? 'ETA' : 'ZATCA') + ')'),
+    mk('duplicatePayment',
+      'سداد المورد بمبلغ ' + docFmt(duplicate) + ' ' + cur + ' ظهر مرة واحدة في الكشف ومسجل مرتين في الدفاتر. ما المعالجة الصحيحة؟',
+      ['عكس القيد المكرر في الدفاتر فيزيد الرصيد الدفتري بالمبلغ',
+       'تسجيل سداد ثانٍ في الكشف فينقص رصيد البنك بالمبلغ نفسه',
+       'ترك القيدين كما هما واعتبار الفرق فرق توقيت طبيعياً تماماً',
+       'تحميل المبلغ مصروفاً إضافياً فينقص الرصيد الدفتري به كله'],
+      0,
+      'ازدواج تسجيل في الدفاتر: يُعكس القيد المكرر، فيرتفع الرصيد الدفتري بقيمة السداد المكرر.',
+      'سداد مورد ' + docFmt(duplicate) + ' ' + cur + ' مسجل مرتين في الدفاتر ومرة في الكشف'),
+    mk('adjustedBalance',
+      'بعد معالجة كل الفروق السابقة والشيك المرتجع، ما الرصيد المعدل الصحيح للبنك آخر الشهر؟',
+      numOpts(adjusted, [outstanding, -deposit, deposit]),
+      0,
+      'الرصيد المعدل ' + docFmt(adjusted) + ' ' + cur + ': من الكشف بإضافة الإيداع بالطريق وخصم الشيك غير المصروف، ومن الدفاتر بعد قيود الرسوم والمرتجع وتصحيح القلب وعكس الازدواج.',
+      'رصيد معدل ' + docFmt(adjusted) + ' ' + cur + ' من كشف ' + docFmt(statementBalance) + ' ودفاتر ' + docFmt(booksBalance)),
+  ];
+  return qs;
+}
+function docTaskScore(answers) {
+  const doc = (answers || []).filter(x => x.bucket === 'doc');
+  if (!doc.length) return null;
+  const max = doc.reduce((s, x) => s + (x.docPoints || 0), 0);
+  const earned = doc.reduce((s, x) => s + (x.correct ? (x.docPoints || 0) : 0), 0);
+  return {
+    pct: max ? Math.round(earned / max * 100) : 0, earned, max,
+    correct: doc.filter(x => x.correct).length, total: doc.length,
+    evidence: doc.map(x => ({ key: x.docKey, evidence: x.docEvidence, correct: !!x.correct, timedOut: !!x.timedOut,
+      points: x.correct ? (x.docPoints || 0) : 0, maxPoints: x.docPoints || 0, why: x.why })),
+  };
+}
+
+// ---- كاتب تقرير المدير (v68): قالب في الكود من الدرجات والادعاءات فقط ----
+// Template text built only from computed scores/claims. Optional AI polish via
+// the existing Supabase proxy (mode:'report'); the polished text is accepted
+// only if it introduces no new number, otherwise the template stands.
+function linkClaimForWeakness(topic, claims) {
+  const list = Array.isArray(claims) ? claims : [];
+  if (!list.length) return null;
+  const t = String(topic || '');
+  const rules = [
+    [/تسوي|بنكي|بنك/, /تسوي|بنكي|خزينة|سيولة/],
+    [/مورد|عملاء|ذمم/, /مورد|عملاء|ذمم|مطابق/],
+    [/مخزون|جرد|مستودع/, /مخزون|جرد|مستودع/],
+    [/تكاليف|انحراف|تكلفة/, /تكاليف|انحراف|تكلفة/],
+    [/ضريب|ZATCA|فاتورة|قيمة مضافة/, /ضريب|ZATCA|فاتورة|قيمة مضافة/],
+    [/إقفال|قوائم|قيود/, /إقفال|قوائم|قيود|حسابات/],
+    [/فروع|نقطة بيع|تجزئة/, /فروع|نقطة بيع|تجزئة/],
+  ];
+  for (const [topicRe, claimRe] of rules) {
+    if (topicRe.test(t)) { const hit = list.find(c => claimRe.test(String(c))); if (hit) return hit; }
+  }
+  const words = t.split(/\s+/).filter(w => w.length > 3);
+  return list.find(c => words.some(w => String(c).includes(w))) || null;
+}
+function buildManagerReport(result) {
+  if (!result) return '';
+  const claims = result.claims || [];
+  const lines = [];
+  lines.push('تقرير مدير — محاسبك');
+  lines.push('المرشح: ' + (result.candidateName || 'مرشح بدون اسم') + ' • الدور المعلن: ' + (result.roleName || '') + ' • التاريخ: ' + (result.date || ''));
+  lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • مستوى مُقاس: ' + (result.estimatedLabel || '—'));
+  if (result.exited) lines.push('المحاولة انتهت بالخروج قبل الانتهاء، فلا درجات معتمدة منها وإعادة التقييم باعتماد مسؤول التوظيف.');
+  lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + (result.verdict || ''));
+  if (result.fitScore !== null && result.fitScore !== undefined) lines.push('درجة الملاءمة للشركة: ' + result.fitScore + '% (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + result.criteriaPct + '%' : '') + ') — منفصلة عن حكم الخبرة.');
+  if (result.aiTotal) lines.push('درجة ادعاءات السيرة (تشخيصية منفصلة): ' + result.aiPct + '% (' + result.aiCorrect + '/' + result.aiTotal + ').');
+  if (result.docTask) lines.push('مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة، لا تدخل حكم الخبرة): ' + result.docTask.pct + '% (' + result.docTask.earned + '/' + result.docTask.max + ' نقطة، أصاب ' + result.docTask.correct + ' من ' + result.docTask.total + ' فروق).');
+  lines.push('عمق السلاسل: ' + result.depth + '% • الاتساق الداخلي: ' + result.consistency + '% • الأداء العملي الرقمي: ' + result.practical + '% • انتهى الوقت في ' + result.timeouts + ' سؤالاً.');
+  lines.push('');
+  lines.push('نقاط القوة المقاسة:');
+  const strengths = [];
+  if (result.depth >= 75) strengths.push('عمق سلاسل قوي (' + result.depth + '%) يصمد عبر مستويات متتابعة.');
+  if (result.consistency >= 75) strengths.push('اتساق داخلي قوي (' + result.consistency + '%) أمام الفرضيات الخاطئة.');
+  if (result.practical >= 75) strengths.push('أداء عملي رقمي قوي (' + result.practical + '%).');
+  if (result.docTask && result.docTask.pct >= 75) strengths.push('مهمة المستندات قوية (' + result.docTask.pct + '%) في كشف فروق التسوية البنكية.');
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct >= 75) strengths.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
+  (strengths.length ? strengths : ['لا نقاط قوة بارزة في هذا القياس وحده.']).forEach(s => lines.push('- ' + s));
+  lines.push('');
+  lines.push('نقاط الضعف وارتباطها بادعاءات السيرة:');
+  const weaknesses = [];
+  Object.keys(result.aiByClaim || {}).forEach(k => {
+    if (result.aiByClaim[k].pct < 50) weaknesses.push('ضعف في «' + k + '» (' + result.aiByClaim[k].pct + '%) — هذا هو الادعاء نفسه الذي كشفه القياس، فيحتاج تحققاً مباشراً قبل الاعتماد عليه.');
+  });
+  (result.verify || []).forEach(v => {
+    const claim = linkClaimForWeakness(v, claims);
+    weaknesses.push('ضعف في: ' + v + (claim ? ' — يتصل بادعاء السيرة: «' + claim + '».' : ' — لا ادعاء مطابق مباشر في السيرة، فهو ضعف عام في النواة.'));
+  });
+  if (result.docTask) result.docTask.evidence.filter(e => !e.correct).forEach(e => {
+    const claim = linkClaimForWeakness('تسويات بنكية', claims);
+    weaknesses.push('مهمة المستندات: لم يُصب في «' + e.evidence + '» (0/' + e.maxPoints + ' نقطة)' + (claim ? ' — يتصل بادعاء السيرة: «' + claim + '».' : ' — لا ادعاء تسويات صريح في السيرة.'));
+  });
+  (result.flags || []).forEach(f => weaknesses.push('نمط يحتاج انتباهاً: ' + f));
+  (weaknesses.length ? weaknesses : ['لا نقاط ضعف ظاهرة في هذا القياس وحده.']).forEach(s => lines.push('- ' + s));
+  lines.push('');
+  lines.push('توصية الفرز التشخيصي: ' + (result.decisionLabel || result.verdict || ''));
+  if (result.gapLabel) lines.push(result.gapLabel);
+  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: حدود القياس غير معايرة بشرياً بعد، وهذا فرز تشخيصي من جلسة واحدة تحت ضغط يحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.');
+  return lines.join('\n');
+}
+const reportNumbers = (text) => (String(text || '').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, ''));
+function polishedReportOk(template, polished) {
+  if (!polished || typeof polished !== 'string') return false;
+  const p = polished.trim();
+  if (p.length < template.length * 0.5 || p.length > template.length * 1.6) return false;
+  if (/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(p)) return false;
+  const allowed = {};
+  reportNumbers(template).forEach(n => { allowed[n] = (allowed[n] || 0) + 1; });
+  for (const n of reportNumbers(p)) {
+    if (!allowed[n]) return false; // any new number rejects the polish
+    allowed[n]--;
+  }
+  return true;
+}
+async function polishManagerReport(template) {
+  let token = '';
+  try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
+  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+  try {
+    const res = await fetch(AI_PROXY_URL, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'report', report: String(template || '').slice(0, 8000), prototype: true }),
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data || typeof data.report !== 'string') throw new Error('proxy-' + res.status);
+    if (!polishedReportOk(template, data.report)) throw new Error('polish-rejected-new-numbers');
+    return data.report.trim();
+  } finally { if (timer) clearTimeout(timer); }
 }
 
 // ---- قفل الاختبار: الخروج قبل الانتهاء = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف ----
@@ -6571,12 +6821,12 @@ const TEST_LOCK_WARNING = ' تنبيه قبل البدء — قفل التقيي
 function makeExitedExpResult(o){
   const answers=o.answers||[]; const sc=expScore(answers,o.role,o.profile||{});
   const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
-  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
+  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
-    overall:0,experienceScore:0,fitScore:null,companyFit:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
-    decisionLabel:'✕ محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 20 ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
+    overall:0,experienceScore:0,fitScore:null,companyFit:null,docTask:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
+    decisionLabel:'✕ محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا تقدير خبرة من هذه المحاولة.',
-    flags:[' خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/20 بعد '+exitInfo.answered+' إجابة — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'].concat(sc.flags||[]),
+    flags:[' خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/'+exitInfo.total+' بعد '+exitInfo.answered+' إجابة — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'].concat(sc.flags||[]),
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
 function makeExitedReadyResult(o){
@@ -6874,10 +7124,11 @@ export default function App() {
   const [calibResultDraft, setCalibResultDraft] = useState({}); // {recordId: {score, axes, note}}
   const [calibMsg, setCalibMsg] = useState('');
   const [decisionSaveMsg, setDecisionSaveMsg] = useState(null);
+  const [managerReportDraft, setManagerReportDraft] = useState(null);
   const [expRole, setExpRole] = useState('fin');
   const [expDrop, setExpDrop] = useState(null);
   const [expCountrySearch, setExpCountrySearch] = useState('');
-  const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
+  const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [], docTask: false });
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
   const [companyDrop, setCompanyDrop] = useState(null);
   const [companyReady, setCompanyReady] = useState(false);
@@ -7803,7 +8054,7 @@ export default function App() {
     }
     setCompareIds(compareIds.concat([id]));
   };
-  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
+  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [], docTask: false }); setManagerNoteDraft(''); setManagerReportDraft(null); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
@@ -7823,7 +8074,7 @@ export default function App() {
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
     const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocus.trim() : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
-    const qs = buildExpQuestions(expRole, profileWithCompany);
+    const qs = buildExpQuestions(expRole, profileWithCompany).concat(profileWithCompany.docTask ? buildDocTaskQuestions(profileWithCompany.country) : []);
     const now = Date.now();
     expAnswerLock.current = null; testExitLock.current = null;
     AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
@@ -7833,7 +8084,7 @@ export default function App() {
   const failExpExit = (reason) => {
     if (!expTest || expTest.done || testExitLock.current) return;
     testExitLock.current = 'exp:' + expTest.startedAt;
-    const result = makeExitedExpResult({ candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, reason });
+    const result = makeExitedExpResult({ candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, total: expTest.qs.length, reason });
     saveExpHistory(expHistory.concat([result]));
     AsyncStorage.removeItem('mohasabaActiveTest');
     setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
@@ -7936,7 +8187,7 @@ export default function App() {
   const startCandidateRetest = (h) => {
     const prof = h.profile || {};
     setCandidateName(h.candidateName || ''); setAiName(''); setExpRole(h.role || 'fin');
-    setExpProfile({ country: prof.country || 'السعودية', years: prof.years || '3 سنوات', size: prof.size || 'متوسطة', erp: prof.erp || 'Odoo', team: prof.team || 'لا فريق', criteriaSystems: Array.isArray(prof.criteriaSystems) ? prof.criteriaSystems : null, criteriaTopics: Array.isArray(prof.criteriaTopics) ? prof.criteriaTopics : [] });
+    setExpProfile({ country: prof.country || 'السعودية', years: prof.years || '3 سنوات', size: prof.size || 'متوسطة', erp: prof.erp || 'Odoo', team: prof.team || 'لا فريق', criteriaSystems: Array.isArray(prof.criteriaSystems) ? prof.criteriaSystems : null, criteriaTopics: Array.isArray(prof.criteriaTopics) ? prof.criteriaTopics : [], docTask: !!prof.docTask });
     setExpTest(null); requireCompany('expVerify');
   };
   const answerExp = (timedOut) => {
@@ -7952,7 +8203,7 @@ export default function App() {
     const picked = expTest.picked;
     const correct = picked !== null && picked === cur.answer;
     const timeUsed = isTimeout ? cur.timeLimit : Math.max(0, Math.min(cur.timeLimit, Math.round((now - (expTest.questionStartedAt || now)) / 1000)));
-    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, activity: cur.activity || null, claim: cur.claim || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
+    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, activity: cur.activity || null, claim: cur.claim || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked], docKey: cur.docKey || null, docPoints: cur.docPoints || 0, docEvidence: cur.docEvidence || null }]);
     const nextIdx = expTest.idx + 1;
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
@@ -8024,7 +8275,8 @@ export default function App() {
       + (result.fingerprint ? '\n المتطلبات الإضافية المقفلة للشركة (حد أقصى 3، 20%): [' + (result.fingerprint.criteria.join(' + ') || 'لا معايير إضافية — عادت نسبتها للنواة') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار' : '')
       + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nفجوات الكفاءة التي كشفها التقييم:\n' + verifyLines
       + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + MANAGER_DECISION_LABEL(result.managerDecision) + (result.managerNote ? ' — ' + result.managerNote : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
-      + '\n المهمة العملية بمستندات: ' + result.practical + '%'
+      + (result.docTask ? '\n مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة): ' + result.docTask.pct + '% (' + result.docTask.earned + '/' + result.docTask.max + ' نقطة)\n' + result.docTask.evidence.map(e => (e.correct ? '- أصاب: ' : '- لم يُصب: ') + e.evidence + ' (' + e.points + '/' + e.maxPoints + ')').join('\n') : '')
+      + '\n\n' + (result.managerReport || buildManagerReport(result))
       + '\n\n هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب بالمستوى المُقاس، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -8040,6 +8292,55 @@ export default function App() {
       if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
       else Alert.alert('تقرير التحقق من الخبرة', summary);
     } else Share.share({ title: 'تقرير التحقق من خبرة الدور', message: summary });
+  };
+
+  // ---- كاتب تقرير المدير (v68): قالب من الدرجات والادعاءات، وتحسين صياغة اختياري ----
+  const renderManagerReportWriter = (result, id) => {
+    if (!result || result.exited) return null;
+    const draft = managerReportDraft && managerReportDraft.id === id ? managerReportDraft : null;
+    const text = draft ? draft.text : (result.managerReport || '');
+    const generate = () => {
+      const t = buildManagerReport(result);
+      setManagerReportDraft({ id, text: t, source: 'template', busy: false, msg: 'اتولد التقرير من الدرجات والادعاءات المقاسة فقط.' });
+      if (id) updateCandidate(id, { managerReport: t, managerReportSource: 'template', managerReportAt: new Date().toISOString() });
+    };
+    const polish = async () => {
+      const template = buildManagerReport(result);
+      setManagerReportDraft({ id, text: template, source: 'template', busy: true, msg: 'بنحسّن الصياغة عبر وسيط الذكاء الاصطناعي — من غير أي رقم جديد…' });
+      try {
+        const polished = await polishManagerReport(template);
+        setManagerReportDraft({ id, text: polished, source: 'ai-polished', busy: false, msg: 'اتحسنت الصياغة بالذكاء الاصطناعي بعد التحقق: لا أرقام جديدة عن القالب.' });
+        if (id) updateCandidate(id, { managerReport: polished, managerReportSource: 'ai-polished', managerReportAt: new Date().toISOString() });
+      } catch (e) {
+        setManagerReportDraft({ id, text: template, source: 'template', busy: false, msg: 'تحسين الصياغة غير متاح الآن، فالتقرير المعروض هو قالب البرنامج من الدرجات والادعاءات فقط.' });
+        if (id) updateCandidate(id, { managerReport: template, managerReportSource: 'template', managerReportAt: new Date().toISOString() });
+      }
+    };
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+        <Text style={styles.cardTitle}>{'تقرير المدير المكتوب'}</Text>
+        <Text style={styles.meta}>{'نص عربي يتولد من الدرجات والادعاءات المقاسة فقط، ويربط كل ضعف بادعاء السيرة الذي كشفه. القرار النهائي للمدير وحده.'}</Text>
+        {!!text && <Text selectable style={[styles.body, { marginTop: 10 }]}>{text}</Text>}
+        {!!(draft && draft.msg) && <Text style={[styles.meta, { marginTop: 8, fontWeight: '800' }]}>{draft.msg}</Text>}
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={generate}><Text style={styles.btnTxt}>{text ? 'إعادة توليد التقرير من الدرجات' : 'اكتب تقرير المدير'}</Text></TouchableOpacity>
+        {!!text && <TouchableOpacity style={styles.btnGhost} onPress={() => Share.share({ title: 'تقرير مدير — محاسبك', message: text })}><Text style={styles.btnGhostTxt}>{'مشاركة / نسخ التقرير'}</Text></TouchableOpacity>}
+        <TouchableOpacity style={styles.btnGhost} disabled={!!(draft && draft.busy)} onPress={polish}><Text style={styles.btnGhostTxt}>{draft && draft.busy ? 'بنحسّن الصياغة…' : 'تحسين الصياغة بالذكاء الاصطناعي (اختياري — بلا أرقام جديدة)'}</Text></TouchableOpacity>
+      </View>
+    );
+  };
+  const renderDocTaskResult = (result) => {
+    if (!result || !result.docTask) return null;
+    const d = result.docTask;
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+        <Text style={styles.cardTitle}>{'مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة)'}</Text>
+        <Text style={{ fontSize: 34, fontWeight: '900', color: d.pct >= 75 ? '#16a34a' : d.pct >= 50 ? '#d97706' : '#dc2626' }}>{d.pct + '% (' + d.earned + '/' + d.max + ' نقطة)'}</Text>
+        <Text style={styles.body}>{'أصاب ' + d.correct + ' من ' + d.total + ' فروق مزروعة. الدرجة بسلم ثابت في الكود، لا تدخل حكم الخبرة ولا مقارنة المرشحين، وحدودها غير معايرة بعد.'}</Text>
+        {d.evidence.map((e, i) => (
+          <Text key={i} style={styles.body}>{(e.correct ? '✓ ' : e.timedOut ? 'انتهى الوقت — ' : '✕ ') + e.evidence + ' (' + e.points + '/' + e.maxPoints + ' نقطة)' + (e.correct ? '' : ' — ' + e.why)}</Text>
+        ))}
+      </View>
+    );
   };
 
   // ---- Redesign direction 1: command dashboard helpers ----
@@ -8583,7 +8884,7 @@ export default function App() {
             {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد مسؤول التوظيف فقط')}</Text>}
             <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
-            <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' •  المهمة العملية بمستندات: ' + h.practical + '%'}</Text>
+            <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + (h.docTask ? ' • مهمة المستندات: ' + h.docTask.pct + '%' : '')}</Text>
             <Text style={styles.body}>{'مستوى مُقاس: ' + (h.estimatedLabel || '—') + ' / معلنة: ' + (h.claimedLabel || '—')}</Text>
             {h.fingerprint && <Text style={styles.meta}>{' ' + h.fingerprint.text}</Text>}
             {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
@@ -8591,6 +8892,8 @@ export default function App() {
             {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + h.profile.aiQuestions.join(' • ')}</Text>}
             {!!(h.profile && h.profile.aiSource) && <Text style={styles.meta}>{'مصدر تحليل السيرة: ' + (h.profile.aiSource === 'gemini' ? 'Gemini عبر وسيط Supabase الآمن' : 'تحليل محلي احتياطي')}</Text>}
           </View>
+          {renderDocTaskResult(h)}
+          {renderManagerReportWriter(h, id)}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي'}</Text>
             <Text style={styles.meta}>{'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
@@ -8787,6 +9090,14 @@ export default function App() {
               {Array.isArray(aiFlags) && aiFlags.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'نقاط تستحق السؤال'}</Text>{aiFlags.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}</View>)}
               {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
               <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار بوقت وبلا تصحيح أثناءه: نواة ثابتة للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة. العدد 20 سؤالاً، و30 لرئيس الحسابات فأعلى.' : 'الاختبار بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة (20 سؤالاً، و30 لرئيس الحسابات فأعلى). أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                {[['مهمة المستندات: مقفولة', false], ['مهمة المستندات: مفعّلة', true]].map(([label, v]) => (
+                  <TouchableOpacity key={label} style={[styles.chip, !!expProfile.docTask === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, docTask: v })}>
+                    <Text style={[styles.chipTxt, !!expProfile.docTask === v && styles.chipTxtActive]}>{(!!expProfile.docTask === v ? '● ' : '○ ') + label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.meta}>{'مهمة تسوية بنكية عملية بعد الأسئلة بدرجة تشخيصية منفصلة للمدير — النسخة حسب دولة خبرة المرشح (السعودية 15% ZATCA / مصر 14% ETA).'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
@@ -8998,6 +9309,17 @@ export default function App() {
                 <Text style={styles.meta}>{(expProfile.country === 'السعودية' || expProfile.country === 'مصر') ? 'لها أسئلة محلية (ضرائب وعملة) في الاختبار.' : 'تنبيه صادق: البنك المحلي المعاير حالياً للسعودية ومصر فقط. هذه الدولة تُقاس بالنواة المحاسبية العامة، وتتوسع الأسئلة المحلية دولة دولة — لا نعد بما لم يُبنَ بعد.'}</Text>
                 </View>
               <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'مهمة المستندات العملية (للمدير)'}</Text>
+                <Text style={styles.meta}>{'تسوية بنكية بأخطاء مزروعة بعد الأسئلة: 7 فروق بوقت واختيارات منظمة، بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة ولا المقارنة. النسخة حسب دولة الخبرة: السعودية ضريبة 15% وZATCA، ومصر ضريبة 14% وETA. المرشح يرى المستندين فقط، والنتيجة والأدلة للمدير.'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                  {[['مقفولة', false], ['مفعّلة — مهمة تسوية بنكية', true]].map(([label, v]) => (
+                    <TouchableOpacity key={label} style={[styles.chip, !!expProfile.docTask === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, docTask: v })}>
+                      <Text style={[styles.chipTxt, !!expProfile.docTask === v && styles.chipTxtActive]}>{(!!expProfile.docTask === v ? '● ' : '○ ') + label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                </View>
+              <View style={styles.card}>
                 <Text style={styles.stepTitle}>{'وظيفته إيه؟'}</Text>
                 <ExpDrop dropKey='role' value={(EXP_ROLES.find(r => r.key === expRole) || {}).name || ''} options={EXP_ROLES.map(r => ({ value: r.key, label: r.name }))} onPick={v => setExpRole(v)} />
                 <Text style={styles.meta}>{'الوظائف المتخصصة تُقاس حالياً بنواة أقرب دور أساسي، وتُبنى بنوكها المستقلة تدريجياً — المقارنة العادلة بين مرشحي نفس الوظيفة.'}</Text>
@@ -9069,14 +9391,14 @@ export default function App() {
                 </View>
               )}
               </View>)}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — ' + expQuestionCount(expRole) + ' سؤال بوقت'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — ' + expQuestionCount(expRole) + ' سؤال بوقت' + (expProfile.docTask ? ' + مهمة مستندات' : '')}</Text></TouchableOpacity>
               <Text style={styles.meta}>{'خلي بالك: الوقت بيبدأ على طول ومفيش رجوع للي فات.'}</Text>
             </View>
           )}
           {expTest && !expTest.done && (() => {
             const cur = expTest.qs[expTest.idx];
             const danger = expTest.timeLeft <= 10;
-            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة — مستوى ' + cur.chainLevel + ' من 4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'ai' ? 'سؤال مخصص من سيرتك' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
+            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة — مستوى ' + cur.chainLevel + ' من 4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'ai' ? 'سؤال مخصص من سيرتك' : cur.kind === 'document' ? 'مهمة مستندات عملية' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
             return (
             <View>
               <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: danger ? '#dc2626' : '#b45309', backgroundColor: danger ? (dark ? '#450a0a' : '#fee2e2') : (dark ? '#451a03' : '#fef3c7') }]}>
@@ -9109,6 +9431,27 @@ export default function App() {
                       <Text style={[styles.meta, { marginBottom: 0, writingDirection: 'ltr', textAlign: 'left', fontWeight: '900', color: dark ? '#fde68a' : '#92400e' }]}>{st[1]}</Text>
                     </View>
                   ))}
+                </View>
+              )}
+               {cur.docData && (
+                <View style={[styles.card, { borderWidth: 2, borderColor: dark ? '#0f766e' : '#14b8a6', padding: 14 }]}>
+                  <Text style={[styles.stepTitle, { marginBottom: 4 }]}>{cur.docData.title}</Text>
+                  <Text style={[styles.meta, { marginBottom: 8 }]}>{cur.docData.intro}</Text>
+                  <Text style={[styles.body, { fontWeight: '900' }]}>{'كشف البنك'}</Text>
+                  {cur.docData.statement.map((row, ri) => (
+                    <View key={'s' + ri} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: dark ? '#134e4a' : '#ccfbf1' }}>
+                      <Text style={[styles.meta, { marginBottom: 0, flex: 1 }]}>{row[0]}</Text>
+                      <Text style={[styles.meta, { marginBottom: 0, writingDirection: 'ltr', textAlign: 'left', fontWeight: '900' }]}>{row[1]}</Text>
+                    </View>
+                  ))}
+                  <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'دفاتر الشركة'}</Text>
+                  {cur.docData.books.map((row, ri) => (
+                    <View key={'b' + ri} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: 1, borderBottomColor: dark ? '#134e4a' : '#ccfbf1' }}>
+                      <Text style={[styles.meta, { marginBottom: 0, flex: 1 }]}>{row[0]}</Text>
+                      <Text style={[styles.meta, { marginBottom: 0, writingDirection: 'ltr', textAlign: 'left', fontWeight: '900' }]}>{row[1]}</Text>
+                    </View>
+                  ))}
+                  <Text style={[styles.meta, { marginTop: 8 }]}>{cur.docData.note}</Text>
                 </View>
               )}
               <View style={styles.card}><Text style={[styles.stepTitle, { marginBottom: 6 }]}>{'السؤال'}</Text><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{cur.q}</Text></View>
@@ -9224,6 +9567,8 @@ export default function App() {
                 )}
                 <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); openManagerArea('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في التقارير'}</Text></TouchableOpacity>
               </View>
+              {renderDocTaskResult(expTest.result)}
+              {renderManagerReportWriter(expTest.result, expTest.result.id)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
             </View>
