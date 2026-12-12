@@ -2495,6 +2495,31 @@ function expScore(answers,roleKey,profile){
   return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
 
+// ---- قفل الاختبار: الخروج قبل الانتهاء = رسوب مسجل، والإعادة بإذن المدير ----
+// Exit is recorded as an exit (not a cheating accusation): calls/crashes happen,
+// so the manager can void it by allowing a retest; the exited record stays for audit.
+const TEST_LOCK_WARNING = '🔒 قفل الاختبار: أول ما تبدأ مش هتقدر تخرج ولا تتنقل لحد ما تخلص. لو خرجت من التطبيق أو بدّلت لتطبيق تاني أو قفلت الصفحة قبل الانتهاء، هيتسجل خروج والنتيجة رسوب. الإعادة بعدها بإذن المدير بس. اقفل الإشعارات والمكالمات قبل ما تبدأ.';
+function makeExitedExpResult(o){
+  const answers=o.answers||[]; const sc=expScore(answers,o.role,o.profile||{});
+  const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
+  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
+  return {claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
+    overall:0,experienceScore:0,fitScore:null,companyFit:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'رسوب — خروج من الاختبار قبل الانتهاء',decision:'reject',
+    decisionLabel:'❌ رسوب — خروج من الاختبار قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 20 ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ الإعادة بإذن المدير فقط.',
+    gapLabel:'لم يكتمل القياس بسبب الخروج، فلا تقدير خبرة من هذه المحاولة.',
+    flags:['🚪 خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/20 بعد '+exitInfo.answered+' إجابة — رسوب، والإعادة بإذن المدير'].concat(sc.flags||[]),
+    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
+}
+function makeExitedReadyResult(o){
+  const answers=o.answers||[]; const sc=readyScore(answers);
+  const weak=answers.filter(x=>!x.correct);
+  const sortedAxes=READY_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
+  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:36,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
+  return {date:new Date().toISOString().slice(0,10),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
+    confidence:'رسوب — خروج من الاختبار قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ الإعادة بإذن المدير فقط.',
+    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
+}
+
 // ---- استخراج نص عربي سليم من السيرة: تطبيع RTL وحروف العرض وترتيب bidi ----
 const AR_CHAR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const AR_COMMON = ['محاسب','المحاسبة','خبرة','الخبرة','سنوات','شركة','المالية','مالي','المخزون','إدارة','الحسابات','التقارير','الجرد','تكاليف','مدير','العمل','السيرة','الذاتية','الجامعة','بكالوريوس','السعودية','مصر','مراقب','مستودعات','تسويات','بنكية','الموردين','العملاء','القيود','إعداد','تحليل','الإشراف','المهارات','التعليم','الملخص','المهني','حسابات','مخزون','تقارير','فروع','نقطة','بيع','أنظمة','حتى','الآن','منذ','عملت','مسؤول','مشرف','رئيس','قسم','شهادة','دبلوم'];
@@ -2724,6 +2749,7 @@ export default function App() {
   const [intHistory, setIntHistory] = useState([]);
   const [expTest, setExpTest] = useState(null);
   const expAnswerLock = useRef(null);
+  const testExitLock = useRef(null);
   const [expHistory, setExpHistory] = useState([]);
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [compareIds, setCompareIds] = useState([]);
@@ -2816,8 +2842,27 @@ export default function App() {
     });
     AsyncStorage.getItem('mohasabaInterviewReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setIntHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaCompanyProfile').then(v => { setCompanyReady(true); if (v) { try { const d = JSON.parse(v); if (d && (d.sector || d.activities)) { const acts = companyActivities(d); setCompanyProfile(prev => ({ ...prev, ...d, activities: acts, industry: acts.length ? acts[0].industry : (d.industry || ''), sector: acts.length ? acts[0].sector : (d.sector || 'retail'), onboarded: d.onboarded === true || acts.length > 0 })); } } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaExpVerify').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpHistory(d); } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setReadyHistory(d); } catch (e) {} } });
+    // قفل الاختبار: جلسة نشطة محفوظة بلا نتيجة = خروج (إغلاق/تحديث) => رسوب مسجل.
+    Promise.all([AsyncStorage.getItem('mohasabaExpVerify'), AsyncStorage.getItem('mohasabaReadiness'), AsyncStorage.getItem('mohasabaActiveTest')]).then(([ev, rv, av]) => {
+      let expHist = []; try { const d = JSON.parse(ev); if (Array.isArray(d)) expHist = d; } catch (e) {}
+      let readyHist = []; try { const d = JSON.parse(rv); if (Array.isArray(d)) readyHist = d; } catch (e) {}
+      let active = null; try { active = JSON.parse(av); } catch (e) {}
+      if (active && active.kind === 'exp') {
+        const result = makeExitedExpResult({ candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        expHist = expHist.concat([result]).slice(-50);
+        AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(expHist));
+        setExpTest({ candidateName: result.candidateName, role: result.role, profile: result.profile, qs: [], idx: active.idx || 0, answers: result.answers, picked: null, timeLeft: 0, done: true, result });
+        setTab('expVerify');
+      } else if (active && active.kind === 'ready') {
+        const result = makeExitedReadyResult({ answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        readyHist = readyHist.concat([result]).slice(-12);
+        AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(readyHist));
+        setReadyTest({ idx: active.idx || 0, order: [], levels: {}, answers: result.weak ? (active.answers || []) : [], picked: null, current: null, done: true, result });
+        setTab('ready');
+      }
+      if (active) AsyncStorage.removeItem('mohasabaActiveTest');
+      setExpHistory(expHist); setReadyHistory(readyHist);
+    }).catch(() => {});
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
   }, []);
 
@@ -3287,11 +3332,31 @@ export default function App() {
     }
   };
 
+  const confirmTestLock = (onStart) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm(TEST_LOCK_WARNING + '\n\nتبدأ دلوقتي؟')) onStart(); }
+    else Alert.alert('قفل الاختبار', TEST_LOCK_WARNING, [{ text: 'لسه مش جاهز', style: 'cancel' }, { text: 'ابدأ — فاهم القفل', onPress: onStart }]);
+  };
   const startReady = () => {
-    const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
-    const order = [];
-    for (let round = 0; round < 6; round++) READY_AXES.forEach(a => order.push({ axis: a.key, skillIdx: round % 4, variant: round }));
-    setReadyTest({ idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), done: false, result: null });
+    const lastExit = readyHistory.length && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed;
+    if (lastExit) { Alert.alert('إعادة بإذن المدير', 'آخر قياس اتسجل خروج/رسوب. المدير لازم يأذن بالإعادة من شاشة مؤشر الجاهزية الأول.'); return; }
+    confirmTestLock(() => {
+      const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
+      const order = [];
+      for (let round = 0; round < 6; round++) READY_AXES.forEach(a => order.push({ axis: a.key, skillIdx: round % 4, variant: round }));
+      testExitLock.current = null;
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', startedAt: Date.now(), idx: 0, answers: [] }));
+      setReadyTest({ idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), done: false, result: null });
+      setTab('ready');
+    });
+  };
+  const failReadyExit = (reason) => {
+    if (!readyTest || readyTest.done || testExitLock.current) return;
+    testExitLock.current = 'ready:' + Date.now();
+    const result = makeExitedReadyResult({ answers: readyTest.answers, idx: readyTest.idx, reason });
+    const hist = readyHistory.concat([result]).slice(-12);
+    setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
+    AsyncStorage.removeItem('mohasabaActiveTest');
+    setReadyTest({ ...readyTest, done: true, result, picked: null });
     setTab('ready');
   };
   const answerReady = () => {
@@ -3310,9 +3375,11 @@ export default function App() {
       const hist = readyHistory.concat([result]).slice(-12);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
+      AsyncStorage.removeItem('mohasabaActiveTest');
       setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null });
     } else {
       const nx = readyTest.order[nextIdx];
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', startedAt: Date.now(), idx: nextIdx, answers }));
       setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)) });
     }
   };
@@ -3323,7 +3390,7 @@ export default function App() {
     const planLines = result.sortedKeys.slice(0, 4).map((k, i) => 'الأسبوع ' + (i + 1) + ': ' + READY_AXES.find(a => a.key === k).name + ' (' + result.axes[k].pct + '%)').join('\n');
     const prev = readyHistory.length > 1 ? readyHistory[readyHistory.length - 2] : null;
     const delta = prev ? '\nالمقارنة بالقياس السابق: ' + prev.overall + '% ← ' + result.overall + '% (' + (result.overall - prev.overall >= 0 ? '+' : '') + (result.overall - prev.overall) + ' نقطة)' : '';
-    const summary = '📊 تقرير جاهزية الفريق — محاسبك\nالتاريخ: ' + result.date + '\nالجاهزية العامة: ' + result.overall + '%\nدقة القياس: ' + result.confidence + delta + '\n\nالمحاور:\n' + axisLines + '\n\nأضعف المهارات:\n' + weakLines + '\n\nخطة 30 يوماً:\n' + planLines;
+    const summary = '📊 تقرير جاهزية الفريق — محاسبك\nالتاريخ: ' + result.date + (result.exited ? '\n🚪 النتيجة: رسوب — خروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/36 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'أذن بها المدير' : 'بإذن المدير فقط') : '') + '\nالجاهزية العامة: ' + result.overall + '%\nدقة القياس: ' + result.confidence + delta + '\n\nالمحاور:\n' + axisLines + '\n\nأضعف المهارات:\n' + weakLines + '\n\nخطة 30 يوماً:\n' + planLines;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + result.axes[a.key].pct + '%"></div></div></td></tr>').join('');
@@ -3415,8 +3482,16 @@ export default function App() {
   };
   const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiDetected(null); setAiFileMsg(''); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
+  const readyLocked = !!(readyTest && !readyTest.done);
+  const testLocked = expLocked || readyLocked;
   const requireCompany = (next) => { if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('measure'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
+    const nm = (candidateName || aiName || '').trim();
+    const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && (h.candidateName || '').trim() === nm);
+    if (blockedExit) { Alert.alert('إعادة بإذن المدير', 'المرشح ده آخر محاولة له اتسجلت خروج/رسوب. افتح ملفه في النتائج وخلي المدير يأذن بالإعادة الأول.'); return; }
+    confirmTestLock(() => startExpLocked());
+  };
+  const startExpLocked = () => {
     // Criteria lock: deep snapshot + fingerprint at start; nothing in the
     // setup can change this test afterwards, and the same fingerprint must
     // be reused for every candidate for the same job to stay comparable.
@@ -3426,9 +3501,30 @@ export default function App() {
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
-    expAnswerLock.current = null;
+    expAnswerLock.current = null; testExitLock.current = null;
+    AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
     setExpTest({ candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, qs, idx: 0, answers: [], picked: null, timeLeft: qs[0].timeLimit, questionStartedAt: now, deadlineAt: now + qs[0].timeLimit * 1000, startedAt: now, done: false, result: null });
     setTab('expVerify');
+  };
+  const failExpExit = (reason) => {
+    if (!expTest || expTest.done || testExitLock.current) return;
+    testExitLock.current = 'exp:' + expTest.startedAt;
+    const result = makeExitedExpResult({ candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, reason });
+    saveExpHistory(expHistory.concat([result]));
+    AsyncStorage.removeItem('mohasabaActiveTest');
+    setAiCv(''); setAiClaims(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+    setExpTest({ ...expTest, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
+    setTab('expVerify');
+  };
+  const allowCandidateRetest = (h, id) => {
+    updateCandidate(id, { retestAllowed: true, retestAllowedAt: new Date().toISOString(), managerDecision: 'انتظار', managerDecisionAt: new Date().toISOString() });
+    Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة اختبار ' + (h.candidateName || 'المرشح') + '. محاولة الخروج فضلت مسجلة للمراجعة، والإعادة اختبار جديد كامل.');
+  };
+  const startCandidateRetest = (h) => {
+    const prof = h.profile || {};
+    setCandidateName(h.candidateName || ''); setAiName(''); setExpRole(h.role || 'fin');
+    setExpProfile({ country: prof.country || 'السعودية', years: prof.years || '3 سنوات', size: prof.size || 'متوسطة', erp: prof.erp || 'Odoo', team: prof.team || 'لا فريق', criteriaSystems: Array.isArray(prof.criteriaSystems) ? prof.criteriaSystems : null, criteriaTopics: Array.isArray(prof.criteriaTopics) ? prof.criteriaTopics : [] });
+    setExpTest(null); requireCompany('expVerify');
   };
   const answerExp = (timedOut) => {
     if (!expTest || expTest.done) return;
@@ -3449,7 +3545,7 @@ export default function App() {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
       const result = { claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
-      saveExpHistory(expHistory.concat([result])); setAiCv(''); setAiClaims(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+      saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); setAiCv(''); setAiClaims(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     } else {
       // Wall-clock deadline: background time counts. After a timeout the next
@@ -3457,6 +3553,7 @@ export default function App() {
       // cascades through questions instead of pausing the test.
       const nextStart = isTimeout ? (expTest.deadlineAt || now) : now;
       const deadlineAt = nextStart + expTest.qs[nextIdx].timeLimit * 1000;
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', startedAt: expTest.startedAt, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, idx: nextIdx, answers }));
       setExpTest({ ...expTest, idx: nextIdx, answers, picked: null, questionStartedAt: nextStart, deadlineAt, timeLeft: Math.max(0, Math.ceil((deadlineAt - now) / 1000)) });
     }
   };
@@ -3477,16 +3574,29 @@ export default function App() {
     return () => { clearInterval(iv); if (appSub && appSub.remove) appSub.remove(); if (Platform.OS === 'web' && typeof document !== 'undefined') { document.removeEventListener('visibilitychange', onVis); if (typeof window !== 'undefined') window.removeEventListener('focus', onVis); } };
   }, [expTest && expTest.idx, expTest && expTest.deadlineAt, expTest && expTest.done, expTest && expTest.picked]);
   useEffect(() => {
-    if (!expLocked) return;
+    if (!testLocked) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
-  }, [expLocked]);
+  }, [testLocked]);
+  // كشف الخروج: تبديل تطبيق/إخفاء صفحة أثناء اختبار مقفل = رسوب مسجل فوراً.
+  // Native: 'background' فقط (لا 'inactive') عشان المكالمات وشريط الإشعارات ما ترسّبش حد.
+  useEffect(() => {
+    if (!testLocked) return;
+    const onExit = (reason) => { if (expLocked) failExpExit(reason); else if (readyLocked) failReadyExit(reason); };
+    let appSub = null;
+    try { appSub = AppState.addEventListener('change', (st) => { if (st === 'background') onExit('بدّل لتطبيق تاني أو خرج من التطبيق'); }); } catch (e) {}
+    const onVis = () => { if (typeof document !== 'undefined' && document.hidden) onExit('خرج من صفحة الاختبار أو بدّل لتبويب/تطبيق تاني'); };
+    const onHide = () => onExit('أُغلقت صفحة الاختبار قبل الانتهاء');
+    if (Platform.OS === 'web' && typeof document !== 'undefined') { document.addEventListener('visibilitychange', onVis); if (typeof window !== 'undefined') window.addEventListener('pagehide', onHide); }
+    return () => { if (appSub && appSub.remove) appSub.remove(); if (Platform.OS === 'web' && typeof document !== 'undefined') { document.removeEventListener('visibilitychange', onVis); if (typeof window !== 'undefined') window.removeEventListener('pagehide', onHide); } };
+  }, [testLocked, expLocked, readyLocked, expTest && expTest.idx, readyTest && readyTest.idx]);
   const expReport = (result) => {
     if (!result) return;
     const flagLines = result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لا أنماط خطر ظاهرة في هذا الاختبار';
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
     const summary = '⏱️ تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المدّعى: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • فريق: ' + result.profile.team
       + (result.fingerprint ? '\n🧬 بصمة الاختبار المقفلة: ' + result.fingerprint.text + '\nلا تُقارن النتائج إلا بين مرشحين بنفس البصمة.' : '')
+      + (result.exited ? '\n🚪 النتيجة: رسوب — خروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'أذن بها المدير' : 'بإذن المدير فقط') : '')
       + '\n⚖️ قرار الفرز الحاسم (بديل مقابلة الفرز الفنية): ' + (result.decisionLabel || result.verdict)
       + '\n① مؤشر اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
       + (result.fitScore !== null && result.fitScore !== undefined ? '\n② مؤشر ملاءمة الشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
@@ -3519,8 +3629,9 @@ export default function App() {
   };
 
   // ---- Redesign direction 1: command dashboard helpers ----
-  const lastReady = readyHistory.length ? readyHistory[readyHistory.length - 1] : null;
-  const prevReady = readyHistory.length > 1 ? readyHistory[readyHistory.length - 2] : null;
+  const readyDone = readyHistory.filter(h => !h.exited);
+  const lastReady = readyDone.length ? readyDone[readyDone.length - 1] : null;
+  const prevReady = readyDone.length > 1 ? readyDone[readyDone.length - 2] : null;
   const readyDelta = lastReady && prevReady ? lastReady.overall - prevReady.overall : null;
   const lastInt = intHistory.length ? intHistory[intHistory.length - 1] : null;
   const nextLesson = L.find(l => !done[l.id]) || L[0];
@@ -3622,7 +3733,7 @@ export default function App() {
         </View></FadeIn>
       )}
 
-      {!expLocked && !['home', 'measure', 'people', 'edu', 'settings', 'lesson', 'lessonex', 'welcome', 'login'].includes(tab) && !(tab === 'calc' && calc) && (
+      {!testLocked && !['home', 'measure', 'people', 'edu', 'settings', 'lesson', 'lessonex', 'welcome', 'login'].includes(tab) && !(tab === 'calc' && calc) && (
         <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['company','candidateDetail'].includes(tab) ? 'people' : 'settings')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
@@ -3711,13 +3822,16 @@ export default function App() {
                 : expHistory.map((h, i) => ({ h, i })).filter(x => showArchivedCandidates || !x.h.archived).slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
                   <View key={id} style={[styles.card, h.archived && { opacity: 0.55 }]}>
                     <TouchableOpacity onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); setTab('candidateDetail'); }}>
-                      <Text style={styles.cardTitle}>{(h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
+                      <Text style={styles.cardTitle}>{(h.exited ? '🚪 رسوب — خروج' : h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
+                      {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير')}</Text>}
                       <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مقدرة: ' + h.estimatedLabel + ' / مدّعاة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' : '') + (h.fingerprint ? ' • ' + h.fingerprint.code : '') + (h.managerDecision ? ' • قرار المدير: ' + h.managerDecision : ' • قرار المدير: لم يُحفظ')}</Text>
                       <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'دوس هنا — افتح ملف المرشح ‹'}</Text>
                     </TouchableOpacity>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                       <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
                       <TouchableOpacity style={styles.chip} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.chipTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
+                      {h.exited && !h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => allowCandidateRetest(h, id)}><Text style={[styles.chipTxt, { color: '#d97706' }]}>{'👔 أذن بالإعادة'}</Text></TouchableOpacity>}
+                      {h.exited && h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => startCandidateRetest(h)}><Text style={[styles.chipTxt, { color: '#16a34a' }]}>{'🔁 ابدأ الإعادة'}</Text></TouchableOpacity>}
                       <TouchableOpacity style={styles.chip} onPress={() => deleteCandidate(id)}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
                     </View>
                   </View>); })}
@@ -3746,7 +3860,8 @@ export default function App() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👤 ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
           <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (h.fingerprint ? ' • بصمة ' + h.fingerprint.code : '') + (h.archived ? ' • مؤرشف' : '')}</Text>
           <View style={[styles.card, { alignItems: 'center' }]}>
-            <Text style={{ fontSize: 48, fontWeight: '900', color: '#b45309' }}>{h.overall + '%'}</Text>
+            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? '🚪 رسوب' : h.overall + '%'}</Text>
+            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير فقط')}</Text>}
             <Text style={styles.cardTitle}>{'① اتساق الخبرة'}</Text>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
             <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • 🛠️ المهمة العملية بمستندات: ' + h.practical + '%'}</Text>
@@ -3766,6 +3881,8 @@ export default function App() {
             <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={setManagerNoteDraft} placeholder={'ملاحظة المدير (اختياري)'} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => { updateCandidate(id, { managerNote: managerNoteDraft.trim() }); Alert.alert('اتحفظ', 'قرار المدير وملاحظته اتحفظوا مع المرشح.'); }}><Text style={styles.btnTxt}>{'حفظ قرار المدير'}</Text></TouchableOpacity>
           </View>
+          {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة الاختبار'}</Text></TouchableOpacity>}
+          {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة الاختبار (بإذن المدير)'}</Text></TouchableOpacity>}
           <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
           <TouchableOpacity style={styles.btnGhost} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
@@ -3932,12 +4049,16 @@ export default function App() {
               {readyHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'📈 قبل / بعد'}</Text>
-                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — الجاهزية ' + h.overall + '%'}</Text>)}
-                  {readyHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800', color: readyHistory[readyHistory.length - 1].overall >= readyHistory[readyHistory.length - 2].overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير: ' + (readyHistory[readyHistory.length - 1].overall - readyHistory[readyHistory.length - 2].overall >= 0 ? '+' : '') + (readyHistory[readyHistory.length - 1].overall - readyHistory[readyHistory.length - 2].overall) + ' نقطة'}</Text>}
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{h.date + (h.exited ? ' — 🚪 خروج/رسوب عند سؤال ' + h.exitInfo.atQuestion + '/36' + (h.retestAllowed ? ' • المدير أذن بالإعادة' : ' • الإعادة بإذن المدير') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
+                  {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); }}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
+                  )}
+                  {readyDone.length > 1 && <Text style={[styles.body, { fontWeight: '800', color: readyDone[readyDone.length - 1].overall >= readyDone[readyDone.length - 2].overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير: ' + (readyDone[readyDone.length - 1].overall - readyDone[readyDone.length - 2].overall >= 0 ? '+' : '') + (readyDone[readyDone.length - 1].overall - readyDone[readyDone.length - 2].overall) + ' نقطة'}</Text>}
                   <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير (صفحة واحدة)'}</Text></TouchableOpacity>
                 </View>
               )}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a' }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? '🔁 أعد القياس الآن' : '🚀 ابدأ القياس'}</Text></TouchableOpacity>
+              <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a' }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? '🔁 أعد القياس الآن — فاهم قفل الاختبار' : '🚀 ابدأ القياس — فاهم قفل الاختبار'}</Text></TouchableOpacity>
             </View>
           )}
           {readyTest && !readyTest.done && (
@@ -3951,15 +4072,18 @@ export default function App() {
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerReady}><Text style={styles.btnTxt}>{readyTest.idx === 35 ? '✅ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
+              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل: الخروج أو تبديل التطبيق = رسوب مسجل، والإعادة بإذن المدير.'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — رسوب', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كخروج/رسوب'}</Text></TouchableOpacity>
             </View>
           )}
           {readyTest && readyTest.done && readyTest.result && (
             <View>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall + '%'}</Text>
-                <Text style={styles.cardTitle}>{'الجاهزية العامة'}</Text>
+                <Text style={styles.cardTitle}>{readyTest.result.exited ? '🚪 رسوب — خروج قبل الانتهاء' : 'الجاهزية العامة'}</Text>
+                {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/36 — ' + readyTest.result.exitInfo.reason + '. الإعادة بإذن المدير فقط.'}</Text>}
                 <Text style={styles.meta}>{'طبيعة القياس: ' + readyTest.result.confidence}</Text>
-                {readyHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + readyHistory[readyHistory.length - 2].overall + '% ← بعد: ' + readyTest.result.overall + '% (' + (readyTest.result.overall - readyHistory[readyHistory.length - 2].overall >= 0 ? '+' : '') + (readyTest.result.overall - readyHistory[readyHistory.length - 2].overall) + ' نقطة)'}</Text>}
+                {!readyTest.result.exited && readyDone.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + readyDone[readyDone.length - 2].overall + '% ← بعد: ' + readyTest.result.overall + '% (' + (readyTest.result.overall - readyDone[readyDone.length - 2].overall >= 0 ? '+' : '') + (readyTest.result.overall - readyDone[readyDone.length - 2].overall) + ' نقطة)'}</Text>}
               </View>
               {READY_AXES.map(a => (
                 <View key={a.key} style={styles.card}>
@@ -3983,6 +4107,9 @@ export default function App() {
                 })}
                 <Text style={styles.meta}>{'بعد 30 يوماً أعد القياس وقارن قبل/بعد في نفس الشاشة.'}</Text>
               </View>
+              {readyTest.result.exited && !readyTest.result.retestAllowed && (
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); }}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
+              )}
               <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لمؤشر الجاهزية'}</Text></TouchableOpacity>
             </View>
@@ -4070,6 +4197,7 @@ export default function App() {
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ اختبار سريع لشخص جديد'}</Text>
           <Text style={[styles.meta, { fontSize: 16 }]}>{'20 سؤال بوقت. في الآخر قرار واضح: يتقبل، يتقبل بشروط، أو يترفض.'}</Text>
+          {!expTest && <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
           {!expTest && (
             <View>
               <MoreToggle open={showExpAdvanced} onPress={() => setShowExpAdvanced(!showExpAdvanced)} />
@@ -4210,14 +4338,16 @@ export default function App() {
                 </TouchableOpacity>
               ))}
               <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === 19 ? '✅ إنهاء وعرض مؤشر الاتساق' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
-              <Text style={styles.meta}>{'🔒 الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل، والوقت يمشي حتى لو خرجت من التطبيق.'}</Text>
+              <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'🔒 الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل. الخروج أو تبديل التطبيق = رسوب مسجل، والإعادة بإذن المدير.'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'هيتسجل خروج والنتيجة رسوب، والإعادة بإذن المدير بس.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — رسوب', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كخروج/رسوب'}</Text></TouchableOpacity>
             </View>);
           })()}
           {expTest && expTest.done && expTest.result && (
             <View>
               <Text style={styles.sectionTitle}>{'الحكم النهائي'}</Text>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: '#b45309' }}>{expTest.result.overall + '%'}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? '🚪 رسوب' : expTest.result.overall + '%'}</Text>
+                {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. الإعادة بإذن المدير فقط.'}</Text>}
                 <Text style={styles.cardTitle}>{'مؤشر اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{expTest.result.verdict}</Text>
                 <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'⚖️ قرار الفرز الحاسم: ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
@@ -4290,6 +4420,12 @@ export default function App() {
                       <Text style={[styles.chipTxt, expTest.result.managerDecision === v && styles.chipTxtActive]}>{v}</Text>
                     </TouchableOpacity>))}
                 </View>
+                {expTest.result.exited && !expTest.result.retestAllowed && (
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'👔 أنا المدير — أذن بإعادة الاختبار'}</Text></TouchableOpacity>
+                )}
+                {expTest.result.exited && expTest.result.retestAllowed && (
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'🔁 ابدأ إعادة الاختبار (بإذن المدير)'}</Text></TouchableOpacity>
+                )}
                 <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); setTab('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في النتائج'}</Text></TouchableOpacity>
               </View>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
@@ -5397,7 +5533,7 @@ export default function App() {
 
       <View style={styles.bottomNav}>
         {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'قياس المحاسبين'], ['people', '🗂️', 'النتائج'], ['edu', '📚', 'اتعلم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
-          <TouchableOpacity key={k} disabled={expLocked} style={[styles.navItem, expLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && tab === 'company') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'settings' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (expLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
+          <TouchableOpacity key={k} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && tab === 'company') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'settings' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
@@ -5456,7 +5592,7 @@ export default function App() {
         </View>
       )}
 
-      {!searchOpen && !expLocked && !['expVerify','aiCandidate','company','ready','interviewReady','candidateDetail'].includes(tab) && (
+      {!searchOpen && !testLocked && !['expVerify','aiCandidate','company','ready','interviewReady','candidateDetail'].includes(tab) && (
         <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
           <Text style={{ fontSize: 26 }}>{'🔍'}</Text>
         </TouchableOpacity>
