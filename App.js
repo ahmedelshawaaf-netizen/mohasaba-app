@@ -1079,6 +1079,70 @@ function readyScore(answers){
   return {axes,overall};
 }
 
+
+// ===== مؤشر جاهزية المقابلة: محاكاة تكيفية =====
+const INT_AXES=[
+ {key:'tech',icon:'🧮',name:'محاسبة تقنية'},
+ {key:'saudi',icon:'🇸🇦',name:'عملي سعودي'},
+ {key:'english',icon:'🎤',name:'إنجليزي المقابلة'},
+ {key:'behavior',icon:'🤝',name:'سلوكي ومهني'},
+];
+// [axis, level, skill, question, correct, wrong1, wrong2, wrong3, model guidance]
+const INT_QS=[
+['tech',1,'الاستحقاق','سألك المدير: ليه نسجل مصروفاً لم يُدفع بعد؟ أفضل إجابة؟','لأن المصروف يخص الفترة، فيُثبت بمبدأ الاستحقاق ومقابلة الإيراد بالمصروف','لأن البنك سيخصمه لاحقاً','لتقليل النقدية فقط','حتى لا يظهر في ميزان المراجعة','اربط الإجابة بالمبدأ ثم مثال: إيجار ديسمبر يُثبت في ديسمبر حتى لو دُفع في يناير.'],
+['tech',1,'المخزون','ما الفرق العملي بين الجرد الدوري والمستمر؟','المستمر يحدّث المخزون وتكلفة البيع مع كل حركة، والدوري يعتمد على الجرد الفعلي بنهاية الفترة','لا فرق بينهما','الدوري أدق دائماً','المستمر لا يحتاج جرداً فعلياً أبداً','اذكر أن الجرد الفعلي يظل رقابة ضرورية حتى مع النظام المستمر.'],
+['tech',1,'التسوية البنكية','وجدت فرقاً بين رصيد البنك والدفاتر. أول خطوة؟','مطابقة الحركات بنداً بنداً وتصنيف الفروق: توقيت أم خطأ أم قيد ناقص','تعديل الدفاتر برقم الفرق مباشرة','تجاهله إذا كان صغيراً','إغلاق الحساب','أظهر منهجاً: تصنيف، مستند، قيد تصحيح، ثم متابعة البنود المعلقة.'],
+['tech',2,'تحليل الانحراف','المبيعات زادت لكن هامش الربح انخفض. كيف تحقق؟','أفكك الأثر: سعر، حجم، مزيج منتجات، تكلفة شراء وخصومات، ثم أقارن بالموازنة والفروع','أطلب زيادة الأسعار فوراً','ألوم المبيعات فقط','أنتظر نهاية السنة','الإجابة القوية: تفكيك كمي، سبب جذري، توصية، ومتابعة أثر القرار.'],
+['tech',2,'الذمم المدينة','عميل كبير تأخر 90 يوماً. ماذا تفعل محاسبياً وإدارياً؟','أراجع العقد والمستندات، أتواصل بخطة سداد، أقيّم مخصص الخسائر الائتمانية وأصعّد للإدارة','أشطب الدين فوراً','أوقف كل العملاء','أخفي التأخير من التقرير','اجمع بين الرقابة والمخصص والتواصل التجاري دون إخفاء المخاطر.'],
+['tech',2,'الإقفال الشهري','كيف تضمن إقفالاً شهرياً سريعاً ودقيقاً؟','قائمة إقفال بمواعيد ومسؤولين، تسويات أولاً بأول، ومراجعة فروقات قبل الترحيل النهائي','نعمل كل شيء آخر يوم','نرحل ثم نصلح لاحقاً','نعتمد على الذاكرة','تحدث عن checklist وcut-off ومسؤولية كل بند ومؤشر أيام الإقفال.'],
+['tech',3,'الحكم المهني','مديرك طلب تأجيل مصروف كبير لتحسين نتيجة الشهر. ردك؟','أوضح أثره على القوائم والمخاطر، وأقترح معالجة صحيحة أو إفصاحاً، ولا أوقّع على معالجة مضللة','أنفذ فوراً','أستقيل في الاجتماع','أؤجل نصف المصروف كحل وسط','كن هادئاً وحازماً: أثر رقمي، مرجع، بديل مشروع، وتوثيق القرار.'],
+['tech',3,'التدفق النقدي','الشركة رابحة لكنها تعاني نقص سيولة. تفسيرك؟','الربح استحقاقي؛ قد تكون السيولة محبوسة في ذمم ومخزون أو سداد التزامات أسرع من التحصيل','الربح يعني وجود نقد حتماً','المحاسبة خاطئة دائماً','الحل بيع الأصول فقط','اربط دورة التحويل النقدي بأيام التحصيل والمخزون والدفع.'],
+['tech',3,'الرقابة الداخلية','لاحظت أن نفس الموظف يستلم النقدية ويسجلها ويطابق البنك. الخطر والحل؟','ضعف فصل مهام يرفع خطر الخطأ والتلاعب؛ أفصل الاستلام والتسجيل والمطابقة مع مراجعة مستقلة','لا خطر ما دام أميناً','نزيد راتبه فقط','نلغي النقدية من كل الفروع فوراً','اذكر فصل المهام والاعتماد المزدوج والمراجعة المفاجئة.'],
+['saudi',1,'ضريبة القيمة المضافة','ما نسبة ضريبة القيمة المضافة الأساسية في السعودية؟','15%','5%','10%','20%','أجب مباشرة ثم أضف أن بعض التوريدات صفرية أو معفاة حسب النظام.'],
+['saudi',1,'الفاتورة الإلكترونية','ما هدف الفوترة الإلكترونية من ZATCA؟','توثيق المعاملات بصيغة إلكترونية منظمة ورفع الامتثال والشفافية','إلغاء الفواتير نهائياً','تخفيض الضريبة تلقائياً','استبدال المحاسب','اذكر التكامل والربط والمتطلبات الفنية دون ادعاء تفاصيل غير متأكد منها.'],
+['saudi',1,'الأجور','ما نظام حماية الأجور WPS باختصار؟','تحويل رواتب العاملين عبر قنوات معتمدة ورفع ملفات الأجور للتحقق من الالتزام','خصم تأمينات فقط','بديل عن عقد العمل','نظام مكافآت','اربطه بالامتثال وحقوق العامل وتقليل النزاعات.'],
+['saudi',2,'إقرار الضريبة','ضريبة مخرجات 150 ألفاً ومدخلات قابلة للخصم 90 ألفاً. المستحق؟','60 ألف ريال','240 ألفاً','90 ألفاً','15 ألفاً','اعرض المعادلة: مخرجات ناقص مدخلات قابلة للخصم، مع مراجعة شروط الخصم.'],
+['saudi',2,'ضريبة الاستقطاع','متى تظهر ضريبة الاستقطاع في عملك؟','عند دفع مبالغ معينة لجهات غير مقيمة مقابل خدمات أو عوائد، وتُستقطع وتُورّد حسب النوع','على كل راتب موظف','على مبيعات التجزئة المحلية دائماً','عند شراء مخزون محلي فقط','المفتاح: إقامة المستفيد وطبيعة الدفعة ونسبتها النظامية.'],
+['saudi',2,'نهاية الخدمة','ما الذي يحدد مكافأة نهاية الخدمة أساساً؟','مدة الخدمة والأجر وسبب انتهاء العلاقة وفق نظام العمل','رغبة المدير فقط','عدد الإجازات فقط','الجنسية فقط','لا تحفظ رقماً واحداً؛ اذكر العوامل والرجوع لنظام العمل والعقد.'],
+['saudi',3,'الزكاة','كيف تشرح الفرق بين الزكاة وضريبة الدخل لمدير غير محاسب؟','الزكاة على الوعاء الزكوي للمنشآت الخاضعة، وضريبة الدخل على الربح الخاضع وفق قواعد مختلفة','هما نفس الشيء','الزكاة على المبيعات فقط','الضريبة اختيارية','بسّط دون خلط: الأساس، الخاضع، والجهة ZATCA.'],
+['saudi',3,'الامتثال','اكتشفت خطأ في إقرار ضريبي سابق. تصرفك؟','أوثق الخطأ وأثره، أراجع الفترات المتأثرة، وأقترح التصحيح والإفصاح وفق الإجراءات','أخفيه حتى لا نلفت الانتباه','أعدل الفترة الحالية سراً','ألوم النظام فقط','الشفافية والتوثيق وتقليل الغرامات أهم من الإخفاء.'],
+['saudi',3,'التوطين والتأمينات','لماذا تهم المحاسب بيانات GOSI ونطاقات؟','لأنها تؤثر في تكلفة العمالة والامتثال والغرامات وتخطيط التوظيف','لا علاقة لها بالمحاسبة','للزينة في التقارير','تخص الموارد البشرية فقط ولا أثر مالياً','اربط الامتثال بالتكلفة والمخاطر، لا بالإجراءات فقط.'],
+['english',1,'تقديم النفس','Interviewer: Tell me about yourself. Best opening?','I am an accountant with experience in inventory control, cost accounting, and branch reconciliations.','I need a job because my salary is low.','I am very nervous and my English is bad.','I have no experience but I learn fast.','Structure: role, years, specialization, one achievement, why this job.'],
+['english',1,'نقاط القوة','What is your greatest strength?','I am detail-oriented, and I follow discrepancies until I find the root cause.','I never make mistakes.','I work alone and dislike teams.','I am strong because I am strong.','Give a strength plus evidence, not an adjective alone.'],
+['english',1,'سبب التقديم','Why do you want this position?','The role matches my experience in inventory and cost control, and I want to grow in financial reporting.','Any company is fine.','I heard the salary is high.','My current manager is difficult.','Connect your skills to their needs and a credible growth goal.'],
+['english',2,'إنجاز','Describe an achievement you are proud of.','I improved monthly cycle counts across branches, which helped identify inventory variances earlier.','I did many things.','My manager did everything.','I cannot remember.','Use STAR: situation, task, action, result. Add a number if truthful.'],
+['english',2,'الضغط','How do you handle tight deadlines?','I prioritize closing tasks, communicate risks early, and track progress against a checklist.','I panic and work without a plan.','I ignore less important reports forever.','I wait until the last day.','Show prioritization, communication, and control.'],
+['english',2,'خلاف مهني','Tell me about a disagreement at work.','I explained the variance with supporting documents, listened to the branch team, and we agreed on a correction plan.','I proved my manager wrong in front of everyone.','I never disagree with anyone.','I stopped talking to them.','Never blame; show facts, listening, resolution.'],
+['english',3,'نقطة ضعف','What is your weakness?','I used to focus too much on details, so now I set time limits and review material items first.','I have no weaknesses.','I am always late.','I hate Excel.','Choose a real, manageable weakness and the action you take.'],
+['english',3,'الراتب','What are your salary expectations?','I am open to discussing a fair package based on the role and responsibilities.','Give me double my salary or I leave.','I will accept anything.','Salary does not matter at all.','Stay flexible without underselling yourself; ask about the full package.'],
+['english',3,'سؤال ختامي','Do you have any questions for us?','What are the key priorities for this role in the first three months?','When can I take vacation?','Why did the last accountant leave?','No questions at all.','Ask about priorities, team, systems, and success measures.'],
+['behavior',1,'العمل الجماعي','فرع تأخر في إرسال الجرد قبل الإقفال. تصرفك؟','أتواصل مبكراً، أوضح الأثر والموعد، وأصعّد عند الحاجة مع توثيق','أنتظر بصمت','أهاجم الفرع في مجموعة عامة','أخترع أرقاماً مؤقتة','تواصل، أثر، موعد، تصعيد مهني.'],
+['behavior',1,'الأخطاء','اكتشفت خطأك في تقرير أُرسل للإدارة. ماذا تفعل؟','أبلغ فوراً بالتصحيح والأثر وأرسل نسخة معدلة موثقة','أنتظر أن يكتشفه أحد','أعدل الملف سراً','ألوم زميلاً','الاعتراف السريع مع تصحيح يحمي الثقة.'],
+['behavior',1,'الأولويات','عندك إقفال وتقرير عاجل واجتماع في نفس اليوم. ترتيبك؟','أقيّم الأثر والمواعيد، أبدأ بالحرج، وأبلغ المعنيين بأي تعارض مبكراً','أبدأ بالأسهل دائماً','ألغي الاجتماع دون إخبار','أعمل كل شيء في وقت واحد','اشرح معيار الأولوية والتواصل الاستباقي.'],
+['behavior',2,'السرية','زميل طلب راتب موظف آخر من النظام. ردك؟','أرفض بلطف لأنها بيانات سرية، وأوجهه للقناة الرسمية إن كان له حق','أعطيه لأنه زميل','أعطيه تقريباً فقط','أنشره في المجموعة','السرية حد مهني لا مجاملة فيه.'],
+['behavior',2,'التعلم','طلب منك نظام لم تستخدمه من قبل. خطتك؟','أتعلم الأساسيات، أجرب في بيئة آمنة، أوثق الخطوات، وأطلب مراجعة أول مخرجات','أقول أعرفه تماماً','أرفض المهمة','أجرب على البيانات الحية مباشرة','صدق + خطة تعلم + رقابة على أول تطبيق.'],
+['behavior',2,'الضغط الأخلاقي','طلب منك توقيع محضر جرد لم تحضره. موقفك؟','لا أوقّع على ما لم أتحقق منه؛ أوثق ملاحظتي وأطلب إعادة عد أو اعتماداً بديلاً','أوقّع ثقة بالفريق','أوقّع وأكتب ملاحظة سرية لنفسي','أغيب يوم التوقيع','التوقيع شهادة، لا مجاملة إدارية.'],
+['behavior',3,'القيادة','فريقك يكرر نفس خطأ التسويات شهرياً. حلك؟','أحلل السبب الجذري، أبسط القالب والتعليمات، أدرب، وأتابع مؤشر أخطاء شهرياً','أخصم من الجميع','أصلح بنفسي كل مرة بصمت','أغير الفريق كله','قائد يحل النظام لا يطارد الأشخاص فقط.'],
+['behavior',3,'إدارة المدير','مديرك يطلب تقريراً بصيغة تراها مضللة. كيف تعترض؟','أعرض الأثر والأرقام بهدوء وأقترح صيغة دقيقة تحقق هدفه دون تضليل','أنفذ دون نقاش','أرفض أمام الفريق','أرسل نسختين متناقضتين','اعتراض مهني: حقيقة، أثر، بديل.'],
+['behavior',3,'التطوير المهني','أين ترى نفسك بعد ثلاث سنوات؟','أطور خبرتي في التقارير والتحليل المالي وأتحمل مسؤولية إقفال وتحليل أوسع تدريجياً','مدير مالي فوراً دون خطة','لا أعرف ولا يهمني','في شركة أخرى أكيد','طموح واقعي مربوط بمهارات وخطوات.'],
+];
+function genIntQ(axisKey,level,used){
+ const pool=INT_QS.filter(x=>x[0]===axisKey);
+ let cand=pool.filter(x=>x[1]===level&&!used.includes(x[3]));
+ if(!cand.length)cand=pool.filter(x=>!used.includes(x[3]));
+ if(!cand.length)cand=pool;
+ const x=rPick(cand); const o=rOpts(x[4],[x[5],x[6],x[7]]);
+ const ax=INT_AXES.find(a=>a.key===axisKey);
+ return {axis:axisKey,axisName:ax.name,skill:x[2],level:x[1],q:x[3],options:o.options,answer:o.answer,model:x[8]};
+}
+function intScore(answers){
+ const axes={}; INT_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0};});
+ answers.forEach(x=>{const a=axes[x.axis];a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}});
+ INT_AXES.forEach(a=>{axes[a.key].pct=axes[a.key].max?Math.round(axes[a.key].got/axes[a.key].max*100):0;});
+ const overall=Math.round(INT_AXES.reduce((sum,a)=>sum+axes[a.key].pct,0)/INT_AXES.length);
+ return {axes,overall};
+}
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -1140,6 +1204,8 @@ export default function App() {
   const [jobSource, setJobSource] = useState('الكل');
   const [readyTest, setReadyTest] = useState(null);
   const [readyHistory, setReadyHistory] = useState([]);
+  const [intTest, setIntTest] = useState(null);
+  const [intHistory, setIntHistory] = useState([]);
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
   const [compCat, setCompCat] = useState('الكل');
@@ -1215,6 +1281,7 @@ export default function App() {
         AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next));
       }
     });
+    AsyncStorage.getItem('mohasabaInterviewReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setIntHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setReadyHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
   }, []);
@@ -1664,6 +1731,54 @@ export default function App() {
   };
 
 
+  const startInt = () => {
+    const levels={}; INT_AXES.forEach(a=>levels[a.key]=2);
+    const order=[]; for(let round=0;round<5;round++) INT_AXES.forEach(a=>order.push(a.key));
+    setIntTest({idx:0,order,levels,answers:[],picked:null,current:genIntQ(order[0],2,[]),done:false,result:null,feedback:null});
+    setTab('interviewReady');
+  };
+  const answerInt = () => {
+    if(!intTest||intTest.picked===null)return;
+    if(intTest.feedback){
+      const nextIdx=intTest.idx+1;
+      if(nextIdx>=intTest.order.length){
+        const answers=intTest.answers; const sc=intScore(answers);
+        const weak=answers.filter(x=>!x.correct);
+        const sorted=INT_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
+        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على نقاط الضعف':'يحتاج تجهيزاً مركزاً قبل التقديم'};
+        const hist=intHistory.concat([result]).slice(-12);
+        setIntHistory(hist); AsyncStorage.setItem('mohasabaInterviewReadiness',JSON.stringify(hist));
+        setIntTest({...intTest,done:true,result,picked:null,feedback:null});
+      } else {
+        const used=intTest.answers.map(x=>x.q);
+        setIntTest({...intTest,idx:nextIdx,picked:null,feedback:null,current:genIntQ(intTest.order[nextIdx],intTest.levels[intTest.order[nextIdx]],used)});
+      }
+      return;
+    }
+    const cur=intTest.current; const correct=intTest.picked===cur.answer;
+    const answers=intTest.answers.concat([{axis:cur.axis,skill:cur.skill,level:cur.level,correct,q:cur.q,model:cur.model,correctText:cur.options[cur.answer]}]);
+    const levels={...intTest.levels}; levels[cur.axis]=Math.max(1,Math.min(3,levels[cur.axis]+(correct?1:-1)));
+    setIntTest({...intTest,answers,levels,feedback:{correct}});
+  };
+  const intReport=(result)=>{
+    if(!result)return;
+    const axisLines=INT_AXES.map(a=>a.name+': '+result.axes[a.key].pct+'%').join('\n');
+    const weakLines=result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا نقاط ضعف ظاهرة';
+    const plan=result.sortedKeys.map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+result.axes[k].pct+'%)').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
+    const prev=intHistory.length>1?intHistory[intHistory.length-2]:null;
+    const delta=prev?'\nالمقارنة بالقياس السابق: '+prev.overall+'% ← '+result.overall+'%':'';
+    const summary='🎤 تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+result.overall+'% — '+result.verdict+delta+'\n\nالمحاور:\n'+axisLines+'\n\nنقاط تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
+    if(Platform.OS==='web'&&typeof window!=='undefined'){
+      const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      const rows=INT_AXES.map(a=>'<tr><td>'+a.icon+' '+esc(a.name)+'</td><td><b>'+result.axes[a.key].pct+'%</b></td></tr>').join('');
+      const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
+       +'<h1>🎤 تقرير جاهزية المقابلة — محاسبك</h1><p>'+result.date+' • '+esc(result.verdict)+'</p><div class="big">'+result.overall+'%</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
+       +'<table>'+rows+'</table><h2>نقاط تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
+      const w=window.open('','_blank'); if(w){w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);} else Alert.alert('تقرير جاهزية المقابلة',summary);
+    } else Share.share({title:'تقرير جاهزية المقابلة',message:summary});
+  };
+
+
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       {tab !== 'welcome' && (
@@ -1693,7 +1808,7 @@ export default function App() {
 
 
       {tab !== 'home' && tab !== 'lesson' && tab !== 'lessonex' && tab !== 'welcome' && tab !== 'login' && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english'].includes(tab) ? 'edu' : 'home')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interviewReady'].includes(tab) ? 'edu' : 'home')}>
           <Text style={styles.backTxt}>{'→'}</Text>
         </TouchableOpacity>
       )}
@@ -1709,6 +1824,11 @@ export default function App() {
             <Text style={[styles.homeIcon, { fontSize: 40 }]}>{'📊'}</Text>
             <Text style={[styles.homeTxt, { fontSize: 22 }]}>{'مؤشر جاهزية الفريق'}</Text>
             <Text style={styles.homeSub}>{readyHistory.length ? 'آخر جاهزية: ' + readyHistory[readyHistory.length - 1].overall + '% • أعد القياس وقارن' : 'اختبار تشخيصي تكيفي • تقرير مدير • خطة 30 يوم'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, styles.homeHero, { backgroundColor: dark ? '#2e1065' : '#fdf2f8', borderWidth: 2, borderColor: '#db2777' }]} onPress={() => setTab('interviewReady')}>
+            <Text style={[styles.homeIcon, { fontSize: 40 }]}>{'🎤'}</Text>
+            <Text style={[styles.homeTxt, { fontSize: 22 }]}>{'مؤشر جاهزية المقابلة'}</Text>
+            <Text style={styles.homeSub}>{intHistory.length ? 'آخر جاهزية: ' + intHistory[intHistory.length - 1].overall + '% • أعد المحاكاة وقارن' : 'محاكاة تكيفية • إجابات نموذجية • خطة 14 يوم'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => { setCalc(null); setTab('calc'); }}>
             <Text style={styles.homeIcon}>{'🧮'}</Text>
@@ -1832,6 +1952,81 @@ export default function App() {
         </View></FadeIn>
       )}
 
+
+      {tab === 'interviewReady' && (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎤 مؤشر جاهزية المقابلة'}</Text>
+          <Text style={styles.meta}>{'محاكاة مقابلة حقيقية: تقني، سعودي عملي، إنجليزي، وسلوكي'}</Text>
+          {!intTest && (
+            <View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'إزاي بتشتغل؟'}</Text>
+                <Text style={styles.body}>{'20 سؤالاً تكيفياً على 4 محاور. بعد كل إجابة تشوف الصح والإرشاد النموذجي لصياغة إجابتك، وفي النهاية نسبة جاهزية لكل محور وخطة 14 يوماً.'}</Text>
+                {INT_AXES.map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name}</Text>)}
+                <Text style={styles.meta}>{'نصيحة: جاوب كأنك قاعد قدام المدير، وبعد النتيجة تدرب على الإجابات بصوت عالٍ.'}</Text>
+              </View>
+              {intHistory.length > 0 && (
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>{'📈 قبل / بعد'}</Text>
+                  {intHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — الجاهزية ' + h.overall + '%'}</Text>)}
+                  <TouchableOpacity style={styles.btn} onPress={() => intReport(intHistory[intHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير جاهزية المقابلة'}</Text></TouchableOpacity>
+                </View>
+              )}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#db2777' }]} onPress={startInt}><Text style={styles.btnTxt}>{intHistory.length ? '🔁 أعد المحاكاة' : '🚀 ابدأ محاكاة المقابلة'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {intTest && !intTest.done && (
+            <View>
+              <Text style={styles.meta}>{'سؤال ' + (intTest.idx + 1) + ' من 20 • ' + intTest.current.axisName + ' • ' + intTest.current.skill + ' • صعوبة ' + intTest.current.level + '/3'}</Text>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (intTest.idx / 20 * 100) + '%', backgroundColor: '#db2777' }} /></View>
+              <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{intTest.current.q}</Text></View>
+              {intTest.current.options.map((op, i) => {
+                const isAnswer = intTest.feedback && i === intTest.current.answer;
+                const isWrongPick = intTest.feedback && intTest.picked === i && i !== intTest.current.answer;
+                return (
+                <TouchableOpacity key={i} disabled={!!intTest.feedback} style={[styles.btn, { backgroundColor: isAnswer ? '#16a34a' : isWrongPick ? '#dc2626' : intTest.picked === i ? '#db2777' : (dark ? '#241b52' : '#fdf2f8'), marginBottom: 8 }]} onPress={() => setIntTest({ ...intTest, picked: i })}>
+                  <Text style={[styles.btnTxt, { color: (intTest.picked === i || isAnswer) ? '#fff' : (dark ? '#fce7f3' : '#831843') }]}>{op}</Text>
+                </TouchableOpacity>);
+              })}
+              {intTest.feedback && (
+                <View style={[styles.card, { borderWidth: 2, borderColor: intTest.feedback.correct ? '#16a34a' : '#dc2626' }]}>
+                  <Text style={styles.cardTitle}>{intTest.feedback.correct ? '✅ إجابة قوية' : '❌ الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer]}</Text>
+                  <Text style={styles.body}>{'💡 إرشاد الإجابة النموذجية: ' + intTest.current.model}</Text>
+                </View>
+              )}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: intTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerInt}><Text style={styles.btnTxt}>{intTest.feedback ? (intTest.idx === 19 ? '✅ شوف نتيجة الجاهزية' : 'السؤال اللي بعده ←') : 'تأكيد الإجابة'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {intTest && intTest.done && intTest.result && (
+            <View>
+              <View style={[styles.card, { alignItems: 'center' }]}>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: '#db2777' }}>{intTest.result.overall + '%'}</Text>
+                <Text style={styles.cardTitle}>{'جاهزية المقابلة'}</Text>
+                <Text style={styles.body}>{intTest.result.verdict}</Text>
+                {intHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + intHistory[intHistory.length - 2].overall + '% ← بعد: ' + intTest.result.overall + '%'}</Text>}
+              </View>
+              {INT_AXES.map(a => (
+                <View key={a.key} style={styles.card}>
+                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + intTest.result.axes[a.key].pct + '%'}</Text>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: intTest.result.axes[a.key].pct + '%', backgroundColor: intTest.result.axes[a.key].pct >= 70 ? '#16a34a' : intTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                </View>
+              ))}
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'🎯 نقاط تحتاج تجهيزاً'}</Text>
+                {intTest.result.weak.length ? intTest.result.weak.map((w, i) => <Text key={i} style={styles.body}>{'• ' + w.skill + ' — ' + w.model}</Text>) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة. حافظ على التدريب بصوت عالٍ.'}</Text>}
+              </View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'🗓️ خطة 14 يوماً'}</Text>
+                {intTest.result.sortedKeys.map((k, i) => { const ax = INT_AXES.find(a => a.key === k); return <Text key={k} style={styles.body}>{'الأيام ' + (i * 3 + 1) + '–' + (i * 3 + 3) + ': ' + ax.icon + ' ' + ax.name + ' (' + intTest.result.axes[k].pct + '%) — تدرب على أسئلته وإجاباته النموذجية بصوت عالٍ'}</Text>; })}
+                <Text style={styles.body}>{'اليومان 13–14: محاكاة كاملة بوقت، تسجيل صوتك، ومراجعة أضعف إجاباتك.'}</Text>
+              </View>
+              <TouchableOpacity style={styles.btn} onPress={() => intReport(intTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير جاهزية المقابلة — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setIntTest(null)}><Text style={styles.btnTxt}>{'رجوع لمؤشر المقابلة'}</Text></TouchableOpacity>
+            </View>
+          )}
+        </View></FadeIn>
+      )}
+
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 تعليمي'}</Text>
@@ -1856,6 +2051,11 @@ export default function App() {
               <Text style={styles.homeIcon}>{'📖'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fdf2f8', borderWidth: 0 }]} onPress={() => setTab('interviewReady')}>
+              <Text style={styles.homeIcon}>{'🎤'}</Text>
+              <Text style={styles.homeTxt}>{'جاهزية المقابلة'}</Text>
+              <Text style={styles.homeSub}>{intHistory.length ? 'جاهزيتك: ' + intHistory[intHistory.length - 1].overall + '%' : '20 سؤال محاكاة'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
               <Text style={styles.homeIcon}>{'🇬🇧'}</Text>
