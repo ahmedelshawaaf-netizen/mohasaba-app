@@ -1770,6 +1770,9 @@ export default function App() {
   const [aiFocus, setAiFocus] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
   const [aiClaims, setAiClaims] = useState(null);
+  const [aiFileMsg, setAiFileMsg] = useState('');
+  const [aiFileBusy, setAiFileBusy] = useState(false);
+  const aiCvFileRef = useRef(null);
   const [user, setUser] = useState(null);
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -2113,6 +2116,74 @@ export default function App() {
   const doneCount = L.filter(l => done[l.id]).length;
   const pct = Math.round((doneCount / L.length) * 100);
 
+
+  // ---- مرشح الذكاء الاصطناعي: إدراج ملف السيرة (PDF/DOCX/TXT) واستخراج نصه على الجهاز ----
+  const loadCdnScript = (src) => new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = resolve; sc.onerror = () => reject(new Error('تعذر تحميل أداة قراءة الملف، اتأكد من النت وحاول تاني'));
+    document.head.appendChild(sc);
+  });
+  const extractPdfText = async (file) => {
+    if (!window.pdfjsLib) await loadCdnScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const data = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+    const pages = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      setAiFileMsg('بنقرأ صفحة ' + p + ' من ' + pdf.numPages + '…');
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      let line = '';
+      const lines = [];
+      tc.items.forEach(it => { line += it.str + ' '; if (it.hasEOL) { lines.push(line.trim()); line = ''; } });
+      if (line.trim()) lines.push(line.trim());
+      pages.push(lines.join('\n'));
+    }
+    return { text: pages.join('\n\n').trim(), info: pdf.numPages + ' صفحة' };
+  };
+  const extractDocxText = async (file) => {
+    if (!window.JSZip) await loadCdnScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+    const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+    const docFile = zip.file('word/document.xml');
+    if (!docFile) throw new Error('الملف مش DOCX سليم');
+    const xml = await docFile.async('string');
+    const dom = new window.DOMParser().parseFromString(xml, 'text/xml');
+    const paras = Array.from(dom.getElementsByTagName('w:p')).map(p =>
+      Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
+    ).filter(s => s.trim());
+    return { text: paras.join('\n').trim(), info: paras.length + ' فقرة' };
+  };
+  const handleAiCvFile = async (fileList, inputEl) => {
+    const file = fileList && fileList[0];
+    if (inputEl) inputEl.value = '';
+    if (!file) return;
+    const name = file.name || 'ملف السيرة';
+    const ext = name.toLowerCase().split('.').pop();
+    if (!['pdf', 'docx', 'txt'].includes(ext)) { setAiFileMsg('⚠️ الصيغة دي مش مدعومة. اختر PDF أو DOCX أو TXT.'); return; }
+    if (file.size > 10 * 1024 * 1024) { setAiFileMsg('⚠️ الملف أكبر من 10 ميجا. اختر نسخة أصغر من السيرة.'); return; }
+    setAiFileBusy(true); setAiClaims(null);
+    setAiFileMsg('بنقرأ «' + name + '» على جهازك…');
+    try {
+      let result;
+      if (ext === 'txt') result = { text: (await file.text()).trim(), info: 'ملف نصي' };
+      else if (ext === 'pdf') result = await extractPdfText(file);
+      else result = await extractDocxText(file);
+      if (!result.text || result.text.length < 40) {
+        setAiFileMsg('⚠️ ما لقيناش نص كفاية في «' + name + '» — غالباً PDF ممسوح ضوئياً (صورة). الصق النص يدوياً أو امسحه من «ماسح PDF» ثم الصق نتيجته.');
+        return;
+      }
+      setAiCv(result.text);
+      setAiFileMsg('✅ اتقرأ «' + name + '» (' + result.info + '، ' + result.text.length + ' حرف). راجع النص تحت وعدّله لو محتاج، وبعدين حلّل السيرة.');
+    } catch (e) {
+      setAiFileMsg('⚠️ ما قدرناش نقرأ «' + name + '»: ' + String(e && e.message || e) + ' — جرّب صيغة تانية أو الصق النص يدوياً.');
+    } finally { setAiFileBusy(false); }
+  };
+  const pickAiCvFile = () => {
+    if (Platform.OS !== 'web') { Alert.alert('اختيار الملف على الويب', 'إدراج ملف السيرة شغال في نسخة الويب حالياً. هنا الصق نص السيرة يدوياً.'); return; }
+    if (!aiCvFileRef.current) { setAiFileMsg('خانة اختيار الملف مش جاهزة، حدّث الصفحة وحاول تاني'); return; }
+    aiCvFileRef.current.value = '';
+    aiCvFileRef.current.click();
+  };
 
   // ---- ماسح PDF (زي CamScanner): تصوير/اختيار، فلاتر، تدوير، ترتيب، OCR، PDF ----
   const SCAN_FILTERS = [['original', 'أصلي'], ['bw', 'أبيض وأسود'], ['contrast', 'تحسين وضوح']];
@@ -2597,7 +2668,7 @@ export default function App() {
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎯 القياس'}</Text>
           <Text style={styles.meta}>{'قلب محاسبك: قياس، حكم، خطوة تالية واحدة.'}</Text>
-          <HubCard icon={'🤖'} title={'مرشح جديد — مقابلة ذكاء اصطناعي'} sub={'الصق سيرة المرشح ونولّد اختباراً مصمماً على ادعاءاته'} onPress={() => setTab('aiCandidate')} accent={'#7c3aed'} />
+          <HubCard icon={'🤖'} title={'مرشح جديد — مقابلة ذكاء اصطناعي'} sub={'أدرج ملف سيرة المرشح ونولّد اختباراً مصمماً على ادعاءاته'} onPress={() => setTab('aiCandidate')} accent={'#7c3aed'} />
           <HubCard icon={'⏱️'} title={'التحقق من خبرة الدور'} sub={expHistory.length ? 'آخر اتساق: ' + expHistory[expHistory.length - 1].overall + '% • ' + expHistory[expHistory.length - 1].roleName : '20 سؤالاً مؤقّتاً • قبول / مشروط / رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
           <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق'} sub={lastReady ? 'آخر جاهزية: ' + lastReady.overall + '% • ' + lastReady.date : 'تشخيص تكيفي • تقرير مدير • خطة 30 يوماً'} onPress={() => setTab('ready')} />
           <HubCard icon={'🎤'} title={'مؤشر جاهزية المقابلة'} sub={lastInt ? 'آخر جاهزية: ' + lastInt.overall + '% • ' + lastInt.date : 'محاكاة تكيفية • خطة 14 يوماً'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
@@ -2661,8 +2732,14 @@ export default function App() {
                 <TouchableOpacity key={y} style={[styles.chip, expProfile.years === y && styles.chipOn]} onPress={() => setExpProfile({ ...expProfile, years: y })}><Text style={[styles.chipTxt, expProfile.years === y && styles.chipTxtOn]}>{y}</Text></TouchableOpacity>
               ))}
             </View>
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'الصق سيرة المرشح (' + aiCv.length + ' حرف)'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top' }]} value={aiCv} onChangeText={setAiCv} placeholder={'الصق نص السيرة الذاتية هنا…'} multiline />
+            <Text style={[styles.meta, { marginTop: 12 }]}>{'سيرة المرشح — أدرج الملف أو الصق النص (' + aiCv.length + ' حرف)'}</Text>
+            {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
+              <Text style={styles.btnTxt}>{aiFileBusy ? '⏳ بنقرأ الملف…' : '📎 اختر ملف السيرة (PDF / DOCX / TXT)'}</Text>
+            </TouchableOpacity>
+            {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
+            <Text style={[styles.meta, { marginTop: 8 }]}>{'النص المستخرج بيظهر هنا وتقدر تعدّله قبل التحليل. القراءة بتحصل على جهازك، والملف نفسه ما بيترفعش.'}</Text>
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             <Text style={[styles.meta, { marginTop: 12 }]}>{'أهم ما تريد التحقق منه (اختياري)'}</Text>
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
@@ -2670,7 +2747,7 @@ export default function App() {
               <Text style={[styles.body, { flex: 1 }]}>{'أوافق على إرسال نص السيرة للتحليل عبر خادم وسيط آمن. لا تُحفظ السيرة على الجهاز، والطبقة المجانية للتجربة ببيانات وهمية فقط.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
-              if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'الصق نص سيرة أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
+              if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
               if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة إرسال السيرة للتحليل أولاً.'); return; }
               setAiClaims('pending-proxy');
             }}>
