@@ -2163,6 +2163,34 @@ function fixReversedArabic(t) {
   }
   return t;
 }
+const AR_NAMES = ['أحمد','محمد','محمود','مصطفى','علي','حسن','حسين','إبراهيم','خالد','عمر','يوسف','كريم','سامي','طارق','عوض','سعيد','ناصر','فهد','عبدالله','عبد الله','عبدالرحمن','عبد الرحمن','حسام','وليد','عمرو','هاني','شريف','أشرف','رامي','تامر','وائل','ماجد','زياد','بلال','أنس','حمزة','سليم','نبيل','جمال','كمال','صلاح','رضا','عادل','هشام','أيمن','باسم','حاتم','علاء','مروان','فراس','رائد','سامر','نادر','فادي','جاد','إسلام','أحمد','الشواف','الشريف','النجار','الخطيب','الحلبي','المصري','السعودي','الزهراني','الغامدي','القحطاني','الشمري','الدوسري','العتيبي','الحربي','المطيري','السبيعي','العنزي','الشهري','الأسمري','الحمدان','السالم','الخالدي','العامري','الهاشمي','القاضي','الحداد','العربي','الشرقاوي','المنصوري','الإسكندراني','البنا','السيد','عثمان','سليمان','إسماعيل','حبيب','نصر','فرحات','زكريا','بدوي','حجازي','الشاذلي','الطنطاوي','الدسوقي','الفيومي','الصعيدي','النوبي'];
+function repairVisualArabicLine(line) {
+  const words = line.trim().split(/\s+/);
+  if (words.length < 2 || words.length > 6) return line;
+  if (!words.every(w => /^[\u0621-\u064A]+$/.test(w))) return line;
+  const dict = new Set(AR_NAMES.concat(AR_COMMON));
+  const score = ws => ws.reduce((n, w) => n + (dict.has(w) ? 1 : 0), 0);
+  const revWord = w => w.split('').reverse().join('');
+  // جزء الكلمة بعد حرف لا يتصل بما بعده يأتي معكوساً من PDF: الشفاو->الشواف، طاقر->طارق، عضو->عوض
+  const repairWord = w => {
+    if (dict.has(w)) return w;
+    for (let i = 1; i < w.length - 1; i++) { const c = w.slice(0, i) + revWord(w.slice(i)); if (dict.has(c)) return c; }
+    if (dict.has(revWord(w))) return revWord(w);
+    return w;
+  };
+  const candidates = [
+    words.slice().reverse(),
+    words.slice().reverse().map(repairWord),
+    words.map(repairWord),
+    words.map(revWord),
+    words.slice().reverse().map(revWord),
+  ];
+  let best = null, bestScore = score(words);
+  candidates.forEach(c => { const sc = score(c); if (sc > bestScore) { bestScore = sc; best = c; } });
+  // Only repair when evidence is strong: at least 2 known words and clearly better.
+  if (best && bestScore >= 2 && bestScore >= score(words) + 1) return best.join(' ');
+  return line;
+}
 function normalizeExtractedText(raw) {
   if (!raw) return '';
   let t = String(raw).normalize('NFKC'); // حروف العرض المنفصلة ﻣﺤﺎﺳﺐ -> محاسب، وﻻ -> لا
@@ -2178,6 +2206,7 @@ function normalizeExtractedText(raw) {
     l = l.replace(/(^| )((?:[\u0621-\u064A] ){2,}[\u0621-\u064A])(?= |$)/g, (m, pre, g) => pre + g.replace(/ /g, ''));
     l = l.replace(/ +([،؛؟!.:%])/g, '$1'); // لا مسافة قبل علامات الترقيم
     if (/^[.:،؛]/.test(l) && AR_CHAR.test(l)) l = l.slice(1).trim() + l[0]; // نقطة بصرية في أول السطر العربي
+    l = repairVisualArabicLine(l); // اسم بترتيب بصري من PDF: الشفاو عضو طاقر أحمد -> أحمد طارق عوض الشواف
     return l;
   }).join('\n');
   return t.replace(/\n{3,}/g, '\n\n').trim();
@@ -2200,8 +2229,8 @@ function pdfItemsToText(items) {
   const lines = rows.map(row => {
     let its = row.items;
     // سطر عربي خالص عناصره بترتيب بصري (x متزايد): اعكس ترتيب العناصر للمنطقي
-    const pureAr = its.length >= 3 && its.every(i => AR_CHAR.test(i.str) && !/[A-Za-z0-9]/.test(i.str));
-    if (pureAr && its.every((v, i) => i === 0 || v.x > its[i - 1].x + 2)) its = its.slice().reverse();
+    const pureAr = its.length >= 2 && its.every(i => AR_CHAR.test(i.str) && !/[A-Za-z0-9]/.test(i.str));
+    if (pureAr) its = its.slice().sort((a, b) => b.x - a.x); // عربي: القراءة من اليمين لليسار هندسياً
     let line = '', prev = null;
     its.forEach(it => {
       if (prev && line && !line.endsWith(' ') && !it.str.startsWith(' ')) {
@@ -2265,7 +2294,7 @@ function extractCandidateFromCv(raw) {
     if (score > 0 && (!best || score > best.score || (score === best.score && first < best.first))) best = { key, label, score, first };
   });
   const country = /مصر|القاهرة|الجيزة|الإسكندرية|مصلحة الضرائب/.test(text) && !/السعودية|الرياض|الدمام|جدة|الخبر|ZATCA/i.test(head) ? 'مصر' : 'السعودية';
-  const erpM = text.match(/\b(Odoo|SAP|Oracle|Excel)\b/i);
+  const erpM = text.match(/\b(Odoo|SAP|Oracle)\b/i); // Excel أساسي مفترض، لا يُستخرج كنظام مدّعى
   return { name, yearsNum, yearsLabel, role: best ? best.key : null, roleLabel: best ? best.label : null, country, erp: erpM ? (erpM[1].toLowerCase() === 'odoo' ? 'Odoo' : erpM[1].toUpperCase() === 'SAP' ? 'SAP' : erpM[1][0].toUpperCase() + erpM[1].slice(1).toLowerCase()) : null };
 }
 
@@ -3010,7 +3039,7 @@ export default function App() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const profileWithCompany = { ...expProfile, criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).slice() } };
+    const profileWithCompany = { ...expProfile, criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
@@ -3081,7 +3110,7 @@ export default function App() {
       + '\n① مؤشر اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
       + (result.fitScore !== null && result.fitScore !== undefined ? '\n② مؤشر ملاءمة الشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
       + (result.estimatedLabel ? '\n📏 سنوات الخبرة المقدرة من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة مدّعاة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
-      + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • ' + companySector(result.profile.company.sector).name + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).join(' + '))) : '')
+      + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • ' + companySector(result.profile.company.sector).name + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
       + (result.companyFit ? '\n🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + result.companyFit.label + ' • سيناريوهات القطاع: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')' + (result.companyFit.reasons.length ? '\nنقاط ملاءمة: ' + result.companyFit.reasons.join('؛ ') : '') + (result.companyFit.gaps.length ? '\nفجوات ملاءمة: ' + result.companyFit.gaps.join('؛ ') : '') : '')
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
@@ -3128,15 +3157,8 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
-      {tab !== 'welcome' && (
-        <View pointerEvents="none" style={styles.bgDecor}>
-          <View style={[styles.bgCircle, { width: 340, height: 340, borderRadius: 170, top: -150, left: -130, backgroundColor: dark ? 'rgba(124,58,237,0.16)' : 'rgba(124,58,237,0.28)' }]} />
-          <View style={[styles.bgCircle, { width: 220, height: 220, borderRadius: 110, top: 90, left: -110, backgroundColor: dark ? 'rgba(167,139,250,0.10)' : 'rgba(196,181,253,0.25)' }]} />
-          <View style={[styles.bgCircle, { width: 380, height: 380, borderRadius: 190, bottom: -190, right: -150, backgroundColor: dark ? 'rgba(10,30,94,0.40)' : 'rgba(10,30,94,0.45)' }]} />
-          <View style={[styles.bgCircle, { width: 180, height: 180, borderRadius: 90, bottom: 120, right: -90, backgroundColor: dark ? 'rgba(124,58,237,0.10)' : 'rgba(196,181,253,0.22)' }]} />
-        </View>
-      )}
-      <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      {/* تصميم نظيف: لا دوائر زخرفية فوق المحتوى — كل قسم بطاقة مستقلة بحدود واضحة */}
+      <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -3188,22 +3210,19 @@ export default function App() {
           </TouchableOpacity>
           <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
             <Text style={styles.cardTitle}>{'🏢 ملف شركتي — ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
-            <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).join(' + ')}</Text>
+            <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ')}</Text>
             <Text style={styles.body}>{'الموظف المناسب لينا: ' + companyRecommendation(companyProfile).profileText}</Text>
           </TouchableOpacity>
-          <View style={styles.grid}>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#451a03' : '#fef3c7' }]} onPress={() => setTab('expVerify')}>
-              <Text style={styles.homeIcon}>{'⏱️'}</Text>
-              <Text style={styles.homeTxt}>{'اختبار تحقق سريع'}</Text>
-              <Text style={styles.homeSub}>{'20 سؤالاً مؤقّتاً • حكم حاسم'}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#1e1b4b' : '#eef2ff' }]} onPress={() => setTab('ready')}>
-              <Text style={styles.homeIcon}>{'📊'}</Text>
-              <Text style={styles.homeTxt}>{'قياس الفريق الشهري'}</Text>
-              <Text style={styles.homeSub}>{'خطة 30 يوماً • مقارنة قبل/بعد'}</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={[styles.cardTitle, { fontSize: 20, marginTop: 18 }]}>{'آخر الأحكام'}</Text>
+          <Text style={styles.sectionTitle}>{'مساران منفصلان — اختر واحداً'}</Text>
+          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#b45309' }]} onPress={() => setTab('expVerify')}>
+            <Text style={styles.cardTitle}>{'⏱️ المسار الأول — توظيف مرشح جديد'}</Text>
+            <Text style={styles.meta}>{'اختبار تحقق مؤقّت من بنك معاير • حكم قبول / مشروط / رفض • تقرير مدير'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('ready')}>
+            <Text style={styles.cardTitle}>{'📊 المسار الثاني — تقييم موظف حالي'}</Text>
+            <Text style={styles.meta}>{'قياس فريق شهري • خطة تطوير 30 يوماً • مقارنة قبل/بعد'}</Text>
+          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>{'آخر أحكام التوظيف'}</Text>
           {expHistory.length === 0 ? (
             <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد. أول حكم هيظهر هنا بشارته: قبول، قبول مشروط، أو رفض.'}</Text></View>
           ) : expHistory.slice(-5).reverse().map((h, i) => (
@@ -3235,14 +3254,19 @@ export default function App() {
       {tab === 'measure' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎯 القياس'}</Text>
-          <Text style={styles.meta}>{'قلب محاسبك: قياس، حكم، خطوة تالية واحدة.'}</Text>
+          <Text style={styles.meta}>{'مساران منفصلان تماماً: توظيف مرشح جديد، أو تقييم موظف حالي. اختر المسار أولاً.'}</Text>
+          <Text style={styles.sectionTitle}>{'المسار الأول — توظيف مرشح جديد'}</Text>
+          <Text style={styles.meta}>{'من السيرة الذاتية إلى حكم قبول أو رفض. لا خطة تطوير هنا؛ الحكم أولاً.'}</Text>
           <HubCard icon={'🏢'} title={'ملف الشركة والموظف المناسب'} sub={companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • الاختبار يترجح لقطاع شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
           <HubCard icon={'🤖'} title={'مرشح جديد — مقابلة ذكاء اصطناعي'} sub={'أدرج ملف سيرة المرشح ونولّد اختباراً مصمماً على ادعاءاته'} onPress={() => setTab('aiCandidate')} accent={'#7c3aed'} />
           <HubCard icon={'⏱️'} title={'التحقق من خبرة الدور'} sub={expHistory.length ? 'آخر اتساق: ' + expHistory[expHistory.length - 1].overall + '% • ' + expHistory[expHistory.length - 1].roleName : '20 سؤالاً مؤقّتاً • قبول / مشروط / رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
+          <Text style={styles.sectionTitle}>{'المسار الثاني — تقييم موظف حالي'}</Text>
+          <Text style={styles.meta}>{'قياس شهري لفريقك الحالي، خطة تطوير 30 يوماً، وإعادة قياس تثبت التحسن. لا أحكام توظيف هنا.'}</Text>
           <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق'} sub={lastReady ? 'آخر جاهزية: ' + lastReady.overall + '% • ' + lastReady.date : 'تشخيص تكيفي • تقرير مدير • خطة 30 يوماً'} onPress={() => setTab('ready')} />
           <HubCard icon={'🎤'} title={'مؤشر جاهزية المقابلة'} sub={lastInt ? 'آخر جاهزية: ' + lastInt.overall + '% • ' + lastInt.date : 'محاكاة تكيفية • خطة 14 يوماً'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{'سجل القياسات'}</Text>
+            <Text style={styles.sectionTitle}>{'سجل القياسات'}</Text>
+            <Text style={styles.cardTitle}>{'كل القياسات المحفوظة'}</Text>
             <Text style={styles.body}>{'تحقق خبرة: ' + expHistory.length + ' • جاهزية فريق: ' + readyHistory.length + ' • جاهزية مقابلة: ' + intHistory.length}</Text>
             <Text style={styles.meta}>{'كل قياس محفوظ على جهازك مع مقارنة قبل/بعد داخل شاشته.'}</Text>
           </View>
@@ -3256,7 +3280,7 @@ export default function App() {
             <View>
               <TouchableOpacity style={[styles.btn, { padding: 16 }]} onPress={() => setTab('aiCandidate')}><Text style={styles.btnTxt}>{'＋ مرشح جديد'}</Text></TouchableOpacity>
               <HubCard icon={'🏢'} title={'ملف شركتي'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companySector(companyProfile.sector).name + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
-              <Text style={[styles.cardTitle, { fontSize: 19, marginTop: 16 }]}>{'أحكام المرشحين'}</Text>
+              <Text style={styles.sectionTitle}>{'المسار الأول — مرشحون جدد'}</Text>
               {expHistory.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد — ابدأ أول مقابلة وسيظهر الحكم هنا.'}</Text></View>
                 : expHistory.slice().reverse().map((h, i) => (
                   <View key={i} style={styles.card}>
@@ -3264,7 +3288,7 @@ export default function App() {
                     <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مقدرة: ' + h.estimatedLabel + ' / مدّعاة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' + (h.fingerprint ? ' • ' + h.fingerprint.code : '') : '')}</Text>
                   </View>
                 ))}
-              <Text style={[styles.cardTitle, { fontSize: 19, marginTop: 8 }]}>{'الفريق'}</Text>
+              <Text style={styles.sectionTitle}>{'المسار الثاني — الموظفون الحاليون'}</Text>
               <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق وخطة 30 يوماً'} sub={lastReady ? 'الجاهزية الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس فريق'} onPress={() => setTab('ready')} />
             </View>
           ) : (
@@ -3292,7 +3316,9 @@ export default function App() {
             <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
             <Text style={styles.meta}>{'الاسم هو الحاجة الوحيدة اللي بتتكتب — كل اللي بعده اختيار من قوائم.'}</Text>
             <TextInput style={styles.input} value={companyProfile.name} onChangeText={(t) => saveCompanyProfile({ name: t })} placeholder={'مثال: شركة النور للتجارة'} />
-            <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'1) مجال الشركة'}</Text>
+            </View>
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>{'الخطوة الأولى — مجال الشركة'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'industry' ? null : 'industry')}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile)}</Text>
               <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'industry' ? '▲' : '▼'}</Text>
@@ -3307,7 +3333,9 @@ export default function App() {
               </ScrollView>
             )}
             <Text style={[styles.body, { color: '#4f46e5', fontWeight: '700' }]}>{sec.desc}</Text>
-            <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'2) حجم الشركة (عدد الموظفين)'}</Text>
+            </View>
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>{'الخطوة الثانية — حجم الشركة (عدد الموظفين)'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'size' ? null : 'size')}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySizeRange(companyProfile.size)}</Text>
               <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'size' ? '▲' : '▼'}</Text>
@@ -3321,7 +3349,9 @@ export default function App() {
                   </TouchableOpacity>); })}
               </View>
             )}
-            <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'3) عدد الفروع / المواقع'}</Text>
+            </View>
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>{'الخطوة الثالثة — عدد الفروع / المواقع'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'branches' ? null : 'branches')}>
               <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companyBranchesRange(companyProfile.branches)}</Text>
               <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'branches' ? '▲' : '▼'}</Text>
@@ -3335,7 +3365,9 @@ export default function App() {
                   </TouchableOpacity>); })}
               </View>
             )}
-            <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'4) أنظمة الشركة'}</Text>
+            </View>
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>{'الخطوة الرابعة — أنظمة الشركة'}</Text>
             <Text style={styles.meta}>{'اختار كل الأنظمة المستخدمة فعلاً من القائمة — وإكسل أساسي مفترض عند أي محاسب، فمش محتاج يتحط في القائمة.'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'systems' ? null : 'systems')}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{((companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') || 'اختار أنظمة الشركة')}</Text>
@@ -3377,6 +3409,7 @@ export default function App() {
       {tab === 'aiCandidate' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🤖 مرشح جديد — مقابلة ذكاء اصطناعي'}</Text>
+          <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#f59e0b' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#fde68a' : '#92400e' }}>{'المسار الأول — توظيف مرشح جديد: من سيرته إلى حكم قبول أو رفض.'}</Text></View>
           <Text style={styles.meta}>{'أدرج ملف سيرة المرشح، فيستخرج النموذج اسمه وخبرته وادعاءات قابلة للاختبار ونولّد اختباراً مخصصاً: 60% بنك معاير + 40% من سيرته. الحكم النهائي في كودنا.'}</Text>
           <View style={styles.card}>
             <Text style={styles.meta}>{'مش محتاج تختار وظيفة ولا تكتب اسم — أدرج ملف السيرة وهنستخرج منها الاسم والدور وسنوات الخبرة تلقائياً، وبناءً عليها يترتب الاختبار.'}</Text>
@@ -3421,7 +3454,7 @@ export default function App() {
           )}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'إيه اللي هيحصل بعد الربط؟'}</Text>
-            <Text style={styles.body}>{'1) ادعاءات مستخرجة تراجعها وتعدّلها. 2) اختبار مخصص مؤقّت بلا تصحيح أثناءه. 3) حكم قبول/مشروط/رفض وتقرير مدير، وكل ضعف مربوط بادعاء السيرة الذي كشفه.'}</Text>
+            <Text style={styles.body}>{'أولاً: ادعاءات مستخرجة تراجعها وتعدّلها. ثانياً: اختبار مخصص مؤقّت بلا تصحيح أثناءه. ثالثاً: حكم قبول/مشروط/رفض وتقرير مدير، وكل ضعف مربوط بادعاء السيرة الذي كشفه.'}</Text>
           </View>
         </View></FadeIn>
       )}
@@ -3429,6 +3462,7 @@ export default function App() {
       {tab === 'ready' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📊 مؤشر جاهزية الفريق'}</Text>
+          <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة 30 يوماً وإعادة قياس، بلا أحكام توظيف.'}</Text></View>
           <Text style={styles.meta}>{'تشخيص أولي بمهارات محددة وحالات عملية — مؤشر اتجاه، لا حكم نهائي على الكفاءة'}</Text>
           {!readyTest && (
             <View>
@@ -3577,6 +3611,7 @@ export default function App() {
       {tab === 'expVerify' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ اختبار التحقق من خبرة الدور'}</Text>
+          <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#f59e0b' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#fde68a' : '#92400e' }}>{'المسار الأول — توظيف مرشح جديد: حكم قبول أو رفض فقط، بلا خطة تطوير.'}</Text></View>
           <Text style={styles.meta}>{'تحت ضغط الوقت: سلاسل متابعة، فرضيات خاطئة، فخاخ اتساق، ومهام رقمية عملية — من بنك موسع بقوالب مولدة بأرقام متغيرة وسيناريوهات خبرة حقيقية، سعودي ومصري، لكل دور ومستوى 1/3/5/10 سنوات'}</Text>
           {!expTest && (
             <View>
@@ -3590,13 +3625,15 @@ export default function App() {
               </View>
               <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
                 <Text style={styles.cardTitle}>{'🏢 الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
-                <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
+                <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
                 <Text style={styles.body}>{companyRecommendation(companyProfile).weighting}</Text>
               </TouchableOpacity>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'اسم المرشح'}</Text>
+                <Text style={styles.stepTitle}>{'بيانات المرشح — الاسم'}</Text>
                 <TextInput style={styles.input} value={candidateName} onChangeText={setCandidateName} placeholder={'اسم المرشح — هيتحفظ مع الحكم والتقرير'} />
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'0) دولة الخبرة'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة الأولى — دولة الخبرة'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
                   {['السعودية', 'مصر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.country === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, country: v })}>
@@ -3604,7 +3641,9 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={styles.cardTitle}>{'1) الدور المدّعى'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة الثانية — الدور المدّعى'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EXP_ROLES.map(r => (
                     <TouchableOpacity key={r.key} style={[styles.chip, expRole === r.key && styles.chipActive]} onPress={() => setExpRole(r.key)}>
@@ -3612,7 +3651,9 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'2) سنوات الخبرة في الدور'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة الثالثة — سنوات الخبرة في الدور'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['سنة واحدة تقريباً', '3 سنوات', '5 سنوات', '10 سنوات فأكثر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.years === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, years: v })}>
@@ -3620,7 +3661,9 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'3) حجم الشركة السابقة'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة الرابعة — حجم الشركة السابقة'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['صغيرة', 'متوسطة', 'كبيرة / فروع متعددة'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.size === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, size: v })}>
@@ -3628,15 +3671,19 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'4) النظام اللي اشتغلت عليه'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة الخامسة — النظام اللي اشتغلت عليه'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {['SAP', 'Oracle', 'Odoo', 'Excel'].map(v => (
+                  {['SAP', 'Oracle', 'Odoo', 'نظام آخر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.erp === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, erp: v })}>
                       <Text style={[styles.chipTxt, expProfile.erp === v && styles.chipTxtActive]}>{v}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'5) حجم الفريق (للمديرين)'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة السادسة — حجم الفريق (للمديرين)'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['لا فريق', '2–4', '5–10', 'أكثر من 10'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.team === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, team: v })}>
@@ -3644,7 +3691,9 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'6) معايير المدير — حد أقصى 3 (20%)'}</Text>
+                </View>
+              <View style={styles.card}>
+                <Text style={styles.stepTitle}>{'الخطوة السابعة — معايير المدير (حد أقصى 3)'}</Text>
                 <Text style={styles.meta}>{'ضوابط الخبراء: نواة إلزامية 60% (12 سؤالاً: سلاسل وفرضيات خاطئة ومهام عملية وضرائب الدولة) لا يستطيع المدير إطفاءها، وقطاع شركتك 20% (4)، ومعاييرك 20% (4) بحد أقصى 3 معايير. شغّل المعيار فيُسأل عنه المرشح، واقفله فلن يُسمّى في الاختبار أصلاً. مثال: Odoo شغال يعني أسئلة Odoo، مقفول يعني مستحيل ييجي سؤال Odoo. المعايير تُقفل عند بدء الاختبار ببصمة ثابتة لكل مرشحي الوظيفة نفسها. الإكسل الأساسي مفترض، والمتقدم وحده معيار اختياري.'}</Text>
                 {(() => { const selectedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3); const selectedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - selectedSystems.length)); const total = selectedSystems.length + selectedTopics.length; return (<View>
                 <Text style={[styles.meta, { fontWeight: '800', marginTop: 8 }]}>{'الأنظمة والمعايير المختارة: ' + total + '/3'}</Text>
@@ -3701,6 +3750,7 @@ export default function App() {
           })()}
           {expTest && expTest.done && expTest.result && (
             <View>
+              <Text style={styles.sectionTitle}>{'الحكم النهائي'}</Text>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: '#b45309' }}>{expTest.result.overall + '%'}</Text>
                 <Text style={styles.cardTitle}>{'مؤشر اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
@@ -3711,6 +3761,7 @@ export default function App() {
                 {expTest.result.fingerprint && <Text style={styles.meta}>{'🧬 بصمة الاختبار المقفلة: ' + expTest.result.fingerprint.text}</Text>}
                 <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية'}</Text>
               </View>
+              <Text style={styles.sectionTitle}>{'درجتان منفصلتان'}</Text>
               {expTest.result.companyFit && (
                 <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
                   <Text style={styles.cardTitle}>{'🎯 ② مؤشر ملاءمة الشركة (قطاع + معايير مقفلة)'}</Text>
@@ -3721,6 +3772,7 @@ export default function App() {
                   {expTest.result.companyFit.gaps.map((x, i) => <Text key={'g' + i} style={styles.body}>{'⚠️ ' + x}</Text>)}
                 </View>
               )}
+              <Text style={styles.sectionTitle}>{'الخبرة المدّعاة مقابل المقاسة'}</Text>
               <View style={[styles.card, { borderWidth: 2, borderColor: expTest.result.meetsClaimed ? '#16a34a' : '#dc2626' }]}>
                 <Text style={styles.cardTitle}>{'📏 الخبرة المدّعاة مقابل المقاسة'}</Text>
                 <Text style={{fontSize:19,fontWeight:'800',color:dark?'#fde68a':'#92400e'}}>{'سنوات الخبرة المقدرة من إجاباته: ' + expTest.result.estimatedLabel + ' تقريباً'}</Text>
@@ -4896,7 +4948,7 @@ export default function App() {
         </View>
       )}
 
-      {!searchOpen && !expLocked && (
+      {!searchOpen && !expLocked && !['expVerify','aiCandidate','company','ready','interviewReady'].includes(tab) && (
         <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
           <Text style={{ fontSize: 26 }}>{'🔍'}</Text>
         </TouchableOpacity>
@@ -4906,7 +4958,7 @@ export default function App() {
 }
 
 const makeStyles = (dark) => StyleSheet.create({
-  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54 },
+  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#f4f4f8', padding: 16, paddingTop: 54 },
   bgDecor: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   bgCircle: { position: 'absolute' },
   title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f5f3ff' : '#1e1b4b' },
@@ -4918,7 +4970,9 @@ const makeStyles = (dark) => StyleSheet.create({
   tabActive: { backgroundColor: '#7c3aed' },
   tabTxt: { textAlign: 'center', fontWeight: '600', color: dark ? '#cbd5e1' : '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
-  card: { backgroundColor: dark ? 'rgba(30,27,75,0.92)' : 'rgba(255,255,255,0.94)', borderRadius: 16, padding: 16, marginBottom: 10, shadowColor: '#1e1b4b', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  card: { backgroundColor: dark ? '#17123d' : '#ffffff', borderRadius: 16, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: dark ? '#312e81' : '#e2e0f0', shadowColor: '#1e1b4b', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  sectionTitle: { fontSize: 20, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#1e1b4b', marginTop: 22, marginBottom: 10 },
+  stepTitle: { fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 10 },
   cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#111827' },
   body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#e5e7eb' : '#1f2937' },
   meta: { color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
@@ -4955,7 +5009,7 @@ const makeStyles = (dark) => StyleSheet.create({
   heroSmall: { color: '#c4b5fd', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
   heroBig: { color: '#fff', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
   heroSub: { color: '#e0e7ff', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
-  bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#151038' : '#fff', borderRadius: 22, padding: 8, marginTop: 10, borderWidth: 1, borderColor: dark ? '#312e81' : '#e7e2f7' },
+  bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#151038' : '#fff', borderRadius: 22, padding: 8, marginTop: 8, marginBottom: 4, zIndex: 40, elevation: 6, borderWidth: 1, borderColor: dark ? '#312e81' : '#e7e2f7' },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 16 },
   navActive: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe' },
   navTxt: { fontSize: 12, fontWeight: '600', color: dark ? '#a5b4fc' : '#5b6472', marginTop: 2 },
@@ -4963,11 +5017,11 @@ const makeStyles = (dark) => StyleSheet.create({
   resultBox: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   resultLabel: { fontSize: 15, fontWeight: '600', color: dark ? '#c4b5fd' : '#4c1d95' },
   resultValue: { fontSize: 22, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' },
-  input: { backgroundColor: dark ? 'rgba(30,27,75,0.95)' : 'rgba(255,255,255,0.95)', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
+  input: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
   flashCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#c4b5fd' },
   flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95' },
   flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95', lineHeight: 32 },
-  searchFab: { position: 'absolute', left: 16, bottom: 104, width: 60, height: 60, borderRadius: 30, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
+  searchFab: { position: 'absolute', left: 16, bottom: 96, width: 52, height: 52, borderRadius: 26, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
   searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
   searchClose: { backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   searchBadge: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', color: dark ? '#c4b5fd' : '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
