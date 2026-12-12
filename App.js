@@ -176,7 +176,7 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // source of truth on-device: if the table is not applied yet, the user is
 // offline, or anything fails, sync silently does nothing and the app keeps
 // working exactly as before. Session tokens and the manager PIN NEVER sync.
-const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses'];
+const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration'];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
 const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
 async function currentSession() {
@@ -6835,6 +6835,11 @@ export default function App() {
   const [compareIds, setCompareIds] = useState([]);
   const [showArchivedCandidates, setShowArchivedCandidates] = useState(false);
   const [managerNoteDraft, setManagerNoteDraft] = useState('');
+  // سجل معايرة المدير (v67): تقييم مستقل قبل الاختبار ثم درجة البرنامج بعده — للمدير فقط برقمه السري.
+  const [calibRegister, setCalibRegister] = useState([]);
+  const [calibForm, setCalibForm] = useState({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' });
+  const [calibResultDraft, setCalibResultDraft] = useState({}); // {recordId: {score, axes, note}}
+  const [calibMsg, setCalibMsg] = useState('');
   const [decisionSaveMsg, setDecisionSaveMsg] = useState(null);
   const [expRole, setExpRole] = useState('fin');
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
@@ -6989,6 +6994,7 @@ export default function App() {
       setExpHistory(expHist); setReadyHistory(readyHist);
     }).catch(() => {});
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaCalibration').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setCalibRegister(d.filter(r => r && r.code)); } catch (e) {} } });
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
@@ -6996,7 +7002,7 @@ export default function App() {
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
   useEffect(() => { if (user && !user.developer && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && ['people', 'candidateDetail'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
+  useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
   const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, role: appRole, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); if ('role' in patch) setAppRole(patch.role); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
@@ -7011,6 +7017,7 @@ export default function App() {
       else if (key === 'mohasabaExpVerify' && Array.isArray(value)) setExpHistory(value);
       else if (key === 'mohasabaCompanyProfile' && value) setCompanyProfile(prev => ({ ...prev, ...value, activities: companyActivities(value) }));
       else if (key === 'mohasabaExpenses' && Array.isArray(value)) setExpenses(value);
+      else if (key === 'mohasabaCalibration' && Array.isArray(value)) setCalibRegister(value.filter(r => r && r.code));
     } catch (e) {}
   };
   // Pull-then-push merge: local wins if it changed since last sync (hash check);
@@ -7103,7 +7110,7 @@ export default function App() {
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const keys = await AsyncStorage.getAllKeys(); await AsyncStorage.multiRemove(keys); } catch (e) {}
         setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
-        setDone({}); setFavs({}); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setEngLast(null); setEngSaved(null);
+        setDone({}); setFavs({}); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
         Alert.alert('تم الحذف', serverNote);
       } },
@@ -7798,6 +7805,85 @@ export default function App() {
     setExpTest({ ...expTest, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     setTab('expVerify');
   };
+  // ---- سجل المعايرة (v67) ----
+  // التقييم القبلي يُقفل وقت الحفظ ولا يُعدَّل بعد ظهور النتيجة؛ النتيجة تُسجَّل بعده.
+  // المستوى المُقاس المؤقت من الدرجة: أقل من 55 ضعيف، 55-74 متوسط، 75+ قوي (فرضية معايرة، لا حد قرار).
+  const calibMeasuredLevel = (score) => (score === null || score === undefined || isNaN(score)) ? null : score < 55 ? 'ضعيف' : score < 75 ? 'متوسط' : 'قوي';
+  const calibCompare = (r) => {
+    if (!r || r.programScore === null || r.programScore === undefined) return null;
+    const score = Number(r.programScore);
+    const mid = (Number(r.bandLow) + Number(r.bandHigh)) / 2;
+    const inBand = score >= Number(r.bandLow) && score <= Number(r.bandHigh);
+    const gap = Math.round((score - mid) * 10) / 10;
+    const measured = calibMeasuredLevel(score);
+    const levels = ['ضعيف', 'متوسط', 'قوي'];
+    const levelDiff = Math.abs(levels.indexOf(measured) - levels.indexOf(r.preLevel));
+    return { score, mid, inBand, gap, measured, levelDiff,
+      bandLabel: inBand ? 'داخل النطاق المتوقع' : score > Number(r.bandHigh) ? 'أعلى من النطاق المتوقع' : 'أقل من النطاق المتوقع',
+      levelLabel: levelDiff === 0 ? 'تطابق مستوى' : levelDiff === 1 ? 'اختلاف درجة واحدة' : 'اختلاف كبير — راجع التقييم والأسئلة وظروف الاختبار' };
+  };
+  const saveCalibRegister = (next) => { setCalibRegister(next); AsyncStorage.setItem('mohasabaCalibration', JSON.stringify(next)); };
+  const addCalibRecord = () => {
+    const code = calibForm.code.trim();
+    const years = Number(calibForm.years);
+    const low = Number(calibForm.bandLow); const high = Number(calibForm.bandHigh);
+    if (!code) { setCalibMsg('اكتب رمز المحاسب الأول (مثال A01) — الاسم مش مطلوب.'); return; }
+    if (calibRegister.some(r => String(r.code).toLowerCase() === code.toLowerCase())) { setCalibMsg('الرمز ' + code + ' موجود قبل كده في السجل — استخدم رمزاً مختلفاً لكل محاسب.'); return; }
+    if (!calibForm.years.trim() || isNaN(years) || years < 0 || years > 50) { setCalibMsg('اكتب سنوات الخبرة المعلنة رقماً من 0 إلى 50.'); return; }
+    if (!calibForm.bandLow.trim() || !calibForm.bandHigh.trim() || isNaN(low) || isNaN(high) || low < 0 || high > 100 || low >= high) { setCalibMsg('النطاق المتوقع لازم يكون من رقم أقل لرقم أعلى، بين 0 و100 (مثال: من 60 إلى 75).'); return; }
+    const rec = { id: 'cal-' + Date.now() + '-' + Math.floor(Math.random() * 100000), code, years, role: calibForm.role, country: calibForm.country,
+      preLevel: calibForm.preLevel, bandLow: low, bandHigh: high, preNote: calibForm.preNote.trim(),
+      preAt: new Date().toISOString(), programScore: null, programAxes: '', resultNote: '', resultAt: null };
+    saveCalibRegister(calibRegister.concat([rec]));
+    setCalibForm({ code: '', years: '', role: calibForm.role, country: calibForm.country, preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' });
+    setCalibMsg('اتحفظ التقييم القبلي للرمز ' + code + ' واتقفل — ما يتعدلش بعد نتيجة الاختبار. الخطوة الجاية: شغّل الاختبار في المكتب، وبعدين سجّل الدرجة هنا.');
+  };
+  const saveCalibResult = (r) => {
+    const d = calibResultDraft[r.id] || {};
+    const score = Number(d.score);
+    if (d.score === undefined || String(d.score).trim() === '' || isNaN(score) || score < 0 || score > 100) { setCalibMsg('اكتب درجة البرنامج للرمز ' + r.code + ' نسبة من 0 إلى 100.'); return; }
+    saveCalibRegister(calibRegister.map(x => x.id === r.id ? { ...x, programScore: score, programAxes: (d.axes !== undefined ? d.axes : (r.programAxes || '')).trim(), resultNote: (d.note !== undefined ? d.note : (r.resultNote || '')).trim(), resultAt: new Date().toISOString() } : x));
+    setCalibMsg('اتسجلت نتيجة الرمز ' + r.code + ' — المقارنة مع تقييمك القبلي ظاهرة في بطاقته.');
+  };
+  const deleteCalibRecord = (r) => requireManagerPin(() => {
+    Alert.alert('حذف سجل المعايرة؟', 'هيتمسح سجل الرمز ' + r.code + ' نهائياً من الجهاز والمزامنة. الحذف للتكرار أو الخطأ في الإدخال فقط، لا لحذف نتيجة غير مرغوبة.', [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'احذف', style: 'destructive', onPress: () => { saveCalibRegister(calibRegister.filter(x => x.id !== r.id)); setCalibMsg('اتمسح سجل الرمز ' + r.code + '.'); } },
+    ]);
+  });
+  const calibExportText = () => {
+    const done = calibRegister.filter(r => r.programScore !== null && r.programScore !== undefined);
+    const lines = ['سجل معايرة محاسبك — تصدير ' + new Date().toISOString().slice(0, 10),
+      'حدود الدرجات تشخيصية غير معايرة بعد؛ لا قرار مصيري من درجة واحدة. الدورة الأولى للتطوير فقط.',
+      'المسجلون: ' + calibRegister.length + ' • اكتملت نتائجهم: ' + done.length, ''];
+    calibRegister.forEach(r => {
+      const c = calibCompare(r);
+      lines.push('الرمز: ' + r.code + ' • الدور: ' + r.role + ' • خبرة معلنة: ' + r.years + ' سنة • الدولة: ' + r.country);
+      lines.push('تقييم المدير قبل الاختبار (' + String(r.preAt || '').slice(0, 10) + '): ' + r.preLevel + '، نطاق متوقع ' + r.bandLow + '%-' + r.bandHigh + '%' + (r.preNote ? ' • ملاحظة: ' + r.preNote : ''));
+      if (c) {
+        lines.push('درجة البرنامج: ' + c.score + '% (' + String(r.resultAt || '').slice(0, 10) + ')' + (r.programAxes ? ' • المحاور: ' + r.programAxes : ''));
+        lines.push('المقارنة: ' + c.bandLabel + ' • الفرق عن منتصف النطاق: ' + (c.gap > 0 ? '+' : '') + c.gap + ' نقطة • المستوى المُقاس مؤقتاً: ' + c.measured + ' • ' + c.levelLabel + (r.resultNote ? ' • ملاحظة: ' + r.resultNote : ''));
+      } else lines.push('درجة البرنامج: لسه ما اتسجلتش');
+      lines.push('');
+    });
+    return lines.join('\n');
+  };
+  const exportCalibRegister = async (asJson) => {
+    if (!calibRegister.length) { setCalibMsg('السجل فاضي — ضيف أول محاسب قبل التصدير.'); return; }
+    try {
+      const text = asJson ? JSON.stringify({ app: 'Mohasabak', kind: 'calibration-register', exportedAt: new Date().toISOString(), note: 'Thresholds uncalibrated, diagnostic only. First cycle development only.', records: calibRegister }, null, 2) : calibExportText();
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([text], { type: asJson ? 'application/json' : 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = asJson ? 'mohasabak-calibration.json' : 'mohasabak-calibration.txt'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setCalibMsg('اتنزّل ملف سجل المعايرة (' + (asJson ? 'JSON' : 'نص') + ').');
+      } else {
+        await Share.share({ title: 'سجل معايرة محاسبك', message: text });
+        setCalibMsg('اتجهز سجل المعايرة للمشاركة/الحفظ.');
+      }
+    } catch (e) { setCalibMsg('التصدير ما كملش — جرّب تاني.'); }
+  };
   const requireManagerPin = (action) => {
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
@@ -8166,7 +8252,7 @@ export default function App() {
       )}
 
       {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy'].includes(tab) && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'candidateDetail' ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['candidateDetail', 'calibration'].includes(tab) ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
@@ -8324,6 +8410,8 @@ export default function App() {
                   </View>); })}
               <Text style={styles.sectionTitle}>{'المسار الثاني — الموظفون الحاليون'}</Text>
               <HubCard icon={'chart'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30 يوماً'} sub={lastReady ? 'كفاءة الفريق الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
+              <Text style={styles.sectionTitle}>{'معايرة أداة القياس — للمدير فقط'}</Text>
+              <HubCard icon={'target'} title={'سجل المعايرة'} sub={'قيّم المحاسب قبل الاختبار، وسجّل درجة البرنامج بعده، وشوف الاتفاق والفجوة. بالرمز لا بالاسم، وحدود الدرجات لسه تشخيصية غير معايرة.'} onPress={() => openManagerArea('calibration')} accent={'#0f766e'} />
             </View>
           ) : (
             <View>
@@ -8341,6 +8429,87 @@ export default function App() {
         </View></FadeIn>
       )}
 
+
+      {tab === 'calibration' && isManager && (() => {
+        const doneRecs = calibRegister.filter(r => r.programScore !== null && r.programScore !== undefined);
+        const inBandCount = doneRecs.filter(r => { const c = calibCompare(r); return c && c.inBand; }).length;
+        const avgGap = doneRecs.length ? Math.round((doneRecs.reduce((sum, r) => sum + calibCompare(r).gap, 0) / doneRecs.length) * 10) / 10 : null;
+        const chipRow = (options, value, onPick) => (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {options.map(v => (
+              <TouchableOpacity key={v} style={[styles.chip, value === v && styles.chipActive]} onPress={() => onPick(v)} accessibilityRole='button'>
+                <Text style={[styles.chipTxt, value === v && styles.chipTxtActive]}>{v}</Text>
+              </TouchableOpacity>))}
+          </View>);
+        return (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'سجل المعايرة — للمدير فقط'}</Text>
+          <Text style={styles.meta}>{'الهدف: نعرف هل درجة البرنامج بتوافق تقييمك المستقل للمحاسب اللي تعرف مستواه فعلاً. قيّم قبل الاختبار، والسجل بيقفل تقييمك، وبعد الاختبار سجّل الدرجة فتظهر المقارنة. بالرمز لا بالاسم، والاختبار في المكتب، والدورة الأولى للتطوير لا للعقاب. حدود الدرجات لسه تشخيصية غير معايرة — مفيش قرار مصيري من درجة واحدة.'}</Text>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{'ملخص المعايرة حتى الآن'}</Text>
+            <Text style={styles.body}>{'مسجلون: ' + calibRegister.length + ' • اكتملت نتائجهم: ' + doneRecs.length + ' • بانتظار الاختبار: ' + (calibRegister.length - doneRecs.length)}</Text>
+            <Text style={styles.body}>{doneRecs.length ? 'داخل النطاق المتوقع: ' + inBandCount + ' من ' + doneRecs.length + ' • متوسط الفرق عن منتصف النطاق: ' + (avgGap > 0 ? '+' : '') + avgGap + ' نقطة' : 'لسه مفيش نتائج مسجلة — المقارنة هتظهر بعد أول اختبار.'}</Text>
+            <Text style={styles.meta}>{'الهدف الكلي: 10-15 محاسباً معروف المستوى (ضعيف ومتوسط وقوي) قبل تعديل أي حدود. التجربة الأولى: 3-5 فقط.'}</Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+              <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0 }]} onPress={() => exportCalibRegister(false)} accessibilityRole='button'><Text style={styles.btnTxt}>{'تصدير نص'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btnGhost, { flex: 1, marginTop: 0 }]} onPress={() => exportCalibRegister(true)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تصدير JSON'}</Text></TouchableOpacity>
+            </View>
+          </View>
+          {!!calibMsg && (
+            <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#ccfbf1' }}>
+              <Text style={{ fontSize: 15, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#5eead4' : '#134e4a' }}>{calibMsg}</Text>
+            </View>
+          )}
+          <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+            <Text style={styles.cardTitle}>{'١ — قبل الاختبار: ضيف محاسب وقيّمه باستقلال'}</Text>
+            <Text style={styles.meta}>{'من عمله الفعلي لا من انطباع عام، وقبل ما تشوف أي درجة. بعد الحفظ التقييم ده بيتقفل ومش بيتعدل.'}</Text>
+            <TextInput style={styles.input} value={calibForm.code} onChangeText={(t) => setCalibForm({ ...calibForm, code: t })} placeholder={'رمز المحاسب — مثال A01 (الاسم مش مطلوب)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <TextInput style={styles.input} value={calibForm.years} onChangeText={(t) => setCalibForm({ ...calibForm, years: t })} placeholder={'سنوات الخبرة المعلنة — مثال 6'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+            <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'الدور'}</Text>
+            {chipRow(['محاسب مالي', 'محاسب تكاليف', 'محاسب عام', 'رئيس حسابات', 'مدير مالي'], calibForm.role, (v) => setCalibForm({ ...calibForm, role: v }))}
+            <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'دولة الخبرة الأساسية'}</Text>
+            {chipRow(['السعودية', 'مصر', 'أخرى'], calibForm.country, (v) => setCalibForm({ ...calibForm, country: v }))}
+            <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'تقييمك المستقل لمستواه'}</Text>
+            {chipRow(['ضعيف', 'متوسط', 'قوي'], calibForm.preLevel, (v) => setCalibForm({ ...calibForm, preLevel: v }))}
+            <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'النطاق اللي تتوقع درجته فيه (٪)'}</Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandLow} onChangeText={(t) => setCalibForm({ ...calibForm, bandLow: t })} placeholder={'من — مثال 60'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandHigh} onChangeText={(t) => setCalibForm({ ...calibForm, bandHigh: t })} placeholder={'إلى — مثال 75'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+            </View>
+            <TextInput style={styles.input} value={calibForm.preNote} onChangeText={(t) => setCalibForm({ ...calibForm, preNote: t })} placeholder={'دليل من عمله الفعلي (اختياري) — أقوى وأضعف نقطة تتوقعها'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addCalibRecord} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ التقييم القبلي وقفله'}</Text></TouchableOpacity>
+          </View>
+          <Text style={styles.sectionTitle}>{'٢ — بعد الاختبار: سجّل درجة البرنامج وقارن'}</Text>
+          {calibRegister.length === 0 ? (
+            <View style={styles.card}><Text style={styles.body}>{'لسه مفيش حد في السجل. ابدأ بـ 3-5 محاسبين تعرف مستواهم: واحد ضعيف، وواحد أو اتنين متوسط، وواحد قوي.'}</Text></View>
+          ) : calibRegister.slice().reverse().map(r => {
+            const c = calibCompare(r);
+            const d = calibResultDraft[r.id] || {};
+            const setDraft = (patch) => setCalibResultDraft({ ...calibResultDraft, [r.id]: { ...d, ...patch } });
+            return (
+            <View key={r.id} style={styles.card}>
+              <Text style={styles.cardTitle}>{'الرمز ' + r.code + ' • ' + r.role + ' • خبرة معلنة ' + r.years + ' سنة • ' + r.country}</Text>
+              <Text style={styles.body}>{'تقييمك قبل الاختبار (' + String(r.preAt || '').slice(0, 10) + '): ' + r.preLevel + ' — نطاق متوقع ' + r.bandLow + '% إلى ' + r.bandHigh + '%'}</Text>
+              {!!r.preNote && <Text style={styles.meta}>{'ملاحظتك: ' + r.preNote}</Text>}
+              {c ? (
+                <View>
+                  <Text style={[styles.body, { fontWeight: '900', color: c.inBand ? '#16a34a' : '#d97706' }]}>{'درجة البرنامج: ' + c.score + '% — ' + c.bandLabel}</Text>
+                  <Text style={styles.body}>{'الفرق عن منتصف نطاقك: ' + (c.gap > 0 ? '+' : '') + c.gap + ' نقطة • المستوى المُقاس مؤقتاً: ' + c.measured + ' • ' + c.levelLabel}</Text>
+                  {!!r.programAxes && <Text style={styles.body}>{'المحاور: ' + r.programAxes}</Text>}
+                  {!!r.resultNote && <Text style={styles.meta}>{'ملاحظة النتيجة: ' + r.resultNote}</Text>}
+                  <Text style={styles.meta}>{'اتسجلت ' + String(r.resultAt || '').slice(0, 10) + ' — لتعديل الدرجة أو المحاور اكتب القيم الجديدة واحفظ تاني؛ التقييم القبلي ثابت.'}</Text>
+                </View>
+              ) : <Text style={[styles.body, { fontWeight: '900', color: '#d97706' }]}>{'بانتظار الاختبار في المكتب ثم تسجيل الدرجة.'}</Text>}
+              <TextInput style={styles.input} value={d.score !== undefined ? d.score : (c ? String(c.score) : '')} onChangeText={(t) => setDraft({ score: t })} placeholder={'درجة البرنامج ٪ — مثال 68'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+              <TextInput style={styles.input} value={d.axes !== undefined ? d.axes : (r.programAxes || '')} onChangeText={(t) => setDraft({ axes: t })} placeholder={'المحاور (اختياري) — مثال: قيود 80٪، تكاليف 55٪، ضرائب 70٪'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+              <TextInput style={styles.input} value={d.note !== undefined ? d.note : (r.resultNote || '')} onChangeText={(t) => setDraft({ note: t })} placeholder={'ظروف الاختبار أو ملاحظة (اختياري)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => saveCalibResult({ ...r, programAxes: d.axes !== undefined ? d.axes : r.programAxes, resultNote: d.note !== undefined ? d.note : r.resultNote })} accessibilityRole='button'><Text style={styles.btnTxt}>{c ? 'حفظ تعديل النتيجة' : 'حفظ النتيجة والمقارنة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btnGhost, { marginTop: 0 }]} onPress={() => deleteCalibRecord(r)} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
+              </View>
+            </View>); })}
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
+        </View></FadeIn>); })()}
 
       {tab === 'candidateDetail' && isManager && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === selectedCandidateId); const h = idx >= 0 ? expHistory[idx] : null; if (!h) return (<FadeIn><View><Text style={styles.cardTitle}>{'المرشح مش موجود'}</Text><TouchableOpacity style={styles.btn} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity></View></FadeIn>); const id = candidateIdOf(h, idx); return (
         <FadeIn><View>
