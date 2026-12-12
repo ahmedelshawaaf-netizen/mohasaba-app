@@ -6369,7 +6369,12 @@ function buildExpQuestions(roleKey,profile){
   }
   if(profile&&profile.country==='مصر'){qs=qs.map(q=>({...q,q:String(q.q).replace(/ريال/g,'جنيه'),options:q.options.map(o=>String(o).replace(/ريال/g,'جنيه')),why:String(q.why||'').replace(/ريال/g,'جنيه')}));}
   const w=fingerprint.weights;
-  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iMoney=n=>Math.round(n).toLocaleString('en-US')+introCur; qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — مرجع معايير التقييم '+fingerprint.code+' مقفلة: المحاور الأساسية الإلزامية '+w.core+'%'+(w.ai?'، أسئلة مخصصة من سيرتك '+w.ai+'% بدرجة تشخيصية منفصلة':'، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%')+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+iMoney(ctx.sales)+'، نقدية '+iMoney(ctx.cash)+'، مخزون '+iMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+introCur+')، ذمم مدينة '+iMoney(ctx.rec)+'، ذمم دائنة '+iMoney(ctx.pay)+'، حرق شهري '+iMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
+  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iNum=n=>Math.round(n).toLocaleString('en-US');
+  // Company profile + linked scenario are structured data rendered in their
+  // own cards above the question — never glued into the question text, where
+  // RTL bidi reordered ranges/percents and buried the actual question.
+  qs[0].introProfile=sectorKey?{name:profile.company.name||'',activities:companyIndustryLabel(profile.company),size:companySizeRange(profile.company.size),branches:companyBranchesRange(profile.company.branches),code:fingerprint.code,weights:w.ai?[['المحاور الأساسية الإلزامية',w.core+'%'],['أسئلة مخصصة من سيرتك (درجة تشخيصية منفصلة)',w.ai+'%']]:[['المحاور الأساسية الإلزامية',w.core+'%'],['قطاع الشركة',w.sector+'%'],['معايير المدير',w.criteria+'%']],criteria:crit.items.length?crit.items.map(x=>x.label).join(' + '):'لا معايير إضافية'}:null;
+  qs[0].introScenario={currency:introCur.trim(),stats:[['مبيعات الشهر',iNum(ctx.sales)],['النقدية',iNum(ctx.cash)],['المخزون',iNum(ctx.inv)],['وحدات المخزون',ctx.units.toLocaleString('en-US')+' × '+ctx.unitCost],['ذمم مدينة',iNum(ctx.rec)],['ذمم دائنة',iNum(ctx.pay)],['الحرق الشهري',iNum(ctx.burn)]]};
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
   let scenN=0, pracN=0;
   qs.forEach(q=>{
@@ -8589,7 +8594,7 @@ export default function App() {
           {expTest && !expTest.done && (() => {
             const cur = expTest.qs[expTest.idx];
             const danger = expTest.timeLeft <= 10;
-            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة مستوى ' + cur.chainLevel + '/4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'ai' ? 'سؤال مخصص من سيرتك' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
+            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة — مستوى ' + cur.chainLevel + ' من 4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'ai' ? 'سؤال مخصص من سيرتك' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
             return (
             <View>
               <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: danger ? '#dc2626' : '#b45309', backgroundColor: danger ? (dark ? '#450a0a' : '#fee2e2') : (dark ? '#451a03' : '#fef3c7') }]}>
@@ -8599,7 +8604,32 @@ export default function App() {
               </View>
               <Text style={styles.meta}>{'سؤال ' + (expTest.idx + 1) + ' من 20 • ' + kindLabel + ' • ' + cur.topic}</Text>
               <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (expTest.idx / 20 * 100) + '%', backgroundColor: '#b45309' }} /></View>
-              <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{cur.q}</Text></View>
+              {cur.introProfile && (
+                <View style={[styles.card, { backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderColor: dark ? '#4338ca' : '#c7d2fe', padding: 14 }]}>
+                  <Text style={[styles.stepTitle, { marginBottom: 6 }]}>{'ملف الشركة' + (cur.introProfile.name ? ' — ' + cur.introProfile.name : '')}</Text>
+                  <Text style={[styles.meta, { marginBottom: 4 }]}>{'الأنشطة: ' + cur.introProfile.activities}</Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}><Text style={styles.meta}>{'حجم الشركة'}</Text><Text style={[styles.meta, { writingDirection: 'ltr', textAlign: 'left', fontWeight: '700' }]}>{cur.introProfile.size}</Text></View>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}><Text style={styles.meta}>{'الفروع'}</Text><Text style={[styles.meta, { writingDirection: 'ltr', textAlign: 'left', fontWeight: '700' }]}>{cur.introProfile.branches}</Text></View>
+                  {cur.introProfile.weights.map((wt, wi) => (
+                    <View key={wi} style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}><Text style={styles.meta}>{wt[0]}</Text><Text style={[styles.meta, { writingDirection: 'ltr', textAlign: 'left', fontWeight: '700' }]}>{wt[1]}</Text></View>
+                  ))}
+                  <Text style={[styles.meta, { marginBottom: 2 }]}>{'معايير إضافية: ' + cur.introProfile.criteria}</Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={styles.meta}>{'مرجع معايير التقييم المقفل'}</Text><Text style={[styles.meta, { writingDirection: 'ltr', textAlign: 'left', fontWeight: '700' }]}>{cur.introProfile.code}</Text></View>
+                </View>
+              )}
+              {cur.introScenario && (
+                <View style={[styles.card, { backgroundColor: dark ? '#451a03' : '#fffbeb', borderColor: dark ? '#92400e' : '#fde68a', padding: 14 }]}>
+                  <Text style={[styles.stepTitle, { color: dark ? '#fcd34d' : '#92400e', marginBottom: 4 }]}>{'سيناريو الشركة المترابط'}</Text>
+                  <Text style={[styles.meta, { marginBottom: 8 }]}>{'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها. المبالغ بـ' + cur.introScenario.currency + '.'}</Text>
+                  {cur.introScenario.stats.map((st, si) => (
+                    <View key={si} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: si < cur.introScenario.stats.length - 1 ? 1 : 0, borderBottomColor: dark ? '#78350f' : '#fef3c7' }}>
+                      <Text style={[styles.meta, { marginBottom: 0 }]}>{st[0]}</Text>
+                      <Text style={[styles.meta, { marginBottom: 0, writingDirection: 'ltr', textAlign: 'left', fontWeight: '900', color: dark ? '#fde68a' : '#92400e' }]}>{st[1]}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <View style={styles.card}><Text style={[styles.stepTitle, { marginBottom: 6 }]}>{'السؤال'}</Text><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{cur.q}</Text></View>
               {cur.options.map((op, i) => (
                 <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: expTest.picked === i ? '#b45309' : (dark ? '#241b52' : '#fef3c7'), marginBottom: 8 }]} onPress={() => { if (expTest.deadlineAt && Date.now() >= expTest.deadlineAt) answerExp(true); else setExpTest({ ...expTest, picked: i }); }}>
                   <Text style={[styles.btnTxt, { color: expTest.picked === i ? '#fff' : (dark ? '#fde68a' : '#92400e') }]}>{op}</Text>
