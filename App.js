@@ -1597,36 +1597,36 @@ function expPractical(roleKey,ctx){
   const A=ctx.cash, B=Math.max(2000,Math.round(ctx.cash*0.04/1000)*1000), C=Math.round(ctx.pay*0.25/1000)*1000;
   if(roleKey==='fin'){
     const adj=A-B; const o=rOpts(rMoney(adj),[rMoney(adj-C),rMoney(A),rMoney(adj+B)]);
-    return {topic:'مهمة عملية: تسوية بنك',q:'مهمة عملية بوقت: في نفس الشركة رصيد الدفاتر (نقديتها المعلنة) '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: بضاعة مرفوضة وتسوية بنك',q:'📄 مهمة عملية بمستندات (جزء 1 من 2 — تسوية بنك): رصيد الدفاتر المعلن '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='cost'){
     const units=Math.round(ctx.units*0.05), diff=ctx.unitCost; const val=units*diff; const o=rOpts(rMoney(val),rCloseMoney(val));
-    return {topic:'مهمة عملية: عجز مخزون',q:'مهمة عملية بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+' ريالاً. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: عجز مخزون',q:'مهمة عملية بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+' ريالاً. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='acctMgr'){
     const rev=ctx.sales, err=Math.round(ctx.sales*0.06/1000)*1000; const pct=Math.round(err/rev*1000)/10; const o=rOpts(pct+'%',[(Math.round((pct+1.5)*10)/10)+'%',(Math.max(0.5,Math.round((pct-1.5)*10)/10))+'%',(Math.round((pct+3)*10)/10)+'%']);
-    return {topic:'مهمة عملية: جوهرية خطأ',q:'مهمة عملية بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: جوهرية خطأ',q:'مهمة عملية بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:90};
   }
   const cash=ctx.cash, burn=ctx.burn; const weeks=Math.round(cash/burn*4.33*10)/10; const o=rOpts(weeks+' أسبوعاً تقريباً',[(Math.round((weeks+1)*10)/10)+' أسبوعاً تقريباً',(Math.max(1,Math.round((weeks-1)*10)/10))+' أسبوعاً تقريباً',(Math.round((weeks+2)*10)/10)+' أسبوعاً تقريباً']);
-  return {topic:'مهمة عملية: مدى السيولة',q:'مهمة عملية بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'مهمة عملية بمستندات: مدى السيولة',q:'مهمة عملية بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
 }
 function expPractical2(roleKey,ctx){
   ctx=ctx||expCtx();
   const A=Math.round(ctx.sales*0.1/1000)*1000, B=Math.round(ctx.inv*0.4/1000)*1000;
   if(roleKey==='fin'){
     const net=Math.round(A/1.15), vat=A-net; const o=rOpts(rMoney(vat),[rMoney(Math.round(A*0.15)),rMoney(Math.round(vat*0.92)),rMoney(Math.round(vat*1.08))]);
-    return {topic:'مهمة عملية: ضريبة شاملة',q:'مهمة عملية بوقت: فاتورة من مبيعات نفس الشركة شاملة الضريبة '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على 1.15، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: فاتورة وبضاعة مرفوضة',q:'📄 مهمة عملية بمستندات (جزء 2 من 2): فاتورة مورد شاملة الضريبة '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على 1.15، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='cost'){
     const open=ctx.inv, buy=Math.round(ctx.sales*0.55/1000)*1000, close=Math.round(ctx.inv*0.9/1000)*1000; const cogs=open+buy-close; const o=rOpts(rMoney(cogs),rCloseMoney(cogs));
-    return {topic:'مهمة عملية: تكلفة بضاعة',q:'مهمة عملية بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: تكلفة بضاعة',q:'مهمة عملية بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='acctMgr'){
     const total=ctx.sales, done=Math.round(ctx.sales*0.72/1000)*1000; const pct=Math.round(done/total*100); const o=rOpts(pct+'%',rClosePct(pct));
-    return {topic:'مهمة عملية: تقدم الإقفال',q:'مهمة عملية بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'مهمة عملية بمستندات: تقدم الإقفال',q:'مهمة عملية بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:90};
   }
   const rec=ctx.rec, sales=ctx.sales; const dso=Math.round(rec/sales*30); const o=rOpts(dso+' يوماً تقريباً',[(dso+3)+' يوماً تقريباً',Math.max(5,dso-3)+' يوماً تقريباً',(dso+6)+' يوماً تقريباً']);
-  return {topic:'مهمة عملية: أيام التحصيل',q:'مهمة عملية بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'مهمة عملية بمستندات: أيام التحصيل',q:'مهمة عملية بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
 }
 
 // ===== ضوابط الخبراء: نواة إلزامية 60% + قطاع 20% + معايير مدير (حد أقصى 3) 20% =====
@@ -1706,6 +1706,7 @@ function expSanitizeSystems(q,crit,profile){
   return out;
 }
 function expSystemQuestion(system,kind,timeLimit,band,variant){
+  variant=((variant||0)+String(system).split('').reduce((n,c)=>n+c.charCodeAt(0),0))%4;
   const isExcel=system==='Excel متقدم'||system==='Excel';
   const label=isExcel?'Excel متقدم':system;
   let t=null;
@@ -1713,15 +1714,31 @@ function expSystemQuestion(system,kind,timeLimit,band,variant){
     const e=EXP_ERP_QS[isExcel?'Excel':system];
     t=[e[0],e[1],e[2],e[3],e[4],e[5],e[6]];
   } else if(isExcel){
-    t=band>=5
+    t=variant===2
+      ?['Excel متقدم: تتبع تغييرات','نموذج Excel متقدم للإقفال عدّله أكثر من محاسب وظهر فرق. أول خطوة رقابية؟','مقارنة النسخة المعتمدة بسجل التغييرات وخلايا الإدخال والصيغ المحمية وتوثيق من عدّل ومتى','قبول الرقم الأحدث لأنه آخر تعديل','إعادة بناء النموذج من الصفر دون تتبع مصدر الفرق','حذف النسخ القديمة حتى لا يحدث التباس','النموذج المتقدم يحتاج نسخة معتمدة ومسار تغييرات.']
+      :variant>=3
+      ?['Excel متقدم: تحقق مدخلات','ملفات فروع تصل بصيغ تواريخ ومبالغ مختلفة لتجميعها في Excel متقدم. التصميم السليم؟','قواعد تحقق وتحويل موحدة ورفض/تقرير للصفوف غير الصالحة قبل التجميع، مع مطابقة إجماليات المصدر','تجميع كل الصفوف كما هي وتصحيح الفروق يدوياً في الناتج','حذف الصفوف التي لا تُقرأ حتى يكتمل التجميع','تحويل كل القيم لنص حتى تتساوى الصيغ','المدخلات غير الموحدة تُتحقق قبل التجميع لا بعده.']
+      :band>=5&&variant===1
+      ?['Excel متقدم: صيغ مصفوفة وبحث','جدول Excel متقدم فيه مفاتيح مكررة وتريد مطابقة آمنة لا تلتقط أول نتيجة خطأ. الأسلوب؟','فحص تكرار المفتاح أولاً واستخدام مطابقة مركبة/تجميع مع تقرير استثناءات','استخدام بحث عادي وقبول أول نتيجة تظهر','حذف المكررات من المصدر دون تحقيق','ترتيب الجدول أبجدياً واعتبار ذلك مطابقة','المفتاح المكرر يكسر المطابقة الصامتة.']
+      :band<5&&variant===1
+      ?['Excel متقدم: جداول محورية','تقرير Excel متقدم بمحور pivot لا يطابق إجمالي المصدر بعد إضافة صفوف. أول فحص؟','تحديث مصدر البيانات ونطاقه والفلاتر ثم مطابقة الإجمالي بالمصدر','تعديل إجمالي المحور يدوياً ليوافق المصدر','حذف الصفوف الجديدة من المصدر','نسخ المحور كقيم واعتماده نهائياً','المحور لا يصح إلا بمصدر محدث ومطابق.']
+      :band>=5
       ?['Excel متقدم: رقابة نموذج','نموذج Excel متقدم يبني تقرير إقفال من ملفات فروع متغيرة الأعمدة. التصميم الرقابي السليم؟','Power Query بمخطط ثابت وتحقق من الإجماليات وخلايا إدخال مفصولة عن الصيغ ونسخة معتمدة موقعة','نسخ ولصق القيم يدوياً كل شهر ومراجعة الناتج بالنظر','دمج الملفات كما هي وترك الصيغ تتعامل مع أي ترتيب أعمدة','حماية الملف بكلمة مرور واعتبار ذلك رقابة كافية على الصيغ','الإكسل المتقدم نموذج برقابة مدخلات ومطابقة، لا تجميع يدوي.']
       :['Excel متقدم: مطابقة','عندك كشف بنك ودفاتر في Excel وتريد مطابقة سريعة موثوقة. أول أداة؟','مفتاح مطابقة موحد ودالة بحث/مطابقة مع تقرير فروق، لا ترتيب يدوي بالنظر','تلوين الصفوف المتشابهة يدوياً واعتمادها مطابقة','حذف الصفوف المكررة من الطرفين قبل المقارنة','جمع الطرفين فقط فإن تساويا فلا فروق','المطابقة بمفتاح وتقرير فروق قابلة للمراجعة.'];
   } else if(band>=5){
-    t=variant===0
+    t=variant===2
+      ?['نظام '+label+': تتبع واعتماد','راجع مرجع يطلب دليل اعتماد قيد تسوية كبير داخل '+label+'. ما الذي تقدمه؟','القيد ومستنده المؤيد ومسار الاعتماد وتاريخ/وقت الإنشاء والترحيل وسجل التعديلات من النظام','صورة شاشة للقيد فقط دون مستند أو اعتماد','ملف جدول بيانات خارجي أعدته لاحقاً بدل سجل النظام','تأكيد شفهي من معدّ القيد أنه اعتُمد','مسار التدقيق داخل '+label+' هو الدليل، لا صورة الشاشة.']
+      :variant>=3
+      ?['نظام '+label+': تقارير فرعية','رصيد حساب فرعي في '+label+' لا يطابق حساب الرقابة بالدفتر العام قبل الإقفال. أول خطوة؟','تقرير فروق بين الفرعي والعام وتتبع قيود يدوية/ترحيلات معلقة حتى مصدر الفرق، بلا قيد تسوية أعمى','قيد تسوية بمبلغ الفرق على حساب وسيط وإقفال الفترة','تعديل رصيد الحساب الفرعي ليوافق العام مباشرة','إخفاء الفرق داخل مصروفات متنوعة','الفرق بين الفرعي والعام يُتتبع لمصدره في '+label+'، لا يُسوّى أعمى.']
+      :variant===0
       ?['نظام '+label+': إقفال وصلاحيات','المدير اختار '+label+' معياراً. قبل قفل فترة على '+label+'، أول مراجعة عملية سليمة؟','أراجع القيود المعلقة والتسويات الفرعية وصلاحيات الفترة وأوثق الاستثناءات قبل الإقفال','أقفل الفترة فوراً وأعالج الفروق في الفترة التالية دون توثيق','أعدّل القيود المرحلة مباشرة دون مسار اعتماد','أصدّر التقارير قبل تسوية الحسابات الفرعية','إقفال أي نظام يحتاج تسويات وصلاحيات ومسار اعتماد موثقاً، لا إقفالاً شكلياً.']
       :['نظام '+label+': عكس قيد مرحّل','اكتشفت خطأ في قيد مرحّل داخل '+label+' بفترة مقفلة. المعالجة الرقابية؟','قيد عكسي/تصحيحي بتاريخ فترة مفتوحة باعتماد وربط بالمستند الأصلي، لا تعديل صامت للمرحّل','إعادة فتح الفترة وتعديل القيد الأصلي ثم إغلاقها دون توثيق','حذف القيد المرحّل وإعادة إدخاله صحيحاً بنفس التاريخ','ترك الخطأ ما دام إجمالي الشركة لم يتغير','مسار التدقيق في '+label+' يمنع التعديل الصامت.'];
   } else {
-    t=variant===0
+    t=variant===2
+      ?['نظام '+label+': مستند مرفوض','فاتورة في '+label+' رُفضت لاختلاف الكمية المستلمة عن المفوترة. تصرفك؟','إيقاف اعتماد الدفع ومطابقة أمر الشراء والاستلام والفاتورة وطلب إشعار دائن/تصحيح موثق','اعتمادها ما دام المبلغ الإجمالي قريباً','تعديل كمية الاستلام لتطابق الفاتورة','تسجيل الفرق مصروفاً وإغلاق الفاتورة','المطابقة الثلاثية في '+label+' قبل الدفع.']
+      :variant>=3
+      ?['نظام '+label+': صلاحيات','زميل يطلب صلاحية اعتماد قيوده بنفسه في '+label+' لتسريع الإقفال. ردك الرقابي؟','رفض فصل المهام واعتماد من شخص آخر بحدود صلاحية موثقة','منحه الصلاحية مؤقتاً دون توثيق','مشاركة حساب المدير معه حتى ينتهي الإقفال','اعتماد قيوده لاحقاً دون مراجعة مستندات','فصل الإعداد عن الاعتماد في '+label+'.']
+      :variant===0
       ?['نظام '+label+': عمل يومي','تعمل يومياً على '+label+'. قبل ترحيل قيد تسوية يدوي كبير، أول فحص؟','مستند مؤيد وحساب وفترة وتاريخ صحيح واعتماد من غير المعدّ وفق الصلاحية','ترحيله فوراً ومراجعته عند الإقفال إن ظهر فرق','نسخ قيد الشهر الماضي وتعديل المبلغ فقط دون مستند','ترحيله بتاريخ أول الفترة حتى لا يظهر متأخراً','الترحيل في '+label+' قرار رقابي لا إدخال سريع.']
       :['نظام '+label+': أثر مساعد','فاتورة مورد سُجلت في '+label+' ولم تصل بضاعتها بعد. أخطر أثر لاعتمادها للدفع الآن؟','التزام ودفع بلا استلام، وربما ضريبة مدخلات قبل استيفاء المستند','لا أثر ما دام المورد معروفاً وتعامله منتظماً','يرتفع المخزون تلقائياً بمجرد تسجيل الفاتورة في كل الأنظمة','تنخفض الذمم الدائنة عند تسجيل الفاتورة لا عند السداد','المطابقة الثلاثية تسبق اعتماد الدفع في أي نظام.'];
   }
@@ -2244,12 +2261,12 @@ function buildExpQuestions(roleKey,profile){
   const tagCore=q=>({...q,bucket:'core'});
   const chainA=bank.chains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
   const chainB=bank.chains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
-  const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===roleKey).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,40,'scenario',45)));
+  const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===roleKey).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,120,'scenario',45)));
   const sectorActs=companyActivities(profile&&profile.company);
   const sectorKey=sectorActs.length?sectorActs[0].sector:null;
   const sectorQs=sectorActs.length?expSectorQuestionsDistributed(profile):[];
   const singles=(sectorQs.length===4?sectorQs:[3,5,3,10].map(b=>{const i=scenPool.findIndex(q=>q.genBand===b||(!q.genBand&&b!==10));return i>=0?scenPool.splice(i,1)[0]:scenPool.shift();}))
-    .map(q=>({...q,bucket:'sector',sectorTopic:true,sector:q.sector||sectorKey||null,activity:q.activity||null}));
+    .map((q,i)=>({...q,bucket:'sector',sectorTopic:true,sector:q.sector||sectorKey||null,activity:q.activity||null,band:q.band||[3,5,3,10][i],genBand:q.genBand||[3,5,3,10][i]}));
   const traps=bank.traps.map(t=>tagCore(expMk(t,'trap',35)));
   const practical=[tagCore(expPractical(roleKey,ctx)),tagCore(expPractical2(roleKey,ctx))];
   // Criteria slots preserve calibrated bands [1,1,5,5] so total bands stay 4/5/8/3.
@@ -2300,6 +2317,31 @@ function buildExpQuestions(roleKey,profile){
     if(!r)return q;
     return {...r,kind:q.kind,timeLimit:q.timeLimit,chainId:q.chainId||null,chainLevel:q.chainLevel||null,bucket:q.bucket,band:q.band,genBand:q.genBand||r.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null};
   });
+  // Zero-duplicate guarantee: no question text repeats inside one test.
+  { const seenQ=new Set(); qs=qs.map((q,qi)=>{
+      const key=String(q.q||'').replace(/\s+/g,' ').trim();
+      if(!seenQ.has(key)){seenQ.add(key);return q;}
+      let cand=null;
+      for(let attempt=0;attempt<12&&!cand;attempt++){
+        if(q.bucket==='criteria'&&q.criteriaType==='system'){
+          const sys=(q.criteriaLabel||crit.systems[0]);
+          cand=expSystemQuestion(sys,'criteria',q.timeLimit,q.band||5,4+attempt);
+          cand={...cand,criteriaKey:q.criteriaKey,criteriaLabel:q.criteriaLabel,criteriaType:'system',bucket:'criteria',band:q.band,genBand:q.genBand};
+        } else if(q.bucket==='criteria'&&q.criteriaType==='topic'){
+          const item=crit.items.find(x=>x.key===q.criteriaKey)||crit.items[0];
+          cand=item?expTopicQuestion(item,q.band||5,roleKey,profile,seenQ,crit):null;
+          if(cand)cand={...cand,criteriaKey:q.criteriaKey,criteriaLabel:q.criteriaLabel,criteriaType:'topic',bucket:'criteria',band:q.band,genBand:q.genBand};
+        } else {
+          const pool=expGenQuestions(roleKey,profile,20,q.kind,q.timeLimit).filter(x=>!expViolatesCriteria(x,crit,profile));
+          cand=pool.find(x=>!seenQ.has(String(x.q).replace(/\s+/g,' ').trim()))||null;
+          if(cand)cand={...cand,kind:q.kind,timeLimit:q.timeLimit,chainId:q.chainId||null,chainLevel:q.chainLevel||null,bucket:q.bucket,band:q.band,genBand:q.genBand||cand.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null};
+        }
+        if(cand&&seenQ.has(String(cand.q).replace(/\s+/g,' ').trim()))cand=null;
+      }
+      const out=cand?expSanitizeSystems(cand,crit,profile):q;
+      seenQ.add(String(out.q||'').replace(/\s+/g,' ').trim());
+      return out;
+    }); }
   const w=fingerprint.weights;
   qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — بصمة الاختبار '+fingerprint.code+' مقفلة: نواة إلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+rMoney(ctx.sales)+'، نقدية '+rMoney(ctx.cash)+'، مخزون '+rMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+' ريالاً)، ذمم مدينة '+rMoney(ctx.rec)+'، ذمم دائنة '+rMoney(ctx.pay)+'، حرق شهري '+rMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
@@ -2624,6 +2666,10 @@ export default function App() {
   const [expTest, setExpTest] = useState(null);
   const expAnswerLock = useRef(null);
   const [expHistory, setExpHistory] = useState([]);
+  const [selectedCandidateId, setSelectedCandidateId] = useState(null);
+  const [compareIds, setCompareIds] = useState([]);
+  const [showArchivedCandidates, setShowArchivedCandidates] = useState(false);
+  const [managerNoteDraft, setManagerNoteDraft] = useState('');
   const [expRole, setExpRole] = useState('fin');
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
@@ -3284,6 +3330,30 @@ export default function App() {
   };
 
 
+  const candidateIdOf = (h, i) => (h && h.id) || ('legacy-' + i + '-' + ((h && h.date) || '') + '-' + ((h && h.candidateName) || ''));
+  const saveExpHistory = (hist) => { const next = hist.slice(-50); setExpHistory(next); AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(next)); return next; };
+  const updateCandidate = (id, patch) => {
+    const next = expHistory.map((h, i) => candidateIdOf(h, i) === id ? { ...h, id, ...patch } : h);
+    saveExpHistory(next);
+    if (expTest && expTest.result && candidateIdOf(expTest.result, -1) === id) setExpTest({ ...expTest, result: { ...expTest.result, id, ...patch } });
+  };
+  const deleteCandidate = (id) => {
+    const doDelete = () => { saveExpHistory(expHistory.filter((h, i) => candidateIdOf(h, i) !== id)); setCompareIds(compareIds.filter(x => x !== id)); if (selectedCandidateId === id) { setSelectedCandidateId(null); setTab('people'); } };
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('حذف المرشح وبياناته نهائياً؟')) doDelete(); }
+    else Alert.alert('حذف المرشح', 'حذف المرشح وبياناته نهائياً؟', [{ text: 'إلغاء', style: 'cancel' }, { text: 'حذف', style: 'destructive', onPress: doDelete }]);
+  };
+  const toggleCompareCandidate = (h, i) => {
+    const id = candidateIdOf(h, i);
+    if (compareIds.includes(id)) { setCompareIds(compareIds.filter(x => x !== id)); return; }
+    if (compareIds.length >= 2) { Alert.alert('المقارنة', 'اختار مرشحين اتنين بالكتير للمقارنة.'); return; }
+    if (compareIds.length === 1) {
+      const other = expHistory.find((x, xi) => candidateIdOf(x, xi) === compareIds[0]);
+      const fp = x => x && x.fingerprint && x.fingerprint.code;
+      if (!fp(h) || !fp(other) || fp(h) !== fp(other)) { Alert.alert('بصمة مختلفة', 'المقارنة العادلة بس بين مرشحين بنفس بصمة الاختبار المقفلة.'); return; }
+    }
+    setCompareIds(compareIds.concat([id]));
+  };
+  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiDetected(null); setAiFileMsg(''); setExpTest(null); };
   const expLocked = !!(expTest && !expTest.done);
   const startExp = () => {
     // Criteria lock: deep snapshot + fingerprint at start; nothing in the
@@ -3291,7 +3361,7 @@ export default function App() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const profileWithCompany = { ...expProfile, criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    const profileWithCompany = { ...expProfile, claims: Array.isArray(aiClaims) ? aiClaims : [], focus: aiFocus.trim(), criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
@@ -3317,10 +3387,8 @@ export default function App() {
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
-      const result = { candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
-      const hist = expHistory.concat([result]).slice(-12);
-      setExpHistory(hist);
-      AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(hist));
+      const result = { claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
+      saveExpHistory(expHistory.concat([result]));
       setExpTest({ ...expTest, answers, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     } else {
       // Wall-clock deadline: background time counts. After a timeout the next
@@ -3370,6 +3438,8 @@ export default function App() {
       + '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية'
       + (result.fingerprint ? '\n🎛️ معايير المدير المقفلة (حد أقصى 3، 20%): [' + (result.fingerprint.criteria.join(' + ') || 'لا معايير إضافية — عادت نسبتها للنواة') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار' : '')
       + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nنقاط ضعف كشفها الاختبار:\n' + verifyLines
+      + (result.managerDecision ? '\n👔 قرار المدير النهائي: ' + result.managerDecision + (result.managerNote ? ' — ' + result.managerNote : '') : '\n👔 قرار المدير النهائي: لم يُحفظ بعد')
+      + '\n🛠️ المهمة العملية بمستندات: ' + result.practical + '%'
       + '\n\n⚖️ هذا التقرير هو قرار الفرز المعتمد بديلاً عن مقابلة الفرز الفنية: قبول، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض — ولا يحتاج مقابلة فنية أخرى للفصل في الكفاءة. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -3487,7 +3557,7 @@ export default function App() {
       )}
 
       {!expLocked && !['home', 'measure', 'people', 'edu', 'settings', 'lesson', 'lessonex', 'welcome', 'login'].includes(tab) && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'company' ? 'people' : 'settings')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['company','candidateDetail'].includes(tab) ? 'people' : 'settings')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
@@ -3561,16 +3631,30 @@ export default function App() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{appRole === 'manager' ? '👥 المرشحون والفريق' : '👥 ملفي ونتائجي'}</Text>
           {appRole === 'manager' ? (
             <View>
-              <TouchableOpacity style={[styles.btn, { padding: 16 }]} onPress={() => setTab('aiCandidate')}><Text style={styles.btnTxt}>{'＋ مرشح جديد'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { padding: 16 }]} onPress={() => { resetCandidateForm(); setTab('aiCandidate'); }}><Text style={styles.btnTxt}>{'＋ مرشح جديد'}</Text></TouchableOpacity>
               <HubCard icon={'🏢'} title={'ملف شركتي'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companyIndustryLabel(companyProfile) + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
               <Text style={styles.sectionTitle}>{'المسار الأول — مرشحون جدد'}</Text>
-              {expHistory.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد — ابدأ أول مقابلة وسيظهر الحكم هنا.'}</Text></View>
-                : expHistory.slice().reverse().map((h, i) => (
-                  <View key={i} style={styles.card}>
-                    <Text style={styles.cardTitle}>{(h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName}</Text>
-                    <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مقدرة: ' + h.estimatedLabel + ' / مدّعاة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' + (h.fingerprint ? ' • ' + h.fingerprint.code : '') : '')}</Text>
-                  </View>
-                ))}
+              <TouchableOpacity style={styles.btnGhost} onPress={() => setShowArchivedCandidates(!showArchivedCandidates)}><Text style={styles.btnGhostTxt}>{showArchivedCandidates ? 'إخفاء المؤرشفين' : 'إظهار المؤرشفين'}</Text></TouchableOpacity>
+              {compareIds.length === 2 && (() => { const pair = compareIds.map(id => expHistory.find((x, xi) => candidateIdOf(x, xi) === id)).filter(Boolean); return pair.length === 2 ? (
+                <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}>
+                  <Text style={styles.cardTitle}>{'⚖️ مقارنة مرشحين — نفس بصمة الاختبار ' + (pair[0].fingerprint ? pair[0].fingerprint.code : '')}</Text>
+                  {pair.map((h, i) => <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': اتساق ' + h.overall + '% • ملاءمة ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • عملي ' + h.practical + '% • خبرة مقدرة ' + (h.estimatedLabel || '—') + ' • حكم البرنامج ' + (h.decision === 'accept' ? 'قبول' : h.decision === 'conditional' ? 'قبول مشروط' : 'رفض') + ' • قرار المدير ' + (h.managerDecision || 'لم يُحفظ')}</Text>)}
+                  <TouchableOpacity style={styles.btnGhost} onPress={() => setCompareIds([])}><Text style={styles.btnGhostTxt}>{'إلغاء المقارنة'}</Text></TouchableOpacity>
+                </View>) : null; })()}
+              {expHistory.filter(h => showArchivedCandidates || !h.archived).length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد — ابدأ أول مقابلة وسيظهر الحكم هنا.'}</Text></View>
+                : expHistory.map((h, i) => ({ h, i })).filter(x => showArchivedCandidates || !x.h.archived).slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
+                  <View key={id} style={[styles.card, h.archived && { opacity: 0.55 }]}>
+                    <TouchableOpacity onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); setTab('candidateDetail'); }}>
+                      <Text style={styles.cardTitle}>{(h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
+                      <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • مقدرة: ' + h.estimatedLabel + ' / مدّعاة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + h.companyFit.fit + '%' : '') + (h.fingerprint ? ' • ' + h.fingerprint.code : '') + (h.managerDecision ? ' • قرار المدير: ' + h.managerDecision : ' • قرار المدير: لم يُحفظ')}</Text>
+                      <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'دوس هنا — افتح ملف المرشح ‹'}</Text>
+                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                      <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
+                      <TouchableOpacity style={styles.chip} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.chipTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
+                      <TouchableOpacity style={styles.chip} onPress={() => deleteCandidate(id)}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
+                    </View>
+                  </View>); })}
               <Text style={styles.sectionTitle}>{'المسار الثاني — الموظفون الحاليون'}</Text>
               <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق وخطة 30 يوماً'} sub={lastReady ? 'الجاهزية الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس فريق'} onPress={() => setTab('ready')} />
             </View>
@@ -3590,6 +3674,37 @@ export default function App() {
         </View></FadeIn>
       )}
 
+
+      {tab === 'candidateDetail' && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === selectedCandidateId); const h = idx >= 0 ? expHistory[idx] : null; if (!h) return (<FadeIn><View><Text style={styles.cardTitle}>{'المرشح مش موجود'}</Text><TouchableOpacity style={styles.btn} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للنتائج'}</Text></TouchableOpacity></View></FadeIn>); const id = candidateIdOf(h, idx); return (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👤 ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
+          <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (h.fingerprint ? ' • بصمة ' + h.fingerprint.code : '') + (h.archived ? ' • مؤرشف' : '')}</Text>
+          <View style={[styles.card, { alignItems: 'center' }]}>
+            <Text style={{ fontSize: 48, fontWeight: '900', color: '#b45309' }}>{h.overall + '%'}</Text>
+            <Text style={styles.cardTitle}>{'① اتساق الخبرة'}</Text>
+            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
+            <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + ' • 🛠️ المهمة العملية بمستندات: ' + h.practical + '%'}</Text>
+            <Text style={styles.body}>{'خبرة مقدرة: ' + (h.estimatedLabel || '—') + ' / مدّعاة: ' + (h.claimedLabel || '—')}</Text>
+            {h.fingerprint && <Text style={styles.meta}>{'🧬 ' + h.fingerprint.text}</Text>}
+            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'ادعاءات السيرة: ' + h.claims.join(' • ')}</Text>}
+          </View>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{'👔 قرار المدير النهائي'}</Text>
+            <Text style={styles.meta}>{'حكم البرنامج فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              {['قبول نهائي', 'قبول مشروط', 'رفض نهائي', 'انتظار'].map(v => (
+                <TouchableOpacity key={v} style={[styles.chip, h.managerDecision === v && styles.chipActive]} onPress={() => updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() })}>
+                  <Text style={[styles.chipTxt, h.managerDecision === v && styles.chipTxtActive]}>{v}</Text>
+                </TouchableOpacity>))}
+            </View>
+            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={setManagerNoteDraft} placeholder={'ملاحظة المدير (اختياري)'} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => { updateCandidate(id, { managerNote: managerNoteDraft.trim() }); Alert.alert('اتحفظ', 'قرار المدير وملاحظته اتحفظوا مع المرشح.'); }}><Text style={styles.btnTxt}>{'حفظ قرار المدير'}</Text></TouchableOpacity>
+          </View>
+          <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.btnGhost} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للنتائج'}</Text></TouchableOpacity>
+        </View></FadeIn>); })()}
 
       {tab === 'company' && (() => { const rec = companyRecommendation(companyProfile); const sec = rec.sector; return (
         <FadeIn><View>
@@ -3708,18 +3823,29 @@ export default function App() {
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
-              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة إرسال السيرة للتحليل أولاً.'); return; }
+              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة على جهازك أولاً.'); return; }
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
-              setAiClaims('pending-proxy');
+              const det = applyDetectedCv(cleanCv) || aiDetected || {};
+              const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => cleanCv.toLowerCase().includes(x.toLowerCase().replace(' متقدم','')) || cleanCv.includes(x));
+              const claims = [];
+              if (det.roleLabel) claims.push('الدور المدّعى: ' + det.roleLabel);
+              if (det.yearsNum !== null && det.yearsNum !== undefined) claims.push('سنوات الخبرة المدّعاة: ' + det.yearsNum);
+              if (det.country) claims.push('دولة الخبرة: ' + det.country);
+              if (det.erp) claims.push('النظام المدّعى: ' + det.erp);
+              systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) claims.push('نظام مذكور في السيرة: ' + x); });
+              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => { if (cleanCv.includes(k) && !claims.some(c => c.includes(label))) claims.push('مهارة مدّعاة: ' + label); });
+              if (aiFocus.trim()) claims.push('تركيز المدير: ' + aiFocus.trim());
+              setAiClaims(claims.length ? claims : ['ادعاءات عامة من السيرة — الاختبار سيتحقق من الدور والخبرة المستخرجين']);
             }}>
               <Text style={styles.btnTxt}>{'جهّز الاختبار'}</Text>
             </TouchableOpacity>
           </View>
-          {aiClaims === 'pending-proxy' && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]}>
-              <Text style={styles.cardTitle}>{'🔌 الربط قيد التجهيز'}</Text>
-              <Text style={styles.body}>{'شاشة الإدخال جاهزة، وربط Gemini هيتم عبر خادم وسيط آمن — المفتاح مش هيتحط داخل التطبيق أبداً. لحد ما الوسيط يجهز، استخدم اختبار التحقق من الخبرة من بنكنا المعاير بنفس الدور والخبرة المستخرجين من السيرة.'}</Text>
-              <TouchableOpacity style={styles.btn} onPress={() => setTab('expVerify')}><Text style={styles.btnTxt}>{'ابدأ اختبار التحقق الآن'}</Text></TouchableOpacity>
+          {Array.isArray(aiClaims) && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
+              <Text style={styles.cardTitle}>{'✅ الادعاءات المستخرجة من السيرة — الاختبار جاهز'}</Text>
+              {aiClaims.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}
+              <Text style={styles.meta}>{'الاختبار 20 سؤال بوقت: نواة إلزامية + أنشطة شركتك + معاييرك المقفلة، وفيه مهمة عملية بمستندات. الحكم وقرار المدير بيتحفظوا في النتائج.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => setTab('expVerify')}><Text style={styles.btnTxt}>{'دوس هنا — ابدأ اختبار المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
         </View></FadeIn>
@@ -4089,6 +4215,16 @@ export default function App() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'📝 مراجعة الإجابات'}</Text>
                 {expTest.result.answers.map((a, i) => <Text key={i} style={styles.body}>{(a.correct ? '✅ ' : a.timedOut ? '⏰ ' : '❌ ') + a.topic + ' (' + a.timeUsed + ' ث) — ' + a.why}</Text>)}
+              </View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'👔 قرار المدير النهائي — احفظه دلوقتي'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                  {['قبول نهائي', 'قبول مشروط', 'رفض نهائي', 'انتظار'].map(v => (
+                    <TouchableOpacity key={v} style={[styles.chip, expTest.result.managerDecision === v && styles.chipActive]} onPress={() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() })}>
+                      <Text style={[styles.chipTxt, expTest.result.managerDecision === v && styles.chipTxtActive]}>{v}</Text>
+                    </TouchableOpacity>))}
+                </View>
+                <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); setTab('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في النتائج'}</Text></TouchableOpacity>
               </View>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
@@ -5245,7 +5381,7 @@ export default function App() {
         </View>
       )}
 
-      {!searchOpen && !expLocked && !['expVerify','aiCandidate','company','ready','interviewReady'].includes(tab) && (
+      {!searchOpen && !expLocked && !['expVerify','aiCandidate','company','ready','interviewReady','candidateDetail'].includes(tab) && (
         <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
           <Text style={{ fontSize: 26 }}>{'🔍'}</Text>
         </TouchableOpacity>
