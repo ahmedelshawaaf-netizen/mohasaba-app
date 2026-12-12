@@ -1014,6 +1014,71 @@ const ENG_RECOMMEND = {
   C1: 'مستواك متقدم؛ حافظ عليه بقراءة معايير IFRS بالإنجليزي وكتابة إيميلات وتقارير مهنية.',
 };
 
+
+// ===== مؤشر جاهزية الفريق: اختبار تشخيصي تكيفي =====
+const READY_AXES = [
+  { key:'basics', icon:'🧾', name:'أساسيات وقيود', skills:[['المعادلة المحاسبية','l1'],['المدين والدائن','l2'],['قيود اليومية','l3'],['التسوية البنكية','l15']] },
+  { key:'cost', icon:'🏭', name:'تكاليف ومخزون', skills:[['عناصر التكلفة','l25'],['المخزون وتكلفة البضاعة','l10'],['نقطة التعادل','l17'],['الانحرافات','l29']] },
+  { key:'tax', icon:'🇸🇦', name:'ضرائب سعودية', skills:[['ضريبة القيمة المضافة','l13'],['إقرار الضريبة','l44'],['ضريبة الاستقطاع','l46'],['الأجور ونهاية الخدمة','l45']] },
+  { key:'close', icon:'📊', name:'قوائم وإقفال', skills:[['ميزان المراجعة','l5'],['القوائم المالية','l6'],['قيود الإقفال','l18'],['التدفقات النقدية','l8']] },
+  { key:'excel', icon:'📗', name:'إكسل عملي', skills:[['دوال الجمع الشرطي','l49'],['البحث VLOOKUP','l49'],['الجداول المحورية','l49'],['الدوال الشرطية','l49']] },
+  { key:'english', icon:'🎤', name:'إنجليزي مقابلات', skills:[['مصطلحات محاسبية','l49'],['تقديم النفس','l49'],['إيميل رسمي','l49'],['أسئلة المقابلة','l49']] },
+];
+const rInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const rPick=a=>a[Math.floor(Math.random()*a.length)];
+const rShuf=a=>a.slice().sort(()=>Math.random()-0.5);
+const rOpts=(correct,wrong)=>{const o=rShuf([String(correct)].concat(wrong.map(String)));return{options:o,answer:o.indexOf(String(correct))};};
+const rMoney=n=>n.toLocaleString('en-US')+' ريال';
+function genReadyQ(axisKey,skillIdx,level){
+  const axis=READY_AXES.find(a=>a.key===axisKey); const skill=axis.skills[skillIdx%4][0];
+  let q='',o=null;
+  const A=rInt(2,9)*1000,B=rInt(1,8)*1000,C=rInt(1,6)*500;
+  if(axisKey==='basics'){
+    if(skillIdx===0){ if(level===1){q='أصول شركة '+rMoney(A+B)+' والتزاماتها '+rMoney(B)+'. حقوق الملكية = ؟';o=rOpts(rMoney(A),[rMoney(A+B),rMoney(B),rMoney(A+2*B)]);} else if(level===2){q='اشترت شركة معدات بـ '+rMoney(A)+' نقداً. أثر العملية على المعادلة؟';o=rOpts('أصل يزيد وأصل ينقص، والإجمالي ثابت',['الأصول تزيد والالتزامات تزيد','حقوق الملكية تزيد','الأصول تنقص والالتزامات تنقص']);} else {q='أصول '+rMoney(A+B+C)+'، التزامات '+rMoney(B)+'، توزيعات '+rMoney(C)+'، وصافي ربح الفترة '+rMoney(A/2)+'. رأس المال الافتتاحي تقريباً = ؟';o=rOpts(rMoney(A+C-A/2),[rMoney(A),rMoney(A+C),rMoney(A+B)]);} }
+    else if(skillIdx===1){ if(level===1){q='زيادة حساب المصروفات تُسجل في الجانب:';o=rOpts('المدين',['الدائن','لا تُسجل','حسب المبلغ']);} else if(level===2){q='سددت الشركة مورداً بـ '+rMoney(A)+' من البنك. القيد الصحيح؟';o=rOpts('مدين: الموردون / دائن: البنك',['مدين: البنك / دائن: الموردون','مدين: مصروفات / دائن: الموردون','مدين: الموردون / دائن: الإيرادات']);} else {q='استلمت الشركة مقدماً من عميل '+rMoney(A)+' مقابل خدمة لم تُنفذ. الجانب الدائن هو:';o=rOpts('إيراد مقدم (التزام)',['إيراد خدمة','النقدية','رأس المال']);} }
+    else if(skillIdx===2){ if(level===1){q='بيع بضاعة نقداً بـ '+rMoney(A)+' يُقيد:';o=rOpts('مدين: النقدية / دائن: المبيعات',['مدين: المبيعات / دائن: النقدية','مدين: المخزون / دائن: النقدية','مدين: النقدية / دائن: رأس المال']);} else if(level===2){q='مصروف إيجار مستحق '+rMoney(C)+' لم يُسدد بنهاية الشهر. القيد؟';o=rOpts('مدين: مصروف إيجار / دائن: مصروفات مستحقة',['لا قيد حتى السداد','مدين: مصروفات مستحقة / دائن: البنك','مدين: البنك / دائن: مصروف إيجار']);} else {q='إهلاك آلة '+rMoney(C)+' مع مجمع إهلاك قائم. الطرف الدائن:';o=rOpts('مجمع الإهلاك',['الآلة مباشرة دائماً','مصروف الإهلاك','النقدية']);} }
+    else { if(level===1){q='شيك صادر لم يُصرف بعد يظهر في التسوية البنكية كـ:';o=rOpts('يُخصم من رصيد البنك للوصول للرصيد الصحيح',['يُضاف لرصيد البنك','يُتجاهل','يُخصم من الدفاتر مرتين']);} else if(level===2){q='رصيد البنك '+rMoney(A+B)+'، شيكات معلقة '+rMoney(B)+'، إيداع بالطريق '+rMoney(C)+'. الرصيد الصحيح؟';o=rOpts(rMoney(A+C),[rMoney(A+B+C),rMoney(A),rMoney(A-B)]);} else {q='رسوم بنكية '+rMoney(C)+' ظهرت بكشف البنك ولم تُسجل بالدفاتر. الإجراء؟';o=rOpts('قيد: مدين مصروف رسوم / دائن البنك',['تعديل كشف البنك فقط','تجاهلها لصغرها','مدين البنك / دائن المصروف']);} }
+  }
+  else if(axisKey==='cost'){
+    if(skillIdx===0){ if(level===1){q='أجور عمال خط الإنتاج تُصنف:';o=rOpts('تكلفة مباشرة',['مصروف بيعي','مصروف إداري','تكلفة فترة دائماً']);} else if(level===2){q='مواد مباشرة '+rMoney(A)+'، أجور مباشرة '+rMoney(B)+'، تكاليف غير مباشرة '+rMoney(C)+'. تكلفة التحويل = ؟';o=rOpts(rMoney(B+C),[rMoney(A+B),rMoney(A+B+C),rMoney(A+C)]);} else {q='تكاليف ثابتة '+rMoney(A)+' ومتغيرة للوحدة 20 ريالاً، إنتاج '+ (B/100) +' وحدة. التكلفة الكلية؟';o=rOpts(rMoney(A+20*(B/100)),[rMoney(A),rMoney(20*(B/100)),rMoney(A+20)]);} }
+    else if(skillIdx===1){ if(level===1){q='مخزون أول '+rMoney(B)+'، مشتريات '+rMoney(A)+'، مخزون آخر '+rMoney(C)+'. تكلفة البضاعة المباعة؟';o=rOpts(rMoney(A+B-C),[rMoney(A+B+C),rMoney(A-C),rMoney(B+C)]);} else if(level===2){q='مبيعات '+rMoney(A+B)+' وتكلفة بضاعة '+rMoney(A)+'. هامش الربح الإجمالي؟';o=rOpts(Math.round(B/(A+B)*100)+'%',[Math.round(A/(A+B)*100)+'%',Math.round(B/A*100)+'%','50%']);} else {q='جرد فعلي أقل من الدفاتر بـ '+rMoney(C)+' دون مبرر. أول إجراء مهني؟';o=rOpts('التحقيق وتوثيق الفرق قبل أي قيد تسوية',['تحميل الفرق على المبيعات فوراً','تجاهله','تعديل الجرد ليوافق الدفاتر']);} }
+    else if(skillIdx===2){ const fc=A,price=50,vc=30; if(level===1){q='تكاليف ثابتة '+rMoney(fc)+'، سعر بيع 50، تكلفة متغيرة 30. وحدات التعادل؟';o=rOpts((fc/20)+' وحدة',[(fc/50)+' وحدة',(fc/30)+' وحدة',(fc/80)+' وحدة']);} else if(level===2){q='هامش مساهمة الوحدة 20 ريالاً وثابتة '+rMoney(fc)+' وربح مستهدف '+rMoney(B)+'. الوحدات المطلوبة؟';o=rOpts(((fc+B)/20)+' وحدة',[(fc/20)+' وحدة',((fc-B)/20)+' وحدة',(B/20)+' وحدة']);} else {q='عند التعادل، زيادة السعر 10% مع ثبات الحجم تؤدي إلى:';o=rOpts('تحقيق ربح لأن المساهمة ترتفع',['لا أثر','خسارة حتمية','ارتفاع التكلفة الثابتة']);} }
+    else { if(level===1){q='سعر شراء فعلي أعلى من المعياري، انحراف السعر:';o=rOpts('غير ملائم',['ملائم','صفري','لا يُحسب']);} else if(level===2){q='معياري: 2 كجم × 10 ريال. فعلي: 2.5 كجم × 10. انحراف الكمية للوحدة؟';o=rOpts('5 ريال غير ملائم',['5 ريال ملائم','25 ريال غير ملائم','صفر']);} else {q='انحراف كمية مواد غير ملائم متكرر، أول ما تراجعه؟';o=rOpts('الهالك وجودة المواد ومعيار الاستهلاك',['سعر البيع','رواتب الإدارة','ضريبة القيمة المضافة']);} }
+  }
+  else if(axisKey==='tax'){
+    if(skillIdx===0){ if(level===1){q='قيمة خاضعة '+rMoney(A)+' وضريبة 15%. مبلغ الضريبة؟';o=rOpts(rMoney(A*0.15),[rMoney(A*0.05),rMoney(A*0.15+A),rMoney(A*0.1)]);} else if(level===2){q='فاتورة شاملة الضريبة '+rMoney(1150*(A/1000))+'. قيمة الضريبة داخلها؟';o=rOpts(rMoney(150*(A/1000)),[rMoney(115*(A/1000)),rMoney(172.5*(A/1000)),rMoney(100*(A/1000))]);} else {q='ضريبة مخرجات '+rMoney(A*0.15)+' ومدخلات قابلة للخصم '+rMoney(B*0.15)+'. الصافي المستحق؟';o=rOpts(rMoney((A-B)*0.15),[rMoney((A+B)*0.15),rMoney(A*0.15),rMoney(B*0.15)]);} }
+    else if(skillIdx===1){ if(level===1){q='إقرار ضريبة القيمة المضافة يُقدم عادة:';o=rOpts('عن الفترة الضريبية المحددة نظاماً',['سنوياً فقط','عند طلب العميل','مع كل فاتورة']);} else if(level===2){q='مبيعات صفرية النسبة تظهر في الإقرار لأنها:';o=rOpts('مبيعات خاضعة بنسبة صفر مع حق خصم المدخلات غالباً',['معفاة تماماً من التسجيل','خارج النشاط','لا تُذكر أبداً']);} else {q='اكتشفت خطأ جوهرياً بإقرار سابق. التصرف الصحيح؟';o=rOpts('تصحيحه وفق آلية تعديل الإقرارات نظاماً',['تركه','تعديل الدفاتر فقط','حذف الفواتير']);} }
+    else if(skillIdx===2){ if(level===1){q='ضريبة الاستقطاع تُخصم عند الدفع لجهة:';o=rOpts('غير مقيمة مقابل خدمات/عوائد خاضعة',['مقيمة دائماً','حكومية فقط','الموظفين']);} else if(level===2){q='خدمة فنية من غير مقيم بـ '+rMoney(A)+' ونسبة استقطاع 5%. المبلغ المستقطع؟';o=rOpts(rMoney(A*0.05),[rMoney(A*0.15),rMoney(A*0.2),rMoney(A*0.5)]);} else {q='إتاوة لغير مقيم نسبتها الشائعة للاستقطاع:';o=rOpts('15%',['5%','20% دائماً','صفر']);} }
+    else { if(level===1){q='مكافأة نهاية الخدمة تعتمد أساساً على:';o=rOpts('الأجر ومدة الخدمة وسبب الانتهاء',['عدد الفروع','المبيعات','العمر فقط']);} else if(level===2){q='نظام حماية الأجور يهدف إلى:';o=rOpts('توثيق دفع الرواتب عبر القنوات المعتمدة',['حساب الضريبة','إلغاء العقود','تحديد سعر البيع']);} else {q='موظف أكمل سنتين ثم استقال. استحقاقه لنهاية الخدمة غالباً:';o=rOpts('ثلث المكافأة المحسوبة عن مدته',['المكافأة كاملة','لا شيء مطلقاً','الضعف']);} }
+  }
+  else if(axisKey==='close'){
+    if(skillIdx===0){ if(level===1){q='توازن ميزان المراجعة يعني:';o=rOpts('تساوي المدين والدائن، لا خلوه من الأخطاء',['صحة كل القيود','عدم وجود غش','صحة المخزون']);} else if(level===2){q='مصروف '+rMoney(C)+' سُجل مديناً في حساب الأصول خطأً. أثره على الميزان؟';o=rOpts('يتوازن رغم الخطأ',['يختل بمقدار المصروف','يختل بالضعف','لا يظهر']);} else {q='حساب معلق ظهر بالميزان، أول خطوة؟';o=rOpts('تتبع مصدر الفرق وتصحيح القيد الأصلي',['إقفاله في الأرباح','حذفه','تحميله على المخزون']);} }
+    else if(skillIdx===1){ if(level===1){q='صافي الربح يظهر في:';o=rOpts('قائمة الدخل',['المركز المالي فقط','التدفقات فقط','ميزان المراجعة كأصل']);} else if(level===2){q='مبيعات '+rMoney(A+B)+'، تكلفة '+rMoney(A)+'، مصروفات تشغيل '+rMoney(C)+'. ربح التشغيل؟';o=rOpts(rMoney(B-C),[rMoney(A+B-C),rMoney(B),rMoney(A-C)]);} else {q='نسبة سيولة مرتفعة مع تدفق تشغيلي سالب متكرر تعني غالباً:';o=rOpts('مخزون/ذمم متراكمة تحتاج فحصاً',['ربحية مؤكدة','لا مخاطر','انخفاض المبيعات حتماً']);} }
+    else if(skillIdx===2){ if(level===1){q='قيود الإقفال تُقفل حسابات:';o=rOpts('الإيرادات والمصروفات',['الأصول','الالتزامات','رأس المال']);} else if(level===2){q='إيرادات '+rMoney(A+B)+' ومصروفات '+rMoney(A)+'. قيد إقفال النتيجة؟';o=rOpts('ربح '+rMoney(B)+' يُرحل للأرباح المبقاة/رأس المال',['خسارة '+rMoney(B),'لا إقفال','يُرحل للمخزون']);} else {q='مصروف مستحق لم يُسجل قبل الإقفال، أثره:';o=rOpts('الربح والالتزامات أقل من الحقيقة',['الربح أعلى والالتزامات أعلى','لا أثر','الأصول أعلى']);} }
+    else { if(level===1){q='شراء آلة نقداً نشاط:';o=rOpts('استثماري',['تشغيلي','تمويلي','لا يظهر']);} else if(level===2){q='صافي ربح '+rMoney(B)+' وإهلاك '+rMoney(C)+' بلا تغيرات أخرى. تدفق تشغيلي تقريبي؟';o=rOpts(rMoney(B+C),[rMoney(B-C),rMoney(B),rMoney(C)]);} else {q='زيادة الذمم المدينة في الطريقة غير المباشرة:';o=rOpts('تُخصم من صافي الربح',['تُضاف','لا أثر','نشاط تمويلي']);} }
+  }
+  else if(axisKey==='excel'){
+    if(skillIdx===0){ if(level===1){q='لجمع مبيعات فرع «الدمام» فقط تستخدم:';o=rOpts('SUMIF',['SUM','COUNT','AVERAGE فقط']);} else if(level===2){q='الصيغة الصحيحة لجمع B بشرط A=دمام؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUM(A:A,B:B)','=IF(A:A,B:B)','=COUNTIF(B:B,"الدمام")']);} else {q='شرطان معاً (فرع وشهر) تحتاج:';o=rOpts('SUMIFS',['SUMIF واحدة دائماً','VLOOKUP','LEFT']);} }
+    else if(skillIdx===1){ if(level===1){q='VLOOKUP تبحث عن قيمة في:';o=rOpts('أول عمود من نطاق البحث',['آخر عمود','أي صف عشوائي','اسم الملف']);} else if(level===2){q='لإرجاع سعر منتج بكوده بدقة، الوسيطة الأخيرة في VLOOKUP:';o=rOpts('FALSE للمطابقة التامة',['TRUE دائماً','0 للتقريب','تُترك فارغة']);} else {q='ظهر #N/A في بحث كود موجود ظاهرياً. سبب شائع؟';o=rOpts('مسافات زائدة أو اختلاف نوع البيانات',['امتلاء القرص','لون الخلية','حجم الخط']);} }
+    else if(skillIdx===2){ if(level===1){q='PivotTable فائدته الأساسية:';o=rOpts('تلخيص وتحليل البيانات بسرعة',['حذف البيانات','طباعة فقط','تشفير الملف']);} else if(level===2){q='بعد إضافة صفوف جديدة لمصدر Pivot، يجب:';o=rOpts('تحديث Refresh وتوسيع النطاق عند الحاجة',['إعادة تثبيت إكسل','حذف الجدول','لا شيء أبداً']);} else {q='لتحليل مبيعات فرع×شهر مع نسبة من الإجمالي تستخدم Pivot مع:';o=rOpts('إظهار القيم كنسبة من إجمالي العمود/الصف',['دمج الخلايا','إخفاء الصفوف','فرز أبجدي فقط']);} }
+    else { if(level===1){q='صيغة: إذا الدرجة>=60 ناجح وإلا راسب، تبدأ بـ:';o=rOpts('=IF(A1>=60,"ناجح","راسب")',['=SUM(A1>=60)','=VLOOKUP(A1)','=COUNT(A1)']);} else if(level===2){q='لعدّ الفواتير المتأخرة أكثر من 30 يوماً:';o=rOpts('COUNTIF',['SUMIF للعد','AVERAGE','MAX فقط']);} else {q='IFERROR تُستخدم لـ:';o=rOpts('عرض بديل نظيف عند حدوث خطأ بالصيغة',['إخفاء كل البيانات','تسريع الإنترنت','قفل الملف']);} }
+  }
+  else {
+    if(skillIdx===0){ if(level===1){q='Accounts receivable تعني:';o=rOpts('ذمم مدينة',['ذمم دائنة','مخزون','مصروفات مستحقة']);} else if(level===2){q='Accrued expenses تعني:';o=rOpts('مصروفات مستحقة',['مصروفات مقدمة','إيرادات مقدمة','أصول ثابتة']);} else {q='Variance analysis تعني:';o=rOpts('تحليل الانحرافات',['تسوية بنكية','جرد مخزون','إقفال سنوي']);} }
+    else if(skillIdx===1){ if(level===1){q='أفضل بداية لتقديم نفسك مهنياً:';o=rOpts('I am an accountant with experience in inventory and cost control.',['I need any job quickly.','My English is very bad.','I hate accounting.']);} else if(level===2){q='جملة تصف إنجازاً:';o=rOpts('I reduced inventory discrepancies through monthly cycle counts.',['I was responsible things.','I do inventory yesterday.','I am reducing discrepancies tomorrow always.']);} else {q='رد مهني عن نقطة ضعف:';o=rOpts('I am improving my financial reporting skills through structured training.',['I have no weaknesses at all.','I cannot work under pressure.','Ask my manager.']);} }
+    else if(skillIdx===2){ if(level===1){q='تحية إيميل رسمية مناسبة:';o=rOpts('Dear Mr. Ahmed,',['Hey bro,','Yo Ahmed,','Ahmed!!!']);} else if(level===2){q='طلب مرفق بأدب:';o=rOpts('Please find the report attached for your review.',['See file now.','I send you thing.','Open attached or else.']);} else {q='إنهاء إيميل رسمي:';o=rOpts('Kind regards,',['Bye bye,','See ya,','Thanks!!!']);} }
+    else { if(level===1){q='سؤال «Tell me about yourself» يريد:';o=rOpts('ملخص خبرة ومهارات مرتبطة بالوظيفة',['قصة حياتك كاملة','راتبك فقط','شكوى من مديرك السابق']);} else if(level===2){q='عند سؤال عن خلاف مع مدير، الأفضل:';o=rOpts('مثال هادئ وحل مهني ونتيجة',['لوم المدير','إنكار أي خلاف','تفاصيل شخصية']);} else {q='سؤال ذكي تسأله بنهاية المقابلة:';o=rOpts('What are the key priorities for this role in the first 90 days?',['How many vacation days exactly?','Can I leave early daily?','Who was fired before me?']);} }
+  }
+  return { axis:axisKey, axisName:axis.name, skill, lesson:axis.skills[skillIdx%4][1], level, q, options:o.options, answer:o.answer };
+}
+function readyScore(answers){
+  const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0};});
+  answers.forEach(x=>{const a=axes[x.axis];a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}});
+  READY_AXES.forEach(a=>{axes[a.key].pct=axes[a.key].max?Math.round(axes[a.key].got/axes[a.key].max*100):0;});
+  const overall=Math.round(READY_AXES.reduce((s,a)=>s+axes[a.key].pct,0)/READY_AXES.length);
+  return {axes,overall};
+}
+
 export default function App() {
   const [tab, setTab] = useState('welcome');
   const scrollRef = useRef(null);
@@ -1073,6 +1138,8 @@ export default function App() {
   const [engFinishWarn, setEngFinishWarn] = useState(false);
   const [engLast, setEngLast] = useState(null);
   const [jobSource, setJobSource] = useState('الكل');
+  const [readyTest, setReadyTest] = useState(null);
+  const [readyHistory, setReadyHistory] = useState([]);
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
   const [compCat, setCompCat] = useState('الكل');
@@ -1148,6 +1215,7 @@ export default function App() {
         AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next));
       }
     });
+    AsyncStorage.getItem('mohasabaReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setReadyHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
   }, []);
 
@@ -1541,6 +1609,61 @@ export default function App() {
     }
   };
 
+  const startReady = () => {
+    const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
+    const order = [];
+    for (let round = 0; round < 4; round++) READY_AXES.forEach(a => order.push({ axis: a.key, skillIdx: round }));
+    setReadyTest({ idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2), done: false, result: null });
+    setTab('ready');
+  };
+  const answerReady = () => {
+    if (!readyTest || readyTest.picked === null) return;
+    const cur = readyTest.current;
+    const correct = readyTest.picked === cur.answer;
+    const answers = readyTest.answers.concat([{ axis: cur.axis, skill: cur.skill, lesson: cur.lesson, level: cur.level, correct }]);
+    const levels = { ...readyTest.levels };
+    levels[cur.axis] = Math.max(1, Math.min(3, levels[cur.axis] + (correct ? 1 : -1)));
+    const nextIdx = readyTest.idx + 1;
+    if (nextIdx >= readyTest.order.length) {
+      const sc = readyScore(answers);
+      const weak = answers.filter(x => !x.correct);
+      const sortedAxes = READY_AXES.slice().sort((a, b) => sc.axes[a.key].pct - sc.axes[b.key].pct);
+      const result = { date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: answers.length >= 24 ? 'عالية (24 سؤالاً تكيفياً)' : 'متوسطة' };
+      const hist = readyHistory.concat([result]).slice(-12);
+      setReadyHistory(hist);
+      AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
+      setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null });
+    } else {
+      const nx = readyTest.order[nextIdx];
+      setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis]) });
+    }
+  };
+  const readyReport = (result) => {
+    if (!result) return;
+    const axisLines = READY_AXES.map(a => a.name + ': ' + result.axes[a.key].pct + '%').join('\n');
+    const weakLines = result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا نقاط ضعف ظاهرة في هذا القياس';
+    const planLines = result.sortedKeys.slice(0, 4).map((k, i) => 'الأسبوع ' + (i + 1) + ': ' + READY_AXES.find(a => a.key === k).name + ' (' + result.axes[k].pct + '%)').join('\n');
+    const prev = readyHistory.length > 1 ? readyHistory[readyHistory.length - 2] : null;
+    const delta = prev ? '\nالمقارنة بالقياس السابق: ' + prev.overall + '% ← ' + result.overall + '% (' + (result.overall - prev.overall >= 0 ? '+' : '') + (result.overall - prev.overall) + ' نقطة)' : '';
+    const summary = '📊 تقرير جاهزية الفريق — محاسبك\nالتاريخ: ' + result.date + '\nالجاهزية العامة: ' + result.overall + '%\nدقة القياس: ' + result.confidence + delta + '\n\nالمحاور:\n' + axisLines + '\n\nأضعف المهارات:\n' + weakLines + '\n\nخطة 30 يوماً:\n' + planLines;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + result.axes[a.key].pct + '%"></div></div></td></tr>').join('');
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
+        + '<h1>📊 تقرير جاهزية الفريق — محاسبك</h1><p>التاريخ: ' + result.date + ' • دقة القياس: ' + esc(result.confidence) + '</p>'
+        + '<div class="big">' + result.overall + '%</div><p>الجاهزية العامة' + esc(delta) + '</p>'
+        + '<table>' + rows + '</table><h2>أضعف المهارات</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
+        + '<h2>خطة 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
+        + '<p>أعد القياس بعد 30 يوماً وقارن قبل/بعد. — محاسبك</p></body></html>';
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+      else Alert.alert('تقرير جاهزية الفريق', summary);
+    } else {
+      Share.share({ title: 'تقرير جاهزية الفريق', message: summary });
+    }
+  };
+
+
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       {tab !== 'welcome' && (
@@ -1581,6 +1704,11 @@ export default function App() {
             <Text style={[styles.homeIcon, { fontSize: 44 }]}>{'📚'}</Text>
             <Text style={[styles.homeTxt, { fontSize: 24 }]}>{lang === 'ar' ? 'تعليمي' : 'Learning'}</Text>
             <Text style={styles.homeSub}>{'دروس • اختبار • CMA • قاموس'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.homeCard, styles.homeHero, { backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderWidth: 2, borderColor: '#12275a' }]} onPress={() => setTab('ready')}>
+            <Text style={[styles.homeIcon, { fontSize: 40 }]}>{'📊'}</Text>
+            <Text style={[styles.homeTxt, { fontSize: 22 }]}>{'مؤشر جاهزية الفريق'}</Text>
+            <Text style={styles.homeSub}>{readyHistory.length ? 'آخر جاهزية: ' + readyHistory[readyHistory.length - 1].overall + '% • أعد القياس وقارن' : 'اختبار تشخيصي تكيفي • تقرير مدير • خطة 30 يوم'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => { setCalc(null); setTab('calc'); }}>
             <Text style={styles.homeIcon}>{'🧮'}</Text>
@@ -1627,6 +1755,79 @@ export default function App() {
             <Text style={styles.homeTxt}>{lang === 'ar' ? 'إيميلات أكبر الشركات' : 'Top Companies Emails'}</Text>
             <Text style={styles.homeSub}>{'توظيف أكبر شركات السعودية'}</Text>
           </TouchableOpacity>
+          )}
+        </View></FadeIn>
+      )}
+
+
+      {tab === 'ready' && (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📊 مؤشر جاهزية الفريق'}</Text>
+          <Text style={styles.meta}>{'قياس دقيق بمهارات محددة، لا درجة عامة واحدة'}</Text>
+          {!readyTest && (
+            <View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
+                <Text style={styles.body}>{'24 سؤالاً تكيفياً على 6 محاور، كل سؤال مربوط بمهارة واحدة. تجاوب صح يصعب السؤال اللي بعده في نفس المحور، وتغلط يسهل، والأرقام تتغير كل مرة فمفيش حفظ إجابات.'}</Text>
+                {READY_AXES.map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name + ': ' + a.skills.map(x => x[0]).join(' • ')}</Text>)}
+              </View>
+              {readyHistory.length > 0 && (
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>{'📈 قبل / بعد'}</Text>
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — الجاهزية ' + h.overall + '%'}</Text>)}
+                  {readyHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800', color: readyHistory[readyHistory.length - 1].overall >= readyHistory[readyHistory.length - 2].overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير: ' + (readyHistory[readyHistory.length - 1].overall - readyHistory[readyHistory.length - 2].overall >= 0 ? '+' : '') + (readyHistory[readyHistory.length - 1].overall - readyHistory[readyHistory.length - 2].overall) + ' نقطة'}</Text>}
+                  <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير (صفحة واحدة)'}</Text></TouchableOpacity>
+                </View>
+              )}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a' }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? '🔁 أعد القياس الآن' : '🚀 ابدأ القياس'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {readyTest && !readyTest.done && (
+            <View>
+              <Text style={styles.meta}>{'سؤال ' + (readyTest.idx + 1) + ' من 24 • ' + readyTest.current.axisName + ' • مهارة: ' + readyTest.current.skill + ' • مستوى الصعوبة ' + readyTest.current.level + '/3'}</Text>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: ((readyTest.idx) / 24 * 100) + '%', backgroundColor: '#7c3aed' }} /></View>
+              <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{readyTest.current.q}</Text></View>
+              {readyTest.current.options.map((op, i) => (
+                <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: readyTest.picked === i ? '#7c3aed' : (dark ? '#241b52' : '#ede9fe'), marginBottom: 8 }]} onPress={() => setReadyTest({ ...readyTest, picked: i })}>
+                  <Text style={[styles.btnTxt, { color: readyTest.picked === i ? '#fff' : (dark ? '#ede9fe' : '#4c1d95') }]}>{op}</Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerReady}><Text style={styles.btnTxt}>{readyTest.idx === 23 ? '✅ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {readyTest && readyTest.done && readyTest.result && (
+            <View>
+              <View style={[styles.card, { alignItems: 'center' }]}>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall + '%'}</Text>
+                <Text style={styles.cardTitle}>{'الجاهزية العامة'}</Text>
+                <Text style={styles.meta}>{'دقة القياس: ' + readyTest.result.confidence}</Text>
+                {readyHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + readyHistory[readyHistory.length - 2].overall + '% ← بعد: ' + readyTest.result.overall + '% (' + (readyTest.result.overall - readyHistory[readyHistory.length - 2].overall >= 0 ? '+' : '') + (readyTest.result.overall - readyHistory[readyHistory.length - 2].overall) + ' نقطة)'}</Text>}
+              </View>
+              {READY_AXES.map(a => (
+                <View key={a.key} style={styles.card}>
+                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + readyTest.result.axes[a.key].pct + '%'}</Text>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: readyTest.result.axes[a.key].pct + '%', backgroundColor: readyTest.result.axes[a.key].pct >= 70 ? '#16a34a' : readyTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                </View>
+              ))}
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'🎯 أضعف المهارات (ابدأ من هنا)'}</Text>
+                {readyTest.result.weak.length ? readyTest.result.weak.map((w, i) => (
+                  <TouchableOpacity key={i} onPress={() => { const les = L.find(x => x.id === w.lesson); if (les) { setOpenLesson(les); setTab('lesson'); } }}>
+                    <Text style={[styles.body, { color: '#7c3aed', fontWeight: '700' }]}>{'• ' + w.skill + ' ← افتح الدرس المرتبط'}</Text>
+                  </TouchableOpacity>
+                )) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة، حافظ على المستوى وأعد القياس بعد شهر.'}</Text>}
+              </View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'🗓️ خطة 30 يوماً'}</Text>
+                {readyTest.result.sortedKeys.slice(0, 4).map((k, i) => {
+                  const ax = READY_AXES.find(a => a.key === k);
+                  return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + readyTest.result.axes[k].pct + '%) — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
+                })}
+                <Text style={styles.meta}>{'بعد 30 يوماً أعد القياس وقارن قبل/بعد في نفس الشاشة.'}</Text>
+              </View>
+              <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لمؤشر الجاهزية'}</Text></TouchableOpacity>
+            </View>
           )}
         </View></FadeIn>
       )}
