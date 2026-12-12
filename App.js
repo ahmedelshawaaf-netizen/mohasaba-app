@@ -176,7 +176,7 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // source of truth on-device: if the table is not applied yet, the user is
 // offline, or anything fails, sync silently does nothing and the app keeps
 // working exactly as before. Session tokens and the manager PIN NEVER sync.
-const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration'];
+const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaTeamRoster', 'mohasabaTeamResults'];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
 const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
 async function currentSession() {
@@ -200,7 +200,7 @@ const PRIVACY_SECTIONS = [
   ['إيه اللي بنجمعه؟', 'بيانات الحساب: الاسم، والبريد الإلكتروني أو رقم التليفون اللي اخترت تأكد بيه حسابك (طريقة واحدة بس). بيانات الاستخدام داخل البرنامج: تقدمك في الدروس، نتائج القياسات والاختبارات، ملف الشركة اللي بتعرّفه، وتفضيلاتك (اللغة والمظهر). لو إنت مدير وقيّمت مرشحين أو موظفين، النتائج والتقارير بتتحفظ تحت حسابك إنت. مفيش تتبع إعلاني، ومفيش بيع لبياناتك لأي جهة.'],
   ['السير الذاتية والذكاء الاصطناعي — تنبيه مهم', 'تحليل السيرة الذاتية بيتم بمساعدة ذكاء اصطناعي (Gemini من Google) عبر خادم وسيط آمن، ومفتاح الخدمة مش موجود في البرنامج. البرنامج حالياً في مرحلة تجريبية على الباقة المجانية، ومحتوى الباقة المجانية قد يُستخدم لتحسين منتجات Google. عشان كده: ممنوع رفع سير ذاتية حقيقية دلوقتي — التجربة بالسيرة الوهمية المدمجة بس، لحد ما ننتقل لباقة مدفوعة لا تستخدم المحتوى في التدريب. المرشح بيشوف فقط إن سيرته وصلت وبيبدأ الاختبار؛ التحليل والتقرير للمدير فقط برقمه السري.'],
   ['بياناتك بتتحفظ فين؟ والمزامنة', 'الأصل إن بياناتك على جهازك. لما تسجل دخولك، البرنامج بيزامن تقدمك ونتائجك تلقائياً مع حسابك على خادم Supabase في جدول خاص بيك، محمي بقواعد وصول على مستوى الصف: كل مستخدم يقدر يوصل لصفوفه هو بس. رقم المدير السري وجلسة تسجيل الدخول عمرهم ما بيتزامنوا. لو مفيش نت أو المزامنة لسه مش مفعّلة على الخادم، البرنامج بيكمل محلياً عادي من غير ما يتعطل، وتقدر تشوف حالة المزامنة وتشغّلها يدوياً من «الإعدادات ← الخصوصية وبياناتي».'],
-  ['التقارير للمدير فقط', 'تقارير المرشحين والفريق مقفولة برقم المدير السري وبتتفتح في الجلسة بس، ومفيش ترتيب علني بين الزملاء. مسؤولية المدير إنه يعرّف المرشح أو الموظف إن فيه قياس وتقرير، وياخد موافقته قبل إدخال بياناته أو سيرته.'],
+  ['التقارير للمدير فقط', 'تقارير المرشحين والفريق مقفولة برقم المدير السري وبتتفتح في الجلسة بس، ومفيش ترتيب علني بين الزملاء. قائمة فريق المدير وأكواد دعواتهم وملخصات نتائجهم بتتزامن تحت حساب المدير نفسه، ورابط الدعوة بيحمل اسم الموظف ودوره وفرعه وكود دعوته عشان يفتح القياس بهويته. مسؤولية المدير إنه يعرّف المرشح أو الموظف إن فيه قياس وتقرير، وياخد موافقته قبل إدخال بياناته أو سيرته.'],
   ['حدود القياس بصراحة', 'نتائج محاسبك فرز تشخيصي أولي، وحدود الدرجات لسه مش معايرة ميدانياً على محاسبين معروف مستواهم. النتيجة الواحدة مش حكم نهائي على شخص، وممنوع تبني عليها وحدها قرار توظيف أو فصل أو أي قرار مصيري. القرار البشري المسؤول هو الأساس، والبرنامج أداة مساعدة.'],
   ['الاحتفاظ والحذف والتصدير', 'بياناتك بتفضل موجودة طول ما حسابك موجود. من «الإعدادات ← الخصوصية وبياناتي» تقدر في أي وقت: تصدّر نسخة من بياناتك (ملف JSON)، أو تحذف حسابك وبياناتك. الحذف بيمسح بيانات الجهاز وبيانات المزامنة على الخادم، وبيطلب حذف حساب الدخول نفسه؛ لو حذف الحساب من الخادم احتاج تنفيذاً يدوياً من الإدارة، البرنامج بيسجل طلب حذف رسمي وبيقولك ده بصراحة بدل ما يدّعي إن الحذف اكتمل.'],
   ['مين بيعالج بياناتك معانا؟', 'مزودو خدمة بس بالقدر اللازم لتشغيل البرنامج: Supabase (الحسابات وقاعدة البيانات والخادم الوسيط)، وGoogle Gemini لتحليل السيرة الوهمية في التجربة الحالية كما هو موضح فوق، ومزود إرسال بريد أكواد التأكيد. مفيش مشاركة لأغراض تسويقية.'],
@@ -4414,6 +4414,122 @@ function readyScore(answers){
 }
 const normalizePersonName=x=>String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
 const readyPlanKeys=result=>result&&result.sortedKeys?result.sortedKeys.filter(k=>result.axes[k]&&result.axes[k].pct<75).slice(0,4):[];
+// ---- دعوات الفريق والخريطة الحرارية (v69) ----
+// Manager-generated invite codes/links inside the current single-company
+// local+sync model (companies/roles/subscription come LAST, not here).
+// Roster + result summaries sync under the manager's own user_data rows;
+// if the sync table is not applied, everything stays local and works.
+// No public ranking: roster order is insertion order, heatmap is
+// manager-PIN only, and an invited employee sees only their own result/plan.
+// TEAM_HELPERS_START
+const TEAM_FOLLOWUP_DAYS = 30;
+const TEAM_ROLES = ['محاسب مالي', 'محاسب تكاليف', 'مراقب مخزون ومستودعات', 'محاسب فروع', 'رئيس حسابات'];
+function makeInviteCode(existing) {
+  const taken = new Set((existing || []).map(e => e && e.inviteCode));
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 200; attempt++) {
+    let body = '';
+    for (let i = 0; i < 6; i++) body += chars[Math.floor(Math.random() * chars.length)];
+    const code = 'MH-' + body;
+    if (!taken.has(code)) return code;
+  }
+  return 'MH-' + Date.now().toString(36).toUpperCase().slice(-6);
+}
+function inviteFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return null;
+    const hash = String(window.location.hash || '').replace(/^#/, '');
+    const search = String(window.location.search || '').replace(/^\?/, '');
+    const fromHash = new URLSearchParams(hash);
+    const fromSearch = new URLSearchParams(search);
+    const get = (k) => fromHash.get(k) || fromSearch.get(k) || '';
+    const inviteCode = get('invite').trim().toUpperCase();
+    const name = get('name').trim().slice(0, 80);
+    if (!inviteCode || name.length < 2) return null;
+    return { inviteCode, employeeId: get('emp').trim().slice(0, 80), name, code: get('code').trim().slice(0, 40), role: get('role').trim().slice(0, 60), branch: get('branch').trim().slice(0, 60), openedAt: new Date().toISOString() };
+  } catch (e) { return null; }
+}
+function stripInviteFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.history || !window.location) return;
+    const url = new URL(window.location.href);
+    ['invite', 'emp', 'name', 'code', 'role', 'branch'].forEach(k => url.searchParams.delete(k));
+    const hashParams = new URLSearchParams(String(url.hash || '').replace(/^#/, ''));
+    ['invite', 'emp', 'name', 'code', 'role', 'branch'].forEach(k => hashParams.delete(k));
+    const rest = hashParams.toString();
+    url.hash = rest ? '#' + rest : '';
+    window.history.replaceState(null, '', url.toString());
+  } catch (e) {}
+}
+function buildInviteLink(emp) {
+  let base = 'https://ahmedelshawaaf-netizen.github.io/mohasaba-app/';
+  try {
+    if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
+  } catch (e) {}
+  const params = new URLSearchParams({ invite: emp.inviteCode || '', emp: emp.id || '', name: emp.name || '', code: emp.code || '', role: emp.role || '', branch: emp.branch || '' });
+  return base + '?v=69#' + params.toString();
+}
+const teamResultTime = (r) => {
+  const t = Date.parse((r && (r.completedAt || r.date)) || '');
+  return isNaN(t) ? 0 : t;
+};
+function teamResultsFor(emp, history) {
+  if (!emp) return [];
+  const nameKey = normalizePersonName(emp.name);
+  return (Array.isArray(history) ? history : []).filter(r => r && (
+    (emp.id && r.employeeId && r.employeeId === emp.id) ||
+    (emp.inviteCode && r.inviteCode && r.inviteCode === emp.inviteCode) ||
+    (!r.employeeId && !r.inviteCode && nameKey && normalizePersonName(r.employeeName) === nameKey)
+  ));
+}
+function teamEmployeeStatus(emp, history, nowMs) {
+  const now = nowMs || Date.now();
+  const all = teamResultsFor(emp, history);
+  const done = all.filter(r => !r.exited && r.axes);
+  const last = done.length ? done[done.length - 1] : null;
+  const prev = done.length > 1 ? done[done.length - 2] : null;
+  const latestAny = all.length ? all[all.length - 1] : null;
+  const lastDoneAt = last ? teamResultTime(last) : 0;
+  const followUpDueAt = last ? (Date.parse(emp.followUpDueAt || '') || (lastDoneAt + TEAM_FOLLOWUP_DAYS * 86400000)) : null;
+  const startedAt = Date.parse(emp.startedAt || '') || 0;
+  let key = 'not_started'; let label = 'لم يبدأ بعد';
+  if (startedAt > lastDoneAt || (latestAny && latestAny.exited && teamResultTime(latestAny) >= lastDoneAt && (!last || latestAny !== last))) { key = 'in_progress'; label = 'بدأ ولم يكمل'; }
+  else if (last && followUpDueAt && now >= followUpDueAt) { key = 'followup_due'; label = 'قياس المتابعة مستحق'; }
+  else if (last) { key = 'done'; label = 'أكمل القياس'; }
+  return { key, label, measurements: done.length, last, prev, latestAny, followUpDueAt: followUpDueAt ? new Date(followUpDueAt).toISOString().slice(0, 10) : null };
+}
+const heatCell = (pct) => pct === null || pct === undefined
+  ? { bg: '#e5e7eb', fg: '#6b7280' }
+  : pct >= 75 ? { bg: '#bbf7d0', fg: '#14532d' }
+  : pct >= 60 ? { bg: '#d9f99d', fg: '#365314' }
+  : pct >= 45 ? { bg: '#fde68a', fg: '#78350f' }
+  : { bg: '#fecaca', fg: '#7f1d1d' };
+function teamHeatmap(roster, history) {
+  const rows = (Array.isArray(roster) ? roster : []).map(emp => {
+    const st = teamEmployeeStatus(emp, history);
+    const cells = {};
+    READY_AXES.forEach(a => { cells[a.key] = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; });
+    return { emp, status: st, cells };
+  });
+  const measured = rows.filter(r => r.status.last);
+  const axisAverages = {};
+  READY_AXES.forEach(a => {
+    const vals = measured.map(r => r.cells[a.key]).filter(v => v !== null && v !== undefined);
+    axisAverages[a.key] = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
+  });
+  const avgVals = READY_AXES.filter(a => axisAverages[a.key] !== null);
+  const weakestAxis = avgVals.length ? avgVals.slice().sort((a, b) => axisAverages[a.key] - axisAverages[b.key])[0] : null;
+  // Shared gaps: axes where measured employees sit below 60% — grouped for
+  // joint development, never ranked against each other.
+  const gapGroups = READY_AXES.map(a => ({
+    axis: a,
+    average: axisAverages[a.key],
+    employees: measured.filter(r => r.cells[a.key] !== null && r.cells[a.key] < 60).map(r => r.emp.name),
+  })).filter(g => g.employees.length > 0);
+  return { rows, measuredCount: measured.length, axisAverages, weakestAxis, gapGroups };
+}
+// TEAM_HELPERS_END
+
 
 
 // ===== محاكاة مقابلة — قياس الجاهزية: محاكاة تكيفية =====
@@ -6813,6 +6929,69 @@ async function polishManagerReport(template) {
   } finally { if (timer) clearTimeout(timer); }
 }
 
+// ---- تقرير المرشح المعتمد (v69): تصميم منظم حاسم بالشعار، بيانات حقيقية ----
+// Approved mockup 2026-12-13: navy/purple header + logo, decisive decision bar,
+// three score cards, evidence vs risks, verified claims, manager decision,
+// confidential footer. Print/share only; candidate never sees this report.
+function candidateReportHtml(result) {
+  const esc = t => String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const pct = v => (v === null || v === undefined || isNaN(v)) ? null : Math.max(0, Math.min(100, Math.round(v)));
+  const expScore = pct(result.experienceScore !== undefined ? result.experienceScore : result.overall);
+  const fit = pct(result.fitScore !== null && result.fitScore !== undefined ? result.fitScore : (result.companyFit ? result.companyFit.fit : null));
+  const ai = result.aiTotal ? pct(result.aiPct) : null;
+  const doc = result.docTask ? pct(result.docTask.pct) : null;
+  const decisionWord = result.exited ? 'محاولة منتهية بالخروج' : result.decision === 'accept' ? 'مناسب' : result.decision === 'conditional' ? 'مناسب بشرط التدريب' : 'غير مناسب حالياً';
+  const decisionColor = result.decision === 'accept' && !result.exited ? '#16a34a' : result.decision === 'conditional' && !result.exited ? '#d97706' : '#dc2626';
+  const bar = (v, color) => v === null ? '<div class="track"></div>' : '<div class="track"><div class="fill" style="width:' + v + '%;background:' + color + '"></div></div>';
+  const card = (title, value, sub, color) => '<div class="score"><div class="score-t">' + esc(title) + '</div><div class="score-v" style="color:' + color + '">' + (value === null ? '—' : value + '%') + '</div>' + bar(value, color) + '<div class="score-s">' + esc(sub) + '</div></div>';
+  const evidence = [];
+  if (result.depth >= 75) evidence.push('عمق سلاسل قوي (' + result.depth + '%) صمد عبر مستويات متتابعة.');
+  if (result.consistency >= 75) evidence.push('اتساق داخلي قوي (' + result.consistency + '%) أمام الفرضيات الخاطئة.');
+  if (result.practical >= 75) evidence.push('أداء عملي رقمي قوي (' + result.practical + '%).');
+  if (result.realism >= 75) evidence.push('واقعية رقمية قوية (' + result.realism + '%).');
+  if (result.docTask && result.docTask.pct >= 75) evidence.push('مهمة المستندات: أصاب ' + result.docTask.correct + ' من ' + result.docTask.total + ' فروق تسوية بنكية (' + result.docTask.pct + '%).');
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct >= 75) evidence.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
+  if (result.meetsClaimed) evidence.push('حقق حد النجاح لخبرته المعلنة (' + result.expectedOverall + '%).');
+  const risks = [];
+  (result.flags || []).forEach(f => risks.push(String(f).trim()));
+  (result.verify || []).forEach(v => risks.push('فجوة كفاءة: ' + v));
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct < 50) risks.push('ادعاء سيرة لم يدعمه القياس: «' + k + '» (' + result.aiByClaim[k].pct + '%) — يحتاج تحققاً مباشراً.'); });
+  if (result.docTask) result.docTask.evidence.filter(e => !e.correct).forEach(e => risks.push('مهمة المستندات: لم يُصب في «' + e.evidence + '».'));
+  if (result.timeouts) risks.push('انتهى الوقت في ' + result.timeouts + ' سؤالاً — راجع سرعة الأداء تحت الضغط.');
+  const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  const claims = (result.claims || []).length ? result.claims.map(c => {
+    const m = (result.aiByClaim || {})[c];
+    const state = m ? (m.pct >= 75 ? 'مدعوم بالقياس ' + m.pct + '%' : m.pct >= 50 ? 'دعم جزئي ' + m.pct + '%' : 'لم يدعمه القياس ' + m.pct + '%') : 'لم يُقَس منفصلاً في هذه الجلسة';
+    return '<tr><td>' + esc(c) + '</td><td><b>' + esc(state) + '</b></td></tr>';
+  }).join('') : '<tr><td colspan="2">لا ادعاءات سيرة مسجلة في هذه الجلسة.</td></tr>';
+  const ref = result.fingerprint ? result.fingerprint.text : (result.id || '—');
+  const company = result.profile && result.profile.company ? (result.profile.company.name || 'بدون اسم') : '—';
+  const training = result.decision === 'conditional'
+    ? 'خطة تدريب على فجوات الكفاءة أعلاه، ثم إعادة تقييم باعتماد مسؤول التوظيف قبل الاعتماد الكامل على المرشح في مهام حساسة.'
+    : result.decision === 'accept'
+      ? 'متابعة أداء بعد التعيين (30/90 يوماً) للتحقق من صدق القياس، وإعادة قياس عند تغيير الدور.'
+      : 'لا اعتماد من هذه الجلسة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط بعد فترة تطوير موثقة.';
+  const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:14px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:16px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:14px}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:16px;padding:16px}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرشح — محاسبك</title><style>' + css + '</style></head><body><div class="page">'
+    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(ref) + '</div></header>'
+    + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'السعودية') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>المستوى المُقاس: ' + esc(result.estimatedLabel || '—') + '</span></div>'
+    + '<div class="decision" style="background:' + decisionColor + '"><div><small>قرار الفرز الحاسم</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(result.decisionLabel || result.verdict || '') + '</small></div><div style="text-align:center"><div class="num">' + (expScore === null ? '—' : expScore + '%') + '</div><small>درجة اتساق الخبرة</small></div></div>'
+    + '<div class="scores">'
+    + card('التوافق مع الشركة', fit, fit === null ? 'لم تُقَس ملاءمة شركة في هذه الجلسة.' : 'قطاع ' + (result.sectorPct !== undefined ? result.sectorPct + '%' : '—') + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' • معايير مدير ' + result.criteriaPct + '%' : '') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
+    + card('ملاءمة السيرة للوظيفة', ai, ai === null ? 'لا أسئلة مخصصة من السيرة في هذه الجلسة.' : 'ادعاءات سيرة مُقاسة (' + result.aiCorrect + '/' + result.aiTotal + ') — تشخيصية منفصلة لا تدخل حكم الخبرة.', '#0f766e')
+    + card('مهمة المستندات العملية', doc, doc === null ? 'لا مهمة مستندات في هذه الجلسة.' : 'تسوية بنكية: ' + result.docTask.earned + '/' + result.docTask.max + ' نقطة — تشخيصية منفصلة.', '#b45309')
+    + '</div>'
+    + '<div class="cols"><div class="box ev"><h2>أدلة من الاختبار</h2>' + list(evidence, 'لا أدلة قوة بارزة في هذا القياس وحده.') + '</div>'
+    + '<div class="box risk"><h2>المخاطر ونقاط تستحق السؤال</h2>' + list(risks, 'لا مخاطر ظاهرة في هذا القياس وحده.') + '</div></div>'
+    + '<h2 class="sec">ادعاءات السيرة المتحقق منها</h2><table>' + claims + '</table>'
+    + '<h2 class="sec">قرار مسؤول التوظيف</h2><div class="mgr"><b>' + esc(result.managerDecision ? MANAGER_DECISION_LABEL(result.managerDecision) : 'لم يُحفظ قرار نهائي بعد') + '</b>'
+    + (result.managerNote ? '<br>ملاحظة: ' + esc(result.managerNote) : '')
+    + '<br>' + esc(training) + '</div>'
+    + '<div class="note">هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
+    + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى مسؤول التوظيف فقط، ولا يُعرض على المرشح.</span></footer>'
+    + '</div></body></html>';
+}
+
 // ---- قفل الاختبار: الخروج قبل الانتهاء = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف ----
 // Exit is recorded as an exit (not a cheating accusation): calls/crashes happen,
 // so the manager can void it by allowing a retest; the exited record stays for audit.
@@ -6834,7 +7013,7 @@ function makeExitedReadyResult(o){
   const weak=answers.filter(x=>!x.correct);
   const sortedAxes=READY_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:36,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
-  return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',scoreVersion:READY_SCORE_VERSION,date:new Date().toISOString().slice(0,10),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
+  return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
@@ -7108,6 +7287,12 @@ export default function App() {
   const [readyTest, setReadyTest] = useState(null);
   const [readyHistory, setReadyHistory] = useState([]);
   const [readyEmployeeName, setReadyEmployeeName] = useState('');
+  const [teamRoster, setTeamRoster] = useState([]);
+  const [teamResults, setTeamResults] = useState([]);
+  const [teamForm, setTeamForm] = useState({ name: '', code: '', role: 'محاسب مالي', branch: '' });
+  const [teamMsg, setTeamMsg] = useState('');
+  const [pendingInvite, setPendingInvite] = useState(null);
+  const inviteRoutedRef = useRef('');
   const [intTest, setIntTest] = useState(null);
   const [intHistory, setIntHistory] = useState([]);
   const [expTest, setExpTest] = useState(null);
@@ -7270,7 +7455,7 @@ export default function App() {
         setExpTest({ candidateName: result.candidateName, role: result.role, profile: result.profile, qs: [], idx: active.idx || 0, answers: result.answers, picked: null, timeLeft: 0, done: true, result });
         setTab('expVerify');
       } else if (active && active.kind === 'ready') {
-        const result = makeExitedReadyResult({ employeeName: active.employeeName, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        const result = makeExitedReadyResult({ employeeName: active.employeeName, employeeId: active.employeeId, inviteCode: active.inviteCode, employeeCode: active.employeeCode, employeeRole: active.employeeRole, branch: active.branch, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         readyHist = readyHist.concat([result]).slice(-100);
         AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(readyHist));
         setReadyTest({ idx: active.idx || 0, order: [], levels: {}, answers: result.weak ? (active.answers || []) : [], picked: null, current: null, done: true, result });
@@ -7281,14 +7466,35 @@ export default function App() {
     }).catch(() => {});
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaCalibration').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setCalibRegister(d.filter(r => r && r.code)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaTeamRoster').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamRoster(d.filter(e => e && e.id && e.name && e.inviteCode)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaTeamResults').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamResults(d.filter(r => r && r.resultId)); } catch (e) {} } });
+    // Invite link: remember the employee identity on this device, prefill
+    // registration + measurement, then strip it from the address bar.
+    (async () => {
+      const fromUrl = inviteFromUrl();
+      let invite = fromUrl;
+      if (fromUrl) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(fromUrl)); } catch (e) {} }
+      else { try { const sv = await AsyncStorage.getItem('mohasabaPendingInvite'); invite = sv ? JSON.parse(sv) : null; } catch (e) { invite = null; } }
+      if (invite && invite.inviteCode && invite.name) { setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
+    })();
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
   useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login' && tab !== 'legal') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
-  useEffect(() => { if (user && !user.developer && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
+  useEffect(() => { if (user && !user.developer && !pendingInvite && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
+  useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
+  // Invited employee: after registration/login go straight to team
+  // measurement with identity prefilled (no company setup, no ranking).
+  useEffect(() => {
+    if (!user || !pendingInvite || !companyReady) return;
+    if (inviteRoutedRef.current === pendingInvite.inviteCode) return;
+    inviteRoutedRef.current = pendingInvite.inviteCode;
+    setReadyEmployeeName(pendingInvite.name);
+    if (!user.developer) { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
+    setTab('ready');
+  }, [user, pendingInvite, companyReady]);
   const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, role: appRole, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); if ('role' in patch) setAppRole(patch.role); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
@@ -7304,6 +7510,8 @@ export default function App() {
       else if (key === 'mohasabaCompanyProfile' && value) setCompanyProfile(prev => ({ ...prev, ...value, activities: companyActivities(value) }));
       else if (key === 'mohasabaExpenses' && Array.isArray(value)) setExpenses(value);
       else if (key === 'mohasabaCalibration' && Array.isArray(value)) setCalibRegister(value.filter(r => r && r.code));
+      else if (key === 'mohasabaTeamRoster' && Array.isArray(value)) setTeamRoster(value.filter(e => e && e.id && e.name && e.inviteCode));
+      else if (key === 'mohasabaTeamResults' && Array.isArray(value)) setTeamResults(value.filter(r => r && r.resultId));
     } catch (e) {}
   };
   // Pull-then-push merge: local wins if it changed since last sync (hash check);
@@ -7900,10 +8108,90 @@ export default function App() {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm(TEST_LOCK_WARNING + '\n\nتبدأ دلوقتي؟')) onStart(); }
     else Alert.alert('قفل الاختبار', TEST_LOCK_WARNING, [{ text: 'لسه مش جاهز', style: 'cancel' }, { text: 'ابدأ — فاهم القفل', onPress: onStart }]);
   };
+
+  // ---- فريق المدير: قائمة ودعوات (v69) ----
+  const saveTeamRoster = (next) => { setTeamRoster(next); AsyncStorage.setItem('mohasabaTeamRoster', JSON.stringify(next)); };
+  const patchTeamEmployee = (match, patch) => {
+    setTeamRoster(prev => {
+      const next = prev.map(e => (match(e) ? { ...e, ...patch } : e));
+      AsyncStorage.setItem('mohasabaTeamRoster', JSON.stringify(next));
+      return next;
+    });
+  };
+  const addTeamEmployee = () => {
+    const name = teamForm.name.trim();
+    if (name.length < 2) { setTeamMsg('اكتب اسم الموظف الأول — الدعوة والقياس باسمه.'); return; }
+    const code = teamForm.code.trim();
+    const dup = teamRoster.find(e => normalizePersonName(e.name) === normalizePersonName(name) || (code && e.code && e.code === code));
+    if (dup) { setTeamMsg('الموظف ده موجود أصلاً في القائمة (' + dup.name + ') — دعوته جاهزة تحت، ما تكرروش.'); return; }
+    const emp = { id: 'emp-' + Date.now() + '-' + Math.floor(Math.random() * 100000), name, code, role: teamForm.role.trim() || 'محاسب مالي', branch: teamForm.branch.trim(), inviteCode: makeInviteCode(teamRoster), createdAt: new Date().toISOString(), invitedAt: null, inviteOpenedAt: null, startedAt: null, completedAt: null, followUpDueAt: null, lastResultId: null };
+    saveTeamRoster(teamRoster.concat([emp]));
+    setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' });
+    setTeamMsg('اتضاف ' + name + ' وكود دعوته ' + emp.inviteCode + ' — انسخ الرابط أو شاركه معاه، والقياس في المكتب فقط.');
+  };
+  const removeTeamEmployee = (emp) => {
+    Alert.alert('حذف من قائمة الفريق؟', 'هيتشال ' + emp.name + ' ودعوته من القائمة. نتائج قياساته السابقة هتفضل محفوظة في سجل القياسات.', [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'احذف من القائمة', style: 'destructive', onPress: () => { saveTeamRoster(teamRoster.filter(e => e.id !== emp.id)); setTeamMsg('اتشال ' + emp.name + ' من القائمة.'); } },
+    ]);
+  };
+  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nمديرك دعاك لقياس كفاءة فردي (36 سؤالاً على 6 محاور) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده وسجّل حسابك، وهيفتح القياس باسمك مباشرة:\n' + buildInviteLink(emp) + '\nكود الدعوة: ' + emp.inviteCode + '\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
+  const copyInvite = async (emp) => {
+    patchTeamEmployee(e => e.id === emp.id, { invitedAt: new Date().toISOString() });
+    const link = buildInviteLink(emp);
+    try {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) { await navigator.clipboard.writeText(link); setTeamMsg('اتنسخ رابط دعوة ' + emp.name + ' — الصقه وابعهته له.'); return; }
+      throw new Error('no-clipboard');
+    } catch (e) { Share.share({ title: 'دعوة قياس — ' + emp.name, message: inviteMessage(emp) }); }
+  };
+  const shareInvite = (emp) => {
+    patchTeamEmployee(e => e.id === emp.id, { invitedAt: new Date().toISOString() });
+    Share.share({ title: 'دعوة قياس — ' + emp.name, message: inviteMessage(emp) });
+  };
+  const startInviteHere = (emp) => {
+    // Pilot on the manager's office device: same identity, same lock rules.
+    const invite = { inviteCode: emp.inviteCode, employeeId: emp.id, name: emp.name, code: emp.code || '', role: emp.role || '', branch: emp.branch || '', openedAt: new Date().toISOString() };
+    inviteRoutedRef.current = emp.inviteCode;
+    setPendingInvite(invite);
+    AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(invite));
+    setReadyEmployeeName(emp.name);
+    setReadyTest(null);
+    setTab('ready');
+  };
+  const clearPendingInvite = () => {
+    setPendingInvite(null); inviteRoutedRef.current = '';
+    AsyncStorage.removeItem('mohasabaPendingInvite');
+    setReadyEmployeeName('');
+  };
+  const readyIdentity = (employeeName) => {
+    const emp = teamRoster.find(e => (pendingInvite && ((pendingInvite.employeeId && e.id === pendingInvite.employeeId) || e.inviteCode === pendingInvite.inviteCode)) || normalizePersonName(e.name) === normalizePersonName(employeeName));
+    if (emp) return { employeeId: emp.id, inviteCode: emp.inviteCode, employeeCode: emp.code || '', employeeRole: emp.role || '', branch: emp.branch || '' };
+    if (pendingInvite && normalizePersonName(pendingInvite.name) === normalizePersonName(employeeName)) return { employeeId: pendingInvite.employeeId || null, inviteCode: pendingInvite.inviteCode, employeeCode: pendingInvite.code || '', employeeRole: pendingInvite.role || '', branch: pendingInvite.branch || '' };
+    return { employeeId: null, inviteCode: null, employeeCode: '', employeeRole: '', branch: '' };
+  };
+  const recordTeamResult = (result) => {
+    const axesPct = {};
+    READY_AXES.forEach(a => { axesPct[a.key] = result.axes && result.axes[a.key] ? result.axes[a.key].pct : null; });
+    const summary = { resultId: result.id, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, exited: !!result.exited };
+    setTeamResults(prev => {
+      const next = prev.filter(r => r.resultId !== result.id).concat([summary]).slice(-200);
+      AsyncStorage.setItem('mohasabaTeamResults', JSON.stringify(next));
+      return next;
+    });
+    if (result.employeeId || result.inviteCode) {
+      patchTeamEmployee(
+        e => (result.employeeId && e.id === result.employeeId) || (result.inviteCode && e.inviteCode === result.inviteCode),
+        result.exited
+          ? { lastResultId: result.id }
+          : { completedAt: result.completedAt || new Date().toISOString(), followUpDueAt: new Date(Date.now() + TEAM_FOLLOWUP_DAYS * 86400000).toISOString(), lastResultId: result.id }
+      );
+    }
+  };
   const startReady = () => {
     const employeeName = readyEmployeeName.trim();
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
-    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normalizePersonName(h.employeeName) === normalizePersonName(employeeName));
+    const identity = readyIdentity(employeeName);
+    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && ((identity.employeeId && h.employeeId === identity.employeeId) || (identity.inviteCode && h.inviteCode === identity.inviteCode) || normalizePersonName(h.employeeName) === normalizePersonName(employeeName)));
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     confirmTestLock(() => {
       const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
@@ -7915,17 +8203,19 @@ export default function App() {
       for (let round = 0; round < 6; round++) rShuf(READY_AXES).forEach(a => order.push({ axis: a.key, skillIdx: skillOrders[a.key][round], variant: round }));
       testExitLock.current = null;
       const startedAt = Date.now();
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName, startedAt, idx: 0, answers: [] }));
-      setReadyTest({ employeeName, startedAt, idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), done: false, result: null });
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName, ...identity, startedAt, idx: 0, answers: [] }));
+      if (identity.employeeId || identity.inviteCode) patchTeamEmployee(e => (identity.employeeId && e.id === identity.employeeId) || (identity.inviteCode && e.inviteCode === identity.inviteCode), { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() });
+      setReadyTest({ employeeName, ...identity, startedAt, idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), done: false, result: null });
       setTab('ready');
     });
   };
   const failReadyExit = (reason) => {
     if (!readyTest || readyTest.done || testExitLock.current) return;
     testExitLock.current = 'ready:' + Date.now();
-    const result = makeExitedReadyResult({ employeeName: readyTest.employeeName, answers: readyTest.answers, idx: readyTest.idx, reason });
+    const result = makeExitedReadyResult({ employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, reason });
     const hist = readyHistory.concat([result]).slice(-100);
     setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
+    recordTeamResult(result);
     AsyncStorage.removeItem('mohasabaActiveTest');
     setReadyTest({ ...readyTest, done: true, result, picked: null });
     setTab('ready');
@@ -7942,15 +8232,16 @@ export default function App() {
       const sc = readyScore(answers);
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => sc.axes[a.key].pct - sc.axes[b.key].pct);
-      const result = { id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', scoreVersion: READY_SCORE_VERSION, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: 'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً، درجة تقدير قدرة v' + READY_SCORE_VERSION + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' };
+      const result = { id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: 'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً، درجة تقدير قدرة v' + READY_SCORE_VERSION + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' };
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
+      recordTeamResult(result);
       AsyncStorage.removeItem('mohasabaActiveTest');
       setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null });
     } else {
       const nx = readyTest.order[nextIdx];
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName: readyTest.employeeName, startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName: readyTest.employeeName, employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers }));
       setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)) });
     }
   };
@@ -8279,15 +8570,7 @@ export default function App() {
       + '\n\n' + (result.managerReport || buildManagerReport(result))
       + '\n\n هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب بالمستوى المُقاس، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const rows = [['عمق السلاسل', result.depth], ['الاتساق الداخلي', result.consistency], ['الواقعية الرقمية', result.realism], ['الأداء العملي', result.practical]].map(r => '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#b45309;height:12px;border-radius:99px;width:' + r[1] + '%"></div></div></td></tr>').join('');
-      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير التحقق من خبرة الدور</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#92400e}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#b45309;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
-        + '<h1> تقرير التحقق من خبرة الدور — محاسبك</h1><p><b>المرشح: ' + esc(result.candidateName || 'مرشح بدون اسم') + '</b></p><p>' + result.date + ' • الدور: ' + esc(result.roleName) + ' • ' + esc(result.verdict) + '</p>'
-        + (result.fingerprint ? '<div style="background:#f5f3ff;border:2px solid #7c3aed;border-radius:14px;padding:16px;margin:14px 0"><b> مرجع معايير التقييم المقفل</b><br>' + esc(result.fingerprint.text) + '<br>لا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.</div>' : '')
-        + '<div class="big">' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '%</div><p><b>① درجة اتساق الخبرة (النواة الإلزامية)</b>' + (result.fitScore !== null && result.fitScore !== undefined ? ' • <b>② درجة الملاءمة للشركة: ' + result.fitScore + '%</b> (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير ' + result.criteriaPct + '%' : '') + ')' : '') + '</p>' + (result.estimatedLabel ? '<div style="background:#fff7ed;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b> سنوات المستوى المُقاس من إجاباته: ' + esc(result.estimatedLabel) + ' تقريباً</b><br>مقابل خبرة معلنة: ' + esc(result.claimedLabel) + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '<br>' + esc(result.gapLabel) + '<br>درجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%</div>' : '') + '<p>درجة اتساق الخبرة • انتهى الوقت في ' + result.timeouts + ' سؤالاً • متوسط الإجابة ' + result.avgTime + ' ثانية</p>'
-        + (result.companyFit ? '<div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:14px;padding:16px;margin:14px 0"><b> ② درجة الملاءمة للشركة: ' + result.companyFit.fit + '% — ' + esc(result.companyFit.label) + '</b><br>الشركة: ' + esc((result.profile.company.name || 'بدون اسم') + ' • ' + result.companyFit.sectorName + ' • ' + result.profile.company.size) + (result.companyFit.perActivity && result.companyFit.perActivity.length ? '<br>الملاءمة حسب النشاط: ' + esc(result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ')) : '') + '<br>سيناريوهات الأنشطة: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + esc(result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')') + (result.companyFit.gaps.length ? '<br>فجوات: ' + esc(result.companyFit.gaps.join('؛ ')) : '') + '</div>' : '')
-        + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>فجوات الكفاءة التي كشفها التقييم</h2><pre>' + esc(verifyLines) + '</pre>'
-        + '<div style="background:#fef3c7;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b> نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + esc(result.decisionLabel || result.verdict) + '</b></div><p>هذا تقرير فرز تشخيصي قبل المعايرة الميدانية، ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. — محاسبك</p></body></html>';
+      const html = candidateReportHtml(result);
       const w = window.open('', '_blank');
       if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
       else Alert.alert('تقرير التحقق من الخبرة', summary);
@@ -8616,7 +8899,7 @@ export default function App() {
       )}
 
       {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy'].includes(tab) && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['candidateDetail', 'calibration'].includes(tab) ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['candidateDetail', 'calibration', 'team'].includes(tab) ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
@@ -8725,6 +9008,7 @@ export default function App() {
               <Text style={[styles.cardTitle, { fontSize: 22, marginTop: 16 }]}>{'اختر المسار'}</Text>
               <ChoiceCard num={'١'} icon={'briefcase'} title={'تقييم مرشح للتوظيف'} sub={'حط سيرته، اختبره بأسئلة على مجالات نشاط شركتك، وخد توصية فرز'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
               <ChoiceCard num={'٢'} icon={'users'} title={'قياس كفاءة الفريق'} sub={'اعرف مستوى كل واحد وخطة تطوير فردية 30 يوماً وقياس متابعة'} color={'#4f46e5'} onPress={() => setTab('ready')} />
+              <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية — للمدير فقط'} sub={'قائمة موظفين، رابط دعوة لكل واحد، وحالة كل قياس وخريطة المحاور الستة'} onPress={() => openManagerArea('team')} accent={'#0f766e'} />
               <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
               {showMoreMeasure && (
                 <View style={{ marginTop: 14 }}>
@@ -8773,6 +9057,7 @@ export default function App() {
                     </View>
                   </View>); })}
               <Text style={styles.sectionTitle}>{'المسار الثاني — الموظفون الحاليون'}</Text>
+              <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية'} sub={'أضف موظفينك (ابدأ بتجربة 3–5)، ابعت لكل واحد رابط دعوته، وتابع الحالة والفجوات المشتركة — بلا ترتيب علني'} onPress={() => openManagerArea('team')} accent={'#0f766e'} />
               <HubCard icon={'chart'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30 يوماً'} sub={lastReady ? 'كفاءة الفريق الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
               <Text style={styles.sectionTitle}>{'معايرة أداة القياس — للمدير فقط'}</Text>
               <HubCard icon={'target'} title={'سجل المعايرة'} sub={'قيّم المحاسب قبل الاختبار، وسجّل درجة البرنامج بعده، وشوف الاتفاق والفجوة. بالرمز لا بالاسم، وحدود الدرجات لسه تشخيصية غير معايرة.'} onPress={() => openManagerArea('calibration')} accent={'#0f766e'} />
@@ -8793,6 +9078,152 @@ export default function App() {
         </View></FadeIn>
       )}
 
+
+
+      {tab === 'team' && isManager && (() => {
+        const heat = teamHeatmap(teamRoster, readyHistory);
+        const statusColor = { not_started: '#6b7280', in_progress: '#d97706', done: '#16a34a', followup_due: '#dc2626' };
+        const counts = { not_started: 0, in_progress: 0, done: 0, followup_due: 0 };
+        heat.rows.forEach(r => { counts[r.status.key] = (counts[r.status.key] || 0) + 1; });
+        const beforeAfter = heat.rows.filter(r => r.status.measurements >= 2 && r.status.prev && r.status.last);
+        return (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'دعوات الفريق والخريطة الحرارية'}</Text>
+          <Text style={styles.meta}>{'للمدير فقط برقمه السري. الدورة الأولى للتطوير فقط، والقياس في المكتب فقط. الموظف بيشوف نتيجته وخطته هو بس — مفيش ترتيب علني، وترتيب القائمة هنا بترتيب الإضافة لا بالدرجة.'}</Text>
+          <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+            <Text style={styles.cardTitle}>{'إزاي تشتغلها؟'}</Text>
+            <Text style={styles.body}>{'1) أضف الموظف (الاسم مطلوب، الكود والفرع اختياري) وهيتولد له كود ورابط دعوة خاص. 2) انسخ الرابط أو شاركه — هيفتح له التسجيل ثم قياس الفريق باسمه مباشرة. 3) أو قيسه هنا على جهاز المكتب بزر «قيسه هنا». ابدأ بتجربة 3–5 معروف مستواهم، وبعدها كمل باقي الفريق.'}</Text>
+            <Text style={styles.meta}>{'تنبيه بصراحة: الخريطة دي بتجمع القياسات المسجلة على حساب/جهاز المدير ده. نتيجة الموظف على جهازه بتتزامن مع حسابه هو؛ تجميع كل الأجهزة تلقائياً عند المدير هييجي مع خطوة حسابات الشركات وجداول الخادم (آخر خطوة).'}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{'إضافة موظف'}</Text>
+            <Text style={styles.meta}>{'اسم الموظف — مطلوب'}</Text>
+            <TextInput style={styles.input} value={teamForm.name} onChangeText={(t) => setTeamForm({ ...teamForm, name: t })} placeholder={'مثال: محمد أحمد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <Text style={styles.meta}>{'كود الموظف — اختياري'}</Text>
+            <TextInput style={styles.input} value={teamForm.code} onChangeText={(t) => setTeamForm({ ...teamForm, code: t })} placeholder={'مثال: ACC-014'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <Text style={styles.meta}>{'الدور'}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+              {TEAM_ROLES.map(r => (
+                <TouchableOpacity key={r} style={[styles.chip, teamForm.role === r && styles.chipActive]} onPress={() => setTeamForm({ ...teamForm, role: r })} accessibilityRole='button'>
+                  <Text style={[styles.chipTxt, teamForm.role === r && styles.chipTxtActive]}>{r}</Text>
+                </TouchableOpacity>))}
+            </View>
+            <Text style={styles.meta}>{'الفرع — اختياري'}</Text>
+            <TextInput style={styles.input} value={teamForm.branch} onChangeText={(t) => setTeamForm({ ...teamForm, branch: t })} placeholder={'مثال: فرع الدمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            {!!teamMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0f766e' }]}>{teamMsg}</Text>}
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addTeamEmployee} accessibilityRole='button'><Text style={styles.btnTxt}>{'أضف الموظف وولّد دعوته'}</Text></TouchableOpacity>
+          </View>
+
+          <Text style={styles.sectionTitle}>{'قائمة الفريق (' + teamRoster.length + ')'}</Text>
+          {teamRoster.length > 0 && <Text style={styles.meta}>{'لم يبدأ: ' + counts.not_started + ' • بدأ ولم يكمل: ' + counts.in_progress + ' • أكمل: ' + counts.done + ' • متابعة مستحقة: ' + counts.followup_due}</Text>}
+          {teamRoster.length === 0 ? (
+            <View style={styles.card}><Text style={styles.body}>{'لسه مفيش موظفين في القائمة. أضف أول 3–5 للتجربة، وابعت لكل واحد رابطه، وقيسهم في المكتب.'}</Text></View>
+          ) : heat.rows.map(({ emp, status }) => (
+            <View key={emp.id} style={styles.card}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <Text style={[styles.cardTitle, { flex: 1 }]}>{emp.name}</Text>
+                <View style={{ backgroundColor: statusColor[status.key], borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 }}>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>{status.label}</Text>
+                </View>
+              </View>
+              <Text style={styles.meta}>{[emp.role, emp.branch, emp.code ? 'كود: ' + emp.code : ''].filter(Boolean).join(' • ')}</Text>
+              <Text style={styles.body}>{'كود الدعوة: ' + emp.inviteCode + (emp.invitedAt ? ' • اتبعتت الدعوة: ' + String(emp.invitedAt).slice(0, 10) : ' • الدعوة لسه ما اتبعتتش')}</Text>
+              {status.last
+                ? <Text style={styles.body}>{'آخر قياس: ' + status.last.overall + '% • ' + status.last.date + ' • قياسات مكتملة: ' + status.measurements + (status.followUpDueAt ? ' • قياس المتابعة: ' + status.followUpDueAt : '')}</Text>
+                : <Text style={styles.body}>{status.key === 'in_progress' ? 'بدأ القياس ولم يكمله — الإعادة باعتمادك لو سُجل خروج.' : 'لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                <TouchableOpacity style={styles.chip} onPress={() => copyInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'انسخ رابط الدعوة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.chip} onPress={() => shareInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'شارك الدعوة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.chip} onPress={() => startInviteHere(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#0f766e', fontWeight: '900' }]}>{'قيسه هنا في المكتب'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.chip} onPress={() => removeTeamEmployee(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف من القائمة'}</Text></TouchableOpacity>
+              </View>
+            </View>
+          ))}
+
+          <Text style={styles.sectionTitle}>{'الخريطة الحرارية — الموظفون × المحاور الستة'}</Text>
+          {heat.measuredCount === 0 ? (
+            <View style={styles.card}><Text style={styles.body}>{'الخريطة هتظهر بعد أول قياس مكتمل. كل صف موظف، وكل عمود محور من الستة، واللون بيوري مستوى المحور: أخضر قوي، أصفر يحتاج تطوير، أحمر فجوة واضحة.'}</Text></View>
+          ) : (
+            <View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'متوسط الفريق لكل محور (' + heat.measuredCount + ' اتقاسوا)'}</Text>
+                {READY_AXES.map(a => (
+                  <Text key={a.key} style={[styles.body, heat.weakestAxis && a.key === heat.weakestAxis.key && { fontWeight: '900', color: '#dc2626' }]}>
+                    {a.name + ': ' + (heat.axisAverages[a.key] === null ? '—' : heat.axisAverages[a.key] + '%') + (heat.weakestAxis && a.key === heat.weakestAxis.key ? ' — أضعف محور في الفريق، ابدأ التطوير الجماعي من هنا' : '')}
+                  </Text>))}
+                <Text style={styles.meta}>{'المتوسط من آخر قياس مكتمل لكل موظف. حدود الدرجات تشخيصية وغير معايرة ميدانياً بعد — للتطوير، لا لقرارات مصيرية.'}</Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+                <View>
+                  <View style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'الموظف'}</Text></View>
+                    {READY_AXES.map(a => (
+                      <View key={a.key} style={{ width: 72, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}>
+                        <Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{a.name}</Text>
+                      </View>))}
+                    <View style={{ width: 62, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}><Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{'الإجمالي'}</Text></View>
+                  </View>
+                  {heat.rows.map(({ emp, status, cells }) => (
+                    <View key={emp.id} style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
+                      <View style={{ width: 110, padding: 6, justifyContent: 'center' }}>
+                        <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{emp.name}</Text>
+                        {!!emp.branch && <Text style={{ fontSize: 11, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right' }}>{emp.branch}</Text>}
+                      </View>
+                      {READY_AXES.map(a => { const c = heatCell(cells[a.key]); return (
+                        <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center' }}>
+                          <Text style={{ fontWeight: '900', color: c.fg }}>{cells[a.key] === null ? '—' : cells[a.key] + '%'}</Text>
+                        </View>); })}
+                      <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 8, alignItems: 'center' }}>
+                        <Text style={{ fontWeight: '900', color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? status.last.overall + '%' : '—'}</Text>
+                      </View>
+                    </View>))}
+                  <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'متوسط الفريق'}</Text></View>
+                    {READY_AXES.map(a => { const c = heatCell(heat.axisAverages[a.key]); return (
+                      <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center', borderWidth: 2, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
+                        <Text style={{ fontWeight: '900', color: c.fg }}>{heat.axisAverages[a.key] === null ? '—' : heat.axisAverages[a.key] + '%'}</Text>
+                      </View>); })}
+                    <View style={{ width: 62, padding: 8 }}><Text style={{ textAlign: 'center', color: dark ? '#a5b4fc' : '#66667f' }}>{'—'}</Text></View>
+                  </View>
+                </View>
+              </ScrollView>
+              <Text style={styles.meta}>{'اسحب الجدول أفقياً لو الشاشة ضيقة. «—» يعني لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'فجوات مشتركة — تطوير جماعي'}</Text>
+                {heat.gapGroups.length === 0
+                  ? <Text style={styles.body}>{'مفيش محور تحت 60% عند أي موظف اتقاس — حافظوا على المستوى وأعيدوا القياس بعد 30 يوماً.'}</Text>
+                  : heat.gapGroups.map(g => (
+                    <Text key={g.axis.key} style={styles.body}>
+                      {g.axis.name + ' (متوسط ' + g.average + '%): ' + g.employees.join('، ') + (g.employees.length >= 2 ? ' — فجوة مشتركة، درّبهم سوا على المحور ده' : ' — تطوير فردي')}
+                    </Text>))}
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'قبل / بعد — قياس المتابعة'}</Text>
+                {beforeAfter.length === 0
+                  ? <Text style={styles.body}>{'هتظهر هنا مقارنة كل موظف بنفسه بعد قياسه التاني (بعد خطة الـ30 يوم). المقارنة لنفس الموظف فقط، لا بين الزملاء.'}</Text>
+                  : beforeAfter.map(({ emp, status }) => (
+                    <View key={emp.id} style={{ marginBottom: 10 }}>
+                      <Text style={[styles.body, { fontWeight: '900' }]}>
+                        {emp.name + ': ' + status.prev.overall + '% ← ' + status.last.overall + '% (' + (status.last.overall - status.prev.overall >= 0 ? '+' : '') + (status.last.overall - status.prev.overall) + ' نقطة)'}
+                      </Text>
+                      <Text style={styles.meta}>
+                        {READY_AXES.map(a => {
+                          const before = status.prev.axes && status.prev.axes[a.key] ? status.prev.axes[a.key].pct : null;
+                          const after = status.last.axes && status.last.axes[a.key] ? status.last.axes[a.key].pct : null;
+                          return a.name + ' ' + (before === null ? '—' : before + '%') + '←' + (after === null ? '—' : after + '%');
+                        }).join(' • ')}
+                      </Text>
+                    </View>))}
+              </View>
+            </View>
+          )}
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
+        </View></FadeIn>
+        );
+      })()}
 
       {tab === 'calibration' && isManager && (() => {
         const doneRecs = calibRegister.filter(r => r.programScore !== null && r.programScore !== undefined);
@@ -9117,6 +9548,14 @@ export default function App() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'قياس كفاءة الفريق'}</Text>
           <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة تطوير فردية — 30 يوماً وقياس المتابعة، بلا أحكام توظيف.'}</Text></View>
           <Text style={styles.meta}>{'تشخيص أولي بمهارات محددة وحالات عملية — مؤشر اتجاه، لا حكم نهائي على الكفاءة'}</Text>
+          {!!pendingInvite && !readyTest && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#f0fdfa' }]}>
+              <Text style={styles.cardTitle}>{'دعوة قياس باسمك: ' + pendingInvite.name}</Text>
+              <Text style={styles.body}>{[pendingInvite.role, pendingInvite.branch, pendingInvite.code ? 'كود: ' + pendingInvite.code : '', 'كود الدعوة: ' + pendingInvite.inviteCode].filter(Boolean).join(' • ')}</Text>
+              <Text style={styles.body}>{'الدورة الأولى للتطوير فقط. هتشوف نتيجتك وخطتك إنت بس، ومفيش ترتيب علني بين الزملاء. القياس في المكتب فقط وبحضور المشرف.'}</Text>
+              <TouchableOpacity style={styles.btnGhost} onPress={clearPendingInvite} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'مش أنا — إلغاء الدعوة دي'}</Text></TouchableOpacity>
+            </View>
+          )}
           {!readyTest && (
             <View>
               <View style={styles.card}>
@@ -9124,7 +9563,7 @@ export default function App() {
                 <Text style={styles.body}>{'قياس فردي لكل موظف على حدة (مش نتيجة جماعية للفريق): 36 سؤالاً تكيفياً على 6 محاور، منها ضرائب سعودية. تجاوب صح يصعب اللي بعده في نفس المحور وتغلط يسهل، وترتيب المحاور والمهارات يختلف من موظف لآخر. النتيجة تشخيص أولي يوجه التدريب، وليست مقياساً كاملاً للكفاءة، والمقارنة قبل/بعد لنفس الموظف فقط.'}</Text>
                 {READY_AXES.map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name + ': ' + a.skills.map(x => x[0]).join(' • ')}</Text>)}
               </View>
-              {readyHistory.length > 0 && (
+              {isManager && readyHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'خط الأساس ← قياس المتابعة'}</Text>
                   {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' • ' + h.date + (h.exited ? ' —  محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/36' + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
@@ -9137,8 +9576,8 @@ export default function App() {
               )}
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'اسم الموظف اللي هيتقاس'}</Text>
-                <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} />
-                <Text style={styles.meta}>{'كل موظف يقاس لوحده باسمه، عشان نتيجة واحد ما تختلطش بغيره ولا تتقارن إلا بنفسه.'}</Text>
+                <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} editable={!pendingInvite} />
+                <Text style={styles.meta}>{pendingInvite ? 'الاسم جاي من رابط دعوتك ومقفول عشان النتيجة تتحفظ بهويتك الصح. لو مش إنت، ألغِ الدعوة من فوق.' : 'كل موظف يقاس لوحده باسمه، عشان نتيجة واحد ما تختلطش بغيره ولا تتقارن إلا بنفسه.'}</Text>
               </View>
               <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a' }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? ' أعد القياس الآن — فاهم قفل الاختبار' : ' ابدأ القياس — فاهم قفل الاختبار'}</Text></TouchableOpacity>
@@ -9193,7 +9632,8 @@ export default function App() {
               {readyTest.result.exited && !readyTest.result.retestAllowed && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
               )}
-              <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+              {isManager && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>}
+              {!isManager && !readyTest.result.exited && <Text style={[styles.meta, { textAlign: 'center' }]}>{'دي نتيجتك وخطتك إنت بس. قياس المتابعة بعد 30 يوماً بنفس رابط دعوتك، في المكتب.'}</Text>}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لقياس كفاءة الفريق'}</Text></TouchableOpacity>
             </View>
           )}
@@ -10459,8 +10899,8 @@ export default function App() {
       </ScrollView>
 
       {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
-          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
+          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
