@@ -1187,13 +1187,32 @@ export default function App() {
 
   const speakEng = (text) => {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      const u = new window.SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = 0.92;
-      const voice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) || window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (voice) u.voice = voice;
-      window.speechSynthesis.speak(u);
+      const synth = window.speechSynthesis;
+      const doSpeak = () => {
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = 'en-US'; u.rate = 0.92; u.volume = 1; u.pitch = 1;
+        const voices = synth.getVoices();
+        const voice = voices.find(v => v.lang && v.lang.toLowerCase().replace('_','-').startsWith('en-us')) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        if (voice) u.voice = voice;
+        u.onerror = (e) => { if (e && e.error && e.error !== 'canceled' && e.error !== 'interrupted') Alert.alert('الصوت', 'الصوت مشتغلش. اتأكد إن الموبايل مش صامت وارفع الصوت وحاول تاني.'); };
+        synth.speak(u);
+        // iOS Safari sometimes pauses synthesis; nudge resume while speaking
+        const iv = setInterval(() => { if (synth.speaking) synth.resume(); else clearInterval(iv); }, 500);
+        setTimeout(() => clearInterval(iv), 30000);
+      };
+      // Warm up voices (iOS loads them async); speak after voiceschanged if empty
+      if (synth.getVoices().length === 0) {
+        let spoken = false;
+        synth.onvoiceschanged = () => { if (!spoken) { spoken = true; doSpeak(); } };
+        setTimeout(() => { if (!spoken) { spoken = true; doSpeak(); } }, 600);
+      } else if (synth.speaking || synth.pending) {
+        // cancel() immediately before speak() kills the new utterance on iOS
+        synth.cancel();
+        setTimeout(doSpeak, 120);
+      } else {
+        synth.resume();
+        doSpeak();
+      }
     } else {
       Alert.alert('الاستماع', 'تشغيل الصوت متاح في نسخة الويب حالياً.');
     }
@@ -2490,7 +2509,7 @@ export default function App() {
                 </View>
                 {cur.section === 'listening' && (
                   <View style={{ backgroundColor: '#f5f3ff', borderRadius: 14, padding: 14, marginBottom: 12, alignItems: 'center' }}>
-                    <Text style={[styles.body, { marginTop: 0 }]}>{'اسمع الجملة وبعدين اختار الإجابة. تقدر تعيد التشغيل.'}</Text>
+                    <Text style={[styles.body, { marginTop: 0 }]}>{'اسمع الجملة وبعدين اختار الإجابة. تقدر تعيد التشغيل. لو مفيش صوت، اتأكد إن الموبايل مش على الصامت وارفع مستوى الصوت.'}</Text>
                     <TouchableOpacity style={[styles.btn, { alignSelf: 'stretch' }]} onPress={() => speakEng(cur.audio)}>
                       <Text style={styles.btnTxt}>{'🔊 شغّل الصوت'}</Text>
                     </TouchableOpacity>
