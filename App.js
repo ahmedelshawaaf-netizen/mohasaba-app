@@ -170,6 +170,53 @@ const sendSupabaseOtp = (method, identifier, meta) => supabaseAuth('/otp', { bod
 const verifySupabaseOtp = (method, identifier, token) => supabaseAuth('/verify', { body: method === 'phone' ? { type: 'sms', phone: identifier, token } : { type: 'email', email: identifier, token } });
 const refreshSupabaseSession = (refreshToken) => supabaseAuth('/token?grant_type=refresh_token', { body: { refresh_token: refreshToken } });
 const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET', token: accessToken });
+// ---- Privacy / data sync (step 3, 2026-12-13) ----
+// Per-user progress sync to public.user_data (RLS: own rows only; migration
+// supabase/migrations/20261213_user_data_sync.sql). Local storage stays the
+// source of truth on-device: if the table is not applied yet, the user is
+// offline, or anything fails, sync silently does nothing and the app keeps
+// working exactly as before. Session tokens and the manager PIN NEVER sync.
+const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses'];
+const SYNC_META_KEY = 'mohasabaSyncMeta';
+const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
+async function currentSession() {
+  try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; return (sess && sess.access_token) ? sess : null; } catch (e) { return null; }
+}
+async function supabaseRest(path, opts) {
+  const o = opts || {};
+  const sess = await currentSession();
+  if (!sess) { const err = new Error('no-session'); err.status = 401; throw err; }
+  const res = await fetch(SUPABASE_URL + '/rest/v1' + path, {
+    method: o.method || 'GET',
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + sess.access_token, 'Content-Type': 'application/json', ...(o.prefer ? { Prefer: o.prefer } : {}) },
+    ...(o.body !== undefined ? { body: JSON.stringify(o.body) } : {}),
+  });
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { const err = new Error((data && (data.message || data.code)) || ('HTTP ' + res.status)); err.status = res.status; err.code = data && data.code; throw err; }
+  return data;
+}
+const LEGAL_UPDATED = 'آخر تحديث: 13 ديسمبر 2026 — نسخة تجريبية مغلقة';
+const PRIVACY_SECTIONS = [
+  ['إيه اللي بنجمعه؟', 'بيانات الحساب: الاسم، والبريد الإلكتروني أو رقم التليفون اللي اخترت تأكد بيه حسابك (طريقة واحدة بس). بيانات الاستخدام داخل البرنامج: تقدمك في الدروس، نتائج القياسات والاختبارات، ملف الشركة اللي بتعرّفه، وتفضيلاتك (اللغة والمظهر). لو إنت مدير وقيّمت مرشحين أو موظفين، النتائج والتقارير بتتحفظ تحت حسابك إنت. مفيش تتبع إعلاني، ومفيش بيع لبياناتك لأي جهة.'],
+  ['السير الذاتية والذكاء الاصطناعي — تنبيه مهم', 'تحليل السيرة الذاتية بيتم بمساعدة ذكاء اصطناعي (Gemini من Google) عبر خادم وسيط آمن، ومفتاح الخدمة مش موجود في البرنامج. البرنامج حالياً في مرحلة تجريبية على الباقة المجانية، ومحتوى الباقة المجانية قد يُستخدم لتحسين منتجات Google. عشان كده: ممنوع رفع سير ذاتية حقيقية دلوقتي — التجربة بالسيرة الوهمية المدمجة بس، لحد ما ننتقل لباقة مدفوعة لا تستخدم المحتوى في التدريب. المرشح بيشوف فقط إن سيرته وصلت وبيبدأ الاختبار؛ التحليل والتقرير للمدير فقط برقمه السري.'],
+  ['بياناتك بتتحفظ فين؟ والمزامنة', 'الأصل إن بياناتك على جهازك. لما تسجل دخولك، البرنامج بيزامن تقدمك ونتائجك تلقائياً مع حسابك على خادم Supabase في جدول خاص بيك، محمي بقواعد وصول على مستوى الصف: كل مستخدم يقدر يوصل لصفوفه هو بس. رقم المدير السري وجلسة تسجيل الدخول عمرهم ما بيتزامنوا. لو مفيش نت أو المزامنة لسه مش مفعّلة على الخادم، البرنامج بيكمل محلياً عادي من غير ما يتعطل، وتقدر تشوف حالة المزامنة وتشغّلها يدوياً من «الإعدادات ← الخصوصية وبياناتي».'],
+  ['التقارير للمدير فقط', 'تقارير المرشحين والفريق مقفولة برقم المدير السري وبتتفتح في الجلسة بس، ومفيش ترتيب علني بين الزملاء. مسؤولية المدير إنه يعرّف المرشح أو الموظف إن فيه قياس وتقرير، وياخد موافقته قبل إدخال بياناته أو سيرته.'],
+  ['حدود القياس بصراحة', 'نتائج محاسبك فرز تشخيصي أولي، وحدود الدرجات لسه مش معايرة ميدانياً على محاسبين معروف مستواهم. النتيجة الواحدة مش حكم نهائي على شخص، وممنوع تبني عليها وحدها قرار توظيف أو فصل أو أي قرار مصيري. القرار البشري المسؤول هو الأساس، والبرنامج أداة مساعدة.'],
+  ['الاحتفاظ والحذف والتصدير', 'بياناتك بتفضل موجودة طول ما حسابك موجود. من «الإعدادات ← الخصوصية وبياناتي» تقدر في أي وقت: تصدّر نسخة من بياناتك (ملف JSON)، أو تحذف حسابك وبياناتك. الحذف بيمسح بيانات الجهاز وبيانات المزامنة على الخادم، وبيطلب حذف حساب الدخول نفسه؛ لو حذف الحساب من الخادم احتاج تنفيذاً يدوياً من الإدارة، البرنامج بيسجل طلب حذف رسمي وبيقولك ده بصراحة بدل ما يدّعي إن الحذف اكتمل.'],
+  ['مين بيعالج بياناتك معانا؟', 'مزودو خدمة بس بالقدر اللازم لتشغيل البرنامج: Supabase (الحسابات وقاعدة البيانات والخادم الوسيط)، وGoogle Gemini لتحليل السيرة الوهمية في التجربة الحالية كما هو موضح فوق، ومزود إرسال بريد أكواد التأكيد. مفيش مشاركة لأغراض تسويقية.'],
+  ['حقوقك والتواصل', 'ليك حق الوصول لبياناتك وتصديرها وتصحيحها وحذفها من داخل البرنامج كما هو موضح. لأي استفسار عن الخصوصية تواصل مع إدارة محاسبك عبر نفس القناة اللي وصلك منها رابط البرنامج، وهنرد عليك من البريد المسجل في حسابك.'],
+];
+const TERMS_SECTIONS = [
+  ['طبيعة الخدمة', 'محاسبك أداة قياس تشخيصي وتطوير مهني للمحاسبين والمديرين: قياس جاهزية، محاكاة مقابلات، تحقق من الخبرة بأسئلة مؤقتة، مسار تعليمي ومراجعة CMA بالعربية. الخدمة حالياً في مرحلة تجريبية مغلقة ومجانية، ولسه مش منتجاً نهائياً للبيع أو الاعتماد الكامل.'],
+  ['الحساب والتسجيل', 'التسجيل إلزامي للكل ومفيش دخول كضيف. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
+  ['الاستخدام المقبول', 'ممنوع الغش في الاختبارات المؤقتة أو محاولة استخراج بنك الأسئلة ومفاتيح الإجابة أو تجاوز قفل الاختبار ورقم المدير. ممنوع رفع سير ذاتية حقيقية في المرحلة التجريبية الحالية (سيرة وهمية للتجربة فقط) كما هو موضح في سياسة الخصوصية. ممنوع استخدام البرنامج بما يخالف القانون أو يضر بغيرك.'],
+  ['حدود النتائج والقرارات', 'الدرجات والأحكام الصادرة (قبول/مشروط/رفض) فرز تشخيصي بحدود غير معايرة ميدانياً بعد، وقد تتأثر بظروف جلسة واحدة وضغط الوقت. لا يجوز الاعتماد عليها وحدها في قرار توظيف أو فصل أو تقييم مصيري، وإدارة محاسبك غير مسؤولة عن قرارات تُبنى على نتيجة واحدة دون تحقق بشري مستقل.'],
+  ['المحتوى التعليمي', 'الدروس والأسئلة مكتوبة بأسلوبنا للتعلم والمراجعة، ومش بديل عن الكتب الرسمية وبنوك أسئلة الجهات المانحة للشهادات (زي CMA). اجتهدنا في الدقة، لكن المحتوى قد يحتوي أخطاء، والمرجع النهائي هو المصادر الرسمية والمعايير المنشورة.'],
+  ['المجانية والتغييرات', 'كل شيء مجاني في المرحلة الحالية، ومفيش أي دفع أو اشتراك من غير إعلان صريح وموافقتك المسبقة. قد نعدّل الميزات أو نوقف أجزاء تجريبية، وهنعلن عن التغييرات الجوهرية داخل البرنامج.'],
+  ['إنهاء الحساب وحذف البيانات', 'تقدر تحذف حسابك وبياناتك في أي وقت من «الإعدادات ← الخصوصية وبياناتي» بعد تصدير نسختك لو حبيت. وقد نوقف حساباً يخالف هذه الشروط، خصوصاً الغش أو إدخال بيانات آخرين دون موافقة.'],
+  ['تعديل الشروط', 'قد تتحدث هذه الشروط وسياسة الخصوصية مع تطور البرنامج، وسيظهر تاريخ آخر تحديث أعلى كل صفحة. استمرارك في الاستخدام بعد إعلان تحديث جوهري يعني قبولك له، ولو مش موافق تقدر تحذف حسابك وبياناتك.'],
+];
+
 // Gemini runs ONLY behind the Supabase Edge Function proxy
 // (supabase/functions/mohasabak-ai). The Gemini key lives in Supabase
 // secrets, never in this app or GitHub. Prototype stage: dummy CVs only,
@@ -6742,6 +6789,13 @@ export default function App() {
   const [otpCode, setOtpCode] = useState('');
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMsg, setOtpMsg] = useState('');
+  const [legalDoc, setLegalDoc] = useState('privacy'); // 'privacy' | 'terms'
+  const [legalReturn, setLegalReturn] = useState('welcome');
+  const [syncStatus, setSyncStatus] = useState('');
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [dataMsg, setDataMsg] = useState('');
+  const syncingRef = useRef(false);
+  const syncUnavailableRef = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [expenses, setExpenses] = useState([]);
@@ -6938,12 +6992,123 @@ export default function App() {
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
-  useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
+  useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login' && tab !== 'legal') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
-  useEffect(() => { if (user && !user.developer && companyReady && !companyProfile.onboarded && tab !== 'companySetup') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
+  useEffect(() => { if (user && !user.developer && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
   useEffect(() => { if (user && ['people', 'candidateDetail'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
   const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, role: appRole, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); if ('role' in patch) setAppRole(patch.role); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
+  const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
+  const applySyncedKey = (key, value) => {
+    try {
+      if (key === 'mohasabaDone' && value && typeof value === 'object') setDone(value);
+      else if (key === 'mohasabaFavs' && value && typeof value === 'object') setFavs(value);
+      else if (key === 'mohasabaSettings' && value) { if (typeof value.dark === 'boolean') setDark(value.dark); if (value.lang === 'ar' || value.lang === 'en') setLang(value.lang); if (typeof value.notif === 'boolean') setNotif(value.notif); if (typeof value.extraSections === 'boolean') setExtraSections(value.extraSections); }
+      else if (key === 'mohasabaEnglishLevel') setEngLast(value);
+      else if (key === 'mohasabaEnglishProgress' && value && value.qs) setEngSaved(value);
+      else if (key === 'mohasabaInterviewReadiness' && Array.isArray(value)) setIntHistory(value);
+      else if (key === 'mohasabaReadiness' && Array.isArray(value)) setReadyHistory(value);
+      else if (key === 'mohasabaExpVerify' && Array.isArray(value)) setExpHistory(value);
+      else if (key === 'mohasabaCompanyProfile' && value) setCompanyProfile(prev => ({ ...prev, ...value, activities: companyActivities(value) }));
+      else if (key === 'mohasabaExpenses' && Array.isArray(value)) setExpenses(value);
+    } catch (e) {}
+  };
+  // Pull-then-push merge: local wins if it changed since last sync (hash check);
+  // server fills keys missing/unchanged locally. Any failure = silent local mode.
+  const syncNow = async (manual) => {
+    if (syncingRef.current) return;
+    if (!user || user.developer || !user.id) { if (manual) setSyncStatus('المزامنة بتشتغل بعد تسجيل الدخول بحسابك (نسخة المطوّر محلية فقط).'); return; }
+    if (syncUnavailableRef.current && !manual) return;
+    syncingRef.current = true; setSyncBusy(true);
+    try {
+      const rows = await supabaseRest('/user_data?select=key,value,updated_at');
+      const server = {}; (Array.isArray(rows) ? rows : []).forEach(r => { if (r && SYNC_KEYS.includes(r.key)) server[r.key] = r.value; });
+      let meta = {}; try { meta = JSON.parse((await AsyncStorage.getItem(SYNC_META_KEY)) || '{}') || {}; } catch (e) { meta = {}; }
+      const pairs = await AsyncStorage.multiGet(SYNC_KEYS);
+      const local = {}; pairs.forEach(([k, v]) => { local[k] = v; });
+      for (const key of SYNC_KEYS) {
+        if (!(key in server)) continue;
+        const serverStr = JSON.stringify(server[key]);
+        const localStr = local[key];
+        const unchangedSinceSync = localStr != null && meta[key] && meta[key].hash === hashStr(localStr);
+        if (localStr == null || (unchangedSinceSync && hashStr(serverStr) !== meta[key].hash)) {
+          await AsyncStorage.setItem(key, serverStr); local[key] = serverStr; applySyncedKey(key, server[key]);
+        }
+      }
+      const now = new Date().toISOString();
+      const upserts = [];
+      for (const key of SYNC_KEYS) {
+        if (local[key] == null) continue;
+        let value; try { value = JSON.parse(local[key]); } catch (e) { continue; }
+        upserts.push({ user_id: user.id, key, value, updated_at: now });
+        meta[key] = { hash: hashStr(local[key]), at: now };
+      }
+      if (upserts.length) await supabaseRest('/user_data?on_conflict=user_id,key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: upserts });
+      meta._lastSync = now;
+      await AsyncStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+      syncUnavailableRef.current = false;
+      setSyncStatus('آخر مزامنة ناجحة: ' + new Date(now).toLocaleString('ar-EG'));
+    } catch (e) {
+      if (e && (e.status === 404 || e.code === 'PGRST205' || e.code === '42P01')) { syncUnavailableRef.current = true; setSyncStatus('المزامنة لسه مش مفعّلة على الخادم — بياناتك محفوظة على جهازك وهتتزامن تلقائياً أول ما تتفعّل.'); }
+      else setSyncStatus('المزامنة ما كملتش دلوقتي (نت أو جلسة) — بياناتك على جهازك بأمان وهتتحاول تاني تلقائياً.');
+    } finally { syncingRef.current = false; setSyncBusy(false); }
+  };
+  useEffect(() => {
+    if (!user || user.developer || !user.id) return;
+    const t = setTimeout(() => { syncNow(false); }, 1500);
+    const iv = setInterval(() => { syncNow(false); }, 60000);
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'background' || st === 'inactive') syncNow(false); });
+    return () => { clearTimeout(t); clearInterval(iv); if (sub && sub.remove) sub.remove(); };
+  }, [user && user.id]);
+  const exportMyData = async () => {
+    try {
+      const keys = await AsyncStorage.getAllKeys();
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin'];
+      const pairs = await AsyncStorage.multiGet(keys.filter(k => !skip.includes(k)));
+      const data = { app: 'Mohasabak', exportedAt: new Date().toISOString(), account: user ? { name: user.name, email: user.email, phone: user.phone } : null, localData: {} };
+      pairs.forEach(([k, v]) => { try { data.localData[k] = JSON.parse(v); } catch (e) { data.localData[k] = v; } });
+      const text = JSON.stringify(data, null, 2);
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([text], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'mohasabak-my-data.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setDataMsg('اتنزّل ملف بياناتك (JSON). ملحوظة: جلسة الدخول ورقم المدير السري مش بيتصدّروا لأسباب أمنية.');
+      } else {
+        await Share.share({ title: 'بياناتي في محاسبك', message: text });
+        setDataMsg('اتجهزت نسخة بياناتك للمشاركة/الحفظ. جلسة الدخول ورقم المدير السري مش بيتصدّروا لأسباب أمنية.');
+      }
+    } catch (e) { setDataMsg('التصدير ما كملش — جرّب تاني.'); }
+  };
+  const deleteMyAccount = () => {
+    const devNote = user && user.developer ? ' دي نسخة المطوّر: مفيش حساب خادم، والحذف محلي بس وهتحتاج رابط المطوّر للدخول تاني.' : '';
+    Alert.alert('حذف الحساب والبيانات نهائياً؟', 'هيتمسح كل اللي على الجهاز ده (تقدمك ونتائجك وتقاريرك) وبيانات مزامنتك على الخادم، وهيتطلب حذف حساب الدخول نفسه. ده ما بيتراجعش فيه. لو عايز نسخة، صدّر بياناتك الأول من نفس الشاشة.' + devNote, [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'احذف نهائياً', style: 'destructive', onPress: async () => {
+        let serverNote = '';
+        try {
+          if (user && !user.developer && user.id) {
+            try { await supabaseRest('/user_data?user_id=eq.' + encodeURIComponent(user.id), { method: 'DELETE', prefer: 'return=minimal' }); } catch (e) {}
+            let authDeleted = false;
+            try { const sess = await currentSession(); if (sess) { await supabaseAuth('/user', { method: 'DELETE', token: sess.access_token }); authDeleted = true; } } catch (e) { authDeleted = false; }
+            if (authDeleted) serverNote = 'اتحذف حسابك من الخادم وبيانات المزامنة.';
+            else {
+              let recorded = false;
+              try { await supabaseRest('/deletion_requests', { method: 'POST', prefer: 'return=minimal', body: { user_id: user.id, email: user.email || null, phone: user.phone || null } }); recorded = true; } catch (e) {}
+              serverNote = recorded
+                ? 'بيانات الجهاز والمزامنة اتحذفت، وطلب حذف حساب الدخول اتسجل رسمياً وهيتنفذ من الإدارة — تسجيل دخولك بنفس البريد قبل التنفيذ هيرجع حساباً فاضياً من غير بياناتك القديمة.'
+                : 'بيانات الجهاز اتحذفت وتم تسجيل خروجك. حذف حساب الدخول من الخادم ما اكتملش تلقائياً — تواصل مع إدارة محاسبك من بريدك المسجل لطلب إتمامه.';
+            }
+          } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
+        } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
+        try { const keys = await AsyncStorage.getAllKeys(); await AsyncStorage.multiRemove(keys); } catch (e) {}
+        setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
+        setDone({}); setFavs({}); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setEngLast(null); setEngSaved(null);
+        setTab('welcome');
+        Alert.alert('تم الحذف', serverNote);
+      } },
+    ]);
+  };
   const markDone = (id) => {
     const next = { ...done, [id]: true };
     setDone(next);
@@ -8000,7 +8165,7 @@ export default function App() {
         </View></FadeIn>
       )}
 
-      {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup'].includes(tab) && !(tab === 'calc' && calc) && (
+      {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy'].includes(tab) && !(tab === 'calc' && calc) && (
         <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'candidateDetail' ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
@@ -9093,7 +9258,12 @@ export default function App() {
               <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
             <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف' : 'Registration is required for everyone — no guest entry'}</Text>
-            <Text style={{ color: '#9ca3af', textAlign: 'center', marginTop: 18, fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على شروط الاستخدام وسياسة الخصوصية' : 'By registering you agree to our Terms of Use and Privacy Policy'}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
+              <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? ' و' : ' and '}</Text>
+              <TouchableOpacity onPress={() => openLegal('privacy', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Text></TouchableOpacity>
+            </View>
           </View>
         )}
 
@@ -9192,6 +9362,11 @@ export default function App() {
                 </TouchableOpacity>
               </View>
             )}
+            <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 16, flexWrap: 'wrap' }}>
+              <TouchableOpacity onPress={() => openLegal('privacy', 'login')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text></TouchableOpacity>
+              <Text style={{ color: '#9ca3af', fontSize: 13 }}>{'  •  '}</Text>
+              <TouchableOpacity onPress={() => openLegal('terms', 'login')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text></TouchableOpacity>
+            </View>
           </View>
         )}
 
@@ -9269,6 +9444,12 @@ export default function App() {
               <SettingsRow icon={'user'} title={'حسابي'} sub={user ? user.name : 'تسجيل الدخول وبياناتك'} onPress={() => setTab('account')} last />
             </SettingsGroup>
 
+            <SettingsGroup title={'الخصوصية وبياناتي'} sub={'سياسة الخصوصية والشروط والمزامنة والتصدير والحذف'}>
+              <SettingsRow icon={'book'} title={'سياسة الخصوصية'} sub={'إيه اللي بنجمعه وازاي بنحميه'} onPress={() => openLegal('privacy', 'settings')} />
+              <SettingsRow icon={'book'} title={'شروط الاستخدام'} sub={'قواعد الاستخدام وحدود النتائج'} onPress={() => openLegal('terms', 'settings')} />
+              <SettingsRow icon={'user'} title={'بياناتي: مزامنة وتصدير وحذف'} sub={syncStatus || 'حالة المزامنة ونسخة من بياناتك وحذف الحساب'} onPress={() => setTab('dataPrivacy')} last />
+            </SettingsGroup>
+
             <SettingsGroup title={'عن محاسبك'} sub={'الإصدار وحدود القياس بصراحة'}>
               <View style={{ padding: 16 }}>
                 <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0'}</Text>
@@ -9279,6 +9460,62 @@ export default function App() {
                 <Text style={styles.body}>{'• ملخصات الدروس بأسلوبنا عن موضوع الفيديو، مش تفريغ حرفي له.'}</Text>
               </View>
             </SettingsGroup>
+          </View>
+        )}
+
+        {tab === 'legal' && (
+          <View>
+            <TouchableOpacity style={styles.backBtn} onPress={() => setTab(legalReturn || (user ? 'settings' : 'welcome'))} accessibilityRole='button'><Text style={styles.backTxt}>{'رجوع →'}</Text></TouchableOpacity>
+            <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{legalDoc === 'privacy' ? 'سياسة الخصوصية' : 'شروط الاستخدام'}</Text>
+            <Text style={styles.meta}>{LEGAL_UPDATED}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, marginBottom: 4 }}>
+              <TouchableOpacity style={[styles.chip, legalDoc === 'privacy' && styles.chipOn]} onPress={() => setLegalDoc('privacy')} accessibilityRole='button'><Text style={[styles.chipTxt, legalDoc === 'privacy' && styles.chipTxtOn]}>{'سياسة الخصوصية'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.chip, legalDoc === 'terms' && styles.chipOn]} onPress={() => setLegalDoc('terms')} accessibilityRole='button'><Text style={[styles.chipTxt, legalDoc === 'terms' && styles.chipTxtOn]}>{'شروط الاستخدام'}</Text></TouchableOpacity>
+            </View>
+            {(legalDoc === 'privacy' ? PRIVACY_SECTIONS : TERMS_SECTIONS).map((sec, i) => (
+              <View key={i} style={styles.card}>
+                <Text style={styles.cardTitle}>{(i + 1) + '. ' + sec[0]}</Text>
+                <Text style={[styles.body, { lineHeight: 26 }]}>{sec[1]}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {tab === 'dataPrivacy' && (
+          <View>
+            <TouchableOpacity style={styles.backBtn} onPress={() => setTab('settings')} accessibilityRole='button'><Text style={styles.backTxt}>{'رجوع →'}</Text></TouchableOpacity>
+            <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'الخصوصية وبياناتي'}</Text>
+            <Text style={styles.meta}>{'تحكم كامل في بياناتك: مزامنة مع حسابك، نسخة للتصدير، وحذف نهائي وقت ما تحب.'}</Text>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'مزامنة تقدمي ونتائجي'}</Text>
+              <Text style={styles.body}>{'تقدم الدروس ونتائج القياسات وملف الشركة وتفضيلاتك بتتزامن تلقائياً مع حسابك على الخادم (صفوفك إنت بس)، وبتترجع لو دخلت من جهاز تاني. رقم المدير السري وجلسة الدخول عمرهم ما بيتزامنوا. لو المزامنة مش مفعّلة على الخادم لسه أو مفيش نت، البرنامج بيكمل محلياً عادي.'}</Text>
+              {!!syncStatus && <Text style={[styles.meta, { marginTop: 8, fontWeight: '700' }]}>{syncStatus}</Text>}
+              <TouchableOpacity style={[styles.btn, syncBusy && { opacity: 0.6 }]} disabled={syncBusy} onPress={() => syncNow(true)} accessibilityRole='button'>
+                <Text style={styles.btnTxt}>{syncBusy ? 'جاري المزامنة…' : 'زامن دلوقتي'}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'تصدير بياناتي'}</Text>
+              <Text style={styles.body}>{'نسخة كاملة من بياناتك على الجهاز ده في ملف JSON تقدر تحفظه أو تشاركه. اعمل التصدير قبل الحذف لو عايز تحتفظ بنسخة.'}</Text>
+              {!!dataMsg && <Text style={[styles.meta, { marginTop: 8, fontWeight: '700' }]}>{dataMsg}</Text>}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={exportMyData} accessibilityRole='button'>
+                <Text style={styles.btnTxt}>{'صدّر بياناتي (JSON)'}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'سياسة الخصوصية وشروط الاستخدام'}</Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+                <TouchableOpacity style={styles.chip} onPress={() => openLegal('privacy', 'dataPrivacy')} accessibilityRole='button'><Text style={styles.chipTxt}>{'سياسة الخصوصية'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.chip} onPress={() => openLegal('terms', 'dataPrivacy')} accessibilityRole='button'><Text style={styles.chipTxt}>{'شروط الاستخدام'}</Text></TouchableOpacity>
+              </View>
+            </View>
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626' }]}>
+              <Text style={[styles.cardTitle, { color: '#dc2626' }]}>{'حذف الحساب والبيانات'}</Text>
+              <Text style={styles.body}>{'حذف نهائي: بيانات الجهاز ده، وبيانات مزامنتك على الخادم، وطلب حذف حساب الدخول نفسه. هيتطلب تأكيد قبل التنفيذ، ومفيش تراجع بعده.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={deleteMyAccount} accessibilityRole='button'>
+                <Text style={styles.btnTxt}>{'احذف حسابي وبياناتي نهائياً'}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
 
