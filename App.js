@@ -176,7 +176,7 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // source of truth on-device: if the table is not applied yet, the user is
 // offline, or anything fails, sync silently does nothing and the app keeps
 // working exactly as before. Session tokens and the manager PIN NEVER sync.
-const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaTeamRoster', 'mohasabaTeamResults'];
+const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaMistakes'];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
 const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
 async function currentSession() {
@@ -6828,6 +6828,187 @@ function docTaskScore(answers) {
   };
 }
 
+
+// ---- المدرب الشخصي من الأخطاء + مساعد إعداد الشركة (v70) ----
+// Coach: wrong answers ONLY from learning exercises, the general exam and
+// the English test. The timed hiring test is never recorded here and its
+// answers are never revealed. Server-mode general exam has no answer key on
+// device, so nothing is recorded from it either (correct stays unknown).
+// Optional AI explanation goes through the Supabase proxy only (mode:'coach',
+// question text only — no name, no CV) and any failure/new number falls back
+// to the stored why text. Diagnostic only, thresholds uncalibrated.
+const COACH_TOPICS = [
+  { key: 'vat', label: 'ضريبة القيمة المضافة والزكاة', lessonId: 'l13', re: /ضريب|زكاة|VAT|ZATCA|استقطاع/ },
+  { key: 'bank', label: 'التسويات البنكية والخزينة', lessonId: 'l15', re: /تسوية بنكية|كشف البنك|شيك|إيداع بالطريق|خزينة/ },
+  { key: 'depreciation', label: 'الإهلاك والأصول الثابتة', lessonId: 'l9', re: /إهلاك|مجمع|قيمة دفترية|أصل ثابت/ },
+  { key: 'inventory', label: 'المخزون وتكلفة البضاعة', lessonId: 'l10', re: /مخزون|تكلفة البضاعة|دوران المخزون|جرد/ },
+  { key: 'accruals', label: 'المستحقات والمقدمات', lessonId: 'l11', re: /مستحق|مقدم|استحقاق|تأمين مقدم/ },
+  { key: 'payroll', label: 'الرواتب والتأمينات', lessonId: 'l14', re: /راتب|رواتب|تأمينات|صافي الراتب/ },
+  { key: 'breakeven', label: 'نقطة التعادل وهامش المساهمة', lessonId: 'l17', re: /تعادل|هامش مساهمة|هامش الربح|هامش أمان/ },
+  { key: 'ratios', label: 'النسب المالية والتحليل', lessonId: 'l16', re: /نسبة|تداول|تحصيل|عائد على|مديونية|رأس المال العامل/ },
+  { key: 'trial', label: 'ميزان المراجعة والترحيل', lessonId: 'l5', re: /ميزان|ترحيل|دفتر الأستاذ/ },
+  { key: 'costs', label: 'محاسبة التكاليف والانحرافات', lessonId: 'l25', re: /انحراف|معيارية|تكاليف|تكلفة منتج|وحدات معادلة|ABC/ },
+  { key: 'companies', label: 'محاسبة الشركات', lessonId: 'l30', re: /توزيع|احتياطي|أسهم|سند|علاوة إصدار|أرباح مبقاة/ },
+  { key: 'audit', label: 'المراجعة والرقابة الداخلية', lessonId: 'l33', re: /مراجع|رقابة|غش|فصل مهام/ },
+  { key: 'statements', label: 'القوائم المالية', lessonId: 'l6', re: /قائمة|مركز مالي|تدفقات|صافي الربح|مجمل الربح|حقوق الملكية/ },
+  { key: 'basics', label: 'الأساسيات والقيود', lessonId: 'l1', re: /مدين|دائن|قيد|معادلة محاسبية|أصول|خصوم/ },
+];
+const COACH_SOURCE_AR = { lesson: 'تمرين درس', exam: 'قياس المستوى العام', english: 'قياس الإنجليزية', practice: 'تدريب المدرب' };
+function coachTopicFor(entry) {
+  const e = entry || {};
+  if (e.source === 'english' || e.section) {
+    const sec = e.section || 'grammar';
+    return { key: 'eng-' + sec, label: 'إنجليزية: ' + (ENG_SECTION_AR[sec] || sec), lessonId: null };
+  }
+  if (e.lessonId && String(e.lessonId).startsWith('c')) return { key: 'cma', label: 'مراجعة CMA', lessonId: e.lessonId };
+  const text = String(e.q || '') + ' ' + String(e.why || '');
+  const hit = COACH_TOPICS.find(x => x.re.test(text));
+  if (hit) return { key: hit.key, label: hit.label, lessonId: e.lessonId || hit.lessonId };
+  const lesson = LESSONS.find(l => l.id === e.lessonId);
+  return { key: 'basics', label: lesson ? lesson.title : 'الأساسيات والقيود', lessonId: e.lessonId || 'l1' };
+}
+function mergeMistakes(list, entries) {
+  const out = (Array.isArray(list) ? list : []).slice();
+  (Array.isArray(entries) ? entries : [entries]).forEach(raw => {
+    if (!raw || !raw.q) return;
+    const topic = coachTopicFor(raw);
+    const id = (raw.source || 'lesson') + '|' + String(raw.q).replace(/\s+/g, ' ').trim().slice(0, 220);
+    const at = out.findIndex(m => m.id === id);
+    const entry = {
+      id, source: raw.source || 'lesson', q: String(raw.q).slice(0, 600),
+      chosen: String(raw.chosen || '').slice(0, 300), right: String(raw.right || '').slice(0, 300),
+      why: String(raw.why || '').slice(0, 500), topicKey: topic.key, topicLabel: topic.label,
+      lessonId: topic.lessonId, section: raw.section || null, level: raw.level || null,
+      count: 1, mastered: false, firstAt: new Date().toISOString(), lastAt: new Date().toISOString(),
+    };
+    if (at >= 0) out[at] = { ...out[at], ...entry, count: (out[at].count || 1) + 1, firstAt: out[at].firstAt || entry.firstAt, mastered: false };
+    else out.push(entry);
+  });
+  return out.slice(-300);
+}
+function coachGroups(list) {
+  const map = {};
+  (Array.isArray(list) ? list : []).filter(m => m && !m.mastered).forEach(m => {
+    if (!map[m.topicKey]) map[m.topicKey] = { key: m.topicKey, label: m.topicLabel, lessonId: m.lessonId, items: [], wrongs: 0, lastAt: '' };
+    map[m.topicKey].items.push(m);
+    map[m.topicKey].wrongs += (m.count || 1);
+    if ((m.lastAt || '') > map[m.topicKey].lastAt) map[m.topicKey].lastAt = m.lastAt || '';
+  });
+  return Object.values(map).sort((a, b) => (b.wrongs - a.wrongs) || String(b.lastAt).localeCompare(String(a.lastAt)));
+}
+function coachDailyPlan(list) {
+  const groups = coachGroups(list).slice(0, 3);
+  return groups.map((g, i) => {
+    const lesson = LESSONS.concat(CMA_LESSONS).find(l => l.id === g.lessonId) || null;
+    return {
+      topicKey: g.key, label: g.label, wrongs: g.wrongs, lesson,
+      minutes: i === 0 ? 20 : 12, practiceCount: 5,
+      step: 'راجع ' + g.items.length + ' غلطة محفوظة، اقرأ الدرس المرتبط، ثم حل 5 أسئلة مشابهة من بنك البرنامج ومولّداته.',
+    };
+  });
+}
+function coachPracticeQuestions(topicKey, count) {
+  const n = count || 5;
+  if (String(topicKey).startsWith('eng-')) {
+    const sec = String(topicKey).slice(4);
+    return shuffle(ENG_BANK.filter(q => q[1] === sec)).slice(0, n).map(q => {
+      const opts = shuffle(q[3].map((text, i) => ({ text, ok: i === q[4] })));
+      return { q: q[2], options: opts.map(o => o.text), answer: opts.findIndex(o => o.ok), why: q[5], section: sec, level: q[0] };
+    });
+  }
+  if (topicKey === 'cma') return Array.from({ length: n }, () => genCmaQuestion());
+  const pool = ENTRIES.concat(QUIZ).concat(LESSON_QS);
+  const matched = shuffle(pool.filter(q => coachTopicFor({ q: q.q, why: q.why }).key === topicKey));
+  const out = [];
+  const seen = new Set();
+  matched.forEach(q => { if (out.length < n && !seen.has(q.q)) { seen.add(q.q); out.push(shuffleQ(q)); } });
+  let guard = 0;
+  while (out.length < n && guard < 60) {
+    guard++;
+    const g = genQuestionsUnique(1)[0];
+    if (!g || seen.has(g.q)) continue;
+    if (coachTopicFor(g).key !== topicKey && out.length >= 2) continue;
+    seen.add(g.q); out.push(g);
+  }
+  return out.slice(0, n);
+}
+function coachProgress(list) {
+  const all = Array.isArray(list) ? list : [];
+  const mastered = all.filter(m => m.mastered).length;
+  const active = all.length - mastered;
+  const last = all.slice().sort((a, b) => String(b.lastAt || '').localeCompare(String(a.lastAt || '')))[0] || null;
+  const days = last ? Math.floor((Date.now() - new Date(last.lastAt).getTime()) / 86400000) : null;
+  return { total: all.length, mastered, active, lastAt: last ? last.lastAt : null, daysSince: days, remeasureDue: active > 0 && days !== null && days >= 7 };
+}
+async function aiProxyText(mode, text) {
+  let token = '';
+  try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
+  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+  try {
+    const res = await fetch(AI_PROXY_URL, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, text: String(text || '').slice(0, 4000), prototype: true }),
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data || typeof data.text !== 'string') throw new Error('proxy-' + res.status);
+    const out = data.text.trim().slice(0, 1500);
+    if (out.length < 20 || /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(out)) throw new Error('ai-text-rejected');
+    // No invented numbers: every number must already exist in the source text.
+    const allowed = {};
+    reportNumbers(text).forEach(x => { allowed[x] = (allowed[x] || 0) + 1; });
+    for (const x of reportNumbers(out)) { if (!allowed[x]) throw new Error('ai-new-number'); allowed[x]--; }
+    return out;
+  } finally { if (timer) clearTimeout(timer); }
+}
+// Setup assistant: deterministic rules in code are the authority. Optional AI
+// note via proxy (sector/size/systems/pain only, no company name) is shown
+// labelled and never saves anything; the manager edits and approves first.
+const SETUP_PAINS = [
+  { key: 'inventory', label: 'عجز مخزون وجرد وصلاحية', topic: 'inventory', role: 'stockController' },
+  { key: 'closing', label: 'إقفال شهري متأخر وفروق', topic: 'closing', role: 'chief' },
+  { key: 'tax', label: 'ضرائب وفاتورة إلكترونية', topic: 'tax', role: 'tax' },
+  { key: 'treasury', label: 'سيولة وتحصيل وتسويات بنكية', topic: 'treasury', role: 'treasury' },
+  { key: 'costs', label: 'تكاليف وهامش ربح غير واضح', topic: 'costs', role: 'cost' },
+  { key: 'branches', label: 'فروع وإيداعات ونقاط بيع', topic: 'branches', role: 'cost' },
+];
+function setupSuggest(a) {
+  const ans = a || {};
+  const sec = companySector(ans.sector || 'retail');
+  const acts = COMPANY_INDUSTRIES.filter(x => x.sector === sec.key);
+  const activities = (ans.activities && ans.activities.length ? ans.activities : acts.slice(0, 1).map(x => ({ industry: x.name, sector: x.sector }))).slice(0, COMPANY_MAX_ACTIVITIES);
+  const size = companySizeRange(ans.size); const branches = companyBranchesRange(ans.branches);
+  const large = ['201–500 موظف', '501–1,000 موظف', 'أكثر من 1,000 موظف'].includes(size) || ['11–25 فرعاً', '26–50 فرعاً', '51–100 فرع', 'أكثر من 100 فرع'].includes(branches);
+  const small = ['1–10 موظفين', '11–50 موظفاً'].includes(size) && ['فرع واحد', '2–5 فروع'].includes(branches);
+  const pains = (ans.pains || []).map(k => SETUP_PAINS.find(x => x.key === k)).filter(Boolean).slice(0, 2);
+  let roleKey = sec.role;
+  if (large || activities.length >= 3) roleKey = 'acctMgr';
+  else if (pains.length) roleKey = pains[0].role;
+  else if (small && (sec.key === 'retail' || sec.key === 'trading')) roleKey = 'fin';
+  if (large && pains.length && pains[0].key === 'closing') roleKey = 'chief';
+  const years = large ? '7 سنوات' : small ? '3 سنوات' : '5 سنوات';
+  const systems = Array.from(new Set((ans.systems || []).filter(x => x && x !== 'Excel'))).slice(0, 6);
+  const criteriaSystems = systems.slice(0, 2);
+  const criteriaTopics = pains.map(x => x.topic).filter((v, i, arr) => arr.indexOf(v) === i).slice(0, Math.max(0, 3 - criteriaSystems.length));
+  const total = expQuestionCount(roleKey);
+  const critCount = criteriaSystems.length + criteriaTopics.length;
+  const blueprint = critCount
+    ? 'نواة ثابتة 60% (' + Math.round(total * 0.6) + ' سؤالاً) + أنشطة الشركة 20% (' + Math.round(total * 0.2) + ') + معايير مدير 20% (' + Math.round(total * 0.2) + '، بحد أقصى 3 معايير) من إجمالي ' + total + ' سؤالاً بوقت. درجتان منفصلتان: اتساق خبرة وملاءمة شركة.'
+    : 'نواة ثابتة 80% + أنشطة الشركة 20% من إجمالي ' + total + ' سؤالاً بوقت، لأن لا معايير إضافية مختارة فلا يسهل الاختبار.';
+  return {
+    activities, size, branches, systems, roleKey,
+    roleName: (EXP_ROLES.find(r => r.key === roleKey) || {}).name || roleKey,
+    altRoles: Array.from(new Set([roleKey].concat(sec.alt || []).concat(pains.map(x => x.role)).concat(['fin', 'cost', 'chief']))),
+    years, criteriaSystems, criteriaTopics,
+    docTask: pains.some(x => x.key === 'treasury' || x.key === 'closing'),
+    blueprint,
+    why: 'اقتراح بقواعد ثابتة من إجاباتك: قطاع ' + sec.name + '، حجم ' + size + '، فروع ' + branches + (pains.length ? '، وألمك الأكبر: ' + pains.map(x => x.label).join(' + ') : '') + '. راجع وعدّل قبل الحفظ — لا شيء يُحفظ تلقائياً.',
+  };
+}
+
 // ---- كاتب تقرير المدير (v68): قالب في الكود من الدرجات والادعاءات فقط ----
 // Template text built only from computed scores/claims. Optional AI polish via
 // the existing Supabase proxy (mode:'report'); the polished text is accepted
@@ -7345,6 +7526,10 @@ export default function App() {
   const [smartEmp, setSmartEmp] = useState('ceo');
   const saveSmart = (next) => { setSmart(next); AsyncStorage.setItem('mohasabaSmartCompany', JSON.stringify(next)); };
   const [lessonEx, setLessonEx] = useState(null);
+  const [mistakes, setMistakes] = useState([]);
+  const [coachPractice, setCoachPractice] = useState(null);
+  const [coachAi, setCoachAi] = useState({});
+  const [setupWiz, setSetupWiz] = useState(null); // {step, answers, suggestion, aiNote, aiBusy, msg} — nothing saved before manager approval
   // Current screen identity: calculator detail is a sub-screen of the calc list.
   const screenKey = tab === 'calc' && calc ? 'calc:' + calc : tab;
   const isListScreen = LIST_SCREENS.includes(screenKey);
@@ -7468,6 +7653,7 @@ export default function App() {
     AsyncStorage.getItem('mohasabaCalibration').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setCalibRegister(d.filter(r => r && r.code)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaTeamRoster').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamRoster(d.filter(e => e && e.id && e.name && e.inviteCode)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaTeamResults').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamResults(d.filter(r => r && r.resultId)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaMistakes').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setMistakes(d.filter(m => m && m.id && m.q)); } catch (e) {} } });
     // Invite link: remember the employee identity on this device, prefill
     // registration + measurement, then strip it from the address bar.
     (async () => {
@@ -7512,6 +7698,7 @@ export default function App() {
       else if (key === 'mohasabaCalibration' && Array.isArray(value)) setCalibRegister(value.filter(r => r && r.code));
       else if (key === 'mohasabaTeamRoster' && Array.isArray(value)) setTeamRoster(value.filter(e => e && e.id && e.name && e.inviteCode));
       else if (key === 'mohasabaTeamResults' && Array.isArray(value)) setTeamResults(value.filter(r => r && r.resultId));
+      else if (key === 'mohasabaMistakes' && Array.isArray(value)) setMistakes(value.filter(m => m && m.id && m.q));
     } catch (e) {}
   };
   // Pull-then-push merge: local wins if it changed since last sync (hash check);
@@ -7604,7 +7791,7 @@ export default function App() {
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const keys = await AsyncStorage.getAllKeys(); await AsyncStorage.multiRemove(keys); } catch (e) {}
         setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
-        setDone({}); setFavs({}); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
+        setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
         Alert.alert('تم الحذف', serverNote);
       } },
@@ -7620,6 +7807,69 @@ export default function App() {
     const next = { ...favs, [id]: !favs[id] };
     setFavs(next);
     AsyncStorage.setItem('mohasabaFavs', JSON.stringify(next));
+  };
+  const recordMistakes = (entries) => {
+    if (!entries || !entries.length) return;
+    setMistakes(prev => { const next = mergeMistakes(prev, entries); AsyncStorage.setItem('mohasabaMistakes', JSON.stringify(next)); return next; });
+  };
+  const markMistakeMastered = (id, mastered) => {
+    setMistakes(prev => { const next = prev.map(m => m.id === id ? { ...m, mastered: !!mastered } : m); AsyncStorage.setItem('mohasabaMistakes', JSON.stringify(next)); return next; });
+  };
+  const startCoachPractice = (topicKey) => {
+    const qs = coachPracticeQuestions(topicKey, 5);
+    if (!qs.length) { Alert.alert('لا أسئلة مشابهة', 'لا توجد أسئلة مشابهة جاهزة لهذا الموضوع الآن. راجع الدرس المرتبط أولاً.'); return; }
+    setCoachPractice({ topicKey, qs, idx: 0, picked: null, score: 0, done: false });
+    setTab('coach');
+  };
+  const answerCoachPractice = (i) => {
+    if (!coachPractice || coachPractice.done || coachPractice.picked !== null) return;
+    const ex = coachPractice.qs[coachPractice.idx];
+    const correct = i === ex.answer;
+    if (!correct) recordMistakes([{ source: 'practice', q: ex.q, chosen: ex.options[i], right: ex.options[ex.answer], why: ex.why || '', section: ex.section || null, level: ex.level || null }]);
+    setCoachPractice({ ...coachPractice, picked: i, score: coachPractice.score + (correct ? 1 : 0) });
+  };
+  const nextCoachPractice = () => {
+    if (!coachPractice || coachPractice.picked === null) return;
+    if (coachPractice.idx + 1 < coachPractice.qs.length) setCoachPractice({ ...coachPractice, idx: coachPractice.idx + 1, picked: null });
+    else setCoachPractice({ ...coachPractice, done: true, picked: null });
+  };
+  const explainMistakeAi = async (m) => {
+    if (coachAi[m.id] && coachAi[m.id].busy) return;
+    setCoachAi(prev => ({ ...prev, [m.id]: { busy: true } }));
+    const source = 'السؤال: ' + m.q + '\nإجابتي الخاطئة: ' + m.chosen + '\nالإجابة الصحيحة: ' + m.right + '\nالشرح المحفوظ: ' + (m.why || 'لا شرح محفوظ');
+    try {
+      const text = await aiProxyText('coach', source);
+      setCoachAi(prev => ({ ...prev, [m.id]: { busy: false, text, source: 'شرح ذكاء اصطناعي عبر الخادم الوسيط — راجعه مع الشرح المحفوظ' } }));
+    } catch (e) {
+      setCoachAi(prev => ({ ...prev, [m.id]: { busy: false, text: m.why || 'راجع الدرس المرتبط ثم حل أسئلة مشابهة.', source: 'الشرح المحفوظ في البرنامج (تعذر شرح الذكاء الاصطناعي الآن)' } }));
+    }
+  };
+  const openSetupWizard = () => {
+    const acts = companyActivities(companyProfile);
+    setSetupWiz({ step: 1, answers: { sector: acts.length ? acts[0].sector : 'retail', activities: acts, size: companySizeRange(companyProfile.size), branches: companyBranchesRange(companyProfile.branches), systems: (companyProfile.systems || []).filter(x => x !== 'Excel'), pains: [] }, suggestion: null, aiNote: '', aiBusy: false, msg: '' });
+    setTab('company');
+  };
+  const setupAiNote = async () => {
+    if (!setupWiz || !setupWiz.suggestion || setupWiz.aiBusy) return;
+    const s = setupWiz.suggestion;
+    setSetupWiz({ ...setupWiz, aiBusy: true, msg: '' });
+    const source = 'قطاع: ' + companySector(setupWiz.answers.sector).name + '، حجم: ' + s.size + '، فروع: ' + s.branches + '، أنظمة: ' + (s.systems.join(' + ') || 'غير محددة') + '، الدور المقترح: ' + s.roleName + ' خبرة ' + s.years + '، مخطط الاختبار: ' + s.blueprint;
+    try {
+      const text = await aiProxyText('setup', source);
+      setSetupWiz(prev => prev ? { ...prev, aiBusy: false, aiNote: text } : prev);
+    } catch (e) {
+      setSetupWiz(prev => prev ? { ...prev, aiBusy: false, msg: 'تعذر اقتراح الذكاء الاصطناعي الآن — الاقتراح الثابت بالقواعد أعلاه هو المعتمد للمراجعة.' } : prev);
+    }
+  };
+  const approveSetupWizard = () => {
+    if (!setupWiz || !setupWiz.suggestion) return;
+    const s = setupWiz.suggestion;
+    if (!s.activities.length) { Alert.alert('اختر نشاطاً', 'اختر نشاطاً واحداً على الأقل قبل اعتماد الإعداد.'); return; }
+    saveCompanyProfile({ ...companyActivitiesPatch(s.activities), size: s.size, branches: s.branches, systems: s.systems, erp: ['SAP', 'Oracle', 'Odoo'].find(x => s.systems.includes(x)) || companyProfile.erp });
+    setExpRole(s.roleKey);
+    setExpProfile(prev => ({ ...prev, years: s.years, criteriaSystems: s.criteriaSystems, criteriaTopics: s.criteriaTopics, docTask: !!s.docTask, erp: ['SAP', 'Oracle', 'Odoo'].find(x => s.systems.includes(x)) || prev.erp }));
+    setSetupWiz(null);
+    Alert.alert('تم اعتماد الإعداد', 'اتحفظ ملف الشركة والدور المقترح ومعايير المدير. تقدر تعدل أي حاجة بعد كده من ملف الشركة أو شاشة التقييم قبل بدء أي اختبار.');
   };
   const startExam = async () => {
     // Server exam first (bank+generators+scoring on Supabase, no answer key
@@ -7688,6 +7938,7 @@ export default function App() {
       return;
     }
     const correct = examPicked === ex.answer;
+    if (!correct) recordMistakes([{ source: 'exam', q: ex.q, chosen: ex.options[examPicked], right: ex.options[ex.answer], why: ex.why || '', lessonId: ex.lessonId || null }]);
     const results = exam.results.concat([{ q: ex.q, chosen: ex.options[examPicked], right: ex.options[ex.answer], why: ex.why || '', correct }]);
     setExamPicked(null);
     if (exam.idx + 1 < exam.qs.length) setExam({ ...exam, idx: exam.idx + 1, score: exam.score + (correct ? 1 : 0), results });
@@ -7796,6 +8047,7 @@ export default function App() {
       return { level: ex.level, section: ex.section, q: ex.q, audio: ex.audio, chosen: picked === null ? 'بدون إجابة' : ex.options[picked], right: ex.options[ex.answer], why: ex.why, correct: picked === ex.answer };
     });
     const score = results.filter(r => r.correct).length;
+    recordMistakes(results.filter(r => !r.correct).map(r => ({ source: 'english', q: r.q, chosen: r.chosen, right: r.right, why: r.why || '', section: r.section, level: r.level })));
     let cefr = 'A1';
     for (const level of ENG_LEVELS) {
       const inLevel = results.filter(r => r.level === level);
@@ -7855,6 +8107,7 @@ export default function App() {
     const ex = lessonEx.qs[lessonEx.idx];
     const i = lessonEx.picked;
     const correct = i === ex.answer;
+    if (!correct) recordMistakes([{ source: 'lesson', q: ex.q, chosen: ex.options[i], right: ex.options[ex.answer], why: ex.why || '', lessonId: lessonEx.lessonId || null }]);
     const results = lessonEx.results.concat([{ q: ex.q, chosen: ex.options[i], right: ex.options[ex.answer], why: ex.why || '', correct }]);
     if (lessonEx.idx + 1 < lessonEx.qs.length) setLessonEx({ ...lessonEx, idx: lessonEx.idx + 1, score: lessonEx.score + (correct ? 1 : 0), results, picked: null });
     else { setLessonEx({ ...lessonEx, score: lessonEx.score + (correct ? 1 : 0), results, done: true, picked: null }); if (lessonEx.lessonId) markDone(lessonEx.lessonId); }
@@ -9358,6 +9611,105 @@ export default function App() {
       {tab === 'company' && (() => { const rec = companyRecommendation(companyProfile); const sec = rec.sector; return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'ملف الشركة'}</Text>
+
+          {!setupWiz && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+              <Text style={styles.cardTitle}>{'مساعد إعداد الشركة والوظيفة'}</Text>
+              <Text style={styles.body}>{'جاوب عن القطاع والحجم والأنظمة وأكبر ألم عندك، وهنقترح الأنشطة والدور وسنوات الخبرة ومعايير المدير ومخطط الاختبار. تراجع وتعدّل وتعتمد بنفسك — لا شيء يُحفظ قبل اعتمادك.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={openSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ مساعد الإعداد'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {setupWiz && (() => {
+            const a = setupWiz.answers; const s = setupWiz.suggestion;
+            const setAns = (patch) => setSetupWiz({ ...setupWiz, answers: { ...a, ...patch }, suggestion: null, aiNote: '', msg: '' });
+            const setSug = (patch) => setSetupWiz({ ...setupWiz, suggestion: { ...s, ...patch } });
+            const chipRow = (options, isOn, onPick) => (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                {options.map(o => { const on = isOn(o); return (
+                  <TouchableOpacity key={o.value} style={[styles.chip, on && styles.chipActive]} onPress={() => onPick(o)} accessibilityRole='button'>
+                    <Text style={[styles.chipTxt, on && styles.chipTxtActive]}>{(on ? '● ' : '○ ') + o.label}</Text>
+                  </TouchableOpacity>); })}
+              </View>
+            );
+            return (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+              <Text style={styles.cardTitle}>{'مساعد إعداد الشركة والوظيفة — خطوة ' + setupWiz.step + ' من 3'}</Text>
+              <Text style={styles.meta}>{'إجاباتك هنا مؤقتة. الحفظ بيحصل بس لما تدوس «اعتماد وحفظ الإعداد» في آخر خطوة.'}</Text>
+              {setupWiz.step === 1 && (
+                <View>
+                  <Text style={styles.stepTitle}>{'قطاع شركتك الأقرب؟'}</Text>
+                  {chipRow(COMPANY_SECTORS.map(x => ({ value: x.key, label: x.name })), o => a.sector === o.value, o => setAns({ sector: o.value, activities: COMPANY_INDUSTRIES.filter(x => x.sector === o.value).slice(0, 1).map(x => ({ industry: x.name, sector: x.sector })) }))}
+                  <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'أنشطتها بالضبط (واحد لأربعة)'}</Text>
+                  {chipRow(COMPANY_INDUSTRIES.map(x => ({ value: x.name, label: x.name, sector: x.sector })), o => a.activities.some(x => x.industry === o.value), o => {
+                    const on = a.activities.some(x => x.industry === o.value);
+                    if (!on && a.activities.length >= COMPANY_MAX_ACTIVITIES) { Alert.alert('الحد الأقصى 4 أنشطة', 'كل نشاط لازم ياخد سؤالاً على الأقل في الاختبار، فالحد الأقصى أربعة.'); return; }
+                    setAns({ activities: on ? a.activities.filter(x => x.industry !== o.value) : a.activities.concat([{ industry: o.value, sector: o.sector }]) });
+                  })}
+                  <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'حجم الشركة والفروع'}</Text>
+                  {chipRow(COMPANY_SIZE_RANGES.map(v => ({ value: v, label: v })), o => a.size === o.value, o => setAns({ size: o.value }))}
+                  {chipRow(COMPANY_BRANCH_RANGES.map(v => ({ value: v, label: v })), o => a.branches === o.value, o => setAns({ branches: o.value }))}
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: a.activities.length ? '#0f766e' : '#9ca3af' }]} onPress={() => { if (!a.activities.length) { Alert.alert('اختر نشاطاً', 'اختر نشاطاً واحداً على الأقل عشان نكمل.'); return; } setSetupWiz({ ...setupWiz, step: 2 }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'التالي: الأنظمة والألم'}</Text></TouchableOpacity>
+                </View>
+              )}
+              {setupWiz.step === 2 && (
+                <View>
+                  <Text style={styles.stepTitle}>{'الأنظمة المستخدمة فعلاً'}</Text>
+                  <Text style={styles.meta}>{'إكسل الأساسي مفترض ومش معيار. اختر أنظمة شركتك الحقيقية بس، لأن المعيار المختار معناه أسئلة عنه.'}</Text>
+                  {chipRow(COMPANY_SYSTEMS.map(v => ({ value: v, label: v })), o => a.systems.includes(o.value), o => setAns({ systems: a.systems.includes(o.value) ? a.systems.filter(x => x !== o.value) : a.systems.concat([o.value]) }))}
+                  <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'أكبر ألم عندك دلوقتي؟ (واحد أو اتنين)'}</Text>
+                  {chipRow(SETUP_PAINS.map(x => ({ value: x.key, label: x.label })), o => a.pains.includes(o.value), o => {
+                    const on = a.pains.includes(o.value);
+                    if (!on && a.pains.length >= 2) { Alert.alert('اختر اتنين بالكتير', 'ركّز على أكبر ألمين عشان المعايير ما تتشتتش.'); return; }
+                    setAns({ pains: on ? a.pains.filter(x => x !== o.value) : a.pains.concat([o.value]) });
+                  })}
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                    <TouchableOpacity style={[styles.btnGhost, { flex: 1 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 1 })}><Text style={styles.btnGhostTxt}>{'رجوع'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#0f766e', marginTop: 0 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 3, suggestion: setupSuggest(a), aiNote: '', msg: '' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعرض الاقتراح للمراجعة'}</Text></TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              {setupWiz.step === 3 && s && (
+                <View>
+                  <Text style={styles.stepTitle}>{'الاقتراح — عدّل أي حاجة قبل الاعتماد'}</Text>
+                  <Text style={styles.body}>{s.why}</Text>
+                  <Text style={[styles.body, { fontWeight: '800' }]}>{'الأنشطة: ' + s.activities.map(x => x.industry).join(' + ')}</Text>
+                  <Text style={styles.body}>{'الحجم: ' + s.size + ' • الفروع: ' + s.branches + ' • الأنظمة: ' + (s.systems.join(' + ') || 'غير محددة')}</Text>
+                  <Text style={[styles.stepTitle, { marginTop: 12 }]}>{'الدور المقترح'}</Text>
+                  {chipRow(s.altRoles.map(k => ({ value: k, label: (EXP_ROLES.find(r => r.key === k) || {}).name || k })), o => s.roleKey === o.value, o => setSug({ roleKey: o.value, roleName: o.label }))}
+                  <Text style={[styles.stepTitle, { marginTop: 12 }]}>{'سنوات الخبرة المطلوبة'}</Text>
+                  {chipRow(['سنة واحدة', '3 سنوات', '5 سنوات', '7 سنوات', '10 سنوات'].map(v => ({ value: v, label: v })), o => s.years === o.value, o => setSug({ years: o.value }))}
+                  <Text style={[styles.stepTitle, { marginTop: 12 }]}>{'معايير المدير المقفلة (3 بالكتير: أنظمة + موضوعات)'}</Text>
+                  {chipRow(Array.from(new Set(s.systems.concat(['Excel متقدم']))).map(v => ({ value: v, label: v })), o => s.criteriaSystems.includes(o.value), o => {
+                    const on = s.criteriaSystems.includes(o.value);
+                    if (!on && s.criteriaSystems.length + s.criteriaTopics.length >= 3) { Alert.alert('الحد الأقصى 3 معايير', 'شيل معياراً الأول عشان تضيف غيره.'); return; }
+                    setSug({ criteriaSystems: on ? s.criteriaSystems.filter(x => x !== o.value) : s.criteriaSystems.concat([o.value]) });
+                  })}
+                  {chipRow(EXP_CRITERIA_TOPICS.map(x => ({ value: x.key, label: x.name })), o => s.criteriaTopics.includes(o.key), o => {
+                    const on = s.criteriaTopics.includes(o.value);
+                    if (!on && s.criteriaSystems.length + s.criteriaTopics.length >= 3) { Alert.alert('الحد الأقصى 3 معايير', 'شيل معياراً الأول عشان تضيف غيره.'); return; }
+                    setSug({ criteriaTopics: on ? s.criteriaTopics.filter(x => x !== o.value) : s.criteriaTopics.concat([o.value]) });
+                  })}
+                  <Text style={[styles.stepTitle, { marginTop: 12 }]}>{'مهمة المستندات العملية'}</Text>
+                  {chipRow([{ value: 'off', label: 'مقفولة' }, { value: 'on', label: 'مفعّلة — تسوية بنكية بأخطاء مزروعة' }], o => (s.docTask ? 'on' : 'off') === o.value, o => setSug({ docTask: o.value === 'on' }))}
+                  <View style={{ marginTop: 12, borderWidth: 1, borderColor: dark ? '#312e81' : '#ddd6fe', borderRadius: 12, padding: 12 }}>
+                    <Text style={styles.cardTitle}>{'مخطط الاختبار'}</Text>
+                    <Text style={styles.body}>{s.blueprint}</Text>
+                    <Text style={styles.meta}>{'المعايير تُقفل ببصمة عند بدء الاختبار، والمقارنة العادلة بين مرشحي نفس الدور ونفس البصمة. حدود الدرجات تشخيصية غير معايرة بشرياً بعد.'}</Text>
+                  </View>
+                  {!!setupWiz.aiNote && <View style={{ marginTop: 10 }}><Text style={styles.body}>{setupWiz.aiNote}</Text><Text style={styles.meta}>{'ملاحظة ذكاء اصطناعي عبر الخادم الوسيط — استشارية بس، والاقتراح الثابت أعلاه هو اللي هيتحفظ لو اعتمدته.'}</Text></View>}
+                  {!!setupWiz.msg && <Text style={[styles.body, { color: '#b45309', fontWeight: '700' }]}>{setupWiz.msg}</Text>}
+                  <TouchableOpacity style={styles.btnGhost} disabled={setupWiz.aiBusy} onPress={setupAiNote}><Text style={styles.btnGhostTxt}>{setupWiz.aiBusy ? 'بنطلب ملاحظة…' : 'ملاحظة ذكاء اصطناعي اختيارية على الاقتراح'}</Text></TouchableOpacity>
+                  <Text style={styles.meta}>{'الملاحظة الاختيارية بتبعت القطاع والحجم والأنظمة والألم بس، من غير اسم الشركة أو أي بيانات شخصية.'}</Text>
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                    <TouchableOpacity style={[styles.btnGhost, { flex: 1 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 2 })}><Text style={styles.btnGhostTxt}>{'رجوع للإجابات'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#16a34a', marginTop: 0 }]} onPress={approveSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعتماد وحفظ الإعداد'}</Text></TouchableOpacity>
+                  </View>
+                  <TouchableOpacity style={styles.btnGhost} onPress={() => setSetupWiz(null)}><Text style={styles.btnGhostTxt}>{'إلغاء من غير حفظ'}</Text></TouchableOpacity>
+                </View>
+              )}
+            </View>
+            );
+          })()}
           <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد مجالات نشاط شركتك (ممكن كذا نشاط سوا) وحجمها وأنظمتها، وهنوصي بالملف المهني الأنسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
@@ -9821,6 +10173,7 @@ export default function App() {
                 </View>
                 <Text style={[styles.body, { color: '#4f46e5', fontWeight: '800' }]}>{'المقفل عند البدء: ' + (selectedSystems.concat(selectedTopics.map(k => (EXP_CRITERIA_TOPICS.find(t => t.key === k) || {}).name)).join(' + ') || 'لا معايير إضافية — نسبتها 20% تعود للنواة الإلزامية فلا يسهل الاختبار')}</Text>
                 <Text style={styles.meta}>{'موضوعات النواة الإلزامية ثابتة دائماً: أساسيات الدور، ضرائب الدولة، فرضيات خاطئة، اتساق، ومهام رقمية — لا تُطفأ باختيار المدير.'}</Text>
+                <TouchableOpacity style={styles.btnGhost} onPress={openSetupWizard}><Text style={styles.btnGhostTxt}>{'مش متأكد؟ مساعد إعداد الشركة والوظيفة يقترح الدور والمعايير'}</Text></TouchableOpacity>
                 </View>); })()}
               </View>
               {expHistory.length > 0 && (
@@ -10016,6 +10369,103 @@ export default function App() {
         </View></FadeIn>
       )}
 
+
+      {tab === 'coach' && (() => {
+        const groups = coachGroups(mistakes);
+        const plan = coachDailyPlan(mistakes);
+        const prog = coachProgress(mistakes);
+        const openLessonById = (id) => { const l = LESSONS.concat(CMA_LESSONS).find(x => x.id === id); if (l) { setOpenLesson(l); setTab('lesson'); } };
+        return (
+        <FadeIn><View>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'المدرب الشخصي من أخطائك'}</Text>
+          <Text style={styles.meta}>{'بيجمع غلطاتك من تمارين الدروس وقياس المستوى العام وقياس الإنجليزية بس، ويحوّلها لخطة قصيرة. اختبار التوظيف المؤقت لا يدخل هنا أبداً ولا تُكشف إجاباته. تشخيص تطويري، وليس حكماً على مستواك.'}</Text>
+          <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+            <Text style={styles.cardTitle}>{'تقدمك'}</Text>
+            <Text style={styles.body}>{'غلطات محفوظة: ' + prog.total + ' • لسه بتتعالج: ' + prog.active + ' • أتقنتها: ' + prog.mastered}</Text>
+            {prog.remeasureDue
+              ? <Text style={[styles.body, { fontWeight: '800', color: '#b45309' }]}>{'عدّى أسبوع على آخر غلطة محفوظة — وقت إعادة القياس: حل قياس مستوى عام أو إنجليزية جديد وقارن أضعف موضوعاتك.'}</Text>
+              : <Text style={styles.meta}>{prog.total ? 'بعد ما تخلص خطة النهاردة، أعد القياس بعد أسبوع وقارن نفس الموضوعات.' : 'لسه مفيش غلطات محفوظة. حل تمرين درس أو قياساً عاماً وستظهر غلطاتك هنا مصنفة بالموضوع.'}</Text>}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+              <TouchableOpacity style={styles.chip} onPress={() => setTab('exam')}><Text style={styles.chipTxt}>{'قياس مستوى عام جديد'}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.chip} onPress={() => setTab('english')}><Text style={styles.chipTxt}>{'قياس إنجليزية جديد'}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.chip} onPress={() => setTab('lessons')}><Text style={styles.chipTxt}>{'تمارين الدروس'}</Text></TouchableOpacity>
+            </View>
+          </View>
+          {coachPractice && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}>
+              <Text style={styles.cardTitle}>{'تدريب مشابه — ' + (groups.find(g => g.key === coachPractice.topicKey) ? groups.find(g => g.key === coachPractice.topicKey).label : 'موضوعك الأضعف')}</Text>
+              {coachPractice.done ? (
+                <View>
+                  <Text style={styles.body}>{'نتيجتك في التدريب: ' + coachPractice.score + ' من ' + coachPractice.qs.length + '. الغلطات الجديدة اتضافت لبنك أخطائك.'}</Text>
+                  <TouchableOpacity style={styles.btn} onPress={() => setCoachPractice(null)}><Text style={styles.btnTxt}>{'رجوع لخطة المدرب'}</Text></TouchableOpacity>
+                </View>
+              ) : (() => { const ex = coachPractice.qs[coachPractice.idx]; const picked = coachPractice.picked; return (
+                <View>
+                  <Text style={styles.meta}>{'سؤال ' + (coachPractice.idx + 1) + ' من ' + coachPractice.qs.length}</Text>
+                  <Text style={[styles.body, { fontWeight: '800', fontSize: 17 }]}>{ex.q}</Text>
+                  {ex.options.map((o, i) => {
+                    const state = picked === null ? '' : i === ex.answer ? ' — الصحيحة' : i === picked ? ' — إجابتك' : '';
+                    return (
+                      <TouchableOpacity key={i} disabled={picked !== null} style={[styles.chip, { marginTop: 8, alignSelf: 'stretch' }, picked !== null && i === ex.answer && styles.chipActive]} onPress={() => answerCoachPractice(i)}>
+                        <Text style={[styles.chipTxt, picked !== null && i === ex.answer && styles.chipTxtActive]}>{o + state}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  {picked !== null && <Text style={[styles.body, { marginTop: 10 }]}>{(picked === ex.answer ? 'أحسنت. ' : 'مش دي. ') + (ex.why || '')}</Text>}
+                  {picked !== null && <TouchableOpacity style={styles.btn} onPress={nextCoachPractice}><Text style={styles.btnTxt}>{coachPractice.idx + 1 < coachPractice.qs.length ? 'السؤال اللي بعده' : 'نتيجة التدريب'}</Text></TouchableOpacity>}
+                </View>
+              ); })()}
+            </View>
+          )}
+          <Text style={[styles.cardTitle, { fontSize: 20, marginTop: 16 }]}>{'خطة النهاردة القصيرة'}</Text>
+          {plan.length ? plan.map((task, i) => (
+            <View key={task.topicKey} style={styles.card}>
+              <Text style={styles.cardTitle}>{(i + 1) + ') ' + task.label + ' — ' + task.minutes + ' دقيقة'}</Text>
+              <Text style={styles.body}>{'غلطات متراكمة في الموضوع: ' + task.wrongs + '. ' + task.step}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                {task.lesson && <TouchableOpacity style={styles.chip} onPress={() => openLessonById(task.lesson.id)}><Text style={styles.chipTxt}>{'افتح الدرس: ' + task.lesson.title}</Text></TouchableOpacity>}
+                <TouchableOpacity style={[styles.chip, styles.chipActive]} onPress={() => startCoachPractice(task.topicKey)}><Text style={[styles.chipTxt, styles.chipTxtActive]}>{'حل 5 أسئلة مشابهة'}</Text></TouchableOpacity>
+              </View>
+            </View>
+          )) : <View style={styles.card}><Text style={styles.body}>{'لا خطة لسه — أول غلطة في تمرين أو قياس هتبني خطتك هنا.'}</Text></View>}
+          <Text style={[styles.cardTitle, { fontSize: 20, marginTop: 16 }]}>{'بنك أخطائك حسب الموضوع'}</Text>
+          {groups.length ? groups.map(g => (
+            <View key={g.key} style={styles.card}>
+              <Text style={styles.cardTitle}>{g.label + ' (' + g.items.length + ' غلطة، تكررت ' + g.wrongs + ' مرة)'}</Text>
+              {g.items.slice(0, 6).map(m => (
+                <View key={m.id} style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: dark ? '#312e81' : '#ede9fe', paddingTop: 10 }}>
+                  <Text style={styles.meta}>{(COACH_SOURCE_AR[m.source] || m.source) + (m.level ? ' • ' + m.level : '') + ' • تكررت ' + (m.count || 1) + ' مرة'}</Text>
+                  <Text style={[styles.body, { fontWeight: '800' }]}>{m.q}</Text>
+                  <Text style={[styles.body, { color: '#dc2626' }]}>{'إجابتك: ' + m.chosen}</Text>
+                  <Text style={[styles.body, { color: '#16a34a', fontWeight: '800' }]}>{'الصحيحة: ' + m.right}</Text>
+                  {!!m.why && <Text style={styles.body}>{'ليه؟ ' + m.why}</Text>}
+                  {coachAi[m.id] && coachAi[m.id].text && <View style={{ marginTop: 6 }}><Text style={styles.body}>{coachAi[m.id].text}</Text><Text style={styles.meta}>{coachAi[m.id].source}</Text></View>}
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    <TouchableOpacity style={styles.chip} disabled={coachAi[m.id] && coachAi[m.id].busy} onPress={() => explainMistakeAi(m)}><Text style={styles.chipTxt}>{coachAi[m.id] && coachAi[m.id].busy ? 'بنشرح…' : 'اشرح لي أكتر'}</Text></TouchableOpacity>
+                    {m.lessonId && <TouchableOpacity style={styles.chip} onPress={() => openLessonById(m.lessonId)}><Text style={styles.chipTxt}>{'الدرس المرتبط'}</Text></TouchableOpacity>}
+                    <TouchableOpacity style={styles.chip} onPress={() => markMistakeMastered(m.id, true)}><Text style={styles.chipTxt}>{'أتقنتها'}</Text></TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => startCoachPractice(g.key)}><Text style={styles.btnTxt}>{'تدريب مشابه في ' + g.label}</Text></TouchableOpacity>
+            </View>
+          )) : <View style={styles.card}><Text style={styles.body}>{'بنك الأخطاء فاضي. ده معناه إنك لسه ما حلتش، مش إنك متقن كل حاجة.'}</Text></View>}
+          {mistakes.some(m => m.mastered) && (
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'أتقنتها (' + mistakes.filter(m => m.mastered).length + ')'}</Text>
+              {mistakes.filter(m => m.mastered).slice(0, 8).map(m => (
+                <View key={m.id} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 8 }}>
+                  <Text style={[styles.body, { flex: 1 }]}>{m.topicLabel + ': ' + m.q}</Text>
+                  <TouchableOpacity style={styles.chip} onPress={() => markMistakeMastered(m.id, false)}><Text style={styles.chipTxt}>{'رجّعها للتدريب'}</Text></TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          )}
+          <Text style={styles.meta}>{'شرح «اشرح لي أكتر» بيبعت نص السؤال وإجابتك والصحيحة بس للخادم الوسيط الآمن، من غير اسمك أو سيرتك، ولو تعذر بيظهر الشرح المحفوظ. أخطاؤك محفوظة على جهازك وتتزامن مع حسابك.'}</Text>
+        </View></FadeIn>
+        );
+      })()}
+
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التعلّم'}</Text>
@@ -10058,6 +10508,7 @@ export default function App() {
               <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
           </View>
+          <HubCard icon={'target'} title={'المدرب الشخصي من أخطائك'} sub={mistakes.filter(m => !m.mastered).length ? 'عندك ' + mistakes.filter(m => !m.mastered).length + ' غلطة بتتعالج — خطة النهاردة وبنك أخطاء مصنف بالموضوع' : 'غلطاتك من التمارين والقياس العام والإنجليزية تتحول لخطة قصيرة وتدريب مشابه'} onPress={() => setTab('coach')} accent={'#0f766e'} />
         </View></FadeIn>
       )}
 
@@ -10607,6 +11058,7 @@ export default function App() {
                 <TouchableOpacity style={styles.btn} onPress={startExam}>
                   <Text style={styles.btnTxt}>{'اختبار جديد'}</Text>
                 </TouchableOpacity>
+                {exam.source !== 'server' && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setExam(null); setTab('home'); }}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -10717,6 +11169,7 @@ export default function App() {
                 <TouchableOpacity style={styles.btn} onPress={startEngTest}>
                   <Text style={styles.btnTxt}>{'اختبار جديد بأسئلة مختلفة'}</Text>
                 </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setEngTest(null); setTab('edu'); }}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -10888,6 +11341,7 @@ export default function App() {
                   </View>
                 ))}
                 {lessonEx.score === lessonEx.qs.length && <Text style={styles.body}>{'علامة كاملة '}</Text>}
+                {lessonEx.results.some(r => !r.correct) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'غلطاتك اتحفظت في المدرب الشخصي — شوف خطة النهاردة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={styles.btn} onPress={() => setTab(lessonEx.lessonId && lessonEx.lessonId.startsWith('c') ? 'cma' : 'lessons')}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -10899,8 +11353,8 @@ export default function App() {
       </ScrollView>
 
       {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
-          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
+          <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
