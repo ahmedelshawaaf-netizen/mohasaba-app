@@ -2122,13 +2122,68 @@ const COMPANY_SECTORS=[
  {key:'trading',icon:'🚢',name:'تجارة واستيراد',desc:'تكلفة وصول، اعتمادات، عملات أجنبية، موردون ومخزون سريع/بطيء',role:'fin',alt:['cost','acctMgr'],skills:['تكلفة الوصول Landed Cost والجمارك والشحن','اعتمادات مستندية ودفعات مقدمة للموردين','فروق عملة على ذمم ومشتريات أجنبية','تقادم مخزون وصافي قيمة قابلة للتحقق وتركز موردين'],systems:['ERP','WMS'],risks:['هامش وهمي قبل تحميل تكلفة الوصول','خسارة عملة غير مغطاة','مخزون بطيء ممول بذمم موردين']},
 ];
 
-const COMPANY_INDUSTRIES=[
- ['سوبرماركت وبقالة','retail'],['هايبر ماركت','retail'],['ملابس وأزياء','retail'],['أحذية وحقائب','retail'],['إلكترونيات وأجهزة','retail'],['أثاث ومفروشات','retail'],['صيدليات','retail'],['مستحضرات تجميل وعناية','retail'],['مجوهرات وساعات','retail'],['قطع غيار سيارات','retail'],['معارض سيارات','retail'],['مكتبات وقرطاسية','retail'],['ألعاب وهدايا','retail'],['مستلزمات رياضية','retail'],['مواد بناء وسباكة وكهرباء','retail'],['مخابز وحلويات','retail'],['لحوم ودواجن وأسماك بالتجزئة','retail'],['أغذية مجمدة ومستوردة','retail'],['اتصالات وهواتف','retail'],['بصريات ونظارات','retail'],['مستلزمات طبية','retail'],['أدوات منزلية ومطابخ','retail'],['سجاد وستائر وديكور','retail'],['عطور وبخور','retail'],
- ['فنادق','hotels'],['منتجعات وشاليهات','hotels'],['شقق فندقية','hotels'],['مطاعم','hotels'],['كافيهات','hotels'],['تموين وحفلات Catering','hotels'],['سياحة وسفر','hotels'],['ترفيه ومدن ألعاب','hotels'],['أندية رياضية ولياقة','hotels'],['قاعات أفراح ومناسبات','hotels'],['سينما وفعاليات','hotels'],
- ['تصنيع أغذية','manufacturing'],['مشروبات وعصائر','manufacturing'],['بلاستيك وتغليف','manufacturing'],['معادن وحديد وصلب','manufacturing'],['أثاث ونجارة','manufacturing'],['ملابس ونسيج','manufacturing'],['أدوية ومستحضرات طبية','manufacturing'],['كيماويات ومنظفات','manufacturing'],['أسمنت وخرسانة جاهزة','manufacturing'],['ورق وكرتون وطباعة','manufacturing'],['إلكترونيات وكهربائيات','manufacturing'],['قطع غيار ومكونات سيارات','manufacturing'],['أجهزة منزلية وتكييف','manufacturing'],['زجاج وألومنيوم','manufacturing'],['مطاط وإطارات','manufacturing'],['أسمدة ومبيدات','manufacturing'],['دهانات ومواد عزل','manufacturing'],['زيوت وسمن ومنتجات ألبان','manufacturing'],['سكر وحلويات مصنعة','manufacturing'],['أعلاف','manufacturing'],
- ['مقاولات عامة ومبانٍ','contracting'],['بنية تحتية ومرافق','contracting'],['طرق وجسور','contracting'],['كهروميكانيك MEP','contracting'],['تشطيبات وديكور','contracting'],['تطوير عقاري','contracting'],['إدارة وتشغيل مرافق','contracting'],['صيانة وتشغيل','contracting'],['هندسة واستشارات إنشائية','contracting'],['مياه وصرف صحي','contracting'],['طاقة وطاقة متجددة','contracting'],['اتصالات وبنية رقمية','contracting'],['مصاعد وسلالم متحركة','contracting'],['تكييف وتبريد مركزي','contracting'],
- ['استيراد وتصدير','trading'],['تجارة جملة وتوزيع','trading'],['توزيع سلع استهلاكية FMCG','trading'],['لوجستيات وشحن وتخليص','trading'],['مستودعات وتخزين للغير','trading'],['تجارة إلكترونية','trading'],['وكالات تجارية وامتياز','trading'],['بنوك وخدمات مالية','trading'],['تأمين','trading'],['تعليم ومدارس وجامعات','trading'],['مستشفيات ومجمعات طبية','trading'],['عيادات ومراكز أسنان وتجميل','trading'],['محاماة واستشارات مهنية','trading'],['تقنية معلومات وبرمجيات','trading'],['إعلام وتسويق وإعلان','trading'],['موارد بشرية واستقدام','trading'],['أمن وحراسة','trading'],['نظافة وخدمات مساندة','trading'],['نقل بري وأسطول','trading'],['تأجير سيارات ومعدات','trading'],['زراعة ودواجن وأسماك','trading'],['تعدين ونفط وغاز وبتروكيماويات','trading'],['جمعيات وجهات غير ربحية','trading'],['جهات حكومية وشبه حكومية','trading'],['أخرى','trading'],
-].map(x=>({name:x[0],sector:x[1]}));
+// أنشطة الشركة فئات عامة واسعة مجمعة (مش تخصصات ضيقة): الشركة تختار
+// الفئة الأقرب لشغلها، وممكن تختار كذا فئة سوا لو شغلها متعدد.
+const COMPANY_ACTIVITY_GROUPS=[
+ {group:'تجارة وبيع وتوزيع',items:[
+  ['تجزئة وفروع ومحلات','retail'],
+  ['تجارة جملة وتوزيع واستيراد وتصدير','trading'],
+  ['تجارة إلكترونية ومنصات بيع','retail'],
+  ['لوجستيات ونقل وتخزين','trading'],
+ ]},
+ {group:'إنتاج ومشاريع',items:[
+  ['تصنيع وإنتاج','manufacturing'],
+  ['أغذية ومشروبات وزراعة','manufacturing'],
+  ['مقاولات وبنية تحتية ومشاريع','contracting'],
+  ['عقارات وتطوير وإدارة مرافق','contracting'],
+  ['طاقة وتعدين ومرافق عامة','contracting'],
+ ]},
+ {group:'ضيافة وخدمات للجمهور',items:[
+  ['فنادق وضيافة وترفيه','hotels'],
+  ['مطاعم وكافيهات وتموين','hotels'],
+  ['صحة ورعاية طبية','trading'],
+  ['تعليم وتدريب','trading'],
+ ]},
+ {group:'خدمات أعمال ومتخصصة',items:[
+  ['خدمات مهنية واستشارات','trading'],
+  ['تقنية واتصالات وإعلام','trading'],
+  ['خدمات مالية وتأمين','trading'],
+  ['خدمات مساندة وتشغيل للغير','trading'],
+  ['جهات حكومية وغير ربحية','trading'],
+  ['أخرى / أنشطة متعددة','trading'],
+ ]},
+];
+const COMPANY_INDUSTRIES=COMPANY_ACTIVITY_GROUPS.flatMap(g=>g.items.map(x=>({name:x[0],sector:x[1],group:g.group})));
+// ترحيل الأنشطة المتخصصة القديمة المحفوظة على الجهاز لأقرب فئة عامة،
+// عشان ملف شركة اتحفظ قبل التعميم يفضل شغال من غير ما يضيع اختياره.
+function companyLegacyActivity(name,sector){
+  const n=String(name||'');
+  const exact=COMPANY_INDUSTRIES.find(x=>x.name===n);
+  if(exact) return {industry:exact.name,sector:exact.sector};
+  const rules=[
+    [/مطاعم|كافيهات|تموين|مخابز|حلويات/,'مطاعم وكافيهات وتموين'],
+    [/فنادق|منتجعات|شاليهات|شقق فندقية|سياحة|ترفيه|أندية|قاعات|سينما|فعاليات/,'فنادق وضيافة وترفيه'],
+    [/لوجستيات|شحن|تخليص|مستودعات|تخزين|نقل بري|أسطول|تأجير سيارات ومعدات/,'لوجستيات ونقل وتخزين'],
+    [/تجارة إلكترونية/,'تجارة إلكترونية ومنصات بيع'],
+    [/استيراد|تصدير|جملة|توزيع|وكالات|امتياز/,'تجارة جملة وتوزيع واستيراد وتصدير'],
+    [/سوبرماركت|هايبر|بقالة|ملابس|أحذية|حقائب|إلكترونيات وأجهزة|أثاث ومفروشات|مستحضرات تجميل|مجوهرات|ساعات|قطع غيار سيارات|معارض سيارات|مكتبات|قرطاسية|ألعاب وهدايا|مستلزمات رياضية|مواد بناء|اتصالات وهواتف|بصريات|نظارات|أدوات منزلية|مطابخ|سجاد|ستائر|ديكور|عطور|بخور/,'تجزئة وفروع ومحلات'],
+    [/أغذية|مشروبات|عصائر|ألبان|زيوت|سكر|أعلاف|زراعة|دواجن|أسماك|لحوم/,'أغذية ومشروبات وزراعة'],
+    [/تطوير عقاري|إدارة وتشغيل مرافق|عقار/,'عقارات وتطوير وإدارة مرافق'],
+    [/طاقة|تعدين|نفط|غاز|بتروكيماويات|مياه وصرف/,'طاقة وتعدين ومرافق عامة'],
+    [/مقاولات|بنية تحتية|طرق|جسور|كهروميكانيك|تشطيبات|صيانة وتشغيل|هندسة|مصاعد|تكييف وتبريد|اتصالات وبنية/,'مقاولات وبنية تحتية ومشاريع'],
+    [/مستشفيات|مجمعات طبية|عيادات|أسنان|تجميل|صيدليات|مستلزمات طبية/,'صحة ورعاية طبية'],
+    [/تعليم|مدارس|جامعات/,'تعليم وتدريب'],
+    [/بنوك|خدمات مالية|تأمين/,'خدمات مالية وتأمين'],
+    [/تقنية|برمجيات|إعلام|تسويق|إعلان/,'تقنية واتصالات وإعلام'],
+    [/محاماة|استشارات مهنية/,'خدمات مهنية واستشارات'],
+    [/موارد بشرية|استقدام|أمن وحراسة|نظافة|خدمات مساندة/,'خدمات مساندة وتشغيل للغير'],
+    [/جمعيات|غير ربحية|حكومية/,'جهات حكومية وغير ربحية'],
+  ];
+  for(const [re,target] of rules){ if(re.test(n)){ const f=COMPANY_INDUSTRIES.find(x=>x.name===target); return {industry:f.name,sector:f.sector}; } }
+  const bySector={retail:'تجزئة وفروع ومحلات',hotels:'فنادق وضيافة وترفيه',manufacturing:'تصنيع وإنتاج',contracting:'مقاولات وبنية تحتية ومشاريع',trading:'تجارة جملة وتوزيع واستيراد وتصدير'};
+  const f=COMPANY_INDUSTRIES.find(x=>x.name===(bySector[sector]||'أخرى / أنشطة متعددة'));
+  return {industry:f.name,sector:f.sector};
+}
 const COMPANY_SIZE_RANGES=['1–10 موظفين','11–50 موظفاً','51–200 موظف','201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'];
 const COMPANY_BRANCH_RANGES=['فرع واحد','2–5 فروع','6–10 فروع','11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'];
 function companySizeRange(v){if(COMPANY_SIZE_RANGES.includes(v))return v;if(v==='صغيرة')return COMPANY_SIZE_RANGES[1];if(v==='كبيرة / فروع متعددة')return COMPANY_SIZE_RANGES[4];return COMPANY_SIZE_RANGES[2];}
@@ -2141,11 +2196,10 @@ function companyActivities(c){
   let list=[];
   if(Array.isArray(c.activities)) list=c.activities.map(a=>{
     if(!a) return null;
-    if(typeof a==='string'){const f=COMPANY_INDUSTRIES.find(x=>x.name===a);return f?{industry:f.name,sector:f.sector}:null;}
-    const f=COMPANY_INDUSTRIES.find(x=>x.name===a.industry);
-    return {industry:a.industry||(f&&f.name)||companySector(a.sector).name,sector:a.sector||(f&&f.sector)||'trading'};
+    if(typeof a==='string') return companyLegacyActivity(a,null);
+    return companyLegacyActivity(a.industry||companySector(a.sector).name,a.sector);
   }).filter(Boolean);
-  if(!list.length&&c.industry){const f=COMPANY_INDUSTRIES.find(x=>x.name===c.industry);list=[{industry:c.industry,sector:c.sector||(f&&f.sector)||'trading'}];}
+  if(!list.length&&c.industry){list=[companyLegacyActivity(c.industry,c.sector)];}
   const seen=new Set(); return list.filter(a=>{if(seen.has(a.industry))return false;seen.add(a.industry);return true;}).slice(0,COMPANY_MAX_ACTIVITIES);
 }
 function companyIndustryLabel(c){const acts=companyActivities(c);return acts.length?acts.map(a=>a.industry).join(' + '):companySector(c&&c.sector).name;}
@@ -3527,14 +3581,19 @@ export default function App() {
           <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{acts.length ? 'أنشطة شركتي (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'دوس هنا واختار نشاط شركتك أو أنشطتها'}</Text>
           <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
         </TouchableOpacity>
-        <Text style={styles.meta}>{'الشركة ممكن تشتغل في كذا نشاط سوا — اختارهم كلهم (لحد ' + COMPANY_MAX_ACTIVITIES + '). أسئلة الاختبار هتتوزع عليهم، وكل نشاط هيطلع له درجة ملاءمة لوحده.'}</Text>
+        <Text style={styles.meta}>{'دي فئات عامة واسعة — اختار الأقرب لشغل شركتك، والشركة ممكن تشتغل في كذا فئة سوا فاختارهم كلهم (لحد ' + COMPANY_MAX_ACTIVITIES + '). أسئلة الاختبار هتتوزع عليهم، وكل فئة هيطلع لها درجة ملاءمة لوحدها.'}</Text>
         {open && (
           <ScrollView nestedScrollEnabled style={{ maxHeight: 360, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
-            {COMPANY_INDUSTRIES.map(x => { const on = acts.some(a => a.industry === x.name); return (
-              <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => toggle(x)} accessibilityRole='button'>
-                <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
-                <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '☑️' : '⬜'}</Text>
-              </TouchableOpacity>); })}
+            {COMPANY_ACTIVITY_GROUPS.map(g => (
+              <View key={g.group}>
+                <Text style={{ fontSize: 13, fontWeight: '900', color: '#7c3aed', paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{g.group}</Text>
+                {g.items.map(it => { const x = { name: it[0], sector: it[1] }; const on = acts.some(a => a.industry === x.name); return (
+                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => toggle(x)} accessibilityRole='button'>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
+                    <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '☑️' : '⬜'}</Text>
+                  </TouchableOpacity>); })}
+              </View>
+            ))}
           </ScrollView>
         )}
       </View>
