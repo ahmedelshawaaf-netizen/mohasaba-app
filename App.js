@@ -77,6 +77,36 @@ const sendSupabaseOtp = (method, identifier, meta) => supabaseAuth('/otp', { bod
 const verifySupabaseOtp = (method, identifier, token) => supabaseAuth('/verify', { body: method === 'phone' ? { type: 'sms', phone: identifier, token } : { type: 'email', email: identifier, token } });
 const refreshSupabaseSession = (refreshToken) => supabaseAuth('/token?grant_type=refresh_token', { body: { refresh_token: refreshToken } });
 const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET', token: accessToken });
+// Gemini runs ONLY behind the Supabase Edge Function proxy
+// (supabase/functions/mohasabak-ai). The Gemini key lives in Supabase
+// secrets, never in this app or GitHub. Prototype stage: dummy CVs only,
+// because the free Gemini tier may use content to improve Google products.
+// Real CVs wait for a paid no-training tier approved by Ahmed.
+const AI_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-ai';
+const DUMMY_CV = 'مرشح وهمي للتجربة فقط. محاسب مالي خبرة 6 سنوات في السعودية. عمل على Odoo في شركة تجزئة 11 فرعاً، مسؤول عن التسويات البنكية ومطابقة الموردين والإقفال الشهري وفاتورة ZATCA الإلكترونية. قبلها محاسب تكاليف في فندق سنتين على Material Control، مسؤول عن تكلفة الأغذية والمشروبات وانحرافات المخزون والجرد الشهري. يجيد Excel المتقدم.';
+async function analyzeCvWithAi(cvText, focus) {
+  let token = '';
+  try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
+  if (!token) throw new Error('no-session');
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+  try {
+    const res = await fetch(AI_PROXY_URL, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cv: String(cvText || '').slice(0, 12000), focus: String(focus || '').slice(0, 300), prototype: true }),
+      ...(ctrl ? { signal: ctrl.signal } : {}),
+    });
+    let data = null; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data || !Array.isArray(data.claims)) throw new Error('proxy-' + res.status);
+    return {
+      claims: data.claims.filter(x => typeof x === 'string' && x.trim()).slice(0, 12),
+      questions: (Array.isArray(data.questions) ? data.questions : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 10),
+      flags: (Array.isArray(data.flags) ? data.flags : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 8),
+    };
+  } finally { if (timer) clearTimeout(timer); }
+}
+
 function userFromSupabase(su, fallback) {
   const meta = (su && su.user_metadata) || {};
   const fb = fallback || {};
@@ -6528,6 +6558,10 @@ export default function App() {
   const [aiFocus, setAiFocus] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
   const [aiClaims, setAiClaims] = useState(null);
+  const [aiQuestions, setAiQuestions] = useState(null);
+  const [aiFlags, setAiFlags] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiSource, setAiSource] = useState('');
   const [aiDetected, setAiDetected] = useState(null);
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
@@ -8037,6 +8071,8 @@ export default function App() {
                 <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>
               </View>
             )}
+            <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderRadius: 12, padding: 12, marginTop: 12, borderWidth: 1, borderColor: '#d97706' }}><Text style={[styles.body, { fontWeight: '800' }]}>{'🧪 مرحلة تجريبية: استخدم سيرة وهمية فقط. لا تدخل سيرة حقيقية حتى نفعّل طبقة مدفوعة لا تستخدم البيانات في التدريب.'}</Text></View>
+            <TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'🧪 املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -8044,16 +8080,16 @@ export default function App() {
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiSource(''); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             <Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري)'}</Text>
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '☑️' : '⬜'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة تتحلل عشان نجهز التقييم.'}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة الوهمية تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
+            <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); return; }
-              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة على جهازك أولاً.'); return; }
+              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة الوهمية أولاً.'); return; }
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               const det = applyDetectedCv(cleanCv) || aiDetected || {};
               const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => cleanCv.toLowerCase().includes(x.toLowerCase().replace(' متقدم','')) || cleanCv.includes(x));
@@ -8065,15 +8101,33 @@ export default function App() {
               systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) claims.push('نظام مذكور في السيرة: ' + x); });
               [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => { if (cleanCv.includes(k) && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label); });
               if (aiFocus.trim()) claims.push('تركيز المدير: ' + aiFocus.trim());
-              setAiClaims(claims.length ? claims : ['نقاط تحقق عامة من السيرة — التقييم سيتحقق من الدور والخبرة المستخرجين']);
+              setAiBusy(true);
+              try {
+                const ai = await analyzeCvWithAi(cleanCv, aiFocus.trim());
+                setAiClaims(ai.claims.length ? ai.claims : claims);
+                setAiQuestions(ai.questions); setAiFlags(ai.flags);
+                setAiSource('gemini');
+              } catch (e) {
+                setAiClaims(claims.length ? claims : ['نقاط تحقق عامة من السيرة — التقييم سيتحقق من الدور والخبرة المستخرجين']);
+                setAiQuestions([]); setAiFlags([]);
+                setAiSource('local-fallback');
+              } finally { setAiBusy(false); }
             }}>
-              <Text style={styles.btnTxt}>{'جهّز الاختبار'}</Text>
+              <Text style={styles.btnTxt}>{aiBusy ? '⏳ الذكاء الاصطناعي بيحلل السيرة…' : '🤖 حلل بالذكاء الاصطناعي وجهّز الاختبار'}</Text>
             </TouchableOpacity>
           </View>
           {Array.isArray(aiClaims) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
               <Text style={styles.cardTitle}>{'✅ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز'}</Text>
-              {aiClaims.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}
+              <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : 'المصدر: تحليل محلي احتياطي — وسيط Gemini لسه مش مفعّل على السيرفر. الاختبار الجاهز شغال عادي.'}</Text>
+              {aiClaims.map((c, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={[styles.body, { flex: 1 }]}>{'• ' + c}</Text>
+                  <TouchableOpacity onPress={() => setAiClaims(aiClaims.filter((_, j) => j !== i))}><Text style={{ color: '#dc2626', fontWeight: '900', padding: 6 }}>{'حذف'}</Text></TouchableOpacity>
+                </View>
+              ))}
+              {Array.isArray(aiFlags) && aiFlags.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'⚠️ نقاط تستحق السؤال'}</Text>{aiFlags.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}</View>)}
+              {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'🎯 أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
               <Text style={styles.meta}>{'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة، وفيه محاكاة مهمة عمل بمستندات. توصية الفرز وقرار مسؤول التوظيف يُحفظان في التقارير.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
