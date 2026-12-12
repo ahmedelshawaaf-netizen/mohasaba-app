@@ -18,6 +18,52 @@ const T = {
   weight: { body: '400', sub: '600', title: '800' },
 };
 
+// Supabase Auth (email OTP). Publishable key is a public client key, safe in the app;
+// never put a service_role/secret key here. Phone is collected as contact data only
+// and stays explicitly unverified until a phone-OTP provider is connected.
+const SUPABASE_URL = 'https://eltlcrinktxtcckfpkrv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_XUpP-0aObvelws-iyWRpyQ_xAt77zpx';
+const SUPABASE_SESSION_KEY = 'mohasabaSupabaseSession';
+async function supabaseAuth(path, opts) {
+  const o = opts || {};
+  const res = await fetch(SUPABASE_URL + '/auth/v1' + path, {
+    method: o.method || 'POST',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      'Content-Type': 'application/json',
+      ...(o.token ? { Authorization: 'Bearer ' + o.token } : {}),
+    },
+    ...(o.body !== undefined ? { body: JSON.stringify(o.body) } : {}),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
+    const err = new Error(msg); err.status = res.status; throw err;
+  }
+  return data;
+}
+// Verification is EITHER email OR phone — the user chooses one, never both required.
+const normalizePhone = (raw) => { let v = String(raw || '').replace(/[\s\-()]/g, ''); if (v.startsWith('00')) v = '+' + v.slice(2); else if (/^05\d{8}$/.test(v)) v = '+966' + v.slice(1); else if (/^01\d{9}$/.test(v)) v = '+20' + v.slice(1); else if (/^5\d{8}$/.test(v)) v = '+966' + v; return v; };
+const sendSupabaseOtp = (method, identifier, meta) => supabaseAuth('/otp', { body: method === 'phone' ? { phone: identifier, create_user: true, data: meta || {} } : { email: identifier, create_user: true, data: meta || {} } });
+const verifySupabaseOtp = (method, identifier, token) => supabaseAuth('/verify', { body: method === 'phone' ? { type: 'sms', phone: identifier, token } : { type: 'email', email: identifier, token } });
+const refreshSupabaseSession = (refreshToken) => supabaseAuth('/token?grant_type=refresh_token', { body: { refresh_token: refreshToken } });
+const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET', token: accessToken });
+function userFromSupabase(su, fallback) {
+  const meta = (su && su.user_metadata) || {};
+  const fb = fallback || {};
+  const email = (su && su.email) || fb.email || '';
+  const phone = (su && su.phone) || meta.phone || fb.phone || '';
+  return {
+    id: (su && su.id) || fb.id || '',
+    name: meta.name || fb.name || (email ? email.split('@')[0] : phone),
+    email,
+    phone,
+    emailVerified: !!(su && su.email && (su.email_confirmed_at || su.confirmed_at)),
+    phoneVerified: !!(su && su.phone && su.phone_confirmed_at),
+  };
+}
+
 const VIDEO_IDS = {
   l1: 'mNrjByjaYY4',
   l2: 'Ay9x-_WvkCs',
@@ -6374,6 +6420,11 @@ export default function App() {
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPhone, setLoginPhone] = useState('');
+  const [otpStep, setOtpStep] = useState(false); // OTP code entry step
+  const [authMethod, setAuthMethod] = useState('email'); // 'email' | 'phone' — user chooses ONE verification method
+  const [otpCode, setOtpCode] = useState('');
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpMsg, setOtpMsg] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [expenses, setExpenses] = useState([]);
@@ -6473,7 +6524,31 @@ export default function App() {
   useEffect(() => {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setDone(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setFavs(d); } catch (e) {} } });
-    AsyncStorage.getItem('user').then(v => { try { const u = v ? JSON.parse(v) : null; if (u && u.name && u.email && String(u.email).includes('@') && u.phone && String(u.phone).trim().length >= 8) { setUser(u); setTab('home'); } } catch (e) {} setAuthReady(true); }).catch(() => setAuthReady(true));
+    // Supabase session restore: only a verified email-OTP session auto-enters.
+    // A legacy local-only profile just prefills the form; it must verify by email once.
+    (async () => {
+      try {
+        const [sv, uv] = await Promise.all([AsyncStorage.getItem(SUPABASE_SESSION_KEY), AsyncStorage.getItem('user')]);
+        let local = null; try { local = uv ? JSON.parse(uv) : null; } catch (e) {}
+        if (local) { if (local.name) setLoginName(local.name); if (local.email) setLoginEmail(local.email); if (local.phone) setLoginPhone(local.phone); }
+        let session = null; try { session = sv ? JSON.parse(sv) : null; } catch (e) {}
+        if (session && session.access_token) {
+          let su = null;
+          try { su = await fetchSupabaseUser(session.access_token); } catch (e) {
+            if (session.refresh_token) {
+              const refreshed = await refreshSupabaseSession(session.refresh_token);
+              if (refreshed && refreshed.access_token) { session = refreshed; su = refreshed.user || await fetchSupabaseUser(refreshed.access_token); }
+            }
+          }
+          if (su && (su.email || su.phone)) {
+            const u = userFromSupabase(su, local);
+            await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
+            setUser(u); setTab('home');
+          } else { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); }
+        }
+      } catch (e) { try { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); } catch (e2) {} }
+      setAuthReady(true);
+    })();
     AsyncStorage.getItem('mohasabaSettings').then(v => { if (v) { try { const st = JSON.parse(v); if (st) { if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); if (typeof st.extraSections === 'boolean') setExtraSections(st.extraSections); if (st.role === 'manager' || st.role === 'accountant') setAppRole(st.role); } } catch (e) {} } setRoleReady(true); });
     AsyncStorage.getItem('mohasabaEnglishProgress').then(v => { if (v) { try { const sv = JSON.parse(v); if (sv && sv.qs && sv.qs.length) setEngSaved(sv); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaEnglishLevel').then(v => { if (v) { try { setEngLast(JSON.parse(v)); } catch (e) {} } });
@@ -8451,31 +8526,92 @@ export default function App() {
             {user ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'✅ ' + user.name}</Text>
-                <Text style={styles.body}>{user.email}</Text>
-                <Text style={styles.body}>{user.phone}</Text>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => { setUser(null); setSearchOpen(false); AsyncStorage.removeItem('user'); setTab('welcome'); }}>
+                {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
+                {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY]); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : otpStep ? (
+              <View style={styles.card}>
+                <Text style={styles.meta}>{authMethod === 'phone'
+                  ? (lang === 'ar' ? 'بعتنا كود تأكيد من 6 أرقام برسالة على رقمك: ' + normalizePhone(loginPhone) + ' — اكتبه هنا عشان تدخل. الكود صالح لفترة قصيرة.' : 'We sent a 6-digit confirmation code by SMS to ' + normalizePhone(loginPhone) + ' — enter it to continue.')
+                  : (lang === 'ar' ? 'بعتنا كود تأكيد من 6 أرقام على إيميلك: ' + loginEmail.trim() + ' — اكتبه هنا عشان تدخل. الكود صالح لفترة قصيرة، ولو ما وصلش شوف السبام.' : 'We sent a 6-digit confirmation code to ' + loginEmail.trim() + ' — enter it to continue. Check spam if it does not arrive.')}</Text>
+                <Text style={styles.meta}>{lang === 'ar' ? 'كود التأكيد (6 أرقام)' : 'Confirmation code (6 digits)'}</Text>
+                <TextInput style={[styles.input, { textAlign: 'center', fontSize: 24, letterSpacing: 6 }]} value={otpCode} onChangeText={(t) => setOtpCode(t.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="123456" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" />
+                {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
+                <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
+                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
+                  if (otpCode.length !== 6) { setOtpMsg(lang === 'ar' ? 'الكود 6 أرقام — راجعه واكتبه كامل.' : 'The code is 6 digits — enter it in full.'); return; }
+                  setOtpBusy(true); setOtpMsg('');
+                  try {
+                    const session = await verifySupabaseOtp(authMethod, identifier, otpCode);
+                    if (!session || !session.access_token) throw new Error('no session');
+                    let su = session.user || null;
+                    if (authMode === 'register' && loginName.trim()) {
+                      try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {}
+                    }
+                    const u = userFromSupabase(su, { name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '' });
+                    // The chosen method just verified, even if confirmed_at lags in the payload.
+                    if (authMethod === 'email') u.emailVerified = true; else u.phoneVerified = true;
+                    await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
+                    setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
+                  } catch (e) {
+                    setOtpMsg(lang === 'ar' ? 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد وحاول تاني.' : 'Wrong or expired code — request a new one and try again.');
+                  } finally { setOtpBusy(false); }
+                }}>
+                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : (lang === 'ar' ? 'تأكيد الكود والدخول' : 'Verify code and enter')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
+                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
+                  setOtpBusy(true); setOtpMsg('');
+                  try { await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() }); setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'بعتنا كود جديد على رقمك.' : 'A new code was sent to your phone.') : (lang === 'ar' ? 'بعتنا كود جديد على إيميلك.' : 'A new code was sent to your email.')); }
+                  catch (e) { setOtpMsg(lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — استنى دقيقة وحاول تاني.' : 'Could not send the code now — wait a minute and retry.'); }
+                  finally { setOtpBusy(false); }
+                }}>
+                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'ابعت الكود تاني' : 'Resend code'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setOtpStep(false); setOtpCode(''); setOtpMsg(''); }}>
+                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'رجوع وتعديل البيانات' : 'Back and edit details'}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={styles.card}>
-                <Text style={styles.meta}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف. اكتب بياناتك عشان تدخل.' : 'Registration is required for everyone — no guest entry.'}</Text>
+                <Text style={styles.meta}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Registration is required for everyone — no guest entry. Choose ONE verification method: email or phone, not both.'}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                   <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => setAuthMode('register')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{lang === 'ar' ? 'حساب جديد' : 'New account'}</Text></TouchableOpacity>
                   <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => setAuthMode('login')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{lang === 'ar' ? 'عندي حساب' : 'I have an account'}</Text></TouchableOpacity>
                 </View>
-                <Text style={styles.meta}>{lang === 'ar' ? 'الاسم' : 'Name'}</Text>
-                <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={lang === 'ar' ? 'اسمك' : 'Your name'} />
-                <Text style={styles.meta}>{lang === 'ar' ? 'البريد الإلكتروني' : 'Email'}</Text>
-                <TextInput style={styles.input} value={loginEmail} onChangeText={setLoginEmail} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" />
-                <Text style={styles.meta}>{lang === 'ar' ? 'رقم التليفون' : 'Phone number'}</Text>
-                <TextInput style={styles.input} value={loginPhone} onChangeText={setLoginPhone} placeholder="+9665xxxxxxxx" keyboardType="phone-pad" />
-                <TouchableOpacity style={styles.btn} onPress={() => {
-                  if (!loginName.trim() || !loginEmail.includes('@') || loginPhone.trim().length < 8) { Alert.alert(lang === 'ar' ? 'راجع البيانات' : 'Check your details', lang === 'ar' ? 'اكتب الاسم وإيميل صحيح ورقم تليفون صحيح' : 'Enter name, valid email and phone'); return; }
-                  const u = { name: loginName.trim(), email: loginEmail.trim(), phone: loginPhone.trim() };
-                  setUser(u); AsyncStorage.setItem('user', JSON.stringify(u)); setTab('home');
+                {authMode === 'register' && (<>
+                  <Text style={styles.meta}>{lang === 'ar' ? 'الاسم' : 'Name'}</Text>
+                  <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={lang === 'ar' ? 'اسمك' : 'Your name'} />
+                </>)}
+                <Text style={styles.meta}>{lang === 'ar' ? 'أكد حسابك بإيه؟ اختار واحدة' : 'Verify with what? Choose one'}</Text>
+                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+                  <TouchableOpacity style={[styles.chip, authMethod === 'email' && styles.chipOn]} onPress={() => { setAuthMethod('email'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMethod === 'email' && styles.chipTxtOn]}>{lang === 'ar' ? '📧 بالإيميل' : '📧 Email'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, authMethod === 'phone' && styles.chipOn]} onPress={() => { setAuthMethod('phone'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMethod === 'phone' && styles.chipTxtOn]}>{lang === 'ar' ? '📱 برقم التليفون' : '📱 Phone'}</Text></TouchableOpacity>
+                </View>
+                {authMethod === 'email' ? (<>
+                  <Text style={styles.meta}>{lang === 'ar' ? 'البريد الإلكتروني' : 'Email'}</Text>
+                  <TextInput style={styles.input} value={loginEmail} onChangeText={setLoginEmail} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+                </>) : (<>
+                  <Text style={styles.meta}>{lang === 'ar' ? 'رقم التليفون' : 'Phone number'}</Text>
+                  <TextInput style={styles.input} value={loginPhone} onChangeText={setLoginPhone} placeholder="+9665xxxxxxxx" keyboardType="phone-pad" autoComplete="tel" />
+                </>)}
+                {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
+                <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
+                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
+                  const identifierOk = authMethod === 'phone' ? /^\+\d{10,15}$/.test(identifier) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+                  if (!identifierOk || (authMode === 'register' && !loginName.trim())) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع البيانات: الاسم ورقم تليفون صحيح بكود الدولة.' : 'Check your details: name and a valid phone with country code.') : (lang === 'ar' ? 'راجع البيانات: الاسم وإيميل صحيح.' : 'Check your details: name and a valid email.')); return; }
+                  setOtpBusy(true); setOtpMsg('');
+                  try {
+                    await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() });
+                    setOtpCode(''); setOtpStep(true);
+                  } catch (e) {
+                    setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'ما قدرناش نبعت كود الرسالة دلوقتي — راجع الرقم أو جرّب التأكيد بالإيميل.' : 'Could not send the SMS code now — check the number or try email verification.') : (lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — راجع الإيميل واستنى دقيقة وحاول تاني.' : 'Could not send the code now — check the email, wait a minute and retry.'));
+                  } finally { setOtpBusy(false); }
                 }}>
-                  <Text style={styles.btnTxt}>{authMode === 'register' ? (lang === 'ar' ? 'إنشاء الحساب والدخول' : 'Create account and enter') : (lang === 'ar' ? 'تسجيل الدخول' : 'Sign in')}</Text>
+                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : authMethod === 'phone' ? (lang === 'ar' ? 'ابعت كود التأكيد على رقمي' : 'Text me the confirmation code') : (lang === 'ar' ? 'ابعت كود التأكيد على إيميلي' : 'Email me the confirmation code')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -8507,7 +8643,7 @@ export default function App() {
             <Text style={styles.meta}>{'ملفك الشخصي ودورك وتقدمك — والإعدادات لوحدها تحت.'}</Text>
             <TouchableOpacity style={styles.card} onPress={() => setTab('login')}>
               <Text style={styles.cardTitle}>{user ? '👤 ' + user.name : (lang === 'ar' ? '👤 تسجيل الدخول' : '👤 Sign in')}</Text>
-              <Text style={styles.meta}>{user ? user.email + ' • ' + user.phone : (lang === 'ar' ? 'بالإيميل ورقم التليفون' : 'With email and phone')}</Text>
+              <Text style={styles.meta}>{user ? [user.email ? user.email + (user.emailVerified ? ' ✓' : (lang === 'ar' ? ' (غير موثّق بعد)' : ' (not verified yet)')) : '', user.phone ? user.phone + (user.phoneVerified ? ' ✓' : (lang === 'ar' ? ' (غير موثّق بعد)' : ' (not verified yet)')) : ''].filter(Boolean).join(' • ') : (lang === 'ar' ? 'بكود تأكيد على الإيميل أو رقم التليفون' : 'With a code by email or phone')}</Text>
             </TouchableOpacity>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'👔 دوري في محاسبك'}</Text>
