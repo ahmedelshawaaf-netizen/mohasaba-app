@@ -5243,11 +5243,32 @@ function intScore(answers){
 // ===== اختبار التحقق من خبرة الدور (مؤقّت، تحت ضغط) =====
 // Tuple: [topic, question, correct, wrong1, wrong2, wrong3, why]
 const EXP_ROLES = [
-  { key:'fin', icon:'◆', name:'محاسب مالي', lower:'أساسيات القيود والتسويات' },
-  { key:'cost', icon:'◆', name:'محاسب تكاليف', lower:'المحاسبة المالية والمخزون' },
-  { key:'acctMgr', icon:'◆', name:'مدير حسابات', lower:'شغل المحاسب المالي اليومي' },
-  { key:'finMgr', icon:'◆', name:'مدير مالي', lower:'إدارة الحسابات والإقفال' },
+  { key:'general', icon:'◆', name:'محاسب عام', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'fin', icon:'◆', name:'محاسب مالي', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'cost', icon:'◆', name:'محاسب تكاليف', base:'cost', lower:'أساسيات الدور الأدنى' },
+  { key:'ar', icon:'◆', name:'محاسب عملاء', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'ap', icon:'◆', name:'محاسب موردين', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'inventory', icon:'◆', name:'محاسب مخزون ومستودعات', base:'cost', lower:'أساسيات الدور الأدنى' },
+  { key:'fixedAssets', icon:'◆', name:'محاسب أصول ثابتة', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'treasury', icon:'◆', name:'محاسب خزينة وبنوك', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'payroll', icon:'◆', name:'محاسب رواتب', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'tax', icon:'◆', name:'محاسب ضرائب وزكاة', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'projects', icon:'◆', name:'محاسب مشاريع ومقاولات', base:'cost', lower:'أساسيات الدور الأدنى' },
+  { key:'stockController', icon:'◆', name:'مراقب مخزون ومستودعات', base:'cost', lower:'أساسيات الدور الأدنى' },
+  { key:'senior', icon:'◆', name:'محاسب أول', base:'fin', lower:'أساسيات الدور الأدنى' },
+  { key:'chief', icon:'◆', name:'رئيس حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'acctMgr', icon:'◆', name:'مدير حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'finMgr', icon:'◆', name:'مدير مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'fpna', icon:'◆', name:'محلل مالي وتخطيط', base:'finMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'finController', icon:'◆', name:'مراقب مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'internalAudit', icon:'◆', name:'مراجع داخلي', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'taxMgr', icon:'◆', name:'مدير ضرائب', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'treasuryMgr', icon:'◆', name:'مدير خزينة', base:'finMgr', lower:'أساسيات الدور الأدنى' }
 ];
+// الوظائف المتخصصة تُقاس حالياً بنواة أقرب دور أساسي معاير (base) — لا بنك مستقل لكل وظيفة بعد.
+function expBaseRole(key){ const r=EXP_ROLES.find(x=>x.key===key); return r?(r.base||r.key):'fin'; }
+const EXP_COUNTRIES = ["السعودية","مصر","آيسلندا","إثيوبيا","أذربيجان","أرمينيا","أروبا","إريتريا","إسبانيا","أستراليا","إستونيا","إسواتيني","أفغانستان","الأراضي الفلسطينية","الأرجنتين","الأردن","الأقاليم الجنوبية الفرنسية","الإقليم البريطاني في المحيط الهندي","الإكوادور","الإمارات العربية المتحدة","ألبانيا","البحرين","البرازيل","البرتغال","البوسنة والهرسك","التشيك","الجبل الأسود","الجزائر","الدانمرك","الرأس الأخضر","السلفادور","السنغال","السودان","السويد","الصحراء الغربية","الصومال","الصين","العراق","الغابون","الفاتيكان","الفلبين","الكاميرون","الكونغو - برازافيل","الكونغو - كينشاسا","الكويت","ألمانيا","المغرب","المكسيك","المملكة المتحدة","النرويج","النمسا","النيجر","الهند","الولايات المتحدة","اليابان","اليمن","اليونان","أنتاركتيكا","أنتيغوا وبربودا","أندورا","إندونيسيا","أنغولا","أنغويلا","أورغواي","أوزبكستان","أوغندا","أوكرانيا","إيران","أيرلندا","إيطاليا","بابوا غينيا الجديدة","باراغواي","باكستان","بالاو","بربادوس","برمودا","بروناي","بلجيكا","بلغاريا","بليز","بنغلاديش","بنما","بنين","بوتان","بوتسوانا","بورتوريكو","بوركينا فاسو","بوروندي","بولندا","بوليفيا","بولينيزيا الفرنسية","بيرو","بيلاروس","تايلاند","تايوان","تركمانستان","تركيا","ترينيداد وتوباغو","تشاد","تشيلي","تنزانيا","توغو","توفالو","توكيلاو","تونس","تونغا","تيمور - ليشتي","جامايكا","جبل طارق","جزر آلاند","جزر البهاما","جزر القمر","جزر المارتينيك","جزر المالديف","جزر الولايات المتحدة النائية","جزر بيتكيرن","جزر توركس وكايكوس","جزر سليمان","جزر فارو","جزر فوكلاند","جزر فيرجن الأمريكية","جزر فيرجن البريطانية","جزر كايمان","جزر كوك","جزر كوكوس (كيلينغ)","جزر مارشال","جزر ماريانا الشمالية","جزر والس وفوتونا","جزيرة بوفيه","جزيرة كريسماس","جزيرة مان","جزيرة نورفولك","جزيرة هيرد وجزر ماكدونالد","جمهورية أفريقيا الوسطى","جمهورية الدومينيكان","جنوب أفريقيا","جنوب السودان","جورجيا","جورجيا الجنوبية وجزر ساندويتش الجنوبية","جيبوتي","جيرسي","دومينيكا","رواندا","روسيا","رومانيا","روينيون","زامبيا","زيمبابوي","ساحل العاج","ساموا","ساموا الأمريكية","سان بارتليمي","سان بيير ومكويلون","سان مارتن","سان مارينو","سانت فنسنت وجزر غرينادين","سانت كيتس ونيفيس","سانت لوسيا","سانت مارتن","سانت هيلينا","ساو تومي وبرينسيبي","سريلانكا","سفالبارد وجان ماين","سلوفاكيا","سلوفينيا","سنغافورة","سوريا","سورينام","سويسرا","سيراليون","سيشل","صربيا","طاجيكستان","عُمان","غامبيا","غانا","غرينادا","غرينلاند","غواتيمالا","غوادلوب","غوام","غويانا الفرنسية","غيانا","غيرنزي","غينيا","غينيا الاستوائية","غينيا بيساو","فانواتو","فرنسا","فنزويلا","فنلندا","فيتنام","فيجي","قبرص","قطر","قيرغيزستان","كازاخستان","كاليدونيا الجديدة","كرواتيا","كمبوديا","كندا","كوبا","كوراساو","كوريا الجنوبية","كوريا الشمالية","كوستاريكا","كولومبيا","كيريباتي","كينيا","لاتفيا","لاوس","لبنان","لوكسمبورغ","ليبيا","ليبيريا","ليتوانيا","ليختنشتاين","ليسوتو","مالطا","مالي","ماليزيا","مايوت","مدغشقر","مقدونيا الشمالية","ملاوي","منطقة ماكاو الإدارية الخاصة","منغوليا","موريتانيا","موريشيوس","موزمبيق","مولدوفا","موناكو","مونتسرات","ميانمار (بورما)","ميكرونيزيا","ناميبيا","ناورو","نيبال","نيجيريا","نيكاراغوا","نيوزيلندا","نيوي","هايتي","هندوراس","هنغاريا","هولندا","هولندا الكاريبية","هونغ كونغ الصينية (منطقة إدارية خاصة)"];
+const EXP_YEARS = ['أقل من سنة','سنة واحدة','سنتان','3 سنوات','4 سنوات','5 سنوات','6 سنوات','7 سنوات','8 سنوات','9 سنوات','10 سنوات','11 سنوات','12 سنوات','13 سنوات','14 سنوات','15 سنوات','16 سنوات','17 سنوات','18 سنوات','19 سنوات','20 سنوات','أكثر من 20 سنة'];
 const EXP_BANK = {
 fin: {
  chains: [
@@ -5393,7 +5414,7 @@ const EXP_ERP_QS = {
  ]
 };
 function expCtx(){ const sales=rInt(60,140)*10000; const cash=Math.round(sales*rInt(14,22)/100/1000)*1000; const units=rInt(4000,9000), unitCost=rInt(30,80); const inv=units*unitCost; const rec=Math.round(sales*rInt(20,30)/100/1000)*1000; const pay=Math.round(sales*rInt(12,20)/100/1000)*1000; const burn=Math.round(sales*rInt(18,28)/100/1000)*1000; return {sales:sales,cash:cash,inv:inv,rec:rec,pay:pay,burn:burn,units:units,unitCost:unitCost}; }
-function expPractical(roleKey,ctx,country){ const cur=country==='مصر'?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney);
+function expPractical(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const cur=country==='مصر'?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney);
   ctx=ctx||expCtx();
   const A=ctx.cash, B=Math.max(2000,Math.round(ctx.cash*0.04/1000)*1000), C=Math.round(ctx.pay*0.25/1000)*1000;
   if(roleKey==='fin'){
@@ -5411,7 +5432,7 @@ function expPractical(roleKey,ctx,country){ const cur=country==='مصر'?' جن�
   const cash=ctx.cash, burn=ctx.burn; const weeks=Math.round(cash/burn*4.33*10)/10; const o=rOpts(weeks+' أسبوعاً تقريباً',[(Math.round((weeks+1)*10)/10)+' أسبوعاً تقريباً',(Math.max(1,Math.round((weeks-1)*10)/10))+' أسبوعاً تقريباً',(Math.round((weeks+2)*10)/10)+' أسبوعاً تقريباً']);
   return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: مدى السيولة',q:'محاكاة مهمة عمل بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
 }
-function expPractical2(roleKey,ctx,country){ const eg=country==='مصر'; const cur=eg?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:0.15;
+function expPractical2(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const eg=country==='مصر'; const cur=eg?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:0.15;
   ctx=ctx||expCtx();
   const A=Math.round(ctx.sales*0.1/1000)*1000, B=Math.round(ctx.inv*0.4/1000)*1000;
   if(roleKey==='fin'){
@@ -5547,7 +5568,7 @@ function expSystemQuestion(system,kind,timeLimit,band,variant){
   const o=rOpts(t[2],[t[3],t[4],t[5]]);
   return {topic:t[0]+' (معيار مدير مقفل)',q:t[1],options:o.options,answer:o.answer,why:t[6],kind:kind||'criteria',timeLimit:timeLimit||40,criteriaSystem:system,bucket:'criteria',band:band||5,genBand:band||5};
 }
-function expTopicQuestion(item,band,roleKey,profile,used,crit){
+function expTopicQuestion(item,band,roleKey,profile,used,crit){ roleKey=expBaseRole(roleKey);
   const topic=EXP_CRITERIA_TOPICS.find(t=>t.key===item.value);
   const pool=rShuf(expGenQuestions(roleKey,profile,80,'criteria',45)
     .concat(EXP_BANK[roleKey].singles.map(t=>expMk(t,'criteria',45)))
@@ -5671,7 +5692,7 @@ const EXP_EGYPT_QS=[
 // Each template yields a fresh question with randomized numbers and close distractors.
 // Curated pool plus combinatorial mega pool (see expMegaPool), sampled
 // without template repetition inside one test. Saudi + Egypt variants included.
-function expGenPool(roleKey, country){
+function expGenPool(roleKey, country){ roleKey=expBaseRole(roleKey);
   const eg = country === 'مصر';
   const cur = eg ? ' جنيه' : ' ريال';
   const M = n => Math.round(n).toLocaleString('en-US') + cur;
@@ -5776,7 +5797,7 @@ const EXP_MEGA_PHRASINGS=[
  (c)=>'راجع المدير أرقام '+c+' فوجد الآتي: ',
  (c)=>'عند مراجعة حسابات '+c+'، '
 ];
-function expMegaPool(roleKey,country){
+function expMegaPool(roleKey,country){ roleKey=expBaseRole(roleKey);
   const eg=country==='مصر'; const cur=eg?' جنيه':' ريال';
   const M=n=>Math.round(n).toLocaleString('en-US')+cur;
   const vat=eg?0.14:0.15, vatPct=eg?'14%':'15%';
@@ -6318,18 +6339,18 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
   });
   perActivity.forEach(a=>{ if(a.pct!==null&&a.pct<50) gaps.push('ضعيف في نشاط '+a.industry+' ('+a.pct+'% من '+a.total+' سؤال)'); else if(a.pct!==null&&a.pct>=75) reasons.push('قوي في نشاط '+a.industry+' ('+a.pct+'%)'); });
   if(criteriaPct!==null){ if(criteriaPct>=75)reasons.push('قوي في المتطلبات الإضافية المقفلة للشركة ('+criteriaPct+'%)'); else if(criteriaPct<50)gaps.push('ضعيف في المتطلبات الإضافية المقفلة للشركة ('+criteriaPct+'%) — تدريب مشروط على نظام/معيار الشركة، لا رفض خبرة بذاته'); }
-  if(roleKey===rec.roleKey)reasons.push('الدور مطابق للموظف الموصى به للشركة'); else if(!rec.altRoles.includes(roleKey))gaps.push('الدور بعيد عن الموصى به: '+rec.roleName);
+  if(expBaseRole(roleKey)===rec.roleKey)reasons.push('الدور مطابق للموظف الموصى به للشركة'); else if(!rec.altRoles.includes(expBaseRole(roleKey)))gaps.push('الدور بعيد عن الموصى به: '+rec.roleName);
   return {fit,label,sectorPct,criteriaPct,sectorName:companyIndustryLabel(company),perActivity,recommendedRole:rec.roleName,recommendedYears:rec.years,reasons,gaps};
 }
 
 function buildExpQuestions(roleKey,profile){
-  const bank=EXP_BANK[roleKey]; const ctx=expCtx();
+  const bank=EXP_BANK[expBaseRole(roleKey)]; const ctx=expCtx();
   const crit=expCriteria(profile);
   const fingerprint=(profile&&profile.fingerprint)||expTestFingerprint(roleKey,profile,crit);
   const tagCore=q=>({...q,bucket:'core'});
   const chainA=bank.chains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
   const chainB=bank.chains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
-  const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===roleKey).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,120,'scenario',45)));
+  const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===expBaseRole(roleKey)).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,120,'scenario',45)));
   const sectorActs=companyActivities(profile&&profile.company);
   const sectorKey=sectorActs.length?sectorActs[0].sector:null;
   const sectorQs=sectorActs.length?expSectorQuestionsDistributed(profile):[];
@@ -6452,12 +6473,12 @@ const EXP_BANDS=[1,3,5,10];
 const EXP_EXPECTED={1:{overall:35,band:60,depth:25,label:'سنة واحدة'},3:{overall:48,band:50,depth:38,label:'3 سنوات'},5:{overall:62,band:50,depth:63,label:'5 سنوات'},10:{overall:78,band:50,depth:88,label:'10 سنوات فأكثر'}};
 function expClaimedYears(years){
   if(!years) return 3;
-  if(years.indexOf('10')>=0 && years.indexOf('5–10')<0) return 10;
-  if(years.indexOf('5')===0 || years.indexOf('5 سنوات')===0) return 5;
-  if(years.indexOf('3')===0) return 3;
-  if(years.indexOf('أقل')===0 || years.indexOf('سنة واحدة')===0) return 1;
-  if(years.indexOf('2–5')===0) return 3;
-  if(years.indexOf('5–10')===0) return 5;
+  if(years.indexOf('أقل')===0) return 1;
+  if(years.indexOf('أكثر')===0) return 10;
+  if(years.indexOf('سنتان')===0) return 3;
+  if(years.indexOf('سنة واحدة')===0) return 1;
+  const n=parseInt(years,10);
+  if(!isNaN(n)) return n<=1?1:n<=4?3:n<=7?5:10;
   return 3;
 }
 function expScore(answers,roleKey,profile){
@@ -6507,7 +6528,7 @@ function expScore(answers,roleKey,profile){
   if(bandPct[5]>=50 && depth>=50 && overall>=55) estimated=5;
   if(bandPct[10]>=50 && depth>=75 && overall>=75 && consistency>=50) estimated=10;
   const claimed=expClaimedYears(profile&&profile.years);
-  const roleAdj=roleKey==='finMgr'?5:roleKey==='acctMgr'?3:0;
+  const roleAdj=expBaseRole(roleKey)==='finMgr'?5:expBaseRole(roleKey)==='acctMgr'?3:0;
   const exp=EXP_EXPECTED[claimed];
   const expectedOverall=Math.min(90,exp.overall+roleAdj);
   const meetsClaimed=overall>=expectedOverall && bandPct[claimed]>=exp.band && depth>=exp.depth;
@@ -6842,6 +6863,8 @@ export default function App() {
   const [calibMsg, setCalibMsg] = useState('');
   const [decisionSaveMsg, setDecisionSaveMsg] = useState(null);
   const [expRole, setExpRole] = useState('fin');
+  const [expDrop, setExpDrop] = useState(null);
+  const [expCountrySearch, setExpCountrySearch] = useState('');
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
   const [companyDrop, setCompanyDrop] = useState(null);
@@ -8240,6 +8263,34 @@ export default function App() {
     );
   };
 
+  // قائمة منسدلة بسهم (دولة/وظيفة/خبرة) — بحث اختياري، واختيار واحد يقفل القائمة.
+  const ExpDrop = ({ dropKey, value, options, onPick, searchable }) => {
+    const open = expDrop === dropKey;
+    const q = searchable ? expCountrySearch.trim() : '';
+    const shown = q ? options.filter(o => o.label.indexOf(q) >= 0) : options;
+    return (
+      <View>
+        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 2, borderColor: '#4f46e5', borderStyle: 'solid', marginTop: 4 }]} onPress={() => setExpDrop(open ? null : dropKey)} accessibilityRole='button'>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{value}</Text>
+          <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
+        </TouchableOpacity>
+        {open && (
+          <View>
+            {searchable && <TextInput style={styles.input} value={expCountrySearch} onChangeText={setExpCountrySearch} placeholder={'ابحث باسم الدولة'} />}
+            <ScrollView nestedScrollEnabled style={{ maxHeight: 320, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
+              {shown.length === 0 && <Text style={[styles.meta, { padding: 12 }]}>{'لا دولة بهذا الاسم — جرّب كتابة مختلفة.'}</Text>}
+              {shown.map(o => { const on = o.label === value; return (
+                <TouchableOpacity key={o.value} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { onPick(o.value); setExpDrop(null); setExpCountrySearch(''); }} accessibilityRole='button'>
+                  <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{o.label}</Text>
+                  <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
+                </TouchableOpacity>); })}
+            </ScrollView>
+          </View>
+        )}
+      </View>
+    );
+  };
+
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 176 }}>
@@ -8931,36 +8982,19 @@ export default function App() {
                 </View>
               <View style={styles.card}>
                 <Text style={styles.stepTitle}>{'هو اشتغل فين؟'}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-                  {['السعودية', 'مصر'].map(v => (
-                    <TouchableOpacity key={v} style={[styles.chip, expProfile.country === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, country: v })}>
-                      <Text style={[styles.chipTxt, expProfile.country === v && styles.chipTxtActive]}>{v === 'مصر' ? ' مصر' : ' السعودية'}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <ExpDrop dropKey='country' searchable value={expProfile.country} options={EXP_COUNTRIES.map(c => ({ value: c, label: c }))} onPick={v => setExpProfile({ ...expProfile, country: v })} />
+                <Text style={styles.meta}>{(expProfile.country === 'السعودية' || expProfile.country === 'مصر') ? 'لها أسئلة محلية (ضرائب وعملة) في الاختبار.' : 'تنبيه صادق: البنك المحلي المعاير حالياً للسعودية ومصر فقط. هذه الدولة تُقاس بالنواة المحاسبية العامة، وتتوسع الأسئلة المحلية دولة دولة — لا نعد بما لم يُبنَ بعد.'}</Text>
                 </View>
               <View style={styles.card}>
                 <Text style={styles.stepTitle}>{'وظيفته إيه؟'}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {EXP_ROLES.map(r => (
-                    <TouchableOpacity key={r.key} style={[styles.chip, expRole === r.key && styles.chipActive]} onPress={() => setExpRole(r.key)}>
-                      <Text style={[styles.chipTxt, expRole === r.key && styles.chipTxtActive]}>{r.icon + ' ' + r.name}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <ExpDrop dropKey='role' value={(EXP_ROLES.find(r => r.key === expRole) || {}).name || ''} options={EXP_ROLES.map(r => ({ value: r.key, label: r.name }))} onPick={v => setExpRole(v)} />
+                <Text style={styles.meta}>{'الوظائف المتخصصة تُقاس حالياً بنواة أقرب دور أساسي، وتُبنى بنوكها المستقلة تدريجياً — المقارنة العادلة بين مرشحي نفس الوظيفة.'}</Text>
                 </View>
               <View style={styles.card}>
                 <Text style={styles.stepTitle}>{'خبرته كام سنة؟'}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {['سنة واحدة تقريباً', '3 سنوات', '5 سنوات', '10 سنوات فأكثر'].map(v => (
-                    <TouchableOpacity key={v} style={[styles.chip, expProfile.years === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, years: v })}>
-                      <Text style={[styles.chipTxt, expProfile.years === v && styles.chipTxtActive]}>{v}</Text>
-                    </TouchableOpacity>
-                  ))}
+                <ExpDrop dropKey='years' value={expProfile.years} options={EXP_YEARS.map(y => ({ value: y, label: y }))} onPick={v => setExpProfile({ ...expProfile, years: v })} />
                 </View>
-                </View>
-              <Text style={[styles.meta, { marginTop: 6 }]}>{'كده كفاية تبدأ. اللي جوه «خيارات إضافية» اختياري.'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — 20 سؤال بوقت'}</Text></TouchableOpacity>
+              <Text style={[styles.meta, { marginTop: 6 }]}>{'كده كفاية تبدأ. «خيارات إضافية» تحت اختيارية ومقفولة — افتحها لو عاوز تخصص أكثر قبل البدء.'}</Text>
               <MoreToggle open={showExpAdvanced} onPress={() => setShowExpAdvanced(!showExpAdvanced)} />
               {showExpAdvanced && (<View style={{ marginTop: 14 }}>
               <View style={styles.card}>
