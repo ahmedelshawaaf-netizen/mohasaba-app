@@ -22,6 +22,30 @@ const T = {
 // Mohasabak logo (designer choice A: meem + measurement bars), embedded so web/native need no asset file.
 const MOHASABAK_LOGO = 'data:image/webp;base64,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iCZvch5X28i+OIAgAZpLopB5AQlmZE9smpNzTr/t6cn3EpUFtAEW2ZbsdZKkObROSLbrVR9mofGXVooAAG/oyQLcZqxWb9x0T5bTcYuchrwStGxbEZCe2PmLJOYMM/mvzcKCKeji+s/aksWdb5B0rwtcraje91j78V3x2A1tkh/880sctNL90r012BNak1om8REoHAWsDVFid31JiuypFqlGVqErIyJ5UCpf+FzrQJfBQyeP1eAs4BC/sfZtKwG+1SVtb868GqO9ViAeDSA2kjtTmvR3u8B8EUVXRPhje0+stRBony9l5QaWK19D/MSy1vYJLeaUEdk2a7+LCmTNirUochs++5KaAf5agAVRcIQ3n8eFY9L4V3VMpiQo38fEExHeL1WYluA2G1etmMhpVabYRHdVKdsFaNtfK6kv49QblfJN3YSjn7T3rv++QWChaCxP6IkrrPObQ4aJCv1RYMs67ZGlN/3OLx0vMFKGapv+jQNHFCozLCN1DAG9AIESaFQmQSFlrx0xLgcQlxzg736XB5EQjmrDcKVi8NZfztwHugQiiUPcy1ielFgP/xvYcHZlxwzEFiuGA7Fv0c8foFDbst05wmirMGXAF7KdXeTL84wG6rewOPdJ5MupGR5416PigIDXQiaFQw/rFlOhq9pYiW1dIdsaEjpoyHJvdkFc5NQFJIgAAA==';
 
+
+// Bottom-nav real icons (mockup 2026-12-12): line icons drawn with Views, no emoji, no new dependency.
+function NavIcon({ name, color }) {
+  const line = { borderColor: color, borderWidth: 2 };
+  if (name === 'home') return (<View style={{ width: 22, height: 22, alignItems: 'center' }}>
+    <View style={{ width: 13, height: 13, borderTopWidth: 2, borderLeftWidth: 2, borderColor: color, transform: [{ rotate: '45deg' }], marginTop: 2 }} />
+    <View style={{ width: 14, height: 9, borderLeftWidth: 2, borderRightWidth: 2, borderBottomWidth: 2, borderColor: color, marginTop: -5 }} />
+  </View>);
+  if (name === 'measure') return (<View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', ...line }}>
+    <View style={{ width: 9, height: 9, borderRadius: 5, ...line }} />
+  </View>);
+  if (name === 'people') return (<View style={{ width: 18, height: 22, borderRadius: 2, paddingTop: 7, alignItems: 'center', ...line }}>
+    <View style={{ width: 9, height: 2, backgroundColor: color, marginBottom: 3 }} />
+    <View style={{ width: 9, height: 2, backgroundColor: color }} />
+  </View>);
+  if (name === 'edu') return (<View style={{ width: 19, height: 22, borderRadius: 2, flexDirection: 'row', ...line }}>
+    <View style={{ width: 4, borderRightWidth: 2, borderColor: color }} />
+  </View>);
+  return (<View style={{ width: 22, height: 22, alignItems: 'center' }}>
+    <View style={{ width: 9, height: 9, borderRadius: 5, ...line }} />
+    <View style={{ width: 17, height: 8, borderTopLeftRadius: 9, borderTopRightRadius: 9, borderTopWidth: 2, borderLeftWidth: 2, borderRightWidth: 2, borderColor: color, marginTop: 2 }} />
+  </View>);
+}
+
 // Supabase Auth (email OTP). Publishable key is a public client key, safe in the app;
 // never put a service_role/secret key here. Phone is collected as contact data only
 // and stays explicitly unverified until a phone-OTP provider is connected.
@@ -9215,12 +9239,12 @@ export default function App() {
       </ScrollView>
 
       {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'التقييم'], ['people', '🗂️', 'التقارير'], ['edu', '📚', 'التعلّم'], ['account', '👤', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager').map(([k, icon, label]) => (
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager').map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company', 'calc', 'login'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'account' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
-            <Text style={{ fontSize: 20 }}>{icon}</Text>
-            <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
+            <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
+            <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
-        ))}
+        ); })}
       </View>)}
 
       {!!user && searchOpen && (
