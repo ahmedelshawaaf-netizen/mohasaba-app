@@ -6,6 +6,47 @@ import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WebView } from 'react-native-webview';
 
+// Button audit 2026-12-13: Alert.alert is a no-op in React Native Web, so every
+// validation warning, delete/reset confirmation and save notice was silent on
+// the phone browser and buttons looked dead. Polyfill it once for web.
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  Alert.alert = (title, message, buttons) => {
+    const text = [title, message].filter(Boolean).join('\n\n');
+    const list = Array.isArray(buttons) ? buttons.filter(Boolean) : [];
+    const actions = list.filter(b => b.style !== 'cancel');
+    const cancel = list.find(b => b.style === 'cancel');
+    if (actions.length > 1) {
+      const menu = text + '\n\n' + actions.map((b, i) => (i + 1) + ') ' + b.text).join('\n') + '\n\nاكتب رقم الاختيار:';
+      const picked = window.prompt(menu);
+      const idx = parseInt(picked, 10) - 1;
+      if (actions[idx] && actions[idx].onPress) actions[idx].onPress();
+      else if (cancel && cancel.onPress) cancel.onPress();
+      return;
+    }
+    if (actions.length === 1 && cancel) {
+      if (window.confirm(text + '\n\n' + actions[0].text + '؟')) { if (actions[0].onPress) actions[0].onPress(); }
+      else if (cancel.onPress) cancel.onPress();
+      return;
+    }
+    window.alert(text);
+    if (actions[0] && actions[0].onPress) actions[0].onPress();
+  };
+  // Share.share is also silent on browsers without navigator.share: fall back
+  // to copying the text and telling the user, instead of doing nothing.
+  const nativeShare = Share.share.bind(Share);
+  Share.share = async (content) => {
+    try { return await nativeShare(content); }
+    catch (e) {
+      const text = (content && (content.message || content.title)) || '';
+      if (text && navigator.clipboard) {
+        try { await navigator.clipboard.writeText(text); window.alert('اتنسخ النص ✓ الصقه في أي حتة'); return { action: 'copied' }; } catch (e2) {}
+      }
+      if (text) window.alert(text);
+      return { action: 'dismissed' };
+    }
+  };
+}
+
 // Design tokens (designer review 2026-12-12): one palette, spacing, radius scale.
 const T = {
   primary: '#7c3aed', primaryDark: '#4c1d95', navy: '#1e1b4b', navyDeep: '#0a1e5e',
