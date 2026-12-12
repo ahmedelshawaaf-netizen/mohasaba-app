@@ -1662,13 +1662,13 @@ function expTestFingerprint(roleKey,profile,crit){
   crit=crit||expCriteria(profile);
   const company=(profile&&profile.company)||{};
   const roleName=(EXP_ROLES.find(r=>r.key===roleKey)||{}).name||roleKey;
-  const sectorName=company.sector?companyIndustryLabel(company):'بلا قطاع شركة';
+  const acts=(typeof companyActivities==='function')?companyActivities(company):[]; const sectorName=acts.length?companyIndustryLabel(company):'بلا قطاع شركة';
   const criteriaLabels=crit.items.map(x=>x.label);
   const weights=expWeights(crit);
-  const raw=[roleKey,(profile&&profile.country)||'السعودية',company.sector||'',criteriaLabels.join('+'),weights.core+'/'+weights.sector+'/'+weights.criteria,EXP_TEST_VERSION].join('|');
+  const raw=[roleKey,(profile&&profile.country)||'السعودية',acts.map(a=>a.industry+':'+a.sector).join('+')||company.sector||'',criteriaLabels.join('+'),weights.core+'/'+weights.sector+'/'+weights.criteria,EXP_TEST_VERSION].join('|');
   let h=0; for(let i=0;i<raw.length;i++){h=((h<<5)-h+raw.charCodeAt(i))|0;}
   const code='EXP-'+Math.abs(h).toString(36).toUpperCase();
-  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'السعودية')+' • القطاع: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة '+weights.core+'% / قطاع '+weights.sector+'% / معايير '+weights.criteria+'% • نسخة البنك: '+EXP_TEST_VERSION;
+  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'السعودية')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة '+weights.core+'% / قطاع '+weights.sector+'% / معايير '+weights.criteria+'% • نسخة البنك: '+EXP_TEST_VERSION;
   return {code,text,version:EXP_TEST_VERSION,weights,criteria:criteriaLabels,locked:true};
 }
 function expQuestionText(q){return [q.topic,q.q,q.why].concat(q.options||[]).join(' ');}
@@ -2116,20 +2116,42 @@ const COMPANY_SIZE_RANGES=['1–10 موظفين','11–50 موظفاً','51–20
 const COMPANY_BRANCH_RANGES=['فرع واحد','2–5 فروع','6–10 فروع','11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'];
 function companySizeRange(v){if(COMPANY_SIZE_RANGES.includes(v))return v;if(v==='صغيرة')return COMPANY_SIZE_RANGES[1];if(v==='كبيرة / فروع متعددة')return COMPANY_SIZE_RANGES[4];return COMPANY_SIZE_RANGES[2];}
 function companyBranchesRange(v){if(COMPANY_BRANCH_RANGES.includes(v))return v;const n=parseInt(v,10);if(!n)return COMPANY_BRANCH_RANGES[2];if(n===1)return COMPANY_BRANCH_RANGES[0];if(n<=5)return COMPANY_BRANCH_RANGES[1];if(n<=10)return COMPANY_BRANCH_RANGES[2];if(n<=25)return COMPANY_BRANCH_RANGES[3];if(n<=50)return COMPANY_BRANCH_RANGES[4];if(n<=100)return COMPANY_BRANCH_RANGES[5];return COMPANY_BRANCH_RANGES[6];}
-function companyIndustryLabel(c){return (c&&c.industry)||companySector(c&&c.sector).name;}
+// الشركة ممكن تشتغل في كذا نشاط سوا (لوجستيات + غذائية + مقاولات مثلاً):
+// الأنشطة محفوظة في company.activities، والقديم (industry/sector مفرد) يتحول تلقائياً.
+const COMPANY_MAX_ACTIVITIES=4; // 4 أسئلة قطاع فقط، فكل نشاط لازم ياخد سؤالاً على الأقل عشان يتقاس
+function companyActivities(c){
+  if(!c) return [];
+  let list=[];
+  if(Array.isArray(c.activities)) list=c.activities.map(a=>{
+    if(!a) return null;
+    if(typeof a==='string'){const f=COMPANY_INDUSTRIES.find(x=>x.name===a);return f?{industry:f.name,sector:f.sector}:null;}
+    const f=COMPANY_INDUSTRIES.find(x=>x.name===a.industry);
+    return {industry:a.industry||(f&&f.name)||companySector(a.sector).name,sector:a.sector||(f&&f.sector)||'trading'};
+  }).filter(Boolean);
+  if(!list.length&&c.industry){const f=COMPANY_INDUSTRIES.find(x=>x.name===c.industry);list=[{industry:c.industry,sector:c.sector||(f&&f.sector)||'trading'}];}
+  const seen=new Set(); return list.filter(a=>{if(seen.has(a.industry))return false;seen.add(a.industry);return true;}).slice(0,COMPANY_MAX_ACTIVITIES);
+}
+function companyIndustryLabel(c){const acts=companyActivities(c);return acts.length?acts.map(a=>a.industry).join(' + '):companySector(c&&c.sector).name;}
+function companyActivitiesPatch(acts){
+  const list=(acts||[]).slice(0,COMPANY_MAX_ACTIVITIES);
+  return {activities:list,industry:list.length?list[0].industry:'',sector:list.length?list[0].sector:'retail',onboarded:list.length>0};
+}
 const COMPANY_SYSTEMS=['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','Zoho Books','QuickBooks','Xero','Sage','ERPNext','دفترة Daftra','قيود Qoyod','وافق Wafeq','SMACC','الأمين','InfoSoft','Falcon','Foodics','POS','WMS','PMS','Material Control','CRM','HRMS','نظام رواتب','ERP تصنيع','ERP مشاريع','نظام مستخلصات','نظام نقاط بيع فروع'];
 function companySector(key){return COMPANY_SECTORS.find(x=>x.key===key)||COMPANY_SECTORS[0];}
 function companyRecommendation(company){
-  const c=company||{}; const sec=companySector(c.sector);
+  const c=company||{}; const acts=companyActivities(c); const sec=companySector(acts.length?acts[0].sector:c.sector);
+  const actSectors=Array.from(new Set(acts.map(a=>a.sector))).map(k=>companySector(k));
   const sizeRange=companySizeRange(c.size); const branchRange=companyBranchesRange(c.branches); const large=['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(sizeRange)||['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(branchRange); const small=['1–10 موظفين','11–50 موظفاً'].includes(sizeRange)&&['فرع واحد','2–5 فروع'].includes(branchRange);
-  const roleKey=large?'acctMgr':small&&(sec.key==='retail'||sec.key==='trading'||sec.key==='contracting')?'fin':sec.role;
+  const roleKey=(large||acts.length>=3)?'acctMgr':small&&(sec.key==='retail'||sec.key==='trading'||sec.key==='contracting')?'fin':sec.role;
   const roleName=(EXP_ROLES.find(r=>r.key===roleKey)||{}).name||roleKey;
   const years=large?'5 سنوات':small?'3 سنوات':'5 سنوات';
   const team=large?'5–10':small?'لا فريق':'2–4';
   const systems=(c.systems&&c.systems.length?c.systems:sec.systems);
-  return {sector:sec,roleKey,roleName,altRoles:sec.alt,years,team,systems,skills:sec.skills,risks:sec.risks,
-    profileText:roleName+' بخبرة '+years+' في '+companyIndustryLabel(c)+'، يجيد '+sec.skills.slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
-    weighting:'ضوابط الخبراء لقطاع '+companyIndustryLabel(c)+': نواة إلزامية 60% (12 سؤالاً لا تُطفأ)، سيناريوهات قطاع 20% (4)، معايير مدير مقفلة بحد أقصى 3 بنسبة 20% (4) — ودرجتان منفصلتان: اتساق خبرة وملاءمة شركة.'};
+  const skills=Array.from(new Set(actSectors.flatMap(x=>x.skills))).slice(0,6);
+  const risks=Array.from(new Set(actSectors.flatMap(x=>x.risks))).slice(0,6);
+  return {sector:sec,activities:acts,roleKey,roleName,altRoles:sec.alt,years,team,systems,skills:skills.length?skills:sec.skills,risks:risks.length?risks:sec.risks,
+    profileText:roleName+' بخبرة '+years+' في '+companyIndustryLabel(c)+(acts.length>1?' (شركة متعددة الأنشطة: '+acts.length+' أنشطة)':'')+'، يجيد '+(skills.length?skills:sec.skills).slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
+    weighting:'ضوابط الخبراء لأنشطة شركتك ('+companyIndustryLabel(c)+'): نواة إلزامية 60% (12 سؤالاً لا تُطفأ)، سيناريوهات أنشطة الشركة 20% (4 أسئلة تتوزع على الأنشطة المختارة)، معايير مدير مقفلة بحد أقصى 3 بنسبة 20% (4) — ودرجتان منفصلتان: اتساق خبرة وملاءمة شركة، ودرجة ملاءمة لكل نشاط لوحده.'};
 }
 function expSectorQuestions(sectorKey,profile){
   const crit=expCriteria(profile); const posOk=crit.systems.includes('POS'); const pmsOk=crit.systems.includes('PMS');
@@ -2170,8 +2192,29 @@ function expSectorQuestions(sectorKey,profile){
   mk(3,['تجارة: اعتماد ودفعة مقدمة','دفعت مقدماً لمورد خارجي ولم تصل البضاعة ولا مستندات الشحن. تصنيف المبلغ؟','دفعات مقدمة للموردين (أصل) ومتابعة مستندات/شحن، لا مخزون ولا مصروف','مخزون فوراً لأن الدفع تم','مصروف شراء في الفترة','تخفيض ذمم موردين أخرى','الدفع قبل الاستلام أصل ومتابعة مستندية.']),
   mk(10,['تجارة: مخزون بطيء','مخزون بطيء ممول بذمم موردين قصيرة الأجل وهامشه الدفتري جيد لكن دورانه ضعيف. قرار المدير؟','خفض قيمة لصافي القابل للتحقق وخطة تصريف/إيقاف شراء وإعادة جدولة موردين قبل أزمة سيولة','شراء المزيد للحصول على خصم كمية','إبقاء التكلفة لأن الهامش الدفتري جيد','تأجيل سداد الموردين دون اتفاق','الهامش لا يدفع الرواتب؛ الدوران والسيولة وصافي القيمة يحكمون.'])];
 }
+function expSectorQuestionsDistributed(profile){
+  // 4 sector slots (bands 3/5/3/10) distributed as evenly as possible over
+  // the company's activities, each question tagged with its activity so fit
+  // can be scored per activity. Max 4 activities => every activity measured.
+  const acts=companyActivities(profile&&profile.company);
+  if(!acts.length) return [];
+  const bands=[3,5,3,10];
+  const counts=acts.map((_,i)=>Math.floor(4/acts.length)+(i<4%acts.length?1:0));
+  const slots=[]; let round=0;
+  while(slots.length<4){ for(let i=0;i<acts.length&&slots.length<4;i++){ if(round<counts[i]) slots.push({act:acts[i],band:bands[slots.length]}); } round++; }
+  const banks={}; const usedTopics=new Set();
+  return slots.map(({act,band})=>{
+    if(!banks[act.sector]) banks[act.sector]=expSectorQuestions(act.sector,profile);
+    const bank=banks[act.sector];
+    let cand=bank.filter(q=>(q.genBand||5)===band);
+    if(!cand.length) cand=bank;
+    let q=cand.find(x=>!usedTopics.has(x.topic))||cand[0];
+    usedTopics.add(q.topic);
+    return {...q,bucket:'sector',sectorTopic:true,sector:act.sector,activity:act.industry};
+  });
+}
 function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
-  const company=profile&&profile.company; if(!company||!company.sector) return null;
+  const company=profile&&profile.company; if(!company||!companyActivities(company).length) return null;
   const rec=companyRecommendation(company);
   const sectorAnswers=answers.filter(x=>x.bucket==='sector'||x.sectorTopic);
   const criteriaAnswers=answers.filter(x=>x.bucket==='criteria');
@@ -2182,10 +2225,16 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
   const fit=criteriaPct===null?sectorPct:Math.round(sectorPct*0.5+criteriaPct*0.5);
   const label=fit>=75?'مناسب جداً لشركتك':fit>=60?'مناسب مع تدريب محدد على القطاع/المعايير':fit>=45?'ملاءمة محدودة لشركتك':'غير مناسب لشركتك بهذا القياس';
   const reasons=[]; const gaps=[];
-  if(sectorPct>=75)reasons.push('قوي في سيناريوهات '+rec.sector.name+' ('+sectorPct+'%)'); else if(sectorPct<50)gaps.push('ضعيف في سيناريوهات '+rec.sector.name+' ('+sectorPct+'%) — تدريب قطاعي قبل اعتماد مستقل');
+  if(sectorPct>=75)reasons.push('قوي في سيناريوهات أنشطة الشركة ('+sectorPct+'%)'); else if(sectorPct<50)gaps.push('ضعيف في سيناريوهات أنشطة الشركة ('+sectorPct+'%) — تدريب قطاعي قبل اعتماد مستقل');
+  const perActivity=companyActivities(company).map(act=>{
+    const list=sectorAnswers.filter(x=>x.activity===act.industry||(!x.activity&&x.sector===act.sector&&companyActivities(company).length===1));
+    const correct=list.filter(x=>x.correct).length;
+    return {industry:act.industry,sector:act.sector,sectorName:companySector(act.sector).name,total:list.length,correct,pct:list.length?Math.round(correct/list.length*100):null};
+  });
+  perActivity.forEach(a=>{ if(a.pct!==null&&a.pct<50) gaps.push('ضعيف في نشاط '+a.industry+' ('+a.pct+'% من '+a.total+' سؤال)'); else if(a.pct!==null&&a.pct>=75) reasons.push('قوي في نشاط '+a.industry+' ('+a.pct+'%)'); });
   if(criteriaPct!==null){ if(criteriaPct>=75)reasons.push('قوي في معايير المدير المقفلة ('+criteriaPct+'%)'); else if(criteriaPct<50)gaps.push('ضعيف في معايير المدير المقفلة ('+criteriaPct+'%) — تدريب مشروط على نظام/معيار الشركة، لا رفض خبرة بذاته'); }
   if(roleKey===rec.roleKey)reasons.push('الدور مطابق للموظف الموصى به للشركة'); else if(!rec.altRoles.includes(roleKey))gaps.push('الدور بعيد عن الموصى به: '+rec.roleName);
-  return {fit,label,sectorPct,criteriaPct,sectorName:rec.sector.name,recommendedRole:rec.roleName,recommendedYears:rec.years,reasons,gaps};
+  return {fit,label,sectorPct,criteriaPct,sectorName:companyIndustryLabel(company),perActivity,recommendedRole:rec.roleName,recommendedYears:rec.years,reasons,gaps};
 }
 
 function buildExpQuestions(roleKey,profile){
@@ -2196,10 +2245,11 @@ function buildExpQuestions(roleKey,profile){
   const chainA=bank.chains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
   const chainB=bank.chains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
   const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===roleKey).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,40,'scenario',45)));
-  const sectorKey=profile&&profile.company&&profile.company.sector;
-  const sectorQs=sectorKey?expSectorQuestions(sectorKey,profile):[];
+  const sectorActs=companyActivities(profile&&profile.company);
+  const sectorKey=sectorActs.length?sectorActs[0].sector:null;
+  const sectorQs=sectorActs.length?expSectorQuestionsDistributed(profile):[];
   const singles=(sectorQs.length===4?sectorQs:[3,5,3,10].map(b=>{const i=scenPool.findIndex(q=>q.genBand===b||(!q.genBand&&b!==10));return i>=0?scenPool.splice(i,1)[0]:scenPool.shift();}))
-    .map(q=>({...q,bucket:'sector',sectorTopic:true,sector:sectorKey||q.sector||null}));
+    .map(q=>({...q,bucket:'sector',sectorTopic:true,sector:q.sector||sectorKey||null,activity:q.activity||null}));
   const traps=bank.traps.map(t=>tagCore(expMk(t,'trap',35)));
   const practical=[tagCore(expPractical(roleKey,ctx)),tagCore(expPractical2(roleKey,ctx))];
   // Criteria slots preserve calibrated bands [1,1,5,5] so total bands stay 4/5/8/3.
@@ -2233,7 +2283,7 @@ function buildExpQuestions(roleKey,profile){
       if(q.bucket==='criteria'&&q.criteriaType==='system') return q;
       if(/ZATCA|السعودية|11,500|1\.15|15%/.test(q.topic+' '+q.q+' '+q.why) && ei<EXP_EGYPT_QS.length){
         const t=EXP_EGYPT_QS[ei++];
-        return {...expMk(t,q.kind,q.timeLimit,q.chainId,q.chainLevel),bucket:q.bucket,band:q.band,genBand:q.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,criteriaKey:q.criteriaKey||null,criteriaLabel:q.criteriaLabel||null,criteriaType:q.criteriaType||null};
+        return {...expMk(t,q.kind,q.timeLimit,q.chainId,q.chainLevel),bucket:q.bucket,band:q.band,genBand:q.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null,criteriaKey:q.criteriaKey||null,criteriaLabel:q.criteriaLabel||null,criteriaType:q.criteriaType||null};
       }
       return q;
     });
@@ -2248,10 +2298,10 @@ function buildExpQuestions(roleKey,profile){
     if(i<0)i=0;
     const r=replacementPool.splice(i,1)[0];
     if(!r)return q;
-    return {...r,kind:q.kind,timeLimit:q.timeLimit,chainId:q.chainId||null,chainLevel:q.chainLevel||null,bucket:q.bucket,band:q.band,genBand:q.genBand||r.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null};
+    return {...r,kind:q.kind,timeLimit:q.timeLimit,chainId:q.chainId||null,chainLevel:q.chainLevel||null,bucket:q.bucket,band:q.band,genBand:q.genBand||r.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null};
   });
   const w=fingerprint.weights;
-  qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — بصمة الاختبار '+fingerprint.code+' مقفلة: نواة إلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+rMoney(ctx.sales)+'، نقدية '+rMoney(ctx.cash)+'، مخزون '+rMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+' ريالاً)، ذمم مدينة '+rMoney(ctx.rec)+'، ذمم دائنة '+rMoney(ctx.pay)+'، حرق شهري '+rMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
+  qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — بصمة الاختبار '+fingerprint.code+' مقفلة: نواة إلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+rMoney(ctx.sales)+'، نقدية '+rMoney(ctx.cash)+'، مخزون '+rMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+' ريالاً)، ذمم مدينة '+rMoney(ctx.rec)+'، ذمم دائنة '+rMoney(ctx.pay)+'، حرق شهري '+rMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
   let scenN=0, pracN=0;
   qs.forEach(q=>{
@@ -2576,8 +2626,9 @@ export default function App() {
   const [expHistory, setExpHistory] = useState([]);
   const [expRole, setExpRole] = useState('fin');
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
-  const [companyProfile, setCompanyProfile] = useState({ name: '', industry: 'سوبرماركت وبقالة', sector: 'retail', size: '51–200 موظف', erp: 'Odoo', systems: ['POS'], branches: '6–10 فروع' });
+  const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
   const [companyDrop, setCompanyDrop] = useState(null);
+  const [companyReady, setCompanyReady] = useState(false);
   const [showMoreHome, setShowMoreHome] = useState(false);
   const [showMoreMeasure, setShowMoreMeasure] = useState(false);
   const [showExpAdvanced, setShowExpAdvanced] = useState(false);
@@ -2659,7 +2710,7 @@ export default function App() {
       }
     });
     AsyncStorage.getItem('mohasabaInterviewReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setIntHistory(d); } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaCompanyProfile').then(v => { if (v) { try { const d = JSON.parse(v); if (d && d.sector) setCompanyProfile(prev => ({ ...prev, ...d })); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaCompanyProfile').then(v => { setCompanyReady(true); if (v) { try { const d = JSON.parse(v); if (d && (d.sector || d.activities)) { const acts = companyActivities(d); setCompanyProfile(prev => ({ ...prev, ...d, activities: acts, industry: acts.length ? acts[0].industry : (d.industry || ''), sector: acts.length ? acts[0].sector : (d.sector || 'retail'), onboarded: d.onboarded === true || acts.length > 0 })); } } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpVerify').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaReadiness').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setReadyHistory(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
@@ -3261,7 +3312,7 @@ export default function App() {
     const picked = expTest.picked;
     const correct = picked !== null && picked === cur.answer;
     const timeUsed = isTimeout ? cur.timeLimit : Math.max(0, Math.min(cur.timeLimit, Math.round((now - (expTest.questionStartedAt || now)) / 1000)));
-    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
+    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, activity: cur.activity || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
     const nextIdx = expTest.idx + 1;
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
@@ -3311,7 +3362,8 @@ export default function App() {
       + '\n① مؤشر اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
       + (result.fitScore !== null && result.fitScore !== undefined ? '\n② مؤشر ملاءمة الشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
       + (result.estimatedLabel ? '\n📏 سنوات الخبرة المقدرة من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة مدّعاة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
-      + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • ' + companySector(result.profile.company.sector).name + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
+      + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • أنشطة: ' + companyIndustryLabel(result.profile.company) + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
+      + (result.companyFit && result.companyFit.perActivity && result.companyFit.perActivity.length ? '\n🏢 ملاءمة كل نشاط: ' + result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ') : '')
       + (result.companyFit ? '\n🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + result.companyFit.label + ' • سيناريوهات القطاع: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')' + (result.companyFit.reasons.length ? '\nنقاط ملاءمة: ' + result.companyFit.reasons.join('؛ ') : '') + (result.companyFit.gaps.length ? '\nفجوات ملاءمة: ' + result.companyFit.gaps.join('؛ ') : '') : '')
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
@@ -3326,7 +3378,7 @@ export default function App() {
         + '<h1>⏱️ تقرير التحقق من خبرة الدور — محاسبك</h1><p><b>المرشح: ' + esc(result.candidateName || 'مرشح بدون اسم') + '</b></p><p>' + result.date + ' • الدور: ' + esc(result.roleName) + ' • ' + esc(result.verdict) + '</p>'
         + (result.fingerprint ? '<div style="background:#f5f3ff;border:2px solid #7c3aed;border-radius:14px;padding:16px;margin:14px 0"><b>🧬 بصمة الاختبار المقفلة</b><br>' + esc(result.fingerprint.text) + '<br>لا تُقارن النتائج إلا بين مرشحين بنفس البصمة.</div>' : '')
         + '<div class="big">' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '%</div><p><b>① مؤشر اتساق الخبرة (النواة الإلزامية)</b>' + (result.fitScore !== null && result.fitScore !== undefined ? ' • <b>② مؤشر ملاءمة الشركة: ' + result.fitScore + '%</b> (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير ' + result.criteriaPct + '%' : '') + ')' : '') + '</p>' + (result.estimatedLabel ? '<div style="background:#fff7ed;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>📏 سنوات الخبرة المقدرة من إجاباته: ' + esc(result.estimatedLabel) + ' تقريباً</b><br>مقابل خبرة مدّعاة: ' + esc(result.claimedLabel) + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '<br>' + esc(result.gapLabel) + '<br>درجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%</div>' : '') + '<p>مؤشر اتساق الخبرة • انتهى الوقت في ' + result.timeouts + ' سؤالاً • متوسط الإجابة ' + result.avgTime + ' ثانية</p>'
-        + (result.companyFit ? '<div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:14px;padding:16px;margin:14px 0"><b>🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + esc(result.companyFit.label) + '</b><br>الشركة: ' + esc((result.profile.company.name || 'بدون اسم') + ' • ' + result.companyFit.sectorName + ' • ' + result.profile.company.size) + '<br>سيناريوهات القطاع: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + esc(result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')') + (result.companyFit.gaps.length ? '<br>فجوات: ' + esc(result.companyFit.gaps.join('؛ ')) : '') + '</div>' : '')
+        + (result.companyFit ? '<div style="background:#eef2ff;border:2px solid #4f46e5;border-radius:14px;padding:16px;margin:14px 0"><b>🎯 ② مؤشر ملاءمة الشركة: ' + result.companyFit.fit + '% — ' + esc(result.companyFit.label) + '</b><br>الشركة: ' + esc((result.profile.company.name || 'بدون اسم') + ' • ' + result.companyFit.sectorName + ' • ' + result.profile.company.size) + (result.companyFit.perActivity && result.companyFit.perActivity.length ? '<br>ملاءمة كل نشاط: ' + esc(result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ')')).join(' • ')) : '') + '<br>سيناريوهات الأنشطة: ' + result.companyFit.sectorPct + '% • الموظف الموصى به: ' + esc(result.companyFit.recommendedRole + ' (' + result.companyFit.recommendedYears + ')') + (result.companyFit.gaps.length ? '<br>فجوات: ' + esc(result.companyFit.gaps.join('؛ ')) : '') + '</div>' : '')
         + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>نقاط ضعف كشفها الاختبار</h2><pre>' + esc(verifyLines) + '</pre>'
         + '<div style="background:#fef3c7;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>⚖️ قرار الفرز الحاسم (بديل مقابلة الفرز الفنية): ' + esc(result.decisionLabel || result.verdict) + '</b></div><p>هذا التقرير هو قرار الفرز المعتمد للفصل في الكفاءة، ولا يحتاج مقابلة فنية أخرى. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. — محاسبك</p></body></html>';
       const w = window.open('', '_blank');
@@ -3380,6 +3432,44 @@ export default function App() {
       <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'اخفي الحاجات التانية ▲' : 'دوس هنا لو عاوز حاجات تانية ▼'}</Text>
     </TouchableOpacity>
   );
+  // اختيار أنشطة الشركة: ممكن كذا نشاط سوا (لوجستيات + غذائية + مقاولات)
+  const ActivityPicker = ({ dropKey, markOnboarded }) => {
+    const acts = companyActivities(companyProfile);
+    const open = companyDrop === dropKey;
+    const toggle = (x) => {
+      const on = acts.some(a => a.industry === x.name);
+      if (!on && acts.length >= COMPANY_MAX_ACTIVITIES) { Alert.alert('حد الأنشطة', 'تقدر تختار لحد ' + COMPANY_MAX_ACTIVITIES + ' أنشطة، عشان كل نشاط ياخد سؤالاً على الأقل في الاختبار ويتقاس لوحده. شيل نشاط الأول لو عاوز تبدّله.'); return; }
+      const next = on ? acts.filter(a => a.industry !== x.name) : acts.concat([{ industry: x.name, sector: x.sector }]);
+      saveCompanyProfile({ ...companyActivitiesPatch(next), onboarded: markOnboarded ? next.length > 0 : !!companyProfile.onboarded });
+    };
+    return (
+      <View>
+        {acts.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            {acts.map(a => (
+              <TouchableOpacity key={a.industry} style={{ backgroundColor: '#4f46e5', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 }} onPress={() => toggle({ name: a.industry, sector: a.sector })} accessibilityRole='button'>
+                <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{companySector(a.sector).icon + ' ' + a.industry + '  ✕'}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setCompanyDrop(open ? null : dropKey)} accessibilityRole='button'>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{acts.length ? 'أنشطة شركتي (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'دوس هنا واختار نشاط شركتك أو أنشطتها'}</Text>
+          <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
+        </TouchableOpacity>
+        <Text style={styles.meta}>{'الشركة ممكن تشتغل في كذا نشاط سوا — اختارهم كلهم (لحد ' + COMPANY_MAX_ACTIVITIES + '). أسئلة الاختبار هتتوزع عليهم، وكل نشاط هيطلع له درجة ملاءمة لوحده.'}</Text>
+        {open && (
+          <ScrollView nestedScrollEnabled style={{ maxHeight: 360, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
+            {COMPANY_INDUSTRIES.map(x => { const on = acts.some(a => a.industry === x.name); return (
+              <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => toggle(x)} accessibilityRole='button'>
+                <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
+                <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '☑️' : '⬜'}</Text>
+              </TouchableOpacity>); })}
+          </ScrollView>
+        )}
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
@@ -3404,9 +3494,8 @@ export default function App() {
 
       {tab === 'home' && (
         <FadeIn delay={80}><View>
-          <ChoiceCard num={'١'} icon={'👔'} title={'أوظّف محاسب جديد'} sub={'حط سيرته، اختبره، وخد قرار: يتقبل ولا لا'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('aiCandidate'); }} />
-          <ChoiceCard num={'٢'} icon={'👥'} title={'أقيّم فريقي الحالي'} sub={'اعرف مستوى كل واحد وخطة تحسين 30 يوم'} color={'#4f46e5'} onPress={() => { saveSettings({ role: 'manager' }); setTab('ready'); }} />
-          <ChoiceCard num={'٣'} icon={'📚'} title={'أطوّر نفسي'} sub={'اتعلم وجهّز نفسك لمقابلة شغل'} color={'#db2777'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} />
+          <ChoiceCard num={'🎯'} icon={'🧮'} title={'قياس المحاسبين'} sub={'مقابلة مرشح جديد، أو قياس فريقك الحالي — دوس واختار جوه'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('measure'); }} />
+          <HubCard icon={'📚'} title={'أطوّر نفسي'} sub={'اتعلم وجهّز نفسك لمقابلة شغل'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} accent={'#db2777'} />
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
             <View style={{ marginTop: 14 }}>
@@ -3422,20 +3511,46 @@ export default function App() {
 
       {tab === 'measure' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'عاوز تختبر مين؟'}</Text>
-          <Text style={[styles.meta, { fontSize: 16 }]}>{'اختر حاجة واحدة بس.'}</Text>
-          <ChoiceCard num={'١'} icon={'👔'} title={'شخص جديد هيشتغل عندي'} sub={'من سيرته لحد قرار القبول أو الرفض'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
-          <ChoiceCard num={'٢'} icon={'👥'} title={'موظف شغال عندي أصلاً'} sub={'مستواه دلوقتي وخطة تحسينه'} color={'#4f46e5'} onPress={() => setTab('ready')} />
-          <ChoiceCard num={'٣'} icon={'🎤'} title={'نفسي، قبل مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} color={'#db2777'} onPress={() => setTab('interviewReady')} />
-          <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
-          {showMoreMeasure && (
-            <View style={{ marginTop: 14 }}>
-              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={'عشان أسئلة الاختبار تناسب مجال شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
-              <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
+          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'🎯 قياس المحاسبين'}</Text>
+          {!companyReady ? (<View style={styles.card}><Text style={styles.body}>{'⏳ بنجهّز ملف شركتك…'}</Text></View>) : !companyProfile.onboarded ? (
+            <View>
+              <Text style={[styles.meta, { fontSize: 16 }]}>{'أول مرة بس: عرّفنا بشركتك ونشاطها، عشان كل اختبار بعد كده يبقى على مقاس شركتك. الشركة ممكن تشتغل في كذا نشاط سوا.'}</Text>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'النتائج المحفوظة'}</Text>
-                <Text style={styles.body}>{'قرارات توظيف: ' + expHistory.length + ' • تقييمات فريق: ' + readyHistory.length + ' • تدريبات مقابلة: ' + intHistory.length}</Text>
+                <Text style={styles.stepTitle}>{'اسم الشركة'}</Text>
+                <TextInput style={styles.input} value={companyProfile.name} onChangeText={(t) => saveCompanyProfile({ name: t })} placeholder={'مثال: شركة النور'} />
               </View>
+              <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
+                <Text style={styles.stepTitle}>{'نشاط الشركة — اختار واحد أو أكتر'}</Text>
+                <ActivityPicker dropKey={'onboardActivities'} />
+              </View>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: companyActivities(companyProfile).length ? '#16a34a' : '#9ca3af', paddingVertical: 18 }]} onPress={() => { if (!companyActivities(companyProfile).length) { Alert.alert('اختار نشاطاً', 'اختار نشاط شركتك أو أنشطتها الأول، وبعدين كمّل.'); return; } saveCompanyProfile({ onboarded: true }); setCompanyDrop(null); }} accessibilityRole='button'>
+                <Text style={[styles.btnTxt, { fontSize: 18 }]}>{'حفظ والمتابعة ‹'}</Text>
+              </TouchableOpacity>
+              <Text style={styles.meta}>{'تقدر تعدّل الأنشطة أي وقت من «ملف شركتي»، والتعديل بيغيّر أسئلة الاختبارات اللي جاية بس.'}</Text>
+            </View>
+          ) : (
+            <View>
+              <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')} accessibilityRole='button'>
+                <Text style={styles.cardTitle}>{'🏢 ' + (companyProfile.name || 'شركتي')}</Text>
+                <Text style={styles.body}>{'أنشطتها: ' + companyIndustryLabel(companyProfile)}</Text>
+                <View style={{ alignSelf: 'flex-start', backgroundColor: '#4f46e5', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, marginTop: 4 }}>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{'دوس هنا لتعديل الشركة ‹'}</Text>
+                </View>
+              </TouchableOpacity>
+              <Text style={[styles.cardTitle, { fontSize: 22, marginTop: 16 }]}>{'محتاج إيه؟'}</Text>
+              <ChoiceCard num={'١'} icon={'👔'} title={'مقابلة — أوظّف محاسب جديد'} sub={'حط سيرته، اختبره بأسئلة على أنشطة شركتك، وخد قرار: يتقبل ولا لا'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
+              <ChoiceCard num={'٢'} icon={'👥'} title={'أقيس فريقي الحالي'} sub={'اعرف مستوى كل واحد وخطة تحسين 30 يوم وإعادة قياس'} color={'#4f46e5'} onPress={() => setTab('ready')} />
+              <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
+              {showMoreMeasure && (
+                <View style={{ marginTop: 14 }}>
+                  <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
+                  <HubCard icon={'🎤'} title={'أجهّز نفسي لمقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{'النتائج المحفوظة'}</Text>
+                    <Text style={styles.body}>{'قرارات توظيف: ' + expHistory.length + ' • تقييمات فريق: ' + readyHistory.length + ' • تدريبات مقابلة: ' + intHistory.length}</Text>
+                  </View>
+                </View>
+              )}
             </View>
           )}
         </View></FadeIn>
@@ -3447,7 +3562,7 @@ export default function App() {
           {appRole === 'manager' ? (
             <View>
               <TouchableOpacity style={[styles.btn, { padding: 16 }]} onPress={() => setTab('aiCandidate')}><Text style={styles.btnTxt}>{'＋ مرشح جديد'}</Text></TouchableOpacity>
-              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companySector(companyProfile.sector).name + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
+              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + companyIndustryLabel(companyProfile) + ' • المناسب: ' + companyRecommendation(companyProfile).roleName + ' ' + companyRecommendation(companyProfile).years} onPress={() => setTab('company')} accent={'#4f46e5'} />
               <Text style={styles.sectionTitle}>{'المسار الأول — مرشحون جدد'}</Text>
               {expHistory.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد — ابدأ أول مقابلة وسيظهر الحكم هنا.'}</Text></View>
                 : expHistory.slice().reverse().map((h, i) => (
@@ -3479,28 +3594,16 @@ export default function App() {
       {tab === 'company' && (() => { const rec = companyRecommendation(companyProfile); const sec = rec.sector; return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🏢 ملف الشركة'}</Text>
-          <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد مجال شركتك وحجمها وأنظمتها، وهنوصي بالموظف المناسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
+          <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد أنشطة شركتك (ممكن كذا نشاط سوا) وحجمها وأنظمتها، وهنوصي بالموظف المناسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
             <Text style={styles.meta}>{'الاسم هو الحاجة الوحيدة اللي بتتكتب — كل اللي بعده اختيار من قوائم.'}</Text>
             <TextInput style={styles.input} value={companyProfile.name} onChangeText={(t) => saveCompanyProfile({ name: t })} placeholder={'مثال: شركة النور للتجارة'} />
             </View>
           <View style={styles.card}>
-            <Text style={styles.stepTitle}>{'الخطوة الأولى — مجال الشركة'}</Text>
-            <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'industry' ? null : 'industry')}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile)}</Text>
-              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'industry' ? '▲' : '▼'}</Text>
-            </TouchableOpacity>
-            {companyDrop === 'industry' && (
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
-                {COMPANY_INDUSTRIES.map(x => { const on = companyIndustryLabel(companyProfile) === x.name; return (
-                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ industry: x.name, sector: x.sector }); setCompanyDrop(null); }}>
-                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
-                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
-                  </TouchableOpacity>); })}
-              </ScrollView>
-            )}
-            <Text style={[styles.body, { color: '#4f46e5', fontWeight: '700' }]}>{sec.desc}</Text>
+            <Text style={styles.stepTitle}>{'الخطوة الأولى — أنشطة الشركة (واحد أو أكتر)'}</Text>
+            <ActivityPicker dropKey={'companyActivities'} markOnboarded />
+            {companyActivities(companyProfile).map(a => <Text key={a.industry} style={[styles.body, { color: '#4f46e5', fontWeight: '700' }]}>{companySector(a.sector).icon + ' ' + a.industry + ': ' + companySector(a.sector).desc}</Text>)}
             </View>
           <View style={styles.card}>
             <Text style={styles.stepTitle}>{'الخطوة الثانية — حجم الشركة (عدد الموظفين)'}</Text>
@@ -3561,17 +3664,17 @@ export default function App() {
             <Text style={styles.cardTitle}>{'🎯 الموظف المناسب لشركتك'}</Text>
             <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#c7d2fe' : '#3730a3', marginTop: 8 }}>{rec.roleName + ' • خبرة ' + rec.years + (rec.team !== 'لا فريق' ? ' • فريق ' + rec.team : '')}</Text>
             <Text style={styles.body}>{rec.profileText}</Text>
-            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في ' + companyIndustryLabel(companyProfile)}</Text>
+            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في أنشطة شركتك'}</Text>
             {rec.skills.map((x, i) => <Text key={i} style={styles.body}>{'• ' + x}</Text>)}
             <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مخاطر القطاع اللي الاختبار بيركز عليها'}</Text>
             {rec.risks.map((x, i) => <Text key={i} style={styles.body}>{'⚠️ ' + x}</Text>)}
             <Text style={[styles.body, { fontWeight: '800', color: '#4f46e5' }]}>{rec.weighting}</Text>
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: ['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(companySizeRange(companyProfile.size)) || ['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(companyBranchesRange(companyProfile.branches)) ? 'كبيرة / فروع متعددة' : ['1–10 موظفين','11–50 موظفاً'].includes(companySizeRange(companyProfile.size)) ? 'صغيرة' : 'متوسطة', team: rec.team, erp: ['SAP','Oracle','Odoo'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
-              <Text style={styles.btnTxt}>{'⏱️ اختبر مرشحاً بترجيح قطاع شركتي'}</Text>
+              <Text style={styles.btnTxt}>{'⏱️ اختبر مرشحاً بأسئلة أنشطة شركتي'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('aiCandidate')}><Text style={styles.btnGhostTxt}>{'🤖 مرشح جديد بسيرته الذاتية'}</Text></TouchableOpacity>
           </View>
-          <Text style={styles.meta}>{'ملف الشركة محفوظ على جهازك، وبيظهر في تقرير كل مرشح مع نسبة ملاءمته لقطاعك. التوصية إرشادية وتتظبط بحجم الشركة وأنظمتها.'}</Text>
+          <Text style={styles.meta}>{'ملف الشركة محفوظ على جهازك، وبيظهر في تقرير كل مرشح مع درجة ملاءمة لكل نشاط من أنشطتك. التوصية إرشادية وتتظبط بحجم الشركة وأنظمتها.'}</Text>
         </View></FadeIn>); })()}
 
       {tab === 'aiCandidate' && (
@@ -3789,7 +3892,7 @@ export default function App() {
               </View>
               <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
                 <Text style={styles.cardTitle}>{'🏢 الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
-                <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
+                <Text style={styles.meta}>{'🏢 أنشطة: ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
                 <Text style={styles.body}>{companyRecommendation(companyProfile).weighting}</Text>
               </TouchableOpacity>
               </View>)}
@@ -3937,7 +4040,18 @@ export default function App() {
                   <Text style={styles.cardTitle}>{'🎯 ② مؤشر ملاءمة الشركة (قطاع + معايير مقفلة)'}</Text>
                   <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.companyFit.fit >= 60 ? '#16a34a' : expTest.result.companyFit.fit >= 45 ? '#d97706' : '#dc2626' }}>{expTest.result.companyFit.fit + '%'}</Text>
                   <Text style={{ fontSize: 18, fontWeight: '800', color: dark ? '#c7d2fe' : '#3730a3' }}>{expTest.result.companyFit.label}</Text>
-                  <Text style={styles.body}>{'سيناريوهات القطاع: ' + expTest.result.companyFit.sectorPct + '%' + (expTest.result.companyFit.criteriaPct !== null && expTest.result.companyFit.criteriaPct !== undefined ? ' • معايير المدير: ' + expTest.result.companyFit.criteriaPct + '%' : '') + ' • الموظف الموصى به لشركتك: ' + expTest.result.companyFit.recommendedRole + ' (' + expTest.result.companyFit.recommendedYears + ')'}</Text>
+                  <Text style={styles.body}>{'سيناريوهات الأنشطة: ' + expTest.result.companyFit.sectorPct + '%' + (expTest.result.companyFit.criteriaPct !== null && expTest.result.companyFit.criteriaPct !== undefined ? ' • معايير المدير: ' + expTest.result.companyFit.criteriaPct + '%' : '') + ' • الموظف الموصى به لشركتك: ' + expTest.result.companyFit.recommendedRole + ' (' + expTest.result.companyFit.recommendedYears + ')'}</Text>
+                  {expTest.result.companyFit.perActivity && expTest.result.companyFit.perActivity.length > 0 && (
+                    <View style={{ marginTop: 10 }}>
+                      <Text style={[styles.body, { fontWeight: '900' }]}>{'🏢 ملاءمة كل نشاط لوحده:'}</Text>
+                      {expTest.result.companyFit.perActivity.map(a => (
+                        <View key={a.industry} style={{ marginTop: 8 }}>
+                          <Text style={styles.body}>{companySector(a.sector).icon + ' ' + a.industry + ' — ' + (a.pct === null ? 'لم يُقَس' : a.pct + '% (' + a.correct + '/' + a.total + ' سؤال)')}</Text>
+                          <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: (a.pct || 0) + '%', backgroundColor: a.pct === null ? '#9ca3af' : a.pct >= 60 ? '#16a34a' : a.pct >= 40 ? '#f59e0b' : '#dc2626' }} /></View>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                   {expTest.result.companyFit.reasons.map((x, i) => <Text key={'r' + i} style={styles.body}>{'✅ ' + x}</Text>)}
                   {expTest.result.companyFit.gaps.map((x, i) => <Text key={'g' + i} style={styles.body}>{'⚠️ ' + x}</Text>)}
                 </View>
@@ -5071,7 +5185,7 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'اختبر'], ['people', '🗂️', 'النتائج'], ['edu', '📚', 'اتعلم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
+        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'قياس المحاسبين'], ['people', '🗂️', 'النتائج'], ['edu', '📚', 'اتعلم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
           <TouchableOpacity key={k} disabled={expLocked} style={[styles.navItem, expLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && tab === 'company') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'settings' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (expLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
