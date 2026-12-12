@@ -1643,10 +1643,32 @@ function buildExpQuestions(roleKey,profile){
   const traps=bank.traps.map(t=>expMk(t,'trap',35));
   const lower=bank.lower.map(t=>expMk(t,'lower',40));
   const cons=expConsistency(profile);
-  const qs=[].concat(chainA,[traps[0],singles[0],expPractical(roleKey)],chainB,[cons[0],singles[1],lower[0],traps[1],singles[2],expPractical2(roleKey),cons[1],lower[1],singles[3]]);
-  return qs.slice(0,20);
+  const qs=[].concat(chainA,[traps[0],singles[0],expPractical(roleKey)],chainB,[cons[0],singles[1],lower[0],traps[1],singles[2],expPractical2(roleKey),cons[1],lower[1],singles[3]]).slice(0,20);
+  // Calibrated difficulty bands: same 20 questions for every claimed level (anti-gaming);
+  // claimed years only change the expected threshold, never make questions easier.
+  let scenN=0, pracN=0;
+  qs.forEach(q=>{
+    if(q.kind==='chain') q.band=[1,3,5,10][q.chainLevel-1];
+    else if(q.kind==='lower') q.band=1;
+    else if(q.kind==='scenario'){ q.band=[3,5,3,10][scenN%4]; scenN++; }
+    else if(q.kind==='practical'){ q.band=pracN===0?3:5; pracN++; }
+    else q.band=5; // traps + consistency: catching false premises is a 5-year skill
+  });
+  return qs;
 }
-function expScore(answers){
+const EXP_BANDS=[1,3,5,10];
+const EXP_EXPECTED={1:{overall:35,band:60,depth:25,label:'سنة واحدة'},3:{overall:48,band:50,depth:38,label:'3 سنوات'},5:{overall:62,band:50,depth:63,label:'5 سنوات'},10:{overall:78,band:67,depth:88,label:'10 سنوات فأكثر'}};
+function expClaimedYears(years){
+  if(!years) return 3;
+  if(years.indexOf('10')>=0 && years.indexOf('5–10')<0) return 10;
+  if(years.indexOf('5')===0 || years.indexOf('5 سنوات')===0) return 5;
+  if(years.indexOf('3')===0) return 3;
+  if(years.indexOf('أقل')===0 || years.indexOf('سنة واحدة')===0) return 1;
+  if(years.indexOf('2–5')===0) return 3;
+  if(years.indexOf('5–10')===0) return 5;
+  return 3;
+}
+function expScore(answers,roleKey,profile){
   const pctOf=list=>list.length?Math.round(list.filter(x=>x.correct).length/list.length*100):0;
   const depthOf=id=>{let d=0;const ch=answers.filter(x=>x.chainId===id).sort((a,b)=>a.chainLevel-b.chainLevel);for(const x of ch){if(x.correct)d=x.chainLevel;else break;}return d;};
   const depthA=depthOf('A'),depthB=depthOf('B');
@@ -1663,7 +1685,24 @@ function expScore(answers){
   if(answers.filter(x=>x.timedOut).length>=4)flags.push('انتهى الوقت في أسئلة كثيرة تحت الضغط');
   const verify=answers.filter(x=>!x.correct).map(x=>x.topic);
   const verdict=overall>=75?'اتساق خبرة قوي — أكّد بمهمة عملية ومقابلة ومراجع':overall>=55?'اتساق متوسط — يحتاج تحققاً مركزاً في المقابلة':overall>=40?'اتساق ضعيف — قد يصلح لدور أدنى أو تدريب قبل الدور المدّعى':'اتساق منخفض جداً — لا يعتمد عليه للدور المدّعى دون أدلة أخرى';
-  return {overall,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0};
+  // --- Experience-band calibration (1 / 3 / 5 / 10 years) ---
+  const bandPct={}; EXP_BANDS.forEach(b=>{bandPct[b]=pctOf(answers.filter(x=>x.band===b));});
+  const bandCount={}; EXP_BANDS.forEach(b=>{bandCount[b]=answers.filter(x=>x.band===b).length;});
+  let estimated=0;
+  if(bandPct[1]>=50) estimated=1;
+  if(bandPct[3]>=50 && bandPct[1]>=50) estimated=3;
+  if(bandPct[5]>=50 && depth>=50 && overall>=55) estimated=5;
+  if(bandPct[10]>=67 && depth>=75 && overall>=75 && consistency>=50) estimated=10;
+  const claimed=expClaimedYears(profile&&profile.years);
+  const roleAdj=roleKey==='finMgr'?5:roleKey==='acctMgr'?3:0;
+  const exp=EXP_EXPECTED[claimed];
+  const expectedOverall=Math.min(90,exp.overall+roleAdj);
+  const meetsClaimed=overall>=expectedOverall && bandPct[claimed]>=exp.band && depth>=exp.depth;
+  const gapSteps=EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
+  const estimatedLabel=estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
+  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المدّعاة':gapSteps===1?'الأداء أقل بدرجة واحدة من المدّعى — تحقق مركز في المقابلة':'فجوة كبيرة بين المدّعى والأداء — احتمال مبالغة في سنوات الخبرة، تحقق صارم قبل الاعتماد';
+  if(gapSteps>=2) flags.push(gapLabel);
+  return {overall,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel};
 }
 
 export default function App() {
@@ -1732,7 +1771,7 @@ export default function App() {
   const [expTest, setExpTest] = useState(null);
   const [expHistory, setExpHistory] = useState([]);
   const [expRole, setExpRole] = useState('fin');
-  const [expProfile, setExpProfile] = useState({ years: '2–5 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق' });
+  const [expProfile, setExpProfile] = useState({ years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق' });
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
   const [compCat, setCompCat] = useState('الكل');
@@ -2319,10 +2358,10 @@ export default function App() {
     const picked = timedOut ? null : expTest.picked;
     const correct = picked !== null && picked === cur.answer;
     const timeUsed = Math.max(0, cur.timeLimit - expTest.timeLeft);
-    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, chainId: cur.chainId, chainLevel: cur.chainLevel, correct, timedOut: !!timedOut, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
+    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, chainId: cur.chainId, chainLevel: cur.chainLevel, correct, timedOut: !!timedOut, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
     const nextIdx = expTest.idx + 1;
     if (nextIdx >= expTest.qs.length) {
-      const sc = expScore(answers);
+      const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
       const result = { date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
       const hist = expHistory.concat([result]).slice(-12);
@@ -2345,6 +2384,7 @@ export default function App() {
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
     const summary = '⏱️ تقرير التحقق من خبرة الدور — محاسبك\nالتاريخ: ' + result.date + '\nالدور المدّعى: ' + result.roleName + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • نظام: ' + result.profile.erp + ' • فريق: ' + result.profile.team
       + '\nمؤشر اتساق الخبرة: ' + result.overall + '% — ' + result.verdict
+      + (result.estimatedLabel ? '\nالخبرة المدّعاة: ' + result.claimedLabel + ' • الأداء يشبه: ' + result.estimatedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
       + '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية'
@@ -2630,6 +2670,10 @@ export default function App() {
                 <Text style={styles.body}>{'اختر الدور المدّعى وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً ويُحسب خطأ. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة مؤشر اتساق خبرة ونقاط تحقق للمقابلة، لا حكم كذب ولا شهادة خبرة.'}</Text>
               </View>
               <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'📏 ضوابط سنوات الخبرة: 1 / 3 / 5 / 10'}</Text>
+                <Text style={styles.body}>{'نفس الـ20 سؤالاً للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. سنواتك المدّعاة تغيّر فقط حد النجاح المتوقع: سنة واحدة 35%، 3 سنوات 48%، 5 سنوات 62%، 10 سنوات 78% (والمديرون أعلى قليلاً). الأسئلة نفسها مصنفة درجات: أساسيات سنة، تطبيق 3 سنوات، حكم وفرضيات خاطئة 5 سنوات، وقرارات جوهرية وحوكمة 10 سنوات. النتيجة تقدّر نطاق خبرتك الفعلي وتقارنه بالمدّعى، وهي نطاق تقريبي لا عدد سنوات دقيق.'}</Text>
+              </View>
+              <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'1) الدور المدّعى'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EXP_ROLES.map(r => (
@@ -2640,7 +2684,7 @@ export default function App() {
                 </View>
                 <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'2) سنوات الخبرة في الدور'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {['أقل من سنتين', '2–5 سنوات', '5–10 سنوات', 'أكثر من 10 سنوات'].map(v => (
+                  {['سنة واحدة تقريباً', '3 سنوات', '5 سنوات', '10 سنوات فأكثر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.years === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, years: v })}>
                       <Text style={[styles.chipTxt, expProfile.years === v && styles.chipTxtActive]}>{v}</Text>
                     </TouchableOpacity>
@@ -2674,7 +2718,7 @@ export default function App() {
               {expHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'📈 قياسات سابقة'}</Text>
-                  {expHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — ' + h.roleName + ': اتساق ' + h.overall + '%'}</Text>)}
+                  {expHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — ' + h.roleName + ': اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • يشبه خبرة ' + h.estimatedLabel : '')}</Text>)}
                   <TouchableOpacity style={styles.btn} onPress={() => expReport(expHistory[expHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير الأخير'}</Text></TouchableOpacity>
                 </View>
               )}
@@ -2712,6 +2756,19 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'مؤشر اتساق الخبرة — ' + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{expTest.result.verdict}</Text>
                 <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية • تشخيص فرز لا يثبت الخبرة ولا الكذب وحده'}</Text>
+              </View>
+              <View style={[styles.card, { borderWidth: 2, borderColor: expTest.result.meetsClaimed ? '#16a34a' : '#dc2626' }]}>
+                <Text style={styles.cardTitle}>{'📏 الخبرة المدّعاة مقابل المقاسة'}</Text>
+                <Text style={styles.body}>{'ادّعى: ' + expTest.result.claimedLabel + ' • الأداء يشبه خبرة: ' + expTest.result.estimatedLabel}</Text>
+                <Text style={styles.body}>{expTest.result.gapLabel}</Text>
+                <Text style={styles.meta}>{'حد النجاح لادعائه: اتساق ' + expTest.result.expectedOverall + '% على الأقل، وأسئلة درجته ' + expTest.result.expectedBand + '%، وعمق سلاسل ' + expTest.result.expectedDepth + '% — ' + (expTest.result.meetsClaimed ? '✅ حقق الحد' : '❌ لم يحقق الحد')}</Text>
+                {[1,3,5,10].map(b => (
+                  <View key={b} style={{ marginTop: 8 }}>
+                    <Text style={styles.body}>{'أسئلة خبرة ' + b + (b===10?' سنوات فأكثر':' سنوات') + ' (' + expTest.result.bandCount[b] + ' أسئلة) — ' + expTest.result.bandPct[b] + '%'}</Text>
+                    <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: expTest.result.bandPct[b] + '%', backgroundColor: expTest.result.bandPct[b] >= 60 ? '#16a34a' : expTest.result.bandPct[b] >= 40 ? '#f59e0b' : '#dc2626' }} /></View>
+                  </View>
+                ))}
+                <Text style={styles.meta}>{'تقدير نطاق لا عدّاد سنوات: يفرّق بين المبتدئ والمتمرس والخبير، والمعايرة الدقيقة تحتاج تجربة على محاسبين معروف مستواهم.'}</Text>
               </View>
               {[['🧩 عمق السلاسل (أ: ' + expTest.result.depthA + '/4 • ب: ' + expTest.result.depthB + '/4)', expTest.result.depth], ['🔗 الاتساق الداخلي والفرضيات', expTest.result.consistency], ['🔢 الواقعية الرقمية', expTest.result.realism], ['🛠️ الأداء العملي الرقمي', expTest.result.practical]].map(r => (
                 <View key={r[0]} style={styles.card}>
