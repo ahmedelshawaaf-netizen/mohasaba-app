@@ -5256,16 +5256,18 @@ const EXP_ROLES = [
   { key:'projects', icon:'◆', name:'محاسب مشاريع ومقاولات', base:'cost', lower:'أساسيات الدور الأدنى' },
   { key:'stockController', icon:'◆', name:'مراقب مخزون ومستودعات', base:'cost', lower:'أساسيات الدور الأدنى' },
   { key:'senior', icon:'◆', name:'محاسب أول', base:'fin', lower:'أساسيات الدور الأدنى' },
-  { key:'chief', icon:'◆', name:'رئيس حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
-  { key:'acctMgr', icon:'◆', name:'مدير حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
-  { key:'finMgr', icon:'◆', name:'مدير مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'chief', senior:true, icon:'◆', name:'رئيس حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'acctMgr', senior:true, icon:'◆', name:'مدير حسابات', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'finMgr', senior:true, icon:'◆', name:'مدير مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
   { key:'fpna', icon:'◆', name:'محلل مالي وتخطيط', base:'finMgr', lower:'أساسيات الدور الأدنى' },
-  { key:'finController', icon:'◆', name:'مراقب مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'finController', senior:true, icon:'◆', name:'مراقب مالي', base:'finMgr', lower:'أساسيات الدور الأدنى' },
   { key:'internalAudit', icon:'◆', name:'مراجع داخلي', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
-  { key:'taxMgr', icon:'◆', name:'مدير ضرائب', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
-  { key:'treasuryMgr', icon:'◆', name:'مدير خزينة', base:'finMgr', lower:'أساسيات الدور الأدنى' }
+  { key:'taxMgr', senior:true, icon:'◆', name:'مدير ضرائب', base:'acctMgr', lower:'أساسيات الدور الأدنى' },
+  { key:'treasuryMgr', senior:true, icon:'◆', name:'مدير خزينة', base:'finMgr', lower:'أساسيات الدور الأدنى' }
 ];
 // الوظائف المتخصصة تُقاس حالياً بنواة أقرب دور أساسي معاير (base) — لا بنك مستقل لكل وظيفة بعد.
+// رئيس حسابات فأعلى: 30 سؤالاً — قياس أعمق لقرار أكبر. غيرهم 20.
+function expQuestionCount(key){ const r=EXP_ROLES.find(x=>x.key===key); return r&&r.senior?30:20; }
 function expBaseRole(key){ const r=EXP_ROLES.find(x=>x.key===key); return r?(r.base||r.key):'fin'; }
 const EXP_COUNTRIES = ["السعودية","مصر","آيسلندا","إثيوبيا","أذربيجان","أرمينيا","أروبا","إريتريا","إسبانيا","أستراليا","إستونيا","إسواتيني","أفغانستان","الأراضي الفلسطينية","الأرجنتين","الأردن","الأقاليم الجنوبية الفرنسية","الإقليم البريطاني في المحيط الهندي","الإكوادور","الإمارات العربية المتحدة","ألبانيا","البحرين","البرازيل","البرتغال","البوسنة والهرسك","التشيك","الجبل الأسود","الجزائر","الدانمرك","الرأس الأخضر","السلفادور","السنغال","السودان","السويد","الصحراء الغربية","الصومال","الصين","العراق","الغابون","الفاتيكان","الفلبين","الكاميرون","الكونغو - برازافيل","الكونغو - كينشاسا","الكويت","ألمانيا","المغرب","المكسيك","المملكة المتحدة","النرويج","النمسا","النيجر","الهند","الولايات المتحدة","اليابان","اليمن","اليونان","أنتاركتيكا","أنتيغوا وبربودا","أندورا","إندونيسيا","أنغولا","أنغويلا","أورغواي","أوزبكستان","أوغندا","أوكرانيا","إيران","أيرلندا","إيطاليا","بابوا غينيا الجديدة","باراغواي","باكستان","بالاو","بربادوس","برمودا","بروناي","بلجيكا","بلغاريا","بليز","بنغلاديش","بنما","بنين","بوتان","بوتسوانا","بورتوريكو","بوركينا فاسو","بوروندي","بولندا","بوليفيا","بولينيزيا الفرنسية","بيرو","بيلاروس","تايلاند","تايوان","تركمانستان","تركيا","ترينيداد وتوباغو","تشاد","تشيلي","تنزانيا","توغو","توفالو","توكيلاو","تونس","تونغا","تيمور - ليشتي","جامايكا","جبل طارق","جزر آلاند","جزر البهاما","جزر القمر","جزر المارتينيك","جزر المالديف","جزر الولايات المتحدة النائية","جزر بيتكيرن","جزر توركس وكايكوس","جزر سليمان","جزر فارو","جزر فوكلاند","جزر فيرجن الأمريكية","جزر فيرجن البريطانية","جزر كايمان","جزر كوك","جزر كوكوس (كيلينغ)","جزر مارشال","جزر ماريانا الشمالية","جزر والس وفوتونا","جزيرة بوفيه","جزيرة كريسماس","جزيرة مان","جزيرة نورفولك","جزيرة هيرد وجزر ماكدونالد","جمهورية أفريقيا الوسطى","جمهورية الدومينيكان","جنوب أفريقيا","جنوب السودان","جورجيا","جورجيا الجنوبية وجزر ساندويتش الجنوبية","جيبوتي","جيرسي","دومينيكا","رواندا","روسيا","رومانيا","روينيون","زامبيا","زيمبابوي","ساحل العاج","ساموا","ساموا الأمريكية","سان بارتليمي","سان بيير ومكويلون","سان مارتن","سان مارينو","سانت فنسنت وجزر غرينادين","سانت كيتس ونيفيس","سانت لوسيا","سانت مارتن","سانت هيلينا","ساو تومي وبرينسيبي","سريلانكا","سفالبارد وجان ماين","سلوفاكيا","سلوفينيا","سنغافورة","سوريا","سورينام","سويسرا","سيراليون","سيشل","صربيا","طاجيكستان","عُمان","غامبيا","غانا","غرينادا","غرينلاند","غواتيمالا","غوادلوب","غوام","غويانا الفرنسية","غيانا","غيرنزي","غينيا","غينيا الاستوائية","غينيا بيساو","فانواتو","فرنسا","فنزويلا","فنلندا","فيتنام","فيجي","قبرص","قطر","قيرغيزستان","كازاخستان","كاليدونيا الجديدة","كرواتيا","كمبوديا","كندا","كوبا","كوراساو","كوريا الجنوبية","كوريا الشمالية","كوستاريكا","كولومبيا","كيريباتي","كينيا","لاتفيا","لاوس","لبنان","لوكسمبورغ","ليبيا","ليبيريا","ليتوانيا","ليختنشتاين","ليسوتو","مالطا","مالي","ماليزيا","مايوت","مدغشقر","مقدونيا الشمالية","ملاوي","منطقة ماكاو الإدارية الخاصة","منغوليا","موريتانيا","موريشيوس","موزمبيق","مولدوفا","موناكو","مونتسرات","ميانمار (بورما)","ميكرونيزيا","ناميبيا","ناورو","نيبال","نيجيريا","نيكاراغوا","نيوزيلندا","نيوي","هايتي","هندوراس","هنغاريا","هولندا","هولندا الكاريبية","هونغ كونغ الصينية (منطقة إدارية خاصة)"];
 const EXP_YEARS = ['أقل من سنة','سنة واحدة','سنتان','3 سنوات','4 سنوات','5 سنوات','6 سنوات','7 سنوات','8 سنوات','9 سنوات','10 سنوات','11 سنوات','12 سنوات','13 سنوات','14 سنوات','15 سنوات','16 سنوات','17 سنوات','18 سنوات','19 سنوات','20 سنوات','أكثر من 20 سنة'];
@@ -6383,6 +6385,16 @@ function buildExpQuestions(roleKey,profile){
   // + 4 sector + 4 criteria = 20, interleaved so buckets are not guessable blocks.
   let qs=[].concat(chainA,[traps[0],singles[0],practical[0]],chainB,
     [criteriaQs[2],singles[1],criteriaQs[0],traps[1],singles[2],practical[1],criteriaQs[3],criteriaQs[1],singles[3]]).slice(0,20);
+  if(expQuestionCount(roleKey)===30){
+    const have=new Set(qs.map(q=>q.q));
+    const extraPool=rShuf(expGenQuestions(roleKey,profile,120,'scenario',45)).filter(q=>!have.has(q.q));
+    const extra=[]; const wantBands=[5,10,5,3,10,5,5,10,3,5];
+    wantBands.forEach(b=>{ const i=extraPool.findIndex(q=>(q.genBand||5)===b); const q=i>=0?extraPool.splice(i,1)[0]:extraPool.shift(); if(q)extra.push({...q,bucket:'core',band:b,genBand:b}); });
+    const merged30=[]; let ei2=0;
+    qs.forEach((q,i)=>{ merged30.push(q); if(i%2===1&&ei2<extra.length)merged30.push(extra[ei2++]); });
+    while(ei2<extra.length)merged30.push(extra[ei2++]);
+    qs=merged30.slice(0,30);
+  }
   if(profile && profile.country==='مصر'){
     let ei=0;
     qs=qs.map(q=>{
@@ -6434,11 +6446,11 @@ function buildExpQuestions(roleKey,profile){
   // AI mode: 12 fixed core (60%, comparable for everyone) + 8 CV-tailored AI
   // MCQs (40%, separate diagnostic score, never in the experience verdict).
   if(profile&&profile.aiMode&&Array.isArray(profile.aiMcqs)&&profile.aiMcqs.length===8){
-    const core12=qs.filter(q=>q.bucket==='core'&&['chain','trap','practical'].includes(q.kind)).slice(0,12);
+    const coreTake=expQuestionCount(roleKey)===30?22:12; const core12=qs.filter(q=>q.bucket==='core'&&['chain','trap','practical','scenario'].includes(q.kind)).slice(0,coreTake);
     const aiQs=profile.aiMcqs.map(m=>({topic:'ادعاء سيرة: '+m.claim,q:m.q,options:m.options,answer:m.answer,why:m.why||'سؤال مخصص لادعاء في السيرة.',kind:'ai',bucket:'ai',timeLimit:45,band:5,genBand:5,claim:m.claim}));
     const merged=[]; let ci=0,ai=0;
     while(ci<core12.length||ai<aiQs.length){ if(ci<core12.length)merged.push(core12[ci++]); if(ai<aiQs.length&&(merged.length%2===1||ci>=core12.length))merged.push(aiQs[ai++]); }
-    qs=merged.slice(0,20);
+    qs=merged.slice(0,expQuestionCount(roleKey));
   }
   if(profile&&profile.country==='مصر'){qs=qs.map(q=>({...q,q:String(q.q).replace(/ريال/g,'جنيه'),options:q.options.map(o=>String(o).replace(/ريال/g,'جنيه')),why:String(q.why||'').replace(/ريال/g,'جنيه')}));}
   const w=fingerprint.weights;
@@ -8390,7 +8402,7 @@ export default function App() {
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
             <View style={{ marginTop: 14 }}>
-              <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
+              <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
               <HubCard icon={'user'} title={'حسابي'} sub={'ملفك الشخصي ودورك وتقدمك'} onPress={() => setTab('account')} accent={'#0f766e'} />
               <HubCard icon={'gear'} title={'الإعدادات'} sub={'ملف الشركة واللغة والمظهر والإشعارات'} onPress={() => setTab('settings')} />
             </View>
@@ -8415,7 +8427,7 @@ export default function App() {
               <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
               {showMoreMeasure && (
                 <View style={{ marginTop: 14 }}>
-                  <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
+                  <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
                   <HubCard icon={'mic'} title={'محاكاة مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
                   <View style={styles.card}>
                     <Text style={styles.cardTitle}>{'التقارير المحفوظة'}</Text>
@@ -8774,7 +8786,7 @@ export default function App() {
               ))}
               {Array.isArray(aiFlags) && aiFlags.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'نقاط تستحق السؤال'}</Text>{aiFlags.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}</View>)}
               {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
-              <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار 20 سؤال بوقت وبلا تصحيح أثناءه: 12 نواة ثابتة (60%) للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي (40%) بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة.' : 'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة. أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
+              <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار بوقت وبلا تصحيح أثناءه: نواة ثابتة للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة. العدد 20 سؤالاً، و30 لرئيس الحسابات فأعلى.' : 'الاختبار بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة (20 سؤالاً، و30 لرئيس الحسابات فأعلى). أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
@@ -8782,7 +8794,7 @@ export default function App() {
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم استلام سيرتك بنجاح'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار 20 سؤال بوقت، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار بوقت (20 سؤالاً، و30 لرئيس الحسابات فأعلى)، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a', alignSelf: 'stretch' }]} onPress={() => { setCandidateCvMode(true); if (requireCompany('expVerify')) startExp(); }}><Text style={styles.btnTxt}>{'ابدأ الاختبار ‹'}</Text></TouchableOpacity>
             </View>
           )}
@@ -8956,7 +8968,7 @@ export default function App() {
       {tab === 'expVerify' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مباشر لمرشح جديد'}</Text>
-          <Text style={[styles.meta, { fontSize: 16 }]}>{'20 سؤال بوقت. في الآخر توصية فرز واضحة: مناسب، مناسب بشرط التدريب، أو غير مناسب حالياً.'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{expQuestionCount(expRole) + ' سؤال بوقت' + (expQuestionCount(expRole) === 30 ? ' — رئيس حسابات فأعلى قياسه أعمق (30)' : '') + '. في الآخر توصية فرز واضحة: مناسب، مناسب بشرط التدريب، أو غير مناسب حالياً.'}</Text>
           {!expTest && <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
           {!expTest && (
             <View>
@@ -9057,7 +9069,7 @@ export default function App() {
                 </View>
               )}
               </View>)}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — 20 سؤال بوقت'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — ' + expQuestionCount(expRole) + ' سؤال بوقت'}</Text></TouchableOpacity>
               <Text style={styles.meta}>{'خلي بالك: الوقت بيبدأ على طول ومفيش رجوع للي فات.'}</Text>
             </View>
           )}
@@ -9072,8 +9084,8 @@ export default function App() {
                 <Text style={styles.meta}>{danger ? 'الوقت بيخلص — اختر الآن' : 'ثانية متبقية لهذا السؤال'}</Text>
                 <View style={{ height: 10, alignSelf: 'stretch', backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginTop: 8, overflow: 'hidden' }}><View style={{ height: 10, width: (expTest.timeLeft / cur.timeLimit * 100) + '%', backgroundColor: danger ? '#dc2626' : '#f59e0b' }} /></View>
               </View>
-              <Text style={styles.meta}>{'سؤال ' + (expTest.idx + 1) + ' من 20 • ' + kindLabel + ' • ' + cur.topic}</Text>
-              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (expTest.idx / 20 * 100) + '%', backgroundColor: '#b45309' }} /></View>
+              <Text style={styles.meta}>{'سؤال ' + (expTest.idx + 1) + ' من ' + expTest.qs.length + ' • ' + kindLabel + ' • ' + cur.topic}</Text>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (expTest.idx / expTest.qs.length * 100) + '%', backgroundColor: '#b45309' }} /></View>
               {cur.introProfile && (
                 <View style={[styles.card, { backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderColor: dark ? '#4338ca' : '#c7d2fe', padding: 14 }]}>
                   <Text style={[styles.stepTitle, { marginBottom: 6 }]}>{'ملف الشركة' + (cur.introProfile.name ? ' — ' + cur.introProfile.name : '')}</Text>
@@ -9105,7 +9117,7 @@ export default function App() {
                   <Text style={[styles.btnTxt, { color: expTest.picked === i ? '#fff' : (dark ? '#fde68a' : '#92400e') }]}>{op}</Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === 19 ? '✓ إنهاء وعرض مؤشر الاتساق' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء وعرض مؤشر الاتساق' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل. الخروج أو تبديل التطبيق = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>);
