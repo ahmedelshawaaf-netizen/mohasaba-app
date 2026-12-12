@@ -1695,10 +1695,10 @@ function expScore(answers,roleKey,profile){
   const flags=[];
   if(scenario>=75&&practical<=50)flags.push('نظري/سيناريو قوي وعملي ضعيف: نمط مذاكرة حديثة أكثر منه خبرة دور');
   if(depth<=38)flags.push('عمق سلاسل ضعيف: يقف عند المستوى الأول أو الثاني');
-  if(consistency<=50)flags.push('اتساق منخفض: راجع ادعاءات النظام/الفريق/الفرضيات في المقابلة');
+  if(consistency<=50)flags.push('اتساق منخفض: ادعاءات النظام/الفريق/الفرضيات لم تصمد تحت ضغط الاختبار');
   if(answers.filter(x=>x.timedOut).length>=4)flags.push('انتهى الوقت في أسئلة كثيرة تحت الضغط');
   const verify=answers.filter(x=>!x.correct).map(x=>x.topic);
-  const verdict=overall>=75?'اتساق خبرة قوي — أكّد بمهمة عملية ومقابلة ومراجع':overall>=55?'اتساق متوسط — يحتاج تحققاً مركزاً في المقابلة':overall>=40?'اتساق ضعيف — قد يصلح لدور أدنى أو تدريب قبل الدور المدّعى':'اتساق منخفض جداً — لا يعتمد عليه للدور المدّعى دون أدلة أخرى';
+  const verdict=overall>=75?'اتساق خبرة قوي':overall>=55?'اتساق خبرة متوسط':overall>=40?'اتساق خبرة ضعيف':'اتساق خبرة منخفض جداً';
   // --- Experience-band calibration (1 / 3 / 5 / 10 years) ---
   const bandPct={}; EXP_BANDS.forEach(b=>{bandPct[b]=pctOf(answers.filter(x=>x.band===b));});
   const bandCount={}; EXP_BANDS.forEach(b=>{bandCount[b]=answers.filter(x=>x.band===b).length;});
@@ -1714,9 +1714,12 @@ function expScore(answers,roleKey,profile){
   const meetsClaimed=overall>=expectedOverall && bandPct[claimed]>=exp.band && depth>=exp.depth;
   const gapSteps=EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
   const estimatedLabel=estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
-  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المدّعاة':gapSteps===1?'الأداء أقل بدرجة واحدة من المدّعى — تحقق مركز في المقابلة':'فجوة كبيرة بين المدّعى والأداء — احتمال مبالغة في سنوات الخبرة، تحقق صارم قبل الاعتماد';
+  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المدّعاة':gapSteps===1?'الأداء أقل بدرجة واحدة من المدّعى — يُعامل بمستوى الخبرة المقاسة لا المدّعاة':'فجوة كبيرة بين المدّعى والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
+  // --- Decisive arbiter: accept / conditional / reject ---
+  const decision=(meetsClaimed&&gapSteps<=0)?'accept':(estimated>=1&&overall>=40)?'conditional':'reject';
+  const decisionLabel=decision==='accept'?'✅ قبول — معتمد للدور المدّعى بمستوى خبرته المدّعاة':decision==='conditional'?'⚠️ قبول مشروط — غير معتمد بالخبرة المدّعاة، معتمد فقط بمستوى الخبرة المقاسة ('+estimatedLabel+') أو دور أدنى، وإعادة الاختبار بعد تدريب محدد شرط للترقية للمدّعى':'❌ رفض — غير معتمد للدور المدّعى ولا لمستوى أدنى بناءً على هذا القياس';
   if(gapSteps>=2) flags.push(gapLabel);
-  return {overall,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel};
+  return {overall,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel};
 }
 
 export default function App() {
@@ -2397,21 +2400,22 @@ export default function App() {
     const flagLines = result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لا أنماط خطر ظاهرة في هذا الاختبار';
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
     const summary = '⏱️ تقرير التحقق من خبرة الدور — محاسبك\nالتاريخ: ' + result.date + '\nالدور المدّعى: ' + result.roleName + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • نظام: ' + result.profile.erp + ' • فريق: ' + result.profile.team
+      + '\n⚖️ قرار الفرز الحاسم (بديل مقابلة الفرز الفنية): ' + (result.decisionLabel || result.verdict)
       + '\nمؤشر اتساق الخبرة: ' + result.overall + '% — ' + result.verdict
       + (result.estimatedLabel ? '\n📏 سنوات الخبرة المقدرة من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة مدّعاة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
       + '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية'
-      + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nنقاط تحقق في المقابلة:\n' + verifyLines
-      + '\n\nتنبيه صادق: هذا مؤشر اتساق وتشخيص فرز، لا يثبت الخبرة ولا الكذب وحده. القرار بعد مقابلة فنية ومهمة عملية بمستندات ومراجع وفترة تجربة.';
+      + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nنقاط ضعف كشفها الاختبار:\n' + verifyLines
+      + '\n\n⚖️ هذا التقرير هو قرار الفرز المعتمد بديلاً عن مقابلة الفرز الفنية: قبول، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض — ولا يحتاج مقابلة فنية أخرى للفصل في الكفاءة. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const rows = [['عمق السلاسل', result.depth], ['الاتساق الداخلي', result.consistency], ['الواقعية الرقمية', result.realism], ['الأداء العملي', result.practical]].map(r => '<tr><td>' + r[0] + '</td><td><b>' + r[1] + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#b45309;height:12px;border-radius:99px;width:' + r[1] + '%"></div></div></td></tr>').join('');
       const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير التحقق من خبرة الدور</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#92400e}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#b45309;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
         + '<h1>⏱️ تقرير التحقق من خبرة الدور — محاسبك</h1><p>' + result.date + ' • الدور: ' + esc(result.roleName) + ' • ' + esc(result.verdict) + '</p>'
         + '<div class="big">' + result.overall + '%</div>' + (result.estimatedLabel ? '<div style="background:#fff7ed;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>📏 سنوات الخبرة المقدرة من إجاباته: ' + esc(result.estimatedLabel) + ' تقريباً</b><br>مقابل خبرة مدّعاة: ' + esc(result.claimedLabel) + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '<br>' + esc(result.gapLabel) + '<br>درجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%</div>' : '') + '<p>مؤشر اتساق الخبرة • انتهى الوقت في ' + result.timeouts + ' سؤالاً • متوسط الإجابة ' + result.avgTime + ' ثانية</p>'
-        + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>نقاط تحقق في المقابلة</h2><pre>' + esc(verifyLines) + '</pre>'
-        + '<p>تنبيه: مؤشر فرز وتشخيص، لا يثبت الخبرة ولا الكذب وحده. القرار بعد مقابلة ومهمة عملية ومراجع وفترة تجربة. — محاسبك</p></body></html>';
+        + '<table>' + rows + '</table><h2>أنماط تحتاج انتباهاً</h2><pre>' + esc(flagLines) + '</pre><h2>نقاط ضعف كشفها الاختبار</h2><pre>' + esc(verifyLines) + '</pre>'
+        + '<div style="background:#fef3c7;border:2px solid #b45309;border-radius:14px;padding:16px;margin:14px 0"><b>⚖️ قرار الفرز الحاسم (بديل مقابلة الفرز الفنية): ' + esc(result.decisionLabel || result.verdict) + '</b></div><p>هذا التقرير هو قرار الفرز المعتمد للفصل في الكفاءة، ولا يحتاج مقابلة فنية أخرى. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. — محاسبك</p></body></html>';
       const w = window.open('', '_blank');
       if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
       else Alert.alert('تقرير التحقق من الخبرة', summary);
@@ -2681,7 +2685,7 @@ export default function App() {
             <View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
-                <Text style={styles.body}>{'اختر الدور المدّعى وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً ويُحسب خطأ. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة مؤشر اتساق خبرة ونقاط تحقق للمقابلة، لا حكم كذب ولا شهادة خبرة.'}</Text>
+                <Text style={styles.body}>{'اختر الدور المدّعى وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً ويُحسب خطأ. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة قرار فرز حاسم بديل عن مقابلة الفرز الفنية، يصدر في تقرير مدير: قبول للدور المدّعى، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'📏 ضوابط سنوات الخبرة: 1 / 3 / 5 / 10'}</Text>
@@ -2769,7 +2773,9 @@ export default function App() {
                 <Text style={{ fontSize: 52, fontWeight: '900', color: '#b45309' }}>{expTest.result.overall + '%'}</Text>
                 <Text style={styles.cardTitle}>{'مؤشر اتساق الخبرة — ' + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{expTest.result.verdict}</Text>
-                <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية • تشخيص فرز لا يثبت الخبرة ولا الكذب وحده'}</Text>
+                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'⚖️ قرار الفرز الحاسم: ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
+                <Text style={styles.meta}>{'هذا القرار بديل مقابلة الفرز الفنية، وهو المعتمد للفصل في الكفاءة دون مقابلة فنية أخرى.'}</Text>
+                <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية'}</Text>
               </View>
               <View style={[styles.card, { borderWidth: 2, borderColor: expTest.result.meetsClaimed ? '#16a34a' : '#dc2626' }]}>
                 <Text style={styles.cardTitle}>{'📏 الخبرة المدّعاة مقابل المقاسة'}</Text>
@@ -2796,9 +2802,9 @@ export default function App() {
                 {expTest.result.flags.length ? expTest.result.flags.map((f, i) => <Text key={i} style={styles.body}>{'• ' + f}</Text>) : <Text style={styles.body}>{'لا أنماط خطر ظاهرة في هذا الاختبار.'}</Text>}
               </View>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'🎯 نقاط تحقق في المقابلة'}</Text>
-                {expTest.result.verify.length ? expTest.result.verify.map((v, i) => <Text key={i} style={styles.body}>{'• اسأله بعمق عن: ' + v}</Text>) : <Text style={styles.body}>{'لا نقاط تحقق ظاهرة، أكّد بمهمة عملية ومراجع.'}</Text>}
-                <Text style={styles.meta}>{'الخطوة التالية: مقابلة فنية بأسئلة متابعة + مهمة عملية بمستندات + مراجع + فترة تجربة بمؤشرات.'}</Text>
+                <Text style={styles.cardTitle}>{'🎯 نقاط ضعف كشفها الاختبار'}</Text>
+                {expTest.result.verify.length ? expTest.result.verify.map((v, i) => <Text key={i} style={styles.body}>{'• ضعف في: ' + v}</Text>) : <Text style={styles.body}>{'لا نقاط ضعف ظاهرة في هذا القياس.'}</Text>}
+                <Text style={styles.meta}>{'تنفيذ القرار: اعتماد للدور المدّعى، أو إنزال لمستوى الخبرة المقاسة، أو رفض — بناءً على هذا التقرير وحده في جانب الكفاءة.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'📝 مراجعة الإجابات'}</Text>
