@@ -9,6 +9,8 @@ const rows=[];let n=0;const add=(bank,role,topic,q,options,answer,why,band,kind)
 for(const x of grab('LESSON_QS')||[])add('lesson',null,x.lesson,x.q,x.options,x.answer,x.why);
 for(const x of grab('ENG_BANK')||[])add('english',null,x[0]+'/'+x[1],x[2],x[3],x[4],x[5]);
 for(const x of grab('INT_QS')||[])add('interview',null,x[2],x[3],[x[4],x[5],x[6],x[7]],0,x[8],x[1]);
+for(const x of grab('INT_EXTRA')||[])add('interview',null,x[2],x[3],[x[4],x[5],x[6],x[7]],0,x[8],x[1]);
+for(const x of grab('ENTRIES')||[])add('entries',null,null,x.q,x.options,x.answer,x.why);
 for(const x of grab('READY_CASES')||[])add('ready',null,x[0],x[3],[x[4],x[5],x[6],x[7]],0,x[8],x[1]);
 const exp=grab('EXP_BANK')||{};
 for(const [role,b] of Object.entries(exp)){const tuple=(t,kind,band)=>add('exp',role,t[0],t[1],[t[2],t[3],t[4],t[5]],0,t[6],band,kind);
