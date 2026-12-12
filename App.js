@@ -6719,6 +6719,7 @@ export default function App() {
   const [compareIds, setCompareIds] = useState([]);
   const [showArchivedCandidates, setShowArchivedCandidates] = useState(false);
   const [managerNoteDraft, setManagerNoteDraft] = useState('');
+  const [decisionSaveMsg, setDecisionSaveMsg] = useState(null);
   const [expRole, setExpRole] = useState('fin');
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
@@ -8065,12 +8066,22 @@ export default function App() {
             <Text style={styles.meta}>{'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
               {['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'].map(v => (
-                <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
+                <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => { updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }); setDecisionSaveMsg(null); })}>
                   <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
                 </TouchableOpacity>))}
             </View>
-            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={setManagerNoteDraft} placeholder={'ملاحظة مسؤول التوظيف (اختياري)'} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => { updateCandidate(id, { managerNote: managerNoteDraft.trim() }); Alert.alert('اتحفظ', 'قرار مسؤول التوظيف وملاحظته اتحفظوا مع المرشح.'); }}><Text style={styles.btnTxt}>{'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
+            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={(t) => { setManagerNoteDraft(t); setDecisionSaveMsg(null); }} placeholder={'ملاحظة مسؤول التوظيف (اختياري)'} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} accessibilityRole='button' onPress={() => {
+              if (!h.managerDecision) { setDecisionSaveMsg({ id, ok: false, text: 'اختار القرار الأول من الاختيارات اللي فوق، وبعدين دوس حفظ.' }); return; }
+              const at = new Date();
+              updateCandidate(id, { managerNote: managerNoteDraft.trim(), managerDecisionAt: at.toISOString() });
+              setDecisionSaveMsg({ id, ok: true, text: '✓ اتحفظ قرارك: ' + MANAGER_DECISION_LABEL(h.managerDecision) + (managerNoteDraft.trim() ? ' — مع ملاحظتك' : '') + ' • ' + at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+            }}><Text style={styles.btnTxt}>{decisionSaveMsg && decisionSaveMsg.id === id && decisionSaveMsg.ok ? '✓ اتحفظ — دوس تاني لو عدّلت حاجة' : 'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
+            {decisionSaveMsg && decisionSaveMsg.id === id && (
+              <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: decisionSaveMsg.ok ? '#16a34a' : '#d97706', backgroundColor: decisionSaveMsg.ok ? '#dcfce7' : '#fef3c7' }}>
+                <Text style={{ fontSize: 15, fontWeight: '900', textAlign: 'center', color: decisionSaveMsg.ok ? '#14532d' : '#78350f' }}>{decisionSaveMsg.text}</Text>
+              </View>
+            )}
           </View>
           {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>}
           {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>}
