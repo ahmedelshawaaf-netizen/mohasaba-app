@@ -1632,7 +1632,7 @@ function expPractical2(roleKey,ctx){
 // ===== ضوابط الخبراء: نواة إلزامية 60% + قطاع 20% + معايير مدير (حد أقصى 3) 20% =====
 // المدير يتحكم في الملاءمة للشركة، لا في تعريف الخبرة: النواة ثابتة ولا تُطفأ موضوعاتها،
 // والمعايير تُقفل عند بدء الاختبار وتبقى ثابتة لكل مرشحي الوظيفة نفسها (بصمة اختبار).
-const EXP_TEST_VERSION='bank-2026.12-expert-v1';
+const EXP_TEST_VERSION='bank-2026.12-mega-v2';
 const EXP_CRITERIA_TOPICS=[
  {key:'tax',name:'ضرائب وزكاة وفاتورة إلكترونية',re:/ضريب|زكاة|VAT|ZATCA|استقطاع|خصم منبع|فاتورة إلكترونية|إيصال إلكتروني/},
  {key:'inventory',name:'مخزون وجرد وصلاحية',re:/مخزون|جرد|عجز|صلاحية|دوران المخزون|بطاقة صنف|فاقد/},
@@ -1786,7 +1786,7 @@ const EXP_EGYPT_QS=[
 ];
 // ---- Massive generated question bank (2026-12-12): templates × numeric variants ----
 // Each template yields a fresh question with randomized numbers and close distractors.
-// Pool: 48 templates × hundreds of numeric variants per role/country/band, sampled
+// Curated pool plus combinatorial mega pool (see expMegaPool), sampled
 // without template repetition inside one test. Saudi + Egypt variants included.
 function expGenPool(roleKey, country){
   const eg = country === 'مصر';
@@ -1876,11 +1876,209 @@ function expGenPool(roleKey, country){
   }
   return T;
 }
-function expGenQuestions(roleKey, profile, count, kind, timeLimit){
-  const pool = rShuf(expGenPool(roleKey, profile && profile.country));
-  return pool.slice(0, count).map(t => { const x = t.fn(); const o = rOpts(x[1],[x[2],x[3],x[4]]); return { topic: t.topic, q: x[0], options: o.options, answer: o.answer, why: x[5], kind: kind || 'scenario', timeLimit: timeLimit || 45, genBand: t.band }; });
+// ---- Combinatorial mega bank: topic x scenario x numbers x country x role x level x phrasing ----
+// A "template" here = one family x scenario-context x phrasing x country combination.
+// Numeric parameters inside each template multiply instances far beyond template count.
+const EXP_MEGA_CONTEXTS=[
+ ['سوبرماركت له فروع','أصناف غذائية'],['محل ملابس','قطع ملابس'],['صيدلية','أدوية ومستحضرات'],['معرض إلكترونيات','أجهزة'],
+ ['مطعم','وجبات وخامات'],['فندق','غرف وخدمات ضيافة'],['مصنع أغذية','منتجات مصنعة'],['مصنع بلاستيك','منتجات بلاستيكية'],
+ ['شركة مقاولات','مشاريع ومستخلصات'],['شركة استيراد وتوزيع','بضاعة مستوردة'],['مستشفى خاص','خدمات طبية'],['مدرسة خاصة','رسوم وخدمات تعليمية'],
+ ['شركة لوجستيات','شحنات وتخزين'],['وكالة تسويق','حملات وخدمات'],['شركة برمجيات','اشتراكات وخدمات تقنية'],['معرض أثاث','قطع أثاث'],
+ ['محل قطع غيار','قطع غيار'],['مخبز وحلويات','مخبوزات'],['شركة تأجير معدات','معدات مؤجرة'],['مزرعة دواجن','إنتاج دواجن'],
+ ['عيادة أسنان','خدمات علاجية'],['نادي رياضي','اشتراكات أعضاء'],['محل مجوهرات','مشغولات ذهبية'],['شركة صيانة وتشغيل','عقود صيانة']
+];
+const EXP_MEGA_PHRASINGS=[
+ (c)=>'في '+c+'، ',
+ (c)=>'أثناء إقفال الشهر في '+c+'، ',
+ (c)=>'راجع المدير أرقام '+c+' فوجد الآتي: ',
+ (c)=>'عند مراجعة حسابات '+c+'، '
+];
+function expMegaPool(roleKey,country){
+  const eg=country==='مصر'; const cur=eg?' جنيه':' ريال';
+  const M=n=>Math.round(n).toLocaleString('en-US')+cur;
+  const vat=eg?0.14:0.15, vatPct=eg?'14%':'15%';
+  const ALL=['fin','cost','acctMgr','finMgr'];
+  const F=[]; // families: {roles,topic,band,fn(ctxLabel,item,phrase)}
+  const fam=(roles,topic,band,fn)=>{if(roles.includes(roleKey))F.push({roles,topic,band,fn});};
+  const pctQ=(numL,denL,lo,hi,why)=> (c,it,p)=>{const den=rInt(180,2400)*500;const pct=rInt(lo*2,hi*2)/2;const num=Math.round(den*pct/100/500)*500;const real=Math.round(num/den*1000)/10;return[p+numL+' '+M(num)+' و'+denL+' '+M(den)+'. النسبة تقريباً؟',real+'%',(Math.round((real+4)*10)/10)+'%',(Math.max(1,Math.round((real-4)*10)/10))+'%',(Math.round((real+8)*10)/10)+'%',why];};
+  const ratioQ=(numL,denL,lo,hi,why)=> (c,it,p)=>{const den=rInt(80,1600)*500;const r=rInt(lo*2,hi*2)/20;const num=Math.round(den*r/500)*500;const real=Math.round(num/den*100)/100;return[p+numL+' '+M(num)+' و'+denL+' '+M(den)+'. النسبة تقريباً؟',real+' مرة',(Math.round((real+0.4)*100)/100)+' مرة',(Math.max(0.2,Math.round((real-0.4)*100)/100))+' مرة',(Math.round((real+0.8)*100)/100)+' مرة',why];};
+  const daysQ=(balL,flowL,why)=> (c,it,p)=>{const flow=rInt(500,5000)*500;const days=rInt(12,110);const bal=Math.round(flow*days/365/500)*500;const real=Math.round(bal/flow*365);return[p+balL+' '+M(bal)+' و'+flowL+' السنوي '+M(flow)+'. الأيام تقريباً؟',real+' يوماً',(real+7)+' يوماً',Math.max(3,real-7)+' يوماً',(real+14)+' يوماً',why];};
+  // Percentage / ratio / days metric families (topic dimension)
+  const PCTS=[
+   [ALL,'هامش الربح الإجمالي',1,'مجمل الربح','المبيعات',12,55,'الهامش = مجمل الربح ÷ المبيعات.'],
+   [ALL,'هامش صافي الربح',3,'صافي الربح','المبيعات',3,30,'هامش الصافي = صافي الربح ÷ المبيعات.'],
+   [ALL,'نسبة المصروفات التشغيلية',3,'المصروفات التشغيلية','المبيعات',8,40,'النسبة = المصروفات التشغيلية ÷ المبيعات.'],
+   [ALL,'نسبة تكلفة العمالة',3,'تكلفة العمالة','المبيعات',8,45,'نسبة العمالة = تكلفة العمالة ÷ المبيعات.'],
+   [ALL,'نسبة الإيجار للمبيعات',1,'الإيجار السنوي','المبيعات السنوية',2,18,'النسبة = الإيجار ÷ المبيعات.'],
+   [ALL,'نسبة المرتجعات',1,'مرتجعات المبيعات','إجمالي المبيعات',1,12,'نسبة المرتجعات = المرتجعات ÷ إجمالي المبيعات.'],
+   [ALL,'نسبة الخصومات الممنوحة',1,'خصومات ممنوحة للعملاء','إجمالي المبيعات',1,15,'النسبة = الخصومات ÷ إجمالي المبيعات.'],
+   [['fin','acctMgr','finMgr'],'نسبة التحصيل',3,'المحصل من العملاء خلال الفترة','المبيعات الآجلة للفترة',45,98,'نسبة التحصيل = المحصل ÷ المبيعات الآجلة.'],
+   [['fin','acctMgr','finMgr'],'نسبة الديون المشكوك فيها',5,'مخصص الديون المشكوك فيها','إجمالي الذمم المدينة',1,20,'النسبة = المخصص ÷ إجمالي الذمم.'],
+   [['cost','fin','acctMgr'],'نسبة الفاقد والعجز',5,'قيمة الفاقد والعجز المؤكد','تكلفة البضاعة المتاحة',1,10,'نسبة الفاقد = قيمته ÷ تكلفة البضاعة المتاحة.'],
+   [['cost','finMgr'],'نسبة تكلفة المواد',3,'تكلفة المواد المستهلكة','قيمة الإنتاج',20,65,'النسبة = المواد المستهلكة ÷ قيمة الإنتاج.'],
+   [ALL,'العائد على الأصول',5,'صافي الربح','متوسط إجمالي الأصول',2,25,'ROA = صافي الربح ÷ متوسط الأصول.'],
+   [['finMgr','acctMgr'],'العائد على حقوق الملكية',5,'صافي الربح','متوسط حقوق الملكية',4,35,'ROE = صافي الربح ÷ متوسط حقوق الملكية.'],
+   [['finMgr'],'نسبة الدين للأصول',5,'إجمالي الالتزامات','إجمالي الأصول',20,85,'النسبة = الالتزامات ÷ الأصول.'],
+   [ALL,'نمو المبيعات',3,'زيادة المبيعات عن العام الماضي','مبيعات العام الماضي',2,45,'النمو = الزيادة ÷ مبيعات العام الماضي.'],
+   [['acctMgr','finMgr'],'انحراف المصروفات عن الموازنة',5,'تجاوز المصروفات الفعلية للموازنة','مصروفات الموازنة',2,30,'الانحراف = التجاوز ÷ الموازنة.'],
+   [['fin','acctMgr'],'نسبة المصروفات المستحقة',3,'المصروفات المستحقة آخر الشهر','مصروفات الشهر الكلية',5,50,'النسبة = المستحق ÷ مصروفات الشهر.'],
+   [['cost'],'نسبة الهالك للإنتاج',5,'قيمة الهالك المؤكد','قيمة الإنتاج الكلي',1,12,'نسبة الهالك = قيمته ÷ قيمة الإنتاج.']
+  ];
+  PCTS.forEach(s=>fam(s[0],s[1],s[2],pctQ(s[3],s[4],s[5],s[6],s[7])));
+  const RATIOS=[
+   [ALL,'نسبة التداول',3,'الأصول المتداولة','الالتزامات المتداولة',8,30,'التداول = الأصول المتداولة ÷ الالتزامات المتداولة.'],
+   [['fin','acctMgr','finMgr'],'دوران الذمم المدينة',5,'المبيعات الآجلة السنوية','متوسط الذمم المدينة',30,120,'الدوران = المبيعات الآجلة ÷ متوسط الذمم.'],
+   [['cost','fin','acctMgr'],'دوران المخزون',3,'تكلفة البضاعة المباعة السنوية','متوسط المخزون',20,140,'الدوران = تكلفة البضاعة ÷ متوسط المخزون.'],
+   [['fin','finMgr'],'دوران الذمم الدائنة',5,'المشتريات الآجلة السنوية','متوسط الذمم الدائنة',30,110,'الدوران = المشتريات الآجلة ÷ متوسط الدائنة.'],
+   [['finMgr'],'تغطية الفوائد',10,'الربح التشغيلي قبل الفوائد والضريبة','مصروف الفوائد',15,80,'التغطية = الربح التشغيلي ÷ الفوائد.'],
+   [['finMgr','acctMgr'],'دوران الأصول',5,'المبيعات السنوية','متوسط إجمالي الأصول',5,30,'دوران الأصول = المبيعات ÷ متوسط الأصول.'],
+   [['finMgr'],'نسبة الدين لحقوق الملكية',10,'إجمالي الالتزامات','حقوق الملكية',3,25,'النسبة = الالتزامات ÷ حقوق الملكية.'],
+   [['cost','finMgr'],'دوران الأصول الثابتة',5,'المبيعات السنوية','صافي الأصول الثابتة',10,60,'الدوران = المبيعات ÷ صافي الأصول الثابتة.']
+  ];
+  RATIOS.forEach(s=>fam(s[0],s[1],s[2],ratioQ(s[3],s[4],s[5],s[6],s[7])));
+  const DAYS=[
+   [['fin','acctMgr','finMgr'],'أيام التحصيل',5,'متوسط الذمم المدينة','المبيعات الآجلة','الأيام = الذمم ÷ المبيعات الآجلة × 365.'],
+   [['cost','fin','acctMgr'],'أيام المخزون',5,'متوسط المخزون','تكلفة البضاعة المباعة','الأيام = المخزون ÷ التكلفة × 365.'],
+   [['fin','finMgr'],'أيام السداد للموردين',5,'متوسط الذمم الدائنة','المشتريات الآجلة','الأيام = الدائنة ÷ المشتريات × 365.']
+  ];
+  DAYS.forEach(s=>fam(s[0],s[1],s[2],daysQ(s[3],s[4],s[5])));
+  // Working-capital / statement arithmetic families
+  fam(ALL,'رأس المال العامل',1,(c,it,p)=>{const ca=rInt(300,1500)*1000,cl=Math.round(ca*rInt(35,85)/100/500)*500;return[p+'أصول متداولة '+M(ca)+' والتزامات متداولة '+M(cl)+'. رأس المال العامل؟',M(ca-cl),M(ca+cl),M(Math.round((ca-cl)*1.15)),M(Math.max(5000,Math.round((ca-cl)*0.85))),'رأس المال العامل = الأصول المتداولة − الالتزامات المتداولة.'];});
+  fam(ALL,'المعادلة المحاسبية',1,(c,it,p)=>{const liab=rInt(100,900)*1000,eq=rInt(100,900)*1000;return[p+'التزامات '+M(liab)+' وحقوق ملكية '+M(eq)+'. إجمالي الأصول؟',M(liab+eq),M(Math.abs(liab-eq)),M(Math.round((liab+eq)*1.1)),M(Math.round((liab+eq)*0.9)),'الأصول = الالتزامات + حقوق الملكية.'];});
+  fam(ALL,'حقوق الملكية آخر الفترة',3,(c,it,p)=>{const open=rInt(200,900)*1000,profit=rInt(20,200)*1000,draw=rInt(5,60)*1000,add=rInt(0,100)*1000;const end=open+profit-draw+add;return[p+'حقوق ملكية أول الفترة '+M(open)+' وصافي ربح '+M(profit)+' ومسحوبات '+M(draw)+' وإضافة رأس مال '+M(add)+'. حقوق الملكية آخر الفترة؟',M(end),M(open+profit),M(end+draw),M(Math.max(5000,end-add)),'الأول + الربح − المسحوبات + الإضافات.'];});
+  fam(['fin','acctMgr','finMgr'],'تدفق تشغيلي غير مباشر',5,(c,it,p)=>{const profit=rInt(100,800)*1000,dep=rInt(10,120)*1000,rec=rInt(10,200)*1000,pay=rInt(5,120)*1000;const cf=profit+dep-rec+pay;return[p+'صافي ربح '+M(profit)+' وإهلاك '+M(dep)+' وزيادة ذمم مدينة '+M(rec)+' وزيادة ذمم دائنة '+M(pay)+'. التدفق التشغيلي التقريبي؟',M(cf),M(profit+dep+rec-pay),M(profit-dep-rec+pay),M(profit),'نضيف الإهلاك وزيادة الدائنة ونخصم زيادة المدينة.'];});
+  fam(['fin','acctMgr'],'تسوية بنكية مركبة',5,(c,it,p)=>{const book=rInt(200,900)*1000,fees=rInt(1,8)*500,nsf=rInt(2,30)*1000,intr=rInt(1,10)*500;const adj=book-fees-nsf+intr;return[p+'رصيد دفاتر '+M(book)+' ورسوم بنكية '+M(fees)+' وشيك عميل مرتجع '+M(nsf)+' وفائدة دائنة '+M(intr)+' لم تسجل كلها. رصيد الدفاتر المعدل؟',M(adj),M(book-fees),M(book+nsf),M(Math.round(adj*1.05)),'نخصم الرسوم والشيك المرتجع ونضيف الفائدة الدائنة.'];});
+  fam(ALL,'خصم تجاري وضريبة',3,(c,it,p)=>{const list=rInt(40,400)*500,disc=[5,10,15,20][rInt(0,3)];const net=Math.round(list*(100-disc)/100);const gross=Math.round(net*(1+vat));return[p+'سعر قائمة '+M(list)+' وخصم تجاري '+disc+'% ثم ضريبة قيمة مضافة '+vatPct+' على الصافي. إجمالي الفاتورة تقريباً؟',M(gross),M(Math.round(list*(1+vat))),M(net),M(Math.round(gross*1.07)),'الخصم التجاري أولاً ثم الضريبة على الصافي.'];});
+  fam(ALL,'خصم تعجيل سداد',3,(c,it,p)=>{const amt=rInt(40,400)*500,pct=[1,2,3][rInt(0,2)];return[p+'فاتورة مورد '+M(amt)+' وشروط سداد تمنح خصم تعجيل '+pct+'% عند السداد المبكر. المدفوع عند الاستفادة؟',M(amt*(100-pct)/100),M(amt),M(amt*(100+pct)/100),M(Math.round(amt*0.95)),'المدفوع = الفاتورة × (100 − نسبة الخصم)%.'];});
+  fam(['fin','acctMgr'],'أعمار ديون ومخصص مرجح',10,(c,it,p)=>{const a=rInt(100,500)*1000,b=rInt(50,300)*1000;const prov=Math.round(a*0.02+b*0.10);return[p+'ذمم حديثة '+M(a)+' بمخصص 2% وذمم متأخرة '+M(b)+' بمخصص 10%. إجمالي المخصص؟',M(prov),M(Math.round((a+b)*0.06)),M(Math.round(prov*1.2)),M(Math.round(prov*0.8)),'مخصص كل شريحة عمرية على حدة ثم الجمع.'];});
+  fam(['fin','finMgr'],'فائدة قرض بسيطة',3,(c,it,p)=>{const prin=rInt(10,100)*10000,rate=[4,5,6,8,10][rInt(0,4)],months=[3,6,9,12][rInt(0,3)];const intr=Math.round(prin*rate/100*months/12);return[p+'قرض '+M(prin)+' بفائدة سنوية '+rate+'% لمدة '+months+' شهور. فائدة الفترة؟',M(intr),M(Math.round(prin*rate/100)),M(Math.round(intr*1.25)),M(Math.max(500,Math.round(intr*0.75))),'الفائدة = الأصل × المعدل × الشهور ÷ 12.'];});
+  fam(['fin','finMgr'],'فروق عملة ذمة أجنبية',5,(c,it,p)=>{const amt=rInt(100,800)*1000,pct=rInt(2,10),up=rInt(0,1)===1;const diff=Math.round(amt*pct/100);return[p+'ذمة مورد أجنبي مسجلة '+M(amt)+' و'+(up?'ارتفع':'انخفض')+' سعر الصرف '+pct+'% قبل السداد. الأثر؟',(up?'خسارة':'ربح')+' فروق عملة '+M(diff)+' و'+(up?'زيادة':'نقص')+' الالتزام',(up?'ربح':'خسارة')+' فروق عملة '+M(diff),'لا أثر حتى السداد ولا يعاد تقييم الذمة','تعديل قيمة المخزون بمقدار '+M(diff)+' دائماً','الذمة النقدية الأجنبية يعاد تقييمها بسعر الإقفال.'];});
+  // Depreciation / asset families
+  fam(ALL,'إهلاك قسط متناقص',3,(c,it,p)=>{const cost=rInt(10,90)*10000,rate=[10,20,25][rInt(0,2)];const dep=Math.round(cost*rate/100);return[p+'أصل تكلفته '+M(cost)+' ويهلك بقسط متناقص '+rate+'% من القيمة الدفترية. إهلاك السنة الأولى؟',M(dep),M(Math.round(cost/ (100/rate))),M(Math.round(dep*1.2)),M(Math.round(dep*0.8)),'القسط المتناقص نسبة من القيمة الدفترية أول السنة.'];});
+  fam(['fin','acctMgr'],'بيع أصل ثابت',5,(c,it,p)=>{const cost=rInt(20,100)*10000,acc=Math.round(cost*rInt(30,70)/100/500)*500,price=Math.round((cost-acc)*rInt(80,130)/100/500)*500;const gain=price-(cost-acc);return[p+'أصل تكلفته '+M(cost)+' ومجمع إهلاكه '+M(acc)+' وبيع بمبلغ '+M(price)+'. نتيجة البيع؟',(gain>=0?'ربح بيع ':'خسارة بيع ')+M(Math.abs(gain)),(gain>=0?'خسارة بيع ':'ربح بيع ')+M(Math.abs(gain)),'ربح بيع '+M(price),'لا ربح ولا خسارة دائماً عند بيع الأصول','النتيجة = سعر البيع − القيمة الدفترية.'];});
+  fam(['fin','acctMgr','finMgr'],'رسملة مقابل مصروف',5,(c,it,p)=>{const kinds=[['استبدال محرك أطال عمر ماكينة سنوات إضافية','يرسمل على الأصل ويهلك على العمر المتبقي'],['صيانة دورية معتادة لإبقاء ماكينة تعمل كما هي','مصروف صيانة في الفترة'],['تركيب وتجهيز أصل جديد حتى أصبح جاهزاً للاستخدام','يدخل في تكلفة الأصل'],['تدريب موظفين على نظام قائم دون أصل جديد','مصروف فترة']];const k=kinds[rInt(0,3)];return[p+k[0]+'. المعالجة الصحيحة؟',k[1],'يؤجل دائماً مصروفاً مقدماً بلا إهلاك','يحمل على المخزون كله في شهر الصرف','يخصم من حقوق الملكية مباشرة','الرسملة لمنفعة مستقبلية/جاهزية أصل، والمصروف للمنفعة الجارية.'];});
+  // Inventory / cost families
+  fam(['cost','fin','acctMgr'],'متوسط مرجح متحرك',3,(c,it,p)=>{const q1=rInt(100,600),p1=rInt(15,80),q2=rInt(100,600),p2=p1+rInt(2,18);const avg=Math.round((q1*p1+q2*p2)/(q1+q2)*100)/100;return[p+'رصيد '+it+' '+q1+' وحدة بسعر '+p1+' ثم استلام '+q2+' وحدة بسعر '+p2+'. متوسط تكلفة الوحدة؟',avg+'',p2+'',p1+'',(Math.round((avg+4)*100)/100)+'','المتوسط المرجح = إجمالي القيمة ÷ إجمالي الوحدات.'];});
+  fam(['cost'],'تكلفة تحويل ووحدة',3,(c,it,p)=>{const mat=rInt(200,900)*1000,lab=rInt(50,300)*1000,oh=rInt(30,200)*1000,units=rInt(1000,8000);const unit=Math.round((mat+lab+oh)/units*100)/100;return[p+'مواد مباشرة '+M(mat)+' وأجور مباشرة '+M(lab)+' وتكاليف غير مباشرة '+M(oh)+' وإنتاج '+units.toLocaleString('en-US')+' وحدة. تكلفة الوحدة الكلية؟',unit+'',Math.round(mat/units*100)/100+'',Math.round((lab+oh)/units*100)/100+'',(Math.round((unit+5)*100)/100)+'','تكلفة الوحدة = كل تكاليف الإنتاج ÷ الوحدات.'];});
+  fam(['cost','finMgr'],'هامش مساهمة ووحدات مستهدفة',5,(c,it,p)=>{const fixed=rInt(80,400)*1000,target=rInt(20,150)*1000,cm=[10,20,25,40,50][rInt(0,4)];const units=Math.round((fixed+target)/cm);return[p+'ثابتة '+M(fixed)+' وربح مستهدف '+M(target)+' ومساهمة وحدة '+cm+'. الوحدات المطلوبة؟',units.toLocaleString('en-US')+' وحدة',Math.round(fixed/cm).toLocaleString('en-US')+' وحدة',Math.round(units*1.2).toLocaleString('en-US')+' وحدة',Math.round(units*0.8).toLocaleString('en-US')+' وحدة','الوحدات = (الثابتة + الربح المستهدف) ÷ المساهمة.'];});
+  fam(['cost','finMgr'],'طلبية خاصة',10,(c,it,p)=>{const price=rInt(30,90),vc=price-rInt(5,25),units=rInt(500,3000),extra=rInt(5,40)*1000;const gain=(price-vc)*units-extra;return[p+'طلبية خاصة سعر وحدتها '+price+' وتكلفتها المتغيرة '+vc+' وحجمها '+units.toLocaleString('en-US')+' وحدة وتكلفة إضافية خاصة '+M(extra)+' مع طاقة فائضة. أثر قبولها؟',(gain>=0?'ربح إضافي ':'خسارة إضافية ')+M(Math.abs(gain)),(gain>=0?'خسارة إضافية ':'ربح إضافي ')+M(Math.abs(gain)),'ربح بقيمة إيراد الطلبية كاملاً','لا أثر لأن التكاليف الثابتة موزعة عليها','المقارنة بالمساهمة والتكاليف الإضافية القابلة للتجنب فقط.'];});
+  fam(['cost'],'تصنيع أو شراء',10,(c,it,p)=>{const makeVc=rInt(20,70),buy=makeVc+rInt(3,20),units=rInt(500,4000),avoid=rInt(5,60)*1000;const save=(buy-makeVc)*units-avoid;return[p+'تكلفة متغيرة للتصنيع '+makeVc+' للوحدة وسعر شراء '+buy+' وحجم '+units.toLocaleString('en-US')+' وثابتة قابلة للتجنب عند الشراء '+M(avoid)+'. القرار المالي؟',(save>=0?'التصنيع أوفر بمقدار ':'الشراء أوفر بمقدار ')+M(Math.abs(save)),(save>=0?'الشراء أوفر بمقدار ':'التصنيع أوفر بمقدار ')+M(Math.abs(save)),'الشراء دائماً أوفر لأنه يلغي الإنتاج','التصنيع دائماً أوفر لأنه يستخدم الطاقة','نقارن التكاليف القابلة للتجنب فقط.'];});
+  fam(['cost'],'انحراف أجور',5,(c,it,p)=>{const stdH=rInt(2,6),actH=stdH+1,rate=rInt(15,60),units=rInt(200,1500);const v=(actH-stdH)*rate*units;return[p+'ساعات معيارية للوحدة '+stdH+' وفعلي '+actH+' وأجر ساعة معياري '+rate+' وإنتاج '+units.toLocaleString('en-US')+'. انحراف كفاءة الأجور؟',M(v)+' غير ملائم',M(v)+' ملائم',M(actH*rate*units)+' غير ملائم',M(stdH*rate*units)+' ملائم','انحراف الكفاءة = فرق الساعات × الأجر المعياري × الإنتاج.'];});
+  fam(['cost','acctMgr'],'تحميل على أساس نشاط ABC',10,(c,it,p)=>{const pool=rInt(100,600)*1000,driver=rInt(500,4000);const rate=Math.round(pool/driver);return[p+'مجمع تكلفة نشاط '+M(pool)+' ومحرك تكلفة إجمالي '+driver.toLocaleString('en-US')+' مرة. معدل تحميل النشاط؟',rate+' لكل مرة',Math.round(rate*1.25)+' لكل مرة',Math.max(5,Math.round(rate*0.75))+' لكل مرة',Math.round(rate*1.5)+' لكل مرة','المعدل = مجمع التكلفة ÷ إجمالي محرك التكلفة.'];});
+  fam(['cost'],'كمية طلب اقتصادية EOQ',10,(c,it,p)=>{const pairs=[[8000,50,2],[18000,50,5],[32000,50,10],[5000,40,4]];const x=pairs[rInt(0,3)];const eoq=Math.round(Math.sqrt(2*x[0]*x[1]/x[2]));return[p+'طلب سنوي '+x[0].toLocaleString('en-US')+' وحدة وتكلفة طلب '+x[1]+' وتكلفة احتفاظ للوحدة سنوياً '+x[2]+'. كمية الطلب الاقتصادية تقريباً؟',eoq.toLocaleString('en-US')+' وحدة',Math.round(eoq*1.3).toLocaleString('en-US')+' وحدة',Math.round(eoq*0.7).toLocaleString('en-US')+' وحدة',Math.round(eoq*1.6).toLocaleString('en-US')+' وحدة','EOQ = الجذر التربيعي لـ(2×الطلب×تكلفة الطلب÷الاحتفاظ).'];});
+  fam(['cost','fin'],'نقطة إعادة طلب ومخزون أمان',5,(c,it,p)=>{const daily=rInt(15,120),lead=rInt(3,12),safety=daily*rInt(1,3);return[p+'استهلاك يومي من '+it+' '+daily+' وحدة ومهلة توريد '+lead+' أيام ومخزون أمان '+safety+' وحدة. نقطة إعادة الطلب؟',(daily*lead+safety).toLocaleString('en-US')+' وحدة',(daily*lead).toLocaleString('en-US')+' وحدة',(daily+safety).toLocaleString('en-US')+' وحدة',(daily*lead+safety*2).toLocaleString('en-US')+' وحدة','نقطة الطلب = استهلاك المهلة + مخزون الأمان.'];});
+  fam(['cost','finMgr'],'مزيج مبيعات ومساهمة',10,(c,it,p)=>{const a=rInt(500,3000),b=rInt(500,3000),ca=rInt(10,50),cb=ca+rInt(5,30);const total=a*ca+b*cb;return[p+'منتج أول مبيعاته '+a.toLocaleString('en-US')+' وحدة بمساهمة '+ca+' ومنتج ثانٍ '+b.toLocaleString('en-US')+' وحدة بمساهمة '+cb+'. إجمالي المساهمة؟',M(total),M(Math.round(total*1.15)),M(Math.round(total*0.85)),M(a*cb+b*ca),'المساهمة الكلية = مجموع وحدات كل منتج × مساهمته.'];});
+  // Journal-entry families: transaction x amount x context
+  const JOURNALS=[
+   [ALL,1,'بيع بضاعة على الحساب','ذمم مدينة','إيراد مبيعات','ذمم دائنة','مخزون'],
+   [ALL,1,'شراء بضاعة على الحساب','مخزون','ذمم دائنة','ذمم مدينة','إيراد مبيعات'],
+   [ALL,1,'تحصيل مبلغ من عميل آجل','نقدية/بنك','ذمم مدينة','إيراد مبيعات','ذمم دائنة'],
+   [ALL,1,'سداد مبلغ لمورد','ذمم دائنة','نقدية/بنك','مخزون','ذمم مدينة'],
+   [ALL,1,'دفع إيجار الشهر نقداً','مصروف إيجار','نقدية/بنك','إيجار مقدم','إيراد إيجار'],
+   [ALL,3,'استحقاق رواتب لم تدفع بعد','مصروف رواتب','رواتب مستحقة','نقدية/بنك','مصروف مقدم'],
+   [ALL,3,'استلام دفعة مقدمة من عميل قبل التنفيذ','نقدية/بنك','إيراد مقدم','إيراد مبيعات','ذمم مدينة'],
+   [ALL,3,'دفع تأمين مقدم عن فترة قادمة','تأمين مقدم','نقدية/بنك','مصروف تأمين','التزام تأمين'],
+   [['fin','acctMgr'],3,'انقضاء جزء من تأمين مقدم','مصروف تأمين','تأمين مقدم','نقدية/بنك','إيراد تأمين'],
+   [['fin','acctMgr'],3,'إثبات إهلاك أصول الفترة','مصروف إهلاك','مجمع إهلاك','أصول ثابتة','نقدية/بنك'],
+   [['fin','acctMgr'],5,'تكوين مخصص ديون مشكوك فيها','مصروف خسائر ائتمانية','مخصص ديون مشكوك فيها','ذمم مدينة','إيراد آخر'],
+   [['fin','acctMgr'],5,'شطب دين تأكد عدم تحصيله وله مخصص كامل','مخصص ديون مشكوك فيها','ذمم مدينة','مصروف خسائر ائتمانية','نقدية/بنك'],
+   [ALL,3,'مرتجع مبيعات آجلة من عميل','مرتجعات مبيعات','ذمم مدينة','إيراد مبيعات','ذمم دائنة'],
+   [ALL,3,'مرتجع مشتريات آجلة لمورد','ذمم دائنة','مرتجعات مشتريات/مخزون','مخزون','ذمم مدينة'],
+   [['fin','finMgr'],5,'اقتراض مبلغ من البنك وإيداعه بالحساب','بنك','قروض بنكية','مصروف فوائد','إيراد تمويل'],
+   [['fin','finMgr'],5,'سداد قسط قرض يشمل أصلاً فقط','قروض بنكية','بنك','مصروف فوائد','إيراد آخر'],
+   [['fin','acctMgr'],5,'إثبات ضريبة مخرجات على مبيعات آجلة صافيها المبلغ المذكور','ذمم مدينة','ضريبة قيمة مضافة مستحقة','ضريبة مدخلات قابلة للخصم','إيراد مبيعات'],
+   [['fin','acctMgr'],5,'إثبات ضريبة مدخلات قابلة للخصم على مشتريات آجلة صافيها المبلغ المذكور','ضريبة مدخلات قابلة للخصم','ذمم دائنة','ضريبة مستحقة','مخزون'],
+   [['cost'],3,'صرف مواد مباشرة للإنتاج','إنتاج تحت التشغيل','مخزون مواد خام','تكلفة بضاعة مباعة','مخزون منتج تام'],
+   [['cost'],3,'تحويل إنتاج تام للمخزن','مخزون منتج تام','إنتاج تحت التشغيل','تكلفة بضاعة مباعة','مواد خام'],
+   [['cost'],3,'إثبات أجور عمال إنتاج مستحقة','إنتاج تحت التشغيل','أجور مستحقة','مصروفات إدارية','نقدية/بنك'],
+   [['cost','acctMgr'],5,'تحميل تكاليف غير مباشرة محملة على الإنتاج','إنتاج تحت التشغيل','تكاليف غير مباشرة محملة','تكلفة بضاعة مباعة','مخزون مواد'],
+   [['fin','acctMgr'],5,'عجز جرد مؤكد بعد التحقيق والاعتماد','خسارة عجز مخزون','مخزون','تكلفة بضاعة مباعة دائماً دون تحقيق','ذمم مدينة'],
+   [['fin','finMgr'],5,'إثبات فائدة قرض مستحقة لم تدفع','مصروف فوائد','فوائد مستحقة','قروض بنكية','بنك'],
+   [ALL,3,'شراء معدات على الحساب','معدات','ذمم دائنة','مصروف معدات','ذمم مدينة'],
+   [ALL,3,'بيع خدمة نقداً وتنفيذها فوراً','نقدية/بنك','إيراد خدمات','إيراد مقدم','ذمم دائنة']
+  ];
+  JOURNALS.forEach(j=>fam(j[0],'قيد يومية: '+j[2],j[1],(c,it,p)=>{const amt=rInt(20,1600)*250;return[p+j[2]+' بمبلغ '+M(amt)+'. القيد الصحيح؟','مدين '+j[3]+' '+M(amt)+'، دائن '+j[4]+' '+M(amt),'مدين '+j[4]+' '+M(amt)+'، دائن '+j[3]+' '+M(amt),'مدين '+j[5]+' '+M(amt)+'، دائن '+j[4]+' '+M(amt),'مدين '+j[3]+' '+M(amt)+'، دائن '+j[6]+' '+M(amt),'القيد يتبع طبيعة العملية: المدين '+j[3]+' والدائن '+j[4]+'.'];}));
+  // Error-effect families
+  const ERRORS=[
+   [ALL,3,'لم يسجل مصروف مستحق يخص الفترة','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب','الربح والالتزامات يظهران أقل/أعلى من الحقيقة','النقدية تنخفض والربح لا يتأثر','الأصول تزيد والربح ينخفض'],
+   [ALL,3,'سجل إيراد مقدم إيراداً فور استلامه قبل التنفيذ','الربح والالتزامات يظهران أعلى/أقل من الحقيقة على الترتيب','الربح ينخفض والالتزامات تزيد','لا أثر لأن النقد استلم فعلاً','الأصول تنخفض والربح يزيد'],
+   [['fin','acctMgr'],5,'لم يسجل إهلاك الفترة','الربح وصافي الأصول يظهران أعلى من الحقيقة','الربح أعلى والنقدية أقل','الالتزامات تزيد والربح ينخفض','حقوق الملكية لا تتأثر أبداً'],
+   [['cost','fin','acctMgr'],5,'بالغ في عد مخزون آخر الفترة','تكلفة البضاعة تنخفض والربح يظهر أعلى من الحقيقة','تكلفة البضاعة تزيد والربح ينخفض','النقدية تزيد بمقدار المبالغة','المشتريات تنخفض تلقائياً'],
+   [['fin','acctMgr'],5,'سجل شراء بضاعة آجلاً مرتين','المخزون والذمم الدائنة يظهران أعلى من الحقيقة','المخزون أعلى والذمم الدائنة أقل','الربح ينخفض فوراً بكامل الشراء المكرر','النقدية تنخفض مرتين'],
+   [['fin','acctMgr'],5,'سجل تحصيل عميل إيراداً جديداً رغم سبق إثبات البيع آجلاً','الإيراد والربح يظهران أعلى والذمة لا تنخفض كما يجب','الذمة تنخفض والربح لا يتأثر','النقدية لا تزيد عند التحصيل','الالتزامات تزيد بمقدار التحصيل'],
+   [['cost'],5,'حمّل فاقداً غير طبيعي على قيمة المخزون','المخزون والربح يظهران أعلى من الحقيقة','المخزون ينخفض والخسارة تظهر فوراً','تكلفة الوحدة تنخفض دائماً','لا أثر على القوائم'],
+   [['finMgr','acctMgr'],10,'أجل تسجيل مصروف جوهري لتحسين نتيجة فترة أمام ممول','القوائم مضللة والربح مضخم والالتزام ناقص، وهو خط أحمر مهني','إجراء مقبول إن وافق المدير العام','يعالج بملحوظة شفهية للممول','لا أثر ما دام المصروف سيسجل لاحقاً'],
+   [ALL,3,'دفع مصروف مقدم وسجله مصروفاً كاملاً فوراً','ربح فترة الدفع ينخفض أكثر من الحقيقة والأصول تظهر أقل','ربح فترة الدفع يزيد والأصول تزيد','لا أثر على أي فترة','الالتزامات تزيد بكامل المبلغ'],
+   [['fin','acctMgr'],5,'خصم ضريبة مدخلات بمستند غير مستوفٍ','الضريبة المستحقة تظهر أقل والخصم معرض للرفض والتصحيح','الخصم صحيح ما دام الشراء حقيقياً دائماً','الإيراد يزيد بمقدار الضريبة','المخزون ينخفض حتماً بمقدار الخصم']
+  ];
+  ERRORS.forEach(e=>fam(e[0],'أثر خطأ محاسبي',e[1],(c,it,p)=>{const amt=rInt(20,1200)*250;return[p+e[2]+' بمبلغ '+M(amt)+'. الأثر الصحيح؟',e[3],e[4],e[5],e[6],'تتبع أثر الخطأ على الربح والمركز المالي معاً، لا على النقدية فقط.'];}));
+  // Decision / control families x pressure phrasing is already in phrase dimension
+  const DECISIONS=[
+   [ALL,3,'فرق تسوية بنكية غير مفسر قبل الإقفال','تصعيد موثق وبحث البنود المعلقة، ولا قيد يخفي الفرق','قيد الفرق مصروفات متنوعة وإقفال الشهر','تعليق الفرق بلا توثيق لشهور قادمة','تعديل كشف البنك ليتطابق مع الدفاتر'],
+   [ALL,3,'فاتورة مورد بلا اعتماد استلام','إيقاف اعتماد الدفع حتى المطابقة الثلاثية والاستلام','الدفع لأن المورد معروف ومنتظم','الدفع بنصف المبلغ حتى يصل الاستلام','تسجيلها إيراداً مؤجلاً'],
+   [['fin','acctMgr'],5,'شيك معلق منذ شهور طويلة','التحقق من المستفيد وسبب عدم الصرف وتوثيق المتابعة قبل أي إلغاء','إلغاؤه وإثباته إيراداً فوراً','إصدار بديل دون إيقاف الأول','تركه للأبد دون متابعة'],
+   [['cost','acctMgr'],5,'عجز مركز في فرع وورديات بعينها','تحقيق بالنمط وجرد مفاجئ ومراجعة إلغاءات وصلاحيات قبل الاتهام','اتهام أمين الفرع فوراً','قبول النسبة الإجمالية وإغلاق الموضوع','توزيع العجز على كل الفروع'],
+   [['finMgr','acctMgr'],10,'طلب تأجيل مصروف جوهري لتحسين الربح','رفض التلاعب وتوثيق الاعتراض وعرض بدائل مشروعة','التنفيذ حفاظاً على العلاقة بالإدارة','التأجيل مع إفصاح شفهي فقط','تسجيله أصلاً دون منفعة مستقبلية'],
+   [['finMgr'],10,'فجوة سيولة متوقعة بعد أسابيع','سيناريو خزينة وإنذار مبكر وخيارات تحصيل وتفاوض وتمويل قبل الاستحقاق','انتظار موعد الاستحقاق ثم التصرف','سداد كل الموردين وترك الرواتب','طلب تمويل بأكبر مبلغ ممكن دون حساب الفجوة'],
+   [ALL,3,'مستندات ناقصة طلبها المراجع','توثيق النقص والبحث البديل وخطة استكمال، ولا اختلاق مستندات','إنشاء مستندات بديلة بتاريخ قديم','استبدال العينة بأخرى مكتملة دون إبلاغ','تجاهل طلب المراجع'],
+   [['cost'],5,'فاقد أعلى من الطبيعي باستمرار','ربط الفاقد بالدفعات والمورد والتشغيل وتحقيق سبب قبل تحميله','تحميله كله على تكلفة المنتج دائماً','إخفاؤه داخل المخزون','رفع السعر فوراً دون تحليل'],
+   [['fin','acctMgr'],5,'عميل ينكر جزءاً من رصيده','مطابقة موثقة ومستندات تسليم قبل المخصص أو الشطب','شطب الرصيد كله فوراً','رفع حد الائتمان لتشجيعه','تخفيض المبيعات بأثر رجعي دون مستند'],
+   [['acctMgr','finMgr'],5,'محاسب يعدل قيوداً مقفلة دون اعتماد','إيقاف الصلاحية والتحقيق واستعادة مسار التدقيق','تجاهله إن كان ممتازاً فنياً','اعتماد التعديلات بأثر رجعي بصمت','منعه من كل العمل نهائياً دون تحقيق'],
+   [ALL,3,'إيداعات فرع أقل من مبيعاته النقدية بفرق متكرر','مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق قيد التحقق','تخفيض مبيعات الفرع لتطابق الإيداع','اعتبار الفرق عمولة بنكية دائماً','ترحيل الفرق لإيداع الغد دون تسجيل'],
+   [['fin','finMgr'],5,'عميل كبير متأخر ويمثل نسبة كبيرة من الذمم','تقييد ائتمان وخطة تحصيل ومخصص مدروس وتقليل التركز','رفع حده الائتماني لتشجيع السداد','شطب الرصيد كاملاً دون خطة','تجاهله لأنه كبير']
+  ];
+  DECISIONS.forEach(d=>fam(d[0],'قرار رقابي عملي',d[1],(c,it,p)=>[p+d[2]+'، وقيمة محل النقاش '+M(rInt(20,1200)*250)+' والموعد النهائي بعد '+rInt(1,30)+' يوماً. التصرف المهني الصحيح؟',d[3],d[4],d[5],d[6],'التصرف الصحيح يوازن الرقابة والتوثيق واستمرارية العمل.']));
+  // Country tax / payroll families
+  if(!eg){
+    const WHT=[['خدمات فنية لغير مقيم',5],['إتاوات لغير مقيم',15],['خدمات إدارة لغير مقيم',20],['أرباح موزعة لغير مقيم',5],['فوائد قرض لغير مقيم',5]];
+    WHT.forEach(w=>fam(ALL,'ضريبة استقطاع سعودية',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+'. الاستقطاع عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%',M(amt*0.15)+' بنسبة ضريبة القيمة المضافة','لا استقطاع على الدفعات الخارجية',M(amt*0.025)+' بنسبة الزكاة','نسبة الاستقطاع حسب نوع الدفعة والمستفيد.'];}));
+    fam(['fin','acctMgr','finMgr'],'زكاة وعاء',5,(c,it,p)=>{const base=rInt(20,300)*10000;return[p+'وعاء زكوي '+M(base)+'. الزكاة التقديرية 2.5%؟',M(base*0.025),M(base*0.05),M(Math.round(base*0.025*1.2)),M(Math.round(base*0.025*0.8)),'الزكاة 2.5% من الوعاء وفق الضوابط.'];});
+    fam(['fin','acctMgr'],'نهاية خدمة واستقالة',10,(c,it,p)=>{const salary=rInt(4,18)*500,yrs=rInt(3,14);return[p+'موظف راتبه الأخير '+M(salary)+' وخدمته '+yrs+' سنوات واستقال. أول ما يحدد مكافأته؟','سنوات الخدمة وسبب الانتهاء ونسبة الاستحقاق عند الاستقالة على آخر أجر','راتب أول سنة فقط دون سبب الانتهاء','عدد أيام الإجازة المتبقية فقط','نسبة ثابتة من الراتب لكل السنوات وكل أسباب الانتهاء','نهاية الخدمة تختلف بسبب الانتهاء ومدة الخدمة.'];});
+    fam(['fin','acctMgr'],'حماية أجور ورواتب',3,(c,it,p)=>{const gross=rInt(100,800)*1000,ded=Math.round(gross*rInt(3,12)/100/500)*500;return[p+'إجمالي رواتب '+M(gross)+' واستقطاعات موثقة '+M(ded)+'. صافي ملف حماية الأجور؟',M(gross-ded),M(gross),M(gross+ded),M(Math.round((gross-ded)*1.05)),'الصافي = الإجمالي − الاستقطاعات الموثقة.'];});
+  } else {
+    const SRC=[['توريدات',1],['خدمات',3],['أتعاب مهنية واستشارات',5]];
+    SRC.forEach(w=>fam(ALL,'خصم تحت حساب الضريبة مصر',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+' خاضعة للخصم تحت حساب الضريبة. قيمة الخصم عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%','لا خصم على الدفعات المحلية',M(amt*0.14)+' بنسبة القيمة المضافة',M(amt*0.225)+' بنسبة ضريبة الشركات','نسبة الخصم حسب نوع التعامل.'];}));
+    fam(['fin','acctMgr','finMgr'],'ضريبة شركات مصر',5,(c,it,p)=>{const profit=rInt(20,300)*10000;return[p+'وعاء ضريبة شركات '+M(profit)+'. الضريبة بسعر 22.5%؟',M(profit*0.225),M(profit*0.14),M(Math.round(profit*0.225*1.2)),M(Math.round(profit*0.225*0.8)),'سعر ضريبة أرباح الشركات عموماً 22.5%.'];});
+    fam(['fin','acctMgr'],'تأمينات اجتماعية مصر',5,(c,it,p)=>{const wage=rInt(100,600)*1000,rate=[11,18.75][rInt(0,1)];const amt=Math.round(wage*rate/100);return[p+'أجر اشتراك تأميني إجمالي '+M(wage)+' وحصة بنسبة '+rate+'%. قيمة الحصة؟',M(amt),M(Math.round(amt*1.2)),M(Math.round(amt*0.8)),M(Math.round(wage*0.14)),'الحصة = أجر الاشتراك × النسبة، ضمن حدود الاشتراك المقررة.'];});
+    fam(['fin','acctMgr'],'كسب عمل مصر',5,(c,it,p)=>[p+'مراجعة ضريبة كسب العمل على مرتبات موظفين. الأساس الصحيح؟','شرائح تصاعدية وإعفاءات على الصافي الخاضع وفق القانون','14% ثابتة على إجمالي الراتب','22.5% على كل المرتبات','5% موحدة من كل موظف','كسب العمل ضريبة شرائح لا سعر موحد.']);
+  }
+  fam(ALL,'ضريبة قيمة مضافة على صافي',1,(c,it,p)=>{const net=rInt(20,400)*500;return[p+'فاتورة '+it+' صافيها '+M(net)+' وضريبة قيمة مضافة '+vatPct+'. الإجمالي؟',M(Math.round(net*(1+vat))),M(net),M(Math.round(net*(1+vat+0.05))),M(Math.round(net*(1+vat)*0.95)),'الإجمالي = الصافي × '+(1+vat)+'.'];});
+  fam(ALL,'استخراج ضريبة شاملة',3,(c,it,p)=>{const net=rInt(10,200)*1000,gross=Math.round(net*(1+vat)),v=gross-net;return[p+'فاتورة شاملة الضريبة '+M(gross)+' بنسبة '+vatPct+'. الصافي والضريبة؟','صافي '+M(net)+' وضريبة '+M(v),'صافي '+M(gross-v*2)+' وضريبة '+M(v*2),'صافي '+M(gross)+' وضريبة صفر','صافي '+M(Math.round(gross*0.9))+' وضريبة '+M(Math.round(gross*0.1)),'الصافي = الإجمالي ÷ '+(1+vat)+'.'];});
+  // Payroll arithmetic
+  fam(ALL,'عمولة مبيعات',1,(c,it,p)=>{const sales=rInt(100,900)*1000,rate=[1,2,3,5][rInt(0,3)];return[p+'مبيعات محققة '+M(sales)+' وعمولة '+rate+'%. قيمة العمولة؟',M(sales*rate/100),M(sales*rate/100*1.5),M(Math.max(500,sales*rate/100*0.6)),M(sales*0.1),'العمولة = المبيعات × النسبة.'];});
+  fam(['fin','acctMgr'],'عمل إضافي',3,(c,it,p)=>{const hourly=[25,40,50,80][rInt(0,3)],hours=rInt(5,40);return[p+'أجر ساعة '+hourly+cur+' وعمل إضافي '+hours+' ساعة بمعدل مرة ونصف. قيمة الإضافي؟',M(hourly*hours*1.5),M(hourly*hours),M(hourly*hours*2),M(Math.round(hourly*hours*1.25)),'الإضافي = الساعات × أجر الساعة × 1.5.'];});
+  fam(['fin','acctMgr','finMgr'],'تكلفة موظف كاملة',5,(c,it,p)=>{const salary=rInt(5,25)*1000,extra=rInt(15,40);return[p+'راتب شهري '+M(salary)+' وتكاليف إضافية على الشركة '+extra+'% من الراتب. التكلفة الشهرية الكاملة؟',M(Math.round(salary*(100+extra)/100)),M(salary),M(Math.round(salary*(100+extra+10)/100)),M(Math.round(salary*0.9)),'التكلفة الكاملة = الراتب × (100 + النسبة الإضافية)%.'];});
+  // Finance decision families
+  fam(['finMgr'],'تكلفة رأس مال مرجحة',10,(c,it,p)=>{const wd=[30,40,50,60][rInt(0,3)],cd=[4,6,8][rInt(0,2)],ce=[10,12,15][rInt(0,2)];const wacc=Math.round((wd*cd+(100-wd)*ce)/100*10)/10;return[p+'وزن دين '+wd+'% بتكلفة '+cd+'% ووزن حقوق ملكية '+(100-wd)+'% بتكلفة '+ce+'%. تكلفة رأس المال المرجحة؟',wacc+'%',(wacc+2)+'%',Math.max(1,wacc-2)+'%',(wacc+4)+'%','WACC = وزن الدين×تكلفته + وزن الملكية×تكلفتها.'];});
+  fam(['finMgr'],'عائد مطلوب ومشروع',10,(c,it,p)=>[p+'مشروع عائده الداخلي أقل من تكلفة رأس المال وصافي قيمته الحالية سالب. القرار المالي المبدئي؟','رفضه أو إعادة هيكلته، لا قبوله لمجرد نمو المبيعات','قبوله لأن الإيرادات ستزيد','قبوله إن كان فترة استرداده قصيرة فقط','قبوله دون دراسة حساسية للافتراضات','القيمة تخلق عندما يتجاوز العائد تكلفة رأس المال.']);
+  fam(['finMgr','acctMgr'],'موازنة نقدية',5,(c,it,p)=>{const open=rInt(100,600)*1000,inn=rInt(200,900)*1000,out=rInt(150,800)*1000;const end=open+inn-out;return[p+'رصيد نقدي أول الشهر '+M(open)+' ومتحصلات متوقعة '+M(inn)+' ومدفوعات متوقعة '+M(out)+'. رصيد آخر الشهر المتوقع؟',M(end),M(open+inn),M(Math.round(end*1.1)),M(Math.max(5000,Math.round(end*0.9))),'الآخر = الأول + المتحصلات − المدفوعات.'];});
+  // Expand: family x context x phrasing = combinatorial templates.
+  const T=[];
+  F.forEach(f=>{
+    EXP_MEGA_CONTEXTS.forEach(ctx=>{
+      EXP_MEGA_PHRASINGS.forEach((phrase,pi)=>{
+        T.push({topic:f.topic,band:f.band,family:f.topic,context:ctx[0],phrasing:pi,fn:()=>f.fn(ctx[0],ctx[1],phrase(ctx[0]))});
+      });
+    });
+  });
+  T._families=F.length;
+  return T;
 }
-const EXP_BANK_SIZE_NOTE = 'بنك موسع: قوالب مولدة بأرقام متغيرة + سيناريوهات خبرة حقيقية، سعودي ومصري، لكل دور ومستوى';
+function expMegaStats(){
+  const roles=['fin','cost','acctMgr','finMgr'],countries=['السعودية','مصر'];const pools={};let combos=0;
+  roles.forEach(r=>countries.forEach(cn=>{const n=expMegaPool(r,cn).length;pools[r+'/'+cn]=n;combos+=n;}));
+  return {contexts:EXP_MEGA_CONTEXTS.length,phrasings:EXP_MEGA_PHRASINGS.length,pools,roleCountryCombos:combos};
+}
+function expGenQuestions(roleKey, profile, count, kind, timeLimit){
+  // Half curated templates, half combinatorial mega templates, so quality
+  // anchors stay present while question space expands to thousands/millions.
+  const curated=rShuf(expGenPool(roleKey, profile && profile.country));
+  const mega=rShuf(expMegaPool(roleKey, profile && profile.country));
+  const half=Math.ceil(count/2);
+  const pool=rShuf(curated.slice(0,half).concat(mega.slice(0,count-half)));
+  return pool.map(t => { const x = t.fn(); const o = rOpts(x[1],[x[2],x[3],x[4]]); return { topic: t.topic, q: x[0], options: o.options, answer: o.answer, why: x[5], kind: kind || 'scenario', timeLimit: timeLimit || 45, genBand: t.band }; });
+}
+const EXP_BANK_SIZE_NOTE = 'بنك تركيبي ضخم: موضوع × سيناريو × أرقام × دولة × دور × مستوى × صياغة — آلاف القوالب التركيبية وملايين الصيغ الرقمية، سعودي ومصري';
 
 // Accountant real-experience scenarios (branches/POS/inventory/treasury/F&B), 2026-12-12
 const EXP_ACCOUNTANT=[
@@ -2380,6 +2578,9 @@ export default function App() {
   const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] });
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: 'سوبرماركت وبقالة', sector: 'retail', size: '51–200 موظف', erp: 'Odoo', systems: ['POS'], branches: '6–10 فروع' });
   const [companyDrop, setCompanyDrop] = useState(null);
+  const [showMoreHome, setShowMoreHome] = useState(false);
+  const [showMoreMeasure, setShowMoreMeasure] = useState(false);
+  const [showExpAdvanced, setShowExpAdvanced] = useState(false);
   const [customSystem, setCustomSystem] = useState('');
   const saveCompanyProfile = (patch) => { const next = { ...companyProfile, ...patch }; setCompanyProfile(next); AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(next)); };
   const [jobSearch, setJobSearch] = useState('محاسب');
@@ -3149,9 +3350,34 @@ export default function App() {
     </View>
   );
   const HubCard = ({ icon, title, sub, onPress, accent }) => (
-    <TouchableOpacity style={[styles.card, { borderWidth: 1, borderColor: accent || (dark ? '#312e81' : '#e7e2f7') }]} onPress={onPress}>
+    <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: accent || '#7c3aed', shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 }]} onPress={onPress} accessibilityRole='button'>
       <Text style={styles.cardTitle}>{icon + ' ' + title}</Text>
       <Text style={styles.meta}>{sub}</Text>
+      <View style={{ alignSelf: 'flex-start', backgroundColor: accent || '#7c3aed', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, marginTop: 4 }}>
+        <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{'دوس هنا ‹'}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+  // تبسيط: اختيار كبير واحد = فعل واحد، بلا مصطلحات
+  const ChoiceCard = ({ num, icon, title, sub, onPress, color }) => (
+    <TouchableOpacity style={[styles.card, { borderWidth: 0, backgroundColor: color, paddingVertical: 22, shadowOpacity: 0.28, shadowRadius: 14, elevation: 6 }]} onPress={onPress} accessibilityRole='button'>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: color, fontSize: 20, fontWeight: '900' }}>{num}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 21, fontWeight: '900', color: '#fff', textAlign: 'right', writingDirection: 'rtl' }}>{icon + ' ' + title}</Text>
+          <Text style={{ color: '#ede9fe', marginTop: 4, fontSize: 15, lineHeight: 22, textAlign: 'right', writingDirection: 'rtl' }}>{sub}</Text>
+        </View>
+        <View style={{ backgroundColor: '#fff', borderRadius: 999, paddingVertical: 7, paddingHorizontal: 12 }}>
+          <Text style={{ color: color, fontWeight: '900', fontSize: 14 }}>{'دوس هنا ‹'}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+  const MoreToggle = ({ open, onPress }) => (
+    <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', paddingVertical: 16 }]} onPress={onPress} accessibilityRole='button'>
+      <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'اخفي الحاجات التانية ▲' : 'دوس هنا لو عاوز حاجات تانية ▼'}</Text>
     </TouchableOpacity>
   );
 
@@ -3160,116 +3386,58 @@ export default function App() {
       {/* تصميم نظيف: لا دوائر زخرفية فوق المحتوى — كل قسم بطاقة مستقلة بحدود واضحة */}
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
       {tab === 'home' && (
-        <FadeIn><View style={{ backgroundColor: '#4c1d95', borderRadius: 24, padding: 20, marginBottom: 16 }}>
+        <FadeIn><View style={{ paddingTop: 6, paddingBottom: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View>
-              <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>{lang === 'ar' ? 'محاسبك' : 'Mohasabak'}</Text>
-              <Text style={{ color: '#ddd6fe', marginTop: 2 }}>{appRole === 'manager' ? 'قِس، طوّر، أعد القياس' : 'افهم بالعربي، واشتغل واختبر بالإنجليزي'}</Text>
-            </View>
-            <TouchableOpacity style={{ backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, padding: 10 }} onPress={() => saveSettings({ dark: !dark })}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
+            <Text style={{ fontSize: 26, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{'محاسبك'}</Text>
+            <TouchableOpacity style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 999, padding: 10 }} onPress={() => saveSettings({ dark: !dark })}><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
           </View>
-          <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800', marginTop: 18 }}>{lang === 'ar' ? 'أهلاً، ' + (user ? user.name : 'Ahmed') + ' 👋' : 'Hello, ' + (user ? user.name : 'Ahmed') + ' 👋'}</Text>
-          <Text style={{ color: '#ddd6fe', marginTop: 4 }}>{lang === 'ar' ? 'خلصت ' : 'Finished '}{doneCount}{lang === 'ar' ? ' من ' : ' of '}{L.length}{lang === 'ar' ? ' درس' : ' lessons'} ({pct}%)</Text>
-          <View style={{ height: 10, backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 999, marginTop: 10, overflow: 'hidden' }}><View style={{ height: 10, width: pct + '%', backgroundColor: '#fbbf24', borderRadius: 999 }} /></View>
+          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 22 }]}>{'عاوز تعمل إيه النهاردة؟'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'اختر حاجة واحدة بس. الزرار الملون يتداس، والكلام العادي يتقري بس.'}</Text>
         </View></FadeIn>
       )}
-
-
 
       {!expLocked && !['home', 'measure', 'people', 'edu', 'settings', 'lesson', 'lessonex', 'welcome', 'login'].includes(tab) && !(tab === 'calc' && calc) && (
         <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'company' ? 'people' : 'settings')}>
-          <Text style={styles.backTxt}>{'→'}</Text>
+          <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
 
-      {tab === 'home' && roleReady && !appRole && (
-        <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 26, marginTop: 10 }]}>{'إنت مين؟'}</Text>
-          <Text style={styles.meta}>{'اختيارك يظبط الرئيسية على شغلك، وتقدر تبدّله أي وقت من حسابي.'}</Text>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed', padding: 22 }]} onPress={() => saveSettings({ role: 'manager' })}>
-            <Text style={{ fontSize: 40 }}>{'👔'}</Text>
-            <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'مدير / صاحب عمل'}</Text>
-            <Text style={styles.body}>{'أقيس فريقي ومرشحيني — حكم قبول أو رفض وتقرير أثق فيه.'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#12275a', padding: 22 }]} onPress={() => saveSettings({ role: 'accountant' })}>
-            <Text style={{ fontSize: 40 }}>{'🧮'}</Text>
-            <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'محاسب'}</Text>
-            <Text style={styles.body}>{'أطوّر نفسي وأجهّز لمقابلاتي — جاهزية صادقة وخطة واضحة.'}</Text>
-          </TouchableOpacity>
-        </View></FadeIn>
-      )}
-
-      {tab === 'home' && appRole === 'manager' && (
-        <FadeIn delay={120}><View>
-          <View style={[styles.card, { alignItems: 'center', paddingVertical: 22 }]}>
-            <Ring value={lastReady ? lastReady.overall : null} label={'مؤشر جاهزية الفريق'} />
-            <Text style={styles.meta}>{lastReady ? ('آخر قياس: ' + lastReady.date + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' نقطة عن القياس السابق' : '')) : 'لسه مفيش قياس فريق — ابدأ أول قياس وخد خط الأساس.'}</Text>
-          </View>
-          <TouchableOpacity style={[styles.btn, { padding: 18, marginTop: 4 }]} onPress={() => setTab('aiCandidate')}>
-            <Text style={[styles.btnTxt, { fontSize: 19 }]}>{'＋ مرشح جديد — مقابلة ذكاء اصطناعي'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
-            <Text style={styles.cardTitle}>{'🏢 ملف شركتي — ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
-            <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ')}</Text>
-            <Text style={styles.body}>{'الموظف المناسب لينا: ' + companyRecommendation(companyProfile).profileText}</Text>
-          </TouchableOpacity>
-          <Text style={styles.sectionTitle}>{'مساران منفصلان — اختر واحداً'}</Text>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#b45309' }]} onPress={() => setTab('expVerify')}>
-            <Text style={styles.cardTitle}>{'⏱️ المسار الأول — توظيف مرشح جديد'}</Text>
-            <Text style={styles.meta}>{'اختبار تحقق مؤقّت من بنك معاير • حكم قبول / مشروط / رفض • تقرير مدير'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('ready')}>
-            <Text style={styles.cardTitle}>{'📊 المسار الثاني — تقييم موظف حالي'}</Text>
-            <Text style={styles.meta}>{'قياس فريق شهري • خطة تطوير 30 يوماً • مقارنة قبل/بعد'}</Text>
-          </TouchableOpacity>
-          <Text style={styles.sectionTitle}>{'آخر أحكام التوظيف'}</Text>
-          {expHistory.length === 0 ? (
-            <View style={styles.card}><Text style={styles.body}>{'لا مرشحين بعد. أول حكم هيظهر هنا بشارته: قبول، قبول مشروط، أو رفض.'}</Text></View>
-          ) : expHistory.slice(-5).reverse().map((h, i) => (
-            <TouchableOpacity key={i} style={styles.card} onPress={() => setTab('people')}>
-              <Text style={styles.cardTitle}>{(h.decision === 'accept' ? '✅ قبول' : h.decision === 'conditional' ? '⚠️ قبول مشروط' : h.decision === 'reject' ? '❌ رفض' : '⏱️ قياس') + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName}</Text>
-              <Text style={styles.meta}>{h.date + ' • اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • خبرة مقدرة: ' + h.estimatedLabel + ' مقابل مدّعاة: ' + (h.claimedLabel || '') : '')}</Text>
-            </TouchableOpacity>
-          ))}
-        </View></FadeIn>
-      )}
-
-      {tab === 'home' && appRole === 'accountant' && (
-        <FadeIn delay={120}><View>
-          <View style={[styles.card, { alignItems: 'center', paddingVertical: 22 }]}>
-            <Ring value={lastInt ? lastInt.overall : (lastReady ? lastReady.overall : null)} label={'جاهزيتي'} />
-            <Text style={styles.meta}>{lastInt ? (lastInt.verdict + ' • آخر محاكاة: ' + lastInt.date) : 'لسه ما قستش جاهزيتك — محاكاة واحدة تقولك مستواك الحقيقي.'}</Text>
-          </View>
-          <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]} onPress={() => { setOpenLesson(nextLesson); setTab('lesson'); }}>
-            <Text style={styles.cardTitle}>{'⭐ خطوة النهاردة'}</Text>
-            <Text style={styles.body}>{nextLesson.title}</Text>
-            <Text style={[styles.meta, { color: '#7c3aed', fontWeight: '800' }]}>{'ابدأ 10 دقائق ←'}</Text>
-          </TouchableOpacity>
-          <HubCard icon={'🎤'} title={'جاهزية المقابلة'} sub={lastInt ? 'جاهزيتك: ' + lastInt.overall + '% • أعد المحاكاة وقارن' : 'محاكاة تكيفية • خطة 14 يوماً'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
-          <HubCard icon={'⏱️'} title={'تحقق من خبرتي'} sub={'اختبار مؤقّت تحت ضغط • خبرتك المقدرة مقابل المدّعاة'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
-          <HubCard icon={'📚'} title={'التعلّم'} sub={'دروس • CMA • قاموس • إنجليزي — علاج ما يكشفه القياس'} onPress={() => setTab('edu')} />
+      {tab === 'home' && (
+        <FadeIn delay={80}><View>
+          <ChoiceCard num={'١'} icon={'👔'} title={'أوظّف محاسب جديد'} sub={'حط سيرته، اختبره، وخد قرار: يتقبل ولا لا'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('aiCandidate'); }} />
+          <ChoiceCard num={'٢'} icon={'👥'} title={'أقيّم فريقي الحالي'} sub={'اعرف مستوى كل واحد وخطة تحسين 30 يوم'} color={'#4f46e5'} onPress={() => { saveSettings({ role: 'manager' }); setTab('ready'); }} />
+          <ChoiceCard num={'٣'} icon={'📚'} title={'أطوّر نفسي'} sub={'اتعلم وجهّز نفسك لمقابلة شغل'} color={'#db2777'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} />
+          <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
+          {showMoreHome && (
+            <View style={{ marginTop: 14 }}>
+              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={'مجال الشركة وحجمها — عشان الاختبار يناسبها'} onPress={() => setTab('company')} accent={'#4f46e5'} />
+              <HubCard icon={'🗂️'} title={'النتائج اللي فاتت'} sub={expHistory.length ? 'آخر قرار: ' + (expHistory[expHistory.length - 1].candidateName || expHistory[expHistory.length - 1].roleName) + ' • ' + expHistory[expHistory.length - 1].overall + '%' : 'لسه مفيش نتائج'} onPress={() => setTab('people')} />
+              <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
+              <HubCard icon={'🎤'} title={'أجهّز لمقابلة'} sub={'تدريب على أسئلة المقابلة وخطة 14 يوم'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+              <HubCard icon={'⚙️'} title={'حسابي والأدوات'} sub={'إعدادات وحاسبات'} onPress={() => setTab('settings')} />
+            </View>
+          )}
         </View></FadeIn>
       )}
 
       {tab === 'measure' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎯 القياس'}</Text>
-          <Text style={styles.meta}>{'مساران منفصلان تماماً: توظيف مرشح جديد، أو تقييم موظف حالي. اختر المسار أولاً.'}</Text>
-          <Text style={styles.sectionTitle}>{'المسار الأول — توظيف مرشح جديد'}</Text>
-          <Text style={styles.meta}>{'من السيرة الذاتية إلى حكم قبول أو رفض. لا خطة تطوير هنا؛ الحكم أولاً.'}</Text>
-          <HubCard icon={'🏢'} title={'ملف الشركة والموظف المناسب'} sub={companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • الاختبار يترجح لقطاع شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
-          <HubCard icon={'🤖'} title={'مرشح جديد — مقابلة ذكاء اصطناعي'} sub={'أدرج ملف سيرة المرشح ونولّد اختباراً مصمماً على ادعاءاته'} onPress={() => setTab('aiCandidate')} accent={'#7c3aed'} />
-          <HubCard icon={'⏱️'} title={'التحقق من خبرة الدور'} sub={expHistory.length ? 'آخر اتساق: ' + expHistory[expHistory.length - 1].overall + '% • ' + expHistory[expHistory.length - 1].roleName : '20 سؤالاً مؤقّتاً • قبول / مشروط / رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
-          <Text style={styles.sectionTitle}>{'المسار الثاني — تقييم موظف حالي'}</Text>
-          <Text style={styles.meta}>{'قياس شهري لفريقك الحالي، خطة تطوير 30 يوماً، وإعادة قياس تثبت التحسن. لا أحكام توظيف هنا.'}</Text>
-          <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق'} sub={lastReady ? 'آخر جاهزية: ' + lastReady.overall + '% • ' + lastReady.date : 'تشخيص تكيفي • تقرير مدير • خطة 30 يوماً'} onPress={() => setTab('ready')} />
-          <HubCard icon={'🎤'} title={'مؤشر جاهزية المقابلة'} sub={lastInt ? 'آخر جاهزية: ' + lastInt.overall + '% • ' + lastInt.date : 'محاكاة تكيفية • خطة 14 يوماً'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
-          <View style={styles.card}>
-            <Text style={styles.sectionTitle}>{'سجل القياسات'}</Text>
-            <Text style={styles.cardTitle}>{'كل القياسات المحفوظة'}</Text>
-            <Text style={styles.body}>{'تحقق خبرة: ' + expHistory.length + ' • جاهزية فريق: ' + readyHistory.length + ' • جاهزية مقابلة: ' + intHistory.length}</Text>
-            <Text style={styles.meta}>{'كل قياس محفوظ على جهازك مع مقارنة قبل/بعد داخل شاشته.'}</Text>
-          </View>
+          <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'عاوز تختبر مين؟'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'اختر حاجة واحدة بس.'}</Text>
+          <ChoiceCard num={'١'} icon={'👔'} title={'شخص جديد هيشتغل عندي'} sub={'من سيرته لحد قرار القبول أو الرفض'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
+          <ChoiceCard num={'٢'} icon={'👥'} title={'موظف شغال عندي أصلاً'} sub={'مستواه دلوقتي وخطة تحسينه'} color={'#4f46e5'} onPress={() => setTab('ready')} />
+          <ChoiceCard num={'٣'} icon={'🎤'} title={'نفسي، قبل مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} color={'#db2777'} onPress={() => setTab('interviewReady')} />
+          <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
+          {showMoreMeasure && (
+            <View style={{ marginTop: 14 }}>
+              <HubCard icon={'🏢'} title={'ملف شركتي'} sub={'عشان أسئلة الاختبار تناسب مجال شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
+              <HubCard icon={'⏱️'} title={'اختبار سريع من غير سيرة'} sub={'20 سؤال بوقت • قرار قبول أو رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'النتائج المحفوظة'}</Text>
+                <Text style={styles.body}>{'قرارات توظيف: ' + expHistory.length + ' • تقييمات فريق: ' + readyHistory.length + ' • تدريبات مقابلة: ' + intHistory.length}</Text>
+              </View>
+            </View>
+          )}
         </View></FadeIn>
       )}
 
@@ -3408,11 +3576,10 @@ export default function App() {
 
       {tab === 'aiCandidate' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🤖 مرشح جديد — مقابلة ذكاء اصطناعي'}</Text>
-          <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#f59e0b' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#fde68a' : '#92400e' }}>{'المسار الأول — توظيف مرشح جديد: من سيرته إلى حكم قبول أو رفض.'}</Text></View>
-          <Text style={styles.meta}>{'أدرج ملف سيرة المرشح، فيستخرج النموذج اسمه وخبرته وادعاءات قابلة للاختبار ونولّد اختباراً مخصصاً: 60% بنك معاير + 40% من سيرته. الحكم النهائي في كودنا.'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'👔 أوظّف محاسب جديد'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'حط سيرة الشخص هنا، وهنطلع منها اسمه وخبرته ونجهز له اختبار على قد خبرته.'}</Text>
           <View style={styles.card}>
-            <Text style={styles.meta}>{'مش محتاج تختار وظيفة ولا تكتب اسم — أدرج ملف السيرة وهنستخرج منها الاسم والدور وسنوات الخبرة تلقائياً، وبناءً عليها يترتب الاختبار.'}</Text>
+            <Text style={styles.meta}>{'مش محتاج تكتب حاجة — اختر ملف السيرة بس.'}</Text>
             {aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
               <View style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 12, padding: 12, marginTop: 10 }}>
                 <Text style={[styles.body, { fontWeight: '800' }]}>{'🔍 المستخرج من السيرة تلقائياً'}</Text>
@@ -3422,19 +3589,19 @@ export default function App() {
                 <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>
               </View>
             )}
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'سيرة المرشح — أدرج الملف أو الصق النص (' + aiCv.length + ' حرف)'}</Text>
+            <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
               <Text style={styles.btnTxt}>{aiFileBusy ? '⏳ بنقرأ الملف…' : '📎 اختر ملف السيرة (PDF / DOCX / TXT)'}</Text>
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
-            <Text style={[styles.meta, { marginTop: 8 }]}>{'النص المستخرج بيظهر هنا وتقدر تعدّله قبل التحليل. القراءة بتحصل على جهازك، والملف نفسه ما بيترفعش.'}</Text>
+            <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
             <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
-            <Text style={[styles.meta, { marginTop: 12 }]}>{'أهم ما تريد التحقق منه (اختياري)'}</Text>
+            <Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري)'}</Text>
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '☑️' : '⬜'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{'أوافق على إرسال نص السيرة للتحليل عبر خادم وسيط آمن. لا تُحفظ السيرة على الجهاز، والطبقة المجانية للتجربة ببيانات وهمية فقط.'}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{'موافق إن السيرة تتحلل عشان نجهز الاختبار.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent ? 1 : 0.45 }]} onPress={() => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج ادعاءات قابلة للاختبار.'); return; }
@@ -3442,7 +3609,7 @@ export default function App() {
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               setAiClaims('pending-proxy');
             }}>
-              <Text style={styles.btnTxt}>{'حلّل السيرة واستخرج الادعاءات'}</Text>
+              <Text style={styles.btnTxt}>{'جهّز الاختبار'}</Text>
             </TouchableOpacity>
           </View>
           {aiClaims === 'pending-proxy' && (
@@ -3452,10 +3619,6 @@ export default function App() {
               <TouchableOpacity style={styles.btn} onPress={() => setTab('expVerify')}><Text style={styles.btnTxt}>{'ابدأ اختبار التحقق الآن'}</Text></TouchableOpacity>
             </View>
           )}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{'إيه اللي هيحصل بعد الربط؟'}</Text>
-            <Text style={styles.body}>{'أولاً: ادعاءات مستخرجة تراجعها وتعدّلها. ثانياً: اختبار مخصص مؤقّت بلا تصحيح أثناءه. ثالثاً: حكم قبول/مشروط/رفض وتقرير مدير، وكل ضعف مربوط بادعاء السيرة الذي كشفه.'}</Text>
-          </View>
         </View></FadeIn>
       )}
 
@@ -3610,17 +3773,18 @@ export default function App() {
 
       {tab === 'expVerify' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ اختبار التحقق من خبرة الدور'}</Text>
-          <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#f59e0b' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#fde68a' : '#92400e' }}>{'المسار الأول — توظيف مرشح جديد: حكم قبول أو رفض فقط، بلا خطة تطوير.'}</Text></View>
-          <Text style={styles.meta}>{'تحت ضغط الوقت: سلاسل متابعة، فرضيات خاطئة، فخاخ اتساق، ومهام رقمية عملية — من بنك موسع بقوالب مولدة بأرقام متغيرة وسيناريوهات خبرة حقيقية، سعودي ومصري، لكل دور ومستوى 1/3/5/10 سنوات'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'⏱️ اختبار سريع لشخص جديد'}</Text>
+          <Text style={[styles.meta, { fontSize: 16 }]}>{'20 سؤال بوقت. في الآخر قرار واضح: يتقبل، يتقبل بشروط، أو يترفض.'}</Text>
           {!expTest && (
             <View>
+              <MoreToggle open={showExpAdvanced} onPress={() => setShowExpAdvanced(!showExpAdvanced)} />
+              {showExpAdvanced && (<View style={{ marginTop: 14 }}>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
                 <Text style={styles.body}>{'اختر الدور المدّعى وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً، واختيارك المحدد قبل انتهاء الوقت يُحسب، وغير المحدد يُحسب خطأ. الوقت يمشي حتى في الخلفية ولا رجوع ولا تنقّل أثناء الاختبار. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة قرار فرز حاسم بديل عن مقابلة الفرز الفنية، يصدر في تقرير مدير: قبول للدور المدّعى، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
               </View>
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'📏 ضوابط سنوات الخبرة: 1 / 3 / 5 / 10'}</Text>
+                <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
                 <Text style={styles.body}>{'نفس الـ20 سؤالاً للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. سنواتك المدّعاة تغيّر فقط حد النجاح المتوقع: سنة واحدة 35%، 3 سنوات 48%، 5 سنوات 62%، 10 سنوات 78% (والمديرون أعلى قليلاً). الأسئلة نفسها مصنفة درجات: أساسيات سنة، تطبيق 3 سنوات، حكم وفرضيات خاطئة 5 سنوات، وقرارات جوهرية وحوكمة 10 سنوات. النتيجة تقدّر نطاق خبرتك الفعلي وتقارنه بالمدّعى، وهي نطاق تقريبي لا عدد سنوات دقيق.'}</Text>
               </View>
               <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
@@ -3628,12 +3792,13 @@ export default function App() {
                 <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
                 <Text style={styles.body}>{companyRecommendation(companyProfile).weighting}</Text>
               </TouchableOpacity>
+              </View>)}
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'بيانات المرشح — الاسم'}</Text>
+                <Text style={styles.stepTitle}>{'اسم الشخص'}</Text>
                 <TextInput style={styles.input} value={candidateName} onChangeText={setCandidateName} placeholder={'اسم المرشح — هيتحفظ مع الحكم والتقرير'} />
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة الأولى — دولة الخبرة'}</Text>
+                <Text style={styles.stepTitle}>{'هو اشتغل فين؟'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
                   {['السعودية', 'مصر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.country === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, country: v })}>
@@ -3643,7 +3808,7 @@ export default function App() {
                 </View>
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة الثانية — الدور المدّعى'}</Text>
+                <Text style={styles.stepTitle}>{'وظيفته إيه؟'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EXP_ROLES.map(r => (
                     <TouchableOpacity key={r.key} style={[styles.chip, expRole === r.key && styles.chipActive]} onPress={() => setExpRole(r.key)}>
@@ -3653,7 +3818,7 @@ export default function App() {
                 </View>
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة الثالثة — سنوات الخبرة في الدور'}</Text>
+                <Text style={styles.stepTitle}>{'خبرته كام سنة؟'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['سنة واحدة تقريباً', '3 سنوات', '5 سنوات', '10 سنوات فأكثر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.years === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, years: v })}>
@@ -3662,8 +3827,12 @@ export default function App() {
                   ))}
                 </View>
                 </View>
+              <Text style={[styles.meta, { marginTop: 6 }]}>{'كده كفاية تبدأ. اللي جوه «حاجات تانية» اختياري.'}</Text>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — 20 سؤال بوقت'}</Text></TouchableOpacity>
+              <MoreToggle open={showExpAdvanced} onPress={() => setShowExpAdvanced(!showExpAdvanced)} />
+              {showExpAdvanced && (<View style={{ marginTop: 14 }}>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة الرابعة — حجم الشركة السابقة'}</Text>
+                <Text style={styles.stepTitle}>{'حجم شركته اللي فاتت'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['صغيرة', 'متوسطة', 'كبيرة / فروع متعددة'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.size === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, size: v })}>
@@ -3673,7 +3842,7 @@ export default function App() {
                 </View>
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة الخامسة — النظام اللي اشتغلت عليه'}</Text>
+                <Text style={styles.stepTitle}>{'اشتغل على نظام إيه؟'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['SAP', 'Oracle', 'Odoo', 'نظام آخر'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.erp === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, erp: v })}>
@@ -3683,7 +3852,7 @@ export default function App() {
                 </View>
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة السادسة — حجم الفريق (للمديرين)'}</Text>
+                <Text style={styles.stepTitle}>{'كان معاه فريق قد إيه؟'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {['لا فريق', '2–4', '5–10', 'أكثر من 10'].map(v => (
                     <TouchableOpacity key={v} style={[styles.chip, expProfile.team === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, team: v })}>
@@ -3693,7 +3862,7 @@ export default function App() {
                 </View>
                 </View>
               <View style={styles.card}>
-                <Text style={styles.stepTitle}>{'الخطوة السابعة — معايير المدير (حد أقصى 3)'}</Text>
+                <Text style={styles.stepTitle}>{'عاوز تسأله عن إيه بالذات؟ (اختر 3 بالكتير)'}</Text>
                 <Text style={styles.meta}>{'ضوابط الخبراء: نواة إلزامية 60% (12 سؤالاً: سلاسل وفرضيات خاطئة ومهام عملية وضرائب الدولة) لا يستطيع المدير إطفاءها، وقطاع شركتك 20% (4)، ومعاييرك 20% (4) بحد أقصى 3 معايير. شغّل المعيار فيُسأل عنه المرشح، واقفله فلن يُسمّى في الاختبار أصلاً. مثال: Odoo شغال يعني أسئلة Odoo، مقفول يعني مستحيل ييجي سؤال Odoo. المعايير تُقفل عند بدء الاختبار ببصمة ثابتة لكل مرشحي الوظيفة نفسها. الإكسل الأساسي مفترض، والمتقدم وحده معيار اختياري.'}</Text>
                 {(() => { const selectedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3); const selectedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - selectedSystems.length)); const total = selectedSystems.length + selectedTopics.length; return (<View>
                 <Text style={[styles.meta, { fontWeight: '800', marginTop: 8 }]}>{'الأنظمة والمعايير المختارة: ' + total + '/3'}</Text>
@@ -3721,8 +3890,9 @@ export default function App() {
                   <TouchableOpacity style={styles.btn} onPress={() => expReport(expHistory[expHistory.length - 1])}><Text style={styles.btnTxt}>{'🖨️ تقرير المدير الأخير'}</Text></TouchableOpacity>
                 </View>
               )}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'⏱️ ابدأ الاختبار المؤقّت — 20 سؤالاً'}</Text></TouchableOpacity>
-              <Text style={styles.meta}>{'تنبيه: جهّز نفسك، العدّاد يبدأ فوراً ولا يمكن إيقافه أو الرجوع لسؤال سابق.'}</Text>
+              </View>)}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={startExp}><Text style={styles.btnTxt}>{'ابدأ الاختبار — 20 سؤال بوقت'}</Text></TouchableOpacity>
+              <Text style={styles.meta}>{'خلي بالك: الوقت بيبدأ على طول ومفيش رجوع للي فات.'}</Text>
             </View>
           )}
           {expTest && !expTest.done && (() => {
@@ -3815,38 +3985,44 @@ export default function App() {
 
       {tab === 'edu' && (
         <FadeIn><View>
-          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 التعلّم'}</Text>
-          <Text style={styles.meta}>{'التعلّم هو العلاج الذي يصفه القياس — مسارات مرتبطة بفجواتك.'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'📚 اتعلم'}</Text>
+          <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
               <Text style={styles.homeIcon}>{'📚'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'الدروس' : 'Lessons'}</Text>
               <Text style={styles.homeSub}>{L.length}{' درس'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7', borderWidth: 0 }]} onPress={() => setTab('exam')}>
               <Text style={styles.homeIcon}>{'🏆'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'الاختبار الشامل' : 'Full Exam'}</Text>
               <Text style={styles.homeSub}>{'20 سؤال • 10 دقائق'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7', borderWidth: 0 }]} onPress={() => setTab('cma')}>
               <Text style={styles.homeIcon}>{'🏅'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'كورس CMA المختصر' : 'CMA Short Course'}</Text>
               <Text style={styles.homeSub}>{CL.length}{' درس • شرح كامل'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
               <Text style={styles.homeIcon}>{'📖'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'القاموس' : 'Dictionary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('interview')}>
               <Text style={styles.homeIcon}>{'🎤'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'أسئلة المقابلات' : 'Interview Questions'}</Text>
               <Text style={styles.homeSub}>{INTERVIEW.length}{' سؤال وإجابة'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
               <Text style={styles.homeIcon}>{'🇬🇧'}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'اختبار مستوى الإنجليزي' : 'English Level Test'}</Text>
               <Text style={styles.homeSub}>{engLast ? 'مستواك: ' + engLast.level + ' • ' + engLast.score + '/' + engLast.total : '30 سؤال • A1–C1'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
             </TouchableOpacity>
           </View>
         </View></FadeIn>
@@ -3887,36 +4063,43 @@ export default function App() {
                 <Text style={styles.homeIcon}>{'🧾'}</Text>
                 <Text style={styles.homeTxt}>{'ضريبة القيمة المضافة'}</Text>
                 <Text style={styles.homeSub}>{'مصر 14% • السعودية 15%'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7' }]} onPress={() => setCalc('zakat')}>
                 <Text style={styles.homeIcon}>{'🌙'}</Text>
                 <Text style={styles.homeTxt}>{'حاسبة الزكاة'}</Text>
                 <Text style={styles.homeSub}>{'2.5% من المال'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('pct')}>
                 <Text style={styles.homeIcon}>{'٪'}</Text>
                 <Text style={styles.homeTxt}>{'النسبة المئوية'}</Text>
                 <Text style={styles.homeSub}>{'زيادة وخصم'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('salary')}>
                 <Text style={styles.homeIcon}>{'💼'}</Text>
                 <Text style={styles.homeTxt}>{'صافي الراتب'}</Text>
                 <Text style={styles.homeSub}>{'بعد التأمينات'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe' }]} onPress={() => setCalc('depr')}>
                 <Text style={styles.homeIcon}>{'📉'}</Text>
                 <Text style={styles.homeTxt}>{'الإهلاك'}</Text>
                 <Text style={styles.homeSub}>{'قسط ثابت'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('be')}>
                 <Text style={styles.homeIcon}>{'⚖️'}</Text>
                 <Text style={styles.homeTxt}>{'نقطة التعادل'}</Text>
                 <Text style={styles.homeSub}>{'وحدات البيع'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('margin')}>
                 <Text style={styles.homeIcon}>{'📈'}</Text>
                 <Text style={styles.homeTxt}>{'هامش الربح'}</Text>
                 <Text style={styles.homeSub}>{'ربحك من البيع'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'دوس هنا ‹'}</Text>
               </TouchableOpacity>
             </View>
             ) : (
@@ -4888,7 +5071,7 @@ export default function App() {
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'القياس'], ['people', '👥', 'الأشخاص'], ['edu', '📚', 'التعلّم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
+        {[['home', '🏠', 'الرئيسية'], ['measure', '🎯', 'اختبر'], ['people', '🗂️', 'النتائج'], ['edu', '📚', 'اتعلم'], ['settings', '⚙️', 'حسابي']].map(([k, icon, label]) => (
           <TouchableOpacity key={k} disabled={expLocked} style={[styles.navItem, expLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && tab === 'company') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course'].includes(tab)) || (k === 'settings' && ['calc', 'login'].includes(tab))) && styles.navActive]} onPress={() => { if (expLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else setTab(k); }}>
             <Text style={{ fontSize: 20 }}>{icon}</Text>
             <Text style={[styles.navTxt, tab === k && styles.navTxtActive]}>{label}</Text>
@@ -4970,28 +5153,28 @@ const makeStyles = (dark) => StyleSheet.create({
   tabActive: { backgroundColor: '#7c3aed' },
   tabTxt: { textAlign: 'center', fontWeight: '600', color: dark ? '#cbd5e1' : '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
-  card: { backgroundColor: dark ? '#17123d' : '#ffffff', borderRadius: 16, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: dark ? '#312e81' : '#e2e0f0', shadowColor: '#1e1b4b', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  card: { backgroundColor: dark ? '#17123d' : '#ffffff', borderRadius: 16, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: dark ? '#312e81' : '#e5e7eb', shadowColor: '#1e1b4b', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
   sectionTitle: { fontSize: 20, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#1e1b4b', marginTop: 22, marginBottom: 10 },
   stepTitle: { fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 10 },
   cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#111827' },
   body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#e5e7eb' : '#1f2937' },
   meta: { color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
   q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: dark ? '#f5f3ff' : '#111827' },
-  opt: { backgroundColor: dark ? '#2e1065' : '#f5f3ff', borderRadius: 12, padding: 14, marginTop: 8 },
+  opt: { backgroundColor: dark ? '#2e1065' : '#ffffff', borderRadius: 14, padding: 15, marginTop: 8, borderWidth: 2, borderColor: '#7c3aed', elevation: 2 },
   optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: dark ? '#ede9fe' : '#1e1b4b' },
-  btn: { backgroundColor: '#7c3aed', borderRadius: 12, padding: 13, marginTop: 14 },
-  btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '800', fontSize: 16 },
+  btn: { backgroundColor: '#7c3aed', borderRadius: 16, padding: 16, marginTop: 14, shadowColor: '#4c1d95', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
+  btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '900', fontSize: 17 },
   dailyCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 16, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
   dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
-  homeCard: { width: '48%', borderRadius: 22, padding: 18, alignItems: 'center', backgroundColor: dark ? '#1e1b4b' : '#fff', borderWidth: 0, shadowColor: '#1e1b4b', shadowOpacity: 0.10, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
+  homeCard: { width: '48%', borderRadius: 22, padding: 18, alignItems: 'center', backgroundColor: dark ? '#1e1b4b' : '#fff', borderWidth: 2, borderColor: '#7c3aed', shadowColor: '#1e1b4b', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
   homeHero: { width: '100%', paddingVertical: 26 },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
   homeTxt: { color: dark ? '#f5f3ff' : '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
   homeSub: { color: dark ? '#a5b4fc' : '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
-  backBtn: { alignSelf: 'flex-start', backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 12, paddingVertical: 9, paddingHorizontal: 16, marginTop: 14, marginBottom: 4 },
-  backTxt: { fontWeight: '800', color: dark ? '#ede9fe' : '#374151', fontSize: 22 },
-  chip: { backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  backBtn: { alignSelf: 'flex-start', backgroundColor: '#1e1b4b', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18, marginTop: 14, marginBottom: 4, elevation: 4 },
+  backTxt: { fontWeight: '900', color: '#fff', fontSize: 16 },
+  chip: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 2, borderColor: '#7c3aed' },
   chipActive: { backgroundColor: '#1e1b4b' },
   chipTxt: { fontWeight: '600', color: dark ? '#cbd5e1' : '#374151' },
   chipTxtActive: { color: '#fff' },
@@ -5017,7 +5200,7 @@ const makeStyles = (dark) => StyleSheet.create({
   resultBox: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 14, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   resultLabel: { fontSize: 15, fontWeight: '600', color: dark ? '#c4b5fd' : '#4c1d95' },
   resultValue: { fontSize: 22, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' },
-  input: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderColor: '#e7e2f7' },
+  input: { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', color: dark ? '#f5f3ff' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: '#d97706' },
   flashCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 20, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 2, borderColor: '#c4b5fd' },
   flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95' },
   flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95', lineHeight: 32 },
