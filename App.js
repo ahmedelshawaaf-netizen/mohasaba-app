@@ -84,10 +84,34 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // Real CVs wait for a paid no-training tier approved by Ahmed.
 const AI_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-ai';
 const DUMMY_CV = 'مرشح وهمي للتجربة فقط. محاسب مالي خبرة 6 سنوات في السعودية. عمل على Odoo في شركة تجزئة 11 فرعاً، مسؤول عن التسويات البنكية ومطابقة الموردين والإقفال الشهري وفاتورة ZATCA الإلكترونية. قبلها محاسب تكاليف في فندق سنتين على Material Control، مسؤول عن تكلفة الأغذية والمشروبات وانحرافات المخزون والجرد الشهري. يجيد Excel المتقدم.';
+// AI MCQs enter the test only if structurally sound: 4 unique options, valid
+// key, no length tell (correct not far longer than distractors), no dupes.
+// Options are shuffled here so answer position carries no pattern.
+function sanitizeAiMcqs(list) {
+  const out = []; const seen = new Set();
+  (Array.isArray(list) ? list : []).forEach(m => {
+    if (!m || typeof m.q !== 'string' || !Array.isArray(m.options) || m.options.length !== 4) return;
+    const q = m.q.trim().slice(0, 600);
+    const options = m.options.map(o => String(o || '').trim().slice(0, 300));
+    const answer = Number(m.answer);
+    if (q.length < 15 || options.some(o => o.length < 2) || new Set(options).size !== 4) return;
+    if (!Number.isInteger(answer) || answer < 0 || answer > 3) return;
+    const key = q.replace(/\s+/g, ' ');
+    if (seen.has(key)) return;
+    const others = options.filter((_, i) => i !== answer).map(o => o.length);
+    const avgOther = others.reduce((a, b) => a + b, 0) / 3;
+    if (options[answer].length > Math.max(60, avgOther * 1.7)) return;
+    seen.add(key);
+    const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+    out.push({ claim: String(m.claim || 'ادعاء من السيرة').trim().slice(0, 200), q, options: order.map(i => options[i]), answer: order.indexOf(answer), why: String(m.why || '').trim().slice(0, 400) });
+  });
+  return out.slice(0, 8);
+}
 async function analyzeCvWithAi(cvText, focus) {
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
-  if (!token) throw new Error('no-session');
+  // Developer preview has no Supabase session; proxy rate-limits prototype calls by IP.
+  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
   try {
@@ -103,6 +127,7 @@ async function analyzeCvWithAi(cvText, focus) {
       claims: data.claims.filter(x => typeof x === 'string' && x.trim()).slice(0, 12),
       questions: (Array.isArray(data.questions) ? data.questions : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 10),
       flags: (Array.isArray(data.flags) ? data.flags : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 8),
+      mcqs: sanitizeAiMcqs(data.mcqs),
     };
   } finally { if (timer) clearTimeout(timer); }
 }
@@ -5275,7 +5300,8 @@ function expCriteria(profile){
     .concat(topicKeys.map(k=>({key:'topic:'+k,type:'topic',value:k,label:EXP_CRITERIA_TOPICS.find(t=>t.key===k).name})));
   return {systems,topics:topicKeys,items};
 }
-function expWeights(crit){
+function expWeights(crit,profile){
+  if(profile&&profile.aiMode) return {core:60,sector:0,criteria:0,ai:40};
   return crit&&crit.items.length?{core:60,sector:20,criteria:20}:{core:80,sector:20,criteria:0};
 }
 function expTestFingerprint(roleKey,profile,crit){
@@ -5284,11 +5310,11 @@ function expTestFingerprint(roleKey,profile,crit){
   const roleName=(EXP_ROLES.find(r=>r.key===roleKey)||{}).name||roleKey;
   const acts=(typeof companyActivities==='function')?companyActivities(company):[]; const sectorName=acts.length?companyIndustryLabel(company):'بلا قطاع شركة';
   const criteriaLabels=crit.items.map(x=>x.label);
-  const weights=expWeights(crit);
+  const weights=expWeights(crit,profile);
   const raw=[roleKey,(profile&&profile.country)||'السعودية',acts.map(a=>a.industry+':'+a.sector).join('+')||company.sector||'',criteriaLabels.join('+'),weights.core+'/'+weights.sector+'/'+weights.criteria,EXP_TEST_VERSION].join('|');
   let h=0; for(let i=0;i<raw.length;i++){h=((h<<5)-h+raw.charCodeAt(i))|0;}
   const code='EXP-'+Math.abs(h).toString(36).toUpperCase();
-  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'السعودية')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة '+weights.core+'% / قطاع '+weights.sector+'% / معايير '+weights.criteria+'% • نسخة البنك: '+EXP_TEST_VERSION;
+  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'السعودية')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة ثابتة '+weights.core+'%'+(weights.ai?' / أسئلة مخصصة من السيرة بالذكاء الاصطناعي '+weights.ai+'% (درجة تشخيصية منفصلة)':' / قطاع '+weights.sector+'% / معايير '+weights.criteria+'%')+' • نسخة البنك: '+EXP_TEST_VERSION;
   return {code,text,version:EXP_TEST_VERSION,weights,criteria:criteriaLabels,locked:true};
 }
 function expQuestionText(q){return [q.topic,q.q,q.why].concat(q.options||[]).join(' ');}
@@ -6228,9 +6254,18 @@ function buildExpQuestions(roleKey,profile){
       seenQ.add(String(out.q||'').replace(/\s+/g,' ').trim());
       return out;
     }); }
+  // AI mode: 12 fixed core (60%, comparable for everyone) + 8 CV-tailored AI
+  // MCQs (40%, separate diagnostic score, never in the experience verdict).
+  if(profile&&profile.aiMode&&Array.isArray(profile.aiMcqs)&&profile.aiMcqs.length===8){
+    const core12=qs.filter(q=>q.bucket==='core'&&['chain','trap','practical'].includes(q.kind)).slice(0,12);
+    const aiQs=profile.aiMcqs.map(m=>({topic:'ادعاء سيرة: '+m.claim,q:m.q,options:m.options,answer:m.answer,why:m.why||'سؤال مخصص لادعاء في السيرة.',kind:'ai',bucket:'ai',timeLimit:45,band:5,genBand:5,claim:m.claim}));
+    const merged=[]; let ci=0,ai=0;
+    while(ci<core12.length||ai<aiQs.length){ if(ci<core12.length)merged.push(core12[ci++]); if(ai<aiQs.length&&(merged.length%2===1||ci>=core12.length))merged.push(aiQs[ai++]); }
+    qs=merged.slice(0,20);
+  }
   if(profile&&profile.country==='مصر'){qs=qs.map(q=>({...q,q:String(q.q).replace(/ريال/g,'جنيه'),options:q.options.map(o=>String(o).replace(/ريال/g,'جنيه')),why:String(q.why||'').replace(/ريال/g,'جنيه')}));}
   const w=fingerprint.weights;
-  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iMoney=n=>Math.round(n).toLocaleString('en-US')+introCur; qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — مرجع معايير التقييم '+fingerprint.code+' مقفلة: المحاور الأساسية الإلزامية '+w.core+'%، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%'+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+iMoney(ctx.sales)+'، نقدية '+iMoney(ctx.cash)+'، مخزون '+iMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+introCur+')، ذمم مدينة '+iMoney(ctx.rec)+'، ذمم دائنة '+iMoney(ctx.pay)+'، حرق شهري '+iMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
+  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iMoney=n=>Math.round(n).toLocaleString('en-US')+introCur; qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+'أنشطة: '+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+' — مرجع معايير التقييم '+fingerprint.code+' مقفلة: المحاور الأساسية الإلزامية '+w.core+'%'+(w.ai?'، أسئلة مخصصة من سيرتك '+w.ai+'% بدرجة تشخيصية منفصلة':'، قطاع '+w.sector+'%، معايير مدير '+w.criteria+'%')+(crit.items.length?' ('+crit.items.map(x=>x.label).join(' + ')+')':' (لا معايير إضافية)')+'.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+iMoney(ctx.sales)+'، نقدية '+iMoney(ctx.cash)+'، مخزون '+iMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+introCur+')، ذمم مدينة '+iMoney(ctx.rec)+'، ذمم دائنة '+iMoney(ctx.pay)+'، حرق شهري '+iMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
   let scenN=0, pracN=0;
   qs.forEach(q=>{
@@ -6274,6 +6309,10 @@ function expScore(answers,roleKey,profile){
   const coreAnswers=answers.filter(x=>x.bucket?x.bucket==='core':['chain','trap','practical','lower','consistency'].includes(x.kind));
   const sectorAnswers=answers.filter(x=>x.bucket==='sector'||x.sectorTopic);
   const criteriaAnswers=answers.filter(x=>x.bucket==='criteria');
+  const aiAnswers=answers.filter(x=>x.bucket==='ai');
+  const aiPct=aiAnswers.length?pctOf(aiAnswers):null;
+  const aiByClaim={}; aiAnswers.forEach(x=>{const k=x.claim||x.topic||'ادعاء';aiByClaim[k]=aiByClaim[k]||{correct:0,total:0};aiByClaim[k].total++;if(x.correct)aiByClaim[k].correct++;});
+  Object.keys(aiByClaim).forEach(k=>{aiByClaim[k].pct=Math.round(aiByClaim[k].correct/aiByClaim[k].total*100);});
   const depthOf=id=>{let d=0;const ch=coreAnswers.filter(x=>x.chainId===id).sort((a,b)=>a.chainLevel-b.chainLevel);for(const x of ch){if(x.correct)d=x.chainLevel;else break;}return d;};
   const depthA=depthOf('A'),depthB=depthOf('B');
   const depth=Math.round((depthA+depthB)/8*100);
@@ -6314,7 +6353,7 @@ function expScore(answers,roleKey,profile){
   const gapSteps=EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
   const estimatedLabel=estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
   const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المعلنة':gapSteps===1?'الأداء أقل بدرجة واحدة من المعلن — يُعامل بمستوى الخبرة المقاسة لا المعلنة':'فجوة كبيرة بين المعلن والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
-  const companyFit=companyFitScore(answers,overall,practical,consistency,roleKey,profile);
+  const companyFit=aiAnswers.length?null:companyFitScore(answers,overall,practical,consistency,roleKey,profile);
   const fitScore=companyFit?companyFit.fit:null;
   // Decisive arbiter on experience; low company fit alone never rejects a
   // proven-experience candidate — it becomes conditional system/sector training.
@@ -6327,7 +6366,7 @@ function expScore(answers,roleKey,profile){
     :decision==='conditional'?'⚠️ مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، معتمد فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
     :'❌ غير مناسب حالياً — غير معتمد للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس';
   if(gapSteps>=2) flags.push(gapLabel);
-  return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
+  return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.timedOut).length,avgTime:answers.length?Math.round(answers.reduce((s,x)=>s+(x.timeUsed||0),0)/answers.length):0,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
 
 // ---- قفل الاختبار: الخروج قبل الانتهاء = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف ----
@@ -6559,6 +6598,7 @@ export default function App() {
   const [aiConsent, setAiConsent] = useState(false);
   const [aiClaims, setAiClaims] = useState(null);
   const [aiQuestions, setAiQuestions] = useState(null);
+  const [aiMcqs, setAiMcqs] = useState(null);
   const [aiFlags, setAiFlags] = useState(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSource, setAiSource] = useState('');
@@ -7402,7 +7442,7 @@ export default function App() {
     }
     setCompareIds(compareIds.concat([id]));
   };
-  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiDetected(null); setAiFileMsg(''); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
+  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [] }); setManagerNoteDraft(''); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
@@ -7420,7 +7460,7 @@ export default function App() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], focus: claimsBound ? aiFocus.trim() : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocus.trim() : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
@@ -7435,7 +7475,7 @@ export default function App() {
     const result = makeExitedExpResult({ candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, reason });
     saveExpHistory(expHistory.concat([result]));
     AsyncStorage.removeItem('mohasabaActiveTest');
-    setAiCv(''); setAiClaims(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+    setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
     setExpTest({ ...expTest, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     setTab('expVerify');
   };
@@ -7472,13 +7512,13 @@ export default function App() {
     const picked = expTest.picked;
     const correct = picked !== null && picked === cur.answer;
     const timeUsed = isTimeout ? cur.timeLimit : Math.max(0, Math.min(cur.timeLimit, Math.round((now - (expTest.questionStartedAt || now)) / 1000)));
-    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, activity: cur.activity || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
+    const answers = expTest.answers.concat([{ topic: cur.topic, q: cur.q, kind: cur.kind, band: cur.band, bucket: cur.bucket || 'core', criteriaKey: cur.criteriaKey || null, criteriaLabel: cur.criteriaLabel || null, chainId: cur.chainId, chainLevel: cur.chainLevel, sectorTopic: !!cur.sectorTopic, sector: cur.sector || null, activity: cur.activity || null, claim: cur.claim || null, correct, timedOut: isTimeout, timeUsed, why: cur.why, correctText: cur.options[cur.answer], pickedText: picked === null ? 'انتهى الوقت' : cur.options[picked] }]);
     const nextIdx = expTest.idx + 1;
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
       const result = { claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
-      saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); setAiCv(''); setAiClaims(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+      saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     } else {
       // Wall-clock deadline: background time counts. After a timeout the next
@@ -7532,6 +7572,7 @@ export default function App() {
       + (result.exited ? '\n🚪 النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
       + '\n⚖️ نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + (result.decisionLabel || result.verdict)
       + '\n① درجة اتساق الخبرة (النواة الإلزامية ' + ((result.weights && result.weights.core) || 60) + '%): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + result.verdict
+      + (result.aiTotal ? '\n③ درجة ادعاءات السيرة بالذكاء الاصطناعي (40%، تشخيصية منفصلة لا تدخل حكم الخبرة ولا المقارنة): ' + result.aiPct + '% (' + result.aiCorrect + '/' + result.aiTotal + ')' : '')
       + (result.fitScore !== null && result.fitScore !== undefined ? '\n② درجة الملاءمة للشركة (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + result.criteriaPct + '%' : '') + '): ' + result.fitScore + '%' : '')
       + (result.estimatedLabel ? '\n📏 سنوات المستوى المُقاس من إجاباته: ' + result.estimatedLabel + ' تقريباً — مقابل خبرة معلنة: ' + result.claimedLabel + ' • حد النجاح لادعائه ' + result.expectedOverall + '%: ' + (result.meetsClaimed ? 'حققه' : 'لم يحققه') + '\n' + result.gapLabel + '\nدرجات الأسئلة: سنة ' + result.bandPct[1] + '% • 3 سنوات ' + result.bandPct[3] + '% • 5 سنوات ' + result.bandPct[5] + '% • 10 سنوات ' + result.bandPct[10] + '%' : '')
       + (result.profile && result.profile.company ? '\n🏢 الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • أنشطة: ' + companyIndustryLabel(result.profile.company) + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
@@ -8072,7 +8113,7 @@ export default function App() {
               </View>
             )}
             <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderRadius: 12, padding: 12, marginTop: 12, borderWidth: 1, borderColor: '#d97706' }}><Text style={[styles.body, { fontWeight: '800' }]}>{'🧪 مرحلة تجريبية: استخدم سيرة وهمية فقط. لا تدخل سيرة حقيقية حتى نفعّل طبقة مدفوعة لا تستخدم البيانات في التدريب.'}</Text></View>
-            <TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'🧪 املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'🧪 املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -8080,7 +8121,7 @@ export default function App() {
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiSource(''); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             <Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري)'}</Text>
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} />
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
@@ -8105,11 +8146,11 @@ export default function App() {
               try {
                 const ai = await analyzeCvWithAi(cleanCv, aiFocus.trim());
                 setAiClaims(ai.claims.length ? ai.claims : claims);
-                setAiQuestions(ai.questions); setAiFlags(ai.flags);
+                setAiQuestions(ai.questions); setAiFlags(ai.flags); setAiMcqs(ai.mcqs);
                 setAiSource('gemini');
               } catch (e) {
                 setAiClaims(claims.length ? claims : ['نقاط تحقق عامة من السيرة — التقييم سيتحقق من الدور والخبرة المستخرجين']);
-                setAiQuestions([]); setAiFlags([]);
+                setAiQuestions([]); setAiFlags([]); setAiMcqs([]);
                 setAiSource('local-fallback');
               } finally { setAiBusy(false); }
             }}>
@@ -8119,7 +8160,7 @@ export default function App() {
           {Array.isArray(aiClaims) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
               <Text style={styles.cardTitle}>{'✅ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز'}</Text>
-              <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : 'المصدر: تحليل محلي احتياطي — وسيط Gemini لسه مش مفعّل على السيرفر. الاختبار الجاهز شغال عادي.'}</Text>
+              <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : 'المصدر: تحليل محلي احتياطي — تعذر الوصول لوسيط Gemini. الاختبار الجاهز شغال عادي.'}</Text>
               {aiClaims.map((c, i) => (
                 <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={[styles.body, { flex: 1 }]}>{'• ' + c}</Text>
@@ -8128,7 +8169,7 @@ export default function App() {
               ))}
               {Array.isArray(aiFlags) && aiFlags.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'⚠️ نقاط تستحق السؤال'}</Text>{aiFlags.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}</View>)}
               {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'🎯 أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
-              <Text style={styles.meta}>{'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة، وفيه محاكاة مهمة عمل بمستندات. توصية الفرز وقرار مسؤول التوظيف يُحفظان في التقارير.'}</Text>
+              <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار 20 سؤال بوقت وبلا تصحيح أثناءه: 12 نواة ثابتة (60%) للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي (40%) بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة.' : 'الاختبار 20 سؤال بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة. أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
@@ -8427,7 +8468,7 @@ export default function App() {
           {expTest && !expTest.done && (() => {
             const cur = expTest.qs[expTest.idx];
             const danger = expTest.timeLeft <= 10;
-            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة مستوى ' + cur.chainLevel + '/4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
+            const kindLabel = cur.kind === 'chain' ? 'سلسلة متابعة مستوى ' + cur.chainLevel + '/4' : cur.kind === 'trap' ? 'انتبه للفرضيات' : cur.kind === 'practical' ? 'محاكاة مهمة عمل رقمية' : cur.kind === 'ai' ? 'سؤال مخصص من سيرتك' : cur.kind === 'consistency' ? 'اتساق' : cur.kind === 'lower' ? 'دور أدنى' : 'سيناريو دور';
             return (
             <View>
               <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: danger ? '#dc2626' : '#b45309', backgroundColor: danger ? (dark ? '#450a0a' : '#fee2e2') : (dark ? '#451a03' : '#fef3c7') }]}>
@@ -8462,7 +8503,15 @@ export default function App() {
                 {expTest.result.fingerprint && <Text style={styles.meta}>{'🧬 مرجع معايير التقييم المقفل: ' + expTest.result.fingerprint.text}</Text>}
                 <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية'}</Text>
               </View>
-              <Text style={styles.sectionTitle}>{'درجتان منفصلتان'}</Text>
+              <Text style={styles.sectionTitle}>{'درجات منفصلة'}</Text>
+              {expTest.result.aiTotal > 0 && (
+                <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}>
+                  <Text style={styles.cardTitle}>{'🤖 ③ درجة ادعاءات السيرة — أسئلة مخصصة بالذكاء الاصطناعي (40%)'}</Text>
+                  <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.aiPct >= 65 ? '#16a34a' : expTest.result.aiPct >= 45 ? '#d97706' : '#dc2626' }}>{expTest.result.aiPct + '% (' + expTest.result.aiCorrect + '/' + expTest.result.aiTotal + ')'}</Text>
+                  <Text style={styles.body}>{'درجة تشخيصية منفصلة: لا تدخل حكم الخبرة ولا مقارنة المرشحين، لأن أسئلتها تختلف من سيرة لأخرى. المقارنة العادلة على النواة الثابتة 60% فقط.'}</Text>
+                  {Object.keys(expTest.result.aiByClaim || {}).map(k => <Text key={k} style={styles.body}>{'• ' + k + ': ' + expTest.result.aiByClaim[k].pct + '% (' + expTest.result.aiByClaim[k].correct + '/' + expTest.result.aiByClaim[k].total + ')'}</Text>)}
+                </View>
+              )}
               {expTest.result.companyFit && (
                 <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
                   <Text style={styles.cardTitle}>{'🎯 ② درجة الملاءمة للشركة (قطاع + معايير مقفلة)'}</Text>
