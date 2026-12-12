@@ -6560,6 +6560,8 @@ function normalizeExtractedText(raw) {
   t = t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/g, ''); // علامات bidi وZW
   t = t.replace(/[\uE000-\uF8FF]/g, '•'); // رموز خاصة (نقاط تعداد)
   t = t.replace(/\u0640/g, ''); // تطويل
+  t = t.replace(/[\u064B-\u0652\u0670\uFFFD]/g, ''); // تشكيل شارد من PDF يكسر الاسم (عـّوض الشـّو�اف -> عوض الشواف)
+  t = t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); // أرقام عربية -> غربية
   t = t.replace(/([\u0621-\u064A])\s[A-Za-z]\s(?=[\u0621-\u064A])/g, '$1 '); // حرف لاتيني شارد بين عربي من PDF
   t = t.replace(/األ/g, 'الأ').replace(/اإل/g, 'الإ').replace(/اآل/g, 'الآ'); // لام-ألف مكسورة من PDF
   t = t.replace(/(^| )عىل(?= |$)/g, '$1على').replace(/(^| )إىل(?= |$)/g, '$1إلى'); // على/إلى بترتيب بصري
@@ -6641,18 +6643,26 @@ function extractCandidateFromCv(raw) {
   // سنوات الخبرة
   const arNums = { 'واحد': 1, 'واحدة': 1, 'سنة': 1, 'سنتين': 2, 'اثنين': 2, 'ثلاث': 3, 'ثلاثة': 3, 'أربع': 4, 'أربعة': 4, 'خمس': 5, 'خمسة': 5, 'ست': 6, 'ستة': 6, 'سبع': 7, 'سبعة': 7, 'ثماني': 8, 'ثمانية': 8, 'تسع': 9, 'تسعة': 9, 'عشر': 10, 'عشرة': 10, 'خمسة عشر': 15, 'عشرين': 20 };
   let yearsNum = null;
-  let m = text.match(/خبرة[^\d\n]{0,30}?(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام|عام)/) || text.match(/(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام)\s*(?:من\s*)?(?:ال)?خبرة/) || text.match(/(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/i);
-  if (m) yearsNum = parseInt(m[1], 10);
+  const ageCtx = (idx) => { const seg = text.slice(Math.max(0, idx - 30), idx + 10); return /عمر|ميلاد|مولود|\bage\b|born|dob/i.test(seg.slice(seg.lastIndexOf('\n') + 1)); };
+  const expPats = [/خبرة[^\d\n]{0,40}?(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام|عام)/g, /(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام)\s*(?:من\s*)?(?:ال)?خبرة/g, /(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?experience/gi, /experience[^\d\n]{0,30}?(\d{1,2})\s*\+?\s*(?:years?|yrs?)/gi];
+  for (const re of expPats) { let mm; while ((mm = re.exec(text))) { const v = parseInt(mm[1], 10); if (v >= 1 && v <= 45 && !ageCtx(mm.index)) { yearsNum = v; break; } } if (yearsNum !== null) break; }
   if (yearsNum === null) {
     const wm = text.match(/خبرة[^\n]{0,30}?(خمسة عشر|واحدة|واحد|سنتين|ثلاثة|ثلاث|أربعة|أربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثماني|تسعة|تسع|عشرة|عشر|عشرين)\s*(?:سنوات|سنة|أعوام)?/);
     if (wm) yearsNum = arNums[wm[1]];
   }
-  if (yearsNum === null) { // من مدى التواريخ
-    const yrs = (text.match(/\b(19|20)\d{2}\b/g) || []).map(Number).filter(y => y >= 1980 && y <= new Date().getFullYear());
-    if (yrs.length >= 2) {
-      const span = Math.max(...yrs) - Math.min(...yrs);
-      if (span >= 1 && span <= 40) yearsNum = span;
+  if (yearsNum === null) { // من فترات العمل فقط — لا سنة ميلاد ولا تخرج (كانت تحسب 1995->2024 = 29 سنة خبرة!)
+    const workText = lines.filter(l => !/ميلاد|مولود|العمر|born|\bdob\b|جامعة|بكالوريوس|تخرج|university|degree|education/i.test(l)).join('\n');
+    const months = { 'يناير': 0, 'فبراير': 1, 'مارس': 2, 'أبريل': 3, 'ابريل': 3, 'مايو': 4, 'يونيو': 5, 'يوليو': 6, 'أغسطس': 7, 'اغسطس': 7, 'سبتمبر': 8, 'أكتوبر': 9, 'اكتوبر': 9, 'نوفمبر': 10, 'ديسمبر': 11, 'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5, 'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11 };
+    const monAlt = Object.keys(months).join('|');
+    const rangeRe = new RegExp('(?:(' + monAlt + ')[a-z]*\\s+)?((?:19|20)\\d{2})\\s*(?:[-–—]|إلى|to)\\s*(?:(?:(' + monAlt + ')[a-z]*\\s+)?((?:19|20)\\d{2})|(حتى الآن|الآن|present|current|now))', 'gi');
+    const nowIdx = new Date().getFullYear() * 12 + new Date().getMonth();
+    const covered = new Set(); let rm;
+    while ((rm = rangeRe.exec(workText))) {
+      const start = parseInt(rm[2], 10) * 12 + (rm[1] ? months[rm[1].toLowerCase()] : 0);
+      const end = rm[5] ? nowIdx : parseInt(rm[4], 10) * 12 + (rm[3] ? months[rm[3].toLowerCase()] : 11);
+      if (end >= start && end - start <= 45 * 12) for (let i = start; i <= end; i++) covered.add(i);
     }
+    if (covered.size >= 6) yearsNum = Math.max(1, Math.floor(covered.size / 12));
   }
   const yearsLabel = yearsNum === null ? null : yearsNum < 2 ? 'سنة واحدة تقريباً' : yearsNum < 4 ? '3 سنوات' : yearsNum < 7.5 ? '5 سنوات' : '10 سنوات فأكثر';
   // الدور: تسجيل بالكلمات، وسطر العنوان له وزن أكبر
@@ -6946,6 +6956,19 @@ export default function App() {
     AsyncStorage.setItem('mohasabaFavs', JSON.stringify(next));
   };
   const startExam = async () => {
+    // Server exam first (bank+generators+scoring on Supabase, no answer key
+    // on device). Until the server function/seed are verified live, any
+    // failure falls back to the local bank, labelled as temporary local mode.
+    try {
+      const srv = await Promise.race([startServerExam('lesson', null, 20, null), new Promise((_, rej) => setTimeout(() => rej(new Error('server-exam-timeout')), 6000))]);
+      if (srv && srv.sessionId && Array.isArray(srv.questions) && srv.questions.length >= 5) {
+        const qs = srv.questions.map(q => ({ id: q.id, topic: q.topic || '', q: q.q, options: q.options, answer: -1, why: '' }));
+        setExamPicked(null);
+        setExam({ qs, idx: 0, score: 0, left: 600, results: [], doneExam: false, source: 'server', sessionId: srv.sessionId, answers: {}, submitted: false, serverScore: null, serverError: '' });
+        return;
+      }
+      throw new Error('server-exam-empty');
+    } catch (e) { /* local fallback below */ }
     const generated = genQuestionsUnique(6);
     const pool = ENTRIES.concat(QUIZ);
     let seen = [];
@@ -6968,11 +6991,18 @@ export default function App() {
     const qs = shuffle(generated.concat(fixed.map(shuffleQ)));
     const nextSeen = seen.concat(fixed.map(q => q.q));
     AsyncStorage.setItem('mohasabaSeenExamQs', JSON.stringify(nextSeen));
-    setExamPicked(null); setExam({ qs, idx: 0, score: 0, left: 600, results: [], doneExam: false });
+    setExamPicked(null); setExam({ qs, idx: 0, score: 0, left: 600, results: [], doneExam: false, source: 'local' });
+  };
+  const submitServerAnswers = (st) => {
+    if (!st || st.source !== 'server' || st.submitted) return;
+    setExam(prev => (prev && prev.sessionId === st.sessionId ? { ...prev, submitted: true } : prev));
+    submitServerExam(st.sessionId, st.answers || {})
+      .then(r => setExam(prev => (prev && prev.sessionId === st.sessionId ? { ...prev, doneExam: true, score: (r.score && r.score.correct) || 0, serverScore: r.score || null } : prev)))
+      .catch(() => setExam(prev => (prev && prev.sessionId === st.sessionId ? { ...prev, doneExam: true, serverError: 'تعذر إرسال إجاباتك للسيرفر، فالنتيجة غير محسوبة. جرّب اختباراً جديداً.' } : prev)));
   };
   useEffect(() => {
     if (!exam || exam.doneExam) return;
-    if (exam.left <= 0) { setExam({ ...exam, doneExam: true }); return; }
+    if (exam.left <= 0) { if (exam.source === 'server') submitServerAnswers(exam); else setExam({ ...exam, doneExam: true }); return; }
     const t = setTimeout(() => setExam({ ...exam, left: exam.left - 1 }), 1000);
     return () => clearTimeout(t);
   }, [exam]);
@@ -6983,6 +7013,14 @@ export default function App() {
   const nextExam = () => {
     if (examPicked === null) return;
     const ex = exam.qs[exam.idx];
+    if (exam.source === 'server') {
+      const answers = { ...(exam.answers || {}), [ex.id]: examPicked };
+      const results = exam.results.concat([{ q: ex.q, chosen: ex.options[examPicked], right: '', why: '', correct: null }]);
+      setExamPicked(null);
+      if (exam.idx + 1 < exam.qs.length) setExam({ ...exam, idx: exam.idx + 1, results, answers });
+      else { const st = { ...exam, results, answers, doneExam: true }; setExam(st); submitServerAnswers(st); }
+      return;
+    }
     const correct = examPicked === ex.answer;
     const results = exam.results.concat([{ q: ex.q, chosen: ex.options[examPicked], right: ex.options[ex.answer], why: ex.why || '', correct }]);
     setExamPicked(null);
@@ -8294,8 +8332,8 @@ export default function App() {
                 <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>
               </View>
             )}
-            <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderRadius: 12, padding: 12, marginTop: 12, borderWidth: 1, borderColor: '#d97706' }}><Text style={[styles.body, { fontWeight: '800' }]}>{'مرحلة تجريبية: استخدم سيرة وهمية فقط. لا تدخل سيرة حقيقية حتى نفعّل طبقة مدفوعة لا تستخدم البيانات في التدريب.'}</Text></View>
-            {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ سيرة وهمية للتجربة'}</Text></TouchableOpacity>)}
+            {/* حماية خصوصية داخلية: موافقة صريحة قبل التحليل، والوسيط يقيّد المعدل — لا تظهر للمرشح */}
+            {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ بسيرة جاهزة'}</Text></TouchableOpacity>)}
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -8308,11 +8346,11 @@ export default function App() {
             <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} /></View>)}
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '✓' : '○'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة الوهمية تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
               if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); return; }
-              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة الوهمية أولاً.'); return; }
+              if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة أولاً.'); return; }
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               const det = applyDetectedCv(cleanCv) || aiDetected || {};
               const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => cleanCv.toLowerCase().includes(x.toLowerCase().replace(' متقدم','')) || cleanCv.includes(x));
@@ -9307,9 +9345,10 @@ export default function App() {
                 <Text style={styles.q}>{'لوحة نتيجتك النهائية'}</Text>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{exam.score}{'من '}{exam.qs.length}</Text></View>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(exam.score / exam.qs.length * 100)}{'%'}</Text></View>
-                <View style={styles.resultBox}><Text style={styles.resultLabel}>{'صح ✓'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => r.correct).length}</Text></View>
-                <View style={styles.resultBox}><Text style={styles.resultLabel}>{'غلط ✕'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => !r.correct).length}</Text></View>
-                {exam.results.filter(r => !r.correct).length > 0 && (
+                {exam.source === 'server' && <Text style={styles.body}>{exam.serverError ? exam.serverError : exam.serverScore ? 'النتيجة محسوبة على السيرفر، ومفتاح الإجابات لم يصل لجهازك.' : 'جارٍ حساب النتيجة على السيرفر…'}</Text>}
+                {exam.source !== 'server' && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'صح ✓'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => r.correct).length}</Text></View>}
+                {exam.source !== 'server' && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'غلط ✕'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => !r.correct).length}</Text></View>}
+                {exam.source !== 'server' && exam.results.filter(r => !r.correct).length > 0 && (
                   <View>
                     <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'دروس المسار التعليمي التي تركز عليها'}</Text>
                     {[...new Set(exam.results.filter(r => !r.correct).map(r => topicOf(r.q)))].map((t, i) => (
@@ -9325,7 +9364,7 @@ export default function App() {
                     ))}
                   </View>
                 )}
-                {exam.results.filter(r => !r.correct).length === 0 && (
+                {exam.source !== 'server' && exam.results.filter(r => !r.correct).length === 0 && (
                   <Text style={styles.body}>{'مفيش أخطاء، علامة كاملة '}</Text>
                 )}
                 <TouchableOpacity style={styles.btn} onPress={startExam}>
@@ -9338,16 +9377,17 @@ export default function App() {
             ) : (
               <View>
                 <Text style={styles.meta}>{'سؤال '}{exam.idx + 1}{'من '}{exam.qs.length}{' • الوقت المتبقي '}{Math.floor(exam.left / 60)}{':'}{String(exam.left % 60).padStart(2, '0')}</Text>
+                <Text style={styles.meta}>{exam.source === 'server' ? 'الأسئلة والتصحيح من السيرفر — الإجابة الصح لا تظهر أثناء الاختبار' : 'وضع محلي مؤقت لحد ما اختبار السيرفر يتفعّل ويتأكد'}</Text>
                 <Text style={styles.q}>{exam.qs[exam.idx].q}</Text>
                 {exam.qs[exam.idx].options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: dark ? '#14532d' : '#dcfce7' }, examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => answerExam(i)}>
-                    <Text style={styles.optTxt}>{o}{examPicked !== null && i === exam.qs[exam.idx].answer ? ' ✓' : ''}{examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer ? ' ✕' : ''}</Text>
+                  <TouchableOpacity key={i} style={[styles.opt, exam.source === 'server' && examPicked === i && { borderWidth: 3, borderColor: '#7c3aed' }, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#16a34a', backgroundColor: dark ? '#14532d' : '#dcfce7' }, exam.source !== 'server' && examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 3, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => answerExam(i)}>
+                    <Text style={styles.optTxt}>{o}{examPicked !== null && i === exam.qs[exam.idx].answer ? ' ✓' : ''}{exam.source !== 'server' && examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer ? ' ✕' : ''}</Text>
                   </TouchableOpacity>
                 ))}
                 {examPicked !== null && (
                   <View>
-                    <View style={{ backgroundColor: examPicked === exam.qs[exam.idx].answer ? (dark ? '#14532d' : '#dcfce7') : (dark ? '#7f1d1d' : '#fee2e2'), borderRadius: 12, padding: 12, marginTop: 10 }}>
-                      <Text style={styles.body}>{examPicked === exam.qs[exam.idx].answer ? '✓ إجابة صح' : '✕ غلط، الصح: ' + exam.qs[exam.idx].options[exam.qs[exam.idx].answer]}</Text>
+                    <View style={{ backgroundColor: exam.source === 'server' ? (dark ? '#2e1065' : '#ede9fe') : examPicked === exam.qs[exam.idx].answer ? (dark ? '#14532d' : '#dcfce7') : (dark ? '#7f1d1d' : '#fee2e2'), borderRadius: 12, padding: 12, marginTop: 10 }}>
+                      <Text style={styles.body}>{exam.source === 'server' ? 'اتسجلت إجابتك، والتصحيح على السيرفر بعد آخر سؤال.' : examPicked === exam.qs[exam.idx].answer ? '✓ إجابة صح' : '✕ غلط، الصح: ' + exam.qs[exam.idx].options[exam.qs[exam.idx].answer]}</Text>
                       <Text style={styles.body}>{exam.qs[exam.idx].why || ''}</Text>
                     </View>
                     <TouchableOpacity style={styles.btn} onPress={nextExam}>
