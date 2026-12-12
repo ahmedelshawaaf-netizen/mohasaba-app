@@ -7499,6 +7499,111 @@ export default function App() {
       <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'إخفاء الخيارات الإضافية ▲' : 'خيارات إضافية ▼'}</Text>
     </TouchableOpacity>
   );
+
+  // ---- مكتبة مكونات محاسبك (12 مكوّناً، RTL أولاً) — معتمدة 2026-12-12 ----
+  // قاعدة واضحة لأحمد: اللي عليه سهم ‹ يتداس، وكارت الأرقام للقراءة فقط بلا سهم.
+  const Chevron = ({ warn }) => (
+    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: warn ? (dark ? '#451a03' : '#fef3c7') : (dark ? '#3b2a7a' : '#f1efff'), alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 24, fontWeight: '900', color: warn ? '#b45309' : (dark ? '#c4b5fd' : '#6d28d9'), lineHeight: 26 }}>{'‹'}</Text>
+    </View>
+  );
+  const Tag = ({ children }) => (
+    <View style={{ alignSelf: 'flex-start', backgroundColor: dark ? '#3b2a7a' : '#efeaff', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 11 }}>
+      <Text style={{ fontSize: 12, fontWeight: '900', color: dark ? '#ddd6fe' : '#5b21b6' }}>{children}</Text>
+    </View>
+  );
+  const SectionTitle = ({ title, actionLabel, onAction }) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 9 }}>
+      <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+      {!!actionLabel && (
+        <TouchableOpacity onPress={onAction} accessibilityRole='button' accessibilityLabel={actionLabel} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
+          <Text style={{ fontSize: 13.5, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{actionLabel}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+  const KpiCard = ({ label, value, sub, wide, children }) => (
+    <View style={{ width: wide ? '100%' : '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, padding: 14, minHeight: wide ? undefined : 104 }}>
+      <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
+      <Text style={{ fontSize: wide ? 25 : 29, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', marginTop: 3 }}>{value}</Text>
+      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 19 }}>{sub}</Text>}
+      {children}
+    </View>
+  );
+  const ActionCard = ({ title, sub, onPress, tag }) => (
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1.5, borderColor: dark ? '#4c1d95' : '#ddd3ff', borderRadius: 22, padding: 16, marginTop: 11, minHeight: 76, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        {!!tag && <View style={{ marginBottom: 8 }}><Tag>{tag}</Tag></View>}
+        <Text style={{ fontSize: 18, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+        {!!sub && <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#6b6b85', textAlign: 'right', writingDirection: 'rtl', lineHeight: 20, marginTop: 3 }}>{sub}</Text>}
+      </View>
+      <Chevron />
+    </TouchableOpacity>
+  );
+  const AlertBanner = ({ title, sub, onPress }) => (
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#2a1a05' : '#fffbeb', borderWidth: 1.5, borderColor: '#f59e0b', borderRadius: 20, padding: 15, minHeight: 72, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#fde68a' : '#92400e', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+        {!!sub && <Text style={{ fontSize: 13.5, color: dark ? '#fcd34d' : '#92400e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 20, marginTop: 2 }}>{sub}</Text>}
+      </View>
+      <Chevron warn />
+    </TouchableOpacity>
+  );
+  const ProgressBar = ({ value, color }) => (
+    <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e8e5ff', borderRadius: 999, overflow: 'hidden', marginTop: 10 }}>
+      <View style={{ height: 10, width: Math.max(0, Math.min(100, value || 0)) + '%', backgroundColor: color || '#7c3aed', borderRadius: 999 }} />
+    </View>
+  );
+  const PrimaryButton = ({ title, onPress, disabled, color }) => (
+    <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btn, !!color && { backgroundColor: color }, !!disabled && { opacity: 0.45 }]}>
+      <Text style={styles.btnTxt}>{title}</Text>
+    </TouchableOpacity>
+  );
+  const GhostButton = ({ title, onPress, disabled }) => (
+    <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btnGhost, !!disabled && { opacity: 0.45 }]}>
+      <Text style={styles.btnGhostTxt}>{title}</Text>
+    </TouchableOpacity>
+  );
+  const DangerButton = ({ title, onPress, disabled }) => (
+    <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btn, { backgroundColor: '#dc2626' }, !!disabled && { opacity: 0.45 }]}>
+      <Text style={styles.btnTxt}>{title}</Text>
+    </TouchableOpacity>
+  );
+  const Chip = ({ title, on, onPress }) => (
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ selected: !!on }} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, borderWidth: 2, borderColor: '#7c3aed', backgroundColor: on ? '#1e1b4b' : (dark ? '#1e1b4b' : '#fff') }}>
+      <Text style={{ fontWeight: on ? '900' : '600', color: on ? '#fff' : (dark ? '#cbd5e1' : '#374151') }}>{(on ? '✓ ' : '') + title}</Text>
+    </TouchableOpacity>
+  );
+  const TextField = ({ label, value, onChangeText, placeholder, error, secureTextEntry, keyboardType }) => (
+    <View>
+      {!!label && <Text style={[styles.body, { fontWeight: '900' }]}>{label}</Text>}
+      <TextInput style={[styles.input, !!error && { borderColor: '#dc2626', borderStyle: 'solid' }]} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} secureTextEntry={!!secureTextEntry} keyboardType={keyboardType} accessibilityLabel={label || placeholder} />
+      {!!error && <Text style={{ color: '#dc2626', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{error}</Text>}
+    </View>
+  );
+  const EmptyState = ({ title, sub, actionLabel, onAction }) => (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{title}</Text>
+      {!!sub && <Text style={styles.meta}>{sub}</Text>}
+      {!!actionLabel && <PrimaryButton title={actionLabel} onPress={onAction} />}
+    </View>
+  );
+  const AppHeader = ({ onToggleDark }) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+        <View accessibilityLabel='شعار محاسبك المؤقت' style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: '#4c1d95', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: '#fff', fontSize: 25, fontWeight: '900', lineHeight: 30, paddingBottom: 5 }}>{'م'}</Text>
+        </View>
+        <View>
+          <Text style={{ fontSize: 23, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'محاسبك'}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: dark ? '#a5b4fc' : '#6b6b85', textAlign: 'right' }}>{'اكتشاف الضعف قبل ما نقع فيه'}</Text>
+        </View>
+      </View>
+      <TouchableOpacity style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: dark ? '#241b52' : '#ece9ff', alignItems: 'center', justifyContent: 'center' }} onPress={onToggleDark} accessibilityRole='button' accessibilityLabel='الوضع الليلي'>
+        <Text style={{ fontSize: 19, color: dark ? '#fde68a' : '#5b21b6' }}>{dark ? '☀' : '☾'}</Text>
+      </TouchableOpacity>
+    </View>
+  );
   // اختيار أنشطة الشركة: ممكن كذا نشاط سوا (لوجستيات + غذائية + مقاولات)
   const ActivityPicker = ({ dropKey, markOnboarded }) => {
     const acts = companyActivities(companyProfile);
@@ -7545,23 +7650,12 @@ export default function App() {
 
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
-      {tab === 'home' && <Image source={{ uri: MOHASABAK_LOGO }} accessibilityIgnoresInvertColors style={{ position: 'absolute', top: 70, left: -90, width: 340, height: 340, borderRadius: 76, opacity: dark ? 0.10 : 0.06, zIndex: 0 }} resizeMode='cover' />}
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 176 }}>
       {tab === 'home' && (
-        <FadeIn><View style={{ paddingTop: 6, paddingBottom: 4 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Image source={{ uri: MOHASABAK_LOGO }} accessibilityLabel='شعار محاسبك' style={{ width: 58, height: 58, borderRadius: 16, borderWidth: 1, borderColor: dark ? '#4c1d95' : '#ddd6fe' }} resizeMode='cover' />
-              <View>
-                <Text style={{ fontSize: 26, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right' }}>{'محاسبك'}</Text>
-                <Text style={{ fontSize: 12.5, fontWeight: '700', color: dark ? '#a5b4fc' : '#7c3aed', textAlign: 'right' }}>{'اكتشاف الضعف قبل ما نقع فيه'}</Text>
-              </View>
-            </View>
-            <TouchableOpacity style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 999, padding: 10 }} onPress={() => saveSettings({ dark: !dark })} accessibilityRole='button' accessibilityLabel='الوضع الليلي'><Text style={{ fontSize: 18 }}>{dark ? '☀️' : '🌙'}</Text></TouchableOpacity>
-          </View>
-          <Text style={[styles.cardTitle, { fontSize: 26, marginTop: 16, lineHeight: 36 }]}>{user && user.name ? 'أهلاً، ' + user.name : 'أهلاً بيك'}</Text>
-          <Text style={[styles.meta, { fontSize: 16, marginBottom: 2 }]}>{'اكتشاف الضعف قبل ما نقع فيه — دي لوحة يومك: أرقامك الحقيقية، وآخر التوصيات، وخطوتك الجاية.'}</Text>
-          <Text style={[styles.meta, { fontSize: 13, marginBottom: 6 }]}>{'الزرار الملون يتداس، والكلام العادي يتقري بس.'}</Text>
+        <FadeIn><View style={{ paddingTop: 6, paddingBottom: 2 }}>
+          <AppHeader onToggleDark={() => saveSettings({ dark: !dark })} />
+          <Text style={{ fontSize: 27, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{user && user.name ? 'أهلاً، ' + user.name : 'أهلاً بيك'}</Text>
+          <Text style={{ fontSize: 14, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 22, marginTop: 3 }}>{'خطوتك الجاية أولاً، ولوحة اليوم تحتها. الكارت اللي عليه سهم يتداس.'}</Text>
         </View></FadeIn>
       )}
 
@@ -7578,65 +7672,47 @@ export default function App() {
         const conditional = activeCandidates.filter(h => h.decision === 'conditional').length;
         const recentVerdicts = expHistory.map((h, i) => ({ h, i })).filter(x => !x.h.archived).slice().reverse().slice(0, 3);
         const weakAxes = lastReady && lastReady.axes ? READY_AXES.filter(a => lastReady.axes[a.key]).slice().sort((a, b) => lastReady.axes[a.key].pct - lastReady.axes[b.key].pct).slice(0, 2) : [];
-        const statCard = (icon, value, label, sub, color, onPress) => (
-          <TouchableOpacity key={label} style={{ width: '48%', backgroundColor: dark ? '#17123d' : '#fff', borderRadius: 18, padding: 14, borderWidth: 2, borderColor: color, elevation: 3 }} onPress={onPress} accessibilityRole='button' accessibilityLabel={label}>
-            <Text style={{ fontSize: 13, fontWeight: '800', color: color, textAlign: 'right', writingDirection: 'rtl' }}>{icon + ' ' + label + '  ‹'}</Text>
-            <Text style={{ fontSize: 30, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', marginTop: 4 }}>{value}</Text>
-            <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#5b6472', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 }}>{sub}</Text>
-          </TouchableOpacity>
-        );
-        const quickBtn = (icon, label, sub, color, onPress) => (
-          <TouchableOpacity key={label} style={{ width: '48%', backgroundColor: color, borderRadius: 18, padding: 14, elevation: 4 }} onPress={onPress} accessibilityRole='button' accessibilityLabel={label}>
-            <Text style={{ fontSize: 16, fontWeight: '900', color: '#fff', textAlign: 'right', writingDirection: 'rtl' }}>{icon + ' ' + label}</Text>
-            <Text style={{ fontSize: 12.5, color: '#ede9fe', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18, marginTop: 3 }}>{sub}</Text>
-          </TouchableOpacity>
-        );
         return (
         <FadeIn delay={80}><View>
-          <Text style={[styles.sectionTitle, { marginTop: 8 }]}>{'📊 لوحة اليوم'}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {isManager && statCard('👔', activeCandidates.length, 'مرشحون قُيّموا', suitable + ' مناسب • ' + conditional + ' بشرط التدريب', '#7c3aed', () => openManagerArea('people'))}
-            {isManager && statCard('⏳', pendingDecisions, 'قرارات بانتظار الحفظ', pendingDecisions ? 'احفظ قرارك النهائي عشان ما يضيعش' : 'كل القرارات محفوظة ✓', '#d97706', () => openManagerArea('people'))}
-            {statCard('👥', lastReady ? lastReady.overall + '%' : '—', 'كفاءة الفريق', lastReady ? (readyDelta !== null ? (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن القياس السابق' : 'آخر قياس: ' + (lastReady.date || '')) : 'لسه ما اتقاستش — ابدأ أول قياس', '#4f46e5', () => setTab('ready'))}
-            {statCard('📚', pct + '%', 'تقدم التعلّم', doneCount + ' من ' + L.length + ' درساً' + (lastInt ? ' • جاهزية مقابلة ' + lastInt.overall + '%' : ''), '#db2777', () => { saveSettings({ role: 'accountant' }); setTab('edu'); })}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 24, padding: 17, marginTop: 12 }}>
+            <View style={{ width: 108, height: 108, borderRadius: 54, borderWidth: 11, borderColor: !lastReady ? (dark ? '#312e81' : '#e8e5ff') : lastReady.overall >= 70 ? '#16a34a' : lastReady.overall >= 45 ? '#d97706' : '#7c3aed', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#151038' : '#fff' }}>
+              <Text style={{ fontSize: 26, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d' }}>{lastReady ? lastReady.overall + '%' : '—'}</Text>
+              <Text style={{ fontSize: 10.5, color: dark ? '#a5b4fc' : '#77778f', fontWeight: '700' }}>{'كفاءة الفريق'}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Tag>{lastReady ? (readyDelta !== null ? 'قياس المتابعة' : 'خط الأساس') : 'خطوتك الجاية'}</Tag>
+              <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 9, lineHeight: 28 }}>{lastReady ? (readyDelta !== null ? (readyDelta >= 0 ? 'الفريق اتحسّن ' + readyDelta + ' نقطة' : 'الفريق تراجع ' + Math.abs(readyDelta) + ' نقطة') : 'آخر قياس كفاءة' + (lastReady.date ? ' — ' + lastReady.date : '')) : 'لسه ما قستش كفاءة فريقك'}</Text>
+              <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 3 }}>{lastReady ? (weakAxes.length ? 'أضعف محور: ' + weakAxes[0].name + ' (' + lastReady.axes[weakAxes[0].key].pct + '%). خطة التطوير جاهزة.' : 'خطة التطوير وقياس المتابعة جاهزين.') : '36 سؤالاً على 6 محاور، وخطة تطوير، وبعدها قياس متابعة يثبت التحسن برقم.'}</Text>
+            </View>
           </View>
 
-          <ChoiceCard num={'🎯'} icon={'🧮'} title={'مركز تقييم الكفاءات'} sub={'تقييم مرشح للتوظيف، أو قياس كفاءة فريقك الحالي'} color={'#7c3aed'} onPress={() => { saveSettings({ role: 'manager' }); setTab('measure'); }} />
-          <HubCard icon={'📚'} title={'تطويري المهني'} sub={'التعلّم والاستعداد لمقابلة شغل'} onPress={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} accent={'#db2777'} />
+          {isManager && pendingDecisions > 0 && (
+            <View>
+              <SectionTitle title={'محتاج قرارك'} />
+              <AlertBanner title={pendingDecisions + (pendingDecisions === 1 ? ' قرار بانتظار الحفظ' : ' قرارات بانتظار الحفظ')} sub={'راجع توصية المرشحين واحفظ القرار النهائي.'} onPress={() => openManagerArea('people')} />
+            </View>
+          )}
 
-          <Text style={styles.sectionTitle}>{'👥 كفاءة الفريق'}</Text>
-          <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
-            {lastReady ? (
-              <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                  <View style={{ width: 92, height: 92, borderRadius: 46, borderWidth: 9, borderColor: lastReady.overall >= 70 ? '#16a34a' : lastReady.overall >= 45 ? '#d97706' : '#dc2626', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#151038' : '#fff' }}>
-                    <Text style={{ fontSize: 24, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{lastReady.overall + '%'}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.cardTitle}>{'آخر قياس كفاءة' + (lastReady.date ? ' — ' + lastReady.date : '')}</Text>
-                    <Text style={styles.meta}>{readyDelta !== null ? (readyDelta >= 0 ? '▲ تحسّن +' : '▼ تراجع ') + readyDelta + ' نقطة عن القياس السابق' : 'ده خط الأساس — قياس المتابعة بعد خطة التطوير هيبين التقدم برقم'}</Text>
-                  </View>
-                </View>
-                {weakAxes.length > 0 && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'أضعف محورين — ابدأ بيهم:'}</Text>}
-                {weakAxes.map(a => (
-                  <View key={a.key} style={{ marginTop: 8 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#111827' }}>{a.icon + ' ' + a.name}</Text>
-                      <Text style={{ fontWeight: '900', color: lastReady.axes[a.key].pct >= 70 ? '#16a34a' : lastReady.axes[a.key].pct >= 45 ? '#d97706' : '#dc2626' }}>{lastReady.axes[a.key].pct + '%'}</Text>
-                    </View>
-                    <View style={styles.barBg}><View style={[styles.barFill, { width: Math.max(2, Math.min(100, lastReady.axes[a.key].pct)) + '%', backgroundColor: lastReady.axes[a.key].pct >= 70 ? '#16a34a' : lastReady.axes[a.key].pct >= 45 ? '#d97706' : '#dc2626' }]} /></View>
-                  </View>
-                ))}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => setTab('ready')} accessibilityRole='button'><Text style={styles.btnTxt}>{'قياس المتابعة وخطة التطوير ‹'}</Text></TouchableOpacity>
-              </View>
-            ) : (
-              <View>
-                <Text style={styles.cardTitle}>{'لسه ما قستش كفاءة فريقك'}</Text>
-                <Text style={styles.meta}>{'36 سؤالاً على 6 محاور، وخطة تطوير فردية 30 يوماً، وبعدها قياس متابعة يثبت التحسن برقم. القياس في المكتب، ولو خرجت منه يتحسب محاولة منتهية بالخروج.'}</Text>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => setTab('ready')} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ أول قياس كفاءة ‹'}</Text></TouchableOpacity>
-              </View>
-            )}
+          <ActionCard title={'تقييم مرشح للتوظيف'} sub={'من السيرة الذاتية لاختبار اتساق الخبرة'} onPress={() => { saveSettings({ role: 'manager' }); resetCandidateForm(); requireCompany('aiCandidate'); }} />
+          <ActionCard title={'قياس كفاءة الفريق'} sub={'قياس، خطة تطوير، ثم قياس متابعة'} onPress={() => setTab('ready')} />
+
+          <Text style={{ textAlign: 'center', color: dark ? '#a5b4fc' : '#8a8aa3', fontSize: 12, fontWeight: '800', marginTop: 18 }}>{'⌄  لوحة اليوم تحت بالسكرول  ⌄'}</Text>
+
+          <SectionTitle title={'لوحة اليوم'} actionLabel={isManager ? 'كل التقارير ‹' : null} onAction={() => openManagerArea('people')} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 11 }}>
+            {isManager && <KpiCard label={'مرشحون قُيّموا'} value={String(activeCandidates.length)} sub={suitable + ' مناسب • ' + conditional + ' بشرط التدريب'} />}
+            {isManager && <KpiCard label={'قرارات بانتظار الحفظ'} value={String(pendingDecisions)} sub={pendingDecisions ? 'احفظ قرارك النهائي عشان ما يضيعش' : 'كل القرارات محفوظة ✓'} />}
+            <KpiCard label={'كفاءة الفريق'} value={lastReady ? lastReady.overall + '%' : '—'} sub={lastReady ? (readyDelta !== null ? (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' نقطة عن القياس السابق' : 'آخر قياس: ' + (lastReady.date || '')) : 'لسه ما اتقاستش'} />
+            <KpiCard label={'تقدم التعلّم'} value={pct + '%'} sub={doneCount + ' من ' + L.length + ' درساً'} />
+            {!isManager && <KpiCard label={'جاهزية المقابلة'} value={lastInt ? lastInt.overall + '%' : '—'} sub={lastInt ? 'آخر محاكاة مقابلة' : 'لسه ما اتقاستش'} />}
+            {!isManager && <KpiCard label={'دروس متبقية'} value={String(Math.max(0, L.length - doneCount))} sub={'الدرس الجاي: ' + nextLesson.title} />}
           </View>
+
+          <SectionTitle title={'تطويري المهني'} actionLabel={'افتح المسار ‹'} onAction={() => { saveSettings({ role: 'accountant' }); setTab('edu'); }} />
+          <KpiCard wide label={'جاهزية المقابلة'} value={lastInt ? lastInt.overall + '%' : '—'} sub={lastInt ? 'أكمل دروسك لرفع الجاهزية، وقياس المتابعة هيبين التقدم.' : 'اعمل محاكاة مقابلة عشان تعرف جاهزيتك وخطة 14 يوم.'}>
+            <ProgressBar value={lastInt ? lastInt.overall : 0} />
+          </KpiCard>
+          <ActionCard tag={'درس اليوم'} title={nextLesson.title} sub={'مع أسئلة تطبيقية — خطوة النهاردة في المسار التعليمي'} onPress={() => { setOpenLesson(nextLesson); setTab('lesson'); }} />
 
           {isManager && <Text style={styles.sectionTitle}>{'🧾 أحدث توصيات التوظيف'}</Text>}
           {!isManager ? null : recentVerdicts.length === 0 ? (
@@ -7659,14 +7735,6 @@ export default function App() {
           {isManager && recentVerdicts.length > 0 && (
             <TouchableOpacity style={styles.btnGhost} onPress={() => openManagerArea('people')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'كل المرشحين والتقارير ‹'}</Text></TouchableOpacity>
           )}
-
-          <Text style={styles.sectionTitle}>{'⚡ إجراءات سريعة'}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            {quickBtn('👔', 'مرشح جديد', 'من السيرة الذاتية', '#7c3aed', () => { saveSettings({ role: 'manager' }); resetCandidateForm(); requireCompany('aiCandidate'); })}
-            {quickBtn('👥', 'قياس الفريق', lastReady ? 'قياس متابعة بعد الخطة' : 'أول قياس كفاءة', '#4f46e5', () => setTab('ready'))}
-            {quickBtn('🎤', 'محاكاة مقابلة', lastInt ? 'جاهزيتك ' + lastInt.overall + '% — حسّنها' : 'اعرف جاهزيتك وخطة 14 يوم', '#db2777', () => setTab('interviewReady'))}
-            {quickBtn('📖', 'درس اليوم', nextLesson.title, '#b45309', () => { setOpenLesson(nextLesson); setTab('lesson'); })}
-          </View>
 
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
