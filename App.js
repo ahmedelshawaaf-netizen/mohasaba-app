@@ -1628,10 +1628,40 @@ function expPractical2(roleKey,ctx){
   const rec=ctx.rec, sales=ctx.sales; const dso=Math.round(rec/sales*30); const o=rOpts(dso+' يوماً تقريباً',[(dso+3)+' يوماً تقريباً',Math.max(5,dso-3)+' يوماً تقريباً',(dso+6)+' يوماً تقريباً']);
   return {topic:'مهمة عملية: أيام التحصيل',q:'مهمة عملية بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
 }
+
+// ===== معايير الاختبار باختيار المدير: المختار يُسأل عنه، وغير المختار لا يظهر أبداً =====
+const EXP_CRITERIA_TOPICS=[
+ {key:'tax',name:'ضرائب وزكاة وفاتورة إلكترونية',re:/ضريب|زكاة|VAT|ZATCA|استقطاع|خصم منبع|فاتورة إلكترونية|إيصال إلكتروني/},
+ {key:'inventory',name:'مخزون وجرد وصلاحية',re:/مخزون|جرد|عجز|صلاحية|دوران المخزون|بطاقة صنف|فاقد/},
+ {key:'branches',name:'فروع ونقاط بيع وإيداعات',re:/فرع|فروع|نقطة بيع|نقاط بيع|POS|إيداع/},
+ {key:'closing',name:'إقفال وقطع عمليات',re:/إقفال|إغلاق فترة|قطع عمليات|مراجعة ليلية/},
+ {key:'costs',name:'تكاليف وانحرافات وهامش',re:/تكلفة|تكاليف|انحراف|هامش|تعادل|وحدات مكافئة/},
+ {key:'treasury',name:'خزينة وسيولة وتحصيل',re:/خزينة|سيولة|تحصيل|ذمم|تسوية بنك|نقدية/},
+];
+const EXP_SYSTEM_ALIASES={'POS':['POS','نقطة بيع','نقاط بيع'],'PMS':['PMS'],'WMS':['WMS'],'Microsoft Dynamics 365':['Dynamics'],'دفترة Daftra':['Daftra','دفترة'],'قيود Qoyod':['Qoyod','قيود'],'وافق Wafeq':['Wafeq','وافق'],'Excel':['Excel','إكسل']};
+function expCriteria(profile){
+  const company=(profile&&profile.company)||{};
+  const selected=(profile&&Array.isArray(profile.criteriaSystems)?profile.criteriaSystems:(company.systems||[])).filter(x=>x&&x!=='Excel');
+  const topics={}; EXP_CRITERIA_TOPICS.forEach(t=>{topics[t.key]=!(profile&&profile.criteriaTopics&&profile.criteriaTopics[t.key]===false);});
+  return {systems:Array.from(new Set(selected)),topics};
+}
+function expQuestionText(q){return [q.topic,q.q,q.why].concat(q.options||[]).join(' ');}
+function expViolatesCriteria(q,crit){
+  const text=expQuestionText(q);
+  const known=Array.from(new Set(COMPANY_SYSTEMS.concat(['Excel'])));
+  for(const sys of known){ if(crit.systems.includes(sys)) continue; const aliases=EXP_SYSTEM_ALIASES[sys]||[sys]; if(aliases.some(a=>text.toLowerCase().includes(String(a).toLowerCase()))) return true; }
+  if(!(q.criteriaSystem&&crit.systems.includes(q.criteriaSystem))){ for(const t of EXP_CRITERIA_TOPICS){ if(!crit.topics[t.key]&&t.re.test(text)) return true; } }
+  return false;
+}
+function expSystemQuestion(system,kind,timeLimit){
+  if(EXP_ERP_QS[system]){const e=EXP_ERP_QS[system];const o=rOpts(e[2],[e[3],e[4],e[5]]);return {topic:e[0]+' (معيار مختار)',q:e[1],options:o.options,answer:o.answer,why:e[6],kind:kind||'consistency',timeLimit:timeLimit||40,criteriaSystem:system};}
+  const o=rOpts('أراجع القيود المعلقة والتسويات الفرعية وصلاحيات الفترة وأوثق الاستثناءات قبل الإقفال',['أقفل الفترة فوراً وأعالج الفروق في الفترة التالية دون توثيق','أعدّل القيود المرحلة مباشرة دون مسار اعتماد','أصدّر التقارير قبل تسوية الحسابات الفرعية']);
+  return {topic:'نظام '+system+' (معيار مختار)',q:'المدير اختار '+system+' معياراً للاختبار. قبل إقفال فترة على '+system+'، أول مراجعة عملية سليمة؟',options:o.options,answer:o.answer,why:'إقفال أي نظام يحتاج تسويات وصلاحيات ومسار اعتماد موثقاً، لا إقفالاً شكلياً.',kind:kind||'consistency',timeLimit:timeLimit||40,criteriaSystem:system};
+}
 function expConsistency(profile){
-  const erp=EXP_ERP_QS[profile.erp]||EXP_ERP_QS['Excel'];
-  const o1=rOpts(erp[2],[erp[3],erp[4],erp[5]]);
-  const q1={topic:erp[0]+' (اتساق ادعاء النظام)',q:erp[1],options:o1.options,answer:o1.answer,why:erp[6],kind:'consistency',timeLimit:40};
+  const crit=expCriteria(profile);
+  const chosenSystem=crit.systems.includes(profile.erp)?profile.erp:crit.systems[0];
+  const q1=chosenSystem?expSystemQuestion(chosenSystem,'consistency',40):(()=>{const o=rOpts('أطابق المستندات والتسويات وأوثق الاستثناءات قبل اعتماد أي رقم',['أعتمد الرقم الأقرب لما أتوقعه','أرحّل الفرق للفترة التالية دون توثيق','أعدّل المستند حتى يطابق الدفاتر']);return {topic:'اتساق منهج العمل',q:'عند اختلاف مستند خارجي عن الدفاتر قبل الإقفال، منهجك العملي؟',options:o.options,answer:o.answer,why:'المطابقة والتوثيق قبل الاعتماد بصمة ممارسة حقيقية.',kind:'consistency',timeLimit:40};})();
   let q2;
   if(profile.team && profile.team!=='لا فريق'){
     const o=rOpts('أوزع الإقفال حسب المخاطرة وأراجع الحرجة بنفسي مع مواعيد وسيطة واضحة',['أقوم بكل شيء بنفسي','أترك الفريق دون متابعة حتى الموعد','ألغي المراجعة لتوفير الوقت']);
@@ -1773,26 +1803,38 @@ const EXP_ACCOUNTANT=[
 
 // ===== ملف الشركة: المجال يغيّر الموظف المناسب وترجيح الاختبار والحكم على الملاءمة =====
 const COMPANY_SECTORS=[
- {key:'retail',icon:'🛍️',name:'تجزئة وفروع',desc:'نقاط بيع، إيداعات يومية، جرد فروع، عجز ومرتجعات وبطاقات',role:'cost',alt:['fin','acctMgr'],skills:['مطابقة POS بالإيداعات وتسويات البطاقات','جرد الفروع وقطع العمليات','تحليل العجز والفاقد حسب الفرع والصنف والوردية','دوران المخزون والصلاحية والمرتجعات'],systems:['POS','WMS','Excel'],risks:['عجز مخزون مركز في فروع/ورديات','نقدية محبوسة بالفروع','مرتجعات وإلغاءات بلا رقابة']},
- {key:'hotels',icon:'🏨',name:'فنادق وضيافة',desc:'إيراد غرف، تكلفة أغذية ومشروبات، مراجعة ليلية وموسمية',role:'cost',alt:['fin','acctMgr'],skills:['تكلفة F&B بالوصفات المعيارية والجرد','RevPAR والإشغال ومتوسط سعر الغرفة','المراجعة الليلية وتسويات النزلاء والبطاقات','الهالك ووجبات العاملين والضيافة والبوفيه'],systems:['PMS','POS','Material Control','Excel'],risks:['انحراف كمية خامات لا سعر','تسرب إيراد/إلغاءات','موسمية تضغط السيولة']},
- {key:'manufacturing',icon:'🏭',name:'تصنيع',desc:'خامات، إنتاج تحت التشغيل، انحرافات، تحميل تكاليف وطاقة',role:'cost',alt:['acctMgr','finMgr'],skills:['انحرافات سعر وكمية المواد والأجور','وحدات مكافئة وإنتاج تحت التشغيل','معدلات تحميل التكاليف غير المباشرة','فاقد طبيعي/غير طبيعي وقرارات طاقة وتصنيع أو شراء'],systems:['ERP تصنيع','WMS','Excel'],risks:['تكلفة منتج مشوهة بأساس تحميل خاطئ','فاقد غير طبيعي مرسمل','مخزون متقادم يضخم الربح']},
- {key:'contracting',icon:'🏗️',name:'مقاولات ومشاريع',desc:'مستخلصات، نسبة إنجاز، احتجاز، تكاليف مشروع وسيولة طويلة',role:'acctMgr',alt:['fin','finMgr'],skills:['إيراد نسبة الإنجاز وتكلفة الإتمام','المستخلصات والاحتجاز والدفعات المقدمة','موازنة مشروع وانحراف تكلفة لكل عقد','خسائر عقود متوقعة وتوقع خزينة المشاريع'],systems:['ERP مشاريع','Excel','نظام مستخلصات'],risks:['ربح معترف به قبل الإنجاز الحقيقي','تجاوز تكلفة الإتمام','احتجاز وذمم طويلة تخنق السيولة']},
- {key:'trading',icon:'🚢',name:'تجارة واستيراد',desc:'تكلفة وصول، اعتمادات، عملات أجنبية، موردون ومخزون سريع/بطيء',role:'fin',alt:['cost','acctMgr'],skills:['تكلفة الوصول Landed Cost والجمارك والشحن','اعتمادات مستندية ودفعات مقدمة للموردين','فروق عملة على ذمم ومشتريات أجنبية','تقادم مخزون وصافي قيمة قابلة للتحقق وتركز موردين'],systems:['ERP','WMS','Excel'],risks:['هامش وهمي قبل تحميل تكلفة الوصول','خسارة عملة غير مغطاة','مخزون بطيء ممول بذمم موردين']},
+ {key:'retail',icon:'🛍️',name:'تجزئة وفروع',desc:'نقاط بيع، إيداعات يومية، جرد فروع، عجز ومرتجعات وبطاقات',role:'cost',alt:['fin','acctMgr'],skills:['مطابقة POS بالإيداعات وتسويات البطاقات','جرد الفروع وقطع العمليات','تحليل العجز والفاقد حسب الفرع والصنف والوردية','دوران المخزون والصلاحية والمرتجعات'],systems:['POS','WMS'],risks:['عجز مخزون مركز في فروع/ورديات','نقدية محبوسة بالفروع','مرتجعات وإلغاءات بلا رقابة']},
+ {key:'hotels',icon:'🏨',name:'فنادق وضيافة',desc:'إيراد غرف، تكلفة أغذية ومشروبات، مراجعة ليلية وموسمية',role:'cost',alt:['fin','acctMgr'],skills:['تكلفة F&B بالوصفات المعيارية والجرد','RevPAR والإشغال ومتوسط سعر الغرفة','المراجعة الليلية وتسويات النزلاء والبطاقات','الهالك ووجبات العاملين والضيافة والبوفيه'],systems:['PMS','POS','Material Control'],risks:['انحراف كمية خامات لا سعر','تسرب إيراد/إلغاءات','موسمية تضغط السيولة']},
+ {key:'manufacturing',icon:'🏭',name:'تصنيع',desc:'خامات، إنتاج تحت التشغيل، انحرافات، تحميل تكاليف وطاقة',role:'cost',alt:['acctMgr','finMgr'],skills:['انحرافات سعر وكمية المواد والأجور','وحدات مكافئة وإنتاج تحت التشغيل','معدلات تحميل التكاليف غير المباشرة','فاقد طبيعي/غير طبيعي وقرارات طاقة وتصنيع أو شراء'],systems:['ERP تصنيع','WMS'],risks:['تكلفة منتج مشوهة بأساس تحميل خاطئ','فاقد غير طبيعي مرسمل','مخزون متقادم يضخم الربح']},
+ {key:'contracting',icon:'🏗️',name:'مقاولات ومشاريع',desc:'مستخلصات، نسبة إنجاز، احتجاز، تكاليف مشروع وسيولة طويلة',role:'acctMgr',alt:['fin','finMgr'],skills:['إيراد نسبة الإنجاز وتكلفة الإتمام','المستخلصات والاحتجاز والدفعات المقدمة','موازنة مشروع وانحراف تكلفة لكل عقد','خسائر عقود متوقعة وتوقع خزينة المشاريع'],systems:['ERP مشاريع','نظام مستخلصات'],risks:['ربح معترف به قبل الإنجاز الحقيقي','تجاوز تكلفة الإتمام','احتجاز وذمم طويلة تخنق السيولة']},
+ {key:'trading',icon:'🚢',name:'تجارة واستيراد',desc:'تكلفة وصول، اعتمادات، عملات أجنبية، موردون ومخزون سريع/بطيء',role:'fin',alt:['cost','acctMgr'],skills:['تكلفة الوصول Landed Cost والجمارك والشحن','اعتمادات مستندية ودفعات مقدمة للموردين','فروق عملة على ذمم ومشتريات أجنبية','تقادم مخزون وصافي قيمة قابلة للتحقق وتركز موردين'],systems:['ERP','WMS'],risks:['هامش وهمي قبل تحميل تكلفة الوصول','خسارة عملة غير مغطاة','مخزون بطيء ممول بذمم موردين']},
 ];
-const COMPANY_SIZES=['صغيرة','متوسطة','كبيرة / فروع متعددة'];
-const COMPANY_SYSTEMS=['SAP','Oracle','Odoo','Excel','POS','WMS','PMS','Material Control','ERP تصنيع','ERP مشاريع','نظام مستخلصات'];
+
+const COMPANY_INDUSTRIES=[
+ ['سوبرماركت وبقالة','retail'],['هايبر ماركت','retail'],['ملابس وأزياء','retail'],['أحذية وحقائب','retail'],['إلكترونيات وأجهزة','retail'],['أثاث ومفروشات','retail'],['صيدليات','retail'],['مستحضرات تجميل وعناية','retail'],['مجوهرات وساعات','retail'],['قطع غيار سيارات','retail'],['معارض سيارات','retail'],['مكتبات وقرطاسية','retail'],['ألعاب وهدايا','retail'],['مستلزمات رياضية','retail'],['مواد بناء وسباكة وكهرباء','retail'],['مخابز وحلويات','retail'],['لحوم ودواجن وأسماك بالتجزئة','retail'],['أغذية مجمدة ومستوردة','retail'],['اتصالات وهواتف','retail'],['بصريات ونظارات','retail'],['مستلزمات طبية','retail'],['أدوات منزلية ومطابخ','retail'],['سجاد وستائر وديكور','retail'],['عطور وبخور','retail'],
+ ['فنادق','hotels'],['منتجعات وشاليهات','hotels'],['شقق فندقية','hotels'],['مطاعم','hotels'],['كافيهات','hotels'],['تموين وحفلات Catering','hotels'],['سياحة وسفر','hotels'],['ترفيه ومدن ألعاب','hotels'],['أندية رياضية ولياقة','hotels'],['قاعات أفراح ومناسبات','hotels'],['سينما وفعاليات','hotels'],
+ ['تصنيع أغذية','manufacturing'],['مشروبات وعصائر','manufacturing'],['بلاستيك وتغليف','manufacturing'],['معادن وحديد وصلب','manufacturing'],['أثاث ونجارة','manufacturing'],['ملابس ونسيج','manufacturing'],['أدوية ومستحضرات طبية','manufacturing'],['كيماويات ومنظفات','manufacturing'],['أسمنت وخرسانة جاهزة','manufacturing'],['ورق وكرتون وطباعة','manufacturing'],['إلكترونيات وكهربائيات','manufacturing'],['قطع غيار ومكونات سيارات','manufacturing'],['أجهزة منزلية وتكييف','manufacturing'],['زجاج وألومنيوم','manufacturing'],['مطاط وإطارات','manufacturing'],['أسمدة ومبيدات','manufacturing'],['دهانات ومواد عزل','manufacturing'],['زيوت وسمن ومنتجات ألبان','manufacturing'],['سكر وحلويات مصنعة','manufacturing'],['أعلاف','manufacturing'],
+ ['مقاولات عامة ومبانٍ','contracting'],['بنية تحتية ومرافق','contracting'],['طرق وجسور','contracting'],['كهروميكانيك MEP','contracting'],['تشطيبات وديكور','contracting'],['تطوير عقاري','contracting'],['إدارة وتشغيل مرافق','contracting'],['صيانة وتشغيل','contracting'],['هندسة واستشارات إنشائية','contracting'],['مياه وصرف صحي','contracting'],['طاقة وطاقة متجددة','contracting'],['اتصالات وبنية رقمية','contracting'],['مصاعد وسلالم متحركة','contracting'],['تكييف وتبريد مركزي','contracting'],
+ ['استيراد وتصدير','trading'],['تجارة جملة وتوزيع','trading'],['توزيع سلع استهلاكية FMCG','trading'],['لوجستيات وشحن وتخليص','trading'],['مستودعات وتخزين للغير','trading'],['تجارة إلكترونية','trading'],['وكالات تجارية وامتياز','trading'],['بنوك وخدمات مالية','trading'],['تأمين','trading'],['تعليم ومدارس وجامعات','trading'],['مستشفيات ومجمعات طبية','trading'],['عيادات ومراكز أسنان وتجميل','trading'],['محاماة واستشارات مهنية','trading'],['تقنية معلومات وبرمجيات','trading'],['إعلام وتسويق وإعلان','trading'],['موارد بشرية واستقدام','trading'],['أمن وحراسة','trading'],['نظافة وخدمات مساندة','trading'],['نقل بري وأسطول','trading'],['تأجير سيارات ومعدات','trading'],['زراعة ودواجن وأسماك','trading'],['تعدين ونفط وغاز وبتروكيماويات','trading'],['جمعيات وجهات غير ربحية','trading'],['جهات حكومية وشبه حكومية','trading'],['أخرى','trading'],
+].map(x=>({name:x[0],sector:x[1]}));
+const COMPANY_SIZE_RANGES=['1–10 موظفين','11–50 موظفاً','51–200 موظف','201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'];
+const COMPANY_BRANCH_RANGES=['فرع واحد','2–5 فروع','6–10 فروع','11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'];
+function companySizeRange(v){if(COMPANY_SIZE_RANGES.includes(v))return v;if(v==='صغيرة')return COMPANY_SIZE_RANGES[1];if(v==='كبيرة / فروع متعددة')return COMPANY_SIZE_RANGES[4];return COMPANY_SIZE_RANGES[2];}
+function companyBranchesRange(v){if(COMPANY_BRANCH_RANGES.includes(v))return v;const n=parseInt(v,10);if(!n)return COMPANY_BRANCH_RANGES[2];if(n===1)return COMPANY_BRANCH_RANGES[0];if(n<=5)return COMPANY_BRANCH_RANGES[1];if(n<=10)return COMPANY_BRANCH_RANGES[2];if(n<=25)return COMPANY_BRANCH_RANGES[3];if(n<=50)return COMPANY_BRANCH_RANGES[4];if(n<=100)return COMPANY_BRANCH_RANGES[5];return COMPANY_BRANCH_RANGES[6];}
+function companyIndustryLabel(c){return (c&&c.industry)||companySector(c&&c.sector).name;}
+const COMPANY_SYSTEMS=['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','Zoho Books','QuickBooks','Xero','Sage','ERPNext','دفترة Daftra','قيود Qoyod','وافق Wafeq','SMACC','الأمين','InfoSoft','Falcon','Foodics','POS','WMS','PMS','Material Control','CRM','HRMS','نظام رواتب','ERP تصنيع','ERP مشاريع','نظام مستخلصات','نظام نقاط بيع فروع'];
 function companySector(key){return COMPANY_SECTORS.find(x=>x.key===key)||COMPANY_SECTORS[0];}
 function companyRecommendation(company){
   const c=company||{}; const sec=companySector(c.sector);
-  const large=c.size==='كبيرة / فروع متعددة'; const small=c.size==='صغيرة';
+  const sizeRange=companySizeRange(c.size); const branchRange=companyBranchesRange(c.branches); const large=['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(sizeRange)||['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(branchRange); const small=['1–10 موظفين','11–50 موظفاً'].includes(sizeRange)&&['فرع واحد','2–5 فروع'].includes(branchRange);
   const roleKey=large?'acctMgr':small&&(sec.key==='retail'||sec.key==='trading'||sec.key==='contracting')?'fin':sec.role;
   const roleName=(EXP_ROLES.find(r=>r.key===roleKey)||{}).name||roleKey;
   const years=large?'5 سنوات':small?'3 سنوات':'5 سنوات';
   const team=large?'5–10':small?'لا فريق':'2–4';
   const systems=(c.systems&&c.systems.length?c.systems:sec.systems);
   return {sector:sec,roleKey,roleName,altRoles:sec.alt,years,team,systems,skills:sec.skills,risks:sec.risks,
-    profileText:roleName+' بخبرة '+years+' في '+sec.name+'، يجيد '+sec.skills.slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
-    weighting:'ترجيح الاختبار لقطاع '+sec.name+': سيناريوهات القطاع 20% (4 من 20)، سلاسل عمق الدور 40%، مهام عملية رقمية 10%، فخاخ واتساق 20%، دور أدنى 10%.'};
+    profileText:roleName+' بخبرة '+years+' في '+companyIndustryLabel(c)+'، يجيد '+sec.skills.slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
+    weighting:'ترجيح الاختبار لقطاع '+companyIndustryLabel(c)+': سيناريوهات القطاع 20% (4 من 20)، سلاسل عمق الدور 40%، مهام عملية رقمية 10%، فخاخ واتساق 20%، دور أدنى 10%.'};
 }
 function expSectorQuestions(sectorKey,profile){
   const eg=profile&&profile.country==='مصر'; const cur=eg?' جنيه':' ريال'; const M=n=>Math.round(n).toLocaleString('en-US')+cur;
@@ -1839,7 +1881,7 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
   const sectorPct=sectorAnswers.length?Math.round(sectorAnswers.filter(x=>x.correct).length/sectorAnswers.length*100):0;
   const roleScore=roleKey===rec.roleKey?100:rec.altRoles.includes(roleKey)?70:40;
   const systems=company.systems||[];
-  const erpScore=systems.includes(profile.erp)||company.erp===profile.erp?100:systems.includes('Excel')?60:35;
+  const erpScore=systems.includes(profile.erp)||company.erp===profile.erp?100:35;
   const fit=Math.round(sectorPct*0.35+overall*0.30+practical*0.15+consistency*0.10+roleScore*0.05+erpScore*0.05);
   const label=fit>=75?'مناسب جداً لقطاع الشركة':fit>=60?'مناسب مع تدريب قطاعي محدد':fit>=45?'ملاءمة محدودة لقطاع الشركة':'غير مناسب لقطاع الشركة بهذا القياس';
   const reasons=[]; const gaps=[];
@@ -1864,8 +1906,21 @@ function buildExpQuestions(roleKey,profile){
   const cons=expConsistency(profile);
   let qs=[].concat(chainA,[traps[0],singles[0],expPractical(roleKey,ctx)],chainB,[cons[0],singles[1],lower[0],traps[1],singles[2],expPractical2(roleKey,ctx),cons[1],lower[1],singles[3]]).slice(0,20);
   if(profile && profile.country==='مصر'){ let ei=0; qs=qs.map(q=>{ if(/ZATCA|السعودية|11,500|1\.15|15%/.test(q.topic+' '+q.q+' '+q.why) && ei<EXP_EGYPT_QS.length){ const t=EXP_EGYPT_QS[ei++]; return expMk(t,q.kind,q.timeLimit,q.chainId,q.chainLevel); } return q; }); };
+  // Manager criteria: selected systems are asked about; unselected systems/topics never appear.
+  const crit=expCriteria(profile);
+  const extraSystems=crit.systems.filter(x=>x!==(cons[0].criteriaSystem||'')).slice(0,8);
+  extraSystems.forEach(sys=>{let i=qs.findIndex(q=>q.kind==='trap');if(i<0)i=qs.findIndex(q=>q.kind==='lower');if(i<0)i=qs.findIndex(q=>q.kind==='scenario'&&!q.sectorTopic);if(i<0)i=qs.findIndex(q=>q.kind==='scenario');if(i>=0){const old=qs[i];qs[i]={...expSystemQuestion(sys,'consistency',40),genBand:old.genBand,band:old.band};}});
+  const replacementPool=rShuf(expGenQuestions(roleKey,profile,70,'scenario',45).concat(bank.singles.map(t=>expMk(t,'scenario',45)))).filter(q=>!expViolatesCriteria(q,crit));
+  qs=qs.map(q=>{
+    if(!expViolatesCriteria(q,crit))return q;
+    let i=replacementPool.findIndex(x=>(x.genBand||5)===(q.genBand||q.band||5));
+    if(i<0)i=0;
+    const r=replacementPool.splice(i,1)[0];
+    if(!r)return q;
+    return {...r,kind:q.kind,timeLimit:q.timeLimit,chainId:q.chainId||null,chainLevel:q.chainLevel||null,genBand:q.genBand||r.genBand,sectorTopic:false,sector:null};
+  });
   // Linked scenario: one company, its numbers carry through chains and practical tasks.
-  qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+companySector(sectorKey).name+' • '+(profile.company.size||'')+' • أنظمة: '+((profile.company.systems||[]).join(' + '))+' — و20% من الأسئلة مصممة لقطاعها.\n':'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+rMoney(ctx.sales)+'، نقدية '+rMoney(ctx.cash)+'، مخزون '+rMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+' ريالاً)، ذمم مدينة '+rMoney(ctx.rec)+'، ذمم دائنة '+rMoney(ctx.pay)+'، حرق شهري '+rMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
+  qs[0].q=(sectorKey?'ملف الشركة: '+(profile.company.name?profile.company.name+' • ':'')+companyIndustryLabel(profile.company)+' • '+companySizeRange(profile.company.size)+' • '+companyBranchesRange(profile.company.branches)+((crit.systems.length?' • معايير أنظمة مختارة: '+crit.systems.join(' + '):' • بلا أسئلة أنظمة')+' — و20% من الأسئلة مصممة لقطاعها.\n'):'')+'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة: مبيعات شهر '+rMoney(ctx.sales)+'، نقدية '+rMoney(ctx.cash)+'، مخزون '+rMoney(ctx.inv)+' ('+ctx.units.toLocaleString('en-US')+' وحدة × '+ctx.unitCost+' ريالاً)، ذمم مدينة '+rMoney(ctx.rec)+'، ذمم دائنة '+rMoney(ctx.pay)+'، حرق شهري '+rMoney(ctx.burn)+'. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها.\n'+qs[0].q;
   qs.forEach(q=>{q.scenario=ctx;});
   // Calibrated difficulty bands: same 20 questions for every claimed level (anti-gaming);
   // claimed years only change the expected threshold, never make questions easier.
@@ -2135,8 +2190,10 @@ export default function App() {
   const expAnswerLock = useRef(null);
   const [expHistory, setExpHistory] = useState([]);
   const [expRole, setExpRole] = useState('fin');
-  const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق' });
-  const [companyProfile, setCompanyProfile] = useState({ name: '', sector: 'retail', size: 'متوسطة', erp: 'Odoo', systems: ['POS', 'Excel'], branches: '', employees: '' });
+  const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: {} });
+  const [companyProfile, setCompanyProfile] = useState({ name: '', industry: 'سوبرماركت وبقالة', sector: 'retail', size: '51–200 موظف', erp: 'Odoo', systems: ['POS'], branches: '6–10 فروع' });
+  const [companyDrop, setCompanyDrop] = useState(null);
+  const [customSystem, setCustomSystem] = useState('');
   const saveCompanyProfile = (patch) => { const next = { ...companyProfile, ...patch }; setCompanyProfile(next); AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(next)); };
   const [jobSearch, setJobSearch] = useState('محاسب');
   const [compSearch, setCompSearch] = useState('');
@@ -2790,7 +2847,7 @@ export default function App() {
 
   const expLocked = !!(expTest && !expTest.done);
   const startExp = () => {
-    const profileWithCompany = { ...expProfile, company: { ...companyProfile } };
+    const profileWithCompany = { ...expProfile, criteriaSystems: expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems, company: { ...companyProfile } };
     const qs = buildExpQuestions(expRole, profileWithCompany);
     const now = Date.now();
     expAnswerLock.current = null;
@@ -2863,6 +2920,7 @@ export default function App() {
       + '\nعمق السلاسل: ' + result.depth + '% (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)'
       + '\nالاتساق الداخلي والفرضيات: ' + result.consistency + '%\nالواقعية الرقمية: ' + result.realism + '%\nالأداء العملي الرقمي: ' + result.practical + '%'
       + '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية'
+      + (result.profile ? '\n🎛️ معايير الاختبار باختيار المدير: أنظمة مختارة [' + ((result.profile.criteriaSystems || []).join(' + ') || 'لا أنظمة') + '] — غير المختار لم يُسأل عنه' : '')
       + '\n\nأنماط تحتاج انتباهاً:\n' + flagLines + '\n\nنقاط ضعف كشفها الاختبار:\n' + verifyLines
       + '\n\n⚖️ هذا التقرير هو قرار الفرز المعتمد بديلاً عن مقابلة الفرز الفنية: قبول، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض — ولا يحتاج مقابلة فنية أخرى للفصل في الكفاءة. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -2962,8 +3020,8 @@ export default function App() {
             <Text style={[styles.btnTxt, { fontSize: 19 }]}>{'＋ مرشح جديد — مقابلة ذكاء اصطناعي'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
-            <Text style={styles.cardTitle}>{'🏢 ملف شركتي — ' + (companyProfile.name || companySector(companyProfile.sector).name)}</Text>
-            <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companySector(companyProfile.sector).name + ' • ' + companyProfile.size + ' • ' + (companyProfile.systems || []).join(' + ')}</Text>
+            <Text style={styles.cardTitle}>{'🏢 ملف شركتي — ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
+            <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).join(' + ')}</Text>
             <Text style={styles.body}>{'الموظف المناسب لينا: ' + companyRecommendation(companyProfile).profileText}</Text>
           </TouchableOpacity>
           <View style={styles.grid}>
@@ -3011,7 +3069,7 @@ export default function App() {
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🎯 القياس'}</Text>
           <Text style={styles.meta}>{'قلب محاسبك: قياس، حكم، خطوة تالية واحدة.'}</Text>
-          <HubCard icon={'🏢'} title={'ملف الشركة والموظف المناسب'} sub={companySector(companyProfile.sector).name + ' • ' + companyProfile.size + ' • الاختبار يترجح لقطاع شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
+          <HubCard icon={'🏢'} title={'ملف الشركة والموظف المناسب'} sub={companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • الاختبار يترجح لقطاع شركتك'} onPress={() => setTab('company')} accent={'#4f46e5'} />
           <HubCard icon={'🤖'} title={'مرشح جديد — مقابلة ذكاء اصطناعي'} sub={'أدرج ملف سيرة المرشح ونولّد اختباراً مصمماً على ادعاءاته'} onPress={() => setTab('aiCandidate')} accent={'#7c3aed'} />
           <HubCard icon={'⏱️'} title={'التحقق من خبرة الدور'} sub={expHistory.length ? 'آخر اتساق: ' + expHistory[expHistory.length - 1].overall + '% • ' + expHistory[expHistory.length - 1].roleName : '20 سؤالاً مؤقّتاً • قبول / مشروط / رفض'} onPress={() => setTab('expVerify')} accent={'#b45309'} />
           <HubCard icon={'📊'} title={'مؤشر جاهزية الفريق'} sub={lastReady ? 'آخر جاهزية: ' + lastReady.overall + '% • ' + lastReady.date : 'تشخيص تكيفي • تقرير مدير • خطة 30 يوماً'} onPress={() => setTab('ready')} />
@@ -3064,48 +3122,84 @@ export default function App() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'🏢 ملف الشركة'}</Text>
           <Text style={styles.meta}>{'كل شركة ليها موظف ينفعها. حدد مجال شركتك وحجمها وأنظمتها، وهنوصي بالموظف المناسب ونرجّح أسئلة الاختبار لقطاعك ونحسب ملاءمة كل مرشح لشركتك في التقرير.'}</Text>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{'اسم الشركة (اختياري)'}</Text>
+            <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
+            <Text style={styles.meta}>{'الاسم هو الحاجة الوحيدة اللي بتتكتب — كل اللي بعده اختيار من قوائم.'}</Text>
             <TextInput style={styles.input} value={companyProfile.name} onChangeText={(t) => saveCompanyProfile({ name: t })} placeholder={'مثال: شركة النور للتجارة'} />
             <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'1) مجال الشركة'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {COMPANY_SECTORS.map(x => (
-                <TouchableOpacity key={x.key} style={[styles.chip, companyProfile.sector === x.key && styles.chipActive]} onPress={() => saveCompanyProfile({ sector: x.key, systems: x.systems.slice() })}>
-                  <Text style={[styles.chipTxt, companyProfile.sector === x.key && styles.chipTxtActive]}>{x.icon + ' ' + x.name}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'industry' ? null : 'industry')}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile)}</Text>
+              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'industry' ? '▲' : '▼'}</Text>
+            </TouchableOpacity>
+            {companyDrop === 'industry' && (
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
+                {COMPANY_INDUSTRIES.map(x => { const on = companyIndustryLabel(companyProfile) === x.name; return (
+                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ industry: x.name, sector: x.sector }); setCompanyDrop(null); }}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
+                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
+                  </TouchableOpacity>); })}
+              </ScrollView>
+            )}
             <Text style={[styles.body, { color: '#4f46e5', fontWeight: '700' }]}>{sec.desc}</Text>
-            <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'2) حجم الشركة'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {COMPANY_SIZES.map(v => (
-                <TouchableOpacity key={v} style={[styles.chip, companyProfile.size === v && styles.chipActive]} onPress={() => saveCompanyProfile({ size: v })}>
-                  <Text style={[styles.chipTxt, companyProfile.size === v && styles.chipTxtActive]}>{v}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ flex: 1 }}><Text style={[styles.meta, { marginTop: 12 }]}>{'عدد الفروع/المواقع'}</Text><TextInput style={styles.input} value={companyProfile.branches} onChangeText={(t) => saveCompanyProfile({ branches: t.replace(/[^0-9]/g, '') })} placeholder={'مثال: 11'} keyboardType={'numeric'} /></View>
-              <View style={{ flex: 1 }}><Text style={[styles.meta, { marginTop: 12 }]}>{'عدد الموظفين تقريباً'}</Text><TextInput style={styles.input} value={companyProfile.employees} onChangeText={(t) => saveCompanyProfile({ employees: t.replace(/[^0-9]/g, '') })} placeholder={'مثال: 120'} keyboardType={'numeric'} /></View>
-            </View>
-            <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'3) أنظمة الشركة'}</Text>
-            <Text style={styles.meta}>{'اختار كل الأنظمة المستخدمة فعلاً — هتأثر على توصية الموظف وحساب ملاءمة المرشح.'}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {COMPANY_SYSTEMS.map(v => { const on = (companyProfile.systems || []).includes(v); return (
-                <TouchableOpacity key={v} style={[styles.chip, on && styles.chipActive]} onPress={() => saveCompanyProfile({ systems: on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).concat([v]), erp: ['SAP','Oracle','Odoo','Excel'].includes(v) && !on ? v : companyProfile.erp })}>
-                  <Text style={[styles.chipTxt, on && styles.chipTxtActive]}>{(on ? '✓ ' : '') + v}</Text>
-                </TouchableOpacity>); })}
-            </View>
+            <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'2) حجم الشركة (عدد الموظفين)'}</Text>
+            <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'size' ? null : 'size')}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySizeRange(companyProfile.size)}</Text>
+              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'size' ? '▲' : '▼'}</Text>
+            </TouchableOpacity>
+            {companyDrop === 'size' && (
+              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12, padding: 6 }}>
+                {COMPANY_SIZE_RANGES.map(v => { const on = companySizeRange(companyProfile.size) === v; return (
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ size: v }); setCompanyDrop(null); }}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
+                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
+                  </TouchableOpacity>); })}
+              </View>
+            )}
+            <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'3) عدد الفروع / المواقع'}</Text>
+            <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'branches' ? null : 'branches')}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companyBranchesRange(companyProfile.branches)}</Text>
+              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'branches' ? '▲' : '▼'}</Text>
+            </TouchableOpacity>
+            {companyDrop === 'branches' && (
+              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12, padding: 6 }}>
+                {COMPANY_BRANCH_RANGES.map(v => { const on = companyBranchesRange(companyProfile.branches) === v; return (
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ branches: v }); setCompanyDrop(null); }}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
+                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
+                  </TouchableOpacity>); })}
+              </View>
+            )}
+            <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'4) أنظمة الشركة'}</Text>
+            <Text style={styles.meta}>{'اختار كل الأنظمة المستخدمة فعلاً من القائمة — وإكسل أساسي مفترض عند أي محاسب، فمش محتاج يتحط في القائمة.'}</Text>
+            <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'systems' ? null : 'systems')}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{((companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') || 'اختار أنظمة الشركة')}</Text>
+              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'systems' ? '▲' : '▼'}</Text>
+            </TouchableOpacity>
+            {companyDrop === 'systems' && (
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
+                {COMPANY_SYSTEMS.concat((companyProfile.systems || []).filter(x => x !== 'Excel' && !COMPANY_SYSTEMS.includes(x))).map(v => { const on = (companyProfile.systems || []).includes(v); return (
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => saveCompanyProfile({ systems: (on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).filter(x => x !== 'Excel').concat([v])), erp: !on && ['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','ERPNext'].includes(v) ? v : companyProfile.erp })}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
+                    <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{on ? '✓' : '○'}</Text>
+                  </TouchableOpacity>); })}
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 6 }}>
+                  <TextInput style={[styles.input, { flex: 1, marginTop: 0 }]} value={customSystem} onChangeText={setCustomSystem} placeholder={'نظام تاني مش في القائمة؟ اكتبه هنا'} />
+                  <TouchableOpacity style={[styles.btn, { marginTop: 0, paddingHorizontal: 18, backgroundColor: '#4f46e5' }]} onPress={() => { const v = customSystem.trim(); if (v && v.toLowerCase() !== 'excel') saveCompanyProfile({ systems: Array.from(new Set((companyProfile.systems || []).filter(x => x !== 'Excel').concat([v]))) }); setCustomSystem(''); }}>
+                    <Text style={styles.btnTxt}>{'＋ إضافة'}</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            )}
           </View>
           <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
             <Text style={styles.cardTitle}>{'🎯 الموظف المناسب لشركتك'}</Text>
             <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#c7d2fe' : '#3730a3', marginTop: 8 }}>{rec.roleName + ' • خبرة ' + rec.years + (rec.team !== 'لا فريق' ? ' • فريق ' + rec.team : '')}</Text>
             <Text style={styles.body}>{rec.profileText}</Text>
-            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في ' + sec.name}</Text>
+            <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في ' + companyIndustryLabel(companyProfile)}</Text>
             {rec.skills.map((x, i) => <Text key={i} style={styles.body}>{'• ' + x}</Text>)}
             <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مخاطر القطاع اللي الاختبار بيركز عليها'}</Text>
             {rec.risks.map((x, i) => <Text key={i} style={styles.body}>{'⚠️ ' + x}</Text>)}
             <Text style={[styles.body, { fontWeight: '800', color: '#4f46e5' }]}>{rec.weighting}</Text>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: companyProfile.size, team: rec.team, erp: ['SAP','Oracle','Odoo','Excel'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: ['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(companySizeRange(companyProfile.size)) || ['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(companyBranchesRange(companyProfile.branches)) ? 'كبيرة / فروع متعددة' : ['1–10 موظفين','11–50 موظفاً'].includes(companySizeRange(companyProfile.size)) ? 'صغيرة' : 'متوسطة', team: rec.team, erp: ['SAP','Oracle','Odoo'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
               <Text style={styles.btnTxt}>{'⏱️ اختبر مرشحاً بترجيح قطاع شركتي'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('aiCandidate')}><Text style={styles.btnGhostTxt}>{'🤖 مرشح جديد بسيرته الذاتية'}</Text></TouchableOpacity>
@@ -3328,8 +3422,8 @@ export default function App() {
                 <Text style={styles.body}>{'نفس الـ20 سؤالاً للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. سنواتك المدّعاة تغيّر فقط حد النجاح المتوقع: سنة واحدة 35%، 3 سنوات 48%، 5 سنوات 62%، 10 سنوات 78% (والمديرون أعلى قليلاً). الأسئلة نفسها مصنفة درجات: أساسيات سنة، تطبيق 3 سنوات، حكم وفرضيات خاطئة 5 سنوات، وقرارات جوهرية وحوكمة 10 سنوات. النتيجة تقدّر نطاق خبرتك الفعلي وتقارنه بالمدّعى، وهي نطاق تقريبي لا عدد سنوات دقيق.'}</Text>
               </View>
               <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]} onPress={() => setTab('company')}>
-                <Text style={styles.cardTitle}>{'🏢 الاختبار مترجح لشركتك: ' + (companyProfile.name || companySector(companyProfile.sector).name)}</Text>
-                <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companySector(companyProfile.sector).name + ' • ' + companyProfile.size + ' • ' + (companyProfile.systems || []).join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
+                <Text style={styles.cardTitle}>{'🏢 الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
+                <Text style={styles.meta}>{companySector(companyProfile.sector).icon + ' ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).join(' + ') + ' — دوس لتعديل ملف الشركة'}</Text>
                 <Text style={styles.body}>{companyRecommendation(companyProfile).weighting}</Text>
               </TouchableOpacity>
               <View style={styles.card}>
@@ -3383,6 +3477,23 @@ export default function App() {
                     </TouchableOpacity>
                   ))}
                 </View>
+                <Text style={[styles.cardTitle, { marginTop: 18 }]}>{'6) معايير الاختبار — المدير يختار'}</Text>
+                <Text style={styles.meta}>{'شغّل المعيار فيُسأل عنه المرشح، واقفله فلن يظهر عنه أي سؤال. مثال: Odoo شغال يعني سؤال Odoo، مقفول يعني مستحيل ييجي سؤال Odoo. الافتراضي أنظمة شركتك من ملف الشركة.'}</Text>
+                <Text style={[styles.meta, { fontWeight: '800', marginTop: 8 }]}>{'الأنظمة'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {Array.from(new Set(COMPANY_SYSTEMS.concat((companyProfile.systems || []).filter(x => x !== 'Excel')))).map(v => { const selected = expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems; const on = selected.includes(v); return (
+                    <TouchableOpacity key={v} style={[styles.chip, on && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, criteriaSystems: on ? selected.filter(x => x !== v) : selected.concat([v]) })}>
+                      <Text style={[styles.chipTxt, on && styles.chipTxtActive]}>{(on ? '🟢 ' : '⚪ ') + v}</Text>
+                    </TouchableOpacity>); })}
+                </View>
+                <Text style={[styles.meta, { fontWeight: '800', marginTop: 12 }]}>{'الموضوعات'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {EXP_CRITERIA_TOPICS.map(t => { const on = !(expProfile.criteriaTopics && expProfile.criteriaTopics[t.key] === false); return (
+                    <TouchableOpacity key={t.key} style={[styles.chip, on && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, criteriaTopics: { ...(expProfile.criteriaTopics || {}), [t.key]: !on } })}>
+                      <Text style={[styles.chipTxt, on && styles.chipTxtActive]}>{(on ? '🟢 ' : '⚪ ') + t.name}</Text>
+                    </TouchableOpacity>); })}
+                </View>
+                <Text style={[styles.body, { color: '#4f46e5', fontWeight: '800' }]}>{'المختار الآن: ' + (((expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).join(' + ')) || 'لا أنظمة — الاختبار بلا أسئلة أنظمة')}</Text>
               </View>
               {expHistory.length > 0 && (
                 <View style={styles.card}>
