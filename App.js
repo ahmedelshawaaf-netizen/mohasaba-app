@@ -11,6 +11,8 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 // versa. Session/user keys are namespaced too: a guest has no session, so
 // server/AI calls fail closed to local mode.
 const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registration + email code only.
+const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
+const COMPANY_CREATION_DISABLED_MSG = 'إنشاء الشركات متوقف مؤقتاً بقرار الإدارة حتى اكتمال مراجعة الأمان وعزل الشركات. حسابك وبياناتك الحالية كما هي، ولن يتم إنشاء شركة جديدة الآن.';
 const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
 const AsyncStorage = {
   getItem: (k) => RawAsyncStorage.getItem(guestKey(k)),
@@ -223,7 +225,7 @@ function buildRestPath(table, query) {
   const qs = params.toString();
   return '/' + table + (qs ? '?' + qs : '');
 }
-const RPC_NAMES = new Set(['accept_invite', 'create_company', 'create_invite', 'revoke_invite', 'request_upgrade']);
+const RPC_NAMES = new Set(['accept_invite', 'create_invite', 'revoke_invite', 'request_upgrade']); // create_company intentionally absent while creation is disabled
 function validateRpcArgs(name, args) {
   if (!RPC_NAMES.has(name) || !args || typeof args !== 'object' || Array.isArray(args)) throw invalidInput('rpc-not-allowed');
   const keys = Object.keys(args).sort().join(',');
@@ -231,11 +233,6 @@ function validateRpcArgs(name, args) {
     const token = boundedText(args.p_token, 128, false);
     if (keys !== 'p_token' || !token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) throw invalidInput('rpc-args-invalid');
     return { p_token: token };
-  }
-  if (name === 'create_company') {
-    const nameText = boundedText(args.p_name, 120, false);
-    if (keys !== 'p_name' || !nameText) throw invalidInput('rpc-args-invalid');
-    return { p_name: nameText };
   }
   if (name === 'create_invite') {
     const label = args.p_label == null ? null : boundedText(args.p_label, 120, true);
@@ -9764,6 +9761,7 @@ export default function App() {
     acceptJoinToken(pendingJoin.token);
   }, [user && user.id, pendingJoin && pendingJoin.token]);
   const createMyCompany = async () => {
+    if (COMPANY_CREATION_DISABLED) { setCompanyMsg(COMPANY_CREATION_DISABLED_MSG); return null; }
     if (!user || user.developer) { setCompanyMsg('نسخة المطوّر محلية فقط — إنشاء الشركة على الخادم بيتم من حساب مسجل عادي.'); return null; }
     setCompanyBusy(true);
     try {
@@ -9863,8 +9861,8 @@ export default function App() {
     if (managerUnlocked) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
     requireManagerPin(() => {
       setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab);
-      // First manager entry with no server company yet: create it (trial).
-      if (companyCtx.status === 'none' && !pendingJoin) createMyCompany();
+      // Company creation is temporarily disabled for everyone; entering the
+      // manager area must never auto-create a company.
     });
   };
   const allowCandidateRetest = (h, id) => requireManagerPin(() => {
@@ -12057,14 +12055,14 @@ export default function App() {
               <View style={[styles.card, { borderWidth: 2, borderColor: '#d97706' }]}>
                 <Text style={styles.cardTitle}>{'الوضع المحلي الحالي — بصراحة'}</Text>
                 <Text style={styles.body}>{user && user.developer ? 'دي نسخة المطوّر المحلية: مفيش عضوية خادم ولا اشتراك، والدور شغال برقم المدير على الجهاز ده بس.' : 'جداول الشركات والأدوار لسه ما اتطبقتش على الخادم (أو مفيش اتصال)، فالبرنامج شغال بالوضع الحالي: دور محلي ورقم مدير سري على جهازك، وبياناتك بتتزامن تحت حسابك إنت بس. أول ما تتفعل جداول الخادم، دورك هييجي من عضويتك في شركتك بدل الرقم السري، من غير ما تعمل حاجة.'}</Text>
-                {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={async () => { const ctx = await loadCompanyContext(); if (ctx && ctx.status === 'none') createMyCompany(); else if (ctx && ctx.status === 'local') setCompanyMsg('لسه الوضع المحلي — جداول الشركات ما اتفعلتش على الخادم بعد.'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري المراجعة…' : 'راجع الخادم وأنشئ شركتي لو متاح'}</Text></TouchableOpacity>}
+                {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={async () => { const ctx = await loadCompanyContext(); if (ctx && ctx.status === 'none') setCompanyMsg(COMPANY_CREATION_DISABLED_MSG); else if (ctx && ctx.status === 'local') setCompanyMsg('لسه الوضع المحلي — جداول الشركات ما اتفعلتش على الخادم بعد.'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري المراجعة…' : 'راجع حالة عضويتي على الخادم'}</Text></TouchableOpacity>}
               </View>
             )}
             {companyCtx.status === 'none' && (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'لسه ما عندكش شركة على الخادم'}</Text>
-                <Text style={styles.body}>{'لو إنت مدير أو صاحب عمل: أنشئ شركتك وهتبقى مديرها وتبدأ فترة تجريبية مجانية (14 يوماً، 20 مقعداً للفريق). لو إنت موظف أو مرشح: ما تنشئش شركة — اطلب رابط دعوة من مديرك وافتحه، وهتنضم لشركته بدورك مجاناً.'}</Text>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={createMyCompany} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري الإنشاء…' : 'أنشئ شركتي — أنا المدير'}</Text></TouchableOpacity>
+                <Text style={styles.body}>{COMPANY_CREATION_DISABLED_MSG + ' لو إنت موظف أو مرشح وعندك دعوة قائمة، افتح رابط الدعوة من مديرك؛ إغلاق الإنشاء لا يلغي حسابك أو عضوية قائمة.'}</Text>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#94a3b8', opacity: 0.75 }]} disabled accessibilityRole='button' accessibilityState={{ disabled: true }}><Text style={styles.btnTxt}>{'إنشاء الشركات متوقف مؤقتاً'}</Text></TouchableOpacity>
               </View>
             )}
             {companyCtx.status === 'server' && companyCtx.company && (
