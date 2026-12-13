@@ -270,7 +270,7 @@ const PRIVACY_SECTIONS = [
 ];
 const TERMS_SECTIONS = [
   ['طبيعة الخدمة', 'محاسبك أداة قياس تشخيصي وتطوير مهني للمحاسبين والمديرين: قياس جاهزية، محاكاة مقابلات، تحقق من الخبرة بأسئلة مؤقتة، مسار تعليمي ومراجعة CMA بالعربية. الخدمة حالياً في مرحلة تجريبية مغلقة ومجانية، ولسه مش منتجاً نهائياً للبيع أو الاعتماد الكامل.'],
-  ['الحساب والتسجيل', 'تقدر تدخل كضيف من غير تسجيل وتشوف البرنامج كاملاً؛ بيانات الضيف محلية معزولة على الجهاز ولا تتزامن، وربط شركة حقيقية على الخادم يحتاج تسجيلاً. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
+  ['الحساب والتسجيل', 'تقدر تدخل كضيف من غير تسجيل وتشوف البرنامج كاملاً؛ بيانات الضيف محلية معزولة على الجهاز ولا تتزامن، وربط شركة حقيقية على الخادم يحتاج تسجيلاً. التجربة والتخطي بلا تأكيد؛ التأكيد بطريقة واحدة (بريد أو تليفون، كود 6 أرقام) مطلوب فقط لربط حسابك بالخادم وشركة حقيقية والمزامنة. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
   ['الاستخدام المقبول', 'ممنوع الغش في الاختبارات المؤقتة أو محاولة استخراج بنك الأسئلة ومفاتيح الإجابة أو تجاوز قفل الاختبار ورقم المدير. ممنوع رفع سير ذاتية حقيقية في المرحلة التجريبية الحالية (سيرة وهمية للتجربة فقط) كما هو موضح في سياسة الخصوصية. ممنوع استخدام البرنامج بما يخالف القانون أو يضر بغيرك.'],
   ['حدود النتائج والقرارات', 'الدرجات والأحكام الصادرة (قبول/مشروط/رفض) فرز تشخيصي بحدود غير معايرة ميدانياً بعد، وقد تتأثر بظروف جلسة واحدة وضغط الوقت. لا يجوز الاعتماد عليها وحدها في قرار توظيف أو فصل أو تقييم مصيري، وإدارة محاسبك غير مسؤولة عن قرارات تُبنى على نتيجة واحدة دون تحقق بشري مستقل.'],
   ['المحتوى التعليمي', 'الدروس والأسئلة مكتوبة بأسلوبنا للتعلم والمراجعة، ومش بديل عن الكتب الرسمية وبنوك أسئلة الجهات المانحة للشهادات (زي CMA). اجتهدنا في الدقة، لكن المحتوى قد يحتوي أخطاء، والمرجع النهائي هو المصادر الرسمية والمعايير المنشورة.'],
@@ -8019,6 +8019,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [guestMode, setGuestMode] = useState(false); // تخطي التسجيل: البرنامج كاملاً في مساحة ضيف محلية معزولة
+  const [trialIdentity, setTrialIdentity] = useState(null); // حساب تجربة محلي غير مؤكد: دخول فوري، والتأكيد لاحقاً لربط الخادم فقط
   const [authMode, setAuthMode] = useState('register'); // 'register' | 'login'
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -8329,13 +8330,13 @@ export default function App() {
       // v71 company join link (#join=TOKEN): remember until after login,
       // then accept_invite joins that company with that role server-side.
       const joinToken = joinTokenFromUrl();
-      if (joinToken) { stripJoinFromUrl(); const pj = { token: joinToken, openedAt: new Date().toISOString() }; setPendingJoin(pj); try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} }
+      if (joinToken) { stripJoinFromUrl(); const pj = { token: joinToken, openedAt: new Date().toISOString() }; setPendingJoin(pj); try { await RawAsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} }
       else { try { const jv = await AsyncStorage.getItem('mohasabaPendingJoin'); const pj = jv ? JSON.parse(jv) : null; if (pj && pj.token) setPendingJoin(pj); } catch (e) {} }
     })();
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
-  useEffect(() => { if (guestMode && !user && (pendingInvite || pendingJoin)) { setGuestMode(false); setSearchOpen(false); setTab('login'); } }, [guestMode, user, pendingInvite, pendingJoin]);
+  useEffect(() => { if (guestMode && !user && (pendingInvite || pendingJoin)) { GUEST_STORAGE = false; setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setSearchOpen(false); setTab('login'); } }, [guestMode, user, pendingInvite, pendingJoin]);
   useEffect(() => { if (authReady && !user && !guestMode && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, guestMode, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
   useEffect(() => { if (user && !user.developer && !pendingInvite && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
@@ -8354,20 +8355,35 @@ export default function App() {
   const dataKey = (key) => key; // guest namespacing happens in the AsyncStorage wrapper
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.addEventListener) return undefined;
-    const onHash = async () => { const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); if (inv) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } if (jt) { stripJoinFromUrl(); const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } };
+    const onHash = async () => { const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); if (inv) { stripInviteFromUrl(); try { await RawAsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } if (jt) { stripJoinFromUrl(); const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } };
     window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const saveSettings = (patch) => { const safePatch = { ...patch }; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections, role: appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
-  const enterGuest = async () => { if (!authReady) return;
+  const enterGuest = async (trial = null) => { if (!authReady) return;
     let storedPending = false; try { const pv = await RawAsyncStorage.multiGet(['mohasabaPendingInvite','mohasabaPendingJoin']); storedPending = pv.some(([,v]) => !!v); } catch (e) {}
     if (pendingInvite || pendingJoin || storedPending) { Alert.alert('رابط شركة', 'رابط الشركة الحقيقية يحتاج تسجيل حسابك أولاً عشان بيانات شركتك تفضل محمية. التخطي بيفتح البرنامج كاملاً في مساحة ضيف محلية من غير رابط شركة.'); setTab('login'); return; }
     // Full app as guest, inside the isolated guest namespace only.
+    // A different trial identity (or plain guest after a trial) must never
+    // inherit the previous guest's company/team/results on this device.
+    try {
+      const prevRaw = await RawAsyncStorage.getItem('mohasabaGuest:mohasabaTrialIdentity');
+      const prev = prevRaw ? JSON.parse(prevRaw) : null;
+      const prevKey = prev ? String(prev.email || prev.phone || '').toLowerCase() : '';
+      const nextKey = trial ? String(trial.email || trial.phone || '').toLowerCase() : '';
+      if (prevKey !== nextKey) {
+        const all = await RawAsyncStorage.getAllKeys();
+        const guestKeys = all.filter(k => String(k).startsWith('mohasabaGuest:'));
+        if (guestKeys.length) await RawAsyncStorage.multiRemove(guestKeys);
+      }
+    } catch (e) {}
     GUEST_STORAGE = true;
     setDone({}); setFavs({}); setMistakes([]); setEngSaved(null); setEngLast(null);
     setExpTest(null); setReadyTest(null); setIntTest(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
-    setTeamRoster([]); setTeamResults([]); setCalibRegister([]); setExpenses([]); setCoachAi({}); setCoachPractice(null);
+    setTeamRoster([]); setTeamResults([]); setCalibRegister([]); setExpenses([]); setCoachAi({}); setCoachPractice(null); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink(''); setOtpStep(false);
     setCompanyCtx({ status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] });
-    setLoginName(''); setLoginEmail(''); setLoginPhone(''); setOtpCode(''); setOtpMsg('');
+    setTrialIdentity(trial || null);
+    setLoginName(trial && trial.name ? trial.name : ''); setLoginEmail(trial && trial.email ? trial.email : ''); setLoginPhone(trial && trial.phone ? trial.phone : ''); setOtpCode(''); setOtpMsg('');
+    if (trial) { try { await AsyncStorage.setItem('mohasabaTrialIdentity', JSON.stringify(trial)); } catch (e) {} }
     setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
     setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiSource('');
     try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
@@ -8375,7 +8391,7 @@ export default function App() {
     setManagerUnlocked(true); setCandidateCvMode(false); setAppRole('manager'); setExtraSections(true);
     setSearchOpen(false); setGuestMode(true); setTab('home');
   };
-  const exitGuest = () => { GUEST_STORAGE = false; setGuestMode(false); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setTab('welcome'); };
+  const exitGuest = () => { GUEST_STORAGE = false; setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setOtpStep(false); setOtpCode(''); setOtpMsg(''); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink(''); setTab('welcome'); };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
     try {
@@ -8487,7 +8503,8 @@ export default function App() {
             }
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
-        try { await AsyncStorage.multiRemove(USER_DATA_KEYS.concat(GUEST_LEARNING_KEYS.map(k => 'mohasabaGuest:' + k), ['mohasabaGuest:mohasabaSettings', SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
+        try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
+        GUEST_STORAGE = false; setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
         setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
@@ -9491,7 +9508,7 @@ export default function App() {
     companyLoadRef.current = user.id;
     loadCompanyContext();
   }, [user && user.id]);
-  const clearPendingJoin = async () => { setPendingJoin(null); joinAcceptRef.current = ''; try { await AsyncStorage.removeItem('mohasabaPendingJoin'); } catch (e) {} };
+  const clearPendingJoin = async () => { setPendingJoin(null); joinAcceptRef.current = ''; try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} };
   const acceptJoinToken = async (token) => {
     setCompanyBusy(true);
     try {
@@ -11424,7 +11441,7 @@ export default function App() {
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التعلّم'}</Text>
-          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{'وضع الضيف — البرنامج كاملاً'}</Text><Text style={styles.body}>{'إنت شايف البرنامج كاملاً من غير تسجيل. بياناتك محفوظة على الجهاز ده في مساحة ضيف معزولة ولا تتزامن؛ سجل حسابك لربط شركة حقيقية على الخادم وحفظ بياناتك.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
+          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{trialIdentity ? 'حساب تجربة — البرنامج كاملاً من غير تأكيد' : 'وضع الضيف — البرنامج كاملاً'}</Text><Text style={styles.body}>{(trialIdentity ? ('دخلت فوراً للتجربة' + (trialIdentity.name ? ' يا ' + trialIdentity.name : '') + ' من غير تأكيد إيميل. ') : 'إنت شايف البرنامج كاملاً من غير تسجيل. ') + 'بياناتك محفوظة على الجهاز ده في مساحة معزولة ولا تتزامن؛ أكد إيميلك لاحقاً فقط لو عاوز تربط شركة حقيقية على الخادم؛ بيانات التجربة المحلية لا تنتقل تلقائياً لحسابك المؤكد.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{trialIdentity ? 'تأكيد الإيميل وربط الخادم' : 'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
           <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
@@ -11641,7 +11658,7 @@ export default function App() {
 
         {tab === 'welcome' && (
           <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 18, paddingVertical: 32, marginTop: 8, overflow: 'hidden' }}>
-            <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => enterGuest()} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
             <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
             <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
             <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
@@ -11681,7 +11698,7 @@ export default function App() {
 
         {tab === 'login' && (
           <View>
-            {!user && <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
+            {!user && <TouchableOpacity onPress={() => enterGuest()} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
             <Text style={styles.q}>{authMode === 'register' ? (lang === 'ar' ? ' إنشاء حساب جديد' : ' Create account') : (lang === 'ar' ? ' تسجيل الدخول' : ' Sign in')}</Text>
             {user ? (
               <View style={styles.card}>
@@ -11715,16 +11732,21 @@ export default function App() {
                     // The chosen method just verified, even if confirmed_at lags in the payload.
                     if (authMethod === 'email') u.emailVerified = true; else u.phoneVerified = true;
                     GUEST_STORAGE = false; let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
-                    await ensureDataOwner(u.id, prevLocal);
+                    const ownerOk = await ensureDataOwner(u.id, prevLocal);
+                    if (!ownerOk) throw new Error('data-owner-clear-failed');
                     await loadAccountState();
                     await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-                    setGuestMode(false); setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
+                    setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
                   } catch (e) {
                     setOtpMsg(lang === 'ar' ? 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد وحاول تاني.' : 'Wrong or expired code — request a new one and try again.');
                   } finally { setOtpBusy(false); }
                 }}>
                   <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : (lang === 'ar' ? 'تأكيد الكود والدخول' : 'Verify code and enter')}</Text>
                 </TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} disabled={otpBusy} onPress={() => enterGuest({ name: loginName.trim(), email: authMethod === 'email' ? loginEmail.trim().toLowerCase() : '', phone: authMethod === 'phone' ? normalizePhone(loginPhone) : '', verified: false })} accessibilityRole='button'>
+                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'أكمل التجربة الآن من غير تأكيد' : 'Continue the trial now without verification'}</Text>
+                </TouchableOpacity>
+                <Text style={styles.meta}>{lang === 'ar' ? 'مش لازم تستنى الكود عشان تشوف البرنامج. التأكيد مطلوب بس لربط الخادم وشركة حقيقية والمزامنة.' : 'You do not need to wait for the code to see the app. Verification is only for server/company linking and sync.'}</Text>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
                   const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
                   setOtpBusy(true); setOtpMsg('');
@@ -11740,7 +11762,7 @@ export default function App() {
               </View>
             ) : (
               <View style={styles.card}>
-                <Text style={styles.meta}>{lang === 'ar' ? 'تقدر تتخطى وتشوف البرنامج كاملاً كضيف من غير تسجيل — بياناتك محلية معزولة على الجهاز. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Skip and see the full app as a guest — your data stays local and isolated on this device. Choose ONE verification method: email or phone, not both.'}</Text>
+                <Text style={styles.meta}>{lang === 'ar' ? 'التجربة فورية: تقدر تتخطى أو تنشئ حساب تجربة وتشوف البرنامج كاملاً من غير تأكيد إيميل. التأكيد اختياري دلوقتي، ومطلوب بس لربط الخادم وشركة حقيقية والمزامنة — وبيكون بطريقة واحدة: إيميل أو تليفون.' : 'Instant trial: skip or create a trial account and see the full app without email verification. Verification is optional now, only for server/company linking and sync.'}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                   <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => setAuthMode('register')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{lang === 'ar' ? 'حساب جديد' : 'New account'}</Text></TouchableOpacity>
                   <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => setAuthMode('login')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{lang === 'ar' ? 'عندي حساب' : 'I have an account'}</Text></TouchableOpacity>
@@ -11762,10 +11784,17 @@ export default function App() {
                   <TextInput style={styles.input} value={loginPhone} onChangeText={setLoginPhone} placeholder="+9665xxxxxxxx" keyboardType="phone-pad" autoComplete="tel" />
                 </>)}
                 {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
                   const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
                   const identifierOk = authMethod === 'phone' ? /^\+\d{10,15}$/.test(identifier) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
-                  if (!identifierOk || (authMode === 'register' && !loginName.trim())) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع البيانات: الاسم ورقم تليفون صحيح بكود الدولة.' : 'Check your details: name and a valid phone with country code.') : (lang === 'ar' ? 'راجع البيانات: الاسم وإيميل صحيح.' : 'Check your details: name and a valid email.')); return; }
+                  if (authMode === 'register') {
+                    if (!identifierOk || !loginName.trim()) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع البيانات: الاسم ورقم تليفون صحيح بكود الدولة.' : 'Check your details: name and a valid phone with country code.') : (lang === 'ar' ? 'راجع البيانات: الاسم وإيميل صحيح.' : 'Check your details: name and a valid email.')); return; }
+                    // Instant trial: no OTP is sent and nothing blocks entry.
+                    // Verification stays available later for server/company/sync.
+                    await enterGuest({ name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '', verified: false });
+                    return;
+                  }
+                  if (!identifierOk) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع رقم التليفون بكود الدولة.' : 'Check your phone with country code.') : (lang === 'ar' ? 'راجع الإيميل.' : 'Check your email.')); return; }
                   setOtpBusy(true); setOtpMsg('');
                   try {
                     await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() });
@@ -11774,8 +11803,20 @@ export default function App() {
                     setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'ما قدرناش نبعت كود الرسالة دلوقتي — راجع الرقم أو جرّب التأكيد بالإيميل.' : 'Could not send the SMS code now — check the number or try email verification.') : (lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — راجع الإيميل واستنى دقيقة وحاول تاني.' : 'Could not send the code now — check the email, wait a minute and retry.'));
                   } finally { setOtpBusy(false); }
                 }}>
-                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : authMethod === 'phone' ? (lang === 'ar' ? 'ابعت كود التأكيد على رقمي' : 'Text me the confirmation code') : (lang === 'ar' ? 'ابعت كود التأكيد على إيميلي' : 'Email me the confirmation code')}</Text>
+                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : authMode === 'register' ? (lang === 'ar' ? 'ابدأ التجربة فوراً — من غير تأكيد إيميل' : 'Start the trial now — no email verification') : authMethod === 'phone' ? (lang === 'ar' ? 'ابعت كود الدخول على رقمي' : 'Text me the sign-in code') : (lang === 'ar' ? 'ابعت كود الدخول على إيميلي' : 'Email me the sign-in code')}</Text>
                 </TouchableOpacity>
+                {authMode === 'register' && (
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
+                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
+                  const identifierOk = authMethod === 'phone' ? /^\+\d{10,15}$/.test(identifier) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+                  if (!identifierOk || !loginName.trim()) { setOtpMsg(lang === 'ar' ? 'راجع الاسم وبيانات التأكيد الأول.' : 'Check your name and verification details first.'); return; }
+                  setOtpBusy(true); setOtpMsg('');
+                  try { await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() }); setOtpCode(''); setOtpStep(true); }
+                  catch (e) { setOtpMsg(lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — تقدر تبدأ التجربة فوراً وتأكد لاحقاً.' : 'Could not send the code now — start the trial now and verify later.'); }
+                  finally { setOtpBusy(false); }
+                }}>
+                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'تأكيد الإيميل الآن وربط الخادم (اختياري)' : 'Verify now and link the server (optional)'}</Text>
+                </TouchableOpacity>)}
               </View>
             )}
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 16, flexWrap: 'wrap' }}>
