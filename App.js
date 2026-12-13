@@ -254,7 +254,8 @@ async function supabaseAuth(path, opts) {
   if (!AUTH_PATHS.has(path)) throw invalidInput('auth-path-not-allowed');
   const o = opts || {};
   if (o.body !== undefined && JSON.stringify(o.body).length > 8192) throw invalidInput('auth-body-too-large');
-  const res = await fetch(SUPABASE_URL + '/auth/v1' + path, {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null; const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+  let res; try { res = await fetch(SUPABASE_URL + '/auth/v1' + path, {
     method: o.method || 'POST',
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -262,7 +263,8 @@ async function supabaseAuth(path, opts) {
       ...(o.token ? { Authorization: 'Bearer ' + o.token } : {}),
     },
     ...(o.body !== undefined ? { body: JSON.stringify(o.body) } : {}),
-  });
+    ...(controller ? { signal: controller.signal } : {}),
+  }); } finally { if (timer) clearTimeout(timer); }
   let data = null;
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) {
@@ -285,7 +287,7 @@ const sendSupabaseOtp = (method, identifier, meta) => {
   const name = meta && meta.name != null ? boundedText(meta.name, 120, true) : '';
   if (!id || name === null) return Promise.reject(invalidInput('auth-identifier-invalid'));
   const data = name ? { name } : {};
-  return supabaseAuth('/otp', { body: method === 'phone' ? { phone: id, create_user: true, data } : { email: id, create_user: true, data } });
+  const createUser = !meta || meta.createUser !== false; return supabaseAuth('/otp', { body: method === 'phone' ? { phone: id, create_user: createUser, data } : { email: id, create_user: createUser, data } });
 };
 const verifySupabaseOtp = (method, identifier, token) => {
   const id = validAuthIdentifier(method, identifier);
@@ -8560,7 +8562,7 @@ export default function App() {
     if (isResend && waitSec > 0) { setOtpMsg('استنى ' + waitSec + ' ثانية قبل طلب كود جديد. الكود اللي وصلك لسه شغال.'); return false; }
     setOtpBusy(true); setOtpMsg('');
     try {
-      await sendSupabaseOtp('email', email, { name: loginName.trim() });
+      await sendSupabaseOtp('email', email, { name: loginName.trim(), createUser: authMode === 'register' });
       const sentAt = Date.now();
       setAuthMethod('email'); setLoginEmail(email); setOtpCode(''); setOtpAttempts(0); setOtpSentAt(sentAt); setOtpNow(sentAt); setOtpStep(true); setTab('login');
       await savePendingEmailCode({ name: loginName.trim(), email, mode: authMode, sentAt, attempts: 0 });
@@ -8568,13 +8570,13 @@ export default function App() {
       return true;
     } catch (e) {
       const rate = e && (e.status === 429 || /rate|too many|seconds/i.test(String(e.message || '')));
-      setOtpMsg(rate ? 'طلبت أكواد كتير في وقت قصير. استنى دقيقة، وبعدين دوس «ابعت كود جديد». لو وصلك كود قبل كده جرّب أحدث واحد.' : 'ما قدرناش نبعت الكود دلوقتي. راجع الإيميل والنت، وبعدين دوس «ابعت كود التفعيل» تاني. حسابك وبياناتك مش هيضيعوا.');
+      setOtpMsg(authMode === 'login' && e && (e.status === 400 || e.status === 422) ? 'الإيميل ده مش مسجل عندنا، أو مكتوب غلط. راجعه، أو اختار «عميل جديد» لإنشاء حساب.' : rate ? 'طلبت أكواد كتير في وقت قصير. استنى دقيقة، وبعدين دوس «ابعت كود جديد». لو وصلك كود قبل كده جرّب أحدث واحد.' : 'ما قدرناش نبعت الكود دلوقتي. راجع الإيميل والنت، وبعدين دوس «ابعت كود التفعيل» تاني. حسابك وبياناتك مش هيضيعوا.');
       return false;
     } finally { setOtpBusy(false); }
   };
   const verifyEmailCode = async (codeOverride) => {
     const email = loginEmail.trim().toLowerCase();
-    const code = String(codeOverride || otpCode || '').replace(/[^0-9]/g, '').slice(0, 6);
+    const code = String(codeOverride || otpCode || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '').slice(0, 6);
     if (code.length !== 6) { setOtpMsg('الكود ناقص: اكتب الستة أرقام كاملة زي ما وصلتك في الإيميل.'); return; }
     if (otpAttempts >= 5) { setOtpMsg('جرّبت الكود 5 مرات. اطلب كوداً جديداً بعد انتهاء مهلة إعادة الإرسال، واستخدم أحدث كود بس.'); return; }
     setOtpBusy(true); setOtpMsg('');
@@ -8583,7 +8585,7 @@ export default function App() {
       if (!session || !session.access_token || !session.refresh_token) throw new Error('no-session');
       let su = session.user || null;
       if (su && (!su.email || String(su.email).toLowerCase() !== email)) throw new Error('email-mismatch');
-      if (authMode === 'register' && loginName.trim()) { try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {} }
+      if (authMode === 'register' && loginName.trim() && !(su.user_metadata && su.user_metadata.name)) { try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {} }
       const u = userFromSupabase(su, { name: loginName.trim(), email, phone: '' });
       u.email = email; u.emailVerified = true;
       let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
@@ -11943,7 +11945,7 @@ export default function App() {
                 <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{loginEmail.trim().toLowerCase()}</Text>
                 <Text style={styles.meta}>{'1) افتح الإيميل  2) انسخ أحدث كود  3) الصقه أو اكتبه هنا. لو ما وصلش خلال دقيقة، شوف «غير مرغوب فيها / Spam» و«العروض / Promotions»، واتأكد إن الإيميل مكتوب صح.'}</Text>
                 <Text style={styles.meta}>{'كود التفعيل (6 أرقام)'}</Text>
-                <TextInput style={[styles.input, { textAlign: 'center', fontSize: 28, letterSpacing: 8 }]} value={otpCode} onChangeText={(t) => { const c = t.replace(/[^0-9]/g, '').slice(0, 6); setOtpCode(c); if (c.length === 6 && !otpBusy) verifyEmailCode(c); }} placeholder="------" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus />
+                <TextInput style={[styles.input, { textAlign: 'center', fontSize: 28, letterSpacing: 8 }]} value={otpCode} onChangeText={(t) => { const c = t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '').slice(0, 6); setOtpCode(c); if (c.length === 6 && !otpBusy) verifyEmailCode(c); }} placeholder="------" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus />
                 {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
                 <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => verifyEmailCode()} accessibilityRole='button'>
                   <Text style={styles.btnTxt}>{otpBusy ? 'لحظة…' : 'تفعيل الحساب والدخول'}</Text>
