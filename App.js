@@ -13,7 +13,7 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registration + email code only.
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45; // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v82'; // QA fixes: hash-invite blocked under lock, handover+PIN even if PIN session closed, pctText everywhere, reviewer view-only + english reason snapshot
+const APP_VERSION = 'v83'; // QA v82 rejection fixes: strict roster identity (id+code+name or proven manager), own-device exclusions, cancel grants no identity, join lock guard + storage clear, interview in activeTest, serverRole-null company edit fail-closed
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -427,7 +427,7 @@ function buildJoinLink(token) {
   try {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
-  return base + '?v=82#join=' + encodeURIComponent(token);
+  return base + '?v=83#join=' + encodeURIComponent(token);
 }
 const LEGAL_UPDATED = 'آخر تحديث: 13 ديسمبر 2026 — نسخة تجريبية مغلقة';
 const PRIVACY_SECTIONS = [
@@ -4771,14 +4771,59 @@ function makeInviteCode(existing) {
   }
   return 'MH-' + Date.now().toString(36).toUpperCase().slice(-6);
 }
-// v82: a team invite starts ONLY if it exists in the team roster (same
-// employee id + invite code + name). A forged/unknown hash invite never
-// starts, never writes an active test, and its identity is never used.
+// v83: a team invite starts ONLY if it matches ONE roster employee on
+// ALL THREE of employee id + invite code + name. Missing id, code-only,
+// id-only, or name-only never matches. A forged/unknown/partial hash
+// invite never starts, never writes an active test, and its identity is
+// never used.
 function inviteMatchesRoster(invite, roster) {
-  if (!invite || !invite.inviteCode || !Array.isArray(roster)) return false;
-  return roster.some(e => e && e.inviteCode === invite.inviteCode
-    && (!invite.employeeId || e.id === invite.employeeId)
+  if (!invite || !invite.employeeId || !invite.inviteCode || !invite.name || !Array.isArray(roster)) return false;
+  return roster.some(e => e && e.id === invite.employeeId
+    && e.inviteCode === invite.inviteCode
     && normalizePersonName(e.name) === normalizePersonName(invite.name));
+}
+// v83: an EXISTING roster identity is granted only by (a) a matching
+// invite (id+code+name on the same roster row), or (b) a proven manager
+// (developer, server manager role, or PIN-unlocked local manager)
+// selecting the employee by name. Name alone — including after cancelling
+// an invite and retyping the same name — grants no identity.
+function rosterIdentityFor(opts) {
+  const o = opts || {}; const roster = Array.isArray(o.roster) ? o.roster : [];
+  if (o.invite && inviteMatchesRoster(o.invite, roster)) {
+    return roster.find(e => e && e.id === o.invite.employeeId && e.inviteCode === o.invite.inviteCode && normalizePersonName(e.name) === normalizePersonName(o.invite.name)) || null;
+  }
+  if (o.managerProven) {
+    const key = normalizePersonName(o.employeeName);
+    if (key) return roster.find(e => e && normalizePersonName(e.name) === key) || null;
+  }
+  return null;
+}
+// v83 own-device decision: server manager/reviewer and the developer are
+// NEVER own-device (handover lock + PIN). A locally self-chosen
+// 'accountant' role is evidence of nothing when team data exists on the
+// device or a hash invite was seen this session — that is exactly the
+// manager/office device after invite routing flipped the local role.
+function ownDeviceDecision(o) {
+  const x = o || {};
+  if (x.managerDeviceInvite || x.inviteMatched) return false;
+  if (x.developer || x.serverRole === 'manager' || x.serverRole === 'reviewer') return false;
+  if (x.serverRole === 'employee' || x.serverRole === 'candidate') return true;
+  if (x.serverRole) return false;
+  return x.appRole === 'accountant' && !x.hasTeamData && !x.hashInviteSeen;
+}
+// v83 company-profile edit decision: editing an EXISTING (onboarded)
+// company fails closed when serverRole is null — only the developer, a
+// server manager, or a PIN-proven local manager edits. First-time setup
+// (not onboarded, no team data, no employee/candidate/reviewer
+// membership, no handover) is the only null-role allowance, so a new
+// registration can still complete its own initial profile.
+function companyEditDecision(o) {
+  const x = o || {};
+  if (x.handover || x.candidateMode) return false;
+  if (x.developer || x.serverRole === 'manager') return true;
+  if (!x.serverRole && x.pinProven) return true;
+  if (x.serverRole) return false; // reviewer/employee/candidate/unknown role: view-only or nothing
+  return x.tab === 'companySetup' && !x.onboarded && !x.hasTeamData;
 }
 function inviteFromUrl() {
   try {
@@ -4812,7 +4857,7 @@ function buildInviteLink(emp) {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
   const params = new URLSearchParams({ invite: emp.inviteCode || '', emp: emp.id || '', name: emp.name || '', code: emp.code || '', role: emp.role || '', branch: emp.branch || '' });
-  return base + '?v=82#' + params.toString();
+  return base + '?v=83#' + params.toString();
 }
 const teamResultTime = (r) => {
   const t = Date.parse((r && (r.completedAt || r.date)) || '');
@@ -8874,6 +8919,7 @@ export default function App() {
   const candidateModeRef = useRef(false);
   const activeTestRef = useRef(false);
   const pendingInviteSourceRef = useRef(''); // 'hash' | 'manager'
+  const hashInviteSeenRef = useRef(false); // v83: a hash invite seen this session voids local 'accountant' as own-device evidence; cancelling the invite never resets this
   const inviteHashBlocked = () => !!(handoverRef.current || candidateModeRef.current || activeTestRef.current);
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
@@ -8961,7 +9007,7 @@ export default function App() {
   const [intTest, setIntTest] = useState(null);
   const [intHistory, setIntHistory] = useState([]);
   const [expTest, setExpTest] = useState(null);
-  useEffect(() => { candidateModeRef.current = candidateCvMode; activeTestRef.current = !!((expTest && !expTest.done) || (readyTest && !readyTest.done)); }, [candidateCvMode, expTest, readyTest]);
+  useEffect(() => { candidateModeRef.current = candidateCvMode; activeTestRef.current = !!((expTest && !expTest.done) || (readyTest && !readyTest.done) || (intTest && !intTest.done)); }, [candidateCvMode, expTest, readyTest, intTest]); // v83: interview simulation is an active test too
   const expAnswerLock = useRef(null);
   const readyAnswerLock = useRef(null);
   const intAnswerLock = useRef(null);
@@ -9022,9 +9068,12 @@ export default function App() {
     // english toggle/reason. Actual manager only (server manager, developer,
     // or PIN-unlocked local manager). Company setup bypass never applies to
     // reviewer/employee/candidate memberships or during handover.
-    const managerAuthority = !handoverRef.current && !candidateCvMode && (!!(user && user.developer) || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked));
-    const setupAllowed = tab === 'companySetup' && !handoverRef.current && !candidateCvMode && !['reviewer', 'employee', 'candidate'].includes(serverRole);
-    if (!(opts && opts.system) && !setupAllowed && !managerAuthority) { Alert.alert('للمدير فقط', 'ملف الشركة وطلب الإنجليزية الموثق يعدّلهما المدير الفعلي فقط برقمه السري أو بدوره على الخادم. المراجع عرض فقط.'); return false; }
+    // v83: serverRole null fails closed for editing an existing company;
+    // only first-time setup (not onboarded, no team data) is allowed, and
+    // a just-entered manager PIN counts via opts.pinProven (state is stale
+    // inside the requireManagerPin callback).
+    const editAllowed = companyEditDecision({ handover: !!handoverRef.current, candidateMode: candidateCvMode, developer: !!(user && user.developer), serverRole, pinProven: !!((opts && opts.pinProven) || (appRole === 'manager' && managerUnlocked)), tab, onboarded: !!companyProfile.onboarded, hasTeamData: teamRoster.length > 0 || teamResults.length > 0 });
+    if (!(opts && opts.system) && !editAllowed) { Alert.alert('للمدير فقط', 'ملف الشركة وطلب الإنجليزية الموثق يعدّلهما المدير الفعلي فقط برقمه السري أو بدوره على الخادم. المراجع عرض فقط، وتعديل شركة قائمة من غير دور مثبت على الخادم مقفول.'); return false; }
     const next = { ...companyProfile, ...patch }; setCompanyProfile(next); AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(next)); return true;
   };
   const [jobSearch, setJobSearch] = useState('محاسب');
@@ -9272,6 +9321,7 @@ export default function App() {
       // pendingInvite, never routed to ready, no active-test write.
       let inviteBlocked = inviteHashBlocked();
       if (!inviteBlocked) { try { const [hv, av] = await Promise.all([AsyncStorage.getItem('mohasabaHandoverLock'), AsyncStorage.getItem('mohasabaActiveTest')]); inviteBlocked = !!(hv || av); } catch (e) {} }
+      if (fromUrl) hashInviteSeenRef.current = true; // v83: seen even when blocked
       if (inviteBlocked) {
         if (fromUrl) stripInviteFromUrl();
         pendingInviteSourceRef.current = '';
@@ -9280,14 +9330,18 @@ export default function App() {
         let invite = fromUrl;
         if (fromUrl) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(fromUrl)); } catch (e) {} }
         else { try { const sv = await AsyncStorage.getItem('mohasabaPendingInvite'); invite = sv ? JSON.parse(sv) : null; } catch (e) { invite = null; } }
-        if (invite && invite.inviteCode && invite.name) { pendingInviteSourceRef.current = 'hash'; setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
+        if (invite && invite.inviteCode && invite.name) { hashInviteSeenRef.current = true; pendingInviteSourceRef.current = 'hash'; setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
       }
       // v71 company join link (#join=TOKEN): remember until after login,
       // then accept_invite joins that company with that role server-side.
       const joinToken = joinTokenFromUrl();
-      if (joinToken && inviteBlocked) { stripJoinFromUrl(); }
+      if (inviteBlocked) { // v83: join blocked under lock/test — strip AND clear stored pending join, never accept later
+        if (joinToken) stripJoinFromUrl();
+        setPendingJoin(null);
+        try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {}
+      }
       else if (joinToken) { stripJoinFromUrl(); const pj = { token: joinToken, openedAt: new Date().toISOString() }; setPendingJoin(pj); try { await RawAsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} }
-      else if (!inviteBlocked) { try { const jv = await AsyncStorage.getItem('mohasabaPendingJoin'); const pj = jv ? JSON.parse(jv) : null; if (pj && pj.token) setPendingJoin(pj); } catch (e) {} }
+      else { try { const jv = await AsyncStorage.getItem('mohasabaPendingJoin'); const pj = jv ? JSON.parse(jv) : null; if (pj && pj.token) setPendingJoin(pj); } catch (e) {} }
     })();
   }, []);
 
@@ -9302,17 +9356,17 @@ export default function App() {
   // measurement with identity prefilled (no company setup, no ranking).
   useEffect(() => {
     if (!user || !pendingInvite || !companyReady) return;
-    if (handoverLock || candidateCvMode || (expTest && !expTest.done) || (readyTest && !readyTest.done)) return; // v82: no ready transfer under lock/test/preview
+    if (handoverLock || candidateCvMode || (expTest && !expTest.done) || (readyTest && !readyTest.done) || (intTest && !intTest.done)) return; // v83: no ready transfer under lock/test/preview/interview
     if (inviteRoutedRef.current === pendingInvite.inviteCode) return;
     inviteRoutedRef.current = pendingInvite.inviteCode;
     setReadyEmployeeName(pendingInvite.name);
     if (!user.developer) { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
     setTab('ready');
-  }, [user, pendingInvite, companyReady, handoverLock, candidateCvMode, expTest, readyTest]);
+  }, [user, pendingInvite, companyReady, handoverLock, candidateCvMode, expTest, readyTest, intTest]);
   const dataKey = (key) => key; // guest namespacing happens in the AsyncStorage wrapper
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.addEventListener) return undefined;
-    const onHash = async () => { const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); const blocked = inviteHashBlocked(); if (inv) { stripInviteFromUrl(); if (!blocked) { pendingInviteSourceRef.current = 'hash'; try { await RawAsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } else if (pendingInviteSourceRef.current === 'hash') { pendingInviteSourceRef.current = ''; setPendingInvite(null); try { await RawAsyncStorage.removeItem('mohasabaPendingInvite'); } catch (e) {} } } if (jt) { stripJoinFromUrl(); if (!blocked) { const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } } };
+    const onHash = async () => { const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); const blocked = inviteHashBlocked(); if (inv) { hashInviteSeenRef.current = true; stripInviteFromUrl(); if (!blocked) { pendingInviteSourceRef.current = 'hash'; try { await RawAsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } else if (pendingInviteSourceRef.current === 'hash') { pendingInviteSourceRef.current = ''; setPendingInvite(null); try { await RawAsyncStorage.removeItem('mohasabaPendingInvite'); } catch (e) {} } } if (jt) { stripJoinFromUrl(); if (!blocked) { const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } else { setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} } } }; // v83: blocked join clears state + storage
     window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const saveSettings = (patch) => { const safePatch = { ...patch }; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections, role: appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
@@ -10088,7 +10142,8 @@ export default function App() {
   // positively own-device session (server employee/candidate, or the
   // accountant role on their own device, never a manager-device invite)
   // starts without handover. Unknown/manager/developer = handover.
-  const ownDeviceSession = () => !managerDeviceInviteRef.current && !(pendingInvite && inviteMatchesRoster(pendingInvite, teamRoster)) && (serverRole === 'employee' || serverRole === 'candidate' || appRole === 'accountant'); // roster-matched invite = manager/office device, locks even if routing flipped the local role
+  const ownDeviceSession = () => ownDeviceDecision({ managerDeviceInvite: managerDeviceInviteRef.current, inviteMatched: !!(pendingInvite && inviteMatchesRoster(pendingInvite, teamRoster)), developer: !!(user && user.developer), serverRole, appRole, hasTeamData: teamRoster.length > 0 || teamResults.length > 0, hashInviteSeen: hashInviteSeenRef.current }); // v83: manager/reviewer/developer never own-device; local accountant is no evidence with team data or a previous hash invite
+  const provenManager = () => !handoverRef.current && !candidateCvMode && (!!(user && user.developer) || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked)); // v83: PIN/role-proven manager only
   const handoverKindFor = (kind) => ownDeviceSession() ? null : kind;
   const confirmTestLock = (onStart, handoverKind) => {
     const begin = () => {
@@ -10155,15 +10210,24 @@ export default function App() {
     setTab('ready');
   };
   const clearPendingInvite = () => {
+    // v83: cancelling an invite grants NO identity — name/login prefill
+    // cleared, and hashInviteSeenRef deliberately NOT reset, so retyping
+    // the same name afterwards is still name-alone (no roster identity,
+    // no own-device evidence).
+    const cancelledName = pendingInvite && pendingInvite.name;
     managerDeviceInviteRef.current = false; pendingInviteSourceRef.current = '';
     setPendingInvite(null); inviteRoutedRef.current = '';
     AsyncStorage.removeItem('mohasabaPendingInvite');
     setReadyEmployeeName('');
+    if (cancelledName) setLoginName(prev => (prev === cancelledName ? '' : prev));
   };
   const readyIdentity = (employeeName) => {
-    const emp = teamRoster.find(e => (pendingInvite && ((pendingInvite.employeeId && e.id === pendingInvite.employeeId) || e.inviteCode === pendingInvite.inviteCode)) || normalizePersonName(e.name) === normalizePersonName(employeeName));
+    // v83: existing identity only via matching invite (id+code+name) or a
+    // PIN/role-proven manager selecting by name. Name alone — including
+    // after cancelling an invite — returns no identity.
+    const emp = rosterIdentityFor({ invite: pendingInvite, employeeName, roster: teamRoster, managerProven: provenManager() });
     if (emp) return { employeeId: emp.id, inviteCode: emp.inviteCode, employeeCode: emp.code || '', employeeRole: emp.role || '', branch: emp.branch || '' };
-    return { employeeId: null, inviteCode: null, employeeCode: '', employeeRole: '', branch: '' }; // v82: invite identity only from the roster
+    return { employeeId: null, inviteCode: null, employeeCode: '', employeeRole: '', branch: '' };
   };
   const recordTeamResult = (result) => {
     const axesPct = {};
@@ -10578,6 +10642,10 @@ export default function App() {
   }, [user && user.id]);
   const clearPendingJoin = async () => { setPendingJoin(null); joinAcceptRef.current = ''; try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} };
   const acceptJoinToken = async (token) => {
+    // v83 lock guard: never accept a company join during handover,
+    // candidate mode, or any active test (incl. interview) — and clear
+    // the stored pending join so it cannot fire after the lock lifts.
+    if (inviteHashBlocked()) { await clearPendingJoin(); setCompanyMsg('دعوة الانضمام اتلغت واتمسحت لأن الجهاز مقفول دلوقتي (تسليم مرشح/موظف أو اختبار شغال). اطلب رابط انضمام جديد من مديرك بعد انتهاء القفل.'); return false; }
     setCompanyBusy(true);
     try {
       const res = await supabaseRpc('accept_invite', { p_token: String(token || '').trim() });
@@ -10603,10 +10671,11 @@ export default function App() {
   // Accept a pending join link right after login/registration.
   useEffect(() => {
     if (!user || user.developer || !pendingJoin || !pendingJoin.token) return;
+    if (handoverLock || candidateCvMode || (expTest && !expTest.done) || (readyTest && !readyTest.done) || (intTest && !intTest.done)) { clearPendingJoin(); return; } // v83: blocked join cleared, never auto-accepted under lock/test
     if (joinAcceptRef.current === pendingJoin.token) return;
     joinAcceptRef.current = pendingJoin.token;
     acceptJoinToken(pendingJoin.token);
-  }, [user && user.id, pendingJoin && pendingJoin.token]);
+  }, [user && user.id, pendingJoin && pendingJoin.token, handoverLock, candidateCvMode, expTest, readyTest, intTest]);
   const createMyCompany = async () => {
     if (COMPANY_CREATION_DISABLED) { setCompanyMsg(COMPANY_CREATION_DISABLED_MSG); return null; }
     if (!user || user.developer) { setCompanyMsg('نسخة المطوّر محلية فقط — إنشاء الشركة على الخادم بيتم من حساب مسجل عادي.'); return null; }
@@ -10706,6 +10775,7 @@ export default function App() {
   };
   const isManager = (!handoverLock && !candidateCvMode && (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked))); // locked during candidate/employee handover until PIN
   const isActualManager = (!handoverLock && !candidateCvMode && (!!(user && user.developer) || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked))); // v82 reviewer view-only: toggle/reason/company edits actual manager only
+  const canEditCompanyName = isActualManager || (!companyProfile.onboarded && teamRoster.length === 0 && teamResults.length === 0 && !handoverLock && !candidateCvMode && !serverRole); // v83: existing company name fail-closed when serverRole null; first setup only
   // v81 Operations Research placement: manager-only, computed locally at
   // zero cost. Default is the declared dummy scenario; measured team
   // scores enter only when the manager explicitly opts in, and even then
@@ -11922,7 +11992,7 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'اسم الشركة'}</Text>
             <Text style={styles.meta}>{'الاسم هو الحاجة الوحيدة اللي بتتكتب — كل اللي بعده اختيار من قوائم.'}</Text>
-            <TextInput style={styles.input} editable={serverRole !== 'reviewer'} value={companyProfile.name} onChangeText={(t) => { if (serverRole !== 'reviewer') saveCompanyProfile({ name: t }); }} placeholder={'مثال: شركة النور للتجارة'} />
+            <TextInput style={styles.input} editable={canEditCompanyName} value={companyProfile.name} onChangeText={(t) => { if (canEditCompanyName) saveCompanyProfile({ name: t }); }} placeholder={'مثال: شركة النور للتجارة'} />
             </View>
           <View style={styles.card}>
             <Text style={styles.stepTitle}>{'الخطوة الأولى — أنشطة الشركة (واحد أو أكتر)'}</Text>
@@ -11989,7 +12059,7 @@ export default function App() {
             <Text style={styles.meta}>{'افتراضياً الإنجليزية خارج اختبارات جاهزية الموظفين ومحاكاة المقابلة وخارج درجتها، وتظهر «غير مقاس» لا صفراً. فعّلها فقط لو عندك طلب شركة موثق (وصف وظيفي/متطلب عميل) واكتب سببه؛ من غير سبب مكتوب تفضل خارج الدرجة. اختبار الإنجليزية الشخصي التطوعي يبقى متاحاً دائماً.'}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
               <Text style={[styles.body, { flex: 1, fontWeight: '900' }]}>{companyProfile.englishRequired ? 'طلب إنجليزية موثق مفعّل' : 'لا طلب موثق — الإنجليزية خارج الدرجة'}</Text>
-              <TogglePill on={!!companyProfile.englishRequired} label={'طلب إنجليزية موثق'} onPress={() => { if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'طلب الإنجليزية الموثق وسببه يعدّلهما المدير الفعلي فقط.'); return; } requireManagerPin(() => saveCompanyProfile({ englishRequired: !companyProfile.englishRequired })); }} />
+              <TogglePill on={!!companyProfile.englishRequired} label={'طلب إنجليزية موثق'} onPress={() => { if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'طلب الإنجليزية الموثق وسببه يعدّلهما المدير الفعلي فقط.'); return; } requireManagerPin(() => saveCompanyProfile({ englishRequired: !companyProfile.englishRequired }, { pinProven: true })); }} />
             </View>
             {!!companyProfile.englishRequired && (
               <View>
