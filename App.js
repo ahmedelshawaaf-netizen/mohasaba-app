@@ -3,7 +3,23 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Alert, TextInput,
 import * as ImagePicker from 'expo-image-picker';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import RawAsyncStorage from '@react-native-async-storage/async-storage';
+// Guest full-access sandbox (Ahmed 2026-12-13): skip opens the whole app,
+// but every storage key is namespaced while guest mode is active, so guest
+// work can never read, overwrite, sync or export a registered account's
+// local data (candidates, company, reports) on the same device, and vice
+// versa. Session/user keys are namespaced too: a guest has no session, so
+// server/AI calls fail closed to local mode.
+let GUEST_STORAGE = false;
+const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
+const AsyncStorage = {
+  getItem: (k) => RawAsyncStorage.getItem(guestKey(k)),
+  setItem: (k, v) => RawAsyncStorage.setItem(guestKey(k), v),
+  removeItem: (k) => RawAsyncStorage.removeItem(guestKey(k)),
+  multiGet: async (keys) => { const pairs = await RawAsyncStorage.multiGet(keys.map(guestKey)); return pairs.map(([k, v], i) => [keys[i], v]); },
+  multiSet: (pairs) => RawAsyncStorage.multiSet(pairs.map(([k, v]) => [guestKey(k), v])),
+  multiRemove: (keys) => RawAsyncStorage.multiRemove(keys.map(guestKey)),
+};
 import { WebView } from 'react-native-webview';
 
 // Button audit 2026-12-13: Alert.alert is a no-op in React Native Web, so every
@@ -254,7 +270,7 @@ const PRIVACY_SECTIONS = [
 ];
 const TERMS_SECTIONS = [
   ['طبيعة الخدمة', 'محاسبك أداة قياس تشخيصي وتطوير مهني للمحاسبين والمديرين: قياس جاهزية، محاكاة مقابلات، تحقق من الخبرة بأسئلة مؤقتة، مسار تعليمي ومراجعة CMA بالعربية. الخدمة حالياً في مرحلة تجريبية مغلقة ومجانية، ولسه مش منتجاً نهائياً للبيع أو الاعتماد الكامل.'],
-  ['الحساب والتسجيل', 'تقدر تدخل كضيف للتعلّم الشخصي فقط؛ الشركة والتقارير واختبار القبول يحتاجوا تسجيلاً. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
+  ['الحساب والتسجيل', 'تقدر تدخل كضيف من غير تسجيل وتشوف البرنامج كاملاً؛ بيانات الضيف محلية معزولة على الجهاز ولا تتزامن، وربط شركة حقيقية على الخادم يحتاج تسجيلاً. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
   ['الاستخدام المقبول', 'ممنوع الغش في الاختبارات المؤقتة أو محاولة استخراج بنك الأسئلة ومفاتيح الإجابة أو تجاوز قفل الاختبار ورقم المدير. ممنوع رفع سير ذاتية حقيقية في المرحلة التجريبية الحالية (سيرة وهمية للتجربة فقط) كما هو موضح في سياسة الخصوصية. ممنوع استخدام البرنامج بما يخالف القانون أو يضر بغيرك.'],
   ['حدود النتائج والقرارات', 'الدرجات والأحكام الصادرة (قبول/مشروط/رفض) فرز تشخيصي بحدود غير معايرة ميدانياً بعد، وقد تتأثر بظروف جلسة واحدة وضغط الوقت. لا يجوز الاعتماد عليها وحدها في قرار توظيف أو فصل أو تقييم مصيري، وإدارة محاسبك غير مسؤولة عن قرارات تُبنى على نتيجة واحدة دون تحقق بشري مستقل.'],
   ['المحتوى التعليمي', 'الدروس والأسئلة مكتوبة بأسلوبنا للتعلم والمراجعة، ومش بديل عن الكتب الرسمية وبنوك أسئلة الجهات المانحة للشهادات (زي CMA). اجتهدنا في الدقة، لكن المحتوى قد يحتوي أخطاء، والمرجع النهائي هو المصادر الرسمية والمعايير المنشورة.'],
@@ -8002,7 +8018,7 @@ export default function App() {
   const aiCvFileRef = useRef(null);
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [guestMode, setGuestMode] = useState(false); // تخطي التسجيل: تعلم شخصي فقط، بلا شركة/تقارير/اختبار قبول
+  const [guestMode, setGuestMode] = useState(false); // تخطي التسجيل: البرنامج كاملاً في مساحة ضيف محلية معزولة
   const [authMode, setAuthMode] = useState('register'); // 'register' | 'login'
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -8173,10 +8189,29 @@ export default function App() {
       setDone({}); setFavs({}); setMistakes([]); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
       setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null); setTeamRoster([]); setTeamResults([]);
       setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
-      setManagerUnlocked(false); setCandidateCvMode(false); setExpTest(null); setReadyTest(null);
+      setManagerUnlocked(false); setCandidateCvMode(false); setExpTest(null); setReadyTest(null); try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
       await AsyncStorage.setItem(DATA_OWNER_KEY, uid);
       return true;
     } catch (e) { return false; }
+  };
+  const loadAccountState = async () => {
+    const keys = ['mohasabaDone','mohasabaFavs','mohasabaMistakes','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaExpVerify','mohasabaReadiness','mohasabaInterviewReadiness','mohasabaTeamRoster','mohasabaTeamResults','mohasabaCalibration','mohasabaExpenses','mohasabaCompanyProfile','mohasabaSettings','mohasabaSmartCompany'];
+    let v = {}; try { const pairs = await AsyncStorage.multiGet(keys); pairs.forEach(([k,x]) => { try { v[k] = x ? JSON.parse(x) : null; } catch (e) {} }); } catch (e) {}
+    const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+    const arr = x => Array.isArray(x) ? x : [];
+    setDone(obj(v.mohasabaDone)); setFavs(obj(v.mohasabaFavs));
+    setMistakes(arr(v.mohasabaMistakes).filter(m => m && m.id && m.q));
+    setEngSaved(v.mohasabaEnglishProgress && v.mohasabaEnglishProgress.qs ? v.mohasabaEnglishProgress : null);
+    setEngLast(v.mohasabaEnglishLevel || null);
+    setExpHistory(arr(v.mohasabaExpVerify)); setReadyHistory(arr(v.mohasabaReadiness)); setIntHistory(arr(v.mohasabaInterviewReadiness));
+    setTeamRoster(arr(v.mohasabaTeamRoster).filter(e => e && e.id && e.name && e.inviteCode));
+    setTeamResults(arr(v.mohasabaTeamResults).filter(r => r && r.resultId));
+    setCalibRegister(arr(v.mohasabaCalibration).filter(r => r && r.code));
+    setExpenses(arr(v.mohasabaExpenses).filter(e => e && typeof e.amount === 'number' && e.date));
+    if (v.mohasabaCompanyProfile && (v.mohasabaCompanyProfile.sector || v.mohasabaCompanyProfile.activities)) { const acts = companyActivities(v.mohasabaCompanyProfile); setCompanyProfile(prev => ({ ...prev, ...v.mohasabaCompanyProfile, activities: acts, industry: acts.length ? acts[0].industry : (v.mohasabaCompanyProfile.industry || ''), sector: acts.length ? acts[0].sector : (v.mohasabaCompanyProfile.sector || 'retail'), onboarded: v.mohasabaCompanyProfile.onboarded === true || acts.length > 0 })); }
+    if (v.mohasabaSettings) { const st = v.mohasabaSettings; if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); if (typeof st.extraSections === 'boolean') setExtraSections(st.extraSections); if (st.role === 'manager' || st.role === 'accountant') setAppRole(st.role); }
+    if (v.mohasabaSmartCompany && v.mohasabaSmartCompany.mohasabak && v.mohasabaSmartCompany.jisr) setSmart(v.mohasabaSmartCompany);
+    companyLoadRef.current = '';
   };
   useEffect(() => {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setDone(d); } catch (e) {} } });
@@ -8203,7 +8238,7 @@ export default function App() {
               setCompanyProfile(seed);
             }
           } catch (e) {}
-          setUser(devUser); setAppRole('manager'); setManagerUnlocked(true); setTab('home'); setAuthReady(true);
+          await loadAccountState(); setGuestMode(false); setUser(devUser); setAppRole('manager'); setManagerUnlocked(true); setTab('home'); setAuthReady(true);
           return;
         }
         const [sv, uv] = await Promise.all([AsyncStorage.getItem(SUPABASE_SESSION_KEY), AsyncStorage.getItem('user')]);
@@ -8220,9 +8255,9 @@ export default function App() {
           }
           if (su && (su.email || su.phone)) {
             const u = userFromSupabase(su, local);
-            await ensureDataOwner(u.id, local);
+            await ensureDataOwner(u.id, local); await loadAccountState();
             await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-            setUser(u); setTab('home');
+            setGuestMode(false); setUser(u); setTab('home');
           } else { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); }
         }
       } catch (e) { try { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); } catch (e2) {} }
@@ -8301,11 +8336,11 @@ export default function App() {
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
   useEffect(() => { if (guestMode && !user && (pendingInvite || pendingJoin)) { setGuestMode(false); setSearchOpen(false); setTab('login'); } }, [guestMode, user, pendingInvite, pendingJoin]);
-  useEffect(() => { const guestTabs=['welcome','login','legal','edu','lessons','lesson','lessonex','exam','cma','dict','english','interview','course','coach','calc']; if (authReady && !user && !(guestMode && guestTabs.includes(tab)) && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab(guestMode ? 'edu' : 'welcome'); } }, [authReady, user, guestMode, tab]);
+  useEffect(() => { if (authReady && !user && !guestMode && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, guestMode, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
   useEffect(() => { if (user && !user.developer && !pendingInvite && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
+  useEffect(() => { if (user && !guestMode && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, guestMode, tab, appRole, managerUnlocked]);
   // Invited employee: after registration/login go straight to team
   // measurement with identity prefilled (no company setup, no ranking).
   useEffect(() => {
@@ -8316,24 +8351,31 @@ export default function App() {
     if (!user.developer) { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
     setTab('ready');
   }, [user, pendingInvite, companyReady]);
-  const dataKey = (key) => guestMode && !user ? 'mohasabaGuest:' + key : key;
-  const saveSettings = (patch) => { const safePatch = guestMode && !user ? { dark: patch.dark, lang: patch.lang, notif: patch.notif } : patch; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections: guestMode && !user ? false : extraSections, role: guestMode && !user ? 'accountant' : appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
-  const enterGuest = async () => {
-    let storedPending = false; try { const pv = await AsyncStorage.multiGet(['mohasabaPendingInvite','mohasabaPendingJoin']); storedPending = pv.some(([,v]) => !!v); } catch (e) {}
-    if (pendingInvite || pendingJoin || storedPending) { Alert.alert('رابط شركة', 'رابط الشركة يحتاج تسجيل حسابك أولاً؛ التخطي للتعلم الشخصي فقط ولا يفتح اختبار قبول أو بيانات شركة.'); setTab('login'); return; }
-    let vals = {}; try { const pairs = await AsyncStorage.multiGet(GUEST_LEARNING_KEYS.map(k => 'mohasabaGuest:' + k)); pairs.forEach(([k, v]) => { try { vals[k.replace('mohasabaGuest:', '')] = v ? JSON.parse(v) : null; } catch (e) {} }); } catch (e) {}
-    setDone(vals.mohasabaDone && typeof vals.mohasabaDone === 'object' ? vals.mohasabaDone : {});
-    setFavs(vals.mohasabaFavs && typeof vals.mohasabaFavs === 'object' ? vals.mohasabaFavs : {});
-    setMistakes(Array.isArray(vals.mohasabaMistakes) ? vals.mohasabaMistakes.filter(m => m && m.id && m.q) : []);
-    setEngSaved(vals.mohasabaEnglishProgress && vals.mohasabaEnglishProgress.qs ? vals.mohasabaEnglishProgress : null);
-    setEngLast(vals.mohasabaEnglishLevel || null);
-    setManagerUnlocked(false); setCandidateCvMode(false); setAppRole('accountant'); setExtraSections(false);
+  const dataKey = (key) => key; // guest namespacing happens in the AsyncStorage wrapper
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.addEventListener) return undefined;
+    const onHash = async () => { const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); if (inv) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } if (jt) { stripJoinFromUrl(); const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } };
+    window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const saveSettings = (patch) => { const safePatch = { ...patch }; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections, role: appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
+  const enterGuest = async () => { if (!authReady) return;
+    let storedPending = false; try { const pv = await RawAsyncStorage.multiGet(['mohasabaPendingInvite','mohasabaPendingJoin']); storedPending = pv.some(([,v]) => !!v); } catch (e) {}
+    if (pendingInvite || pendingJoin || storedPending) { Alert.alert('رابط شركة', 'رابط الشركة الحقيقية يحتاج تسجيل حسابك أولاً عشان بيانات شركتك تفضل محمية. التخطي بيفتح البرنامج كاملاً في مساحة ضيف محلية من غير رابط شركة.'); setTab('login'); return; }
+    // Full app as guest, inside the isolated guest namespace only.
+    GUEST_STORAGE = true;
+    setDone({}); setFavs({}); setMistakes([]); setEngSaved(null); setEngLast(null);
     setExpTest(null); setReadyTest(null); setIntTest(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
     setTeamRoster([]); setTeamResults([]); setCalibRegister([]); setExpenses([]); setCoachAi({}); setCoachPractice(null);
-    setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] });
-    setSearchOpen(false); setGuestMode(true); setTab('edu');
+    setCompanyCtx({ status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] });
+    setLoginName(''); setLoginEmail(''); setLoginPhone(''); setOtpCode(''); setOtpMsg('');
+    setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
+    setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiSource('');
+    try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
+    await loadAccountState(); // reads guest-namespace keys only (wrapper)
+    setManagerUnlocked(true); setCandidateCvMode(false); setAppRole('manager'); setExtraSections(true);
+    setSearchOpen(false); setGuestMode(true); setTab('home');
   };
-  const exitGuest = () => { setGuestMode(false); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setTab('welcome'); };
+  const exitGuest = () => { GUEST_STORAGE = false; setGuestMode(false); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setTab('welcome'); };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
     try {
@@ -8445,8 +8487,8 @@ export default function App() {
             }
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
-        try { await AsyncStorage.multiRemove(USER_DATA_KEYS.concat([SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
-        setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
+        try { await AsyncStorage.multiRemove(USER_DATA_KEYS.concat(GUEST_LEARNING_KEYS.map(k => 'mohasabaGuest:' + k), ['mohasabaGuest:mohasabaSettings', SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
+        setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
         Alert.alert('تم الحذف', serverNote);
@@ -8507,6 +8549,7 @@ export default function App() {
     setTab('company');
   };
   const setupAiNote = async () => {
+    if (guestMode && !user) { setSetupWiz(prev => prev ? { ...prev, msg: 'وضع الضيف لا يرسل بيانات لذكاء اصطناعي — الاقتراح الثابت بالقواعد أعلاه هو المعتمد للمراجعة.' } : prev); return; }
     if (!setupWiz || !setupWiz.suggestion || setupWiz.aiBusy) return;
     const s = setupWiz.suggestion;
     setSetupWiz({ ...setupWiz, aiBusy: true, msg: '' });
@@ -9287,7 +9330,7 @@ export default function App() {
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
-  const requireCompany = (next) => { if ((guestMode && !user) || !user) { Alert.alert('يحتاج حساب شركة', 'وضع الضيف للتعلم الشخصي فقط. اختبار القبول وبيانات الشركة تحتاج تسجيلاً ورابط شركة.'); setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
+  const requireCompany = (next) => { if (!user && !guestMode) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
     if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
@@ -9528,7 +9571,7 @@ export default function App() {
     } catch (e) { setCompanyMsg('تسجيل طلب الترقية ما كملش — جرّب تاني.'); }
     finally { setCompanyBusy(false); }
   };
-  const requireManagerPin = (action) => { if ((guestMode && !user) || !user) { Alert.alert('للمدير فقط', 'تقارير المدير غير متاحة في وضع الضيف.'); return; }
+  const requireManagerPin = (action) => { if (guestMode && !user) { action(); return; } if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); return; }
     // v71: with a server membership the role decides, not the PIN.
     if (serverRole === 'manager' || (user && user.developer)) { action(); return; }
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'دورك على الخادم «مراجع»: تقدر تشوف تقارير شركتك، لكن القرارات والحذف والإذن بالإعادة للمدير فقط.'); return; }
@@ -9562,7 +9605,7 @@ export default function App() {
   // selection is not authority, so initial PIN setup stays disabled for
   // them until server membership is active (fail-closed, explained in UI).
   const canSetupManagerPin = !!(user && (user.developer || serverRole === 'manager' || (companyCtx.company && companyCtx.company.owner_id && user.id && companyCtx.company.owner_id === user.id)));
-  const canPrintManagerReport = !!(user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked)));
+  const canPrintManagerReport = !!((guestMode && !user) || (user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked))));
   const setupManagerPinInitial = () => {
     if (!canSetupManagerPin || candidateCvMode || expLocked || readyLocked) { Alert.alert('تعيين رقم المدير', 'التعيين الأول متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر)، من حسابي ← الخصوصية وبياناتي، ومش أثناء تسليم مرشح أو اختبار شغال. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون رقم المدير، واختيار دور «مدير» محلياً لا يثبت سلطة.'); return; }
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
@@ -9572,8 +9615,8 @@ export default function App() {
       ask('عيّن رقم مدير سري 4-6 أرقام (هيتطلب لفتح التقارير والإذن والحذف وقرار مسؤول التوظيف)', pin => { if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); Alert.alert('رقم المدير','اتعيّن رقم المدير. التقارير هتتفتح بيه بعد كده.'); });
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
-  const isManager = !(guestMode && !user) && (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked));
-  const openManagerArea = (nextTab) => { if ((guestMode && !user) || !user) { Alert.alert('للمدير فقط', 'تقارير المدير غير متاحة في وضع الضيف.'); setTab('edu'); return; }
+  const isManager = (guestMode && !user) || (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked));
+  const openManagerArea = (nextTab) => { if (guestMode && !user) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; } if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); setTab('login'); return; }
     if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» في شركتك — منطقة تقارير المدير مش متاحة لدورك.'); return; }
     if (['manager', 'reviewer'].includes(serverRole) || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
     if (managerUnlocked) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
@@ -11373,7 +11416,7 @@ export default function App() {
               ))}
             </View>
           )}
-          <Text style={styles.meta}>{'شرح «اشرح لي أكتر» بيبعت نص السؤال وإجابتك والصحيحة بس للخادم الوسيط الآمن، من غير اسمك أو سيرتك، ولو تعذر بيظهر الشرح المحفوظ. أخطاؤك محفوظة على جهازك وتتزامن مع حسابك.'}</Text>
+          <Text style={styles.meta}>{guestMode && !user ? 'وضع الضيف: الشرح من المحفوظ في البرنامج فقط، وأخطاؤك محفوظة محلياً في مساحة الضيف ولا تتزامن.' : 'شرح «اشرح لي أكتر» بيبعت نص السؤال وإجابتك والصحيحة بس للخادم الوسيط الآمن، من غير اسمك أو سيرتك، ولو تعذر بيظهر الشرح المحفوظ. أخطاؤك محفوظة على جهازك وتتزامن مع حسابك.'}</Text>
         </View></FadeIn>
         );
       })()}
@@ -11381,7 +11424,7 @@ export default function App() {
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التعلّم'}</Text>
-          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{'وضع الضيف — تعلم شخصي فقط'}</Text><Text style={styles.body}>{'تقدمك محفوظ على الجهاز ده في مساحة ضيف منفصلة. اختبار القبول وبيانات الشركة وتقارير المدير غير متاحة هنا.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
+          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{'وضع الضيف — البرنامج كاملاً'}</Text><Text style={styles.body}>{'إنت شايف البرنامج كاملاً من غير تسجيل. بياناتك محفوظة على الجهاز ده في مساحة ضيف معزولة ولا تتزامن؛ سجل حسابك لربط شركة حقيقية على الخادم وحفظ بياناتك.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
           <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
@@ -11598,7 +11641,7 @@ export default function App() {
 
         {tab === 'welcome' && (
           <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 18, paddingVertical: 32, marginTop: 8, overflow: 'hidden' }}>
-            <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للتعلم' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
             <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
             <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
             <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
@@ -11626,7 +11669,7 @@ export default function App() {
               <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
             {!!pendingJoin && <Text style={{ color: '#0f766e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
-            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'تقدر تتخطى للتعلّم كضيف — الشركة والتقارير واختبار القبول بعد التسجيل' : 'Skip to learn as a guest — company, reports and hiring test need registration'}</Text>
+            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'تقدر تتخطى وتشوف البرنامج كاملاً كضيف من غير تسجيل — بياناتك محلية معزولة على الجهاز' : 'Skip and see the full app as a guest — your data stays local and isolated on this device'}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
               <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
               <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
@@ -11638,14 +11681,14 @@ export default function App() {
 
         {tab === 'login' && (
           <View>
-            {!user && <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للتعلم الشخصي' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
+            {!user && <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
             <Text style={styles.q}>{authMode === 'register' ? (lang === 'ar' ? ' إنشاء حساب جديد' : ' Create account') : (lang === 'ar' ? ' تسجيل الدخول' : ' Sign in')}</Text>
             {user ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'✓ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
@@ -11671,9 +11714,9 @@ export default function App() {
                     const u = userFromSupabase(su, { name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '' });
                     // The chosen method just verified, even if confirmed_at lags in the payload.
                     if (authMethod === 'email') u.emailVerified = true; else u.phoneVerified = true;
-                    let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
+                    GUEST_STORAGE = false; let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
                     await ensureDataOwner(u.id, prevLocal);
-                    try { const pairs = await AsyncStorage.multiGet(GUEST_LEARNING_KEYS); const av = {}; pairs.forEach(([k,v]) => { try { av[k] = v ? JSON.parse(v) : null; } catch (e) {} }); setDone(av.mohasabaDone && typeof av.mohasabaDone === 'object' ? av.mohasabaDone : {}); setFavs(av.mohasabaFavs && typeof av.mohasabaFavs === 'object' ? av.mohasabaFavs : {}); setMistakes(Array.isArray(av.mohasabaMistakes) ? av.mohasabaMistakes.filter(m => m && m.id && m.q) : []); setEngSaved(av.mohasabaEnglishProgress && av.mohasabaEnglishProgress.qs ? av.mohasabaEnglishProgress : null); setEngLast(av.mohasabaEnglishLevel || null); } catch (e) { setDone({}); setFavs({}); setMistakes([]); setEngSaved(null); setEngLast(null); }
+                    await loadAccountState();
                     await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
                     setGuestMode(false); setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
                   } catch (e) {
@@ -11697,7 +11740,7 @@ export default function App() {
               </View>
             ) : (
               <View style={styles.card}>
-                <Text style={styles.meta}>{lang === 'ar' ? 'تقدر تتخطى للتعلّم كضيف — الشركة والتقارير واختبار القبول بعد التسجيل. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Skip to learn as a guest — company, reports and hiring test need registration. Choose ONE verification method: email or phone, not both.'}</Text>
+                <Text style={styles.meta}>{lang === 'ar' ? 'تقدر تتخطى وتشوف البرنامج كاملاً كضيف من غير تسجيل — بياناتك محلية معزولة على الجهاز. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Skip and see the full app as a guest — your data stays local and isolated on this device. Choose ONE verification method: email or phone, not both.'}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                   <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => setAuthMode('register')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{lang === 'ar' ? 'حساب جديد' : 'New account'}</Text></TouchableOpacity>
                   <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => setAuthMode('login')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{lang === 'ar' ? 'عندي حساب' : 'I have an account'}</Text></TouchableOpacity>
@@ -12405,7 +12448,7 @@ export default function App() {
       </ScrollView>
 
       {!!(user || guestMode) && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {(guestMode && !user ? [['edu', 'التعلّم'], ['calc', 'الأدوات'], ['login', 'تسجيل']] : [['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']]).filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
+        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
