@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v85'; // v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v86'; // v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -64,7 +64,7 @@ const normalizeMeasuredResult = (r) => {
   out.measured = !out.exited && out.overall !== null; // v84: exited never measured
   return out;
 };
-const normalizeMeasuredList = (list) => Array.isArray(list) ? list.map(normalizeMeasuredResult) : [];
+const normalizeMeasuredList = (list) => Array.isArray(list) ? list.filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(r => normalizeMeasuredResult({ ...r, axes: (r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes)) ? r.axes : {}, answers: Array.isArray(r.answers) ? r.answers.filter(a => a && typeof a === 'object') : [], weak: Array.isArray(r.weak) ? r.weak : [], flags: Array.isArray(r.flags) ? r.flags : [], verify: Array.isArray(r.verify) ? r.verify : [] })) : []; // malformed stored records never reach render
 const sanitizeSyncedValue = (key, value) => (['mohasabaReadiness', 'mohasabaInterviewReadiness', 'mohasabaTeamResults', 'mohasabaExpVerify'].includes(key) && Array.isArray(value)) ? normalizeMeasuredList(value) : value;
 const COMPANY_CREATION_DISABLED_MSG = 'إنشاء الشركات متوقف مؤقتاً بقرار الإدارة حتى اكتمال مراجعة الأمان وعزل الشركات. حسابك وبياناتك الحالية كما هي، ولن يتم إنشاء شركة جديدة الآن.';
 const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
@@ -364,7 +364,7 @@ const DATA_OWNER_KEY = 'mohasabaDataOwner';
 // appear in, or sync to, a different account on the same device.
 const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaOrDecision','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts'];
 const GUEST_LEARNING_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaMistakes','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSeenExamQs'];
-const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaMistakes'];
+const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaMistakes' /* hiring/team company records never sync to a personal account */];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
 const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
 // Manager PIN v2: random salt + 20000 iterated rounds (legacy djb2 verified
@@ -10534,6 +10534,7 @@ function AppInner() {
     }
   };
   const startReady = () => {
+    if (serverRole === 'candidate') { Alert.alert('للموظفين الحاليين فقط', 'قياس كفاءة الموظفين غير متاح للمرشحين الجدد — مسارك هو اختبار التوظيف من رابط الشركة، ونتيجته عند المدير.'); return; }
     const employeeName = readyEmployeeName.trim();
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
     if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { Alert.alert('دعوة غير موجودة في قائمة الفريق', 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب من المدير دعوة صحيحة من قائمة الفريق.'); return; } // v82: no start, no active-test write
@@ -12770,7 +12771,7 @@ function AppInner() {
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && candidateCvMode && (
+          {readyTest && readyTest.done && readyTest.result && (candidateCvMode || serverRole === 'candidate' || readyTest.result.candidateMode === true) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم تسجيل محاولتك — شكراً'}</Text>
@@ -12778,7 +12779,7 @@ function AppInner() {
               <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && (
+          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && (
             <View>
               <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
               <EmployeeReportView result={readyTest.result} />
