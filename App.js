@@ -1926,28 +1926,43 @@ const normAr = (t) => String(t || '')
   .trim();
 const searchTokens = (q) => normAr(q).split(' ').filter(w => w.length > 1);
 const countOcc = (hay, needle) => { if (!needle) return 0; let n = 0, i = hay.indexOf(needle); while (i !== -1 && n < 6) { n++; i = hay.indexOf(needle, i + needle.length); } return n; };
-const makeSnippet = (body, tokens) => {
-  const clean = String(body || '').replace(/\s+/g, ' ').trim();
-  const norm = normAr(clean);
+const makeSnippet = (body, tokens, cached) => {
+  const clean = cached ? cached.cleanBody : String(body || '').replace(/\s+/g, ' ').trim();
+  const norm = cached ? cached.normCleanBody : normAr(clean);
   let idx = -1;
   for (const t of tokens) { const i = norm.indexOf(t); if (i !== -1 && (idx === -1 || i < idx)) idx = i; }
   if (idx === -1) return clean.slice(0, 150) + (clean.length > 150 ? '…' : '');
   const start = Math.max(0, idx - 55);
   return (start > 0 ? '…' : '') + clean.slice(start, start + 170) + (start + 170 < clean.length ? '…' : '');
 };
-const smartSearch = (q) => {
-  const tokens = searchTokens(q);
-  if (!tokens.length) return [];
-  const phrase = normAr(q);
+// Normalized search content is built once, lazily on first search. Item order,
+// scoring and snippets are intentionally identical to the previous search;
+// this only avoids rebuilding and re-normalizing the whole library per render.
+let searchIndexCache = null;
+const getSearchIndex = () => {
+  if (searchIndexCache) return searchIndexCache;
   const items = [];
   LESSONS.forEach(l => items.push({ kind: 'lesson', badge: ' درس', title: l.title, body: l.body, lesson: l }));
   CMA_LESSONS.forEach(l => items.push({ kind: 'cma', badge: ' CMA', title: l.title, body: l.body, lesson: l }));
   DICT.forEach(d => items.push({ kind: 'dict', badge: ' المعجم المحاسبي', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'all' }));
   CMA_DICT.forEach(d => items.push({ kind: 'dict', badge: ' معجم CMA', title: d[0] + ' — ' + d[1], body: d[0] + ' بالإنجليزي: ' + d[1], term: d[0], mode: 'cma' }));
   INTERVIEW.forEach((qa, i) => items.push({ kind: 'interview', badge: ' مقابلة', title: qa[0], body: qa[1], qIndex: i }));
-  const scored = [];
   items.forEach(it => {
-    const nt = normAr(it.title), nb = normAr(it.body);
+    it.normTitle = normAr(it.title);
+    it.normBody = normAr(it.body);
+    it.cleanBody = String(it.body || '').replace(/\s+/g, ' ').trim();
+    it.normCleanBody = normAr(it.cleanBody);
+  });
+  searchIndexCache = items;
+  return searchIndexCache;
+};
+const smartSearch = (q) => {
+  const tokens = searchTokens(q);
+  if (!tokens.length) return [];
+  const phrase = normAr(q);
+  const scored = [];
+  getSearchIndex().forEach(it => {
+    const nt = it.normTitle, nb = it.normBody;
     let score = 0, matched = 0;
     if (phrase.length > 2 && nt.includes(phrase)) score += 120;
     if (phrase.length > 2 && nb.includes(phrase)) score += 25;
@@ -1958,7 +1973,13 @@ const smartSearch = (q) => {
       if (inTitle || occ) matched++;
     });
     if (matched === tokens.length && tokens.length > 1) score += 30;
-    if (score > 0 && matched > 0) scored.push({ ...it, score, snippet: makeSnippet(it.body, tokens) });
+    if (score > 0 && matched > 0) {
+      const result = { kind: it.kind, badge: it.badge, title: it.title, body: it.body, score, snippet: makeSnippet(it.body, tokens, it) };
+      if (it.lesson) result.lesson = it.lesson;
+      if (it.term) { result.term = it.term; result.mode = it.mode; }
+      if (it.qIndex !== undefined) result.qIndex = it.qIndex;
+      scored.push(result);
+    }
   });
   return scored.sort((a, b) => b.score - a.score).slice(0, 30);
 };
@@ -4522,9 +4543,41 @@ function teamResultsFor(emp, history) {
     (!r.employeeId && !r.inviteCode && nameKey && normalizePersonName(r.employeeName) === nameKey)
   ));
 }
-function teamEmployeeStatus(emp, history, nowMs) {
+// One pass over history for the whole roster: O(employees + results) instead
+// of scanning every result for every employee. Matching precedence and result
+// order are identical to teamResultsFor, including duplicate names/ids: a
+// result is appended to every employee it matches, in history order.
+function teamResultsIndex(roster, history) {
+  const employees = Array.isArray(roster) ? roster : [];
+  const grouped = employees.map(() => []);
+  const byId = new Map(), byInvite = new Map(), byName = new Map();
+  const addKey = (map, key, idx) => {
+    if (!key || key !== key) return; // empty or NaN can never match with ===
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(idx);
+  };
+  employees.forEach((emp, idx) => {
+    if (!emp) return;
+    addKey(byId, emp.id, idx);
+    addKey(byInvite, emp.inviteCode, idx);
+    addKey(byName, normalizePersonName(emp.name), idx);
+  });
+  (Array.isArray(history) ? history : []).forEach(r => {
+    if (!r) return;
+    const targets = new Set();
+    if (r.employeeId && r.employeeId === r.employeeId) (byId.get(r.employeeId) || []).forEach(i => targets.add(i));
+    if (r.inviteCode && r.inviteCode === r.inviteCode) (byInvite.get(r.inviteCode) || []).forEach(i => targets.add(i));
+    if (!r.employeeId && !r.inviteCode) {
+      const nameKey = normalizePersonName(r.employeeName);
+      if (nameKey) (byName.get(nameKey) || []).forEach(i => targets.add(i));
+    }
+    targets.forEach(i => grouped[i].push(r));
+  });
+  return grouped;
+}
+function teamEmployeeStatus(emp, history, nowMs, precomputedResults) {
   const now = nowMs || Date.now();
-  const all = teamResultsFor(emp, history);
+  const all = precomputedResults || teamResultsFor(emp, history);
   const done = all.filter(r => !r.exited && r.axes);
   const last = done.length ? done[done.length - 1] : null;
   const prev = done.length > 1 ? done[done.length - 2] : null;
@@ -4545,17 +4598,29 @@ const heatCell = (pct) => pct === null || pct === undefined
   : pct >= 45 ? { bg: '#fde68a', fg: '#78350f' }
   : { bg: '#fecaca', fg: '#7f1d1d' };
 function teamHeatmap(roster, history) {
-  const rows = (Array.isArray(roster) ? roster : []).map(emp => {
-    const st = teamEmployeeStatus(emp, history);
+  const employees = Array.isArray(roster) ? roster : [];
+  const groupedResults = teamResultsIndex(employees, history);
+  const rows = employees.map((emp, idx) => {
+    const st = teamEmployeeStatus(emp, history, null, groupedResults[idx]);
     const cells = {};
     READY_AXES.forEach(a => { cells[a.key] = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; });
     return { emp, status: st, cells };
   });
-  const measured = rows.filter(r => r.status.last);
+  const axisSums = {}, axisCounts = {}, gapEmployees = {};
+  READY_AXES.forEach(a => { axisSums[a.key] = 0; axisCounts[a.key] = 0; gapEmployees[a.key] = []; });
+  let measuredCount = 0;
+  rows.forEach(r => {
+    if (!r.status.last) return;
+    measuredCount++;
+    READY_AXES.forEach(a => {
+      const v = r.cells[a.key];
+      if (v !== null && v !== undefined) { axisSums[a.key] += v; axisCounts[a.key]++; }
+      if (v !== null && v < 60) gapEmployees[a.key].push(r.emp.name);
+    });
+  });
   const axisAverages = {};
   READY_AXES.forEach(a => {
-    const vals = measured.map(r => r.cells[a.key]).filter(v => v !== null && v !== undefined);
-    axisAverages[a.key] = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : null;
+    axisAverages[a.key] = axisCounts[a.key] ? Math.round(axisSums[a.key] / axisCounts[a.key]) : null;
   });
   const avgVals = READY_AXES.filter(a => axisAverages[a.key] !== null);
   const weakestAxis = avgVals.length ? avgVals.slice().sort((a, b) => axisAverages[a.key] - axisAverages[b.key])[0] : null;
@@ -4564,9 +4629,9 @@ function teamHeatmap(roster, history) {
   const gapGroups = READY_AXES.map(a => ({
     axis: a,
     average: axisAverages[a.key],
-    employees: measured.filter(r => r.cells[a.key] !== null && r.cells[a.key] < 60).map(r => r.emp.name),
+    employees: gapEmployees[a.key],
   })).filter(g => g.employees.length > 0);
-  return { rows, measuredCount: measured.length, axisAverages, weakestAxis, gapGroups };
+  return { rows, measuredCount, axisAverages, weakestAxis, gapGroups };
 }
 // TEAM_HELPERS_END
 
@@ -7516,6 +7581,16 @@ export default function App() {
   const syncUnavailableRef = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
+  const [debouncedSearchQ, setDebouncedSearchQ] = useState('');
+  useEffect(() => {
+    if (searchQ.trim() === '') { setDebouncedSearchQ(''); return undefined; }
+    const t = setTimeout(() => setDebouncedSearchQ(searchQ), 140);
+    return () => clearTimeout(t);
+  }, [searchQ]);
+  const searchResults = React.useMemo(
+    () => (debouncedSearchQ.trim() === '' ? [] : smartSearch(debouncedSearchQ)),
+    [debouncedSearchQ]
+  );
   const [expenses, setExpenses] = useState([]);
   const [expType, setExpType] = useState('expense');
   const [expAmount, setExpAmount] = useState('');
@@ -11719,7 +11794,7 @@ export default function App() {
           </View>
           <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
           <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingBottom: 30 }}>
-            {searchQ.trim() === '' ? (
+            {debouncedSearchQ.trim() === '' ? (
               <View>
                 <Text style={[styles.meta, { marginTop: 16 }]}>{'جرّب تدور على:'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -11731,9 +11806,9 @@ export default function App() {
                 </View>
                 <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280' }]}>{'البحث بيدور في 50 درساً + 24 درس CMA + المعجم المحاسبي + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
               </View>
-            ) : smartSearch(searchQ).length === 0 ? (
+            ) : searchResults.length === 0 ? (
               <View>
-                <Text style={[styles.body, { textAlign: 'center', marginTop: 24, fontSize: 17 }]}>{'مش لاقي حاجة عن «' + searchQ + '» '}</Text>
+                <Text style={[styles.body, { textAlign: 'center', marginTop: 24, fontSize: 17 }]}>{'مش لاقي حاجة عن «' + debouncedSearchQ + '» '}</Text>
                 <Text style={[styles.meta, { textAlign: 'center' }]}>{'جرّب كلمة أبسط أو واحدة من دول:'}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
                   {SEARCH_SUGGESTIONS.map(sg => (
@@ -11743,7 +11818,7 @@ export default function App() {
                   ))}
                 </View>
               </View>
-            ) : smartSearch(searchQ).map((r, i) => (
+            ) : searchResults.map((r, i) => (
               <TouchableOpacity key={r.kind + '-' + i} style={styles.card} onPress={() => {
                 setSearchOpen(false);
                 if (r.kind === 'lesson' || r.kind === 'cma') { setOpenLesson(r.lesson); setTab('lesson'); }
