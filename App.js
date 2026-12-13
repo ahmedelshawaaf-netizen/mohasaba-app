@@ -195,6 +195,46 @@ async function supabaseRest(path, opts) {
   if (!res.ok) { const err = new Error((data && (data.message || data.code)) || ('HTTP ' + res.status)); err.status = res.status; err.code = data && data.code; throw err; }
   return data;
 }
+// ---- الشركات والأدوار والاشتراك (v71) ----
+// One server, many isolated companies: role comes from the server membership
+// (supabase/migrations/20261213_companies_roles.sql), never from the PIN.
+// Manager subscription is the paid part; employees/candidates join free via a
+// single-use invite link. FREE UNTIL INCOME: plan state only, manual/trial
+// activation, NO payment integration and NO charges anywhere.
+// If the migration is not applied yet, the app stays in the current local/PIN
+// mode and says so honestly on the company screen.
+const COMPANY_ROLE_LABELS = { manager: 'مدير الشركة', reviewer: 'مراجع (عرض التقارير فقط)', employee: 'موظف', candidate: 'مرشح' };
+const PLAN_LABELS = { free: 'مجانية', trial: 'تجريبية', pro: 'احترافية' };
+const SUB_STATUS_LABELS = { trialing: 'فترة تجريبية شغالة', active: 'مفعّلة', past_due: 'مستحقة التجديد', canceled: 'ملغاة', expired: 'منتهية' };
+const supabaseRpc = (name, args) => supabaseRest('/rpc/' + name, { method: 'POST', body: args || {} });
+function joinTokenFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return '';
+    const hash = String(window.location.hash || '').replace(/^#/, '');
+    const search = String(window.location.search || '').replace(/^\?/, '');
+    const t = (new URLSearchParams(hash).get('join') || new URLSearchParams(search).get('join') || '').trim();
+    return /^[A-Za-z0-9_-]{16,128}$/.test(t) ? t : '';
+  } catch (e) { return ''; }
+}
+function stripJoinFromUrl() {
+  try {
+    if (typeof window === 'undefined' || !window.history || !window.location) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('join');
+    const hashParams = new URLSearchParams(String(url.hash || '').replace(/^#/, ''));
+    hashParams.delete('join');
+    const rest = hashParams.toString();
+    url.hash = rest ? '#' + rest : '';
+    window.history.replaceState(null, '', url.toString());
+  } catch (e) {}
+}
+function buildJoinLink(token) {
+  let base = 'https://ahmedelshawaaf-netizen.github.io/mohasaba-app/';
+  try {
+    if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
+  } catch (e) {}
+  return base + '?v=71#join=' + encodeURIComponent(token);
+}
 const LEGAL_UPDATED = 'آخر تحديث: 13 ديسمبر 2026 — نسخة تجريبية مغلقة';
 const PRIVACY_SECTIONS = [
   ['إيه اللي بنجمعه؟', 'بيانات الحساب: الاسم، والبريد الإلكتروني أو رقم التليفون اللي اخترت تأكد بيه حسابك (طريقة واحدة بس). بيانات الاستخدام داخل البرنامج: تقدمك في الدروس، نتائج القياسات والاختبارات، ملف الشركة اللي بتعرّفه، وتفضيلاتك (اللغة والمظهر). لو إنت مدير وقيّمت مرشحين أو موظفين، النتائج والتقارير بتتحفظ تحت حسابك إنت. مفيش تتبع إعلاني، ومفيش بيع لبياناتك لأي جهة.'],
@@ -4467,7 +4507,7 @@ function buildInviteLink(emp) {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
   const params = new URLSearchParams({ invite: emp.inviteCode || '', emp: emp.id || '', name: emp.name || '', code: emp.code || '', role: emp.role || '', branch: emp.branch || '' });
-  return base + '?v=69#' + params.toString();
+  return base + '?v=71#' + params.toString();
 }
 const teamResultTime = (r) => {
   const t = Date.parse((r && (r.completedAt || r.date)) || '');
@@ -7201,7 +7241,7 @@ function makeExitedReadyResult(o){
 
 // ---- استخراج نص عربي سليم من السيرة: تطبيع RTL وحروف العرض وترتيب bidi ----
 const AR_CHAR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-const AR_COMMON = ['محاسب','المحاسبة','خبرة','الخبرة','سنوات','شركة','المالية','مالي','المخزون','إدارة','الحسابات','التقارير','الجرد','تكاليف','مدير','العمل','السيرة','الذاتية','الجامعة','بكالوريوس','السعودية','مصر','مراقب','مستودعات','تسويات','بنكية','الموردين','العملاء','القيود','إعداد','تحليل','الإشراف','المهارات','التعليم','الملخص','المهني','حسابات','مخزون','تقارير','فروع','نقطة','بيع','أنظمة','حتى','الآن','منذ','عملت','مسؤول','مشرف','رئيس','قسم','شهادة','دبلوم'];
+const AR_COMMON = ['محاسب','المحاسبة','خبرة','الخبرة','سنوات','شركة','المالية','مالي','المخزون','إدارة','الحسابات','التقارير','الجرد','تكاليف','مدير','العمل','السيرة','الذاتية','الجامعة','بكالوريوس','السعودية','مصر','مراقب','مستودعات','تسويات','بنكية','الموردين','العملاء','القيود','إعداد','تحليل','الإشراف','المهارات','التعليم','الملخص','المهني','حسابات','مخزون','تقارير','فروع','نقطة','بيع','أنظمة','حتى','الآن','منذ','عملت','مسؤول','مشرف','رئيس','قسم','شهادة','دبلوم','تاريخ','الميلاد','الجنسية','الحالة','الاجتماعية','العنوان','الهاتف','البريد','الإلكتروني','الخبرات','العملية','التقنية','اللغات','الشهادات','الدورات','التدريبية','المؤهلات','العلمية','الهدف','الوظيفي','نبذة','شخصية','المراجع','الدمام','الرياض','جدة','الخبر','المملكة','العربية','مراقبة','التكاليف','المحاسبية','الضريبة','الزكاة','الرواتب','الأجور','المشتريات','المبيعات','الأصول','الثابتة','الخزينة','البنوك','العملاء','الموردين','التسويات','الإقفال','الشهري','السنوي','الموازنة','التقديرية','الانحرافات','الهوامش','الربح','الخسارة','الميزانية','الدخل','التدفقات','النقدية','المراجعة','الداخلية','الخارجية','التدقيق','الامتثال','الحوكمة','المخاطر','الائتمان','التحصيل','المدفوعات','المقبوضات','الفواتير','الإلكترونية','المنشآت','الصغيرة','المتوسطة','الكبيرة','قطاع','التجزئة','الجملة','الضيافة','المقاولات','الصناعة','التجارة','الخدمات','اللوجستية','التوزيع','الإنتاج','التصنيع','الجودة','السلامة','الصحة','البيئة','الموارد','البشرية','التسويق','المبيعات','خدمة','الدعم','الفني','تقنية','المعلومات','البرمجة','التصميم','الهندسة','الطب','الصيدلة','التمريض','التدريس','التعليم','القانون','المحاماة','الاستشارات','الإدارية','المالية'];
 function fixReversedArabic(t) {
   const tokens = t.match(/[\u0621-\u064A]{3,}/g) || [];
   if (!tokens.length) return t;
@@ -7244,10 +7284,35 @@ function repairVisualArabicLine(line) {
   if (best && bestScore >= 2 && bestScore >= score(words) + 1) return best.join(' ');
   return line;
 }
+// وصل كلمة عربية فككتها فجوات الحروف في PDF العناوين: «ع وض» -> عوض، «الش و اف» -> الشواف.
+// الوصل فقط لو الناتج كلمة معروفة (اسم/مصطلح سيرة) وجزء واحد على الأقل مش كلمة معروفة لوحده،
+// فلا نلحم كلمتين سليمتين مثل «محاسب مالي».
+function joinSplitArabicWords(line) {
+  const dict = new Set(AR_NAMES.concat(AR_COMMON));
+  const toks = line.split(' ');
+  const out = [];
+  for (let i = 0; i < toks.length; i++) {
+    let joined = null, used = 0;
+    if (/^[\u0621-\u064A]+$/.test(toks[i])) {
+      let acc = toks[i];
+      for (let j = i + 1; j < Math.min(toks.length, i + 4); j++) {
+        if (!/^[\u0621-\u064A]+$/.test(toks[j])) break;
+        acc += toks[j];
+        const parts = toks.slice(i, j + 1);
+        if (dict.has(acc) && parts.some(p => !dict.has(p))) { joined = acc; used = j - i + 1; }
+      }
+    }
+    if (joined) { out.push(joined); i += used - 1; } else out.push(toks[i]);
+  }
+  return out.join(' ');
+}
 function normalizeExtractedText(raw) {
   if (!raw) return '';
   let t = String(raw).normalize('NFKC'); // حروف العرض المنفصلة ﻣﺤﺎﺳﺐ -> محاسب، وﻻ -> لا
   t = t.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/g, ''); // علامات bidi وZW
+  // حرف بلا ترميز في خط PDF يظهر مربعاً (☒/□) جوه الاسم: احذفه، والوصل بعده يرجع الكلمة
+  t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFC\uFFFD\u25A0-\u25FF\u2610-\u2612]/g, ''); // بلا \n و\t
+  t = t.replace(/([\u0621-\u064A])[\uE000-\uF8FF]+(?=[\u0621-\u064A ]|$)/g, '$1'); // رمز خاص ملتصق بكلمة عربية
   t = t.replace(/[\uE000-\uF8FF]/g, '•'); // رموز خاصة (نقاط تعداد)
   t = t.replace(/\u0640/g, ''); // تطويل
   t = t.replace(/[\u064B-\u0652\u0670\uFFFD]/g, ''); // تشكيل شارد من PDF يكسر الاسم (عـّوض الشـّو�اف -> عوض الشواف)
@@ -7265,6 +7330,7 @@ function normalizeExtractedText(raw) {
     l = l.replace(/ +([،؛؟!.:%])/g, '$1'); // لا مسافة قبل علامات الترقيم
     if (/^[.:،؛]/.test(l) && AR_CHAR.test(l)) l = l.slice(1).trim() + l[0]; // نقطة بصرية في أول السطر العربي
     if (AR_CHAR.test(l) && l.includes(')') && l.includes('(') && l.indexOf(')') < l.indexOf('(')) l = l.replace(/\)/g, '\u0001').replace(/\(/g, ')').replace(/\u0001/g, '('); // أقواس بصرية معكوسة
+    l = joinSplitArabicWords(l); // كلمة فككتها فجوات العنوان: ع وض الش و اف -> عوض الشواف
     l = repairVisualArabicLine(l); // اسم بترتيب بصري من PDF: الشفاو عضو طاقر أحمد -> أحمد طارق عوض الشواف
     return l;
   }).join('\n');
@@ -7296,14 +7362,23 @@ function pdfItemsToText(items) {
     const nonEmpty = its.filter(i => i.str.trim());
     const avgLen = nonEmpty.length ? nonEmpty.reduce((n, i) => n + i.str.trim().length, 0) / nonEmpty.length : 0;
     const visualAr = its.length >= 3 && arChars >= 3 && presChars / Math.max(1, arChars) > 0.25 && avgLen <= 3.5;
-    const pureAr = its.length >= 2 && its.every(i => !i.str.trim() || AR_CHAR.test(i.str)) && !/[A-Za-z0-9]/.test(joined);
-    if (visualAr || pureAr) its = its.slice().sort((a, b) => b.x - a.x); // عربي: القراءة من اليمين لليسار هندسياً
+    // سطر عربي غالب بلا حروف لاتينية (فواصل | وأرقام مسموحة): ترتيب المحتوى في PDF
+    // قد يكون من اليسار لليمين فيعكس المقاطع («مراقبة التكاليف | مراقب | محاسب مالي»)،
+    // والفرز الهندسي يمين->يسار يرجع الترتيب المنطقي. السطر المخلوط بلاتيني (إيميل/نظام)
+    // يبقى بترتيب المحتوى لأنه منطقي أصلاً.
+    const arDominant = its.length >= 2 && arChars >= 3 && !/[A-Za-z]/.test(joined);
+    const sortedAr = visualAr || arDominant;
+    if (sortedAr) its = its.slice().sort((a, b) => b.x - a.x); // عربي: القراءة من اليمين لليسار هندسياً
+    const hasExplicitSpace = its.some(i => i.str.includes(' '));
     let line = '', prev = null;
     its.forEach(it => {
       if (prev && line && !line.endsWith(' ') && !it.str.startsWith(' ')) {
         const gap = Math.max(it.x - (prev.x + prev.w), prev.x - (it.x + it.w));
         const scriptChange = (AR_CHAR.test(line.slice(-1)) && /[A-Za-z0-9]/.test(it.str[0])) || (/[A-Za-z0-9]/.test(line.slice(-1)) && AR_CHAR.test(it.str[0]));
-        if (gap > Math.max(1.5, it.h * 0.22) || (scriptChange && gap > 0.5)) line += gap > 45 ? ' | ' : ' ';
+        // لو المسافات صريحة في عناصر السطر، فجوة الحروف في العناوين المتباعدة
+        // ليست مسافة كلمة — اختراعها فكك «عوض» و«الشواف». الفجوة الكبيرة فقط فاصل أعمدة.
+        const arGapOnly = sortedAr && hasExplicitSpace && AR_CHAR.test(line.slice(-1)) && AR_CHAR.test(it.str[0]) && gap <= 45;
+        if (!arGapOnly && (gap > Math.max(1.5, it.h * 0.22) || (scriptChange && gap > 0.5))) line += gap > 45 ? ' | ' : ' ';
       }
       line += it.str;
       if (it.str.trim()) prev = it;
@@ -7473,6 +7548,18 @@ export default function App() {
   const [teamForm, setTeamForm] = useState({ name: '', code: '', role: 'محاسب مالي', branch: '' });
   const [teamMsg, setTeamMsg] = useState('');
   const [pendingInvite, setPendingInvite] = useState(null);
+  // v71: server company context. status: unknown | server | none | local
+  // (local = migration not applied / offline / developer: PIN mode, labelled).
+  const [companyCtx, setCompanyCtx] = useState({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] });
+  const [companyMsg, setCompanyMsg] = useState('');
+  const [companyBusy, setCompanyBusy] = useState(false);
+  const [pendingJoin, setPendingJoin] = useState(null); // {token, openedAt}
+  const [inviteForm, setInviteForm] = useState({ role: 'employee', label: '', days: 7 });
+  const [lastJoinLink, setLastJoinLink] = useState('');
+  const [joinTokenInput, setJoinTokenInput] = useState('');
+  const [upgradeNote, setUpgradeNote] = useState('');
+  const companyLoadRef = useRef('');
+  const joinAcceptRef = useRef('');
   const inviteRoutedRef = useRef('');
   const [intTest, setIntTest] = useState(null);
   const [intHistory, setIntHistory] = useState([]);
@@ -7662,13 +7749,18 @@ export default function App() {
       if (fromUrl) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(fromUrl)); } catch (e) {} }
       else { try { const sv = await AsyncStorage.getItem('mohasabaPendingInvite'); invite = sv ? JSON.parse(sv) : null; } catch (e) { invite = null; } }
       if (invite && invite.inviteCode && invite.name) { setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
+      // v71 company join link (#join=TOKEN): remember until after login,
+      // then accept_invite joins that company with that role server-side.
+      const joinToken = joinTokenFromUrl();
+      if (joinToken) { stripJoinFromUrl(); const pj = { token: joinToken, openedAt: new Date().toISOString() }; setPendingJoin(pj); try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} }
+      else { try { const jv = await AsyncStorage.getItem('mohasabaPendingJoin'); const pj = jv ? JSON.parse(jv) : null; if (pj && pj.token) setPendingJoin(pj); } catch (e) {} }
     })();
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
   useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login' && tab !== 'legal') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
-  useEffect(() => { if (user && !user.developer && !pendingInvite && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite]);
+  useEffect(() => { if (user && !user.developer && !pendingInvite && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
   useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
   // Invited employee: after registration/login go straight to team
@@ -8714,7 +8806,133 @@ export default function App() {
       }
     } catch (e) { setCalibMsg('التصدير ما كملش — جرّب تاني.'); }
   };
+  // ---- v71: server company context, invites, subscription ----
+  const serverRole = companyCtx.status === 'server' && companyCtx.membership ? companyCtx.membership.role : null;
+  const loadCompanyContext = async () => {
+    if (!user || user.developer || !user.id) { setCompanyCtx({ status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] }); return null; }
+    try {
+      const rows = await supabaseRest('/memberships?select=*&user_id=eq.' + encodeURIComponent(user.id) + '&status=eq.active');
+      const mine = Array.isArray(rows) ? rows : [];
+      if (!mine.length) { const ctx = { status: 'none', company: null, membership: null, subscription: null, members: [], invites: [] }; setCompanyCtx(ctx); return ctx; }
+      const membership = mine.find(m => m.role === 'manager') || mine[0];
+      const cid = encodeURIComponent(membership.company_id);
+      const [companies, subs] = await Promise.all([
+        supabaseRest('/companies?select=*&id=eq.' + cid),
+        supabaseRest('/subscriptions?select=*&company_id=eq.' + cid).catch(() => []),
+      ]);
+      const company = (Array.isArray(companies) && companies[0]) || null;
+      const subscription = (Array.isArray(subs) && subs[0]) || null;
+      let members = []; let invites = [];
+      if (['manager', 'reviewer'].includes(membership.role)) {
+        members = await supabaseRest('/memberships?select=*&company_id=eq.' + cid + '&order=created_at.asc').catch(() => []);
+      }
+      if (membership.role === 'manager') {
+        invites = await supabaseRest('/invites?select=id,role,label,expires_at,used_at,revoked_at,created_at&company_id=eq.' + cid + '&order=created_at.desc&limit=50').catch(() => []);
+      }
+      const ctx = { status: 'server', company, membership, subscription, members: Array.isArray(members) ? members : [], invites: Array.isArray(invites) ? invites : [] };
+      setCompanyCtx(ctx);
+      // Role from the server membership, not the PIN.
+      if (['manager', 'reviewer'].includes(membership.role)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); }
+      else { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
+      if (company && company.name && ['employee', 'candidate'].includes(membership.role)) saveCompanyProfile({ name: company.name, onboarded: true });
+      return ctx;
+    } catch (e) {
+      // Tables not applied yet (or offline): honest local/PIN fallback.
+      const ctx = { status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] };
+      setCompanyCtx(ctx); return ctx;
+    }
+  };
+  useEffect(() => {
+    if (!user || user.developer || !user.id) return;
+    if (companyLoadRef.current === user.id) return;
+    companyLoadRef.current = user.id;
+    loadCompanyContext();
+  }, [user && user.id]);
+  const clearPendingJoin = async () => { setPendingJoin(null); joinAcceptRef.current = ''; try { await AsyncStorage.removeItem('mohasabaPendingJoin'); } catch (e) {} };
+  const acceptJoinToken = async (token) => {
+    setCompanyBusy(true);
+    try {
+      const res = await supabaseRpc('accept_invite', { p_token: String(token || '').trim() });
+      await clearPendingJoin();
+      const ctx = await loadCompanyContext();
+      const role = (res && res.role) || (ctx && ctx.membership && ctx.membership.role) || '';
+      const coName = (res && res.company && res.company.name) || (ctx && ctx.company && ctx.company.name) || 'شركتك';
+      setCompanyMsg('انضممت إلى «' + coName + '» بدور: ' + (COMPANY_ROLE_LABELS[role] || role) + '. دورك جاي من عضويتك على الخادم، وبيانات شركتك بس هي اللي ظاهرة ليك.');
+      if (role === 'employee') { setReadyEmployeeName(user ? user.name : ''); setTab('ready'); }
+      else if (role === 'reviewer') setTab('people');
+      else setTab('companyAdmin');
+      return true;
+    } catch (e) {
+      const m = String((e && e.message) || '');
+      const map = { 'invite-not-found': 'رابط الدعوة مش صحيح — اطلب رابطاً جديداً من مديرك.', 'invite-used': 'الدعوة دي اتستخدمت قبل كده — كل رابط لمرة واحدة. اطلب رابطاً جديداً.', 'invite-expired': 'الدعوة انتهت صلاحيتها — اطلب رابطاً جديداً من مديرك.', 'invite-revoked': 'المدير ألغى الدعوة دي — تواصل معاه لو محتاج دعوة جديدة.', 'seats-full': 'مقاعد اشتراك الشركة اكتملت — المدير يقدر يطلب زيادة المقاعد من شاشة الاشتراك.' };
+      const known = Object.keys(map).find(k => m.includes(k));
+      setCompanyMsg(known ? map[known] : 'ما قدرناش نفعّل الدعوة دلوقتي (نت أو الخادم لسه مش مفعّل) — جرّب تاني من شاشة «الشركة والاشتراك».');
+      if (known) await clearPendingJoin();
+      setTab('companyAdmin');
+      return false;
+    } finally { setCompanyBusy(false); }
+  };
+  // Accept a pending join link right after login/registration.
+  useEffect(() => {
+    if (!user || user.developer || !pendingJoin || !pendingJoin.token) return;
+    if (joinAcceptRef.current === pendingJoin.token) return;
+    joinAcceptRef.current = pendingJoin.token;
+    acceptJoinToken(pendingJoin.token);
+  }, [user && user.id, pendingJoin && pendingJoin.token]);
+  const createMyCompany = async () => {
+    if (!user || user.developer) { setCompanyMsg('نسخة المطوّر محلية فقط — إنشاء الشركة على الخادم بيتم من حساب مسجل عادي.'); return null; }
+    setCompanyBusy(true);
+    try {
+      const res = await supabaseRpc('create_company', { p_name: (companyProfile.name || '').trim() || 'شركتي' });
+      const ctx = await loadCompanyContext();
+      setCompanyMsg('اتعملت شركتك «' + ((res && res.company && res.company.name) || (ctx && ctx.company && ctx.company.name) || '') + '» على الخادم وإنت مديرها، وبدأت الفترة التجريبية (14 يوماً، 20 مقعداً). الموظفون والمرشحون بينضموا مجاناً بروابط دعوة من الشاشة دي.');
+      return ctx;
+    } catch (e) {
+      setCompanyMsg('إنشاء الشركة على الخادم ما كملش — غالباً جداول الشركات لسه ما اتطبقتش على الخادم. البرنامج شغال دلوقتي بالوضع المحلي ورقم المدير، وجرّب تاني بعد تفعيل الخادم.');
+      return null;
+    } finally { setCompanyBusy(false); }
+  };
+  const generateCompanyInvite = async () => {
+    if (!companyCtx.company || serverRole !== 'manager') { setCompanyMsg('توليد دعوات الشركة للمدير فقط، وبعد إنشاء الشركة على الخادم.'); return; }
+    setCompanyBusy(true);
+    try {
+      const res = await supabaseRpc('create_invite', { p_company: companyCtx.company.id, p_role: inviteForm.role, p_label: inviteForm.label.trim() || null, p_days: inviteForm.days });
+      const link = buildJoinLink(res.token);
+      setLastJoinLink(link);
+      setCompanyMsg('اتعمل رابط دعوة ' + (COMPANY_ROLE_LABELS[inviteForm.role] || inviteForm.role) + (inviteForm.label.trim() ? ' باسم ' + inviteForm.label.trim() : '') + ' — صالح ' + inviteForm.days + ' أيام ولمرة واحدة. انسخه أو شاركه؛ اللي يفتحه ويسجل دخوله بينضم لشركتك بالدور ده تلقائياً.');
+      loadCompanyContext();
+    } catch (e) { setCompanyMsg('توليد الدعوة ما كملش — جرّب تاني، واتأكد إنك مدير الشركة على الخادم.'); }
+    finally { setCompanyBusy(false); }
+  };
+  const copyJoinLink = async () => {
+    if (!lastJoinLink) return;
+    try {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) { await navigator.clipboard.writeText(lastJoinLink); setCompanyMsg('اتنسخ رابط الدعوة — الصقه وابعتُه لصاحبه. الرابط لمرة واحدة، ما تنشرهوش علناً.'); return; }
+      throw new Error('no-clipboard');
+    } catch (e) { Share.share({ title: 'دعوة انضمام — محاسبك', message: 'دعوة انضمام لشركتنا على محاسبك:\n' + lastJoinLink }); }
+  };
+  const shareJoinLink = () => { if (lastJoinLink) Share.share({ title: 'دعوة انضمام — محاسبك', message: 'أهلاً بيك،\nمديرك دعاك تنضم لشركتكم على محاسبك. افتح الرابط وسجل دخولك وهتنضم تلقائياً بدورك:\n' + lastJoinLink + '\nالرابط صالح لمرة واحدة ولفترة محدودة.' }); };
+  const revokeCompanyInvite = async (inviteId) => {
+    setCompanyBusy(true);
+    try { await supabaseRpc('revoke_invite', { p_invite: inviteId }); setCompanyMsg('اتلغت الدعوة — رابطها ما بقاش شغال.'); loadCompanyContext(); }
+    catch (e) { setCompanyMsg('إلغاء الدعوة ما كملش — جرّب تاني.'); }
+    finally { setCompanyBusy(false); }
+  };
+  const requestUpgradeInterest = async () => {
+    if (!companyCtx.company || serverRole !== 'manager') return;
+    setCompanyBusy(true);
+    try {
+      await supabaseRpc('request_upgrade', { p_company: companyCtx.company.id, p_note: upgradeNote.trim() || null });
+      setCompanyMsg('اتسجل طلب اهتمامك بالترقية. مفيش أي دفع دلوقتي ولا هيتخصم حاجة — التفعيل يدوي بعد التواصل معاك، وكل شيء مجاني لحد ما يبقى فيه دخل واتفاق صريح.');
+      loadCompanyContext();
+    } catch (e) { setCompanyMsg('تسجيل طلب الترقية ما كملش — جرّب تاني.'); }
+    finally { setCompanyBusy(false); }
+  };
   const requireManagerPin = (action) => {
+    // v71: with a server membership the role decides, not the PIN.
+    if (serverRole === 'manager' || (user && user.developer)) { action(); return; }
+    if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'دورك على الخادم «مراجع»: تقدر تشوف تقارير شركتك، لكن القرارات والحذف والإذن بالإعادة للمدير فقط.'); return; }
+    if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» — تقارير الشركة وقراراتها للمدير والمراجع فقط.'); return; }
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
       const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt('رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
@@ -8722,8 +8940,17 @@ export default function App() {
       else ask('رقم المدير السري — التقارير للمدير فقط', pin => { if(!pin||hash(pin)!==saved){Alert.alert('رقم المدير','الرقم غلط أو اتلغى — التقارير فضلت مقفولة.');return;} action(); });
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
-  const isManager = (appRole === 'manager' && managerUnlocked) || !!(user && user.developer);
-  const openManagerArea = (nextTab) => { if (managerUnlocked || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; } requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); }); };
+  const isManager = !!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked);
+  const openManagerArea = (nextTab) => {
+    if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» في شركتك — منطقة تقارير المدير مش متاحة لدورك.'); return; }
+    if (['manager', 'reviewer'].includes(serverRole) || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
+    if (managerUnlocked) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
+    requireManagerPin(() => {
+      setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab);
+      // First manager entry with no server company yet: create it (trial).
+      if (companyCtx.status === 'none' && !pendingJoin) createMyCompany();
+    });
+  };
   const allowCandidateRetest = (h, id) => requireManagerPin(() => {
     updateCandidate(id, { retestAllowed: true, retestAllowedAt: new Date().toISOString(), managerDecision: 'انتظار', managerDecisionAt: new Date().toISOString() });
     Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة اختبار ' + (h.candidateName || 'المرشح') + '. محاولة الخروج فضلت مسجلة للمراجعة، والإعادة اختبار جديد كامل.');
@@ -9152,7 +9379,7 @@ export default function App() {
       )}
 
       {!testLocked && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy'].includes(tab) && !(tab === 'calc' && calc) && (
-        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['candidateDetail', 'calibration', 'team'].includes(tab) ? 'people' : tab === 'company' ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : ['candidateDetail', 'calibration', 'team'].includes(tab) ? 'people' : ['company', 'companyAdmin'].includes(tab) ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
       )}
@@ -9313,6 +9540,7 @@ export default function App() {
               <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية'} sub={'أضف موظفينك (ابدأ بتجربة 3–5)، ابعت لكل واحد رابط دعوته، وتابع الحالة والفجوات المشتركة — بلا ترتيب علني'} onPress={() => openManagerArea('team')} accent={'#0f766e'} />
               <HubCard icon={'chart'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30 يوماً'} sub={lastReady ? 'كفاءة الفريق الحالية: ' + lastReady.overall + '%' + (readyDelta !== null ? ' • ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' عن السابق' : '') : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
               <Text style={styles.sectionTitle}>{'معايرة أداة القياس — للمدير فقط'}</Text>
+              <HubCard icon={'building'} title={'الشركة والاشتراك ودعوات الانضمام'} sub={'عضوية شركتك على الخادم، باقة الاشتراك والمقاعد، وروابط دعوة الموظفين والمرشحين والمراجعين — شركتك بس، ومفيش شركة تانية بتظهر'} onPress={() => setTab('companyAdmin')} accent={'#0f766e'} />
               <HubCard icon={'target'} title={'سجل المعايرة'} sub={'قيّم المحاسب قبل الاختبار، وسجّل درجة البرنامج بعده، وشوف الاتفاق والفجوة. بالرمز لا بالاسم، وحدود الدرجات لسه تشخيصية غير معايرة.'} onPress={() => openManagerArea('calibration')} accent={'#0f766e'} />
             </View>
           ) : (
@@ -10708,6 +10936,7 @@ export default function App() {
             <TouchableOpacity style={{ backgroundColor: '#ffffff', borderWidth: 2, borderColor: '#7c3aed', borderRadius: 999, padding: 15, alignItems: 'center', marginTop: 12 }} onPress={() => { setAuthMode('login'); setTab('login'); }} accessibilityRole='button'>
               <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
+            {!!pendingJoin && <Text style={{ color: '#0f766e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
             <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف' : 'Registration is required for everyone — no guest entry'}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
               <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
@@ -10850,11 +11079,12 @@ export default function App() {
             </TouchableOpacity>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'دوري في محاسبك'}</Text>
-              <Text style={styles.meta}>{appRole === 'manager' ? 'مدير / صاحب عمل — لوحة قيادة وقياس فريق ومرشحين' : appRole === 'accountant' ? 'محاسب — جاهزيتي وخطوة النهاردة' : 'لسه ما اخترتش دورك'}</Text>
-              <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+              <Text style={styles.meta}>{serverRole ? ('دورك على الخادم: ' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + (companyCtx.company ? ' في «' + companyCtx.company.name + '»' : '') + ' — الدور جاي من عضويتك في الشركة، مش من اختيار محلي ولا رقم سري.') : appRole === 'manager' ? 'مدير / صاحب عمل — لوحة قيادة وقياس فريق ومرشحين' : appRole === 'accountant' ? 'محاسب — جاهزيتي وخطوة النهاردة' : 'لسه ما اخترتش دورك'}</Text>
+              {!!serverRole && <TouchableOpacity style={styles.btnGhost} onPress={() => setTab('companyAdmin')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'شركتي والاشتراك والدعوات ‹'}</Text></TouchableOpacity>}
+              {!serverRole && (<View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
                 <TouchableOpacity style={[styles.chip, appRole === 'manager' && styles.chipOn]} onPress={() => openManagerArea(null)}><Text style={[styles.chipTxt, appRole === 'manager' && styles.chipTxtOn]}>{'مدير '}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.chip, appRole === 'accountant' && styles.chipOn]} onPress={() => { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }}><Text style={[styles.chipTxt, appRole === 'accountant' && styles.chipTxtOn]}>{'محاسب'}</Text></TouchableOpacity>
-              </View>
+              </View>)}
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{lang === 'ar' ? ' تقدمي' : ' My progress'}</Text>
@@ -10867,13 +11097,131 @@ export default function App() {
           </View>
         )}
 
+
+        {tab === 'companyAdmin' && (() => {
+          const sub = companyCtx.subscription;
+          const seatsUsed = companyCtx.members.filter(m => m.role !== 'manager' && m.status === 'active').length;
+          const inviteState = (inv) => inv.used_at ? 'اتستخدمت' : inv.revoked_at ? 'اتلغت' : (inv.expires_at && new Date(inv.expires_at) < new Date()) ? 'انتهت صلاحيتها' : 'لسه صالحة';
+          return (
+          <View>
+            <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'الشركة والاشتراك'}</Text>
+            <Text style={styles.meta}>{'خادم واحد وشركات كتير معزولة: كل شركة بتشوف بياناتها بس، ومفيش شركة تانية بتظهر لأي حد. اشتراك المدير هو الجزء المدفوع مستقبلاً، والموظفون والمرشحون بينضموا مجاناً تحت الشركة.'}</Text>
+            {!!companyMsg && <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}><Text style={[styles.body, { fontWeight: '700' }]}>{companyMsg}</Text></View>}
+            {!!pendingJoin && (
+              <View style={[styles.card, { borderWidth: 2, borderColor: '#d97706' }]}>
+                <Text style={styles.cardTitle}>{'عندك دعوة انضمام معلقة'}</Text>
+                <Text style={styles.body}>{user && !user.developer ? 'بنفعّل دعوتك على الخادم… لو ما كملتش، دوس الزر تحت.' : 'سجل دخولك الأول، والدعوة هتتفعل تلقائياً وتنضم لشركتك بدورك.'}</Text>
+                {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={() => { joinAcceptRef.current = pendingJoin.token; acceptJoinToken(pendingJoin.token); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري التفعيل…' : 'فعّل دعوة الانضمام'}</Text></TouchableOpacity>}
+                <TouchableOpacity style={styles.btnGhost} onPress={clearPendingJoin} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'إلغاء الدعوة المعلقة'}</Text></TouchableOpacity>
+              </View>
+            )}
+            {companyCtx.status === 'unknown' && <View style={styles.card}><Text style={styles.body}>{'بنراجع عضويتك على الخادم…'}</Text></View>}
+            {companyCtx.status === 'local' && (
+              <View style={[styles.card, { borderWidth: 2, borderColor: '#d97706' }]}>
+                <Text style={styles.cardTitle}>{'الوضع المحلي الحالي — بصراحة'}</Text>
+                <Text style={styles.body}>{user && user.developer ? 'دي نسخة المطوّر المحلية: مفيش عضوية خادم ولا اشتراك، والدور شغال برقم المدير على الجهاز ده بس.' : 'جداول الشركات والأدوار لسه ما اتطبقتش على الخادم (أو مفيش اتصال)، فالبرنامج شغال بالوضع الحالي: دور محلي ورقم مدير سري على جهازك، وبياناتك بتتزامن تحت حسابك إنت بس. أول ما تتفعل جداول الخادم، دورك هييجي من عضويتك في شركتك بدل الرقم السري، من غير ما تعمل حاجة.'}</Text>
+                {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={async () => { const ctx = await loadCompanyContext(); if (ctx && ctx.status === 'none') createMyCompany(); else if (ctx && ctx.status === 'local') setCompanyMsg('لسه الوضع المحلي — جداول الشركات ما اتفعلتش على الخادم بعد.'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري المراجعة…' : 'راجع الخادم وأنشئ شركتي لو متاح'}</Text></TouchableOpacity>}
+              </View>
+            )}
+            {companyCtx.status === 'none' && (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'لسه ما عندكش شركة على الخادم'}</Text>
+                <Text style={styles.body}>{'لو إنت مدير أو صاحب عمل: أنشئ شركتك وهتبقى مديرها وتبدأ فترة تجريبية مجانية (14 يوماً، 20 مقعداً للفريق). لو إنت موظف أو مرشح: ما تنشئش شركة — اطلب رابط دعوة من مديرك وافتحه، وهتنضم لشركته بدورك مجاناً.'}</Text>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={createMyCompany} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري الإنشاء…' : 'أنشئ شركتي — أنا المدير'}</Text></TouchableOpacity>
+              </View>
+            )}
+            {companyCtx.status === 'server' && companyCtx.company && (
+              <View>
+                <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
+                  <Text style={styles.cardTitle}>{companyCtx.company.name}</Text>
+                  <Text style={styles.body}>{'دورك: ' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + ' — جاي من عضويتك على الخادم، مش من رقم سري. بيانات شركتك بس هي الظاهرة ليك؛ أي شركة تانية على نفس الخادم مش بتظهر أبداً.'}</Text>
+                  {serverRole === 'reviewer' && <Text style={styles.meta}>{'المراجع بيشوف تقارير شركته بس، من غير قرارات ولا حذف ولا دعوات ولا اشتراك.'}</Text>}
+                  {(serverRole === 'employee' || serverRole === 'candidate') && <Text style={styles.meta}>{'انضمامك مجاني تحت اشتراك شركتك، وبتشوف نتيجتك وخطتك إنت بس — مفيش ترتيب علني بين الزملاء.'}</Text>}
+                </View>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>{'اشتراك الشركة'}</Text>
+                  {sub ? (<View>
+                    <Text style={styles.body}>{'الباقة: ' + (PLAN_LABELS[sub.plan] || sub.plan) + ' • الحالة: ' + (SUB_STATUS_LABELS[sub.status] || sub.status)}</Text>
+                    <Text style={styles.body}>{'المقاعد: ' + seatsUsed + ' مستخدمة من ' + sub.seats + ' (المقعد = موظف أو مرشح أو مراجع؛ المدير مش بيتحسب)'}</Text>
+                    {!!sub.trial_ends_at && sub.plan === 'trial' && <Text style={styles.meta}>{'نهاية الفترة التجريبية: ' + String(sub.trial_ends_at).slice(0, 10)}</Text>}
+                    {!!sub.current_period_end && <Text style={styles.meta}>{'نهاية الفترة الحالية: ' + String(sub.current_period_end).slice(0, 10)}</Text>}
+                    {!!sub.upgrade_interest_at && <Text style={[styles.meta, { color: '#0f766e', fontWeight: '900' }]}>{'طلب اهتمام بالترقية متسجل من ' + String(sub.upgrade_interest_at).slice(0, 10) + ' — التفعيل يدوي بعد التواصل.'}</Text>}
+                  </View>) : <Text style={styles.body}>{'مفيش سجل اشتراك ظاهر لشركتك لسه — تواصل مع إدارة محاسبك.'}</Text>}
+                  <Text style={[styles.meta, { marginTop: 8 }]}>{'كل شيء مجاني في المرحلة الحالية: مفيش دفع ولا بطاقة ولا خصم داخل البرنامج. التفعيل أو الترقية بيتموا يدوياً بعد اتفاق صريح، لما يبقى فيه دخل.'}</Text>
+                  {serverRole === 'manager' && (<View>
+                    <TextInput style={styles.input} value={upgradeNote} onChangeText={setUpgradeNote} placeholder={'ملحوظة اختيارية (مثال: محتاج 50 مقعداً)'} />
+                    <TouchableOpacity style={[styles.btnGhost, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={requestUpgradeInterest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'أنا مهتم بالترقية — سجّل طلبي (من غير دفع)'}</Text></TouchableOpacity>
+                  </View>)}
+                </View>
+                {['manager', 'reviewer'].includes(serverRole) && (
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>{'أعضاء شركتك (' + companyCtx.members.length + ')'}</Text>
+                    {companyCtx.members.length === 0 ? <Text style={styles.body}>{'لسه مفيش أعضاء ظاهرين.'}</Text> : companyCtx.members.map((m, i) => (
+                      <Text key={m.company_id + '-' + m.user_id + '-' + i} style={styles.body}>{'• ' + (m.display_name || m.email || 'عضو') + ' — ' + (COMPANY_ROLE_LABELS[m.role] || m.role) + (m.status !== 'active' ? ' (موقوف)' : '')}</Text>
+                    ))}
+                    <Text style={styles.meta}>{'القائمة دي أعضاء شركتك إنت بس — أعضاء أي شركة تانية مش بيظهروا هنا أبداً.'}</Text>
+                  </View>
+                )}
+                {serverRole === 'manager' && (
+                  <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+                    <Text style={styles.cardTitle}>{'دعوة انضمام للشركة'}</Text>
+                    <Text style={styles.body}>{'ولّد رابط دعوة وابعتُه (واتساب أو أي وسيلة). اللي يفتحه ويسجل دخوله بينضم لشركتك بالدور المحدد تلقائياً ومجاناً. كل رابط لمرة واحدة وبيخزن على الخادم بصورة مشفرة (بصمة) بس.'}</Text>
+                    <Text style={[styles.meta, { fontWeight: '900', marginTop: 8 }]}>{'الدور'}</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {[['employee', 'موظف'], ['candidate', 'مرشح'], ['reviewer', 'مراجع']].map(([k, label]) => (
+                        <TouchableOpacity key={k} style={[styles.chip, inviteForm.role === k && styles.chipOn]} onPress={() => setInviteForm({ ...inviteForm, role: k })} accessibilityRole='button'><Text style={[styles.chipTxt, inviteForm.role === k && styles.chipTxtOn]}>{label}</Text></TouchableOpacity>
+                      ))}
+                    </View>
+                    <TextInput style={styles.input} value={inviteForm.label} onChangeText={(t) => setInviteForm({ ...inviteForm, label: t })} placeholder={'اسم المدعو (اختياري — بيظهر في قائمة الأعضاء)'} />
+                    <Text style={[styles.meta, { fontWeight: '900' }]}>{'صلاحية الرابط'}</Text>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      {[3, 7, 14].map(d => (
+                        <TouchableOpacity key={d} style={[styles.chip, inviteForm.days === d && styles.chipOn]} onPress={() => setInviteForm({ ...inviteForm, days: d })} accessibilityRole='button'><Text style={[styles.chipTxt, inviteForm.days === d && styles.chipTxtOn]}>{d + ' أيام'}</Text></TouchableOpacity>
+                      ))}
+                    </View>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={generateCompanyInvite} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري التوليد…' : 'ولّد رابط الدعوة'}</Text></TouchableOpacity>
+                    {!!lastJoinLink && (<View>
+                      <Text style={[styles.meta, { marginTop: 10, fontWeight: '900' }]}>{'رابط الدعوة (لمرة واحدة — ما تنشرهوش علناً):'}</Text>
+                      <Text selectable style={[styles.body, { fontSize: 13 }]}>{lastJoinLink}</Text>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                        <TouchableOpacity style={styles.chip} onPress={copyJoinLink} accessibilityRole='button'><Text style={styles.chipTxt}>{'انسخ الرابط'}</Text></TouchableOpacity>
+                        <TouchableOpacity style={styles.chip} onPress={shareJoinLink} accessibilityRole='button'><Text style={styles.chipTxt}>{'شارك الدعوة'}</Text></TouchableOpacity>
+                      </View>
+                    </View>)}
+                    {companyCtx.invites.length > 0 && (<View style={{ marginTop: 14 }}>
+                      <Text style={[styles.meta, { fontWeight: '900' }]}>{'دعوات شركتك الأخيرة'}</Text>
+                      {companyCtx.invites.slice(0, 15).map(inv => (
+                        <View key={inv.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                          <Text style={[styles.body, { flex: 1 }]}>{(inv.label || 'بدون اسم') + ' — ' + (COMPANY_ROLE_LABELS[inv.role] || inv.role) + ' • ' + inviteState(inv) + ' • تنتهي ' + String(inv.expires_at || '').slice(0, 10)}</Text>
+                          {inviteState(inv) === 'لسه صالحة' && <TouchableOpacity style={styles.chip} onPress={() => revokeCompanyInvite(inv.id)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'إلغاء'}</Text></TouchableOpacity>}
+                        </View>
+                      ))}
+                    </View>)}
+                  </View>
+                )}
+              </View>
+            )}
+            {companyCtx.status !== 'server' && (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'عندك رابط دعوة من مديرك؟'}</Text>
+                <Text style={styles.body}>{'الأسهل تفتح الرابط نفسه. أو الصق رمز الدعوة هنا بعد تسجيل دخولك:'}</Text>
+                <TextInput style={styles.input} value={joinTokenInput} onChangeText={setJoinTokenInput} placeholder={'رمز الدعوة'} autoCapitalize='none' />
+                <TouchableOpacity style={[styles.btnGhost, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={() => { const t = joinTokenInput.trim(); const m = t.match(/join=([A-Za-z0-9_-]+)/); acceptJoinToken(m ? m[1] : t); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'انضم بالرمز ده'}</Text></TouchableOpacity>
+              </View>
+            )}
+            <TouchableOpacity style={styles.btnGhost} onPress={async () => { setCompanyBusy(true); await loadCompanyContext(); setCompanyBusy(false); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'حدّث حالة الشركة من الخادم'}</Text></TouchableOpacity>
+          </View>
+          );
+        })()}
+
         {tab === 'settings' && (
           <View>
             <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{lang === 'ar' ? 'الإعدادات' : 'Settings'}</Text>
             <Text style={styles.meta}>{'الشركة والتفضيلات في مكان واحد — وحسابك وملفك الشخصي في تبويب «حسابي».'}</Text>
 
             <SettingsGroup title={'الشركة'} sub={'البيانات اللي بتتظبط عليها أسئلة التقييم'}>
-              <SettingsRow icon={'building'} title={'ملف الشركة'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + (companyActivities(companyProfile).length ? companyIndustryLabel(companyProfile) : 'مجالات النشاط والحجم والأنظمة')} value={'تعديل'} onPress={() => setTab('company')} last />
+              <SettingsRow icon={'building'} title={'ملف الشركة'} sub={(companyProfile.name ? companyProfile.name + ' • ' : '') + (companyActivities(companyProfile).length ? companyIndustryLabel(companyProfile) : 'مجالات النشاط والحجم والأنظمة')} value={'تعديل'} onPress={() => setTab('company')} />
+              <SettingsRow icon={'users'} title={'الشركة والاشتراك والدعوات'} sub={serverRole ? ((companyCtx.company ? companyCtx.company.name + ' • ' : '') + (COMPANY_ROLE_LABELS[serverRole] || serverRole)) : 'عضويتك على الخادم وباقة شركتك وروابط انضمام الفريق'} value={'افتح'} onPress={() => setTab('companyAdmin')} last />
             </SettingsGroup>
 
             <SettingsGroup title={'التفضيلات'} sub={'شكل البرنامج وطريقة تنبيهك'}>
