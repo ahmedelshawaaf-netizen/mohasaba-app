@@ -216,8 +216,11 @@ declare v_uid uuid := auth.uid(); v_invite public.invites;
         v_existing text; v_used int;
 begin
   if v_uid is null then raise exception 'not-authenticated'; end if;
+  -- Lock the invite row: concurrent accepts of the same token serialize,
+  -- so single-use cannot be raced.
   select * into v_invite from public.invites
-   where token_hash = encode(digest(trim(coalesce(p_token, '')), 'sha256'), 'hex');
+   where token_hash = encode(digest(trim(coalesce(p_token, '')), 'sha256'), 'hex')
+   for update;
   if v_invite.id is null then raise exception 'invite-not-found'; end if;
   if v_invite.revoked_at is not null then raise exception 'invite-revoked'; end if;
   if v_invite.used_at is not null then raise exception 'invite-used'; end if;
@@ -225,7 +228,9 @@ begin
   select role into v_existing from public.memberships
    where company_id = v_invite.company_id and user_id = v_uid;
   select * into v_company from public.companies where id = v_invite.company_id;
-  select * into v_sub from public.subscriptions where company_id = v_invite.company_id;
+  -- Lock subscription row before seat counting: concurrent joins cannot
+  -- both pass the seat check.
+  select * into v_sub from public.subscriptions where company_id = v_invite.company_id for update;
   if v_existing is not null then
     -- Already a member of this company: do not consume the invite.
     return jsonb_build_object('company', to_jsonb(v_company), 'role', v_existing,
@@ -239,7 +244,9 @@ begin
   insert into public.memberships (company_id, user_id, role, display_name, email)
   values (v_invite.company_id, v_uid, v_invite.role, v_invite.label,
           (select email from auth.users where id = v_uid));
-  update public.invites set used_at = now(), used_by = v_uid where id = v_invite.id;
+  update public.invites set used_at = now(), used_by = v_uid
+   where id = v_invite.id and used_at is null and revoked_at is null;
+  if not found then raise exception 'invite-used'; end if;
   return jsonb_build_object('company', to_jsonb(v_company), 'role', v_invite.role,
                             'subscription', to_jsonb(v_sub), 'already_member', false);
 end $$;

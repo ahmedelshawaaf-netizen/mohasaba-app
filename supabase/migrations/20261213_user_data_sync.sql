@@ -51,3 +51,18 @@ create policy deletion_requests_select_own on public.deletion_requests
   for select using (user_id = auth.uid());
 -- No update/delete policies on purpose: only the dashboard/service role
 -- processes requests (mark status done after deleting the auth user).
+
+-- Fail-closed limits (2026-12-13 strict review): only the app's known sync
+-- keys, bounded size. Prevents arbitrary key/value abuse of user_data.
+do $$ begin
+  alter table public.user_data add constraint user_data_key_whitelist check (
+    key in ('mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishLevel',
+            'mohasabaEnglishProgress','mohasabaInterviewReadiness','mohasabaReadiness',
+            'mohasabaExpVerify','mohasabaCompanyProfile','mohasabaSeenExamQs',
+            'mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster',
+            'mohasabaTeamResults','mohasabaMistakes'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.user_data add constraint user_data_value_size
+    check (pg_column_size(value) <= 1048576);
+exception when duplicate_object then null; end $$;
