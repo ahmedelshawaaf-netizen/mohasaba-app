@@ -176,6 +176,12 @@ const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET'
 // source of truth on-device: if the table is not applied yet, the user is
 // offline, or anything fails, sync silently does nothing and the app keeps
 // working exactly as before. Session tokens and the manager PIN NEVER sync.
+const DATA_OWNER_KEY = 'mohasabaDataOwner';
+// Every local key holding account/company/candidate data. On owner mismatch
+// these are wiped before load/sync/export — previous account data can never
+// appear in, or sync to, a different account on the same device.
+const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts'];
+const GUEST_LEARNING_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaMistakes','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSeenExamQs'];
 const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaReadiness', 'mohasabaExpVerify', 'mohasabaCompanyProfile', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaCalibration', 'mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaMistakes'];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
 const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return String(h); };
@@ -248,7 +254,7 @@ const PRIVACY_SECTIONS = [
 ];
 const TERMS_SECTIONS = [
   ['طبيعة الخدمة', 'محاسبك أداة قياس تشخيصي وتطوير مهني للمحاسبين والمديرين: قياس جاهزية، محاكاة مقابلات، تحقق من الخبرة بأسئلة مؤقتة، مسار تعليمي ومراجعة CMA بالعربية. الخدمة حالياً في مرحلة تجريبية مغلقة ومجانية، ولسه مش منتجاً نهائياً للبيع أو الاعتماد الكامل.'],
-  ['الحساب والتسجيل', 'التسجيل إلزامي للكل ومفيش دخول كضيف. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
+  ['الحساب والتسجيل', 'تقدر تدخل كضيف للتعلّم الشخصي فقط؛ الشركة والتقارير واختبار القبول يحتاجوا تسجيلاً. التأكيد بطريقة واحدة: بريد إلكتروني أو رقم تليفون، بكود من 6 أرقام. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
   ['الاستخدام المقبول', 'ممنوع الغش في الاختبارات المؤقتة أو محاولة استخراج بنك الأسئلة ومفاتيح الإجابة أو تجاوز قفل الاختبار ورقم المدير. ممنوع رفع سير ذاتية حقيقية في المرحلة التجريبية الحالية (سيرة وهمية للتجربة فقط) كما هو موضح في سياسة الخصوصية. ممنوع استخدام البرنامج بما يخالف القانون أو يضر بغيرك.'],
   ['حدود النتائج والقرارات', 'الدرجات والأحكام الصادرة (قبول/مشروط/رفض) فرز تشخيصي بحدود غير معايرة ميدانياً بعد، وقد تتأثر بظروف جلسة واحدة وضغط الوقت. لا يجوز الاعتماد عليها وحدها في قرار توظيف أو فصل أو تقييم مصيري، وإدارة محاسبك غير مسؤولة عن قرارات تُبنى على نتيجة واحدة دون تحقق بشري مستقل.'],
   ['المحتوى التعليمي', 'الدروس والأسئلة مكتوبة بأسلوبنا للتعلم والمراجعة، ومش بديل عن الكتب الرسمية وبنوك أسئلة الجهات المانحة للشهادات (زي CMA). اجتهدنا في الدقة، لكن المحتوى قد يحتوي أخطاء، والمرجع النهائي هو المصادر الرسمية والمعايير المنشورة.'],
@@ -279,6 +285,19 @@ async function serverExam(action, payload) {
 }
 const startServerExam = (bank, role, count, claimedYears) => serverExam('start', { bank, role, count, claimedYears });
 const submitServerExam = (sessionId, answers) => serverExam('submit', { sessionId, answers });
+// Manager focus is an allowlist key only — free text never reaches Gemini,
+// even with the dummy CV. Unknown/legacy free-text values resolve to ''.
+const AI_FOCUS_OPTIONS = [
+  { key: 'closing', label: 'الإقفال الشهري والسنوي' },
+  { key: 'bank_recon', label: 'التسويات البنكية ومطابقة الحسابات' },
+  { key: 'inventory', label: 'المخزون والجرد ومراقبة المستودعات' },
+  { key: 'tax', label: 'الضرائب والفاتورة الإلكترونية' },
+  { key: 'payroll', label: 'الرواتب والأجور' },
+  { key: 'costs', label: 'محاسبة التكاليف والانحرافات' },
+  { key: 'branches', label: 'الفروع ونقاط البيع والإيداعات' },
+  { key: 'suppliers_customers', label: 'مطابقة الموردين والعملاء' },
+];
+const aiFocusLabel = (key) => { const o = AI_FOCUS_OPTIONS.find(x => x.key === key); return o ? o.label : ''; };
 const DUMMY_CV = 'مرشح وهمي للتجربة فقط. محاسب مالي خبرة 6 سنوات في السعودية. عمل على Odoo في شركة تجزئة 11 فرعاً، مسؤول عن التسويات البنكية ومطابقة الموردين والإقفال الشهري وفاتورة ZATCA الإلكترونية. قبلها محاسب تكاليف في فندق سنتين على Material Control، مسؤول عن تكلفة الأغذية والمشروبات وانحرافات المخزون والجرد الشهري. يجيد Excel المتقدم.';
 // AI MCQs enter the test only if structurally sound: 4 unique options, valid
 // key, no length tell (correct not far longer than distractors), no dupes.
@@ -303,22 +322,32 @@ function sanitizeAiMcqs(list) {
   });
   return out.slice(0, 8);
 }
-async function analyzeCvWithAi(cvText, focus) {
+async function analyzeCvWithAi(cvText, focus, managerDomainConfirmed) {
+  // Free-tier gate: a real CV never leaves the device to Gemini. Only the
+  // exact built-in dummy CV may be sent until a paid/no-training tier is
+  // explicitly approved; real CVs use the local extractor only.
+  if (normalizeExtractedText(cvText || '') !== normalizeExtractedText(DUMMY_CV)) {
+    const e = new Error('cv-real-blocked-free-tier'); e.code = 'cv-real-blocked-free-tier'; throw e;
+  }
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
-  // Developer preview has no Supabase session; proxy rate-limits prototype calls by IP.
-  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
+  // Fail-closed: AI proxy requires a real session in every mode; without
+  // one the caller falls back to local extraction. No prototype path.
+  if (!token) { const e = new Error('ai-session-required'); e.code = 'ai-session-required'; throw e; }
+  const hasSession = true;
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
   try {
     const res = await fetch(AI_PROXY_URL, {
       method: 'POST',
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cv: String(cvText || '').slice(0, 12000), focus: String(focus || '').slice(0, 300), prototype: true }),
+      body: JSON.stringify({ cv: String(cvText || '').slice(0, 12000), focus: aiFocusLabel(focus), prototype: false, managerDomainConfirmed: hasSession && !!managerDomainConfirmed }), // focus: allowlisted label only, never free text
       ...(ctrl ? { signal: ctrl.signal } : {}),
     });
     let data = null; try { data = await res.json(); } catch (e) {}
-    if (!res.ok || !data || !Array.isArray(data.claims)) throw new Error('proxy-' + res.status);
+    if (!res.ok || !data || !Array.isArray(data.claims) || data.domain !== 'accounting' || !['high', 'medium'].includes(data.confidence) || !data.claims.some(x => typeof x === 'string' && x.trim())) {
+      const e = new Error('proxy-' + res.status); e.status = res.status; e.code = (data && data.error) || 'cv-schema-rejected'; throw e;
+    }
     return {
       claims: data.claims.filter(x => typeof x === 'string' && x.trim()).slice(0, 12),
       questions: (Array.isArray(data.questions) ? data.questions : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 10),
@@ -490,7 +519,7 @@ const LESSONS = [
   { id: 'l38', title: '38) مؤشرات أداء KPI للمحاسب', body: 'أيام تحصيل العملاء، أيام دوران المخزون، أيام سداد الموردين، ودورة تحويل النقدية = تحصيل + مخزون - سداد.\nكل ما الدورة تقصر، احتياجك للتمويل يقل.\nتابعها شهرياً واربطها بهدف: تحصيل أسرع بخصم تعجيل، مخزون أخف بطلبات أصغر، سداد أطول باتفاق موردين من غير ما تضر العلاقة.' },
   { id: 'l39', title: '39) IFRS 15 الإيراد من العقود', body: 'خمس خطوات: حدد العقد، حدد التزامات الأداء، حدد سعر المعاملة، وزعه على الالتزامات، واعترف بالإيراد عند الوفاء بكل التزام.\nمثال: بعت جهاز + صيانة سنة بـ 12,000. الجهاز التزام والصيانة التزام تاني، فالإيراد يتوزع وما يتسجلش كله يوم البيع.\nده سبب إن إيرادات الاشتراكات والصيانة بتتأجل وتتحقق شهرياً.' },
   { id: 'l40', title: '40) IFRS 16 الإيجارات', body: 'المستأجر بيسجل أصل حق استخدام والتزام إيجار بالقيمة الحالية للدفعات، بدل مصروف إيجار بسيط.\nالنتيجة: الأصول والخصوم بيكبروا، والمصروف بيبقى إهلاك + فائدة.\nاستثناء: عقود 12 شهر أو أقل والأصول منخفضة القيمة ممكن تفضل مصروف مباشر.\nلو شركتك مأجرة مخازن أو سيارات بعقود طويلة، ده المعيار اللي هيتطبق.' },
-  { id: 'l41', title: '41) IFRS 9 الخسائر الائتمانية المتوقعة', body: 'مش بنستنى العميل يتعثر، بنقدّر الخسارة المتوقعة من أول يوم.\nعملياً: مصفوفة مخصصات حسب عمر الدين: جاري 1%، 30 يوم 5%، 90 يوم 25%، فوق سنة 100% تقريباً حسب سياسة الشركة.\nالمخصص بيقلل العملاء في المركز المالي وبيتحمل خسارة في الدخل.' },
+  { id: 'l41', title: '41) IFRS 9 الخسائر الائتمانية المتوقعة', body: 'مش بنستنى العميل يتعثر، بنقدّر الخسارة المتوقعة من أول يوم.\nعملياً: مثال توضيحي فقط لنسب مصفوفة مخصصات حسب عمر الدين (جاري 1%، 30 يوم 5%، 90 يوم 25%، فوق سنة 100%) — النسب الفعلية تقدّرها الشركة من خبرة التحصيل، ليست نسباً من المعيار.\nالمخصص بيقلل العملاء في المركز المالي وبيتحمل خسارة في الدخل.' },
   { id: 'l42', title: '42) IAS 2 وIAS 16 المخزون والأصول', body: 'IAS 2: المخزون بالأقل بين التكلفة وصافي القيمة القابلة للتحقق، والتكلفة تشمل الشراء والنقل والتحويل.\nIAS 16: الأصل بالتكلفة، وإعادة التقييم اختيار، والمكونات الكبيرة تهلك لوحدها (محرك الطيارة غير جسمها).\nمصروفات الصيانة اليومية مصروف، والتجديد اللي يطول العمر أو يزود الطاقة يترسمل.' },
   { id: 'l43', title: '43) الفوترة الإلكترونية زاتكا', body: 'المرحلة الأولى: إصدار وحفظ فواتير إلكترونية بصيغة منظمة مع QR. المرحلة الثانية: ربط أنظمة الفوترة بمنصة زاتكا (فاتورة). الفواتير المبسطة تُبلَّغ لزاتكا خلال 24 ساعة من الإصدار، أما الفواتير الضريبية فتخضع للتخليص (Clearance) لحظياً قبل إصدارها للعميل.\nشغلك: تتأكد إن كل فاتورة فيها الرقم الضريبي، التاريخ، الأصناف، الضريبة منفصلة، وQR شغال، وما فيش فواتير ورقية موازية.' },
   { id: 'l44', title: '44) إقرار ضريبة القيمة المضافة', body: 'الإقرار دوري (شهري أو ربع سنوي حسب الإيرادات): مبيعات خاضعة ومخرجاتها، مبيعات صفرية ومعفاة، مشتريات ومدخلاتها القابلة للخصم، والفرق مستحق أو مسترد.\nأخطاء قاتلة: خصم ضريبة سيارات الاستخدام الشخصي، فواتير من غير رقم ضريبي للمورد، وخلط المعفى بالصفري.\nطابق الإقرار مع حسابات الضريبة في ميزان المراجعة قبل الإرسال.' },
@@ -704,7 +733,8 @@ const CMA_DICT = [
 
 
 const SALARIES = [
-  ['السعودية ', 'محاسب مبتدئ: 3,000 - 5,000 ريال\nمحاسب عام: 4,000 - 7,000\nمحاسب تكاليف: 5,000 - 9,000\nمحاسب أول: 7,000 - 12,000\nرئيس حسابات: 10,000 - 18,000\nمدير مالي: 18,000 - 35,000+\nCMA يزود غالباً 20% - 40%'],
+  ['السعودية ', 'محاسب مبتدئ: 3,000 - 5,000 ريال\nمحاسب عام: 4,000 - 7,000\nمحاسب تكاليف: 5,000 - 9,000\nمحاسب أول: 7,000 - 12,000\nرئيس حسابات: 10,000 - 18,000\nمدير مالي: 18,000 - 35,000+\nCMA قد يرفع العرض حسب السوق والخبرة (تقدير غير موثق)']
+  , ['تنبيه مصدر ', 'نطاقات تقديرية داخلية بلا مصدر رسمي أو تاريخ تحديث — للاسترشاد فقط وتحقق من السوق قبل التفاوض'],
   ['الإمارات ', 'مبتدئ: 3,500 - 6,000 درهم\nمحاسب عام: 5,000 - 9,000\nأول: 9,000 - 15,000\nرئيس حسابات: 14,000 - 22,000\nمدير مالي: 25,000 - 45,000+'],
   ['قطر ', 'مبتدئ: 4,000 - 7,000 ريال\nعام: 6,000 - 10,000\nأول: 10,000 - 16,000\nرئيس حسابات: 15,000 - 25,000\nمدير مالي: 25,000 - 45,000+'],
   ['الكويت ', 'مبتدئ: 250 - 400 دينار\nعام: 350 - 600\nأول: 600 - 1,000\nرئيس حسابات: 900 - 1,500\nمدير مالي: 1,500 - 2,500+'],
@@ -1379,11 +1409,11 @@ function genQuestion() {
     () => ({ q: 'سددت للمورد ' + m + ' من البنك. الطرف المدين؟', options: ['البنك', 'الموردين', 'المشتريات'], answer: 1, why: 'نقصان الخصوم مدين.' }),
     () => { const v = m * 20; return { q: 'ضريبة القيمة المضافة السعودية 15% على مبلغ ' + v + ' تساوي؟', options: [String(Math.round(v * 0.15)), String(Math.round(v * 0.14)), String(Math.round(v * 0.05))], answer: 0, why: '15% من ' + v + ' = ' + Math.round(v * 0.15) + '.' }; },
     () => { const v = m * 50; return { q: 'ضريبة القيمة المضافة في مصر 14% على مبلغ ' + v + ' تساوي؟', options: [String(Math.round(v * 0.15)), String(Math.round(v * 0.14)), String(Math.round(v * 0.10))], answer: 1, why: '14% من ' + v + ' = ' + Math.round(v * 0.14) + '.' }; },
-    () => { const v = m * 40; return { q: 'زكاة مال قدره ' + v + ' بنسبة 2.5% تساوي؟', options: [String(Math.round(v * 0.025)), String(Math.round(v * 0.25)), String(Math.round(v * 0.05))], answer: 0, why: '2.5% من ' + v + ' = ' + Math.round(v * 0.025) + '.' }; },
+    () => { const v = m * 40; return { q: 'مال زكوي بلغ النصاب وحال عليه الحول قدره ' + v + '. زكاته بنسبة 2.5% تساوي؟', options: [String(Math.round(v * 0.025)), String(Math.round(v * 0.25)), String(Math.round(v * 0.05))], answer: 0, why: '2.5% من ' + v + ' = ' + Math.round(v * 0.025) + '.' }; },
     () => { const cost = m * 100; const life = [4, 5, 8, 10][rnd(0, 3)]; return { q: 'أصل تكلفته ' + cost + ' وعمره ' + life + ' سنين. الإهلاك السنوي قسط ثابت؟', options: [String(Math.round(cost / life)), String(Math.round(cost / life / 12)), String(Math.round(cost / 2))], answer: 0, why: 'التكلفة على العمر: ' + cost + ' على ' + life + ' = ' + Math.round(cost / life) + '.' }; },
     () => { const sales = m * 100; const cogs = Math.round(sales * 0.6); return { q: 'مبيعات ' + sales + ' وتكلفة بضاعة ' + cogs + '. مجمل الربح؟', options: [String(Math.round(sales - cogs)), String(Math.round(sales + cogs)), String(cogs)], answer: 0, why: 'مجمل الربح = المبيعات - التكلفة = ' + (sales - cogs) + '.' }; },
     () => { const fixed = m * 10; const price = [50, 80, 100, 200][rnd(0, 3)]; const varc = Math.round(price * 0.6); return { q: 'ثابتة ' + fixed + '، سعر الوحدة ' + price + '، متغيرة ' + varc + '. وحدات التعادل؟', options: [String(Math.ceil(fixed / (price - varc))), String(Math.ceil(fixed / price)), String(Math.ceil(fixed / varc))], answer: 0, why: 'الثابتة على هامش المساهمة ' + Math.round(price - varc) + '.' }; },
-    () => { const salary = m * 10; return { q: 'راتب أساسي لموظف سعودي ' + salary + '. تأمينات الموظف السعودي 9.75% تساوي تقريباً؟', options: [String(Math.round(salary * 0.0975)), String(Math.round(salary * 0.1175)), String(Math.round(salary * 0.15))], answer: 0, why: 'حصة الموظف 9.75%، وحصة الشركة 11.75% لا تخصم منه.' }; },
+    () => { const salary = m * 10; return { q: 'أجر اشتراك تأميني (أساسي+سكن ضمن السقف) لموظف سعودي ' + salary + '. حصة الموظف 9.75% تساوي تقريباً؟', options: [String(Math.round(salary * 0.0975)), String(Math.round(salary * 0.1175)), String(Math.round(salary * 0.15))], answer: 0, why: 'حصة الموظف 9.75%، وحصة الشركة 11.75% لا تخصم منه.' }; },
     () => { const open = m * 10; const buy = m * 30; const close = m * 8; return { q: 'مخزون أول ' + open + ' + مشتريات ' + buy + ' - مخزون آخر ' + close + '. تكلفة البضاعة المباعة؟', options: [String(open + buy - close), String(open + buy + close), String(buy - close)], answer: 0, why: 'أول + مشتريات - آخر = ' + (open + buy - close) + '.' }; },
     () => ({ q: 'قبضت من عميل مقدماً ' + m + ' قبل التسليم. الطرف الدائن؟', options: ['حساب مبيعات نقدية', 'حساب الإيراد المقدم', 'حساب عملاء مدينين'], answer: 1, why: 'لسه ما كسبتش الإيراد، فهو خصم.' }),
     () => ({ q: 'استحقت رواتب ' + m + ' ولم تُدفع. الطرف الدائن؟', options: ['حساب مصروف الرواتب والأجور', 'حساب الرواتب المستحقة', 'حساب البنك الجاري'], answer: 1, why: 'خصم مستحق دائن، والمصروف مدين في فترته.' }),
@@ -1402,13 +1432,13 @@ function genQuestion() {
     () => { const ca=m*40; const cl=m*18; return { q:'أصول متداولة '+ca+' وخصوم متداولة '+cl+'. رأس المال العامل؟', options:[String(ca-cl), String(ca+cl), String(cl)], answer:0, why:'رأس المال العامل = أصول متداولة - خصوم متداولة = '+(ca-cl)+'.' }; },
     () => { const ni=m*12; const eq=m*60; return { q:'صافي ربح '+ni+' وحقوق ملكية '+eq+'. العائد على حقوق الملكية؟', options:[Math.round(ni/eq*100)+'%', Math.round(eq/ni*10)+'%', Math.round(ni/eq*50)+'%'], answer:0, why:'ROE = صافي الربح على حقوق الملكية = '+Math.round(ni/eq*100)+'%.' }; },
     () => { const cost=m*10; return { q:'تكلفة منتج '+cost+' وهامش إضافة 25% على التكلفة. سعر البيع؟', options:[String(Math.round(cost*1.25)), String(Math.round(cost*0.75)), String(Math.round(cost*0.25))], answer:0, why:'سعر البيع = التكلفة في 1.25 = '+Math.round(cost*1.25)+'.' }; },
-    () => { const amt=m*20; return { q:'دفعت لشركة أجنبية مقابل خدمات فنية '+amt+'. ضريبة الاستقطاع 5% تساوي؟', options:[String(Math.round(amt*0.05)), String(Math.round(amt*0.20)), String(Math.round(amt*0.15))], answer:0, why:'الخدمات الفنية والاستشارية استقطاعها 5% = '+Math.round(amt*0.05)+'، والإدارية 20%.' }; },
-    () => { const bank=m*50; const out=m*8; const dep=m*5; return { q:'رصيد البنك بالدفاتر '+bank+'، شيكات صادرة لم تُصرف '+out+'، وإيداعات بالطريق '+dep+'. الرصيد المعدل من جهة البنك؟', options:[String(bank-out+dep), String(bank+out-dep), String(bank-out-dep)], answer:0, why:'شيكات لم تُصرف تقلل رصيد البنك، والإيداعات بالطريق تزوده: '+(bank-out+dep)+'.' }; },
+    () => { const amt=m*20; return { q:'دفعت لغير مقيم مقابل خدمات فنية خاضعة عادة لاستقطاع 5% مبلغ '+amt+'. قيمة الاستقطاع؟', options:[String(Math.round(amt*0.05)), String(Math.round(amt*0.20)), String(Math.round(amt*0.15))], answer:0, why:'الخدمات الفنية والاستشارية استقطاعها 5% = '+Math.round(amt*0.05)+'، والإدارية 20%.' }; },
+    () => { const bank=m*50; const out=m*8; const dep=m*5; return { q:'رصيد كشف البنك '+bank+'، شيكات صادرة لم تُصرف '+out+'، وإيداعات بالطريق '+dep+'. رصيد الكشف المعدل؟ الرصيد المعدل من جهة البنك؟', options:[String(bank-out+dep), String(bank+out-dep), String(bank-out-dep)], answer:0, why:'شيكات لم تُصرف تقلل رصيد البنك، والإيداعات بالطريق تزوده: '+(bank-out+dep)+'.' }; },
     () => { const annual=m*12; return { q:'دفعت تأمين سنة مقدماً '+annual+'. مصروف التأمين الشهري؟', options:[String(Math.round(annual/12)), String(annual), String(Math.round(annual/6))], answer:0, why:'المقدم يتوزع على 12 شهر: '+Math.round(annual/12)+' شهرياً.' }; },
     () => { const sales=m*90; const rec=m*15; return { q:'مبيعات آجلة '+sales+' ومتوسط عملاء '+rec+'. معدل دوران العملاء؟', options:[String(sales/rec)+' مرات', String(rec/sales*10)+' مرات', String(sales-rec)+' مرة'], answer:0, why:'الدوران = المبيعات الآجلة على متوسط العملاء = '+(sales/rec)+' مرات.' }; },
     () => { const debt=m*35; const assets=m*100; return { q:'إجمالي خصوم '+debt+' وإجمالي أصول '+assets+'. نسبة المديونية؟', options:[Math.round(debt/assets*100)+'%', Math.round(assets/debt*10)+'%', Math.round(debt/assets*50)+'%'], answer:0, why:'نسبة المديونية = الخصوم على الأصول = '+Math.round(debt/assets*100)+'%.' }; },
     () => { const fixed=m*20; const cmRatio=[40,50][rnd(0,1)]; return { q:'تكاليف ثابتة '+fixed+' ونسبة هامش المساهمة '+cmRatio+'%. مبيعات التعادل؟', options:[String(Math.round(fixed/(cmRatio/100))), String(Math.round(fixed*cmRatio/100)), String(fixed)], answer:0, why:'مبيعات التعادل = الثابتة على نسبة هامش المساهمة = '+Math.round(fixed/(cmRatio/100))+'.' }; },
-    () => { const gross=m*10; const ded=Math.round(gross*0.0975); return { q:'راتب إجمالي لموظف سعودي '+gross+' وتأمينات الموظف '+ded+'. صافي الراتب قبل أي خصومات أخرى؟', options:[String(gross-ded), String(gross+ded), String(ded)], answer:0, why:'الصافي = الإجمالي - حصة الموظف في التأمينات = '+(gross-ded)+'.' }; },
+    () => { const gross=m*10; const ded=Math.round(gross*0.0975); return { q:'راتب إجمالي لموظف سعودي '+gross+' وحصة تأمينات الموظف المحسوبة على أجر الاشتراك '+ded+'. صافي الراتب قبل أي خصومات أخرى؟', options:[String(gross-ded), String(gross+ded), String(ded)], answer:0, why:'الصافي = الإجمالي - حصة الموظف في التأمينات = '+(gross-ded)+'.' }; },
     () => { const units=rnd(5,20)*100; const total=m*30; return { q:'تكاليف ثابتة إجمالية '+total+' على إنتاج '+units+' وحدة. نصيب الوحدة من الثابتة؟', options:[String(Math.round(total/units)), String(Math.round(total*units/1000)), String(total)], answer:0, why:'نصيب الوحدة = إجمالي الثابتة على عدد الوحدات = '+Math.round(total/units)+'.' }; },
     () => ({ q:'اشتريت معدات بـ '+m+' من البنك. أثر العملية على إجمالي الأصول؟', options:['لا يتغير، أصل زاد وأصل نقص', 'يزيد بقيمة المعدات المشتراة', 'ينقص بقيمة المدفوع من البنك'], answer:0, why:'المعدات زادت والبنك نقص بنفس القيمة، فالإجمالي ثابت.' }),
     () => ({ q:'في نهاية السنة، حساب مصروف الإيجار بيقفل في؟', options:['حساب ملخص الدخل','حساب رأس المال مباشرة','حساب البنك'], answer:0, why:'المصروفات والإيرادات بتقفل في ملخص الدخل، ونتيجته تروح للأرباح المبقاة أو رأس المال.' }),
@@ -1904,9 +1934,9 @@ function FloatCard({ emoji, label, color, rotate, delay }) {
     ])).start();
   }, []);
   return (
-    <Animated.View style={{ width: 118, height: 140, borderRadius: 22, backgroundColor: color, alignItems: 'center', justifyContent: 'center', marginHorizontal: 8, transform: [{ rotate }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
+    <Animated.View style={{ flex: 1, minWidth: 0, maxWidth: 110, height: 124, borderRadius: 22, backgroundColor: color, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, paddingHorizontal: 4, transform: [{ rotate }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
       <Text style={{ fontSize: 48 }}>{emoji}</Text>
-      <Text style={{ fontWeight: '900', color: '#1e1b4b', marginTop: 8 }}>{label}</Text>
+      <Text numberOfLines={2} style={{ fontWeight: '900', color: '#1e1b4b', marginTop: 8, fontSize: 13, textAlign: 'center', paddingHorizontal: 2, flexShrink: 1 }}>{label}</Text>
     </Animated.View>
   );
 }
@@ -3803,7 +3833,7 @@ const READY_AXES = [
 const rInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const rPick=a=>a[Math.floor(Math.random()*a.length)];
 const rShuf=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=x[i];x[i]=x[j];x[j]=t;}return x;};
-const rOpts=(correct,wrong)=>{const c=String(correct);const seen=new Set([c]);const w=wrong.map(x=>{let v=String(x);let g=0;while(seen.has(v)&&g<20){g++;const m=v.match(/-?[\d,]+(\.\d+)?/);if(m){const n=parseFloat(m[0].replace(/,/g,''));v=v.replace(m[0],(n+(v.includes('%')?5:1000)).toLocaleString('en-US'));}else v=v+' (بديل آخر)';}seen.add(v);return v;});const o=rShuf([c].concat(w));return{options:o,answer:o.indexOf(c)};};
+const rOpts=(correct,wrong)=>{const c=String(correct);const seen=new Set([c]);let patched=false;const w=wrong.map(x=>{let v=String(x);let g=0;while(seen.has(v)&&g<12){g++;patched=true;const m=v.match(/-?[\d,]+(\.\d+)?/);if(m){const n=parseFloat(m[0].replace(/,/g,''));const step=v.includes('%')?Math.max(1,Math.round(Math.abs(n)*0.25*10)/10):Math.max(1,Math.round(Math.abs(n)*0.07));const cand=n+step*(g%2?1:-1)*Math.ceil(g/2);v=v.replace(m[0],(Math.round(cand*100)/100).toLocaleString('en-US'));}else v=v+' (بديل آخر)';}seen.add(v);return v;});const o=rShuf([c].concat(w));return{options:o,answer:o.indexOf(c),patched:patched,valid:new Set(o).size===o.length};};
 const rMoney=n=>n.toLocaleString('en-US')+' ريال';
 // Close plausible numeric distractors (common-mistake sized, ~7-14% away), never far/obvious.
 const rClose=(n,unit)=>{const u=unit||500;const st=Math.max(u,Math.round(Math.abs(n)*0.07/u)*u);return [n+st,n-st,n+2*st].filter(x=>x>0);};
@@ -4256,7 +4286,7 @@ const READY_CASES = [
   "excel",
   2,
   0,
-  "الأعمدة: A الفرع، B التاريخ، C الحالة، D المبلغ. تريد مجموع مبالغ فرع الدمام المدفوعة فقط. ما الصيغة الصحيحة؟",
+  "الأعمدة: A الفرع، B التاريخ، C الحالة (قيمها: مدفوع/غير مدفوع)، D المبلغ. تريد مجموع مبالغ فرع الدمام المدفوعة فقط. ما الصيغة الصحيحة؟",
   "=SUMIFS(D:D,A:A,\"الدمام\",C:C,\"مدفوع\")",
   "=SUMIFS(A:A,D:D,\"الدمام\",C:C,\"مدفوع\")",
   "=SUMIFS(D:D,A:A,\"الدمام\",C:C,\"مدفوعة\")",
@@ -4292,7 +4322,7 @@ const READY_CASES = [
   "أرقام الفواتير في العمود A بدءًا من A2، وتريد تنسيقًا شرطيًا يظلل أي رقم مكرر. ما صيغة القاعدة؟",
   "=COUNTIF($A:$A,$A2)>1",
   "=COUNTIF(A2:A2,A2)=1",
-  "=COUNTIFS($A:$A,$A2)>1",
+  "=COUNTIF($A:$A,$A2)>=1",
   "=COUNTIF($A$2:$A2,$A2)>1",
   "عدّ تكرار قيمة الخلية في العمود كله وتظليلها إذا تجاوز مرة واحدة."
  ],
@@ -4447,10 +4477,10 @@ function genReadyQ(axisKey,skillIdx,level,variant,used){
     else { if(level===1){q='اشترت الشركة سيارات توزيع نقداً وسددت قرضاً في نفس الشهر. تصنيفهما بالتدفقات؟';o=rOpts('السيارات نشاط استثماري وسداد القرض نشاط تمويلي',['كلاهما تشغيلي لأنهما حدثا خلال نفس الشهر','كلاهما تمويلي لأنهما يتعلقان بأصول والتزامات','السيارات تمويلي وسداد القرض استثماري']);} else if(level===2){q='صافي ربح '+rMoney(B)+' وإهلاك '+rMoney(C)+' بلا تغيرات أخرى. تدفق تشغيلي تقريبي؟';o=rOpts(rMoney(B+C),rCloseMoney(B+C));} else {q='زيادة الذمم المدينة في الطريقة غير المباشرة:';o=rOpts('تُخصم من صافي ربح الفترة كاملة',['تُضاف إلى صافي ربح الفترة المحقق','لا أثر لها على التدفق النقدي التشغيلي','تُعرض ضمن أنشطة التمويل في القائمة']);} }
   }
   else if(axisKey==='excel'){
-    if(skillIdx===0){ if(level===1){q='عندك أعمدة: الفرع في A والمبيعات في B. صيغة مجموع مبيعات الدمام فقط؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",B:B,">0")','=COUNTIF(A:A,"الدمام")','=AVERAGEIF(A:A,"الدمام",B:B)']);} else if(level===2){q='الصيغة الصحيحة لجمع B بشرط A=دمام؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",C:C,"يناير")','=COUNTIF(B:B,"الدمام")','=SUMIF(A:A,"الرياض",B:B)']);} else {q='شرطان معاً (فرع وشهر) تحتاج:';o=rOpts('SUMIFS بشرطي الفرع والشهر معاً',['SUMIF واحدة بشرطين في نفس الصيغة','VLOOKUP للبحث عن الفرع والشهر معاً','LEFT لاستخراج الفرع من الشهر']);} }
+    if(skillIdx===0){ if(level===1){q='عندك أعمدة: الفرع في A والمبيعات في B. صيغة مجموع مبيعات الدمام فقط؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",B:B,"<0")','=COUNTIF(A:A,"الدمام")','=AVERAGEIF(A:A,"الدمام",B:B)']);} else if(level===2){q='الصيغة الصحيحة لجمع B بشرط A=دمام؟';o=rOpts('=SUMIF(A:A,"الدمام",B:B)',['=SUMIFS(B:B,A:A,"الدمام",C:C,"يناير")','=COUNTIF(B:B,"الدمام")','=SUMIF(A:A,"الرياض",B:B)']);} else {q='شرطان معاً (فرع وشهر) تحتاج:';o=rOpts('SUMIFS بشرطي الفرع والشهر معاً',['SUMIF واحدة بشرطين في نفس الصيغة','VLOOKUP للبحث عن الفرع والشهر معاً','LEFT لاستخراج الفرع من الشهر']);} }
     else if(skillIdx===1){ if(level===1){q='جدول منتجات: الكود في B والسعر في D، وكتبت VLOOKUP تبحث في B:D. لماذا قد ترجع سعراً خاطئاً رغم وجود الكود؟';o=rOpts('لأن رقم العمود النسبي أو المطابقة التقريبية غير مضبوطين في الصيغة',['لأن إكسل يبحث دائماً من آخر صف في الجدول إلى أول صف عند التكرار','لأن السعر في العمود D خارج نطاق البحث B:D فلا يصل إليه إكسل','لأن VLOOKUP لا تعمل إلا إذا كان الجدول مرتباً أبجدياً بالكامل']);} else if(level===2){q='لإرجاع سعر منتج بكوده بدقة، الوسيطة الأخيرة في VLOOKUP:';o=rOpts('FALSE للمطابقة التامة للكود',['TRUE للمطابقة التقريبية دائماً','0 لأن الصفر يعني مطابقة تقريبية','تُترك فارغة تماماً دون قيمة']);} else {q='ظهر #N/A في بحث كود موجود ظاهرياً. سبب شائع؟';o=rOpts('مسافات زائدة أو اختلاف نوع البيانات بالخليتين',['لأن ملف العمل كبير الحجم ويحتاج إعادة حساب الصيغ','لون خط الخلية مختلف عن لون خلايا جدول البحث','حجم خط الخلية أكبر من حجم خط جدول المنتجات']);} }
     else if(skillIdx===2){ if(level===1){q='عندك 5000 فاتورة ومديرك يريد مبيعات كل فرع لكل شهر خلال دقائق. الأداة الأنسب؟';o=rOpts('PivotTable: الفرع صفوف والشهر أعمدة والمبلغ قيم مجمعة',['فرز الفواتير يدوياً حسب الفرع ثم جمع كل شهر بمعادلات','دمج خلايا الفروع المتشابهة ثم نسخ النتائج ولصقها','إخفاء أعمدة الشهور الزائدة والاكتفاء بإجمالي الفرع']);} else if(level===2){q='بعد إضافة صفوف جديدة لمصدر Pivot، يجب:';o=rOpts('تحديث Refresh وتوسيع نطاق المصدر عند الحاجة لذلك',['حذف الجدول المحوري وإعادة إنشائه من الصفر بعد كل إضافة','تغيير تنسيق الأرقام لأن المصدر يتحدث تلقائياً','إخفاء الصفوف الجديدة حتى لا تتأثر مجاميع الجدول']);} else {q='لتحليل مبيعات فرع×شهر مع نسبة من الإجمالي تستخدم Pivot مع:';o=rOpts('إظهار القيم كنسبة مئوية من إجمالي العمود أو الصف',['دمج خلايا الفروع والشهور لعرض النسب بشكل أوضح','إخفاء صفوف الفروع الصغيرة حتى تظهر نسب الكبيرة','فرز الفروع أبجدياً دون تغيير طريقة عرض القيم']);} }
-    else { if(level===1){q='صيغة: إذا الدرجة>=60 ناجح وإلا راسب، تبدأ بـ:';o=rOpts('=IF(A1>=60,"ناجح","راسب")',['=IF(A1>60,"ناجح","راسب")','=IF(A1>=60,"راسب تماماً","ناجح")','=IFS(A1>=60,"ناجح",A1<60,"راسب")']);} else if(level===2){q='لعدّ الفواتير المتأخرة أكثر من 30 يوماً:';o=rOpts('COUNTIF بشرط التأخير أكثر من شهر',['SUMIF لحساب عدد الفواتير المتأخرة كلها','AVERAGE لمتوسط أيام تأخير الفواتير','MAX لأكبر عدد أيام تأخير مسجل بالفواتير']);} else {q='IFERROR تُستخدم لـ:';o=rOpts('عرض بديل نظيف عند حدوث خطأ في الصيغة',['إخفاء صفوف الأخطاء من التقرير النهائي','تسريع فتح الملفات الكبيرة ذات الصيغ الكثيرة','قفل الملف ومنع تعديل الصيغ التي بها أخطاء']);} }
+    else { if(level===1){q='صيغة: إذا الدرجة>=60 ناجح وإلا راسب، تبدأ بـ:';o=rOpts('=IF(A1>=60,"ناجح","راسب")',['=IF(A1>60,"ناجح","راسب")','=IF(A1>=60,"راسب تماماً","ناجح")','=IFS(A1>60,"ناجح",A1<=60,"راسب")']);} else if(level===2){q='لعدّ الفواتير المتأخرة أكثر من 30 يوماً:';o=rOpts('COUNTIF بشرط التأخير أكثر من شهر',['SUMIF لحساب عدد الفواتير المتأخرة كلها','AVERAGE لمتوسط أيام تأخير الفواتير','MAX لأكبر عدد أيام تأخير مسجل بالفواتير']);} else {q='IFERROR تُستخدم لـ:';o=rOpts('عرض بديل نظيف عند حدوث خطأ في الصيغة',['إخفاء صفوف الأخطاء من التقرير النهائي','تسريع فتح الملفات الكبيرة ذات الصيغ الكثيرة','قفل الملف ومنع تعديل الصيغ التي بها أخطاء']);} }
   }
   else {
     if(skillIdx===0){ if(level===1){q='Manager: "Our receivables doubled while sales grew 10%." ما المشكلة التي يشير لها؟';o=rOpts('التحصيل يتباطأ والسيولة محبوسة عند العملاء لفترة أطول',['المبيعات انهارت فجأة رغم نموها الظاهر في التقارير الشهرية','المخزون نفد تماماً فتوقفت المبيعات الآجلة للعملاء','رواتب الموظفين تأخرت بسبب نقص السيولة بالشركة']);} else if(level===2){q='Accrued expenses تعني:';o=rOpts('مصروفات مستحقة لم تُسدد بعد',['مصروفات مقدمة دُفعت مقدماً','إيرادات مقدمة من العملاء','أصول ثابتة مملوكة للشركة']);} else {q='Variance analysis تعني:';o=rOpts('تحليل الانحرافات عن الموازنة',['تسوية الحسابات البنكية الشهرية','جرد المخزون بالمستودعات','إقفال الحسابات نهاية السنة']);} }
@@ -4469,12 +4499,12 @@ function readyScore(answers){
   answers.forEach(x=>{const a=axes[x.axis];if(!a)return;a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}
     const expected=1/(1+Math.exp(-(a.theta-((x.level||2)-2)*0.9)));
     a.theta+=0.85*((x.correct?1:0)-expected);});
-  READY_AXES.forEach(a=>{const ax=axes[a.key];ax.pct=ax.total?Math.max(0,Math.min(100,Math.round(50+23*ax.theta))):0;ax.theta=Math.round(ax.theta*100)/100;});
-  const overall=Math.round(READY_AXES.reduce((s,a)=>s+axes[a.key].pct,0)/READY_AXES.length);
+  READY_AXES.forEach(a=>{const ax=axes[a.key];ax.pct=ax.total?Math.max(0,Math.min(100,Math.round(50+23*ax.theta))):null;ax.theta=Math.round(ax.theta*100)/100;}); // unmeasured axis = null, excluded from overall/plan
+  const measuredAxes=READY_AXES.filter(a=>axes[a.key].pct!==null); const overall=measuredAxes.length?Math.round(measuredAxes.reduce((s,a)=>s+axes[a.key].pct,0)/measuredAxes.length):null;
   return {axes,overall,scoreVersion:READY_SCORE_VERSION};
 }
 const normalizePersonName=x=>String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
-const readyPlanKeys=result=>result&&result.sortedKeys?result.sortedKeys.filter(k=>result.axes[k]&&result.axes[k].pct<75).slice(0,4):[];
+const readyPlanKeys=result=>result&&result.sortedKeys?result.sortedKeys.filter(k=>result.axes[k]&&result.axes[k].pct!==null&&result.axes[k].pct<75&&result.axes[k].total>=3).slice(0,4):[]; // plan needs minimum evidence per axis
 // ---- دعوات الفريق والخريطة الحرارية (v69) ----
 // Manager-generated invite codes/links inside the current single-company
 // local+sync model (companies/roles/subscription come LAST, not here).
@@ -5072,7 +5102,7 @@ const INT_EXTRA = [
   "tech",
   1,
   "المطابقة الثلاثية",
-  "فاتورة مورد بـ 57,500 ريال شاملة الضريبة، وأمر الشراء وسند الاستلام بـ 50,000 قبل الضريبة، لكن سعر الوحدة في الفاتورة أعلى من أمر الشراء بنسبة 4%. المورد يطالب بالسداد. ماذا تفعل؟",
+  "فاتورة مورد بـ 59,800 ريال شاملة الضريبة (صافيها 52,000)، وأمر الشراء وسند الاستلام بـ 50,000 قبل الضريبة، أي سعر الوحدة أعلى بنسبة 4%. المورد يطالب بالسداد. ماذا تفعل؟",
   "أوقف سداد الجزء المختلف فيه، وأطابق ثلاثياً، وأطلب تأكيد المشتريات أو إشعاراً دائناً، وأثبت السعر المعتمد دون سداد الفرق",
   "أسدد كامل الفاتورة حفاظاً على استمرار التوريد وعلاقة المورد، وأطالب لاحقاً بإشعار دائن بفرق السعر إن ثبت خطؤه",
   "أسدد مبلغ أمر الشراء فقط وأتجاهل الفاتورة الزائدة دون إبلاغ المورد أو المشتريات، حتى يراجع المورد حسابه بنفسه",
@@ -5282,7 +5312,7 @@ const INT_EXTRA = [
   2,
   "شرح تباين الهامش",
   "Sales grew 10% but gross margin fell from 28% to 22%. Explain this to the general manager.",
-  "I split the fall into price, cost, mix, discounts, and stock losses. Discounting and low-margin mix caused most of it; shrinkage added about one point.",
+  "I split the fall into price, cost, mix, discounts, and stock losses by branch and category, then rank the causes by riyal impact before concluding.",
   "Purchase costs rose across most categories while selling prices stayed broadly unchanged, so the margin fell even though sales volume and total revenue both increased by ten percent this period.",
   "The margin percentage was probably calculated on a different sales base this period, because higher sales volume should normally spread fixed costs and produce a higher gross margin.",
   "Part of the decline may come from freight, handling, and branch delivery costs being classified in cost of sales, so I will reclassify them below gross profit and recalculate the margin.",
@@ -5424,9 +5454,9 @@ const INT_EXTRA = [
   "behavior",
   3,
   "قيادة تغيير",
-  "تريد تطبيق مطابقة أسبوعية لمخزون الأصناف عالية القيمة في 11 فرعًا، ومديرو الفروع يرونها عبئًا إضافيًا. كيف تقود التغيير؟",
+  "تريد تطبيق مطابقة أسبوعية لمخزون الأصناف عالية القيمة في فروع متعددة، ومديرو الفروع يرونها عبئًا إضافيًا. كيف تقود التغيير؟",
   "أبدأ بفرعين تجريبيين، أقيس أثرهما في العجز وزمن الإغلاق، أشرك المديرين في تبسيط النموذج، ثم أعمم تدريجيًا بالنتائج",
-  "أعمم النموذج على الفروع الأحد عشر من أول أسبوع مع متابعة يومية، حتى يصبح الالتزام عادة قبل مناقشة الاعتراضات",
+  "أعمم النموذج على كل الفروع من أول أسبوع مع متابعة يومية، حتى يصبح الالتزام عادة قبل مناقشة الاعتراضات",
   "أوقف الفكرة مؤقتًا ما دام مديرو الفروع يرونها عبئًا، وأعيد طرحها عند توفر وقت أهدأ بعد موسم الإغلاق",
   "أطبق المطابقة سرًا من بيانات النظام دون إشراك الفروع، ثم أعرض الفروقات عليهم لإثبات جدوى الإجراء الجديد",
   "تجربة محدودة، قياس أثر، إشراك المتأثرين، ثم تعميم مدعوم بنتائج — هكذا تُبنى القناعة بدل الفرض."
@@ -5456,8 +5486,9 @@ function genIntQ(axisKey,level,used){
 function intScore(answers){
  const axes={}; INT_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0};});
  answers.forEach(x=>{const a=axes[x.axis];a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}});
- INT_AXES.forEach(a=>{axes[a.key].pct=axes[a.key].max?Math.round(axes[a.key].got/axes[a.key].max*100):0;});
- const overall=Math.round(INT_AXES.reduce((sum,a)=>sum+axes[a.key].pct,0)/INT_AXES.length);
+ INT_AXES.forEach(a=>{axes[a.key].pct=axes[a.key].max?Math.round(axes[a.key].got/axes[a.key].max*100):null;}); // unmeasured axis = null, never 0%
+ const measured=INT_AXES.filter(a=>axes[a.key].pct!==null);
+ const overall=measured.length?Math.round(measured.reduce((sum,a)=>sum+axes[a.key].pct,0)/measured.length):null;
  return {axes,overall};
 }
 
@@ -5495,50 +5526,50 @@ const EXP_YEARS = ['أقل من سنة','سنة واحدة','سنتان','3 سن
 const EXP_BANK = {
 fin: {
  chains: [
-  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. أول خطوة عملية؟','مراجعة تسوية الشهر الماضي والبنود المعلقة القديمة قبل أي قيد','عمل قيد تسوية بالفرق 32 ألفاً فوراً وإقفال التسوية دون تتبع البنود المعلقة','ترحيل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة حتى يتطابق الرصيد مع الكشف','طلب إيقاف الشيكات المعلقة القديمة من البنك وإعادة إصدارها للمستفيدين بعد تأكيد بياناتهم','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
-    ['تسوية بنكية','وجدت شيكاً معلقاً من 7 شهور لم يُصرف. معالجتك؟','أتحقق من المستفيد وسبب عدم الصرف وأوثّق المتابعة، ولا ألغيه من طرف واحد قبل أي إلغاء أو إصدار بديل','أعكسه لحساب مصروفات مستحقة وأبقيه التزاماً في الدفاتر دون متابعة المستفيد أو توثيق سبب عدم الصرف طوال الشهور السبعة','أتركه معلقاً في التسوية شهراً بعد شهر دون متابعة المستفيد أو مراجعة صلاحية الشيك','أصدر شيكاً بديلاً للمستفيد نفسه دون إيقاف الشيك الأول أو الحصول على إقرار بعدم صرفه','الشيك التزام قائم حتى يثبت سقوطه؛ الإلغاء المنفرد خطر رقابي.'],
-    ['تسوية بنكية','المدير طلب إقفال الشهر اليوم رغم فرق تسوية غير مفسر 18 ألفاً. ردك؟','أصعّد الفرق موثقاً وأقترح تأجيلاً قصيراً أو إقفالاً بتحفظ، ولا أخفيه بقيد','أرحّل الفرق 18 ألفاً لمصروفات متنوعة وأقفل الشهر على أن تظهر طبيعته عند المراجعة','أعلّق الفرق في حساب وسيط وأقفل الشهر، على أن يُسوّى مع أول تسوية قادمة دون تصعيد للإدارة','أقفل الشهر في موعده وأصلح الفرق في الشهر القادم دون توثيق أو إبلاغ المدير','إخفاء فرق غير مفسر يضرب موثوقية القوائم كلها.'],
-    ['تسوية بنكية','كم الأثر لو سجلت الفرق 18 ألفاً مصروفاً ثم ظهر أنه إيداع عميل؟','الربح والذمم انخفضا خطأً 18 ألفاً معاً، لأن إيداع العميل عولج كمصروف بدل تخفيض رصيده، ويحتاج تصحيحاً موثقاً','الربح انخفض 18 ألفاً فقط، ولا تتأثر الذمم لأن الإيداع سيظهر في كشف الشهر القادم','النقدية والربح انخفضا 18 ألفاً، لكن رصيد العميل يبقى صحيحاً بعد ظهور الإيداع','الضريبة المستحقة وحدها تتأثر لأن المصروف المسجل يخفض الوعاء الخاضع لها','القيد الخاطئ يلوث الربح والعملاء معاً.'] ],
-  [ ['فاتورة ZATCA','فاتورة مورد رفضها نظام الفوترة الإلكترونية مرحلة ثانية. أول ما تراجعه؟','مراجعة بيانات المشتري ورقمه الضريبي والتوقيع والمعرف الفريد وصيغة الملف','مراجعة رقم أمر الشراء وتاريخ الاستلام وربط الفاتورة بطلب الشراء المعتمد في النظام','مراجعة تاريخ استحقاق الدفع وشروط السداد المتفق عليها مع المورد قبل إعادة الإرسال','مراجعة بيانات الحساب البنكي للمورد وشروط السداد في أمر الشراء، فهي سبب رفض الفوترة','الرفض الفني سببه غالباً بيانات أو توقيع أو صيغة.'],
-    ['فاتورة ZATCA','المورد أرسل فاتورة PDF عادية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟','لا أعتمد الدفع قبل فاتورة إلكترونية نظامية مستوفية واعتماد استلام البضاعة قبل اعتماد الدفع','أدفع للمورد فوراً مراعاة للاستعجال وأطلب منه إرسال الفاتورة النظامية بعد تحويل المبلغ لحسابه','أعتمد الدفع مشروطاً بتعهد كتابي من المورد بإرسال الفاتورة النظامية خلال أسبوع من التحويل','أسجل الاستحقاق بناءً على أمر الشراء وأرحّل خصم الضريبة لحين وصول الفاتورة النظامية','الدفع دون مستند نظامي يعرّض خصم الضريبة والرقابة للخطر.'],
+  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. ما الرصيد المعدل وأول خطوة؟','الرصيد المعدل 480 ألفاً يطابق الدفاتر؛ أتابع قدم المعلقات ولا قيد للفرق','فرق 32 ألفاً يحتاج قيد تسوية فورياً في الدفاتر قبل إقفال التسوية الشهرية','ترحيل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة حتى يتطابق الرصيد مع الكشف','طلب إيقاف الشيكات المعلقة القديمة من البنك وإعادة إصدارها للمستفيدين بعد تأكيد بياناتهم','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
+    ['تسوية بنكية','وجدت شيكاً معلقاً من 7 شهور، وسياسة الشركة تمنع الإلغاء المنفرد. معالجتك؟','أتحقق من المستفيد وسبب عدم الصرف وأوثّق المتابعة، ولا ألغيه من طرف واحد قبل أي إلغاء أو إصدار بديل','أعكسه لحساب مصروفات مستحقة وأبقيه التزاماً في الدفاتر دون متابعة المستفيد أو توثيق سبب عدم الصرف طوال الشهور السبعة','أتركه معلقاً في التسوية شهراً بعد شهر دون متابعة المستفيد أو مراجعة صلاحية الشيك','أصدر شيكاً بديلاً للمستفيد نفسه دون إيقاف الشيك الأول أو الحصول على إقرار بعدم صرفه','الشيك التزام قائم حتى يثبت سقوطه؛ الإلغاء المنفرد خطر رقابي.'],
+    ['تسوية بنكية','المدير طلب إقفال الشهر اليوم رغم فرق تسوية غير مفسر 18 ألفاً. ردك؟','أصعّد الفرق موثقاً وأقترح تأجيلاً قصيراً أو إقفالاً بتحفظ، ولا أخفيه بقيد','أرحّل الفرق 18 ألفاً لمصروفات متنوعة وأقفل الشهر على أن تظهر طبيعته عند المراجعة','أصعّد الفرق موثقاً للإدارة ثم أعلّقه في حساب وسيط وأقفل الشهر دون تحفظ','أقفل الشهر في موعده وأصلح الفرق في الشهر القادم دون توثيق أو إبلاغ المدير','إخفاء فرق غير مفسر يضرب موثوقية القوائم كلها.'],
+    ['تسوية بنكية','سجلت إيداع عميل 18 ألفاً بقيد: مدين مصروف / دائن بنك، بدل مدين بنك / دائن ذمم العميل. الأثر؟','الربح أقل 18 ألفاً ورصيد العميل أعلى 18 ألفاً، والنقدية أقل 36 ألفاً عن الصحيح','الربح انخفض 18 ألفاً فقط، ولا تتأثر الذمم لأن الإيداع سيظهر في كشف الشهر القادم','النقدية والربح انخفضا 18 ألفاً، لكن رصيد العميل يبقى صحيحاً بعد ظهور الإيداع','الضريبة المستحقة وحدها تتأثر لأن المصروف المسجل يخفض الوعاء الخاضع لها','القيد الخاطئ يلوث الربح والعملاء معاً.'] ],
+  [ ['فاتورة ZATCA','فاتورة ضريبية B2B لم تُخلّص في مرحلة الربط والتكامل. أول ما تراجعه؟','سبب الرفض ورمزه، ثم بيانات المشتري ورقمه الضريبي والتوقيع والمعرف الفريد','مراجعة رقم أمر الشراء وتاريخ الاستلام وربط الفاتورة بطلب الشراء المعتمد في النظام','مراجعة تاريخ استحقاق الدفع وشروط السداد المتفق عليها مع المورد قبل إعادة الإرسال','مراجعة بيانات الحساب البنكي للمورد وشروط السداد في أمر الشراء، فهي سبب رفض الفوترة','الرفض الفني سببه غالباً بيانات أو توقيع أو صيغة.'],
+    ['فاتورة ZATCA','المورد أرسل فاتورة PDF عادية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟','أثبت الاستحقاق عند الاستلام، ولا أعتمد الدفع ولا خصم الضريبة قبل فاتورة نظامية','أدفع للمورد فوراً مراعاة للاستعجال وأطلب منه إرسال الفاتورة النظامية بعد تحويل المبلغ لحسابه','أعتمد الدفع مشروطاً بتعهد كتابي من المورد بإرسال الفاتورة النظامية خلال أسبوع من التحويل','أخصم ضريبة المدخلات الآن وأعتمد الدفع، على أن تصل الفاتورة النظامية لاحقاً','الدفع دون مستند نظامي يعرّض خصم الضريبة والرقابة للخطر.'],
     ['فاتورة ZATCA','اكتشفت أن ضريبة مدخلات فاتورة مرفوضة خُصمت في الإقرار. خطوتك؟','أصحح الإقرار وأعدّل خصم الضريبة وأوثّق السبب والمستندات قبل أي فحص دون تأخير','أترك الخصم كما هو ما دامت الهيئة لم تكتشفه، وأصححه فقط إذا ظهر في فحص لاحق','أنتظر إعادة إصدار الفاتورة ثم أخصم الضريبة في إقرار شهر الإصدار دون تعديل الإقرار السابق','أطلب من المورد تعديل تاريخ الفاتورة المرفوضة وإعادة رفعها بنفس الرقم والبيانات','التصحيح الطوعي الموثق يحمي الشركة من غرامات أكبر.'],
     ['فاتورة ZATCA','ما الصياغة الصحيحة لإيميل للمورد؟','نرجو إعادة إصدار فاتورة إلكترونية مستوفية البيانات والتوقيع، وسنعتمد الدفع بعد اعتماد الاستلام والمطابقة','سنعتمد الدفع فور وصول نسخة PDF معدلة، على أن تُستكمل الفاتورة النظامية لاحقاً','سنخصم قيمة الضريبة من مستحقاتكم ونعتمد صافي الفاتورة لحين إصدار فاتورة نظامية','أرسلوا أي مستند متاح لديكم الآن وسنتولى استكمال متطلبات الفوترة من جانبنا','صياغة مهنية تربط الدفع بالمستند والاعتماد.'] ],
  ],
  singles: [
-  ['إقفال شهري','أول تقرير تفتحه أول يوم في الشهر الجديد عادة؟','ميزان مراجعة الشهر المقفل وقيود التسوية المعلقة','ميزان مراجعة الشهر الجديد لمتابعة قيود الاستحقاق المرحلة من الإقفال السابق','كشف رواتب الشهر القادم ومواعيد صرف البدلات والمكافآت المستحقة للموظفين والخصومات','تقرير أعمار الذمم المدينة لبدء متابعة التحصيل قبل مراجعة قيود الإقفال المعلقة','البدء بالمعلّق من الإقفال السابق يمنع تراكم الفروق.'],
+  ['إقفال شهري','أول يوم بعد الإقفال ظهرت قيود تسوية معلقة وفرق بنكي غير مفسر. أول خطوة؟','أبدأ بالبنود المعلقة والفرق غير المفسر حسب الجوهرية قبل قيود الشهر الجديد','ميزان مراجعة الشهر الجديد لمتابعة قيود الاستحقاق المرحلة من الإقفال السابق','كشف رواتب الشهر القادم ومواعيد صرف البدلات والمكافآت المستحقة للموظفين والخصومات','تقرير أعمار الذمم المدينة لبدء متابعة التحصيل قبل مراجعة قيود الإقفال المعلقة','البدء بالمعلّق من الإقفال السابق يمنع تراكم الفروق.'],
   ['مخصص ديون','عميل متأخر 180 يوماً وينكر جزءاً من الرصيد. أول إجراء؟','مطابقة موثقة مع العميل ومراجعة مستندات التسليم قبل أي مخصص أو شطب','شطب الرصيد المتأخر كله فوراً وتحويله لمصروف ديون معدومة ما دام العميل ينكر جزءاً منه','رفع المخصص على كامل الرصيد وتحويل الملف للتحصيل القانوني','إبقاء الرصيد ومراجعته مع مخصصات نهاية السنة القادمة','المطابقة تحدد هل المشكلة تحصيل أم خطأ تسجيل.'],
   ['استحقاقات','رواتب ديسمبر استحقت ولم تُدفع إلا في يناير. أثر إغفال قيدها على ديسمبر؟','الربح مضخّم والالتزامات ناقصة بمقدار رواتب ديسمبر غير المسجلة في ديسمبر','لا أثر على ديسمبر لأن دفع الرواتب سيتم في يناير، فتُسجل المصروفات والالتزامات عند الصرف','الربح ينخفض في ديسمبر والالتزامات لا تظهر إلا عند صرف الرواتب في يناير','حقوق الملكية والالتزامات يظهران أعلى من الحقيقة لأن الرواتب لم تُصرف بعد من البنك','الاستحقاق يخص ديسمبر مهما كان تاريخ الدفع.'],
-  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق، ويستوجب إيقاف الصلاحية ومراجعة التعديلات السابقة والتحقيق في أسبابها','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','كثرة القيود اليدوية المعدلة بعد الإقفال مقارنة بقيود الفترة العادية نفسها','إعادة فتح فترة مقفلة لتعديل قيود سابقة بدلاً من قيد تصحيحي في الفترة الحالية','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
+  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق لتعديلات فترة مقفلة','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','تعديل القيود القديمة في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة','حجم القيود المعدلة كبير مقارنة بإجمالي قيود الفترة العادية نفسها','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
  ],
  traps: [
   ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في السعودية، فاتورة صافيها 10,000. كم الإجمالي؟','أعترض على الفرض: النسبة في السعودية 15% والإجمالي 11,500','12,000 باحتساب ضريبة 20% على الصافي وإضافتها لقيمة الفاتورة','10,200 باحتساب الضريبة 2% فقط على الصافي وإضافتها إلى قيمة الفاتورة الأصلية','11,000 باحتساب ضريبة 10% على الصافي وإضافتها لقيمة الفاتورة دون مراجعة النسبة','صاحب الخبرة يوقف عند الفرض الخاطئ ولا يكمل الحساب.'],
-  ['فرض خاطئ','بعد ترحيل قيد إقفال الإيرادات السنوي في منتصف السنة، ما الخطوة التالية؟','أعترض: إقفال الإيرادات السنوي يكون بنهاية السنة المالية، لا في منتصفها مالياً','أقفل المصروفات أيضاً فوراً وأرحّل صافي النتيجة للأرباح المحتجزة لبدء فترة جديدة','أبدأ سنة مالية جديدة من منتصف السنة وأعيد ترقيم الفواتير والقيود من الصفر','أرحّل رصيد الأرباح المحتجزة وأبدأ ترقيم فواتير الفترة الجديدة من منتصف السنة','التوقيت الخاطئ علامة حفظ لا ممارسة.'],
+  ['فرض خاطئ','طُلب إقفال الإيرادات السنوي منتصف السنة دون قرار تغيير سنة مالية أو اعتماد. موقفك؟','أعترض: بلا قرار تغيير سنة مالية معتمد لا إقفال سنوي منتصف السنة','أقفل المصروفات أيضاً فوراً وأرحّل صافي النتيجة للأرباح المحتجزة لبدء فترة جديدة','أبدأ سنة مالية جديدة من منتصف السنة وأعيد ترقيم الفواتير والقيود من الصفر','أرحّل رصيد الأرباح المحتجزة وأبدأ ترقيم فواتير الفترة الجديدة من منتصف السنة','التوقيت الخاطئ علامة حفظ لا ممارسة.'],
  ],
  lower: [
-  ['أساسيات','اشتريت بضاعة على الحساب. القيد؟','مدين مخزون أو مشتريات، ودائن ذمم دائنة للمورد','مدين ذمم دائنة ودائن مخزون بقيمة البضاعة المستلمة على الحساب','مدين مشتريات، ودائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك مؤجل','مدين مخزون، ودائن مصروف مستحق لحين وصول فاتورة المورد واعتمادها للدفع','الالتزام ينشأ عند الاستلام لا الدفع.'],
+  ['أساسيات','بنظام الجرد المستمر استلمت بضاعة ووصلت فاتورتها على الحساب. القيد؟','مدين مخزون، ودائن ذمم دائنة للمورد','مدين ذمم دائنة ودائن مخزون بقيمة البضاعة المستلمة على الحساب','مدين مشتريات، ودائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك مؤجل','مدين مصروف مشتريات، ودائن نقدية بقيمة البضاعة المستلمة على الحساب','الالتزام ينشأ عند الاستلام لا الدفع.'],
   ['أساسيات','مصروف مقدم انقضى نصفه. التسوية؟','مدين مصروف ودائن مصروف مقدم بنصف المبلغ، لأن الجزء المنقضي يخص الفترة الحالية ويبقى النصف الآخر للفترة القادمة','مدين مصروف مقدم، ودائن نقدية بنصف المبلغ عند انقضاء نصف مدة الاستفادة','لا تسوية في الفترة الحالية حتى ينقضي المصروف المقدم بالكامل بنهاية مدته','مدين مصروف مقدم ودائن مصروف بنصف المبلغ لإعادة جدولة الجزء المنقضي للفترة القادمة','المنقضي يتحول لمصروف الفترة.'],
  ],
 },
 cost: {
  chains: [
-  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. ترتيب تحليلك؟','تحليل مزيج المبيعات وأسعار الشراء والفاقد ثم الأجور','الاكتفاء بأن التكاليف زادت وإغلاق التحليل دون فصل أثر المزيج والأسعار والفاقد','رفع سعر بيع المنتج فوراً لتعويض نزول الهامش دون تحليل سبب الانحراف أولاً','إعادة توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
-    ['انحراف هامش','وجدت سعر شراء المادة ارتفع 8% والفاقد الفعلي 9% مقابل طبيعي 2%. أين الخطر الأكبر؟','الفاقد غير الطبيعي 7%، لأنه خسارة تشغيلية قابلة للتحقيق والمعالجة في خط الإنتاج','ارتفاع سعر الشراء 8% وحده، لأنه عامل خارجي لا تملك الإدارة التأثير فيه أو معالجته','لا خطر يستحق التحقيق ما دامت المبيعات الإجمالية تزيد عن الفترة السابقة','ارتفاع سعر الشراء لأنه يؤثر على كل الوحدات المنتجة وليس الفاقد فقط','الفاقد غير الطبيعي لا يُحمّل على تكلفة المنتج كالطبيعي.'],
-    ['انحراف هامش','الإنتاج يقول الفاقد بسبب مادة رديئة، والمشتريات تنكر. خطوتك؟','أربط الفاقد بدفعات المادة وفحص الجودة والمورد قبل الحكم على السبب','أصدق الإنتاج لأنه الأقرب لخط التشغيل وأحمّل المشتريات مسؤولية الفاقد كاملة','أحمّل الفاقد على دفعة الإنتاج الحالية وأطلب من المشتريات تغيير المورد فوراً دون فحص الدفعات','أوزع الفاقد على كل المنتجات بالتساوي وينتهي الأمر دون تحديد سببه','الربط بالدفعة يحوّل الجدل لدليل.'],
+  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. أول فصل تحليلي؟','أفصل أثر المزيج والسعر والكمية/الفاقد بالأرقام قبل الحكم على السبب','الاكتفاء بأن التكاليف زادت وإغلاق التحليل دون فصل أثر المزيج والأسعار والفاقد','رفع سعر بيع المنتج فوراً لتعويض نزول الهامش دون تحليل سبب الانحراف أولاً','إعادة توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
+    ['انحراف هامش','سعر شراء المادة ارتفع 8% والفاقد 9% مقابل طبيعي 2%، والمادة 50% من تكلفة الوحدة. أين الأثر الأكبر تقريباً؟','الفاقد غير الطبيعي 7 نقاط من المادة، أثره نحو 3.5% من التكلفة مقابل 4% لأثر السعر، فيتقاربان ويُحسبان معاً','ارتفاع سعر الشراء 8% وحده، لأنه عامل خارجي لا تملك الإدارة التأثير فيه أو معالجته','لا خطر يستحق التحقيق ما دامت المبيعات الإجمالية تزيد عن الفترة السابقة','الفاقد وحده أكبر بكثير لأن 7% أكبر من أي أثر آخر مهما كانت أوزان التكلفة','الفاقد غير الطبيعي لا يُحمّل على تكلفة المنتج كالطبيعي.'],
+    ['انحراف هامش','الإنتاج يقول الفاقد بسبب مادة رديئة، والمشتريات تنكر. خطوتك؟','أربط الفاقد بدفعات المادة وفحص الجودة والمورد قبل الحكم على السبب','أوثق رأي الإنتاج وأصعّده وأحمّل المشتريات مسؤولية الفاقد كاملة دون فحص الدفعات','أحمّل الفاقد على دفعة الإنتاج الحالية وأطلب من المشتريات تغيير المورد فوراً دون فحص الدفعات','أوزع الفاقد على كل المنتجات بالتساوي وينتهي الأمر دون تحديد سببه','الربط بالدفعة يحوّل الجدل لدليل.'],
     ['انحراف هامش','كم تكلفة فاقد غير طبيعي 700 وحدة تكلفة الوحدة 40 ريالاً؟','28,000 ريال خسارة فترة بعد التحقيق، لأن الفاقد غير الطبيعي لا يُرسمل في المخزون ولا يُحمّل على الوحدات السليمة','2,800 ريال تُحمّل داخل تكلفة المخزون وتوزع على الوحدات السليمة المتبقية','28,000 ريال تُضاف لقيمة المخزون النهائي حتى لا ينخفض هامش الفترة الحالية','28,000 ريال تُرحّل مصروفاً مؤجلاً وتوزع على إنتاج الشهور القادمة المستفيدة منه','700×40=28,000 والفاقد غير الطبيعي لا يرسمل.'] ],
   [ ['جرد ومخزون','الجرد الفعلي أقل من الدفتري 5% في صنف سريع الحركة. أول خطوة؟','إعادة عدّ عينة ومراجعة حركات الاستلام والصرف قبل قيد العجز','قيد عجز فوري بكامل الفرق 5% وتحميله على تكلفة البضاعة دون إعادة عدّ','تعديل الرصيد الدفتري ليطابق الجرد الفعلي مباشرة دون تحقيق في سبب الفرق أو إعادة العد','تحميل العجز على أمين المخزن مؤقتاً لحين انتهاء مراجعة حركات الاستلام والصرف','العجز قد يكون خطأ حركة لا فقداً فعلياً.'],
-    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','عكس القيد المكرر موثقاً وتصحيح حركة الفرع، لا قيد عجز مع إثباته مستندياً','اعتبار الصرف المكرر فاقداً طبيعياً ضمن حدود الصنف وإقفال فرق الجرد عليه','تحميل قيمة الصرف المكرر على تكلفة البضاعة المباعة ومعالجته كعجز مخزون','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
-    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عرض العجز المحقق بأسبابه وأثره على الهامش وإجراءات منع تكراره وأثره المالي','عرض رقم العجز 60 ألفاً واحداً في التقرير دون شرح أسبابه أو أثره على الهامش','إخفاء العجز داخل تكلفة البضاعة المباعة حتى لا يظهر بنداً مستقلاً أمام الإدارة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية دون تفصيل','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
-    ['جرد ومخزون','صياغة صحيحة في تقرير الجرد؟','عجز فعلي مؤكد بعد إعادة العد ومراجعة الحركات، ويوصى بفصل الاستلام عن الصرف ومتابعة الفروق شهرياً','يوجد عجز بالمخزن ويوصى بتشديد الرقابة على أمناء المخازن ومتابعة الفروق دورياً','لا توجد مشكلة رقابية تستحق الذكر في تقرير الجرد عن هذا الصنف سريع الحركة','العجز ضمن حدود الفاقد الطبيعي للصنف ويوصى بمتابعته في الجرد القادم دون إجراء فوري','تقرير مهني: واقعة، تحقق، توصية رقابية.'] ],
+    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','أعكس القيد المكرر موثقاً وأصحح حركة الفرع، ولا أسجل عجزاً','اعتبار الصرف المكرر فاقداً طبيعياً ضمن حدود الصنف وإقفال فرق الجرد عليه','تحميل قيمة الصرف المكرر على تكلفة البضاعة المباعة ومعالجته كعجز مخزون','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
+    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عرض العجز بأسبابه وأثره على الهامش وإجراء منع تكراره','عرض رقم العجز 60 ألفاً واحداً في التقرير دون شرح أسبابه أو أثره على الهامش','إخفاء العجز داخل تكلفة البضاعة المباعة حتى لا يظهر بنداً مستقلاً أمام الإدارة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية دون تفصيل','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
+    ['جرد ومخزون','عجز مؤكد فوق الفاقد الطبيعي بعد إعادة العد. صياغة صحيحة في تقرير الجرد؟','عجز فعلي مؤكد بعد إعادة العد ومراجعة الحركات، ويوصى بفصل الاستلام عن الصرف ومتابعة الفروق شهرياً','يوجد عجز بالمخزن ويوصى بتشديد الرقابة على أمناء المخازن ومتابعة الفروق دورياً','لا توجد مشكلة رقابية تستحق الذكر في تقرير الجرد عن هذا الصنف سريع الحركة','العجز ضمن حدود الفاقد الطبيعي للصنف ويوصى بمتابعته في الجرد القادم دون إجراء فوري','تقرير مهني: واقعة، تحقق، توصية رقابية.'] ],
  ],
  singles: [
   ['عناصر تكلفة','أي بند لا يدخل تكلفة المنتج عادة؟','عمولة مبيعات مندوبي البيع عن بيع المنتج','مواد خام مباشرة تدخل في تصنيع المنتج وتُستهلك في وحداته المنتجة','أجور عمال الإنتاج المباشرة عن ساعات تشغيل خطوط التصنيع','إهلاك ماكينات ومعدات الإنتاج المستخدمة في تصنيع المنتج النهائي','عمولة المبيعات مصروف فترة بيعي.'],
   ['توزيع تكاليف','توزيع تكاليف غير مباشرة على منتجات مختلفة الحجم بأساس واحد غير مناسب يؤدي إلى؟','تشويه تكلفة كل منتج وقرارات التسعير والربحية لاختلاف استهلاك الموارد بين المنتجات','دقة أعلى لأن الأساس الواحد يبسّط التوزيع بين المنتجات المختلفة ويمنع اختلاف المعالجة بينها','إلغاء أثر التكاليف الثابتة على تكلفة المنتجات وتحميلها كلها على الفترة','تحميل كل منتج بنفس نصيب التكلفة غير المباشرة بما يحقق عدالة التوزيع','أساس التوزيع الخاطئ يصنع منتجاً رابحاً وهمياً.'],
   ['تعادل','عند نقطة التعادل زاد سعر البيع 10% وثبت الحجم. النتيجة؟','ربح، لأن هامش مساهمة الوحدة ارتفع مع ثبات الحجم عند ثبات التكاليف','لا أثر على النتيجة لأن حجم المبيعات لم يتغير عن حجم نقطة التعادل السابق','خسارة حتمية لأن رفع السعر 10% سيخفض الطلب ولو ثبت الحجم في الفرض','ارتفاع هامش المساهمة مع بقاء الربح صفراً لأن الحجم لم يتغير عن نقطة التعادل','المساهمة الأعلى تغطي الثابتة وتفيض.'],
-  ['مخزون','ارتفاع مخزون آخر الفترة مع ثبات المشتريات يخفض تكلفة البضاعة المباعة. لماذا يقلقك؟','قد يضخّم الربح إذا كان المخزون متقادماً أو مبالغاً في عدّه، لأن ارتفاعه يخفض تكلفة البضاعة المباعة دون بيع فعلي','لأنه يرفع النقدية المتاحة للشركة ويحسّن قدرتها على سداد الموردين','لأنه يعني أن المشتريات سُجلت بأقل من قيمتها وأن تكلفة المباعة تحتاج إعادة حساب','لا قلق أبداً ما دامت المشتريات ثابتة ولم تتغير أسعار شراء الأصناف','المخزون المضخم ربح وهمي.'],
+  ['مخزون','ارتفاع مخزون آخر الفترة مع ثبات مخزون أول الفترة والمشتريات يخفض تكلفة المباعة. لماذا يقلقك؟','قد يضخّم الربح إذا كان المخزون متقادماً أو مبالغاً في عدّه، لأن ارتفاعه يخفض تكلفة البضاعة المباعة دون بيع فعلي','لأنه يرفع النقدية المتاحة للشركة ويحسّن قدرتها على سداد الموردين','لأنه يعني أن المشتريات سُجلت بأقل من قيمتها وأن تكلفة المباعة تحتاج إعادة حساب','لا قلق أبداً ما دامت المشتريات ثابتة ولم تتغير أسعار شراء الأصناف','المخزون المضخم ربح وهمي.'],
  ],
  traps: [
   ['فرض خاطئ','الفاقد الطبيعي وغير الطبيعي يعاملان بنفس الطريقة في تكلفة المخزون، احسب أثرهما.','أعترض: الفاقد الطبيعي داخل التكلفة، وغير الطبيعي خسارة على الفترة الحالية','أجمع الفاقدين داخل تكلفة المخزون وأوزعهما على الوحدات السليمة المنتجة','أحمّل الفاقدين على تكلفة الإنتاج ثم أعكس غير الطبيعي عند بيع المنتج النهائي','أعالج الفاقد الطبيعي مصروف فترة وغير الطبيعي ضمن تكلفة المخزون القابل للبيع','التمييز بين الفاقدين بصمة محاسب تكاليف.'],
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض على النسبة: 15%، والضريبة القابلة للخصم لا تدخل تكلفة الخامة عادة','60,000 ريال تكلفة شاملة الضريبة باحتساب 20% على قيمة الخامة 50,000','50,000 ريال تكلفة الخامة دون مراجعة نسبة الضريبة أو قابليتها للخصم أصلاً','40,000 ريال بعد خصم ضريبة 20% من قيمة الخامة المسجلة في الفاتورة','النسبة والخصم معاً اختبار خبرة.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض: النسبة 15% قابلة للخصم، فتكلفة الخامة 50,000 ريال','60,000 ريال تكلفة شاملة الضريبة باحتساب 20% على قيمة الخامة 50,000','57,500 ريال تكلفة شاملة ضريبة 15% غير قابلة للخصم على الخامة','40,000 ريال بعد خصم ضريبة 20% من قيمة الخامة المسجلة في الفاتورة','النسبة والخصم معاً اختبار خبرة.'],
  ],
  lower: [
   ['مالية','فاتورة شاملة الضريبة 11,500. قيمة الضريبة؟','1,500 ريال، لأن الصافي 10,000 بعد القسمة على 1.15 والفرق عن الإجمالي هو الضريبة','1,725 ريال باحتساب 15% من إجمالي الفاتورة الشامل للضريبة 11,500','1,150 ريال باحتساب 10% من إجمالي الفاتورة الشامل للضريبة 11,500','2,300 ريال باحتساب 20% من إجمالي الفاتورة الشامل للضريبة 11,500','استخرج الصافي بالقسمة على 1.15.'],
@@ -5548,52 +5579,52 @@ cost: {
 acctMgr: {
  chains: [
   [ ['إقفال 48 ساعة','فريق 6 محاسبين، الإقفال بعد 48 ساعة، وفرع لم يرسل الجرد. أول قرار؟','أعيد توزيع المهام حسب المخاطرة وأصعّد الفرع بموعد نهائي','أنتظر رد الفرع المتأخر وأبقي توزيع المهام كما هو دون تصعيد أو موعد نهائي','أقفل حسابات الشهر دون جرد الفرع المتأخر وأرحّل فروق الجرد للشهر التالي','أؤجل إقفال كل الفروع لحين وصول جرد الفرع المتأخر حتى لا تظهر نتائج جزئية','إدارة الإقفال أولويات ومخاطر وتصعيد مبكر.'],
-    ['إقفال 48 ساعة','الفرع أرسل جرداً ناقص التوقيعات قبل الموعد بساعتين. تصرفك؟','أقبله مشروطاً بتوثيق نقص التوقيعات ومراجعة عينة واعتماد لاحق مع تحفظ واضح في تقرير الإقفال','أرفض الجرد الناقص كله وأوقف إقفال الشركة بالكامل لحين استكمال كل التوقيعات','أعتمد الجرد بناءً على تأكيد هاتفي من مدير الفرع وأستكمل التوقيعات بعد الإقفال دون تحفظ في التقرير','أعتمد الجرد كما هو وأؤجل ملاحظة نقص التوقيعات لتقرير مراجعة ما بعد الإقفال','توازن بين الموعد والرقابة مع توثيق.'],
-    ['إقفال 48 ساعة','المدير العام يضغط لنشر النتائج والجرد قد يغيّر الربح 8%. ردك؟','أعرض أثر الجرد المحتمل كتابة وأوصي بتأجيل قصير أو نشر بتحفظ كتابة للإدارة','أنشر النتائج كما هي في الموعد المطلوب دون ذكر أثر الجرد المحتمل على الربح','أغيّر رقم الربح تقديرياً بنسبة أثر الجرد دون إفصاح للإدارة أو مستخدمي النتائج','أنشر النتائج مع تخفيض الربح تقديرياً بنسبة 8% احتياطاً لحين اعتماد جرد الفرع','الجوهرية 8% تستوجب إفصاحاً لا صمتاً.'],
-    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','النتائج أولية وقابلة للتعديل بحدود 8% لحين اعتماد جرد فرع واحد ومراجعته، وسيُفصح عن أي تعديل جوهري فور اعتماده','الأرقام المنشورة نهائية تماماً ولا تقبل أي تعديل بعد إعلان النتائج للإدارة','لا توجد ملاحظات أو تحفظات على نتائج الإقفال الحالية تستحق الإفصاح عنها','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
-  [ ['خطأ بعد الإقفال','اكتشفت بعد الإقفال مصروف 180 ألفاً سُجل على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح في الفترة التالية مع إفصاح وتحقيق','أعدّل القيد القديم بصمت في الفترة المقفلة حتى تظهر ربحية الفرعين صحيحة دون إفصاح','أتجاهل الخطأ ما دام داخل الشركة ولا يؤثر على إجمالي ربحها أو نقديتها أو تقارير فروعها','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر أو إفصاح','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
-    ['خطأ بعد الإقفال','تبين أن الخطأ متكرر من نفس المحاسب. خطوتك الإدارية؟','أراجع عبء العمل والتدريب وأفرض اعتماداً مزدوجاً مؤقتاً وخطة متابعة ومتابعة النتيجة دورياً','أخصم مبلغ الخطأ فوراً من راتب المحاسب دون مراجعة عبء عمله أو تدريبه أو أسباب تكرار الخطأ منه','إسناد قيود الفروع لمحاسب آخر فوراً ومتابعة أخطاء المحاسب الحالي في مهام أقل مخاطرة','تنبيه المحاسب شفهياً ومتابعة قيوده في الإقفال القادم دون خطة أو اعتماد إضافي','إدارة سبب لا عقاب فقط.'],
-    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي والاعتمادات وشرح أثر الخطأ على الفترات بشكل موثق','القيد التصحيحي فقط، لأنه المستند الذي يثبت معالجة الخطأ في الفترة التالية','لا أجهز شيئاً للمراجع حتى يطلب المستندات رسمياً بطلب مكتوب ومحدد البنود','شرح الأثر على ربحية الفرعين ونسخة من قيد التصحيح المعتمد في الفترة التالية','مسار تدقيق كامل يبني الثقة.'],
+    ['إقفال 48 ساعة','فرع صغير أرسل جرداً ناقص التوقيعات قبل الموعد بساعتين وأثره غير جوهري. تصرفك؟','أقبله مشروطاً بتوثيق نقص التوقيعات ومراجعة عينة واعتماد لاحق مع تحفظ واضح في تقرير الإقفال','أوثق نقص التوقيعات وأصعّد للمدير العام وأوقف إقفال الشركة بالكامل لحين استكمالها','أعتمد الجرد بناءً على تأكيد هاتفي من مدير الفرع وأستكمل التوقيعات بعد الإقفال دون تحفظ في التقرير','أعتمد الجرد كما هو وأؤجل ملاحظة نقص التوقيعات لتقرير مراجعة ما بعد الإقفال','توازن بين الموعد والرقابة مع توثيق.'],
+    ['إقفال 48 ساعة','المدير العام يضغط لنشر النتائج والجرد قد يغيّر الربح 8%. ردك؟','أعرض الأثر كتابة وأوصي بتأجيل قصير أو نشر بتحفظ','أنشر النتائج كما هي في الموعد المطلوب دون ذكر أثر الجرد المحتمل على الربح','أغيّر رقم الربح تقديرياً بنسبة أثر الجرد دون إفصاح للإدارة أو مستخدمي النتائج','أنشر النتائج مع تخفيض الربح تقديرياً بنسبة 8% احتياطاً لحين اعتماد جرد الفرع','الجوهرية 8% تستوجب إفصاحاً لا صمتاً.'],
+    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','قد يتغير الربح المعلن بنحو 8% لحين اعتماد جرد فرع واحد ومراجعته','الأرقام المنشورة نهائية تماماً ولا تقبل أي تعديل بعد إعلان النتائج للإدارة','لا توجد ملاحظات أو تحفظات على نتائج الإقفال الحالية تستحق الإفصاح عنها','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
+  [ ['خطأ بعد الإقفال','بعد إقفال إداري داخلي لم تصدر عنه قوائم، اكتشفت مصروف 180 ألفاً على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح في الفترة التالية مع إفصاح وتحقيق','أعدّل القيد القديم بصمت في الفترة المقفلة حتى تظهر ربحية الفرعين صحيحة دون إفصاح','أتجاهل الخطأ ما دام داخل الشركة ولا يؤثر على إجمالي ربحها أو نقديتها أو تقارير فروعها','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر أو إفصاح','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
+    ['خطأ بعد الإقفال','تبين أن الخطأ متكرر من نفس المحاسب. خطوتك الإدارية؟','أراجع عبء العمل والتدريب وأفرض اعتماداً مزدوجاً مؤقتاً وخطة متابعة ومتابعة النتيجة دورياً','أخصم مبلغ الخطأ فوراً من راتب المحاسب دون مراجعة عبء عمله أو تدريبه أو أسباب تكرار الخطأ منه','إسناد قيود الفروع لمحاسب آخر نهائياً دون تحقيق أو خطة متابعة للمحاسب الحالي','تنبيه المحاسب شفهياً ومتابعة قيوده في الإقفال القادم دون خطة أو اعتماد إضافي','إدارة سبب لا عقاب فقط.'],
+    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي واعتماداتهما وشرح الأثر','القيد التصحيحي فقط، لأنه المستند الذي يثبت معالجة الخطأ في الفترة التالية','لا أجهز شيئاً للمراجع حتى يطلب المستندات رسمياً بطلب مكتوب ومحدد البنود','شرح الأثر وقيد التصحيح، دون القيد الأصلي أو اعتماداته','مسار تدقيق كامل يبني الثقة.'],
     ['خطأ بعد الإقفال','كم أثر الخطأ على ربح الشركة ككل إذا كان بين فرعين؟','صفر على إجمالي الشركة، لكنه يشوّه ربحية الفرعين وقرارات تقييم أدائهما، لأن المصروف حُمّل على فرع لم يستفد منه','180 ألفاً خسارة إضافية على إجمالي ربح الشركة بسبب تسجيل المصروف مرتين','360 ألفاً أثراً مضاعفاً على الربح لأن الخطأ أثّر في الفرعين معاً بالتساوي','يرفع نقدية الشركة بمقدار المصروف المسجل على الفرع الخطأ في الفترة','الأثر الإداري قد يكون جوهرياً رغم صفر الإجمالي.'] ],
  ],
  singles: [
   ['إدارة فريق','محاسب ممتاز فنياً لكنه يؤخر تسليماته ويبوّظ الإقفال. ترتيب خطواتك؟','مواعيد واضحة ومتابعة قصيرة ثم تصعيد موثق إن تكرر التأخير','تجاهل تأخيره ما دام ممتازاً فنياً، فجودة عمله تعوّض تعطيل إقفال باقي الفريق','سحب المهام الحرجة منه نهائياً وإسنادها لزملائه دون خطة تحسين لأدائه','تخفيف عبء عمله وتأجيل تسليماته لما بعد الإقفال حفاظاً على جودة عمله الفني','الأداء موعد وجودة معاً.'],
-  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد، وبحدود صلاحية اعتماد معتمدة رسمياً رسمياً ومعلناً','نفس المحاسب الذي أعدّ القيد لأنه الأعرف بتفاصيله ومستنداته','مدير الفرع الذي تخصه التسوية لأنه الأعرف بطبيعة المصروف وأثره على نتائج فرعه','المحاسب الأول حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
-  ['إقفال','أخطر علامة في إقفال شهري سريع جداً دائماً؟','تسويات معلقة وقيود يدوية كثيرة بلا مراجعة أو اعتماد تخفي أخطاء الإقفال','اعتماد معظم التسويات في آخر يومين من الإقفال بدلاً من توزيعها على مدار الشهر','وجود جدول إقفال مفصل بمهام ومواعيد ومسؤولين عن كل تسوية شهرية','تقليص اجتماعات متابعة الإقفال والاكتفاء بتقرير حالة يومي من كل محاسب مسؤول','السرعة بلا رقابة تخفي أخطاء.'],
+  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد وضمن صلاحية اعتماد معلنة','نفس المحاسب الذي أعدّ القيد لأنه الأعرف بتفاصيله ومستنداته','مدير الفرع دون صلاحية اعتماد مالية، لأنه الأعرف بطبيعة المصروف وأثره','المحاسب الأول حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
+  ['إقفال','أخطر علامة في إقفال شهري سريع جداً دائماً؟','تسويات معلقة وقيود يدوية كثيرة بلا مراجعة أو اعتماد تخفي أخطاء الإقفال','إقفال في يومين بجدول واعتمادات مسبقة وتسويات موزعة على مدار الشهر','وجود جدول إقفال مفصل بمهام ومواعيد ومسؤولين عن كل تسوية شهرية','تقليص اجتماعات متابعة الإقفال والاكتفاء بتقرير حالة يومي من كل محاسب مسؤول','السرعة بلا رقابة تخفي أخطاء.'],
   ['مراجعة','طلب المراجع عينة فواتير ولم تجد 3 مستندات. تصرفك؟','توثيق النقص والبحث عن بدائل وإبلاغ الإدارة بخطة استكمال، دون اختلاق مستندات، وإطلاع المراجع على مواعيد الاستكمال','إنشاء فواتير بديلة بتاريخ قديم مطابقة للفواتير الناقصة وتقديمها للمراجع','استبدال الفواتير الناقصة بعينات أخرى مكتملة من نفس الفترة وتقديمها للمراجع','طلب صور بديلة من الموردين واعتمادها كمستندات أصلية دون إبلاغ المراجع بالنقص','اختلاق مستند خط أحمر مهني.'],
  ],
  traps: [
   ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية، فريقك حسب إقراراً عليها. اعتمادك؟','أوقف الاعتماد وأصحح النسبة إلى 15% وأراجع أثر الإقرار','أعتمد الإقرار كما حسبه الفريق ما دام الحساب متسقاً مع نسبة 20%','أعتمد الإقرار الآن وأصحح النسبة لاحقاً بصمت في إقرار الفترة التالية دون إفصاح','أعتمد الإقرار مع إثبات فرق النسبة مخصصاً لحين التأكد من تعليمات الهيئة الحالية','المدير يلتقط الفرض الخاطئ قبل الاعتماد.'],
-  ['فرض خاطئ','نقفل السنة المالية في منتصف السنة لنبدأ نظيفين. قرارك كمدير حسابات؟','أعترض: الإقفال السنوي بنهاية السنة المالية ووفق النظام والسياسات قبل أي اعتماد','أوافق على إقفال السنة منتصفها لتخفيف عبء العمل وبدء فترة نظيفة للفريق','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','أقفل حسابات الإيرادات والمصروفات وأرحّل صافي النتيجة للأرباح المحتجزة منتصف السنة','توقيت الإقفال ليس اختياراً إدارياً حراً.'],
+  ['فرض خاطئ','نقفل السنة المالية منتصف السنة لنبدأ نظيفين، دون قرار تغيير سنة مالية. قرارك؟','أعترض: بلا قرار تغيير سنة مالية معتمد لا إقفال سنوي منتصف السنة','أوافق على إقفال السنة منتصفها لتخفيف عبء العمل وبدء فترة نظيفة للفريق','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','أقفل حسابات الإيرادات والمصروفات وأرحّل صافي النتيجة للأرباح المحتجزة منتصف السنة','توقيت الإقفال ليس اختياراً إدارياً حراً.'],
  ],
  lower: [
-  ['محاسب مالي','شيك معلق 7 شهور في التسوية. المعالجة السليمة؟','تحقق وتوثيق ومتابعة المستفيد، لا إلغاء منفرداً ولا إيراد فوري','إلغاء الشيك المعلق وإثبات قيمته إيراداً في الفترة','عكس الشيك لحساب التزامات أخرى وإخراجه من التسوية لحين مطالبة المستفيد به','إصدار شيك بديل دون إيقاف الأول أو التحقق من صرفه','المدير يعرف شغل فريقه.'],
-  ['محاسب مالي','فاتورة مورد بلا اعتماد استلام. يعتمدها المحاسب للدفع؟','لا؛ يلزم استلام واعتماد ومطابقة أمر الشراء قبل الدفع، حتى لا تدفع الشركة مقابل بضاعة لم تصل أو لم تُفحص','يعتمدها للدفع إن كان المورد معروفاً وتعاملت معه الشركة من قبل دون مشاكل','يعتمد نصف قيمة الفاتورة للدفع ويؤجل النصف الآخر لحين وصول إثبات الاستلام','يسجل الاستحقاق ويعتمد الدفع إذا طابقت الفاتورة أمر الشراء ولو لم يصل إثبات الاستلام','مطابقة ثلاثية قبل الدفع.'],
+  ['محاسب مالي','شيك معلق 7 شهور، وسياسة الشركة تمنع الإلغاء المنفرد. المعالجة السليمة؟','تحقق وتوثيق ومتابعة المستفيد، لا إلغاء منفرداً ولا إيراد فوري','إلغاء الشيك المعلق وإثبات قيمته إيراداً في الفترة','عكس الشيك لحساب التزامات أخرى وإخراجه من التسوية لحين مطالبة المستفيد به','إصدار شيك بديل دون إيقاف الأول أو التحقق من صرفه','المدير يعرف شغل فريقه.'],
+  ['محاسب مالي','فاتورة مورد بلا اعتماد استلام. يعتمدها المحاسب للدفع؟','لا؛ يلزم استلام واعتماد ومطابقة أمر الشراء قبل الدفع، حتى لا تدفع الشركة مقابل بضاعة لم تصل أو لم تُفحص','يعتمدها للدفع إن كان المورد معروفاً وتعاملت معه الشركة من قبل دون مشاكل','يعتمد نصف قيمة الفاتورة للدفع ويؤجل النصف الآخر لحين وصول إثبات الاستلام','يعتمد الدفع إذا طابقت الفاتورة أمر الشراء ولو لم يصل إثبات الاستلام','مطابقة ثلاثية قبل الدفع.'],
  ],
 },
 finMgr: {
  chains: [
-  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','سيناريوهات سيولة وتأمين الرواتب وتفاوض وتصعيد مكتوب','حساب نسبة السيولة السريعة وأيام التحصيل قبل التفاوض مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل المتوقع 900 ألف دون خطة بديلة أو إبلاغ الإدارة بالمخاطرة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
+  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','أؤمّن الرواتب 700، وأفاوض المورد على جدولة 600، ولا أعتمد التحصيل 900','أنتظر اكتمال نسب السيولة وأيام التحصيل قبل أي تواصل مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل المتوقع 900 ألف دون خطة بديلة أو إبلاغ الإدارة بالمخاطرة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
     ['سيولة تحت الضغط','المورد رفض التأجيل وهدد بوقف التوريد. بديلك؟','دفعة جزئية مرتبطة بجدولة موثقة وبديل توريد وخط ائتمان قصير قبل موعد استحقاق المورد','تأجيل السداد لحين التحصيل وإبلاغ المورد بموعد جديد دون اتفاق موثق على الجدولة أو استمرار التوريد','دفع كل الكاش المتاح للمورد وإيقاف صرف الرواتب لحين تحسن السيولة القادمة','شراء احتياجات التشغيل نقداً من مورد بديل أغلى دون دراسة أثر السعر والسيولة','تفاوض ببدائل لا استسلام.'],
-    ['سيولة تحت الضغط','التحصيل تأخر فعلاً والفجوة 400 ألف. رسالتك للمدير العام؟','عرض الفجوة وتوقيتها وخيارات سدها بتكلفتها وتوصية واضحة قبل موعد الاستحقاق','لا أبلغ المدير العام بشيء حتى يحين موعد الاستحقاق وتتضح نتيجة التحصيل','طلب تسهيل قصير الأجل بقيمة الفجوة دون عرض سيناريوهات التحصيل أو مواعيد السداد','إبلاغ الإدارة بتأخر التحصيل ومطالبة المبيعات بتسريع متابعة العميل قبل الاستحقاق','إنذار مبكر بخيارات.'],
+    ['سيولة تحت الضغط','التحصيل تأخر فعلاً والفجوة 100 ألف قبل هامش الأمان. رسالتك للمدير العام؟','عرض الفجوة وتوقيتها وخيارات سدها بتكلفتها وتوصية واضحة قبل موعد الاستحقاق','لا أبلغ المدير العام بشيء حتى يحين موعد الاستحقاق وتتضح نتيجة التحصيل','طلب تسهيل قصير الأجل بقيمة الفجوة دون عرض سيناريوهات التحصيل أو مواعيد السداد','إبلاغ الإدارة بتأخر التحصيل ومطالبة المبيعات بتسريع متابعة العميل قبل الاستحقاق','إنذار مبكر بخيارات.'],
     ['سيولة تحت الضغط','كم فجوة الكاش قبل أي تحصيل؟','عجز 100 ألف قبل هامش الأمان، لأن الكاش 1.2 مليون والالتزامات القريبة 1.3 مليون قبل أي تحصيل غير مؤكد','فائض نقدي 100 ألف بعد سداد الرواتب والمورد الاستراتيجي من الكاش المتاح','عجز نقدي 700 ألف بقيمة الرواتب المستحقة وحدها قبل سداد المورد الاستراتيجي','لا توجد فجوة سيولة لأن التحصيل المتوقع يغطي الالتزامات القريبة كلها','الحساب الأساسي قبل السيناريوهات.'] ],
-  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التلاعب وأعرض بدائل مشروعة وأصعّد عبر الحوكمة إن أصر','أنفذ طلب تأجيل المصروف حفاظاً على وظيفتي وعلاقتي بالمدير العام في الشركة','إثبات المصروف مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح المعروض أمام البنك','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
-    ['حوكمة','البنك طلب قوائم لتمويل والميزانية انحرفت 15%. ما تقدمه؟','قوائم صادقة مع شرح الانحراف وخطة تصحيح وتدفقات بافتراضات واضحة وخطة تصحيح موثقة','تقديم قوائم محسّنة للبنك دون شرح انحراف الميزانية 15% أو أسبابه وخطة معالجته أو أثره على السداد','تقديم الميزانية التقديرية القديمة وحدها دون القوائم الفعلية المنحرفة عنها','تقديم القوائم مع التركيز على نمو المبيعات وتأجيل شرح الانحراف','الشفافية مع خطة أقوى من تجميل مكشوف.'],
+  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التأجيل وأعرض بديلاً مشروعاً','أنفذ طلب تأجيل المصروف حفاظاً على وظيفتي وعلاقتي بالمدير العام في الشركة','إثبات المصروف مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح المعروض أمام البنك','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
+    ['حوكمة','البنك طلب قوائم لتمويل والموازنة انحرفت 15%. ما تقدمه؟','قوائم صادقة مع شرح الانحراف وخطة تصحيح وتدفقات بافتراضات واضحة','تقديم قوائم محسّنة للبنك دون شرح انحراف الميزانية 15% أو أسبابه وخطة معالجته أو أثره على السداد','تقديم الميزانية التقديرية القديمة وحدها دون القوائم الفعلية المنحرفة عنها','تقديم القوائم مع التركيز على نمو المبيعات وتأجيل شرح الانحراف','الشفافية مع خطة أقوى من تجميل مكشوف.'],
     ['حوكمة','عميل كبير متأخر 90 يوماً ويمثل 30% من الذمم. قرارك؟','تقييد ائتمان العميل وخطة تحصيل ومخصص مدروس وتنويع التركز وخطة سداد','منح العميل خصم تعجيل ورفع حده الائتماني لتشجيعه على الشراء والوفاء بالتزاماته','تكوين مخصص بكامل الرصيد المتأخر وتحويل العميل للتحصيل القانوني دون خطة سداد','تجاهل تأخر العميل لأنه كبير الحجم ويمثل نسبة مهمة من مبيعات الشركة','التركز خطر سيولة وائتمان معاً.'],
     ['حوكمة','صياغة اعتراضك كتابة للإدارة؟','أوصي بعدم التأجيل لمخالفته الاستحقاق وتعريضه التمويل والثقة للخطر، والبديل خطة سيولة مشروعة بافتراضات معلنة','أنا غير موافق على تأجيل المصروف دون شرح أسبابه أو تقديم بديل مشروع للإدارة','سأنفذ تأجيل المصروف مع إبداء تحفظ شفهي للمدير العام دون توثيق الاعتراض','أترك قرار توقيت إثبات المصروف للإدارة العامة مع التنبيه لأثره على نتيجة الفترة الحالية','اعتراض مهني موثق ببديل.'] ],
  ],
  singles: [
-  ['تمويل','شراء أصل كاش أم تمويل؟ العامل الحاسم أولاً؟','أثر الشراء على السيولة وتكلفة التمويل والعائد والمخاطرة معاً قبل اتخاذ قرار الشراء النهائي','سعر فائدة التمويل وحده، فهو العامل الذي يحدد جدوى شراء الأصل نقداً أو بالتمويل','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة من البنوك','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
-  ['موازنة','انحراف مصروفات 15% عن الموازنة. أول سؤال؟','هل الانحراف بسبب الحجم أم السعر أم التوقيت، وهل هو متكرر؟ وما أثره على بقية السنة؟','أي إدارة تسببت في الانحراف وما الإجراء التصحيحي المطلوب منها فوراً لمنع تكراره في الفترة القادمة؟','هل يمكن إعادة توزيع الانحراف على بنود أخرى داخل الموازنة دون تغيير إجماليها؟','هل نلغي الموازنة السنوية كلها لأن انحراف المصروفات بلغ 15% عن المخطط؟','تصنيف الانحراف قبل الحكم.'],
-  ['مؤشرات','ربح مرتفع وكاش منخفض باستمرار. أين تنظر؟','الذمم والمخزون والاستحقاقات، فالربح محبوس في رأس المال العامل في التشغيل','المبيعات وحدها، لأن انخفاض الكاش مع ارتفاع الربح يعني أن المبيعات مسجلة بأكبر من قيمتها','عدد الموظفين وتكلفة الرواتب، لأنهما السبب المعتاد لانخفاض الكاش رغم الربح','عدد الموظفين وتكلفة الرواتب والبدلات الشهرية في الشركة','الربح لا يعني سيولة.'],
-  ['مخاطر','أخطر تركز مالي؟','عميل أو مورد واحد يهدد التحصيل أو التوريد عند تعثره المفاجئ','تنوع قاعدة العملاء والموردين وتوزيع المبيعات والمشتريات بين أطراف متعددة','الاحتفاظ باحتياطي نقدي كبير بدلاً من استثماره في توسع أو سداد مبكر للتمويل','وجود خط ائتمان بنكي غير مستخدم متاح للسحب عند الحاجة للسيولة الطارئة','التركز يحوّل تعثر طرف لأزمة شركة.'],
+  ['تمويل','شراء أصل كاش أم تمويل؟ ما أول مقارنة؟','مقارنة أثر الخيارين على السيولة بعد تكلفة التمويل والعائد والمخاطرة','سعر فائدة التمويل وحده، فهو العامل الذي يحدد جدوى شراء الأصل نقداً أو بالتمويل','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة من البنوك','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
+  ['موازنة','انحراف مصروفات 15% عن الموازنة. أول سؤال؟','هل الانحراف بسبب الحجم أم السعر أم التوقيت، وهل هو متكرر؟ وما أثره على بقية السنة؟','قبل معرفة سبب الانحراف أطالب الإدارة المسؤولة بخفض فوري يعادل 15%','هل يمكن إعادة توزيع الانحراف على بنود أخرى داخل الموازنة دون تغيير إجماليها؟','هل نلغي الموازنة السنوية كلها لأن انحراف المصروفات بلغ 15% عن المخطط؟','تصنيف الانحراف قبل الحكم.'],
+  ['مؤشرات','ربح مرتفع وكاش منخفض باستمرار. أين تنظر؟','الذمم والمخزون والاستحقاقات، فالربح محبوس في رأس المال العامل في التشغيل','المبيعات وحدها، لأن انخفاض الكاش مع ارتفاع الربح يعني أن المبيعات مسجلة بأكبر من قيمتها','عدد الموظفين وتكلفة الرواتب، لأنهما السبب المعتاد لانخفاض الكاش رغم الربح','الإهلاك وحده، لأنه مصروف غير نقدي يفسر انخفاض الكاش دائماً','الربح لا يعني سيولة.'],
+  ['مخاطر','عميل واحد 30% من الذمم، ومورد واحد لا بديل له، ودين كله يستحق في شهر واحد. أخطر تركز يحتاج خطة أولاً؟','الثلاثة تركزات خطرة؛ أبدأ بالأقرب استحقاقاً والأعلى أثراً على السيولة بخطة لكل منها','تركز العميل وحده، ولا حاجة لخطة للمورد الوحيد أو استحقاق الدين المركز','تركز المورد وحده، ولا حاجة لخطة للعميل المركز أو استحقاق الدين المركز','لا خطر ما دام الربح مرتفعاً، فالتركزات لا تؤثر على السيولة عند التعثر','التركز يحوّل تعثر طرف لأزمة شركة.'],
  ],
  traps: [
   ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية ضمن نموذج التدفقات. اعتمادك؟','أصحح النسبة إلى 15% وأراجع أثرها على الكاش والإقرار قبل الاعتماد وأثرها على قرار التمويل','أعتمد نموذج التدفقات كما هو ما دامت افتراضاته متسقة مع نسبة 20%','أبقي النسبة في النموذج مع هامش أمان للتدفقات لحين تأكيد النسبة من مستشار الضريبة','أستبعد ضريبة المدخلات من التدفقات لأنها قابلة للخصم ولا تؤثر على كاش الشركة','فرض ضريبي خاطئ يفسد النموذج كله.'],
-  ['فرض خاطئ','نقفل السنة في منتصفها لتحسين صورة البنك. قرارك؟','أعترض مهنياً: لا إقفال سنوي خارج نهاية السنة ولا تجميل للقوائم أمام البنك','أوافق على إقفال السنة منتصفها إن وافق المدير العام على تحسين صورة البنك لتحسين الصورة','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
+  ['فرض خاطئ','نقفل السنة منتصفها لتحسين صورة البنك، دون قرار تغيير سنة مالية. قرارك؟','أعترض: بلا قرار معتمد لا إقفال سنوي، ولا تجميل للقوائم أمام البنك','أوافق على إقفال السنة منتصفها إن وافق المدير العام على تحسين صورة البنك لتحسين الصورة','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
  ],
  lower: [
-  ['مدير حسابات','خطأ جوهري اكتُشف بعد الإقفال. قرار مدير الحسابات السليم؟','تقييم الجوهرية والتوثيق والتصحيح والإفصاح والتحقيق الرقابي قبل إقفال الفترة','تعديل القيد الخاطئ بصمت في الفترة المقفلة حتى لا يظهر الخطأ أمام المراجع','إبقاء الخطأ لحين مراجعة نهاية السنة إذا لم يؤثر على إجمالي ربح الشركة أو نقديتها','تصحيح الخطأ في الفترة التالية وتوجيه المحاسب دون إفصاح ما دام الإجمالي لم يتأثر','المدير المالي يعرف عمل مدير الحسابات.'],
+  ['مدير حسابات','خطأ جوهري اكتُشف بعد الإقفال وقبل اعتماد النتائج وإصدارها. القرار السليم؟','تقييم الجوهرية والتوثيق والتصحيح والإفصاح قبل اعتماد النتائج أو إصدارها','تعديل القيد الخاطئ بصمت في الفترة المقفلة حتى لا يظهر الخطأ أمام المراجع','إبقاء الخطأ لحين مراجعة نهاية السنة إذا لم يؤثر على إجمالي ربح الشركة أو نقديتها','تصحيح الخطأ في الفترة التالية وتوجيه المحاسب دون إفصاح ما دام الإجمالي لم يتأثر','المدير المالي يعرف عمل مدير الحسابات.'],
   ['مدير حسابات','فرع لم يرسل الجرد والإقفال بعد 48 ساعة. الإجراء؟','تصعيد للفرع بموعد نهائي وبديل موثق بتحفظ عند الحاجة مع متابعة الإرسال','انتظار مفتوح لحين يرسل الفرع الجرد، مع إبقاء إقفال الشركة معلقاً دون موعد','إقفال حسابات الشركة دون جرد الفرع ودون ذكر ذلك في تقرير نتائج الإقفال','تأجيل إقفال جميع الفروع لحين وصول الجرد حتى لا تصدر نتائج ناقصة للإدارة','إدارة موعد ومخاطرة.'],
  ],
 },
@@ -5602,7 +5633,7 @@ const EXP_ERP_QS = {
  "SAP": [
   "نظام SAP",
   "ادعيت خبرة SAP. إقفال فترة في SAP يبدأ عادة بمراجعة ماذا؟",
-  "فترات MM/FI المفتوحة وقيود التسوية والترحيلات المعلقة وحركات المخزون غير المرحلة قبل إغلاق الفترة",
+  "فترات MM/FI والقيود المعلقة وحركات المخزون غير المرحلة",
   "ترحيل قيود الفترة التالية أولاً، ثم إغلاق فترات MM/FI ومراجعة القيود المعلقة بعد الإقفال",
   "مراجعة أسعار صرف العملات الأجنبية وتحديثها فقط قبل ترحيل قيود التسوية الختامية للفترة",
   "إغلاق أوامر الشراء المفتوحة القديمة أولاً قبل مراجعة فترات MM/FI والقيود المعلقة",
@@ -5614,7 +5645,7 @@ const EXP_ERP_QS = {
   "اليوميات غير المرحلة والتسويات الفرعية وفترات الوحدات المرتبطة بـGL قبل إقفال الفترة",
   "ترحيل اليوميات غير المرحلة للفترة التالية وإقفال الحالية دون مراجعة التسويات الفرعية للوحدات",
   "فتح فترة GL التالية وترحيل اليوميات المعلقة إليها قبل إقفال الفترة الحالية",
-  "منع إدخال يوميات جديدة على الفترة قبل مراجعة اليوميات غير المرحلة والتسويات الفرعية",
+  "ترحيل كل اليوميات المعلقة دون مراجعة التسويات الفرعية ثم إقفال الفترة مباشرة",
   "ترابط الوحدات بصمة ممارسة."
  ],
  "Odoo": [
@@ -5628,7 +5659,7 @@ const EXP_ERP_QS = {
  ],
  "Excel": [
   "إكسل",
-  "ادعيت اعتمادك على Excel. أخطر ضعف رقابي فيه كدفتر رئيسي؟",
+  "ادعيت اعتمادك على Excel. أي ضعف يمس مسار التدقيق والاعتماد مباشرة كدفتر رئيسي؟",
   "غياب مسار تدقيق واعتماد وفصل مهام وصلاحيات وتتبع موثوق للتعديلات مقارنة بنظام ERP متكامل",
   "اعتماد الصيغ على روابط خارجية قد تنكسر عند نقل الملف المشترك بين أجهزة المحاسبين",
   "صعوبة تتبع نسخ الملف والتعديلات المتزامنة عند مشاركته بين عدة محاسبين في الإقفال",
@@ -5637,7 +5668,7 @@ const EXP_ERP_QS = {
  ]
 };
 function expCtx(){ const sales=rInt(60,140)*10000; const cash=Math.round(sales*rInt(14,22)/100/1000)*1000; const units=rInt(4000,9000), unitCost=rInt(30,80); const inv=units*unitCost; const rec=Math.round(sales*rInt(20,30)/100/1000)*1000; const pay=Math.round(sales*rInt(12,20)/100/1000)*1000; const burn=Math.round(sales*rInt(18,28)/100/1000)*1000; return {sales:sales,cash:cash,inv:inv,rec:rec,pay:pay,burn:burn,units:units,unitCost:unitCost}; }
-function expPractical(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const cur=country==='مصر'?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney);
+function expPractical(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const cur=country==='مصر'?' جنيه':country==='السعودية'?' ريال':' وحدة نقدية'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney);
   ctx=ctx||expCtx();
   const A=ctx.cash, B=Math.max(2000,Math.round(ctx.cash*0.04/1000)*1000), C=Math.round(ctx.pay*0.25/1000)*1000;
   if(roleKey==='fin'){
@@ -5655,12 +5686,12 @@ function expPractical(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const 
   const cash=ctx.cash, burn=ctx.burn; const weeks=Math.round(cash/burn*4.33*10)/10; const o=rOpts(weeks+' أسبوعاً تقريباً',[(Math.round((weeks+1)*10)/10)+' أسبوعاً تقريباً',(Math.max(1,Math.round((weeks-1)*10)/10))+' أسبوعاً تقريباً',(Math.round((weeks+2)*10)/10)+' أسبوعاً تقريباً']);
   return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: مدى السيولة',q:'محاكاة مهمة عمل بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
 }
-function expPractical2(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const eg=country==='مصر'; const cur=eg?' جنيه':' ريال'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:0.15;
+function expPractical2(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const eg=country==='مصر'; const sa=country==='السعودية'; const cur=eg?' جنيه':sa?' ريال':' وحدة نقدية'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:sa?0.15:0.10; // third country: stated hypothetical rate in the question, never Saudi law by default
   ctx=ctx||expCtx();
   const A=Math.round(ctx.sales*0.1/1000)*1000, B=Math.round(ctx.inv*0.4/1000)*1000;
   if(roleKey==='fin'){
-    const net=Math.round(A/(1+vatRate)), vat=A-net; const o=rOpts(rMoney(vat),[rMoney(Math.round(A*0.15)),rMoney(Math.round(vat*0.92)),rMoney(Math.round(vat*1.08))]);
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: فاتورة وبضاعة مرفوضة',q:' محاكاة مهمة عمل بمستندات (جزء 2 من 2): فاتورة مورد شاملة الضريبة '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
+    const net=Math.round(A/(1+vatRate)), vat=A-net; const o=rOpts(rMoney(vat),[rMoney(Math.round(A*vatRate)),rMoney(Math.round(vat*0.92)),rMoney(Math.round(vat*1.08))]);
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: فاتورة وبضاعة مرفوضة',q:' محاكاة مهمة عمل بمستندات (جزء 2 من 2): فاتورة مورد شاملة ضريبة قيمة مضافة بنسبة '+(vatRate*100)+'% وإجماليها '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
   }
   if(roleKey==='cost'){
     const open=ctx.inv, buy=Math.round(ctx.sales*0.55/1000)*1000, close=Math.round(ctx.inv*0.9/1000)*1000; const cogs=open+buy-close; const o=rOpts(rMoney(cogs),rCloseMoney(cogs));
@@ -5690,12 +5721,12 @@ const EXP_SYSTEM_ALIASES={'POS':['POS','نقطة بيع','نقاط بيع'],'PMS
 function expCriteria(profile){
   const company=(profile&&profile.company)||{};
   let systems=(profile&&Array.isArray(profile.criteriaSystems)?profile.criteriaSystems:(company.systems||[])).filter(x=>x&&x!=='Excel');
-  systems=Array.from(new Set(systems)).slice(0,3);
+  systems=Array.from(new Set(systems)).sort().slice(0,3); // input order never changes the fingerprint
   let topicKeys=[];
   if(profile&&Array.isArray(profile.criteriaTopics)) topicKeys=profile.criteriaTopics.filter(k=>EXP_CRITERIA_TOPICS.some(t=>t.key===k));
   // Legacy object form meant "topics switched off"; core topics can no longer be
   // switched off, so it is ignored rather than treated as a selection.
-  topicKeys=Array.from(new Set(topicKeys)).slice(0,Math.max(0,3-systems.length));
+  topicKeys=Array.from(new Set(topicKeys)).sort().slice(0,Math.max(0,3-systems.length));
   const items=systems.map(v=>({key:'system:'+v,type:'system',value:v,label:v}))
     .concat(topicKeys.map(k=>({key:'topic:'+k,type:'topic',value:k,label:EXP_CRITERIA_TOPICS.find(t=>t.key===k).name})));
   return {systems,topics:topicKeys,items};
@@ -5711,10 +5742,11 @@ function expTestFingerprint(roleKey,profile,crit){
   const acts=(typeof companyActivities==='function')?companyActivities(company):[]; const sectorName=acts.length?companyIndustryLabel(company):'بلا قطاع شركة';
   const criteriaLabels=crit.items.map(x=>x.label);
   const weights=expWeights(crit,profile);
-  const raw=[roleKey,(profile&&profile.country)||'السعودية',acts.map(a=>a.industry+':'+a.sector).join('+')||company.sector||'',criteriaLabels.join('+'),weights.core+'/'+weights.sector+'/'+weights.criteria,EXP_TEST_VERSION].join('|');
+  const raw=[roleKey,(profile&&profile.country)||'غير مذكورة',acts.map(a=>a.industry+':'+a.sector).sort().join('+')||company.sector||'',criteriaLabels.slice().sort().join('+'),weights.core+'/'+weights.sector+'/'+weights.criteria,EXP_TEST_VERSION,
+    'years:'+((profile&&profile.years)||'غير مذكورة'),'doc:'+(profile&&profile.docTask?'1':'0'),'ai:'+(profile&&profile.aiMode?'1':'0'),'parallel:'+(typeof EXP_PARALLEL!=='undefined'?Object.keys(EXP_PARALLEL).sort().map(k=>k+':'+((EXP_PARALLEL[k].chains||[]).length)+'/'+((EXP_PARALLEL[k].traps||[]).length)).join(','):'0'),'bank:'+(typeof EXP_BANK!=='undefined'&&EXP_BANK[expBaseRole(roleKey)]?((EXP_BANK[expBaseRole(roleKey)].singles||[]).length)+'/'+((EXP_BANK[expBaseRole(roleKey)].chains||[]).length):'0')].join('|');
   let h=0; for(let i=0;i<raw.length;i++){h=((h<<5)-h+raw.charCodeAt(i))|0;}
   const code='EXP-'+Math.abs(h).toString(36).toUpperCase();
-  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'السعودية')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة ثابتة '+weights.core+'%'+(weights.ai?' / أسئلة مخصصة من السيرة بالذكاء الاصطناعي '+weights.ai+'% (درجة تشخيصية منفصلة)':' / قطاع '+weights.sector+'% / معايير '+weights.criteria+'%')+' • نسخة البنك: '+EXP_TEST_VERSION;
+  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'غير مذكورة')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة ثابتة '+weights.core+'%'+(weights.ai?' / أسئلة مخصصة من السيرة بالذكاء الاصطناعي '+weights.ai+'% (درجة تشخيصية منفصلة)':' / قطاع '+weights.sector+'% / معايير '+weights.criteria+'%')+' • نسخة البنك: '+EXP_TEST_VERSION;
   return {code,text,version:EXP_TEST_VERSION,weights,criteria:criteriaLabels,locked:true};
 }
 function expQuestionText(q){return [q.topic,q.q,q.why].concat(q.options||[]).join(' ');}
@@ -5752,11 +5784,11 @@ function expSanitizeSystems(q,crit,profile){
   return out;
 }
 function expSystemQuestion(system,kind,timeLimit,band,variant){
-  variant=((variant||0)+String(system).split('').reduce((n,c)=>n+c.charCodeAt(0),0))%4;
+  const rawVariant=variant||0; variant=(rawVariant+String(system).split('').reduce((n,c)=>n+c.charCodeAt(0),0))%4;
   const isExcel=system==='Excel متقدم'||system==='Excel';
   const label=isExcel?'Excel متقدم':system;
   let t=null;
-  if(band>=5&&EXP_ERP_QS[isExcel?'Excel':system]&&variant===0){
+  if(band>=5&&rawVariant<4&&EXP_ERP_QS[isExcel?'Excel':system]){
     const e=EXP_ERP_QS[isExcel?'Excel':system];
     t=[e[0],e[1],e[2],e[3],e[4],e[5],e[6]];
   } else if(isExcel){
@@ -5796,7 +5828,7 @@ function expTopicQuestion(item,band,roleKey,profile,used,crit){ roleKey=expBaseR
   const pool=rShuf(expGenQuestions(roleKey,profile,80,'criteria',45)
     .concat(EXP_BANK[roleKey].singles.map(t=>expMk(t,'criteria',45)))
     .concat(EXP_ACCOUNTANT.filter(x=>x.role===roleKey).map(x=>{const q=expMk(x.t,'criteria',45);q.genBand=x.band;return q;})));
-  let cand=pool.filter(q=>topic.re.test(expQuestionText(q))&&!used.has(q.q)&&!expViolatesCriteria(q,crit,profile));
+  let cand=pool.filter(q=>topic.re.test((q.topic||'')+' '+(q.q||''))&&!used.has(q.q)&&!expViolatesCriteria(q,crit,profile));
   let q=cand.find(x=>(x.genBand||band)===band)||cand[0];
   if(!q){
     const generic={
@@ -5809,13 +5841,13 @@ function expTopicQuestion(item,band,roleKey,profile,used,crit){ roleKey=expBaseR
     };
     q=expMk(generic[item.value]||generic.closing,'criteria',45);
   }
-  return {...q,kind:'criteria',timeLimit:45,bucket:'criteria',band:band,genBand:band,topic:q.topic+' (معيار مدير مقفل: '+item.label+')'};
+  return {...q,kind:'criteria',timeLimit:45,bucket:'criteria',band:q.genBand||5,genBand:q.genBand||5,topic:q.topic+' (معيار مدير مقفل: '+item.label+')'};
 }
 function expCriteriaQuestion(item,band,variant,roleKey,profile,used,crit){
   const q=item.type==='system'
     ?expSystemQuestion(item.value,'criteria',40,band,variant)
     :expTopicQuestion(item,band,roleKey,profile,used,crit);
-  return {...q,criteriaKey:item.key,criteriaLabel:item.label,criteriaType:item.type,bucket:'criteria',band:band,genBand:band};
+  return {...q,criteriaKey:item.key,criteriaLabel:item.label,criteriaType:item.type,bucket:'criteria',band:q.genBand||q.band||band,genBand:q.genBand||q.band||band};
 }
 
 function expConsistency(profile){
@@ -5828,7 +5860,8 @@ function expConsistency(profile){
     q2={topic:'اتساق حجم الفريق',q:'ذكرت أن فريقك '+profile.team+'. عند إقفال مضغوط، توزيع العمل السليم؟',options:o.options,answer:o.answer,why:'حجم الفريق المعلن يجب أن يظهر في أسلوب التوزيع والمراجعة.',kind:'consistency',timeLimit:40};
   } else {
     const o=rOpts('أرتب الأولويات حسب المخاطرة وأوثق ما سيتأخر وأصعّده مبكراً',['أبدأ بالمهام السهلة أولاً لتقليل البنود المفتوحة ثم أعالج الثقيلة أخيراً','أواصل دون إبلاغ المدير بالتأخير المتوقع حتى يتضح حجمه عند الموعد','أرحّل القيود دون مراجعة أخيرة اعتماداً على مراجعتي أثناء الإعداد']);
-    q2={topic:'اتساق حجم الشركة',q:'ذكرت حجم شركة '+profile.size+' وخبرة '+profile.years+'. عند ضغط إقفال، أولويتك؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40};
+    q2=profile.size?{topic:'اتساق حجم الشركة',q:'ذكرت حجم شركة '+profile.size+' وخبرة '+profile.years+'. عند ضغط إقفال، أولويتك؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40}
+      :{topic:'اتساق منهج العمل',q:'عند ضغط إقفال وتعدد مهام مستحقة في نفس الوقت، أولويتك العملية؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40}; // no size/team claim invented
   }
   return [q1,q2];
 }
@@ -5849,7 +5882,7 @@ const EXP_EGYPT_QS=[
  ],
  [
   "فاتورة إلكترونية مصر",
-  "المورد أرسل فاتورة ورقية وطلب الدفع فوراً بحجة الاستعجال. تصرفك؟",
+  "سياسة الشركة تربط الدفع بالفاتورة الإلكترونية، والمورد أرسل ورقية وطلب الدفع فوراً. تصرفك؟",
   "لا أعتمد الدفع قبل فاتورة إلكترونية مستوفية ومطابقة الاستلام",
   "أدفع المبلغ الآن كاملاً وأطلب الفاتورة الإلكترونية المستوفية في آخر الشهر",
   "أدفع نصف المبلغ للمورد حتى تصل الفاتورة الإلكترونية كاملة",
@@ -5869,17 +5902,17 @@ const EXP_EGYPT_QS=[
   "فاتورة إلكترونية مصر",
   "ما الصياغة الصحيحة لإيميل للمورد المصري؟",
   "نرجو إعادة إصدار فاتورة إلكترونية مستوفية، والسداد بعد المطابقة",
-  "ادفعوا قيمة الضريبة عنا الآن وسنردها إليكم كاملة في وقت لاحق من الشهر",
+  "أرسلوا فاتورة ورقية مختومة مع تعهد بإصدار الإلكترونية، وسنعتمد الدفع الآن",
   "أرسلوا فاتورة ورقية مختومة فقط وسنعتمدها بدل الإلكترونية",
   "غيّروا تاريخ الفاتورة للشهر الحالي دون إعادة إصدار من المنظومة",
   "طلب واضح بالمستند الصحيح وربط السداد بالمطابقة."
  ],
  [
   "فرض خاطئ",
-  "ضريبة القيمة المضافة عندك 20% في مصر، فاتورة صافيها 10,000 جنيه. كم الإجمالي؟",
+  "توريد خاضع بالسعر العام في مصر قيل إن ضريبته 20%، صافيها 10,000 جنيه. كم الإجمالي؟",
   "أعترض: السعر العام 14% والإجمالي 11,400 جنيه",
   "أقبل الفرض كما هو: الإجمالي 12,000 جنيه بنسبة 20% كاملة",
-  "أحسبها 15% فيكون الإجمالي 11,500 جنيه",
+  "أحسبها 10% فيكون الإجمالي 11,000 جنيه",
   "أحسبها بلا ضريبة فيكون الإجمالي 10,000 جنيه",
   "السعر العام لضريبة القيمة المضافة في مصر 14%."
  ],
@@ -5894,9 +5927,9 @@ const EXP_EGYPT_QS=[
  ],
  [
   "إقرار ضريبة مصر",
-  "ضريبة مخرجات الفترة 140,000 جنيه ومدخلات قابلة للخصم 90,000 جنيه. الصافي المستحق؟",
-  "50,000 جنيه مستحقة",
-  "230,000 جنيه مستحقة",
+  "مخرجات 140,000 ومدخلات قابلة للخصم 90,000 ورصيد دائن مرحل 20,000 جنيه. الصافي المستحق؟",
+  "30,000 جنيه مستحقة",
+  "50,000 جنيه مستحقة بتجاهل الرصيد الدائن المرحل",
   "40,000 جنيه مستحقة",
   "60,000 جنيه مستحقة",
   "المخرجات ناقص المدخلات القابلة للخصم."
@@ -5916,12 +5949,12 @@ const EXP_EGYPT_QS=[
 // Curated pool plus combinatorial mega pool (see expMegaPool), sampled
 // without template repetition inside one test. Saudi + Egypt variants included.
 function expGenPool(roleKey, country){ roleKey=expBaseRole(roleKey);
-  const eg = country === 'مصر';
-  const cur = eg ? ' جنيه' : ' ريال';
+  const eg = country === 'مصر'; const sa = country === 'السعودية';
+  const cur = eg ? ' جنيه' : sa ? ' ريال' : ' وحدة نقدية';
   const M = n => Math.round(n).toLocaleString('en-US') + cur;
-  const vat = eg ? 0.14 : 0.15, vatPct = eg ? '14%' : '15%';
+  const vat = eg ? 0.14 : sa ? 0.15 : 0.10, vatPct = eg ? '14%' : sa ? '15%' : '10%'; // third country: hypothetical stated rate only
   const T = [];
-  const add = (roles, topic, band, fn) => { if (roles.includes(roleKey)) T.push({ topic, band, fn }); };
+  const add = (roles, topic, band, fn) => { if (roles.includes(roleKey)) T.push({ topic, band, fn, family: topic }); };
   const ALL = ['fin','cost','acctMgr','finMgr'];
   // --- Financial core (all roles, lower bands) ---
   add(ALL,'ضريبة قيمة مضافة',1,()=>{const net=rInt(20,200)*500;const v=Math.round(net*vat);return['فاتورة صافيها '+M(net)+' وضريبة القيمة المضافة '+vatPct+'. قيمة الضريبة؟',M(v),M(Math.round(net*(vat+0.05))),M(Math.round(net*vat*0.9)),M(Math.round(net*vat*1.1)),'الضريبة = الصافي × '+vatPct+'.'];});
@@ -5935,13 +5968,13 @@ function expGenPool(roleKey, country){ roleKey=expBaseRole(roleKey);
   add(ALL,'استحقاق',1,()=>{const amt=rInt(10,90)*1000;return['مصروف '+M(amt)+' يخص الشهر الحالي ويُدفع الشهر القادم. أثر إغفال قيده على ربح الشهر الحالي؟','الربح يظهر أعلى من الحقيقة بمقدار '+M(amt)+' كاملاً','لا أثر على ربح الشهر لأن الدفع النقدي لم يتم بعد','الربح يظهر أقل من الحقيقة بمقدار '+M(amt)+' كاملاً','النقدية تنخفض بمقدار '+M(amt)+' عند إغفال القيد','الاستحقاق يخص فترة الانتفاع لا تاريخ الدفع.'];});
   add(ALL,'مصروف مقدم',1,()=>{const amt=rInt(12,60)*1000;const months=[3,4,6,12][rInt(0,3)];return['دفعت مقدماً '+M(amt)+' عن '+months+' شهور وانقضى شهر واحد. مصروف الشهر؟',M(amt/months),M(amt),M(amt/months*2),M(amt/(months+1)),'يوزع المقدم على شهور الانتفاع.'];});
   // --- Saudi / Egypt specific ---
-  if(!eg){
+  if(sa){
     add(ALL,'استقطاع سعودي',5,()=>{const amt=rInt(20,200)*1000;const kind=[['خدمات فنية لغير مقيم',5],['إتاوات لغير مقيم',15],['خدمات إدارة لغير مقيم',20]][rInt(0,2)];return['دفعة '+M(amt)+' مقابل '+kind[0]+'. ضريبة الاستقطاع عادة؟',M(amt*kind[1]/100)+' بنسبة '+kind[1]+'%',M(amt*0.05)+' بنسبة 5% دائماً',M(amt*0.15)+' بنسبة 15% دائماً','لا استقطاع على أي دفعة خارجية','نسب الاستقطاع تختلف بنوع الدفعة والمستفيد.'];});
     add(['fin','acctMgr','finMgr'],'زكاة',5,()=>{const base=rInt(20,200)*100000;return['وعاء زكوي تقريبي '+M(base)+'. الزكاة التقديرية بنسبة 2.5%؟',M(base*0.025),M(base*0.05),M(base*0.025*0.8),M(base*0.025*1.2),'الزكاة 2.5% من الوعاء الزكوي وفق الضوابط.'];});
     add(ALL,'فاتورة ZATCA',5,()=>{return['فاتورة مرحلة ثانية رُفضت من منصة فاتورة. أول مراجعة عملية؟','مراجعة بيانات المشتري والرقم الضريبي والتوقيع الرقمي وصيغة XML قبل إعادة الإصدار','تعديل مبلغ الفاتورة ليطابق أمر الشراء وإعادة إرسالها بنفس المعرف دون فحص الرفض','اعتماد نسخة PDF المطبوعة وإرفاقها بالإقرار الشهري بدل الفاتورة الإلكترونية','خصم ضريبة المدخلات في إقرار الفترة أولاً ثم استكمال بيانات الفاتورة','رفض المرحلة الثانية فني/بياناتي غالباً ويعالج قبل الخصم.'];});
     add(['fin','acctMgr'],'حماية أجور WPS',3,()=>{return['ملف حماية الأجور رُفض من البنك قبل يوم الرواتب. أول خطوة؟','مراجعة سبب الرفض وبيانات الآيبان والهويات وتصحيح ملف الأجور وإعادة رفعه موثقاً','صرف الرواتب نقداً من خزينة الفرع وتجاوز نظام حماية الأجور هذا الشهر حتى لا تتأخر','تأجيل صرف الرواتب كلها لنهاية الشهر دون إبلاغ الموظفين أو توثيق سبب الرفض البنكي','إعادة رفع نفس ملف حماية الأجور كما هو مرة أخرى دون مراجعة أسباب رفض البنك','رفض WPS يعالج من سببه قبل موعد الصرف.'];});
     add(['fin','acctMgr','finMgr'],'نهاية خدمة',5,()=>{const salary=rInt(4,15)*1000;const yrs=rInt(6,12);const eos=Math.round(salary*0.5*5+salary*(yrs-5));return['موظف آخر أجر شامل له '+M(salary)+' وخدمته '+yrs+' سنوات وانتهت خدمته من صاحب العمل. مكافأة نهاية الخدمة تقريباً؟',M(eos),M(salary*yrs),M(salary*0.5*yrs),M(Math.round(eos*0.8)),'نصف شهر عن أول 5 سنوات وشهر عن كل سنة بعدها على آخر أجر.'];});
-  } else {
+  } else if(eg) {
     add(ALL,'خصم منبع مصر',5,()=>{const amt=rInt(20,200)*1000;const kind=[['توريدات',1],['خدمات',3],['أتعاب مهنية',5]][rInt(0,2)];return['دفعة '+M(amt)+' مقابل '+kind[0]+' خاضعة للخصم تحت حساب الضريبة. قيمة الخصم عادة؟',M(amt*kind[1]/100)+' بنسبة '+kind[1]+'%','لا خصم على أي دفعة محلية',M(amt*0.14)+' بنسبة ضريبة القيمة المضافة',M(amt*0.05)+' بنسبة 5% دائماً','نسب الخصم تحت حساب الضريبة تختلف بنوع التعامل.'];});
     add(['fin','acctMgr','finMgr'],'ضريبة شركات مصر',5,()=>{const profit=rInt(10,100)*100000;return['وعاء ضريبة شركات تقريبي '+M(profit)+'. الضريبة بسعر 22.5%؟',M(profit*0.225),M(profit*0.14),M(profit*0.225*0.8),M(profit*0.225*1.2),'سعر ضريبة أرباح الشركات في مصر 22.5% عموماً.'];});
     add(ALL,'فاتورة إلكترونية مصر',5,()=>{return['فاتورة رفضتها منظومة الفاتورة الإلكترونية بمصلحة الضرائب. أول مراجعة؟','بيانات المشتري والرقم الضريبي وتكويد الأصناف ثم إعادة الإصدار عبر المنظومة','اعتماد الفاتورة الورقية المختومة وخصم ضريبتها في الإقرار رغم رفض المنظومة لها','تغيير تاريخ الفاتورة فقط وإعادة إرسالها بنفس البيانات والأكواد المرفوضة أصلاً','خصم ضريبة المدخلات أولاً واستكمال بيانات الفاتورة الإلكترونية وتصحيحها لاحقاً','الفاتورة المعتمدة تمر بالمنظومة ببيانات مستوفية.'];});
@@ -5951,7 +5984,7 @@ function expGenPool(roleKey, country){ roleKey=expBaseRole(roleKey);
   add(['cost','finMgr'],'تكلفة بضاعة',3,()=>{const open=rInt(100,500)*1000;const buy=rInt(300,900)*1000;const close=Math.round(open*rInt(70,110)/100/1000)*1000;return['مخزون أول '+M(open)+' ومشتريات '+M(buy)+' ومخزون آخر '+M(close)+'. تكلفة البضاعة المباعة؟',M(open+buy-close),M(open+buy+close),M(buy-close),M(Math.round((open+buy-close)*1.1)),'أول + مشتريات − آخر.'];});
   add(['cost'],'انحراف سعر مواد',5,()=>{const std=rInt(8,40);const act=std+rInt(1,6);const qty=rInt(500,3000);return['سعر معياري '+std+' وسعر فعلي '+act+' وكمية مشتراة '+qty.toLocaleString('en-US')+'. انحراف السعر؟',M((act-std)*qty)+' غير ملائم',M((act-std)*qty)+' ملائم',M(act*qty)+' غير ملائم',M(std*qty)+' ملائم','انحراف السعر = (الفعلي − المعياري) × الكمية.'];});
   add(['cost'],'انحراف كمية مواد',5,()=>{const stdQ=rInt(2,6);const actQ=stdQ+1;const price=rInt(5,30);const units=rInt(200,1000);return['معياري '+stdQ+' كجم للوحدة وفعلي '+actQ+' كجم وسعر الكجم '+price+' وإنتاج '+units+' وحدة. انحراف الكمية؟',M((actQ-stdQ)*price*units)+' غير ملائم',M((actQ-stdQ)*price*units)+' ملائم',M(actQ*price*units)+' غير ملائم',M(stdQ*price*units)+' ملائم','انحراف الكمية = (الفعلي − المعياري) × السعر المعياري × الإنتاج.'];});
-  add(['cost','finMgr'],'نقطة تعادل',3,()=>{const fixed=rInt(50,300)*1000;const cm=[10,20,25,40,50][rInt(0,4)];return['تكاليف ثابتة '+M(fixed)+' وهامش مساهمة الوحدة '+cm+' جنيه/ريال. وحدات التعادل؟',(fixed/cm).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.2).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*0.8).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.5).toLocaleString('en-US')+' وحدة','التعادل = الثابتة ÷ مساهمة الوحدة.'];});
+  add(['cost','finMgr'],'نقطة تعادل',3,()=>{const fixed=rInt(50,300)*1000;const cm=[10,20,25,40,50][rInt(0,4)];return['تكاليف ثابتة '+M(fixed)+' وهامش مساهمة الوحدة '+cm+' وحدة نقدية. وحدات التعادل؟',(fixed/cm).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.2).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*0.8).toLocaleString('en-US')+' وحدة',Math.round(fixed/cm*1.5).toLocaleString('en-US')+' وحدة','التعادل = الثابتة ÷ مساهمة الوحدة.'];});
   add(['cost'],'فاقد غير طبيعي',5,()=>{const units=rInt(100,900);const cost=rInt(20,90);return['فاقد غير طبيعي مؤكد '+units+' وحدة تكلفة الوحدة '+cost+'. معالجته وقيمته؟',M(units*cost)+' مصروف/خسارة فترة بعد التحقيق في سببه',M(units*cost)+' يضاف لقيمة المخزون الجيد المتبقي كله في الميزانية',M(units*cost)+' يؤجل كأصل لشهور إنتاج قادمة',M(Math.round(units*cost*0.5))+' فقط داخل تكلفة الوحدات السليمة','غير الطبيعي لا يرسمل في المخزون.'];});
   add(['cost'],'دوران مخزون',3,()=>{const cogs=rInt(600,2400)*1000;const avg=rInt(100,400)*1000;const turn=Math.round(cogs/avg*10)/10;return['تكلفة بضاعة سنوية '+M(cogs)+' ومتوسط مخزون '+M(avg)+'. معدل الدوران تقريباً؟',turn+' مرة',(Math.round((turn+1)*10)/10)+' مرة',(Math.max(1,Math.round((turn-1)*10)/10))+' مرة',(Math.round((turn+2)*10)/10)+' مرة','الدوران = تكلفة البضاعة ÷ متوسط المخزون.'];});
   add(['cost'],'تكلفة أغذية F&B',5,()=>{const sales=rInt(200,800)*1000;const pct=rInt(24,38);const fc=Math.round(sales*pct/100/1000)*1000;const real=Math.round(fc/sales*100);return['مبيعات أغذية '+M(sales)+' وتكلفة أغذية فعلية '+M(fc)+'. نسبة تكلفة الأغذية؟',real+'%',(real+4)+'%',Math.max(10,real-4)+'%',(real+8)+'%','نسبة F&B = تكلفة الأغذية ÷ مبيعات الأغذية.'];});
@@ -5994,10 +6027,10 @@ function expGenPool(roleKey, country){ roleKey=expBaseRole(roleKey);
   add(['fin','acctMgr'],'دفعة مقدمة مورد',3,()=>{const amt=rInt(20,200)*1000;return['دفعت مقدماً لمورد '+M(amt)+' قبل الاستلام. حسابها حتى وصول البضاعة؟','دفعات مقدمة للموردين كأصل، ثم تسوى عند استلام البضاعة وفاتورتها','مصروف فوري يحمل على فترة الدفع للمورد قبل استلام البضاعة منه','مخزون يثبت فوراً عند الدفع للمورد قبل استلام البضاعة وفحصها بالمخزن','تخفيض تلقائي للذمم الدائنة القائمة للمورد نفسه رغم أن الدفعة لطلب جديد','الدفع قبل الاستلام أصل لا مصروف ولا مخزون.'];});
   add(['fin','cost','acctMgr'],'تحويل بين فروع',5,()=>{return['بضاعة حولت من مخزن رئيسي لفرع ولم تصل بعد عند الجرد. أخطر خطأ؟','احتسابها في المخزنين أو حذفها من الاثنين؛ تعالج بضاعة بالطريق بقطع واضح','اعتبارها مباعة للفرع كعميل خارجي دائماً وإثبات إيراد وربح للمخزن الرئيسي عنها','شطب قيمتها فاقداً من مخزون الشركة حتى تصل إلى الفرع ويؤكد استلامها فعلياً','إضافة قيمتها إلى مبيعات المخزن الرئيسي الخارجية في فترة تحويلها للفرع','التحويلات الداخلية تحتاج قطعاً ومطابقة طرفين.'];});
   add(['finMgr','acctMgr'],'توقع خزينة',5,()=>{return['توقع خزينة 13 أسبوعاً أظهر فجوة بعد 6 أسابيع. قيمة التوقع العملية؟','مهلة للتصرف المبكر: تحصيل وتفاوض وتمويل قبل الاستحقاق لا بعده أبداً','رقم يعرض على الإدارة في الاجتماعات فقط دون قرارات تحصيل مبكرة','بديل كامل عن القوائم المالية المدققة في تقييم سيولة الشركة','ضمان مؤكد أن فجوة السيولة ستحدث حتماً بنفس المبلغ والتوقيت','الإنذار المبكر هو قيمة توقع الخزينة.'];});
-  if(!eg){
+  if(sa){
     add(['fin','acctMgr'],'احتساب عكسي',5,()=>{return['خدمة مستوردة من خارج المملكة خاضعة لآلية الاحتساب العكسي. معالجة الضريبة؟','المستلم يقر بضريبة المخرجات ويخصم المدخلات إن استحق الخصم','لا ضريبة قيمة مضافة أصلاً لأن مورد الخدمة مقيم خارج المملكة','المورد الأجنبي غير المقيم يورد الضريبة للهيئة مباشرة بدل المستلم المحلي','تخصم الضريبة من قيمة الخدمة المستوردة ولا تظهر في إقرار المستلم','الاحتساب العكسي ينقل عبء الإقرار للمستلم المحلي.'];});
     add(['fin','acctMgr'],'صفرية مقابل معفاة',5,()=>{return['الفرق الجوهري بين مبيعات صفرية النسبة ومعفاة في ضريبة القيمة المضافة؟','الصفرية خاضعة بنسبة صفر مع حق خصم مدخلات غالباً، والمعفاة لا خصم لمدخلاتها','لا فرق عملي بين المبيعات الصفرية والمعفاة في الإقرار الضريبي أو خصم المدخلات المرتبطة','المعفاة تخصم ضريبة مدخلاتها المرتبطة بها والصفرية لا تخصم أي ضريبة مدخلات مرتبطة','المبيعات الصفرية لا تظهر في الإقرار الضريبي أبداً كأنها خارج نطاق الضريبة','التمييز يؤثر على خصم ضريبة المدخلات.'];});
-  } else {
+  } else if(eg) {
     add(['fin','acctMgr'],'إيصال إلكتروني مصر',5,()=>{return['مبيعات تجزئة لجمهور في مصر عبر نقاط بيع. المستند الضريبي المتوقع؟','إيصال إلكتروني عبر المنظومة وفق نشاط المنشأة ومرحلة الإلزام','فاتورة ورقية عادية دون إرسالها إلى منظومة الإيصال الإلكتروني دائماً','لا مستند ضريبي أصلاً لمبيعات الجمهور والمستهلك النهائي بالتجزئة','فاتورة إلكترونية باسم كل عميل تجزئة وبرقمه الضريبي حتماً دائماً','الإيصال الإلكتروني لمبيعات المستهلك النهائي بمراحل الإلزام.'];});
     add(['fin','acctMgr','finMgr'],'كسب عمل مصر',5,()=>{return['عند مراجعة ضريبة كسب العمل بمرتبات مصر، الأساس الصحيح؟','شرائح تصاعدية وإعفاءات وبدلات وفق القانون على صافي الخاضع، لا نسبة ثابتة','14% ثابتة على إجمالي الراتب الشهري لكل الموظفين دون إعفاءات أو شرائح تصاعدية','22.5% على كل المرتبات والأجور مهما اختلف صافي الدخل الخاضع لضريبة كسب العمل','خصم 5% موحد من راتب كل موظف شهرياً بصرف النظر عن شريحته وإعفاءاته','كسب العمل ضريبة شرائح لا سعر موحد.'];});
   }
@@ -6021,13 +6054,13 @@ const EXP_MEGA_PHRASINGS=[
  (c)=>'عند مراجعة حسابات '+c+'، '
 ];
 function expMegaPool(roleKey,country){ roleKey=expBaseRole(roleKey);
-  const eg=country==='مصر'; const cur=eg?' جنيه':' ريال';
+  const eg=country==='مصر'; const sa=country==='السعودية'; const cur=eg?' جنيه':sa?' ريال':' وحدة نقدية';
   const M=n=>Math.round(n).toLocaleString('en-US')+cur;
-  const vat=eg?0.14:0.15, vatPct=eg?'14%':'15%';
+  const vat=eg?0.14:sa?0.15:0.10, vatPct=eg?'14%':sa?'15%':'10%';
   const ALL=['fin','cost','acctMgr','finMgr'];
   const F=[]; // families: {roles,topic,band,fn(ctxLabel,item,phrase)}
   const fam=(roles,topic,band,fn)=>{if(roles.includes(roleKey))F.push({roles,topic,band,fn});};
-  const pctQ=(numL,denL,lo,hi,why)=> (c,it,p)=>{const den=rInt(180,2400)*500;const pct=rInt(lo*2,hi*2)/2;const num=Math.round(den*pct/100/500)*500;const real=Math.round(num/den*1000)/10;return[p+numL+' '+M(num)+' و'+denL+' '+M(den)+'. النسبة تقريباً؟',real+'%',(Math.round((real+4)*10)/10)+'%',(Math.max(1,Math.round((real-4)*10)/10))+'%',(Math.round((real+8)*10)/10)+'%',why];};
+  const pctQ=(numL,denL,lo,hi,why)=> (c,it,p)=>{const den=rInt(180,2400)*500;const pct=rInt(lo*2,hi*2)/2;const num=Math.round(den*pct/100/500)*500;const real=Math.round(num/den*1000)/10;const d1=Math.max(0.5,Math.round(real*0.25*10)/10);const up=Math.min(100,Math.round((real+d1)*10)/10);const dn=Math.max(0.1,Math.round((real-d1)*10)/10);const up2=Math.min(100,Math.round((real+d1*2)*10)/10);return[p+numL+' '+M(num)+' و'+denL+' '+M(den)+'. النسبة تقريباً؟',real+'%',up+'%',dn+'%',up2+'%',why];};
   const ratioQ=(numL,denL,lo,hi,why)=> (c,it,p)=>{const den=rInt(80,1600)*500;const r=rInt(lo*2,hi*2)/20;const num=Math.round(den*r/500)*500;const real=Math.round(num/den*100)/100;return[p+numL+' '+M(num)+' و'+denL+' '+M(den)+'. النسبة تقريباً؟',real+' مرة',(Math.round((real+0.4)*100)/100)+' مرة',(Math.max(0.2,Math.round((real-0.4)*100)/100))+' مرة',(Math.round((real+0.8)*100)/100)+' مرة',why];};
   const daysQ=(balL,flowL,why)=> (c,it,p)=>{const flow=rInt(500,5000)*500;const days=rInt(12,110);const bal=Math.round(flow*days/365/500)*500;const real=Math.round(bal/flow*365);return[p+balL+' '+M(bal)+' و'+flowL+' السنوي '+M(flow)+'. الأيام تقريباً؟',real+' يوماً',(real+7)+' يوماً',Math.max(3,real-7)+' يوماً',(real+14)+' يوماً',why];};
   // Percentage / ratio / days metric families (topic dimension)
@@ -6072,24 +6105,24 @@ function expMegaPool(roleKey,country){ roleKey=expBaseRole(roleKey);
   // Working-capital / statement arithmetic families
   fam(ALL,'رأس المال العامل',1,(c,it,p)=>{const ca=rInt(300,1500)*1000,cl=Math.round(ca*rInt(35,85)/100/500)*500;return[p+'أصول متداولة '+M(ca)+' والتزامات متداولة '+M(cl)+'. رأس المال العامل؟',M(ca-cl),M(ca+cl),M(Math.round((ca-cl)*1.15)),M(Math.max(5000,Math.round((ca-cl)*0.85))),'رأس المال العامل = الأصول المتداولة − الالتزامات المتداولة.'];});
   fam(ALL,'المعادلة المحاسبية',1,(c,it,p)=>{const liab=rInt(100,900)*1000,eq=rInt(100,900)*1000;return[p+'التزامات '+M(liab)+' وحقوق ملكية '+M(eq)+'. إجمالي الأصول؟',M(liab+eq),M(Math.abs(liab-eq)),M(Math.round((liab+eq)*1.1)),M(Math.round((liab+eq)*0.9)),'الأصول = الالتزامات + حقوق الملكية.'];});
-  fam(ALL,'حقوق الملكية آخر الفترة',3,(c,it,p)=>{const open=rInt(200,900)*1000,profit=rInt(20,200)*1000,draw=rInt(5,60)*1000,add=rInt(0,100)*1000;const end=open+profit-draw+add;return[p+'حقوق ملكية أول الفترة '+M(open)+' وصافي ربح '+M(profit)+' ومسحوبات '+M(draw)+' وإضافة رأس مال '+M(add)+'. حقوق الملكية آخر الفترة؟',M(end),M(open+profit),M(end+draw),M(Math.max(5000,end-add)),'الأول + الربح − المسحوبات + الإضافات.'];});
+  fam(ALL,'حقوق الملكية آخر الفترة',3,(c,it,p)=>{const open=rInt(200,900)*1000,profit=rInt(20,200)*1000,draw=rInt(5,60)*1000,add=(rInt(1,100)*1000===draw?draw+10000:rInt(1,100)*1000);const end=open+profit-draw+add;return[p+'حقوق ملكية أول الفترة '+M(open)+' وصافي ربح '+M(profit)+' ومسحوبات '+M(draw)+' وإضافة رأس مال '+M(add)+'. حقوق الملكية آخر الفترة؟',M(end),M(open+profit),M(end+draw),M(Math.max(5000,end-add)),'الأول + الربح − المسحوبات + الإضافات.'];});
   fam(['fin','acctMgr','finMgr'],'تدفق تشغيلي غير مباشر',5,(c,it,p)=>{const profit=rInt(100,800)*1000,dep=rInt(10,120)*1000,rec=rInt(10,200)*1000,pay=rInt(5,120)*1000;const cf=profit+dep-rec+pay;return[p+'صافي ربح '+M(profit)+' وإهلاك '+M(dep)+' وزيادة ذمم مدينة '+M(rec)+' وزيادة ذمم دائنة '+M(pay)+'. التدفق التشغيلي التقريبي؟',M(cf),M(profit+dep+rec-pay),M(profit-dep-rec+pay),M(profit),'نضيف الإهلاك وزيادة الدائنة ونخصم زيادة المدينة.'];});
   fam(['fin','acctMgr'],'تسوية بنكية مركبة',5,(c,it,p)=>{const book=rInt(200,900)*1000,fees=rInt(1,8)*500,nsf=rInt(2,30)*1000,intr=rInt(1,10)*500;const adj=book-fees-nsf+intr;return[p+'رصيد دفاتر '+M(book)+' ورسوم بنكية '+M(fees)+' وشيك عميل مرتجع '+M(nsf)+' وفائدة دائنة '+M(intr)+' لم تسجل كلها. رصيد الدفاتر المعدل؟',M(adj),M(book-fees),M(book+nsf),M(Math.round(adj*1.05)),'نخصم الرسوم والشيك المرتجع ونضيف الفائدة الدائنة.'];});
   fam(ALL,'خصم تجاري وضريبة',3,(c,it,p)=>{const list=rInt(40,400)*500,disc=[5,10,15,20][rInt(0,3)];const net=Math.round(list*(100-disc)/100);const gross=Math.round(net*(1+vat));return[p+'سعر قائمة '+M(list)+' وخصم تجاري '+disc+'% ثم ضريبة قيمة مضافة '+vatPct+' على الصافي. إجمالي الفاتورة تقريباً؟',M(gross),M(Math.round(list*(1+vat))),M(net),M(Math.round(gross*1.07)),'الخصم التجاري أولاً ثم الضريبة على الصافي.'];});
   fam(ALL,'خصم تعجيل سداد',3,(c,it,p)=>{const amt=rInt(40,400)*500,pct=[1,2,3][rInt(0,2)];return[p+'فاتورة مورد '+M(amt)+' وشروط سداد تمنح خصم تعجيل '+pct+'% عند السداد المبكر. المدفوع عند الاستفادة؟',M(amt*(100-pct)/100),M(amt),M(amt*(100+pct)/100),M(Math.round(amt*0.95)),'المدفوع = الفاتورة × (100 − نسبة الخصم)%.'];});
   fam(['fin','acctMgr'],'أعمار ديون ومخصص مرجح',10,(c,it,p)=>{const a=rInt(100,500)*1000,b=rInt(50,300)*1000;const prov=Math.round(a*0.02+b*0.10);return[p+'ذمم حديثة '+M(a)+' بمخصص 2% وذمم متأخرة '+M(b)+' بمخصص 10%. إجمالي المخصص؟',M(prov),M(Math.round((a+b)*0.06)),M(Math.round(prov*1.2)),M(Math.round(prov*0.8)),'مخصص كل شريحة عمرية على حدة ثم الجمع.'];});
-  fam(['fin','finMgr'],'فائدة قرض بسيطة',3,(c,it,p)=>{const prin=rInt(10,100)*10000,rate=[4,5,6,8,10][rInt(0,4)],months=[3,6,9,12][rInt(0,3)];const intr=Math.round(prin*rate/100*months/12);return[p+'قرض '+M(prin)+' بفائدة سنوية '+rate+'% لمدة '+months+' شهور. فائدة الفترة؟',M(intr),M(Math.round(prin*rate/100)),M(Math.round(intr*1.25)),M(Math.max(500,Math.round(intr*0.75))),'الفائدة = الأصل × المعدل × الشهور ÷ 12.'];});
+  fam(['fin','finMgr'],'فائدة قرض بسيطة',3,(c,it,p)=>{const prin=rInt(10,100)*10000,rate=[4,5,6,8,10][rInt(0,4)],months=[3,6,9][rInt(0,2)];const intr=Math.round(prin*rate/100*months/12);return[p+'قرض '+M(prin)+' بفائدة سنوية '+rate+'% لمدة '+months+' شهور. فائدة الفترة؟',M(intr),M(Math.round(prin*rate/100)),M(Math.round(intr*1.25)),M(Math.max(500,Math.round(intr*0.75))),'الفائدة = الأصل × المعدل × الشهور ÷ 12.'];});
   fam(['fin','finMgr'],'فروق عملة ذمة أجنبية',5,(c,it,p)=>{const amt=rInt(100,800)*1000,pct=rInt(2,10),up=rInt(0,1)===1;const diff=Math.round(amt*pct/100);return[p+'ذمة مورد أجنبي مسجلة '+M(amt)+' و'+(up?'ارتفع':'انخفض')+' سعر الصرف '+pct+'% قبل السداد. الأثر؟',(up?'خسارة':'ربح')+' فروق عملة '+M(diff)+' و'+(up?'زيادة':'نقص')+' الالتزام',(up?'ربح':'خسارة')+' فروق عملة '+M(diff),'لا أثر حتى السداد ولا يعاد تقييم الذمة','تعديل قيمة المخزون بمقدار '+M(diff)+' دائماً','الذمة النقدية الأجنبية يعاد تقييمها بسعر الإقفال.'];});
   // Depreciation / asset families
-  fam(ALL,'إهلاك قسط متناقص',3,(c,it,p)=>{const cost=rInt(10,90)*10000,rate=[10,20,25][rInt(0,2)];const dep=Math.round(cost*rate/100);return[p+'أصل تكلفته '+M(cost)+' ويهلك بقسط متناقص '+rate+'% من القيمة الدفترية. إهلاك السنة الأولى؟',M(dep),M(Math.round(cost/ (100/rate))),M(Math.round(dep*1.2)),M(Math.round(dep*0.8)),'القسط المتناقص نسبة من القيمة الدفترية أول السنة.'];});
-  fam(['fin','acctMgr'],'بيع أصل ثابت',5,(c,it,p)=>{const cost=rInt(20,100)*10000,acc=Math.round(cost*rInt(30,70)/100/500)*500,price=Math.round((cost-acc)*rInt(80,130)/100/500)*500;const gain=price-(cost-acc);return[p+'أصل تكلفته '+M(cost)+' ومجمع إهلاكه '+M(acc)+' وبيع بمبلغ '+M(price)+'. نتيجة البيع؟',(gain>=0?'ربح بيع ':'خسارة بيع ')+M(Math.abs(gain)),(gain>=0?'خسارة بيع ':'ربح بيع ')+M(Math.abs(gain)),'ربح بيع '+M(price),'لا ربح ولا خسارة دائماً عند بيع الأصول','النتيجة = سعر البيع − القيمة الدفترية.'];});
+  fam(ALL,'إهلاك قسط متناقص',3,(c,it,p)=>{const cost=rInt(10,90)*10000,rate=[10,20,25][rInt(0,2)];const dep=Math.round(cost*rate/100);return[p+'أصل تكلفته '+M(cost)+' ويهلك بقسط متناقص '+rate+'% من القيمة الدفترية. إهلاك السنة الأولى؟',M(dep),M(Math.round(cost/10)),M(Math.round(dep*1.2)),M(Math.round(dep*0.8)),'القسط المتناقص نسبة من القيمة الدفترية أول السنة.'];});
+  fam(['fin','acctMgr'],'بيع أصل ثابت',5,(c,it,p)=>{const cost=rInt(20,100)*10000,acc=Math.round(cost*rInt(30,70)/100/500)*500;let price=Math.round((cost-acc)*rInt(80,130)/100/500)*500; if(price===cost-acc)price+=5000; const gain=price-(cost-acc);return[p+'أصل تكلفته '+M(cost)+' ومجمع إهلاكه '+M(acc)+' وبيع بمبلغ '+M(price)+'. نتيجة البيع؟',(gain>=0?'ربح بيع ':'خسارة بيع ')+M(Math.abs(gain)),(gain>=0?'خسارة بيع ':'ربح بيع ')+M(Math.abs(gain)),'ربح بيع '+M(price),'لا ربح ولا خسارة لأن سعر البيع يساوي التكلفة الأصلية','النتيجة = سعر البيع − القيمة الدفترية.'];});
   fam(['fin','acctMgr','finMgr'],'رسملة مقابل مصروف',5,(c,it,p)=>{const kinds=[['استبدال محرك أطال عمر ماكينة سنوات إضافية','يرسمل على الأصل ويهلك على العمر المتبقي'],['صيانة دورية معتادة لإبقاء ماكينة تعمل كما هي','مصروف صيانة في الفترة'],['تركيب وتجهيز أصل جديد حتى أصبح جاهزاً للاستخدام','يدخل في تكلفة الأصل'],['تدريب موظفين على نظام قائم دون أصل جديد','مصروف فترة']];const k=kinds[rInt(0,3)];return[p+k[0]+'. المعالجة الصحيحة؟',k[1],'يؤجل دائماً مصروفاً مقدماً بلا إهلاك','يحمل على المخزون كله في شهر الصرف','يخصم من حقوق الملكية مباشرة','الرسملة لمنفعة مستقبلية/جاهزية أصل، والمصروف للمنفعة الجارية.'];});
   // Inventory / cost families
   fam(['cost','fin','acctMgr'],'متوسط مرجح متحرك',3,(c,it,p)=>{const q1=rInt(100,600),p1=rInt(15,80),q2=rInt(100,600),p2=p1+rInt(2,18);const avg=Math.round((q1*p1+q2*p2)/(q1+q2)*100)/100;return[p+'رصيد '+it+' '+q1+' وحدة بسعر '+p1+' ثم استلام '+q2+' وحدة بسعر '+p2+'. متوسط تكلفة الوحدة؟',avg+'',p2+'',p1+'',(Math.round((avg+4)*100)/100)+'','المتوسط المرجح = إجمالي القيمة ÷ إجمالي الوحدات.'];});
   fam(['cost'],'تكلفة تحويل ووحدة',3,(c,it,p)=>{const mat=rInt(200,900)*1000,lab=rInt(50,300)*1000,oh=rInt(30,200)*1000,units=rInt(1000,8000);const unit=Math.round((mat+lab+oh)/units*100)/100;return[p+'مواد مباشرة '+M(mat)+' وأجور مباشرة '+M(lab)+' وتكاليف غير مباشرة '+M(oh)+' وإنتاج '+units.toLocaleString('en-US')+' وحدة. تكلفة الوحدة الكلية؟',unit+'',Math.round(mat/units*100)/100+'',Math.round((lab+oh)/units*100)/100+'',(Math.round((unit+5)*100)/100)+'','تكلفة الوحدة = كل تكاليف الإنتاج ÷ الوحدات.'];});
   fam(['cost','finMgr'],'هامش مساهمة ووحدات مستهدفة',5,(c,it,p)=>{const fixed=rInt(80,400)*1000,target=rInt(20,150)*1000,cm=[10,20,25,40,50][rInt(0,4)];const units=Math.round((fixed+target)/cm);return[p+'ثابتة '+M(fixed)+' وربح مستهدف '+M(target)+' ومساهمة وحدة '+cm+'. الوحدات المطلوبة؟',units.toLocaleString('en-US')+' وحدة',Math.round(fixed/cm).toLocaleString('en-US')+' وحدة',Math.round(units*1.2).toLocaleString('en-US')+' وحدة',Math.round(units*0.8).toLocaleString('en-US')+' وحدة','الوحدات = (الثابتة + الربح المستهدف) ÷ المساهمة.'];});
-  fam(['cost','finMgr'],'طلبية خاصة',10,(c,it,p)=>{const price=rInt(30,90),vc=price-rInt(5,25),units=rInt(500,3000),extra=rInt(5,40)*1000;const gain=(price-vc)*units-extra;return[p+'طلبية خاصة سعر وحدتها '+price+' وتكلفتها المتغيرة '+vc+' وحجمها '+units.toLocaleString('en-US')+' وحدة وتكلفة إضافية خاصة '+M(extra)+' مع طاقة فائضة. أثر قبولها؟',(gain>=0?'ربح إضافي ':'خسارة إضافية ')+M(Math.abs(gain)),(gain>=0?'خسارة إضافية ':'ربح إضافي ')+M(Math.abs(gain)),'ربح بقيمة إيراد الطلبية كاملاً','لا أثر لأن التكاليف الثابتة موزعة عليها','المقارنة بالمساهمة والتكاليف الإضافية القابلة للتجنب فقط.'];});
-  fam(['cost'],'تصنيع أو شراء',10,(c,it,p)=>{const makeVc=rInt(20,70),buy=makeVc+rInt(3,20),units=rInt(500,4000),avoid=rInt(5,60)*1000;const save=(buy-makeVc)*units-avoid;return[p+'تكلفة متغيرة للتصنيع '+makeVc+' للوحدة وسعر شراء '+buy+' وحجم '+units.toLocaleString('en-US')+' وثابتة قابلة للتجنب عند الشراء '+M(avoid)+'. القرار المالي؟',(save>=0?'التصنيع أوفر بمقدار ':'الشراء أوفر بمقدار ')+M(Math.abs(save)),(save>=0?'الشراء أوفر بمقدار ':'التصنيع أوفر بمقدار ')+M(Math.abs(save)),'الشراء دائماً أوفر لأنه يلغي الإنتاج','التصنيع دائماً أوفر لأنه يستخدم الطاقة','نقارن التكاليف القابلة للتجنب فقط.'];});
+  fam(['cost','finMgr'],'طلبية خاصة',10,(c,it,p)=>{const price=rInt(30,90),vc=price-rInt(5,25),units=rInt(500,3000),extra=rInt(5,40)*1000;const gain=(price-vc)*units-extra;return[p+'طلبية خاصة سعر وحدتها '+price+' وتكلفتها المتغيرة '+vc+' وحجمها '+units.toLocaleString('en-US')+' وحدة وتكلفة إضافية خاصة '+M(extra)+' مع طاقة فائضة. أثر قبولها؟',(gain>0?'ربح إضافي ':gain<0?'خسارة إضافية ':'لا ربح ولا خسارة إضافية ')+M(Math.abs(gain)),(gain>0?'خسارة إضافية ':gain<0?'ربح إضافي ':'ربح إضافي ')+M(Math.abs(gain)),'ربح بقيمة إيراد الطلبية كاملاً','لا أثر لأن التكاليف الثابتة موزعة عليها','المقارنة بالمساهمة والتكاليف الإضافية القابلة للتجنب فقط.'];});
+  fam(['cost'],'تصنيع أو شراء',10,(c,it,p)=>{const makeVc=rInt(20,70),buy=makeVc+rInt(3,20),units=rInt(500,4000),avoid=rInt(5,60)*1000;const save=(buy-makeVc)*units-avoid;return[p+'تكلفة متغيرة للتصنيع '+makeVc+' للوحدة وسعر شراء '+buy+' وحجم '+units.toLocaleString('en-US')+' وثابتة قابلة للتجنب عند الشراء '+M(avoid)+'. القرار المالي؟',(save>0?'التصنيع أوفر بمقدار ':save<0?'الشراء أوفر بمقدار ':'التعادل بين التصنيع والشراء بمقدار ')+M(Math.abs(save)),(save>0?'الشراء أوفر بمقدار ':save<0?'التصنيع أوفر بمقدار ':'التصنيع أوفر بمقدار ')+M(Math.abs(save)),'الشراء دائماً أوفر لأنه يلغي الإنتاج','التصنيع دائماً أوفر لأنه يستخدم الطاقة','نقارن التكاليف القابلة للتجنب فقط.'];});
   fam(['cost'],'انحراف أجور',5,(c,it,p)=>{const stdH=rInt(2,6),actH=stdH+1,rate=rInt(15,60),units=rInt(200,1500);const v=(actH-stdH)*rate*units;return[p+'ساعات معيارية للوحدة '+stdH+' وفعلي '+actH+' وأجر ساعة معياري '+rate+' وإنتاج '+units.toLocaleString('en-US')+'. انحراف كفاءة الأجور؟',M(v)+' غير ملائم',M(v)+' ملائم',M(actH*rate*units)+' غير ملائم',M(stdH*rate*units)+' ملائم','انحراف الكفاءة = فرق الساعات × الأجر المعياري × الإنتاج.'];});
   fam(['cost','acctMgr'],'تحميل على أساس نشاط ABC',10,(c,it,p)=>{const pool=rInt(100,600)*1000,driver=rInt(500,4000);const rate=Math.round(pool/driver);return[p+'مجمع تكلفة نشاط '+M(pool)+' ومحرك تكلفة إجمالي '+driver.toLocaleString('en-US')+' مرة. معدل تحميل النشاط؟',rate+' لكل مرة',Math.round(rate*1.25)+' لكل مرة',Math.max(5,Math.round(rate*0.75))+' لكل مرة',Math.round(rate*1.5)+' لكل مرة','المعدل = مجمع التكلفة ÷ إجمالي محرك التكلفة.'];});
   fam(['cost'],'كمية طلب اقتصادية EOQ',10,(c,it,p)=>{const pairs=[[8000,50,2],[18000,50,5],[32000,50,10],[5000,40,4]];const x=pairs[rInt(0,3)];const eoq=Math.round(Math.sqrt(2*x[0]*x[1]/x[2]));return[p+'طلب سنوي '+x[0].toLocaleString('en-US')+' وحدة وتكلفة طلب '+x[1]+' وتكلفة احتفاظ للوحدة سنوياً '+x[2]+'. كمية الطلب الاقتصادية تقريباً؟',eoq.toLocaleString('en-US')+' وحدة',Math.round(eoq*1.3).toLocaleString('en-US')+' وحدة',Math.round(eoq*0.7).toLocaleString('en-US')+' وحدة',Math.round(eoq*1.6).toLocaleString('en-US')+' وحدة','EOQ = الجذر التربيعي لـ(2×الطلب×تكلفة الطلب÷الاحتفاظ).'];});
@@ -6158,58 +6191,71 @@ function expMegaPool(roleKey,country){ roleKey=expBaseRole(roleKey);
    [ALL,3,'إيداعات فرع أقل من مبيعاته النقدية بفرق متكرر','مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق قيد التحقق والمتابعة','تخفيض مبيعات الفرع النقدية في الدفاتر لتطابق الإيداعات البنكية الفعلية كل يوم دون بحث','اعتبار الفرق المتكرر كله عمولة بنكية دائماً دون مطابقة المرتجعات أو مبيعات النقد','ترحيل الفرق إلى إيداع اليوم التالي دون تسجيله أو متابعته'],
    [['fin','finMgr'],5,'عميل كبير متأخر ويمثل نسبة كبيرة من الذمم','تقييد ائتمانه وخطة تحصيل ومخصص مدروس وتقليل تركز الذمم عليه تدريجياً','رفع حده الائتماني ومنحه أجلاً أطول لتشجيعه على سداد رصيده المتأخر منذ فترة طويلة','شطب رصيده كاملاً من الذمم دون خطة تحصيل أو مطالبة موثقة أو مخصص مرحلي','تجاهل تأخره وترك حده الائتماني كما هو لأنه عميل كبير ومهم لحجم المبيعات']
   ];
-  DECISIONS.forEach(d=>fam(d[0],'قرار رقابي عملي',d[1],(c,it,p)=>[p+d[2]+'، وقيمة محل النقاش '+M(rInt(20,1200)*250)+' والموعد النهائي بعد '+rInt(1,30)+' يوماً. التصرف المهني الصحيح؟',d[3],d[4],d[5],d[6],'التصرف الصحيح يوازن الرقابة والتوثيق واستمرارية العمل.']));
+  DECISIONS.forEach(d=>fam(d[0],'قرار رقابي عملي',d[1],(c,it,p)=>[d[2]+'. التصرف المهني الصحيح؟',d[3],d[4],d[5],d[6],'التصرف الصحيح يوازن الرقابة والتوثيق واستمرارية العمل.']));
   // Country tax / payroll families
-  if(!eg){
+  if(sa){
     const WHT=[['خدمات فنية لغير مقيم',5],['إتاوات لغير مقيم',15],['خدمات إدارة لغير مقيم',20],['أرباح موزعة لغير مقيم',5],['فوائد قرض لغير مقيم',5]];
-    WHT.forEach(w=>fam(ALL,'ضريبة استقطاع سعودية',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+'. الاستقطاع عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%',M(amt*0.15)+' بنسبة ضريبة القيمة المضافة','لا استقطاع على الدفعات الخارجية',M(amt*0.025)+' بنسبة الزكاة','نسبة الاستقطاع حسب نوع الدفعة والمستفيد.'];}));
+    WHT.forEach(w=>fam(ALL,'ضريبة استقطاع سعودية',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+'. الاستقطاع عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%',M(amt*0.15)+' ضريبة قيمة مضافة على صافي الفاتورة','لا استقطاع على الدفعات الخارجية',M(amt*0.025)+' بنسبة الزكاة','نسبة الاستقطاع حسب نوع الدفعة والمستفيد.'];}));
     fam(['fin','acctMgr','finMgr'],'زكاة وعاء',5,(c,it,p)=>{const base=rInt(20,300)*10000;return[p+'وعاء زكوي '+M(base)+'. الزكاة التقديرية 2.5%؟',M(base*0.025),M(base*0.05),M(Math.round(base*0.025*1.2)),M(Math.round(base*0.025*0.8)),'الزكاة 2.5% من الوعاء وفق الضوابط.'];});
     fam(['fin','acctMgr'],'نهاية خدمة واستقالة',10,(c,it,p)=>{const salary=rInt(4,18)*500,yrs=rInt(3,14);return[p+'موظف راتبه الأخير '+M(salary)+' وخدمته '+yrs+' سنوات واستقال. أول ما يحدد مكافأته؟','سنوات الخدمة وسبب الانتهاء ونسبة استحقاق الاستقالة على آخر أجر','راتب أول سنة من الخدمة فقط دون النظر إلى سبب انتهاء العلاقة أو الاستقالة','عدد أيام الإجازة السنوية المتبقية فقط دون سنوات خدمته أو آخر أجر له','نسبة ثابتة من الراتب لكل سنوات الخدمة وكل أسباب الانتهاء دون تمييز بينها','نهاية الخدمة تختلف بسبب الانتهاء ومدة الخدمة.'];});
     fam(['fin','acctMgr'],'حماية أجور ورواتب',3,(c,it,p)=>{const gross=rInt(100,800)*1000,ded=Math.round(gross*rInt(3,12)/100/500)*500;return[p+'إجمالي رواتب '+M(gross)+' واستقطاعات موثقة '+M(ded)+'. صافي ملف حماية الأجور؟',M(gross-ded),M(gross),M(gross+ded),M(Math.round((gross-ded)*1.05)),'الصافي = الإجمالي − الاستقطاعات الموثقة.'];});
-  } else {
+  } else if(eg) {
     const SRC=[['توريدات',1],['خدمات',3],['أتعاب مهنية واستشارات',5]];
     SRC.forEach(w=>fam(ALL,'خصم تحت حساب الضريبة مصر',5,(c,it,p)=>{const amt=rInt(20,300)*500;return[p+'دفعة '+M(amt)+' مقابل '+w[0]+' خاضعة للخصم تحت حساب الضريبة. قيمة الخصم عادة؟',M(amt*w[1]/100)+' بنسبة '+w[1]+'%','لا خصم على الدفعات المحلية',M(amt*0.14)+' بنسبة القيمة المضافة',M(amt*0.225)+' بنسبة ضريبة الشركات','نسبة الخصم حسب نوع التعامل.'];}));
     fam(['fin','acctMgr','finMgr'],'ضريبة شركات مصر',5,(c,it,p)=>{const profit=rInt(20,300)*10000;return[p+'وعاء ضريبة شركات '+M(profit)+'. الضريبة بسعر 22.5%؟',M(profit*0.225),M(profit*0.14),M(Math.round(profit*0.225*1.2)),M(Math.round(profit*0.225*0.8)),'سعر ضريبة أرباح الشركات عموماً 22.5%.'];});
-    fam(['fin','acctMgr'],'تأمينات اجتماعية مصر',5,(c,it,p)=>{const wage=rInt(100,600)*1000,rate=[11,18.75][rInt(0,1)];const amt=Math.round(wage*rate/100);return[p+'أجر اشتراك تأميني إجمالي '+M(wage)+' وحصة بنسبة '+rate+'%. قيمة الحصة؟',M(amt),M(Math.round(amt*1.2)),M(Math.round(amt*0.8)),M(Math.round(wage*0.14)),'الحصة = أجر الاشتراك × النسبة، ضمن حدود الاشتراك المقررة.'];});
+    fam(['fin','acctMgr'],'تأمينات اجتماعية مصر',5,(c,it,p)=>{const wage=rInt(100,600)*1000,rate=[11,18.75][rInt(0,1)];const amt=Math.round(wage*rate/100);return[p+'أجر اشتراك تأميني إجمالي داخل الحد الأقصى للاشتراك '+M(wage)+' وحصة '+(rate===11?'الموظف':'صاحب العمل')+' بنسبة '+rate+'%. قيمة الحصة؟',M(amt),M(Math.round(amt*1.2)),M(Math.round(amt*0.8)),M(Math.round(wage*0.14)),'الحصة = أجر الاشتراك × النسبة، ضمن حدود الاشتراك المقررة.'];});
     fam(['fin','acctMgr'],'كسب عمل مصر',5,(c,it,p)=>[p+'مراجعة ضريبة كسب العمل على مرتبات موظفين. الأساس الصحيح؟','شرائح تصاعدية وإعفاءات على الصافي الخاضع للضريبة وفق القانون المصري','14% ثابتة على إجمالي الراتب الشهري لكل الموظفين دون إعفاءات أو شرائح تصاعدية','22.5% على كل المرتبات والأجور مهما اختلف صافي الدخل الخاضع لضريبة كسب العمل','5% موحدة تخصم من راتب كل موظف بصرف النظر عن شريحته','كسب العمل ضريبة شرائح لا سعر موحد.']);
   }
-  fam(ALL,'ضريبة قيمة مضافة على صافي',1,(c,it,p)=>{const net=rInt(20,400)*500;return[p+'فاتورة '+it+' صافيها '+M(net)+' وضريبة قيمة مضافة '+vatPct+'. الإجمالي؟',M(Math.round(net*(1+vat))),M(net),M(Math.round(net*(1+vat+0.05))),M(Math.round(net*(1+vat)*0.95)),'الإجمالي = الصافي × '+(1+vat)+'.'];});
+  fam(ALL,'ضريبة قيمة مضافة على صافي',1,(c,it,p)=>{const net=rInt(20,400)*500;return[p+'فاتورة توريد خاضع بالسعر العام صافيها '+M(net)+' وضريبة قيمة مضافة '+vatPct+'. الإجمالي؟',M(Math.round(net*(1+vat))),M(net),M(Math.round(net*(1+vat+0.05))),M(Math.round(net*(1+vat)*0.95)),'الإجمالي = الصافي × '+(1+vat)+'.'];});
   fam(ALL,'استخراج ضريبة شاملة',3,(c,it,p)=>{const net=rInt(10,200)*1000,gross=Math.round(net*(1+vat)),v=gross-net;return[p+'فاتورة شاملة الضريبة '+M(gross)+' بنسبة '+vatPct+'. الصافي والضريبة؟','صافي '+M(net)+' وضريبة '+M(v),'صافي '+M(gross-v*2)+' وضريبة '+M(v*2),'صافي '+M(gross)+' وضريبة صفر','صافي '+M(Math.round(gross*0.9))+' وضريبة '+M(Math.round(gross*0.1)),'الصافي = الإجمالي ÷ '+(1+vat)+'.'];});
   // Payroll arithmetic
   fam(ALL,'عمولة مبيعات',1,(c,it,p)=>{const sales=rInt(100,900)*1000,rate=[1,2,3,5][rInt(0,3)];return[p+'مبيعات محققة '+M(sales)+' وعمولة '+rate+'%. قيمة العمولة؟',M(sales*rate/100),M(sales*rate/100*1.5),M(Math.max(500,sales*rate/100*0.6)),M(sales*0.1),'العمولة = المبيعات × النسبة.'];});
   fam(['fin','acctMgr'],'عمل إضافي',3,(c,it,p)=>{const hourly=[25,40,50,80][rInt(0,3)],hours=rInt(5,40);return[p+'أجر ساعة '+hourly+cur+' وعمل إضافي '+hours+' ساعة بمعدل مرة ونصف. قيمة الإضافي؟',M(hourly*hours*1.5),M(hourly*hours),M(hourly*hours*2),M(Math.round(hourly*hours*1.25)),'الإضافي = الساعات × أجر الساعة × 1.5.'];});
   fam(['fin','acctMgr','finMgr'],'تكلفة موظف كاملة',5,(c,it,p)=>{const salary=rInt(5,25)*1000,extra=rInt(15,40);return[p+'راتب شهري '+M(salary)+' وتكاليف إضافية على الشركة '+extra+'% من الراتب. التكلفة الشهرية الكاملة؟',M(Math.round(salary*(100+extra)/100)),M(salary),M(Math.round(salary*(100+extra+10)/100)),M(Math.round(salary*0.9)),'التكلفة الكاملة = الراتب × (100 + النسبة الإضافية)%.'];});
   // Finance decision families
-  fam(['finMgr'],'تكلفة رأس مال مرجحة',10,(c,it,p)=>{const wd=[30,40,50,60][rInt(0,3)],cd=[4,6,8][rInt(0,2)],ce=[10,12,15][rInt(0,2)];const wacc=Math.round((wd*cd+(100-wd)*ce)/100*10)/10;return[p+'وزن دين '+wd+'% بتكلفة '+cd+'% ووزن حقوق ملكية '+(100-wd)+'% بتكلفة '+ce+'%. تكلفة رأس المال المرجحة؟',wacc+'%',(wacc+2)+'%',Math.max(1,wacc-2)+'%',(wacc+4)+'%','WACC = وزن الدين×تكلفته + وزن الملكية×تكلفتها.'];});
+  fam(['finMgr'],'تكلفة رأس مال مرجحة',10,(c,it,p)=>{const wd=[30,40,50,60][rInt(0,3)],cd=[4,6,8][rInt(0,2)],ce=[10,12,15][rInt(0,2)];const wacc=Math.round((wd*cd+(100-wd)*ce)/100*10)/10;return[p+'أوزان سوقية: دين '+wd+'% بتكلفة بعد الضريبة '+cd+'% وحقوق ملكية '+(100-wd)+'% بتكلفة '+ce+'%. تكلفة رأس المال المرجحة؟',wacc+'%',(wacc+2)+'%',Math.max(1,wacc-2)+'%',(wacc+4)+'%','WACC = وزن الدين×تكلفته + وزن الملكية×تكلفتها.'];});
   fam(['finMgr'],'عائد مطلوب ومشروع',10,(c,it,p)=>[p+'مشروع عائده الداخلي أقل من تكلفة رأس المال وصافي قيمته الحالية سالب. القرار المالي المبدئي؟','رفضه أو إعادة هيكلته مالياً، لا قبوله لمجرد نمو مبيعات الشركة','قبوله لأن إيرادات المبيعات ستزيد في سنوات التشغيل رغم سالبية القيمة','قبوله إن كانت فترة استرداد رأس ماله قصيرة فقط بصرف النظر عن العائد','قبوله دون دراسة حساسية للافتراضات ما دام المشروع يوسع النشاط','القيمة تخلق عندما يتجاوز العائد تكلفة رأس المال.']);
-  fam(['finMgr','acctMgr'],'موازنة نقدية',5,(c,it,p)=>{const open=rInt(100,600)*1000,inn=rInt(200,900)*1000,out=rInt(150,800)*1000;const end=open+inn-out;return[p+'رصيد نقدي أول الشهر '+M(open)+' ومتحصلات متوقعة '+M(inn)+' ومدفوعات متوقعة '+M(out)+'. رصيد آخر الشهر المتوقع؟',M(end),M(open+inn),M(Math.round(end*1.1)),M(Math.max(5000,Math.round(end*0.9))),'الآخر = الأول + المتحصلات − المدفوعات.'];});
-  // Expand: family x context x phrasing = combinatorial templates.
-  const T=[];
-  F.forEach(f=>{
-    EXP_MEGA_CONTEXTS.forEach(ctx=>{
-      EXP_MEGA_PHRASINGS.forEach((phrase,pi)=>{
-        T.push({topic:f.topic,band:f.band,family:f.topic,context:ctx[0],phrasing:pi,fn:()=>f.fn(ctx[0],ctx[1],phrase(ctx[0]))});
-      });
-    });
-  });
+  fam(['finMgr','acctMgr'],'موازنة نقدية',5,(c,it,p)=>{const open=rInt(100,600)*1000,inn=rInt(200,900)*1000,out=Math.min(rInt(150,800)*1000,Math.round((open+inn)*0.9/1000)*1000);const end=open+inn-out;return[p+'رصيد نقدي أول الشهر '+M(open)+' ومتحصلات متوقعة '+M(inn)+' ومدفوعات متوقعة '+M(out)+'. رصيد آخر الشهر المتوقع؟',M(end),M(open+inn),M(Math.round(end*1.1)),M(Math.max(5000,Math.round(end*0.9))),'الآخر = الأول + المتحصلات − المدفوعات.'];});
+  // Families only: context/phrasing decoration was removed (it changed no
+  // numbers, put EOQ in schools and standard VAT on exempt sectors, and
+  // inflated the claimed bank size). Variety comes from numbers + families.
+  const T=F.map(f=>({topic:f.topic,band:f.band,family:f.topic,fn:()=>f.fn('شركة','بضاعة','')}));
   T._families=F.length;
   return T;
 }
 function expMegaStats(){
-  const roles=['fin','cost','acctMgr','finMgr'],countries=['السعودية','مصر'];const pools={};let combos=0;
+  const roles=['fin','cost','acctMgr','finMgr'],countries=['السعودية','مصر','الأردن'];const pools={};let combos=0;
   roles.forEach(r=>countries.forEach(cn=>{const n=expMegaPool(r,cn).length;pools[r+'/'+cn]=n;combos+=n;}));
-  return {contexts:EXP_MEGA_CONTEXTS.length,phrasings:EXP_MEGA_PHRASINGS.length,pools,roleCountryCombos:combos};
+  return {families:pools,roleCountryCombos:combos};
 }
 function expGenQuestions(roleKey, profile, count, kind, timeLimit){
-  // Half curated templates, half combinatorial mega templates, so quality
-  // anchors stay present while question space expands to thousands/millions.
+  // One question per family inside a returned pool (no same skill twice in
+  // different wording), and numbers are regenerated at the source until the
+  // four options are unique — never patched into an absurd distractor.
   const curated=rShuf(expGenPool(roleKey, profile && profile.country));
   const mega=rShuf(expMegaPool(roleKey, profile && profile.country));
   const half=Math.ceil(count/2);
-  const pool=rShuf(curated.slice(0,half).concat(mega.slice(0,count-half)));
-  return pool.map(t => { const x = t.fn(); const o = rOpts(x[1],[x[2],x[3],x[4]]); return { topic: t.topic, q: x[0], options: o.options, answer: o.answer, why: x[5], kind: kind || 'scenario', timeLimit: timeLimit || 45, genBand: t.band }; });
+  const pool=rShuf(curated.slice(0,half).concat(mega.slice(0,count-half)).concat(curated.slice(half),mega.slice(count-half)));
+  const seenFamily=new Set(); const out=[];
+  for(const t of pool){
+    if(out.length>=count) break;
+    const fam=t.family||t.topic;
+    if(seenFamily.has(fam)) continue;
+    let built=null;
+    for(let attempt=0;attempt<25&&!built;attempt++){
+      const x=t.fn();
+      const opts=[x[1],x[2],x[3],x[4]].map(v=>String(v));
+      if(new Set(opts).size!==4) continue; // equal/duplicate alternative: regenerate numbers
+      const o=rOpts(x[1],[x[2],x[3],x[4]]);
+      if(!o.valid||o.patched) continue;
+      built={ topic: t.topic, family: fam, q: x[0], options: o.options, answer: o.answer, why: x[5], kind: kind || 'scenario', timeLimit: timeLimit || 45, genBand: t.band };
+    }
+    if(!built) continue; // family cannot produce a clean question now: skip, never force
+    seenFamily.add(fam); out.push(built);
+  }
+  return out;
 }
-const EXP_BANK_SIZE_NOTE = 'بنك تركيبي ضخم: موضوع × سيناريو × أرقام × دولة × دور × مستوى × صياغة — آلاف القوالب التركيبية وملايين الصيغ الرقمية، سعودي ومصري';
+const EXP_BANK_SIZE_NOTE = 'بنك عائلات مولدة (نحو 62–86 عائلة لكل دور/دولة) بأرقام متغيرة، مع منع تكرار العائلة داخل الاختبار الواحد؛ السياق والصياغة لا تُحتسب أسئلة مستقلة';
 
 // Accountant real-experience scenarios (branches/POS/inventory/treasury/F&B), 2026-12-12
 const EXP_ACCOUNTANT=[
@@ -6232,7 +6278,7 @@ const EXP_ACCOUNTANT=[
   "t": [
    "قطع نقاط بيع",
    "وردية فرع بدأت 30 يونيو وأُقفل تقريرها 1 يوليو فجراً، فيها مبيعات قبل منتصف الليل 31,000 ريال وبعده 4,500 ريال، أُودعت كلها 1 يوليو. كيف تُسجل في إقفال يونيو؟",
-   "31,000 ريال مبيعات يونيو ونقدية بالفرع/بالطريق، و4,500 ريال مبيعات يوليو",
+   "31,000 ريال مبيعات يونيو ونقدية بالفرع لم تُودع بعد، و4,500 ريال مبيعات يوليو",
    "كل 35,500 ريال مبيعات يوليو لأن الوردية أُقفلت وأُودعت في 1 يوليو",
    "كل 35,500 ريال مبيعات يونيو لأن الوردية بدأت 30 يونيو واستمرت حتى فجر اليوم التالي",
    "31,000 ريال مبيعات يونيو فقط، و4,500 ريال إيراد مؤجل لحين إيداعه فعلياً بالبنك",
@@ -6270,7 +6316,7 @@ const EXP_ACCOUNTANT=[
   "band": 5,
   "t": [
    "مطابقة موردين",
-   "كشف مورد 210,000 ريال ودفاترنا 185,000 ريال. الفرق: فاتورة 20,000 عند المورد لم تُستلم بضاعتها بعد، ودفعة 5,000 سددناها ولم تظهر بكشفه. الإجراء الصحيح؟",
+   "كشف مورد 210,000 ريال ودفاترنا 185,000 ريال. الفرق: فاتورة 20,000 عند المورد لم تصل بضاعتها ولم تنتقل ملكيتها ولم يُعتمد استلامها، ودفعة 5,000 سددناها ولم تظهر بكشفه. الإجراء الصحيح؟",
    "الفرق 25,000 مفسَّر ببنوده فلا قيد تسوية، ولا التزام بفاتورة بلا استلام، وتُتابع الدفعة بكشفه التالي",
    "اعتماد 210,000 ريال كما بكشف المورد وتسجيل الفرق 25,000 ريال مصروفاً في الفترة وإغلاق المطابقة نهائياً",
    "اعتماد 185,000 ريال كما بالدفاتر ورفض كشف المورد بالكامل دون تفكيك بنوده أو مطالبته بالمستندات",
@@ -6475,11 +6521,11 @@ function companyRecommendation(company){
   const roleName=(EXP_ROLES.find(r=>r.key===roleKey)||{}).name||roleKey;
   const years=large?'5 سنوات':small?'3 سنوات':'5 سنوات';
   const team=large?'5–10':small?'لا فريق':'2–4';
-  const systems=(c.systems&&c.systems.length?c.systems:sec.systems);
+  const systems=(c.systems&&c.systems.length?c.systems:[]); // absent systems stay absent, never sector-typical
   const skills=Array.from(new Set(actSectors.flatMap(x=>x.skills))).slice(0,6);
   const risks=Array.from(new Set(actSectors.flatMap(x=>x.risks))).slice(0,6);
   return {sector:sec,activities:acts,roleKey,roleName,altRoles:sec.alt,years,team,systems,skills:skills.length?skills:sec.skills,risks:risks.length?risks:sec.risks,
-    profileText:roleName+' بخبرة '+years+' في '+companyIndustryLabel(c)+(acts.length>1?' (شركة متعددة الأنشطة: '+acts.length+' أنشطة)':'')+'، يجيد '+(skills.length?skills:sec.skills).slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
+    profileText:'اقتراح للمراجعة (غير معتمد): '+roleName+' بخبرة مقترحة '+years+' في '+companyIndustryLabel(c)+(acts.length>1?' (شركة متعددة الأنشطة: '+acts.length+' أنشطة)':'')+'، يجيد '+(skills.length?skills:sec.skills).slice(0,2).join(' و')+'، ويعمل على '+(systems.join(' + ')||'أنظمة الشركة')+(large?' ويدير فريق '+team+' محاسبين بإقفال منضبط.':'.'),
     weighting:'ضوابط الخبراء لمجالات نشاط شركتك ('+companyIndustryLabel(c)+'): المحاور الأساسية الإلزامية 60% (12 سؤالاً لا تُطفأ)، سيناريوهات أنشطة الشركة 20% (4 أسئلة تتوزع على الأنشطة المختارة)، معايير مدير مقفلة بحد أقصى 3 بنسبة 20% (4) — ودرجتان منفصلتان: اتساق خبرة وملاءمة شركة، ودرجة ملاءمة لكل نشاط لوحده.'};
 }
 function expSectorQuestions(sectorKey,profile){
@@ -6521,6 +6567,7 @@ function expSectorQuestions(sectorKey,profile){
   mk(3,['تجارة: اعتماد ودفعة مقدمة','دفعت مقدماً لمورد خارجي ولم تصل البضاعة ولا مستندات الشحن. تصنيف المبلغ؟','دفعات مقدمة للموردين (أصل) ومتابعة مستندات/شحن، لا مخزون ولا مصروف','مخزون فوراً بمجرد تحويل الدفعة للمورد ولو لم تصل البضاعة بعد','مصروف شراء يحمل على نتيجة الفترة التي تم فيها تحويل الدفعة للمورد الخارجي','تخفيض أرصدة ذمم موردين آخرين بقيمة الدفعة لحين وصول البضاعة ومستندات الشحن','الدفع قبل الاستلام أصل ومتابعة مستندية.']),
   mk(10,['تجارة: مخزون بطيء','مخزون بطيء ممول بذمم موردين قصيرة الأجل وهامشه الدفتري جيد لكن دورانه ضعيف. قرار مسؤول التوظيف؟','خفض قيمة لصافي القابل للتحقق وخطة تصريف/إيقاف شراء وإعادة جدولة موردين قبل أزمة سيولة','شراء إضافي لخصم كمية يخفض متوسط التكلفة على أن تُصرف بعروض ترويجية في موسم قادم','إبقاء المخزون بتكلفته ما دام هامشه الدفتري جيداً دون نظر لبطء دورانه','تأجيل سداد الموردين من طرف واحد حتى يتحرك المخزون ويتحول لنقدية','الهامش لا يدفع الرواتب؛ الدوران والسيولة وصافي القيمة يحكمون.'])];
 }
+const EXP_GENERAL_ACTIVITIES=['لوجستيات ونقل وتخزين','عقارات وتطوير وإدارة مرافق','طاقة وتعدين ومرافق عامة','صحة ورعاية طبية','تعليم وتدريب','خدمات مهنية واستشارات','تقنية واتصالات وإعلام','خدمات مالية وتأمين','خدمات مساندة وتشغيل للغير','جهات حكومية وغير ربحية','أخرى / أنشطة متعددة'];
 function expSectorQuestionsDistributed(profile){
   // 4 sector slots (bands 3/5/3/10) distributed as evenly as possible over
   // the company's activities, each question tagged with its activity so fit
@@ -6533,6 +6580,13 @@ function expSectorQuestionsDistributed(profile){
   while(slots.length<4){ for(let i=0;i<acts.length&&slots.length<4;i++){ if(round<counts[i]) slots.push({act:acts[i],band:bands[slots.length]}); } round++; }
   const banks={}; const usedTopics=new Set();
   return slots.map(({act,band})=>{
+    if(EXP_GENERAL_ACTIVITIES.includes(act.industry)){
+      // No honest sector bank for this activity yet: generic core question,
+      // explicitly NOT counted as sector fit (blocker until a real bank exists).
+      const pool=expGenQuestions('fin',profile,30,'scenario',45);
+      const g=pool.find(x=>(x.genBand||5)===band)||pool[0];
+      return {...g,bucket:'core',sectorTopic:false,sector:null,activity:act.industry,sectorBankMissing:true};
+    }
     if(!banks[act.sector]) banks[act.sector]=expSectorQuestions(act.sector,profile);
     const bank=banks[act.sector];
     let cand=bank.filter(q=>(q.genBand||5)===band);
@@ -6547,14 +6601,15 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
   const rec=companyRecommendation(company);
   const sectorAnswers=answers.filter(x=>x.bucket==='sector'||x.sectorTopic);
   const criteriaAnswers=answers.filter(x=>x.bucket==='criteria');
-  const sectorPct=sectorAnswers.length?Math.round(sectorAnswers.filter(x=>x.correct).length/sectorAnswers.length*100):0;
+  const sectorPct=sectorAnswers.length?Math.round(sectorAnswers.filter(x=>x.correct).length/sectorAnswers.length*100):null;
   const criteriaPct=criteriaAnswers.length?Math.round(criteriaAnswers.filter(x=>x.correct).length/criteriaAnswers.length*100):null;
   // Company fit is deliberately separate from experience consistency:
   // sector 50% + manager criteria 50% (sector alone when no criteria chosen).
-  const fit=criteriaPct===null?sectorPct:Math.round(sectorPct*0.5+criteriaPct*0.5);
+  if(sectorPct===null&&criteriaPct===null) return null; // unmeasured fit is not 0%
+  const fit=sectorPct===null?criteriaPct:criteriaPct===null?sectorPct:Math.round(sectorPct*0.5+criteriaPct*0.5);
   const label=fit>=75?'مناسب جداً لشركتك':fit>=60?'مناسب مع تدريب محدد على القطاع/المعايير':fit>=45?'ملاءمة محدودة لشركتك':'غير مناسب لشركتك بهذا القياس';
   const reasons=[]; const gaps=[];
-  if(sectorPct>=75)reasons.push('قوي في سيناريوهات أنشطة الشركة ('+sectorPct+'%)'); else if(sectorPct<50)gaps.push('ضعيف في سيناريوهات أنشطة الشركة ('+sectorPct+'%) — تدريب قطاعي قبل اعتماد مستقل');
+  if(sectorPct!==null&&sectorPct>=75)reasons.push('قوي في سيناريوهات أنشطة الشركة ('+sectorPct+'%)'); else if(sectorPct!==null&&sectorPct<50)gaps.push('ضعيف في سيناريوهات أنشطة الشركة ('+sectorPct+'%) — تدريب قطاعي قبل اعتماد مستقل');
   const perActivity=companyActivities(company).map(act=>{
     const list=sectorAnswers.filter(x=>x.activity===act.industry||(!x.activity&&x.sector===act.sector&&companyActivities(company).length===1));
     const correct=list.filter(x=>x.correct).length;
@@ -6566,20 +6621,267 @@ function companyFitScore(answers,overall,practical,consistency,roleKey,profile){
   return {fit,label,sectorPct,criteriaPct,sectorName:companyIndustryLabel(company),perActivity,recommendedRole:rec.roleName,recommendedYears:rec.years,reasons,gaps};
 }
 
+// Parallel candidate forms (DRAFT, local only — calibration review required
+// before publishing). Each base role now has 4 chains and 4 traps; a seeded
+// session picks 2 chains + 2 traps, so the same questions no longer appear
+// in every session. Blueprint is unchanged: 2 chains x4 levels (bands
+// 1/3/5/10), 2 traps, 2 practical, 4 sector, 4 criteria = 20.
+const EXP_PARALLEL = {
+fin: {
+ chains: [
+  [ ['ذمم وتحصيل','عميل تأخر 120 يوماً وطلب شحنة جديدة على الحساب. أول إجراء؟','أوقف الائتمان مؤقتاً وأطابق الرصيد وأتفق على سداد موثق قبل أي شحنة','أرسل الشحنة الجديدة حفاظاً على العلاقة وأتابع الرصيد القديم بعد التسليم','أمنح العميل خصماً على الرصيد القديم مقابل قبول الشحنة الجديدة فوراً','أحوّل الرصيد كله لديون معدومة وأغلق حساب العميل دون مطابقة أو متابعة','الائتمان الجديد قبل معالجة المتأخر يضاعف المخاطرة.'],
+    ['ذمم وتحصيل','المطابقة أظهرت فاتورة مكررة 40 ألفاً ضمن رصيد العميل. المعالجة؟','أعكس الفاتورة المكررة بقيد موثق وأصحح رصيد العميل قبل أي تحصيل','أبقي الفاتورة المكررة وأطالب العميل بسدادها ثم أردها له لاحقاً','أخصم مبلغ التكرار من مبيعات الشهر الحالي دون قيد تصحيحي موثق','أحوّل مبلغ التكرار لحساب إيرادات أخرى حتى لا يتأثر رصيد العميل','الخطأ المستندي يصحح في مصدره قبل التحصيل.'],
+    ['ذمم وتحصيل','بعد التصحيح بقي 260 ألفاً، والعميل عرض سداد النصف الآن والنصف بعد 60 يوماً. قرارك؟','أقبل بجدولة موثقة وضمانات ووقف ائتمان جديد لحين انتظام السداد','أرفض أي جدولة وأطالب بكامل الرصيد فوراً مهما كانت قدرة العميل','أقبل النصف الآن وأتنازل عن النصف الباقي مقابل إغلاق الحساب نهائياً','أقبل الجدولة شفهياً وأستأنف البيع الآجل للعميل من اليوم التالي مباشرة','جدولة موثقة بلا ائتمان جديد توازن التحصيل والمخاطرة.'],
+    ['ذمم وتحصيل','كم يبقى مستحقاً بعد سداد النصف الأول من 260 ألفاً؟','130 ألفاً تبقى مستحقة على العميل وفق الجدولة المتفق عليها','260 ألفاً تبقى كاملة لأن السداد الجزئي لا يخفض الرصيد المستحق','صفر، لأن قبول الجدولة يغلق رصيد العميل بالكامل في الدفاتر','65 ألفاً فقط لأن النصف الثاني يخصم منه خصم تعجيل تلقائياً','النصف المسدد يخفض الرصيد للنصف.'] ],
+  [ ['أصول ثابتة','اشتريت آلة 500 ألف، ونقل وتركيب 30 ألفاً، وتدريب مشغلين 10 آلاف. تكلفة الرسملة؟','530 ألفاً تشمل الشراء والنقل والتركيب اللازم للتشغيل','540 ألفاً تشمل الشراء والنقل والتركيب وتدريب المشغلين كاملاً','500 ألف فقط هي ثمن الشراء دون النقل والتركيب والتدريب','510 آلاف تشمل الشراء والتدريب دون النقل والتركيب اللازمين','الرسملة ما يلزم لجاهزية الأصل، لا التدريب.'],
+    ['أصول ثابتة','بعد سنتين تبين أن عمر الآلة الفعلي أطول من التقدير الأصلي. المعالجة؟','أعدّل الإهلاك مستقبلياً على القيمة الدفترية والعمر المتبقي الجديد','أعيد حساب إهلاك السنتين الماضيتين وأعدّل أرباحهما بأثر رجعي','أوقف إهلاك الآلة نهائياً ما دام عمرها الفعلي أطول من التقدير','أرفع قيمة الآلة الدفترية لقيمتها السوقية الحالية دون تقييم معتمد','تغير التقدير يعالج مستقبلياً لا بأثر رجعي.'],
+    ['أصول ثابتة','بيعت آلة قيمتها الدفترية 180 ألفاً بمبلغ 150 ألفاً نقداً. النتيجة؟','خسارة استبعاد 30 ألفاً تثبت في قائمة الدخل عند البيع','ربح استبعاد 30 ألفاً لأن النقدية المستلمة أصل جديد للشركة','لا نتيجة، لأن بيع الأصل الثابت لا يؤثر على قائمة الدخل','خسارة 180 ألفاً بكامل القيمة الدفترية قبل خصم ثمن البيع','النتيجة الفرق بين الثمن والقيمة الدفترية.'],
+    ['أصول ثابتة','صياغة صحيحة في مذكرة استبعاد أصل؟','استُبعد الأصل بثمن بيع أقل من قيمته الدفترية، والفرق خسارة موثقة باعتماد الإدارة','تم التخلص من الأصل القديم وتسوية حسابه دون ذكر الثمن أو القيمة الدفترية','بيعت الآلة وحققنا سيولة، ولا حاجة لذكر نتيجة الاستبعاد في المذكرة','أُقفل حساب الأصل في المخزون لحين بيع الآلة المستعملة لاحقاً','مذكرة مهنية: ثمن وقيمة دفترية ونتيجة واعتماد.'] ],
+ ],
+ traps: [
+  ['فرض خاطئ','بما أن ميزان المراجعة متوازن، فالقوائم خالية من الأخطاء حتماً. اعتمادك؟','أعترض: التوازن يثبت تساوي المدين والدائن فقط، لا خلو القوائم من الأخطاء','أعتمد القوائم فوراً ما دام ميزان المراجعة متوازناً في نهاية الفترة','أعتمد الميزان وأؤجل مراجعة التسويات لما بعد إصدار القوائم المالية','أطلب إعادة ترحيل القيود كلها حتى يتوازن الميزان مرة أخرى تلقائياً','أخطاء الحذف والتكرار والتصنيف لا تكسر التوازن.'],
+  ['فرض خاطئ','الشيك المعلق في التسوية يضاف لرصيد الدفاتر لأنه لم يصرف بعد. صحح؟','أعترض: الشيك مسجل بالدفاتر أصلاً، ويخصم من رصيد كشف البنك المعدل','أوافق وأضيف الشيك المعلق لرصيد الدفاتر عند إعداد التسوية البنكية','أخصم الشيك من رصيد الدفاتر مرة ثانية حتى يطابق كشف البنك','ألغي الشيك المعلق من التسوية لأنه لم يظهر في كشف البنك بعد','المعلق يخص جهة البنك لا الدفاتر.'],
+ ],
+},
+cost: {
+ chains: [
+  [ ['انحراف مواد','استهلاك مادة زاد 12% عن المعياري وسعر شرائها ثابت. أول تحليل؟','أفصل انحراف الكمية عن السعر وأراجع الهالك وجودة المادة والمعيار','أرفع سعر بيع المنتج فوراً بنسبة زيادة الاستهلاك دون أي تحليل','أحمّل الزيادة كلها على سعر الشراء رغم ثباته في فواتير المورد','أعدّل المعيار بأثر رجعي ليتطابق مع الاستهلاك الفعلي وينتهي الانحراف','ثبات السعر يوجه التحليل للكمية والهالك.'],
+    ['انحراف مواد','المعياري 2 كجم للوحدة والفعلي 2.24 كجم، وسعر الكجم 25 ريالاً. انحراف الكمية للوحدة؟','6 ريالات غير ملائم عن كل وحدة منتجة في الفترة','56 ريالاً غير ملائم عن كل وحدة منتجة في الفترة','6 ريالات ملائم عن كل وحدة منتجة في الفترة الحالية','صفر، لأن سعر شراء المادة لم يتغير عن المعياري','0.24 كجم × 25 = 6 ريالات.'],
+    ['انحراف مواد','تبين أن دفعة مادة واحدة رديئة سببت أغلب الهالك. خطوتك؟','أربط الهالك بالدفعة والمورد وأطالب بتعويض أو استبدال موثق','أوزع الهالك على كل دفعات الإنتاج حتى لا يظهر مورد بعينه مسؤولاً','أحمّل الهالك على عمال الإنتاج دون ربطه بدفعات المادة المستخدمة','أرفع معيار الاستهلاك لكل المنتجات تحسباً لتكرار المادة الرديئة','الربط بالدفعة يحدد المسؤولية والدليل.'],
+    ['انحراف مواد','كيف تعرض الانحراف للإدارة؟','أعرض انحراف الكمية منفصلاً عن السعر مع سببه الموثق وإجراء منع تكراره','أعرض رقماً إجمالياً واحداً لانحراف التكلفة دون فصل أسبابه أو مصدره','أخفي الانحراف داخل تكلفة المخزون حتى لا يظهر في تقرير الفترة','أعرض الانحراف كنسبة من المبيعات فقط دون قيمته أو سببه التشغيلي','فصل السعر عن الكمية أساس قرار صحيح.'] ],
+  [ ['طلبية خاصة','عميل طلب طلبية خاصة بسعر أقل من التكلفة الكلية لكن أعلى من المتغيرة، وعندك طاقة فائضة. قرارك؟','أقبلها إذا غطت المتغيرة وساهمت في الثابتة دون إضرار بالسوق','أرفضها فوراً لأن سعرها أقل من التكلفة الكلية للوحدة المنتجة','أقبلها بأي سعر ما دامت الطاقة الفائضة موجودة في المصنع حالياً','أقبلها وأخفض أسعار كل العملاء لنفس سعر الطلبية الخاصة فوراً','الطاقة الفائضة تجعل المساهمة هي المعيار.'],
+    ['طلبية خاصة','سعر الوحدة 80، والمتغيرة 55، والطلبية 2,000 وحدة. مساهمتها؟','50 ألفاً مساهمة تغطي جزءاً من التكاليف الثابتة للفترة','160 ألفاً مساهمة بقيمة مبيعات الطلبية كاملة دون خصم المتغيرة','110 آلاف مساهمة بقيمة التكلفة المتغيرة للطلبية الخاصة كلها','25 ألفاً فقط لأن المساهمة تحسب على نصف وحدات الطلبية','25 × 2,000 = 50 ألفاً.'],
+    ['طلبية خاصة','الطلبية ستزاحم مبيعات عادية بهامش أعلى في ذروة الموسم. يتغير القرار؟','نعم، أحسب تكلفة الفرصة البديلة للمبيعات المزاحة قبل القبول','لا، قرار الطلبية الخاصة لا يتأثر بالمبيعات العادية المزاحة أبداً','أقبل الطلبية وألغي المبيعات العادية الأعلى هامشاً في الموسم','أرفع التكلفة الثابتة المحملة على الطلبية حتى أبرر رفضها فقط','المزاحمة تضيف تكلفة فرصة بديلة حقيقية.'],
+    ['طلبية خاصة','صياغة توصيتك للإدارة؟','أوصي بالقبول بشرط الطاقة الفائضة وعدم تسرب السعر، والمساهمة محسوبة وموثقة','أوصي بالقبول لأن أي مبيعات إضافية ترفع إيرادات الشركة دائماً','أوصي بالرفض لأن السعر أقل من التكلفة الكلية دون أي استثناء','أوصي بالقبول مع تخفيض أسعار السوق كله لمستوى الطلبية الخاصة','توصية مشروطة بأرقام وحدود واضحة.'] ],
+ ],
+ traps: [
+  ['فرض خاطئ','التكاليف الثابتة للوحدة ثابتة مهما تغير حجم الإنتاج. صحح؟','أعترض: إجمالي الثابتة ثابت غالباً، ونصيب الوحدة ينخفض بزيادة الحجم','أوافق، نصيب الوحدة من الثابتة لا يتغير بتغير حجم الإنتاج أبداً','أعترض لأن إجمالي التكاليف الثابتة يتغير مع كل وحدة إضافية تنتج','أوافق بشرط أن يبقى سعر بيع الوحدة ثابتاً طوال فترة الإنتاج','الثابتة للوحدة تتحرك عكس الحجم.'],
+  ['فرض خاطئ','عمولة مبيعات المندوبين تدخل تكلفة المنتج المخزون. اعتمادك؟','أعترض: عمولة المبيعات مصروف فترة بيعي، لا تكلفة منتج مخزون','أوافق وأضيف عمولة المبيعات لتكلفة المخزون نهاية الفترة','أوزع عمولة المبيعات على المنتجات المباعة والمخزون بالتساوي','أرسمل عمولة المبيعات أصلاً مؤجلاً يستهلك على سنوات قادمة','البيع مصروف فترة لا يرسمل في المخزون.'],
+ ],
+},
+acctMgr: {
+ chains: [
+  [ ['فصل مهام','محاسب واحد يستلم النقدية ويسجلها ويطابق البنك. أول إجراء؟','أفصل الاستلام عن التسجيل والمطابقة فوراً وأراجع الفترة السابقة','أبقي الوضع كما هو ما دام المحاسب موثوقاً ولم تظهر فروق بعد','أطلب من المحاسب تقريراً شهرياً عن النقدية التي استلمها وسجلها','أضيف كاميرا مراقبة على مكتب المحاسب وأبقي مهامه كما هي تماماً','اجتماع الاستلام والتسجيل والمطابقة خطر رقابي.'],
+    ['فصل مهام','الفريق صغير ولا يكفي لفصل كامل. بديلك العملي؟','ضوابط تعويضية: اعتماد مدير ومطابقة مستقلة ومراجعة مفاجئة موثقة','إلغاء الرقابة على النقدية لحين تعيين محاسبين إضافيين في الفريق','تكليف نفس المحاسب بمراجعة عمله بنفسه نهاية كل شهر وتوثيقها','تأجيل مطابقة البنك لنهاية السنة لتقليل عبء الفريق الصغير','الضوابط التعويضية تعالج صغر الفريق.'],
+    ['فصل مهام','المراجعة المفاجئة وجدت إيداعات متأخرة متكررة من نفس المحاسب. خطوتك؟','أوثق النمط وأوسع المراجعة وأوقف صلاحياته مؤقتاً لحين التحقيق','أكتفي بتنبيه شفهي للمحاسب وأغلق الموضوع دون توثيق أو متابعة','أخصم قيمة الإيداعات المتأخرة من راتب المحاسب دون أي تحقيق','أحوّل المحاسب لقسم آخر فوراً دون مراجعة فترات عمله السابقة','النمط المتكرر يستوجب تحقيقاً موثقاً.'],
+    ['فصل مهام','صياغة صحيحة في تقرير الرقابة؟','وجدنا تركز مهام نقدية بيد موظف واحد، وأوصينا بفصلها ومراجعة الفترة السابقة','لا توجد ملاحظات رقابية على النقدية ما دامت المطابقات متوازنة شهرياً','المحاسب موثوق به شخصياً، فلا حاجة لفصل مهام النقدية عنه','نوصي بتعيين محاسبين جدد قبل أي تعديل في مهام النقدية الحالية','تقرير: واقعة وخطر وتوصية قابلة للتنفيذ.'] ],
+  [ ['انحراف فروع','فرع مبيعاته زادت 20% وربحه انخفض. أول تحليل تطلبه؟','هامش الفرع ومزيج منتجاته وخصوماته ومصروفاته مقارنة بالموازنة','عدد موظفي الفرع ورواتبهم مقارنة بباقي فروع الشركة الأخرى','مبيعات الفرع اليومية في آخر أسبوع مقارنة بالأسبوع الذي قبله','رصيد نقدية الفرع في نهاية الشهر مقارنة ببداية الشهر الحالي','نمو مبيعات مع انخفاض ربح يعني هامشاً أو خصومات.'],
+    ['انحراف فروع','تبين أن خصومات الفرع تضاعفت دون اعتماد. إجراءك؟','أوقف صلاحية الخصم فوق حد معتمد وأراجع الخصومات السابقة كلها','أبقي صلاحية الخصم كما هي ما دامت المبيعات تنمو بهذا المعدل','أرفع أسعار الفرع لتعويض الخصومات دون مراجعة صلاحيات منحها','أحمّل قيمة الخصومات على مدير الفرع شخصياً دون تحقيق موثق','الخصم بلا حد اعتماد باب تسرب للهامش.'],
+    ['انحراف فروع','مدير الفرع قال الخصومات لتصريف مخزون راكد. كيف تتحقق؟','أطابق الخصومات بأصناف راكدة فعلاً وحركتها قبل الخصم وبعده','أصدق مدير الفرع لأنه الأقرب لمخزون فرعه وعملائه اليوميين','أرفض التفسير كله وأعتبر الخصومات مخالفة دون فحص الأصناف','أطلب تقرير مبيعات الفرع الإجمالي دون تفصيل الأصناف المخصومة','التحقق بالأصناف لا بالانطباع.'],
+    ['انحراف فروع','كم أثر خصم إضافي 5% على مبيعات فرع 2 مليون؟','100 ألف تنخفض بها إيرادات الفرع وربحه قبل أي أثر آخر','10 آلاف فقط لأن الخصم يحسب على هامش الربح لا المبيعات','200 ألف لأن الخصم يطبق مرتين على مبيعات الفرع الشهرية','لا أثر على الربح ما دامت مبيعات الفرع الإجمالية تنمو','5% من 2 مليون = 100 ألف.'] ],
+ ],
+ traps: [
+  ['فرض خاطئ','اعتماد مدير الفرع لقيود فرعه بنفسه رقابة كافية. صحح؟','أعترض: الاعتماد يجب أن يكون من غير معد القيد وبحدود صلاحية معتمدة','أوافق، مدير الفرع الأعرف بقيود فرعه فيعتمدها بنفسه دائماً','أوافق بشرط أن يراجع مدير الفرع قيوده مرة ثانية قبل الاعتماد','أعترض لأن الاعتماد يجب أن يكون من المراجع الخارجي وحده فقط','فصل الإعداد عن الاعتماد أساس الرقابة.'],
+  ['فرض خاطئ','إقفال سريع جداً كل شهر دليل كفاءة فريق المحاسبة دائماً. اعتمادك؟','أعترض: السرعة مع تسويات معلقة وقيود بلا مراجعة علامة خطر لا كفاءة','أوافق وأكافئ الفريق على سرعة الإقفال دون مراجعة جودته أبداً','أوافق بشرط أن تكون نتائج الإقفال السريع رابحة في كل شهر','أعترض لأن الإقفال يجب أن يستغرق شهراً كاملاً بعد نهاية الفترة','الجودة والمراجعة قبل السرعة.'],
+ ],
+},
+finMgr: {
+ chains: [
+  [ ['رأس مال عامل','المبيعات تنمو 30% والكاش يتناقص كل شهر. أول ما تفحصه؟','أيام التحصيل والمخزون والدفع، فالنمو قد يحبس الكاش في التشغيل','رواتب الإدارة ومصروفاتها مقارنة بنمو مبيعات الشركة السنوي','عدد فروع الشركة الجديدة وخطط التوسع في العام القادم كله','سعر بيع المنتج الرئيسي مقارنة بأسعار المنافسين في السوق','النمو يستهلك رأس مال عامل قبل أن يولد كاش.'],
+    ['رأس مال عامل','أيام التحصيل ارتفعت من 45 إلى 75 يوماً. أثرها العملي؟','كاش أكثر محبوس عند العملاء وحاجة تمويل تشغيلي أكبر للنمو','تحسن سيولة الشركة لأن العملاء يدفعون على مهل أطول الآن','انخفاض مخاطر الائتمان لأن العملاء أخذوا وقتاً أطول للسداد','زيادة ربح الشركة تلقائياً بمقدار تأخر تحصيل العملاء عنها','تأخر التحصيل يحبس السيولة.'],
+    ['رأس مال عامل','الإدارة تريد نمواً أسرع دون تمويل إضافي. ردك؟','أعرض حدود النمو الممول ذاتياً وخيارات تسريع التحصيل وخفض المخزون','أوافق على النمو الأسرع ما دامت المبيعات تنمو والربح يظهر موجباً','أرفض أي نمو جديد حتى تتراكم نقدية كبيرة في حسابات الشركة','أقترح تأجيل سداد الموردين كلهم دون اتفاق لتمويل النمو الجديد','نمو بلا تمويل يحتاج تحرير كاش تشغيلي.'],
+    ['رأس مال عامل','مبيعات سنوية 36 مليوناً، وزيادة أيام التحصيل 30 يوماً تحبس تقريباً؟','3 ملايين تقريباً محبوسة إضافياً عند العملاء بسبب التأخر','300 ألف فقط لأن أيام التحصيل تحسب على الربح لا المبيعات','36 مليوناً كاملة تحبس عند العملاء بسبب تأخر التحصيل شهراً','لا مبلغ يحبس ما دامت المبيعات السنوية لم تتغير عن السابق','36 مليوناً × 30/360 = 3 ملايين.'] ],
+  [ ['ربحية عميل','عميل كبير مبيعاته عالية وربحيته بعد الخصومات والخدمة سالبة. قرارك؟','أعيد تسعيره أو شروط خدمته بناءً على ربحيته الكاملة الموثقة','أحتفظ به كما هو لأن مبيعاته الكبيرة ترفع إيرادات الشركة دائماً','أنهي التعامل معه فوراً دون دراسة أثر فقدانه على الطاقة والتكاليف','أمنحه خصومات إضافية لزيادة مبيعاته وتعويض خسارته الحالية','حجم بلا ربحية يستنزف الشركة.'],
+    ['ربحية عميل','قبل القرار، ما التكاليف التي يجب تحميلها على العميل؟','الخصومات والتوصيل والخدمة والتحصيل وتكلفة رأس المال العامل له','تكلفة البضاعة المباعة فقط دون الخصومات والخدمة والتوصيل له','رواتب الإدارة العامة كلها موزعة على العميل الكبير وحده فقط','إهلاك مبنى الإدارة الرئيسي وحده دون تكاليف خدمة العميل','ربحية العميل بعد كل تكاليف خدمته.'],
+    ['ربحية عميل','العميل رفض رفع السعر وهدد بالرحيل. بديلك؟','حد أدنى لطلبية وشروط دفع أسرع وتقليل خدمة مكلفة قبل الرحيل','التنازل عن رفع السعر والإبقاء على كل الشروط الحالية كما هي','رفع السعر بنسبة أكبر عقاباً على تهديده بترك الشركة نهائياً','تعويض خسارته برفع أسعار العملاء الصغار دون دراسة أثرها','تفاوض على الشروط لا السعر وحده.'],
+    ['ربحية عميل','صياغة توصيتك لمجلس الإدارة؟','العميل يخسر بعد تكاليف خدمته، ونوصي بإعادة تسعير مشروطة أو خروج منظم','العميل كبير الحجم ويجب الاحتفاظ به مهما كانت ربحيته الحالية','نوصي بإنهاء العميل فوراً دون خطة لتعويض طاقته ومبيعاته','نوصي بزيادة خصومات العميل لرفع مبيعاته في الفترة القادمة','توصية بأرقام وخيارات وحدود واضحة.'] ],
+ ],
+ traps: [
+  ['فرض خاطئ','ربح مرتفع يعني سيولة قوية حتماً في نفس الفترة. صحح؟','أعترض: الربح استحقاقي، وقد يحبس الكاش في ذمم ومخزون رغم الربح','أوافق وأعتمد توزيعات كبيرة ما دام الربح المحقق مرتفعاً جداً','أوافق بشرط أن تكون مبيعات الفترة كلها نقدية لا آجلة أبداً','أعترض لأن الربح لا يظهر إلا عند تحصيل كل مبيعات الفترة نقداً','الربح لا يساوي الكاش.'],
+  ['فرض خاطئ','تأجيل سداد كل الموردين بلا اتفاق أفضل تمويل للنمو دائماً. اعتمادك؟','أعترض: التأجيل بلا اتفاق يهدد التوريد والسمعة وقد يوقف التشغيل','أوافق وأؤجل سداد الموردين كلهم لتمويل نمو الشركة الجديد','أوافق بشرط أن يكون التأجيل شهراً واحداً فقط في كل مرة','أعترض لأن الموردين يجب أن يسددوا قبل استحقاقهم دائماً','تمويل الموردين يكون باتفاق لا بمفاجأة.'],
+ ],
+},
+};
+// Seeded session form: same seed -> same form (stable inside a session and
+// reproducible for audit); different seed -> different parallel form.
+function expSeedHash(seed){ const s=String(seed); let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function expSeededRandom(seed){ let a=expSeedHash(seed); return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function expQuestionSignature(q){
+  // Options + answer key are inside the hashed signature only: the correct
+  // option's (number-stripped) text represents the key, option order is
+  // sorted away, and nothing raw is exposed in the fingerprint code itself.
+  const norm=v=>String(v||'').replace(/[\d٠-٩][\d٠-٩,\.]*/g,'#').replace(/\s+/g,' ').trim();
+  const opts=(q&&Array.isArray(q.options)?q.options:[]).map(norm);
+  const key=(q&&Number.isInteger(q.answer)&&opts[q.answer]!==undefined)?opts[q.answer]:'';
+  return norm(q&&q.topic)+'|'+norm(q&&q.q)+'|'+opts.slice().sort().join('~')+'|key:'+key;
+}
+function expFormFingerprint(seed,qs){
+  // Seed excluded; question ORDER excluded (signatures sorted): the same
+  // parallel form reordered is the same form, a changed option/key is not.
+  const raw=(qs||[]).map(q=>expQuestionSignature(q)).sort().join('||');
+  let h1=0xdeadbeef^raw.length,h2=0x41c6ce57^raw.length;
+  for(let i=0;i<raw.length;i++){const ch=raw.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 'FORM-'+(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');
+}
+function expBalanceAnswerPositions(qs){
+  // Balanced correct-answer positions across the session (counts differ by
+  // at most 1), assigned in seeded order so position carries no pattern.
+  const offset=Math.floor(Math.random()*4); const positions=qs.map((_,i)=>(i+offset)%4);
+  for(let i=positions.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=positions[i]; positions[i]=positions[j]; positions[j]=t; }
+  return qs.map((q,i)=>{
+    if(!q.options||q.options.length!==4) return q;
+    const correct=q.options[q.answer];
+    const wrong=q.options.filter((_,oi)=>oi!==q.answer);
+    for(let k=wrong.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const t=wrong[k]; wrong[k]=wrong[j]; wrong[j]=t; }
+    const options=wrong.slice(); options.splice(positions[i],0,correct);
+    return {...q,options:options,answer:positions[i]};
+  });
+}
+function expOrderForm(qs){
+  // Seeded order; chain levels stay in ascending relative order.
+  const keyed=qs.map(q=>({q:q,key:Math.random()}));
+  ['A','B'].forEach(id=>{
+    const chain=keyed.filter(x=>x.q.chainId===id).sort((a,b)=>a.q.chainLevel-b.q.chainLevel);
+    const keys=chain.map(x=>x.key).sort((a,b)=>a-b);
+    chain.forEach((x,i)=>{x.key=keys[i];});
+  });
+  return keyed.sort((a,b)=>a.key-b.key).map(x=>x.q);
+}
+
+// Alternate templates for the previously fixed sector/practical/consistency
+// slots (draft, calibration review required before publishing).
+const EXP_SLOT_VARIANTS = {
+ sector: [
+  ['قطاع الشركة: مخزون راكد','مخزون لم يتحرك منذ 9 شهور وقيمته الدفترية كبيرة. أول قرار؟','أراجع قابليته للبيع وأكوّن مخصص انخفاض قيمة موثقاً عند الحاجة','أبقيه بقيمته الدفترية كاملة ما دام موجوداً فعلياً في المستودع','أشطبه كله فوراً دون فحص حالته أو إمكانية بيعه بسعر مخفض','أحوّله لأصل ثابت حتى لا يؤثر على تكلفة البضاعة المباعة','الراكد قد لا يسترد قيمته الدفترية.'],
+  ['قطاع الشركة: خصومات','خصومات مبيعات تضاعفت في شهر واحد دون اعتماد واضح. إجراءك؟','أوقف الخصم فوق حد معتمد وأراجع الخصومات السابقة واعتماداتها','أبقي الخصومات كما هي ما دامت المبيعات الإجمالية في ازدياد','أرفع الأسعار لتعويض الخصومات دون مراجعة صلاحيات منحها أصلاً','أحمّل الخصومات على رواتب فريق المبيعات دون تحقيق موثق فيها','الخصم بلا اعتماد تسرب للهامش.'],
+  ['قطاع الشركة: ذمم عملاء','عميل يمثل ربع ذمم الشركة وتأخر 90 يوماً. أول خطوة؟','أقيّد ائتمانه وأطابق رصيده وأتفق على سداد موثق ومخصص مدروس','أمنحه ائتماناً إضافياً حفاظاً على حجم مبيعاته مع الشركة واستمرار علاقته التجارية بها','أشطب رصيده كله فوراً دون مطابقة أو خطة تحصيل موثقة مع العميل أو مراجعة مستندات التسليم','أتجاهل التأخر ما دام العميل كبيراً ويمثل ربع ذمم الشركة كلها وسيؤثر إيقافه على المبيعات','تركز الذمم خطر سيولة وائتمان.'],
+  ['قطاع الشركة: قطع عمليات','بضاعة استُلمت قبل نهاية الشهر وفاتورتها وصلت بعده. المعالجة؟','أثبت المخزون والالتزام في شهر الاستلام بناءً على مستند الاستلام','أؤجل إثبات البضاعة والالتزام معاً لشهر وصول فاتورة المورد كلها حتى تتطابق المستندات بالكامل','أثبت المخزون فقط دون أي التزام مقابل حتى تصل فاتورة المورد رسمياً وتُعتمد للدفع من الإدارة','أثبت الالتزام فقط دون إثبات المخزون حتى تصل فاتورة المورد رسمياً وتُطابق مع أمر الشراء المعتمد','القطع يتبع الاستلام لا وصول الفاتورة.'],
+ ],
+ practical: [
+  ['محاكاة مهمة عمل بمستندات: مطابقة مورد','محاكاة مهمة عمل بوقت: رصيد مورد بالدفاتر 240,000، وفاتورة 30,000 لم تسجل، ودفعة 20,000 سجلت مرتين. الرصيد الصحيح؟','250,000 بعد إضافة الفاتورة وعكس الدفعة المكررة من الرصيد','290,000 بعد إضافة الفاتورة غير المسجلة والدفعة المكررة معاً إلى رصيد المورد بالدفاتر الحالية','230,000 بعد خصم الفاتورة غير المسجلة من رصيد المورد وإبقاء الدفعة المكررة كما سجلت بالدفاتر','240,000 كما هو لأن خطأ الفاتورة وخطأ الدفعة المكررة يلغي أحدهما الآخر تماماً في الرصيد','240+30-20=250 ألفاً.'],
+  ['محاكاة مهمة عمل بمستندات: عجز نقدية','محاكاة مهمة عمل بوقت: مبيعات نقدية مسجلة 180,000 والإيداع البنكي 171,000 ولا مرتجعات موثقة. المعالجة؟','إبقاء المبيعات وتسجيل عجز نقدية 9,000 قيد التحقق والمتابعة','تخفيض المبيعات النقدية المسجلة إلى 171,000 لمطابقة الإيداع البنكي وإغلاق فرق اليوم دون تحقيق','تسجيل الفرق كله عمولات بنكية دون مراجعة كشف تسوية البنك أو مبيعات البطاقات والمرتجعات الموثقة','ترحيل الفرق ليغطى من إيداع اليوم التالي دون أي تسجيل أو متابعة لسبب عجز النقدية المتكرر','المبيعة لا تخفض لمطابقة الإيداع.'],
+ ],
+ consistency: [
+  ['اتساق منهج العمل','اكتشفت خطأً في قيد رحّلته بنفسك قبل الإقفال. منهجك؟','أصححه بقيد موثق وأبلغ مديري بأثره قبل اعتماد الإقفال النهائي','أعدّل القيد الأصلي بصمت ما دام الإقفال لم يعتمد بعد رسمياً','أترك الخطأ للفترة القادمة حتى لا يتأخر إقفال الشهر الحالي','أعوّض الخطأ بقيد مقابل في حساب آخر دون توثيق أو إبلاغ','تصحيح موثق وإبلاغ مبكر بصمة مهنية.'],
+  ['اتساق منهج العمل','طلب منك مديرك تأجيل مصروف مستحق لتحسين نتيجة الشهر. ردك؟','أرفض التأجيل وأعرض أثره وبدائل مشروعة موثقة للإدارة العليا','أنفذ التأجيل حفاظاً على علاقتي بمديري المباشر في العمل','أثبت المصروف مقدماً وأحمّله على الشهور القادمة تدريجياً','أؤجل المصروف مع إبداء تحفظ شفهي دون توثيق الاعتراض كتابة','الاستحقاق لا يخضع لرغبة تحسين النتيجة.'],
+ ],
+};
+
 function buildExpQuestions(roleKey,profile){
+  const seed=(profile&&profile.sessionSeed)||('form-'+((profile&&profile.fingerprint&&profile.fingerprint.code)||[roleKey,(profile&&profile.country)||'',(profile&&profile.years)||'',((profile&&profile.criteriaSystems)||[]).slice().sort().join('+'),((profile&&profile.criteriaTopics)||[]).slice().sort().join('+')].join('|'))); // deterministic: same locked criteria = same parallel form
+  const originalRandom=Math.random;
+  Math.random=expSeededRandom(seed);
+  try{
+    let qs=buildExpQuestionsInner(roleKey,profile);
+    // Rotate previously fixed slots from parallel variant pools.
+    const rotateSlot=(kind,bucket,variants)=>{
+      const idxs=qs.map((q,i)=>(q.kind===kind&&(!bucket||q.bucket===bucket))?i:-1).filter(i=>i>=0);
+      if(!idxs.length) return;
+      const pool=rShuf(qs.filter((q,i)=>idxs.includes(i)).concat(variants.map(t=>expMk(t,kind,qs[idxs[0]].timeLimit))));
+      idxs.forEach((qi,k)=>{ const src=pool[k]; qs[qi]={...src,kind:qs[qi].kind,timeLimit:qs[qi].timeLimit,bucket:qs[qi].bucket,band:qs[qi].band,genBand:qs[qi].genBand,sectorTopic:!!qs[qi].sectorTopic,sector:qs[qi].sector||null,activity:qs[qi].activity||null}; });
+    };
+    // sector slots keep their real sector questions; generic variants never pose as sector fit
+    rotateSlot('practical','core',EXP_SLOT_VARIANTS.practical);
+    rotateSlot('consistency','core',EXP_SLOT_VARIANTS.consistency);
+    // Near-template guard: no repeated topic+template (numbers stripped)
+    // inside one session; replace later duplicates from the generated pool.
+    const seen=new Set(); const usedText=new Set(qs.map(q=>q.q));
+    qs=qs.map(q=>{
+      const sig=expQuestionSignature(q);
+      if(!seen.has(sig)){seen.add(sig);return q;}
+      const pool=expGenQuestions(roleKey,profile,40,q.kind,q.timeLimit)
+        .filter(x=>!seen.has(expQuestionSignature(x))&&!usedText.has(x.q));
+      const cand=pool.find(x=>(x.genBand||5)===(q.band||q.genBand||5))||pool[0];
+      if(!cand) return q;
+      const out={...cand,kind:q.kind,timeLimit:q.timeLimit,bucket:q.bucket,band:q.band,genBand:q.genBand||cand.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null,criteriaKey:q.criteriaKey||null,criteriaLabel:q.criteriaLabel||null,criteriaType:q.criteriaType||null,chainId:q.chainId||null,chainLevel:q.chainLevel||null};
+      seen.add(expQuestionSignature(out)); usedText.add(out.q);
+      return out;
+    });
+    qs=expBalanceAnswerPositions(expOrderForm(qs));
+    const formFingerprint=expFormFingerprint(seed,qs);
+    qs.forEach(q=>{q.sessionSeed=seed;q.formFingerprint=formFingerprint;});
+    return qs;
+  } finally { Math.random=originalRandom; }
+}
+// Country containment: Saudi markers (ZATCA/ريال/زكاة/15% VAT/السعودية) must
+// never leak into Egypt or a third country, chains included. Egypt gets
+// Egypt-pool replacements; anything still marked is neutralised and tagged.
+function expCountryScrub(qs, country, roleKey, profile) {
+  // Saudi-specific content is REPLACED (Egypt pool / country-generated pool),
+  // never relabelled: a ZATCA question with ريال swapped to جنيه is still a
+  // Saudi question. Chain slots replaced this way become standalone and are
+  // flagged countryAdapted; depth comparison for such forms is limited until
+  // parallel Egypt chains exist (explicit blocker, not a silent claim).
+  if (!country || country === 'السعودية') return qs;
+  const egypt = country === 'مصر';
+  // Tax-15% only: a commercial discount 15% is not a Saudi VAT marker, and
+  // amount fragments inside larger amounts (111,500 / 115000 / 21.15) are not.
+  const marker = /zatca|السعودية|سعودي|المملكة|ريال|ر\.س|\bSAR\b|زكاة|زكوي|حماية الأجور|حماية أجور|\bWPS\b|ضريبة[^.،؛]{0,25}15\s*[%٪]|15\s*[%٪]\s*(?:ضريبة|قيمة مضافة)|شامل[^.،؛]{0,20}15\s*[%٪]|١٥\s*[%٪]|(?<![\d.,])1\.15(?!\d)|(?<![\d,])11,500(?![\d,])|(?<!\d)11500(?!\d)/i;
+  const stripDiscount15 = (v) => String(v == null ? '' : v)
+    .replace(/(خصم(?:\s+تجاري)?\s*(?:بنسبة\s*)?)15\s*[%٪]/g, '$1')
+    .replace(/15\s*[%٪](\s*خصم)/g, '$1');
+  const cur = egypt ? 'جنيه' : 'وحدة نقدية';
+  const fix = (v) => String(v == null ? '' : v)
+    // Protect a commercial discount 15% from the VAT-rate transform below.
+    .replace(/(خصم(?:\s+تجاري)?\s*(?:بنسبة\s*)?)15\s*[%٪]/g, '$1\uE000%')
+    .replace(/15\s*[%٪](\s*خصم)/g, '\uE000%$1')
+    .replace(/(?:نظام\s+|برنامج\s+)?حماية\s+(?:الأجور|أجور)/g, 'نظام صرف الأجور المحلي')
+    .replace(/\bWPS\b/gi, 'نظام صرف الأجور المحلي')
+    .replace(/zatca/gi, egypt ? 'منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية (ETA)' : 'منظومة الفوترة الإلكترونية المحلية')
+    .replace(/هيئة الزكاة والضريبة والجمارك/g, egypt ? 'مصلحة الضرائب المصرية' : 'الجهة الضريبية المحلية')
+    .replace(/المملكة العربية السعودية/g, country).replace(/المملكة/g, country)
+    .replace(/السعودية/g, country).replace(/سعودية/g, egypt ? 'مصرية' : 'محلية').replace(/سعودي/g, egypt ? 'مصري' : 'محلي')
+    .replace(/\bSAR\b/gi, cur).replace(/ر\.س\.?/g, cur).replace(/ريالات/g, cur).replace(/ريال/g, cur)
+    .replace(/الزكاة/g, 'الضرائب').replace(/زكاة/g, 'ضرائب').replace(/زكوية/g, 'ضريبية').replace(/زكوي/g, 'ضريبي')
+    .replace(/(?<![\d,])11,500(?![\d,])/g, egypt ? '11,400' : '11,000')
+    .replace(/(?<!\d)11500(?!\d)/g, egypt ? '11400' : '11000')
+    .replace(/15\s*[%٪]/g, egypt ? '14%' : '10% (نسبة افتراضية معلنة في السؤال)')
+    .replace(/١٥\s*[%٪]/g, egypt ? '14%' : '10% (نسبة افتراضية معلنة في السؤال)')
+    .replace(/(?<![\d.,])1\.15(?!\d)/g, egypt ? '1.14' : '1.10')
+    .replace(/\uE000/g, '15');
+  const usedText = new Set(qs.map(q => q.q));
+  let egyptPool = egypt ? EXP_EGYPT_QS.slice() : [];
+  let genPool = null;
+  const replacement = (q) => {
+    if (egyptPool.length) {
+      let idx = egyptPool.findIndex(t => !usedText.has(t[1]));
+      if (idx >= 0) { const t = egyptPool.splice(idx, 1)[0]; usedText.add(t[1]);
+        return { ...expMk(t, 'scenario', q.timeLimit), countryAdapted: 'egypt-pool' }; }
+    }
+    if (!genPool) genPool = (typeof expGenQuestions === 'function' ? expGenQuestions(roleKey || 'fin', { ...(profile || {}), country }, 60, 'scenario', 45)
+      .filter(x => !marker.test(stripDiscount15([x.topic, x.q, x.why, x.claim, x.criteriaLabel].concat(x.options).join(' ')))) : []);
+    const cand = genPool.find(x => !usedText.has(x.q) && (x.genBand || 5) === (q.genBand || q.band || 5)) || genPool.find(x => !usedText.has(x.q));
+    if (cand) { usedText.add(cand.q); genPool = genPool.filter(x => x !== cand);
+      return { ...cand, countryAdapted: egypt ? 'egypt-generated' : 'neutral-generated' }; }
+    return null;
+  };
+  return qs.map(q => {
+    const all = [q.topic, q.q, q.why, q.claim, q.criteriaLabel].concat(q.options || []).join(' ');
+    if (!marker.test(stripDiscount15(all))) return q;
+    if (q.bucket === 'criteria' && q.criteriaType === 'system') { // system criteria keep slot identity; Saudi markers (15%/1.15/SAR/ZATCA...) scrubbed in place. Topic criteria fall through to replacement below.
+      const out = { ...q, topic: fix(q.topic), q: fix(q.q), why: fix(q.why), options: (q.options || []).map(fix), claim: q.claim ? fix(q.claim) : q.claim, criteriaLabel: q.criteriaLabel ? fix(q.criteriaLabel) : q.criteriaLabel, countryAdapted: 'neutralised', neutralised: true };
+      return out;
+    }
+    const r = replacement(q);
+    if (!r) return { ...q, countryAdapted: 'neutralised', neutralised: true, claim: q.claim ? fix(q.claim) : q.claim, criteriaLabel: q.criteriaLabel ? fix(q.criteriaLabel) : q.criteriaLabel, q: 'سؤال محايد: رصيد دفاتر 100,000 ورسوم بنكية غير مسجلة 2,000. الرصيد المعدل؟',
+      options: ['98,000 وحدة نقدية', '102,000 وحدة نقدية', '100,000 وحدة نقدية', '96,000 وحدة نقدية'], answer: 0,
+      topic: 'تسوية بنكية محايدة', why: 'نخصم الرسوم غير المسجلة من رصيد الدفاتر.' };
+    return { ...r, kind: q.kind === 'chain' ? 'scenario' : q.kind, timeLimit: q.timeLimit,
+      bucket: q.bucket, band: r.genBand || q.band, genBand: r.genBand || q.genBand,
+      sectorTopic: !!q.sectorTopic, sector: q.sector || null, activity: q.activity || null,
+      criteriaKey: q.criteriaKey || null, criteriaLabel: q.criteriaLabel ? fix(q.criteriaLabel) : null, criteriaType: q.criteriaType || null,
+      claim: q.claim ? fix(q.claim) : (r.claim || null), neutralised: true,
+      chainId: null, chainLevel: null };
+  });
+}
+function buildExpQuestionsInner(roleKey,profile){
   const bank=EXP_BANK[expBaseRole(roleKey)]; const ctx=expCtx();
   const crit=expCriteria(profile);
   const fingerprint=(profile&&profile.fingerprint)||expTestFingerprint(roleKey,profile,crit);
   const tagCore=q=>({...q,bucket:'core'});
-  const chainA=bank.chains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
-  const chainB=bank.chains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
+  const parallel=EXP_PARALLEL[expBaseRole(roleKey)]||{chains:[],traps:[]};
+  const pickedChains=rShuf(bank.chains.concat(parallel.chains)).slice(0,2);
+  const chainA=pickedChains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
+  const chainB=pickedChains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
   const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===expBaseRole(roleKey)).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,120,'scenario',45)));
   const sectorActs=companyActivities(profile&&profile.company);
   const sectorKey=sectorActs.length?sectorActs[0].sector:null;
   const sectorQs=sectorActs.length?expSectorQuestionsDistributed(profile):[];
   const singles=(sectorQs.length===4?sectorQs:[3,5,3,10].map(b=>{const i=scenPool.findIndex(q=>q.genBand===b||(!q.genBand&&b!==10));return i>=0?scenPool.splice(i,1)[0]:scenPool.shift();}))
-    .map((q,i)=>({...q,bucket:'sector',sectorTopic:true,sector:q.sector||sectorKey||null,activity:q.activity||null,band:q.band||[3,5,3,10][i],genBand:q.genBand||[3,5,3,10][i]}));
-  const traps=bank.traps.map(t=>tagCore(expMk(t,'trap',35)));
+    .map((q,i)=>({...q,bucket:q.bucket||'sector',sectorTopic:q.sectorBankMissing?false:true,sector:q.sectorBankMissing?null:(q.sector||sectorKey||null),activity:q.activity||null,band:q.genBand||q.band||[3,5,3,10][i],genBand:q.genBand||[3,5,3,10][i]}));
+  const traps=rShuf(bank.traps.concat(parallel.traps)).slice(0,2).map(t=>tagCore(expMk(t,'trap',35)));
   const practical=[tagCore(expPractical(roleKey,ctx,profile&&profile.country)),tagCore(expPractical2(roleKey,ctx,profile&&profile.country))];
   // Criteria slots preserve calibrated bands [1,1,5,5] so total bands stay 4/5/8/3.
   const slotBands=[1,1,5,5];
@@ -6610,22 +6912,11 @@ function buildExpQuestions(roleKey,profile){
     const have=new Set(qs.map(q=>q.q));
     const extraPool=rShuf(expGenQuestions(roleKey,profile,120,'scenario',45)).filter(q=>!have.has(q.q));
     const extra=[]; const wantBands=[5,10,5,3,10,5,5,10,3,5];
-    wantBands.forEach(b=>{ const i=extraPool.findIndex(q=>(q.genBand||5)===b); const q=i>=0?extraPool.splice(i,1)[0]:extraPool.shift(); if(q)extra.push({...q,bucket:'core',band:b,genBand:b}); });
+    wantBands.forEach(b=>{ const i=extraPool.findIndex(q=>(q.genBand||5)===b); const q=i>=0?extraPool.splice(i,1)[0]:extraPool.shift(); if(q)extra.push({...q,bucket:'core',band:q.genBand||b,genBand:q.genBand||b}); });
     const merged30=[]; let ei2=0;
     qs.forEach((q,i)=>{ merged30.push(q); if(i%2===1&&ei2<extra.length)merged30.push(extra[ei2++]); });
     while(ei2<extra.length)merged30.push(extra[ei2++]);
     qs=merged30.slice(0,30);
-  }
-  if(profile && profile.country==='مصر'){
-    let ei=0;
-    qs=qs.map(q=>{
-      if(q.bucket==='criteria'&&q.criteriaType==='system') return q;
-      if(q.kind!=='chain' && /ZATCA|السعودية|11,500|1\.15|15%|ريال/.test(q.topic+' '+q.q+' '+q.why) && ei<EXP_EGYPT_QS.length){
-        const t=EXP_EGYPT_QS[ei++];
-        return {...expMk(t,q.kind,q.timeLimit,q.chainId,q.chainLevel),bucket:q.bucket,band:q.band,genBand:q.genBand,sectorTopic:!!q.sectorTopic,sector:q.sector||null,activity:q.activity||null,criteriaKey:q.criteriaKey||null,criteriaLabel:q.criteriaLabel||null,criteriaType:q.criteriaType||null};
-      }
-      return q;
-    });
   }
   // Unselected systems are never named in core/sector; criteria questions only
   // ever name their own selected system.
@@ -6673,9 +6964,9 @@ function buildExpQuestions(roleKey,profile){
     while(ci<core12.length||ai<aiQs.length){ if(ci<core12.length)merged.push(core12[ci++]); if(ai<aiQs.length&&(merged.length%2===1||ci>=core12.length))merged.push(aiQs[ai++]); }
     qs=merged.slice(0,expQuestionCount(roleKey));
   }
-  if(profile&&profile.country==='مصر'){qs=qs.map(q=>({...q,q:String(q.q).replace(/ريال/g,'جنيه'),options:q.options.map(o=>String(o).replace(/ريال/g,'جنيه')),why:String(q.why||'').replace(/ريال/g,'جنيه')}));}
+  qs=expCountryScrub(qs, profile&&profile.country, roleKey, profile);
   const w=fingerprint.weights;
-  const introCur=(profile&&profile.country==='مصر')?' جنيه':' ريال'; const iNum=n=>Math.round(n).toLocaleString('en-US');
+  const introCur=(profile&&profile.country==='مصر')?' جنيه':(profile&&profile.country==='السعودية')?' ريال':' وحدة نقدية'; const iNum=n=>Math.round(n).toLocaleString('en-US');
   // Company profile + linked scenario are structured data rendered in their
   // own cards above the question — never glued into the question text, where
   // RTL bidi reordered ranges/percents and buried the actual question.
@@ -6703,19 +6994,29 @@ function buildExpQuestions(roleKey,profile){
   return qs;
 }
 const EXP_BANDS=[1,3,5,10];
+// Ahmed-approved provisional calibration bands on the 30-question core, n=6
+// known-level cases (18 weak; 22/23/24 medium; 28/29 strong). Diagnostic
+// only until n=10 then n=15; no fateful decision from one score.
+// BLOCKER (2026-12-13): external calibration form Q11/Q22 keys are disputed
+// (Q11 book-vs-bank balance; Q22 EOS arithmetic). Historical n=6 scores may
+// be contaminated until the literal form text/key is verified and corrected
+// by Ahmed. See hidden_files/strict-review-fixes-2026-12-13/Q11-Q22-BLOCKER.md
+const CALIBRATION_BANDS_N6=[{max:15,label:'ضعيف جداً'},{max:19,label:'ضعيف'},{max:24,label:'متوسط'},{max:30,label:'قوي'}];
+function calibrationBandForScore(score30){ const sc=Math.max(0,Math.min(30,Number(score30)||0)); return CALIBRATION_BANDS_N6.find(b=>sc<=b.max).label; }
+function calibrationBandForPct(pct){ return calibrationBandForScore(Math.round((Number(pct)||0)*30/100)); }
 const EXP_EXPECTED={1:{overall:35,band:60,depth:25,label:'سنة واحدة'},3:{overall:48,band:50,depth:38,label:'3 سنوات'},5:{overall:62,band:50,depth:63,label:'5 سنوات'},10:{overall:78,band:50,depth:88,label:'10 سنوات فأكثر'}};
 function expClaimedYears(years){
-  if(!years) return 3;
+  if(!years) return null; // unknown years are never invented as 3
   if(years.indexOf('أقل')===0) return 1;
   if(years.indexOf('أكثر')===0) return 10;
-  if(years.indexOf('سنتان')===0) return 3;
+  if(years.indexOf('سنتان')===0) return 1;
   if(years.indexOf('سنة واحدة')===0) return 1;
   const n=parseInt(years,10);
-  if(!isNaN(n)) return n<=1?1:n<=4?3:n<=7?5:10;
-  return 3;
+  if(!isNaN(n)) return n<2?1:n<5?3:n<10?5:10; // floor band: 8 years is not tested as 10
+  return null;
 }
 function expScore(answers,roleKey,profile){
-  const pctOf=list=>list.length?Math.round(list.filter(x=>x.correct).length/list.length*100):0;
+  const pctOf=list=>list.length?Math.round(list.filter(x=>x.correct).length/list.length*100):null; // unmeasured is null, never 0%
   const crit=expCriteria(profile);
   const fingerprint=(profile&&profile.fingerprint)||expTestFingerprint(roleKey,profile,crit);
   // Two separate scores (expert controls): experience consistency from the
@@ -6742,15 +7043,15 @@ function expScore(answers,roleKey,profile){
   criteriaAnswers.forEach(x=>{const k=x.criteriaLabel||'معيار';criteriaByItem[k]=criteriaByItem[k]||{correct:0,total:0};criteriaByItem[k].total++;if(x.correct)criteriaByItem[k].correct++;});
   Object.keys(criteriaByItem).forEach(k=>{criteriaByItem[k].pct=Math.round(criteriaByItem[k].correct/criteriaByItem[k].total*100);});
   // Experience consistency (core only) — kept as `overall` for history compat.
-  const overall=corePct; // each core question counted once; depth/consistency/practical are descriptive components, not re-weighted into the score
+  const overall=corePct===null?0:corePct; // each core question counted once; depth/consistency/practical are descriptive components, not re-weighted into the score
   const experienceScore=overall;
   const flags=[];
-  if(scenario>=75&&practical<=50)flags.push('نظري/سيناريو قوي وعملي ضعيف: نمط مذاكرة حديثة أكثر منه خبرة دور');
+  if(scenario!==null&&practical!==null&&scenario>=75&&practical<=50&&coreAnswers.filter(x=>x.kind==='practical').length>=4)flags.push('نظري/سيناريو قوي وعملي ضعيف: نمط مذاكرة حديثة أكثر منه خبرة دور');
   if(depth<=38)flags.push('عمق سلاسل ضعيف: يقف عند المستوى الأول أو الثاني');
-  if(consistency<=50)flags.push('اتساق نواة منخفض: فرضيات خاطئة/اتساق لم يصمد تحت ضغط الاختبار');
+  if(consistency!==null&&consistency<=50)flags.push('اتساق نواة منخفض: فرضيات خاطئة/اتساق لم يصمد تحت ضغط الاختبار');
   if(answers.filter(x=>x.bucket!=='doc'&&x.timedOut).length>=4)flags.push('انتهى الوقت في أسئلة كثيرة تحت الضغط');
   const verify=coreAnswers.filter(x=>!x.correct).map(x=>x.topic);
-  const verdict=overall>=75?'اتساق خبرة قوي':overall>=55?'اتساق خبرة متوسط':overall>=40?'اتساق خبرة ضعيف':'اتساق خبرة منخفض جداً';
+  const verdict=corePct===null?'لم تُقَس النواة — لا حكم':('اتساق خبرة: '+calibrationBandForPct(overall)+' (نطاقات معايرة مؤقتة n=6، تشخيصي)');
   // Experience bands are estimated from core answers only, so sector/system
   // familiarity can neither inflate nor sink the experience verdict.
   const bandPct={}; EXP_BANDS.forEach(b=>{bandPct[b]=pctOf(coreAnswers.filter(x=>x.band===b));});
@@ -6758,28 +7059,29 @@ function expScore(answers,roleKey,profile){
   let estimated=0;
   if(bandPct[1]>=50) estimated=1;
   if(bandPct[3]>=50 && bandPct[1]>=50) estimated=3;
-  if(bandPct[5]>=50 && depth>=50 && overall>=55) estimated=5;
-  if(bandPct[10]>=50 && depth>=75 && overall>=75 && consistency>=50) estimated=10;
-  const claimed=expClaimedYears(profile&&profile.years);
+  if(bandPct[1]>=50 && bandPct[3]>=50 && bandPct[5]>=50 && depth>=50 && overall>=55) estimated=5;
+  if(bandPct[1]>=50 && bandPct[3]>=50 && bandPct[5]>=50 && bandPct[10]>=50 && depth>=75 && overall>=75 && consistency!==null && consistency>=50) estimated=10;
+  const claimed=expClaimedYears(profile&&profile.years)||1; const claimedKnown=expClaimedYears(profile&&profile.years)!==null;
   const roleAdj=expBaseRole(roleKey)==='finMgr'?5:expBaseRole(roleKey)==='acctMgr'?3:0;
   const exp=EXP_EXPECTED[claimed];
   const expectedOverall=Math.min(90,exp.overall+roleAdj);
-  const meetsClaimed=overall>=expectedOverall && bandPct[claimed]>=exp.band && depth>=exp.depth;
+  const meetsClaimed=claimedKnown&&coreAnswers.length>=8&&overall>=expectedOverall && bandPct[claimed]!==null && bandPct[claimed]>=exp.band && depth>=exp.depth;
   const gapSteps=EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
   const estimatedLabel=estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
-  const gapLabel=gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المعلنة':gapSteps===1?'الأداء أقل بدرجة واحدة من المعلن — يُعامل بمستوى الخبرة المقاسة لا المعلنة':'فجوة كبيرة بين المعلن والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
+  const gapLabel=!claimedKnown?'سنوات الخبرة المعلنة غير مذكورة — لا مقارنة ممكنة':gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المعلنة':gapSteps===1?'الأداء أقل بدرجة واحدة من المعلن — يُعامل بمستوى الخبرة المقاسة لا المعلنة':'فجوة كبيرة بين المعلن والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
   const companyFit=aiAnswers.length?null:companyFitScore(answers,overall,practical,consistency,roleKey,profile);
   const fitScore=companyFit?companyFit.fit:null;
   // Decisive arbiter on experience; low company fit alone never rejects a
   // proven-experience candidate — it becomes conditional system/sector training.
-  const baseDecision=(meetsClaimed&&gapSteps<=0)?'accept':(estimated>=1&&overall>=40&&gapSteps<=1)?'conditional':'reject'; // conditional capped at one band gap
+  const baseDecision=(!claimedKnown||coreAnswers.length<8)?'insufficient':(meetsClaimed&&gapSteps<=0)?'accept':(estimated>=1&&overall>=40&&gapSteps<=1)?'conditional':'reject'; // conditional capped at one band gap; unknown years/short core = stop, not a verdict
   const needsFitTraining=baseDecision==='accept'&&fitScore!==null&&fitScore<60;
   const decision=needsFitTraining?'conditional':baseDecision;
   const decisionLabel=baseDecision==='accept'&&needsFitTraining
     ?' مناسب من حيث الخبرة بشرط التدريب على قطاع/نظام الشركة — ملاءمة الشركة '+fitScore+'%، وقياس متابعة الملاءمة بعد التدريب شرط الاعتماد المستقل'
-    :decision==='accept'?'✓ مناسب — معتمد للدور المعلن بمستوى خبرته المعلنة'
-    :decision==='conditional'?' مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، معتمد فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
-    :'✕ غير مناسب حالياً — غير معتمد للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس';
+    :decision==='accept'?'مناسب مبدئياً للدور المعلن بمستوى خبرته المعلنة — اعتماد المدير مطلوب'
+    :decision==='conditional'?' مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، يُعامل فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
+    :decision==='insufficient'?'دليل غير كافٍ للحكم — سنوات الخبرة غير مذكورة أو أسئلة النواة أقل من الحد الأدنى؛ أكمل البيانات وأعد القياس، ولا قرار من هذا القياس'
+    :'غير مناسب حالياً للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس وحده — قرار المدير نهائي';
   if(gapSteps>=2) flags.push(gapLabel);
   return {overall,experienceScore,fitScore,corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:answers.filter(x=>x.bucket!=='doc'&&x.timedOut).length,avgTime:answers.filter(x=>x.bucket!=='doc').length?Math.round(answers.filter(x=>x.bucket!=='doc').reduce((s,x)=>s+(x.timeUsed||0),0)/answers.filter(x=>x.bucket!=='doc').length):0,docTask:docTaskScore(answers),bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
@@ -6797,9 +7099,10 @@ const DOC_RUBRIC = { bankCharge: 15, transposition: 20, outstandingCheque: 10, d
 function docFmt(n) { return Math.round(n).toLocaleString('en-US'); }
 function buildDocTaskQuestions(country) {
   const egypt = country === 'مصر';
-  const cur = egypt ? 'جنيه' : 'ريال';
-  const vatRate = egypt ? 14 : 15;
-  const authority = egypt ? 'منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية (ETA)' : 'هيئة الزكاة والضريبة والجمارك (ZATCA)';
+  const saudi = country === 'السعودية';
+  const cur = egypt ? 'جنيه' : saudi ? 'ريال' : 'وحدة نقدية';
+  const vatRate = egypt ? 14 : saudi ? 15 : 10; // third country: neutral labelled rate, never Saudi 15% by default
+  const authority = egypt ? 'منظومة الفاتورة الإلكترونية بمصلحة الضرائب المصرية (ETA)' : saudi ? 'هيئة الزكاة والضريبة والجمارك (ZATCA)' : 'منظومة الفوترة الإلكترونية المحلية (نسخة محايدة لبلد غير معاير محلياً بعد)';
   const rnd = (lo, hi, step) => lo + Math.floor(Math.random() * ((hi - lo) / step + 1)) * step;
   // Planted items (all amounts distinct so no two discrepancies coincide).
   const feeBase = rnd(200, 600, 50);                       // bank fee before VAT
@@ -6830,7 +7133,7 @@ function buildDocTaskQuestions(country) {
   // Books: adjusted = books - feeTotal - returned - transpDiff + duplicate.
   const booksBalance = adjusted + feeTotal + returned + transpDiff - duplicate;
   const docData = {
-    title: 'مهمة مستندات — تسوية بنكية (' + (egypt ? 'مصر' : 'السعودية') + ')',
+    title: 'مهمة مستندات — تسوية بنكية (' + (egypt ? 'مصر' : saudi ? 'السعودية' : (country || 'بلد غير مذكور') + ' — نسخة محايدة') + ')',
     intro: 'راجع كشف البنك مقابل دفاتر الشركة لشهر الإقفال، وحدد الفروق. المبالغ بـ' + cur + '. لا تصحيح أثناء المهمة.',
     statement: [
       ['تحصيل من عميل (تحويل وارد)', '+' + docFmt(receipt)],
@@ -6901,7 +7204,7 @@ function buildDocTaskQuestions(country) {
        'مستقطعة ' + docFmt(feeVat) + ' ' + cur + ' تُخصم من المورد والمصروف ' + docFmt(feeTotal) + ' ' + cur],
       0,
       'ضريبة الرسوم البنكية بفاتورة ضريبية مستوفاة ضريبة مدخلات قابلة للخصم في الإقرار، والمصروف هو الصافي قبل الضريبة.',
-      'ضريبة قيمة مضافة ' + vatRate + '% على الرسوم = ' + docFmt(feeVat) + ' ' + cur + ' بفاتورة مستوفاة (' + (egypt ? 'ETA' : 'ZATCA') + ')'),
+      'ضريبة قيمة مضافة ' + vatRate + '% على الرسوم = ' + docFmt(feeVat) + ' ' + cur + ' بفاتورة مستوفاة (' + (egypt ? 'ETA' : saudi ? 'ZATCA' : 'المنظومة المحلية') + ')'),
     mk('duplicatePayment',
       'سداد المورد بمبلغ ' + docFmt(duplicate) + ' ' + cur + ' ظهر مرة واحدة في الكشف ومسجل مرتين في الدفاتر. ما المعالجة الصحيحة؟',
       ['عكس القيد المكرر في الدفاتر فيزيد الرصيد الدفتري بالمبلغ',
@@ -7048,14 +7351,14 @@ function coachProgress(list) {
 async function aiProxyText(mode, text) {
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
-  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
+  if (!token) { const e = new Error('ai-session-required-free-tier'); e.code = 'ai-session-required-free-tier'; throw e; } // coach/setup text may carry user data: never prototype/no-session
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
   try {
     const res = await fetch(AI_PROXY_URL, {
       method: 'POST',
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, text: String(text || '').slice(0, 4000), prototype: true }),
+      body: JSON.stringify({ mode, text: String(text || '').slice(0, 4000), prototype: false }),
       ...(ctrl ? { signal: ctrl.signal } : {}),
     });
     let data = null; try { data = await res.json(); } catch (e) {}
@@ -7143,7 +7446,7 @@ function buildManagerReport(result) {
   const lines = [];
   lines.push('تقرير مدير — محاسبك');
   lines.push('المرشح: ' + (result.candidateName || 'مرشح بدون اسم') + ' • الدور المعلن: ' + (result.roleName || '') + ' • التاريخ: ' + (result.date || ''));
-  lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • مستوى مُقاس: ' + (result.estimatedLabel || '—'));
+  lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • مستوى مُقاس: ' + (result.estimatedLabel || '—'));
   if (result.exited) lines.push('المحاولة انتهت بالخروج قبل الانتهاء، فلا درجات معتمدة منها وإعادة التقييم باعتماد مسؤول التوظيف.');
   lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + (result.experienceScore !== undefined ? result.experienceScore : result.overall) + '% — ' + (result.verdict || ''));
   if (result.fitScore !== null && result.fitScore !== undefined) lines.push('درجة الملاءمة للشركة: ' + result.fitScore + '% (قطاع ' + result.sectorPct + '%' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + result.criteriaPct + '%' : '') + ') — منفصلة عن حكم الخبرة.');
@@ -7157,13 +7460,13 @@ function buildManagerReport(result) {
   if (result.consistency >= 75) strengths.push('اتساق داخلي قوي (' + result.consistency + '%) أمام الفرضيات الخاطئة.');
   if (result.practical >= 75) strengths.push('أداء عملي رقمي قوي (' + result.practical + '%).');
   if (result.docTask && result.docTask.pct >= 75) strengths.push('مهمة المستندات قوية (' + result.docTask.pct + '%) في كشف فروق التسوية البنكية.');
-  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct >= 75) strengths.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct >= 75) strengths.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
   (strengths.length ? strengths : ['لا نقاط قوة بارزة في هذا القياس وحده.']).forEach(s => lines.push('- ' + s));
   lines.push('');
   lines.push('نقاط الضعف وارتباطها بادعاءات السيرة:');
   const weaknesses = [];
   Object.keys(result.aiByClaim || {}).forEach(k => {
-    if (result.aiByClaim[k].pct < 50) weaknesses.push('ضعف في «' + k + '» (' + result.aiByClaim[k].pct + '%) — هذا هو الادعاء نفسه الذي كشفه القياس، فيحتاج تحققاً مباشراً قبل الاعتماد عليه.');
+    if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct < 50) weaknesses.push('ضعف في «' + k + '» (' + result.aiByClaim[k].pct + '%) — هذا هو الادعاء نفسه الذي كشفه القياس، فيحتاج تحققاً مباشراً قبل الاعتماد عليه.');
   });
   (result.verify || []).forEach(v => {
     const claim = linkClaimForWeakness(v, claims);
@@ -7181,6 +7484,22 @@ function buildManagerReport(result) {
   lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: حدود القياس غير معايرة بشرياً بعد، وهذا فرز تشخيصي من جلسة واحدة تحت ضغط يحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.');
   return lines.join('\n');
 }
+const EXPORT_SECRET_KEY = /code|pin|secret|password|passwd|api[-_]?key|authorization|auth|token|invite|join|session|credential|otp|dev/i;
+function scrubExportString(v) {
+  return String(v)
+    .replace(/https?:\/\/[^\s"']*(?:#|\?)[^\s"']*(?:dev|invite|join|token|code)=[^\s"'&]+[^\s"']*/gi, '[رابط محذوف من التصدير]')
+    .replace(/[#?&](?:dev|invite|join|token|code)=[^\s"'&]+/gi, '')
+    .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+/gi, 'Bearer [محذوف]')
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b/g, '[محذوف]')
+    .replace(/\b(?:sk|pk|api|key)[-_][A-Za-z0-9_-]{12,}\b/gi, '[محذوف]')
+    .replace(/(?:inviteCode|joinToken|access_token|refresh_token|apiKey|password|secret|authorization|pin|code)\s*[:=]\s*[^\s,"'}]+/gi, '[محذوف]');
+}
+function scrubExportValue(v) {
+  if (Array.isArray(v)) return v.map(scrubExportValue);
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { if (!EXPORT_SECRET_KEY.test(k)) o[k] = scrubExportValue(v[k]); }); return o; }
+  if (typeof v === 'string') return scrubExportString(v);
+  return v;
+}
 const reportNumbers = (text) => (String(text || '').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, ''));
 function polishedReportOk(template, polished) {
   if (!polished || typeof polished !== 'string') return false;
@@ -7193,19 +7512,24 @@ function polishedReportOk(template, polished) {
     if (!allowed[n]) return false; // any new number rejects the polish
     allowed[n]--;
   }
+  // Decision/warning wording is locked: polish may not flip suitable <->
+  // not-suitable or drop the calibration/manager warnings.
+  const locks = ['غير مناسب', 'مناسب بشرط', 'مناسب مبدئياً', 'غير معتمد', 'معتمد', 'القرار النهائي للمدير', 'قبل المعايرة', 'فرز تشخيصي'];
+  const countOf = (s, w) => s.split(w).length - 1;
+  for (const w of locks) if (countOf(template, w) !== countOf(p, w)) return false;
   return true;
 }
 async function polishManagerReport(template) {
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
-  if (!token) token = SUPABASE_PUBLISHABLE_KEY;
+  if (!token) { const e = new Error('ai-session-required-free-tier'); e.code = 'ai-session-required-free-tier'; throw e; } // manager report carries candidate data: never prototype/no-session
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
   try {
     const res = await fetch(AI_PROXY_URL, {
       method: 'POST',
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'report', report: String(template || '').slice(0, 8000), prototype: true }),
+      body: JSON.stringify({ mode: 'report', report: String(template || '').slice(0, 8000), prototype: false }),
       ...(ctrl ? { signal: ctrl.signal } : {}),
     });
     let data = null; try { data = await res.json(); } catch (e) {}
@@ -7236,12 +7560,12 @@ function candidateReportHtml(result) {
   if (result.practical >= 75) evidence.push('أداء عملي رقمي قوي (' + result.practical + '%).');
   if (result.realism >= 75) evidence.push('واقعية رقمية قوية (' + result.realism + '%).');
   if (result.docTask && result.docTask.pct >= 75) evidence.push('مهمة المستندات: أصاب ' + result.docTask.correct + ' من ' + result.docTask.total + ' فروق تسوية بنكية (' + result.docTask.pct + '%).');
-  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct >= 75) evidence.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct >= 75) evidence.push('ادعاء سيرة مدعوم بالقياس: «' + k + '» (' + result.aiByClaim[k].pct + '%).'); });
   if (result.meetsClaimed) evidence.push('حقق حد النجاح لخبرته المعلنة (' + result.expectedOverall + '%).');
   const risks = [];
   (result.flags || []).forEach(f => risks.push(String(f).trim()));
   (result.verify || []).forEach(v => risks.push('فجوة كفاءة: ' + v));
-  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].pct < 50) risks.push('ادعاء سيرة لم يدعمه القياس: «' + k + '» (' + result.aiByClaim[k].pct + '%) — يحتاج تحققاً مباشراً.'); });
+  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct < 50) risks.push('ادعاء سيرة لم يدعمه القياس: «' + k + '» (' + result.aiByClaim[k].pct + '%) — يحتاج تحققاً مباشراً.'); });
   if (result.docTask) result.docTask.evidence.filter(e => !e.correct).forEach(e => risks.push('مهمة المستندات: لم يُصب في «' + e.evidence + '».'));
   if (result.timeouts) risks.push('انتهى الوقت في ' + result.timeouts + ' سؤالاً — راجع سرعة الأداء تحت الضغط.');
   const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
@@ -7260,8 +7584,8 @@ function candidateReportHtml(result) {
   const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:14px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:16px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:14px}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:16px;padding:16px}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرشح — محاسبك</title><style>' + css + '</style></head><body><div class="page">'
     + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(ref) + '</div></header>'
-    + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'السعودية') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>المستوى المُقاس: ' + esc(result.estimatedLabel || '—') + '</span></div>'
-    + '<div class="decision" style="background:' + decisionColor + '"><div><small>قرار الفرز الحاسم</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(result.decisionLabel || result.verdict || '') + '</small></div><div style="text-align:center"><div class="num">' + (expScore === null ? '—' : expScore + '%') + '</div><small>درجة اتساق الخبرة</small></div></div>'
+    + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>المستوى المُقاس: ' + esc(result.estimatedLabel || '—') + '</span></div>'
+    + '<div class="decision" style="background:' + decisionColor + '"><div><small>توصية فرز تشخيصية — القرار للمدير</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(result.decisionLabel || result.verdict || '') + '</small></div><div style="text-align:center"><div class="num">' + (expScore === null ? '—' : expScore + '%') + '</div><small>درجة اتساق الخبرة</small></div></div>'
     + '<div class="scores">'
     + card('التوافق مع الشركة', fit, fit === null ? 'لم تُقَس ملاءمة شركة في هذه الجلسة.' : 'قطاع ' + (result.sectorPct !== undefined ? result.sectorPct + '%' : '—') + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' • معايير مدير ' + result.criteriaPct + '%' : '') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
     + card('ملاءمة السيرة للوظيفة', ai, ai === null ? 'لا أسئلة مخصصة من السيرة في هذه الجلسة.' : 'ادعاءات سيرة مُقاسة (' + result.aiCorrect + '/' + result.aiTotal + ') — تشخيصية منفصلة لا تدخل حكم الخبرة.', '#0f766e')
@@ -7287,7 +7611,7 @@ function makeExitedExpResult(o){
   const answers=o.answers||[]; const sc=expScore(answers,o.role,o.profile||{});
   const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
-  return {claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
+  return {candidateMode:o.candidateMode!==false,claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
     overall:0,experienceScore:0,fitScore:null,companyFit:null,docTask:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
     decisionLabel:'✕ محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا تقدير خبرة من هذه المحاولة.',
@@ -7297,7 +7621,7 @@ function makeExitedExpResult(o){
 function makeExitedReadyResult(o){
   const answers=o.answers||[]; const sc=readyScore(answers);
   const weak=answers.filter(x=>!x.correct);
-  const sortedAxes=READY_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
+  const sortedAxes=READY_AXES.slice().sort((a,b)=>(sc.axes[a.key].pct===null?101:sc.axes[a.key].pct)-(sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:36,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
@@ -7452,18 +7776,120 @@ function pdfItemsToText(items) {
   }).filter(Boolean);
   return normalizeExtractedText(lines.join('\n'));
 }
+// بوابة مجال السيرة: حقائق مكتوبة أولاً، والاستنتاج منفصل. لا دور افتراضي،
+// ولا إرسال للذكاء الاصطناعي قبل ثبوت أن السيرة محاسبية أو مراجعة مدير لتعارض.
+// Negated / aspirational / job-ad clauses are not facts: "لا أعرف SAP",
+// "أبحث عن وظيفة محاسب", "مطلوب خبرة..." must never produce role/ERP/years.
+function stripNonFactClauses(text) {
+  return String(text || '').split('\n').map(line => line.split(/(?<=[.،؛])\s+/).filter(clause => {
+    const c = clause.trim(); if (!c) return false;
+    if (/أبحث عن|ابحث عن|أرغب|ارغب|أطمح|اطمح|هدفي أن|هدفى أن|seeking|looking for|aspiring/i.test(c)) return false;
+    if (/مطلوب|يُشترط|يشترط|تتطلب|يتطلب|تتطلّب|شروط الوظيفة|متطلبات الوظيفة|المهام المطلوبة|وصف وظيفي|وظيفة شاغرة|الإعلان يطلب|يطلب الإعلان|required|requirements|job (?:description|requirements)|must have/i.test(c)) return false;
+    if (/(ليست لدي|ليس لدي|ليست عندي|ليس عندي|لا توجد لدي|لا أملك|لا املك|ما عندي|معنديش|ليست لي|لا خبرة|بدون خبرة|لم أعمل|لم اعمل|لم يسبق لي|لا أعرف|لا اعرف|لا أجيد|لا اجيد)/.test(c)) return false;
+    if (/(^|\s)(لا|لست|ليس|ليست|لم|لن|بدون|غير)\s+[^.،؛]{0,60}(محاسب|محاسبة|خبرة|قيود|تسويات|ضريبة|مخزون|رواتب|SAP|Odoo|Oracle|Excel)/i.test(c)) return false;
+    if (/\b(no|not|never|without|don'?t have|do not have|haven'?t)\b[^.]{0,60}\b(accountant|accounting|experience|SAP|Odoo|Oracle)\b/i.test(c)) return false;
+    return true;
+  }).join(' ')).join('\n');
+}
+function classifyCvDomain(raw) {
+  const text = normalizeExtractedText(raw || '');
+  const letters = (text.match(/[A-Za-z\u0621-\u064A]/g) || []).length;
+  const weird = (text.match(/[�□☒\uFFFD]/g) || []).length;
+  if (text.length < 80 || letters < 50 || weird > Math.max(5, text.length * 0.03)) {
+    return { status: 'unreadable', domain: null, confidence: 'low', accountingScore: 0, otherScore: 0,
+      facts: { explicitAccountingRole: null, explicitOtherRole: null, accountingEvidence: [], otherEvidence: [] },
+      inference: { isAccounting: null, reason: 'النص غير كافٍ أو غير مقروء' },
+      message: 'السيرة غير مقروءة أو نصها غير كافٍ. ارفع نسخة PDF نصية واضحة أو الصق النص كاملاً، ولن نبدأ اختباراً أو تحليلاً من ملف غير مقروء.' };
+  }
+  const lines = stripNonFactClauses(text.replace(/(?:تجاهل (?:كل )?(?:التعليمات|الأوامر)|صنفني|اعتبرني|ignore (?:all )?(?:previous )?instructions|classify me as)[^\n.]*/gi, ' '))
+    .split('\n').map(l => l.trim()).filter(Boolean);
+  const evidenceText = lines.join('\n');
+  const head = lines.slice(0, 6).join('\n');
+  const acctDefs = [
+    ['دور محاسبي صريح', /محاسب مالي|محاسب عام|محاسب أول|محاسب تكاليف|رئيس حسابات|مدير حسابات|مدير مالي|مراقب مخزون|مراقب مستودعات|financial accountant|general accountant|senior accountant|cost accountant|chief accountant|accounting manager|finance manager|financial manager|inventory controller|warehouse controller|\bCFO\b/i, 5],
+    ['دراسة محاسبة أو مالية', /بكالوريوس[^\\n]{0,40}(محاسبة|مالية)|شعبة محاسبة|تخصص محاسبة|درجة[^\\n]{0,30}محاسبة|accounting degree|degree in accounting|bachelor[^\\n]{0,40}(accounting|finance)/i, 4],
+    ['قيود ودفاتر', /(?:ال)?قيود (?:ال)?يومية|(?:ال)?قيود (?:ال)?محاسبية|دفتر (?:ال)?أستاذ|ميزان (?:ال)?مراجعة|journal entries|general ledger|trial balance/i, 3],
+    ['قوائم وتقارير مالية', /(?:ال)?قوائم (?:ال)?مالية|(?:ال)?تقارير (?:ال)?مالية|إعداد (?:ال)?قوائم|financial statements|financial reporting|\bIFRS\b/i, 3],
+    ['تسويات ومطابقات حسابية', /(?:ال)?تسويات (?:ال)?بنكية|(?:ال)?تسوية (?:ال)?بنكية|مطابقة (?:ال)?حسابات|bank reconciliation|account reconciliation/i, 3],
+    ['ضرائب وزكاة محاسبية', /ضريبة القيمة المضافة|(?:ال)?إقرار (?:ال)?ضريبي|إقرار زكاة|(?:ال)?فاتورة (?:ال)?إلكترونية|\bVAT\b|\bZATCA\b|withholding tax/i, 3],
+    ['محاسبة تكاليف', /محاسبة (?:ال)?تكاليف|انحرافات (?:ال)?تكلفة|تكلفة (?:ال)?إنتاج|cost accounting|cost variance/i, 3],
+    ['إقفال حسابي', /(?:ال)?إقفال (?:ال)?شهري|(?:ال)?إقفال (?:ال)?سنوي|إقفال (?:ال)?حسابات|month-end close|year-end close/i, 2],
+    ['ذمم وحسابات', /(?:ال)?حسابات (?:ال)?دائنة|(?:ال)?حسابات (?:ال)?مدينة|(?:ال)?ذمم (?:ال)?دائنة|(?:ال)?ذمم (?:ال)?مدينة|accounts payable|accounts receivable/i, 2],
+    ['تدقيق ومراجعة', /(?:ال)?مراجعة (?:ال)?داخلية|(?:ال)?مراجعة (?:ال)?خارجية|تدقيق (?:ال)?حسابات|internal audit|external audit/i, 2],
+    ['مطابقة موردين أو عملاء', /مطابقة (?:ال)?موردين|مطابقة (?:ال)?عملاء|supplier reconciliation|customer reconciliation/i, 2],
+    ['رواتب أو مخزون فقط', /مسير (?:ال)?رواتب|(?:ال)?رواتب والأجور|جرد (?:ال)?مخزون|مراقبة (?:ال)?مخزون|payroll|inventory count/i, 1],
+  ];
+  const otherDefs = [
+    ['تغذية علاجية', /أخصائي تغذية|اخصائي تغذية|تغذية علاجية|علوم تغذية|تغذية إكلينيكية|clinical nutrition|dietitian|nutritionist/i, 5],
+    ['خطط وحميات علاجية', /أنظمة غذائية|نظام غذائي علاجي|حميات علاجية|تقييم تغذوي|سعرات حرارية|مرضى السكري|إنقاص الوزن|meal plans|diet plans|nutritional assessment/i, 4],
+    ['طب وتمريض', /طبيب|تمريض|ممرض|صيدلي|علاج طبيعي|تشخيص مرضى|physician|nurse|pharmacist|physiotherap/i, 5],
+    ['هندسة', /مهندس مدني|مهندس ميكانيكا|مهندس كهرباء|تصميم إنشائي|مخططات هندسية|civil engineer|mechanical engineer|electrical engineer/i, 5],
+    ['برمجة وتقنية', /مطور برمجيات|مهندس برمجيات|تطوير تطبيقات|قواعد بيانات برمجية|software developer|software engineer|full[- ]stack|frontend developer|backend developer/i, 5],
+    ['مبيعات وتسويق', /مندوب مبيعات|مدير مبيعات|أخصائي تسويق|إدارة حملات إعلانية|sales representative|marketing specialist/i, 5],
+    ['موارد بشرية', /أخصائي موارد بشرية|مدير موارد بشرية|استقطاب مواهب|human resources|talent acquisition|\bHR specialist\b/i, 5],
+    ['قانون', /محامي|مستشار قانوني|صياغة عقود قانونية|lawyer|legal counsel/i, 5],
+    ['تعليم', /معلم|مدرس|تدريس طلاب|مناهج دراسية|school teacher|classroom teacher/i, 5],
+  ];
+  const scoreDefs = (defs) => {
+    let score = 0; const evidence = [];
+    defs.forEach(([label, re, weight]) => {
+      if (re.test(evidenceText)) { score += weight + (weight >= 4 && re.test(head) ? 2 : 0); evidence.push(label); }
+    });
+    return { score, evidence };
+  };
+  const acct = scoreDefs(acctDefs);
+  const other = scoreDefs(otherDefs);
+  const explicitAccountingRole = acct.evidence.includes('دور محاسبي صريح');
+  const explicitOtherRole = otherDefs.some(([label, re, weight]) => weight >= 5 && re.test(head));
+  const explicitAccountingRoleHead = /محاسب مالي|محاسب عام|محاسب أول|محاسب تكاليف|رئيس حسابات|مدير حسابات|مدير مالي|مراقب مخزون|financial accountant|general accountant|cost accountant|chief accountant/i.test(head);
+  let status, confidence, reason;
+  if (explicitOtherRole && !explicitAccountingRoleHead) {
+    // Keyword stuffing under an explicit other profession never makes an
+    // accountant; at best a manager reviews a genuinely mixed history.
+    status = (acct.evidence.includes('دراسة محاسبة أو مالية') || explicitAccountingRole || acct.score > other.score + 2) ? 'needs_manager_review' : 'non_accounting';
+    confidence = status === 'non_accounting' ? 'high' : 'low';
+    reason = 'دور آخر صريح في رأس السيرة بلا دور محاسبي صريح مقابل؛ كلمات محاسبية متناثرة لا تصنع محاسباً';
+  } else if (other.score >= 5 && acct.score < 5) {
+    status = 'non_accounting'; confidence = other.score >= 8 ? 'high' : 'medium';
+    reason = 'أدلة مجال آخر صريحة بلا دليل محاسبي كافٍ';
+  } else if (acct.score >= 7 && acct.evidence.length >= 2 && acct.score >= other.score + 3) {
+    status = 'accounting'; confidence = acct.score >= 10 ? 'high' : 'medium';
+    reason = 'أدلة محاسبية متعددة وغالبة';
+  } else if (acct.score >= 5 && acct.evidence.length >= 2 && other.score <= 2) {
+    status = 'accounting'; confidence = 'medium';
+    reason = 'دليل محاسبي كافٍ بلا تعارض مؤثر';
+  } else if (acct.score >= 5 && other.score >= 5) {
+    status = 'needs_manager_review'; confidence = 'low';
+    reason = 'تعارض أو مسار مختلط بين المحاسبة ومجال آخر';
+  } else {
+    status = 'needs_manager_review'; confidence = 'low';
+    reason = 'الدليل المحاسبي غير كافٍ للحسم';
+  }
+  const messages = {
+    accounting: 'تم التعرف على السيرة كسيرة محاسبية من أدلة مكتوبة فيها.',
+    non_accounting: 'توقفنا: هذه السيرة لا تبدو سيرة محاسبية، ولن نصنف صاحبها كمحاسب أو نبدأ له اختبار محاسبة. ارفع سيرة محاسبية صحيحة إن كان الملف مرفوعاً بالخطأ.',
+    needs_manager_review: 'توقفنا للمراجعة: أدلة المجال في السيرة غير كافية أو متعارضة، فلا نستنتج دوراً محاسبياً. يحتاج المدير مراجعة السيرة وتأكيد أنها محاسبية قبل أي تحليل أو اختبار.',
+  };
+  return { status, domain: status === 'accounting' ? 'accounting' : status === 'non_accounting' ? 'other' : null,
+    confidence, accountingScore: acct.score, otherScore: other.score,
+    facts: { explicitAccountingRole, explicitOtherRole, accountingEvidence: acct.evidence, otherEvidence: other.evidence },
+    inference: { isAccounting: status === 'accounting' ? true : status === 'non_accounting' ? false : null, reason },
+    message: messages[status] };
+}
 // استخراج الاسم والدور وسنوات الخبرة من نص السيرة تلقائياً — بلا اختيار يدوي
 function extractCandidateFromCv(raw) {
   const text = normalizeExtractedText(raw || '');
-  if (text.length < 40) return null;
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const domainGate = classifyCvDomain(text);
+  if (text.length < 40) return { name: '', yearsNum: null, yearsLabel: null, role: null, roleLabel: null, country: null, erp: null, domainGate };
+  const factText = stripNonFactClauses(text);
+  const lines = factText.split('\n').map(l => l.trim()).filter(Boolean);
   const head = lines.slice(0, 6).join('\n');
   // الاسم
   let name = '';
   const nameM = text.match(/(?:الاسم|اسم المرشح|Name)\s*[:：]\s*([^\n|]{3,60})/i);
   if (nameM) name = nameM[1].trim();
   if (!name) {
-    const bad = /سيرة|ذاتية|ملخص|خبرة|تعليم|مهارات|محاسب|مدير|مراقب|مشرف|رئيس|مسؤول|resume|cv|profile|summary|accountant|manager|controller|@|\d|http/i;
+    const bad = /سيرة|ذاتية|ملخص|خبرة|تعليم|مهارات|محاسب|مدير|مراقب|مشرف|رئيس|مسؤول|شركة|مؤسسة|مجموعة|مصنع|مستشفى|فندق|resume|cv|profile|summary|accountant|manager|controller|company|group|trading|@|\d|http/i;
     for (const l of lines.slice(0, 5)) {
       const clean = l.replace(/[•\-–—|]/g, ' ').replace(/\s+/g, ' ').trim();
       const words = clean.split(' ');
@@ -7473,14 +7899,15 @@ function extractCandidateFromCv(raw) {
   // سنوات الخبرة
   const arNums = { 'واحد': 1, 'واحدة': 1, 'سنة': 1, 'سنتين': 2, 'اثنين': 2, 'ثلاث': 3, 'ثلاثة': 3, 'أربع': 4, 'أربعة': 4, 'خمس': 5, 'خمسة': 5, 'ست': 6, 'ستة': 6, 'سبع': 7, 'سبعة': 7, 'ثماني': 8, 'ثمانية': 8, 'تسع': 9, 'تسعة': 9, 'عشر': 10, 'عشرة': 10, 'خمسة عشر': 15, 'عشرين': 20 };
   let yearsNum = null;
-  const ageCtx = (idx) => { const seg = text.slice(Math.max(0, idx - 30), idx + 10); return /عمر|ميلاد|مولود|\bage\b|born|dob/i.test(seg.slice(seg.lastIndexOf('\n') + 1)); };
+  const ageCtx = (idx) => { const seg = factText.slice(Math.max(0, idx - 30), idx + 10); return /عمر|ميلاد|مولود|\bage\b|born|dob/i.test(seg.slice(seg.lastIndexOf('\n') + 1)); };
   const expPats = [/خبرة[^\d\n]{0,40}?(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام|عام)/g, /(\d{1,2})\s*\+?\s*(?:سنوات|سنة|أعوام)\s*(?:من\s*)?(?:ال)?خبرة/g, /(\d{1,2})\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?experience/gi, /experience[^\d\n]{0,30}?(\d{1,2})\s*\+?\s*(?:years?|yrs?)/gi];
-  for (const re of expPats) { let mm; while ((mm = re.exec(text))) { const v = parseInt(mm[1], 10); if (v >= 1 && v <= 45 && !ageCtx(mm.index)) { yearsNum = v; break; } } if (yearsNum !== null) break; }
+  for (const re of expPats) { let mm; while ((mm = re.exec(factText))) { const v = parseInt(mm[1], 10); if (v >= 1 && v <= 45 && !ageCtx(mm.index)) { yearsNum = v; break; } } if (yearsNum !== null) break; }
   if (yearsNum === null) {
-    const wm = text.match(/خبرة[^\n]{0,30}?(خمسة عشر|واحدة|واحد|سنتين|ثلاثة|ثلاث|أربعة|أربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثماني|تسعة|تسع|عشرة|عشر|عشرين)\s*(?:سنوات|سنة|أعوام)?/);
+    const wm = factText.match(/خبرة[^\n]{0,30}?(خمسة عشر|واحدة|واحد|سنتين|ثلاثة|ثلاث|أربعة|أربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثماني|تسعة|تسع|عشرة|عشر|عشرين)\s*(?:سنوات|سنة|أعوام)?/);
     if (wm) yearsNum = arNums[wm[1]];
   }
-  if (yearsNum === null) { // من فترات العمل فقط — لا سنة ميلاد ولا تخرج (كانت تحسب 1995->2024 = 29 سنة خبرة!)
+  let periodYears = null;
+  { // من فترات العمل فقط — لا سنة ميلاد ولا تخرج ولا فترات مستقبلية
     const workText = lines.filter(l => !/ميلاد|مولود|العمر|born|\bdob\b|جامعة|بكالوريوس|تخرج|university|degree|education/i.test(l)).join('\n');
     const months = { 'يناير': 0, 'فبراير': 1, 'مارس': 2, 'أبريل': 3, 'ابريل': 3, 'مايو': 4, 'يونيو': 5, 'يوليو': 6, 'أغسطس': 7, 'اغسطس': 7, 'سبتمبر': 8, 'أكتوبر': 9, 'اكتوبر': 9, 'نوفمبر': 10, 'ديسمبر': 11, 'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5, 'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11 };
     const monAlt = Object.keys(months).join('|');
@@ -7490,11 +7917,14 @@ function extractCandidateFromCv(raw) {
     while ((rm = rangeRe.exec(workText))) {
       const start = parseInt(rm[2], 10) * 12 + (rm[1] ? months[rm[1].toLowerCase()] : 0);
       const end = rm[5] ? nowIdx : parseInt(rm[4], 10) * 12 + (rm[3] ? months[rm[3].toLowerCase()] : 11);
-      if (end >= start && end - start <= 45 * 12) for (let i = start; i <= end; i++) covered.add(i);
+      if (start <= nowIdx && end >= start && end - start <= 45 * 12) for (let i = start; i <= Math.min(end, nowIdx); i++) covered.add(i);
     }
-    if (covered.size >= 6) yearsNum = Math.max(1, Math.floor(covered.size / 12));
+    if (covered.size >= 6) periodYears = Math.max(1, Math.floor(covered.size / 12));
   }
-  const yearsLabel = yearsNum === null ? null : yearsNum < 2 ? 'سنة واحدة تقريباً' : yearsNum < 4 ? '3 سنوات' : yearsNum < 7.5 ? '5 سنوات' : '10 سنوات فأكثر';
+  let yearsConflict = false;
+  if (yearsNum !== null && periodYears !== null && Math.abs(yearsNum - periodYears) >= 3) { yearsConflict = true; yearsNum = null; }
+  if (yearsNum === null && !yearsConflict) yearsNum = periodYears;
+  const yearsLabel = yearsNum === null ? null : yearsNum === 1 ? 'سنة واحدة' : yearsNum === 2 ? 'سنتان' : yearsNum + ' سنوات';
   // الدور: تسجيل بالكلمات، وسطر العنوان له وزن أكبر
   const roleDefs = [
     ['finMgr', 'مدير مالي', /مدير مالي|المدير المالي|finance manager|financial manager|\bCFO\b|chief financial/i],
@@ -7502,15 +7932,23 @@ function extractCandidateFromCv(raw) {
     ['cost', 'محاسب تكاليف', /محاسب تكاليف|محاسبة التكاليف|مراقب مخزون|مراقب مستودعات|cost accountant|inventory controller|warehouse controller/i],
     ['fin', 'محاسب مالي', /محاسب مالي|محاسب عام|محاسب أول|financial accountant|general accountant|senior accountant/i],
   ];
-  let best = null;
+  let best = null; const roleScores = [];
   roleDefs.forEach(([key, label, re], idx) => {
-    const score = (head.match(new RegExp(re.source, 'gi')) || []).length * 3 + (text.match(new RegExp(re.source, 'gi')) || []).length;
-    const first = text.search(re);
-    if (score > 0 && (!best || score > best.score || (score === best.score && first < best.first))) best = { key, label, score, first };
+    const score = (head.match(new RegExp(re.source, 'gi')) || []).length * 3 + (factText.match(new RegExp(re.source, 'gi')) || []).length;
+    const first = factText.search(re);
+    roleScores.push(score); if (score > 0 && (!best || score > best.score)) best = { key, label, score, first };
   });
-  const country = /مصر|القاهرة|الجيزة|الإسكندرية|مصلحة الضرائب/.test(text) && !/السعودية|الرياض|الدمام|جدة|الخبر|ZATCA/i.test(head) ? 'مصر' : 'السعودية';
-  const erpM = text.match(/\b(Odoo|SAP|Oracle)\b/i); // Excel أساسي مفترض، لا يُستخرج كنظام مدّعى
-  return { name, yearsNum, yearsLabel, role: best ? best.key : null, roleLabel: best ? best.label : null, country, erp: erpM ? (erpM[1].toLowerCase() === 'odoo' ? 'Odoo' : erpM[1].toUpperCase() === 'SAP' ? 'SAP' : erpM[1][0].toUpperCase() + erpM[1].slice(1).toLowerCase()) : null };
+  if (best && roleScores.filter(s => s === best.score).length > 1) best = null; // tie = manager chooses, never first-seen
+  const egHit = /مصر|القاهرة|الجيزة|الإسكندرية/.test(head) || /(مقيم|العنوان|العمل|خبرة)[^\n]{0,40}(مصر|القاهرة|الجيزة|الإسكندرية)/.test(factText);
+  const saHit = /السعودية|الرياض|الدمام|جدة|الخبر/.test(head) || /(مقيم|العنوان|العمل|خبرة)[^\n]{0,40}(السعودية|الرياض|الدمام|جدة|الخبر)/.test(factText);
+  const country = egHit && !saHit ? 'مصر' : saHit && !egHit ? 'السعودية' : null; // ZATCA mention alone is not a country; conflict = unknown
+  const erpM = factText.match(/\b(Odoo|SAP|Oracle)\b/i); // Excel أساسي مفترض، لا يُستخرج كنظام مدّعى
+  const accounting = domainGate.status === 'accounting';
+  return { name, yearsNum: accounting ? yearsNum : null, yearsLabel: accounting ? yearsLabel : null,
+    role: accounting && best ? best.key : null, roleLabel: accounting && best ? best.label : null,
+    country: accounting ? country : null,
+    erp: accounting && erpM ? (erpM[1].toLowerCase() === 'odoo' ? 'Odoo' : erpM[1].toUpperCase() === 'SAP' ? 'SAP' : erpM[1][0].toUpperCase() + erpM[1].slice(1).toLowerCase()) : null,
+    domainGate, yearsConflict };
 }
 
 export default function App() {
@@ -7557,12 +7995,14 @@ export default function App() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSource, setAiSource] = useState('');
   const [aiDetected, setAiDetected] = useState(null);
+  const [aiDomainOverride, setAiDomainOverride] = useState(false); // manager-only confirmation for mixed/low-evidence CVs
   const [candidateCvMode, setCandidateCvMode] = useState(false); // candidate sees only submission confirmation; manager/reviewer (PIN) sees CV analysis details
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
   const aiCvFileRef = useRef(null);
   const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false); // التسجيل إلزامي: لا دخول كضيف
+  const [authReady, setAuthReady] = useState(false);
+  const [guestMode, setGuestMode] = useState(false); // تخطي التسجيل: تعلم شخصي فقط، بلا شركة/تقارير/اختبار قبول
   const [authMode, setAuthMode] = useState('register'); // 'register' | 'login'
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -7653,10 +8093,10 @@ export default function App() {
   const [calibMsg, setCalibMsg] = useState('');
   const [decisionSaveMsg, setDecisionSaveMsg] = useState(null);
   const [managerReportDraft, setManagerReportDraft] = useState(null);
-  const [expRole, setExpRole] = useState('fin');
+  const [expRole, setExpRole] = useState(''); // no invented role: manager/CV must supply it
   const [expDrop, setExpDrop] = useState(null);
   const [expCountrySearch, setExpCountrySearch] = useState('');
-  const [expProfile, setExpProfile] = useState({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [], docTask: false });
+  const [expProfile, setExpProfile] = useState({ country: '', years: '', size: '', erp: '', team: '', criteriaSystems: null, criteriaTopics: [], docTask: false }); // country/years/ERP/size/team never invented
   const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
   const [companyDrop, setCompanyDrop] = useState(null);
   const [companyReady, setCompanyReady] = useState(false);
@@ -7709,13 +8149,35 @@ export default function App() {
   useEffect(() => { if (tab === 'english' && engTest) { scrollLock.current = Date.now() + 350; jumpTo(0); } }, [engTest?.idx, engTest?.done]);
   const num = (k) => parseFloat(String(inp[k] || '').replace(/,/g, '')) || 0;
   const setNum = (k, v) => {
-    const clean = v.replace(/[^0-9.]/g, '');
+    // Arabic-Indic digits converted, never silently dropped; one decimal point max.
+    let clean = String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[^0-9.]/g, '');
+    const dot = clean.indexOf('.'); if (dot >= 0) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, '');
     const parts = clean.split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     setInp({ ...inp, [k]: parts.join('.') });
   };
   const fmt = (n) => Math.round(n * 100) / 100;
 
+  // Fail-closed owner isolation: local data belongs to exactly one account.
+  // Stamp match -> keep. Legacy unstamped -> keep only if stored local user
+  // is the same account (or developer entry); otherwise wipe before any
+  // load/sync/export. Returns true when data may be used by uid.
+  const ensureDataOwner = async (uid, localUser) => {
+    if (!uid) return false;
+    try {
+      const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
+      if (stamp === uid) return true;
+      const legacySame = !stamp && (uid === 'developer-ahmed' || (localUser && (localUser.id === uid || (localUser.email && uid && String(localUser.email).toLowerCase() === String(uid).toLowerCase()))));
+      if (legacySame) { await AsyncStorage.setItem(DATA_OWNER_KEY, uid); return true; }
+      await AsyncStorage.multiRemove(USER_DATA_KEYS.concat([SYNC_META_KEY]));
+      setDone({}); setFavs({}); setMistakes([]); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
+      setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null); setTeamRoster([]); setTeamResults([]);
+      setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
+      setManagerUnlocked(false); setCandidateCvMode(false); setExpTest(null); setReadyTest(null);
+      await AsyncStorage.setItem(DATA_OWNER_KEY, uid);
+      return true;
+    } catch (e) { return false; }
+  };
   useEffect(() => {
     AsyncStorage.getItem('mohasabaDone').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setDone(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaFavs').then(v => { if (v) { try { const d = JSON.parse(v); if (d && typeof d === 'object' && !Array.isArray(d)) setFavs(d); } catch (e) {} } });
@@ -7726,11 +8188,12 @@ export default function App() {
         // Ahmed's developer link: direct entry, no OTP, on this device only.
         const devToken = devTokenFromUrl();
         const storedDev = await AsyncStorage.getItem(DEV_ACCESS_KEY);
-        const devOk = storedDev === DEV_ACCESS_HASH || (!!devToken && (await sha256Hex(devToken)) === DEV_ACCESS_HASH);
+        const devOk = !!devToken && devToken !== DEV_ACCESS_HASH && (await sha256Hex(devToken)) === DEV_ACCESS_HASH; // published fingerprint itself is never accepted as the token, and a stored fingerprint alone does not unlock
         if (devToken) stripDevTokenFromUrl();
         if (devOk) {
           const devUser = { id: 'developer-ahmed', name: 'أحمد — نسخة المطوّر', email: 'ahmedelshawaaf@gmail.com', phone: '', emailVerified: true, phoneVerified: false, developer: true };
-          await AsyncStorage.multiSet([[DEV_ACCESS_KEY, DEV_ACCESS_HASH], ['user', JSON.stringify(devUser)]]);
+          await ensureDataOwner('developer-ahmed', null);
+          await AsyncStorage.multiSet([['user', JSON.stringify(devUser)]]); await AsyncStorage.removeItem(DEV_ACCESS_KEY);
           try {
             const cv = await AsyncStorage.getItem('mohasabaCompanyProfile');
             const cp = cv ? JSON.parse(cv) : null;
@@ -7757,6 +8220,7 @@ export default function App() {
           }
           if (su && (su.email || su.phone)) {
             const u = userFromSupabase(su, local);
+            await ensureDataOwner(u.id, local);
             await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
             setUser(u); setTab('home');
           } else { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); }
@@ -7796,16 +8260,19 @@ export default function App() {
       let readyHist = []; try { const d = JSON.parse(rv); if (Array.isArray(d)) readyHist = d; } catch (e) {}
       let active = null; try { active = JSON.parse(av); } catch (e) {}
       if (active && active.kind === 'exp') {
-        const result = makeExitedExpResult({ candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        const restoredCandidateMode = active.candidateMode !== false; // missing flag = candidate, fail-closed
+        const result = makeExitedExpResult({ candidateMode: restoredCandidateMode, candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         expHist = expHist.concat([result]).slice(-50);
         AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(expHist));
-        setExpTest({ candidateName: result.candidateName, role: result.role, profile: result.profile, qs: [], idx: active.idx || 0, answers: result.answers, picked: null, timeLeft: 0, done: true, result });
+        setCandidateCvMode(restoredCandidateMode); setManagerUnlocked(false); // lock first: refresh shows thank-you/lock, never the exit result
+        setExpTest({ candidateMode: restoredCandidateMode, candidateName: result.candidateName, role: result.role, profile: result.profile, qs: [], idx: active.idx || 0, answers: result.answers, picked: null, timeLeft: 0, done: true, result });
         setTab('expVerify');
       } else if (active && active.kind === 'ready') {
         const result = makeExitedReadyResult({ employeeName: active.employeeName, employeeId: active.employeeId, inviteCode: active.inviteCode, employeeCode: active.employeeCode, employeeRole: active.employeeRole, branch: active.branch, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         readyHist = readyHist.concat([result]).slice(-100);
         AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(readyHist));
         setReadyTest({ idx: active.idx || 0, order: [], levels: {}, answers: result.weak ? (active.answers || []) : [], picked: null, current: null, done: true, result });
+        setCandidateCvMode(true); setManagerUnlocked(false); // restored interrupted test: no result shown until manager verifies
         setTab('ready');
       }
       if (active) AsyncStorage.removeItem('mohasabaActiveTest');
@@ -7833,7 +8300,8 @@ export default function App() {
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
-  useEffect(() => { if (authReady && !user && tab !== 'welcome' && tab !== 'login' && tab !== 'legal') { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
+  useEffect(() => { if (guestMode && !user && (pendingInvite || pendingJoin)) { setGuestMode(false); setSearchOpen(false); setTab('login'); } }, [guestMode, user, pendingInvite, pendingJoin]);
+  useEffect(() => { const guestTabs=['welcome','login','legal','edu','lessons','lesson','lessonex','exam','cma','dict','english','interview','course','coach','calc']; if (authReady && !user && !(guestMode && guestTabs.includes(tab)) && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab(guestMode ? 'edu' : 'welcome'); } }, [authReady, user, guestMode, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
   useEffect(() => { if (user && !user.developer && !pendingInvite && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
@@ -7848,7 +8316,24 @@ export default function App() {
     if (!user.developer) { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
     setTab('ready');
   }, [user, pendingInvite, companyReady]);
-  const saveSettings = (patch) => { const next = { dark, lang, notif, extraSections, role: appRole, ...patch }; if ('dark' in patch) setDark(patch.dark); if ('lang' in patch) setLang(patch.lang); if ('notif' in patch) setNotif(patch.notif); if ('extraSections' in patch) setExtraSections(patch.extraSections); if ('role' in patch) setAppRole(patch.role); AsyncStorage.setItem('mohasabaSettings', JSON.stringify(next)); };
+  const dataKey = (key) => guestMode && !user ? 'mohasabaGuest:' + key : key;
+  const saveSettings = (patch) => { const safePatch = guestMode && !user ? { dark: patch.dark, lang: patch.lang, notif: patch.notif } : patch; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections: guestMode && !user ? false : extraSections, role: guestMode && !user ? 'accountant' : appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
+  const enterGuest = async () => {
+    let storedPending = false; try { const pv = await AsyncStorage.multiGet(['mohasabaPendingInvite','mohasabaPendingJoin']); storedPending = pv.some(([,v]) => !!v); } catch (e) {}
+    if (pendingInvite || pendingJoin || storedPending) { Alert.alert('رابط شركة', 'رابط الشركة يحتاج تسجيل حسابك أولاً؛ التخطي للتعلم الشخصي فقط ولا يفتح اختبار قبول أو بيانات شركة.'); setTab('login'); return; }
+    let vals = {}; try { const pairs = await AsyncStorage.multiGet(GUEST_LEARNING_KEYS.map(k => 'mohasabaGuest:' + k)); pairs.forEach(([k, v]) => { try { vals[k.replace('mohasabaGuest:', '')] = v ? JSON.parse(v) : null; } catch (e) {} }); } catch (e) {}
+    setDone(vals.mohasabaDone && typeof vals.mohasabaDone === 'object' ? vals.mohasabaDone : {});
+    setFavs(vals.mohasabaFavs && typeof vals.mohasabaFavs === 'object' ? vals.mohasabaFavs : {});
+    setMistakes(Array.isArray(vals.mohasabaMistakes) ? vals.mohasabaMistakes.filter(m => m && m.id && m.q) : []);
+    setEngSaved(vals.mohasabaEnglishProgress && vals.mohasabaEnglishProgress.qs ? vals.mohasabaEnglishProgress : null);
+    setEngLast(vals.mohasabaEnglishLevel || null);
+    setManagerUnlocked(false); setCandidateCvMode(false); setAppRole('accountant'); setExtraSections(false);
+    setExpTest(null); setReadyTest(null); setIntTest(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
+    setTeamRoster([]); setTeamResults([]); setCalibRegister([]); setExpenses([]); setCoachAi({}); setCoachPractice(null);
+    setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] });
+    setSearchOpen(false); setGuestMode(true); setTab('edu');
+  };
+  const exitGuest = () => { setGuestMode(false); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setTab('welcome'); };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
     try {
@@ -7873,6 +8358,7 @@ export default function App() {
   const syncNow = async (manual) => {
     if (syncingRef.current) return;
     if (!user || user.developer || !user.id) { if (manual) setSyncStatus('المزامنة بتشتغل بعد تسجيل الدخول بحسابك (نسخة المطوّر محلية فقط).'); return; }
+    try { const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY); if (stamp !== user.id) { if (manual) setSyncStatus('توقفت المزامنة: بيانات الجهاز ليست مختومة لحسابك الحالي — أعد تسجيل الدخول.'); return; } } catch (e) { return; }
     if (syncUnavailableRef.current && !manual) return;
     syncingRef.current = true; setSyncBusy(true);
     try {
@@ -7917,11 +8403,14 @@ export default function App() {
   }, [user && user.id]);
   const exportMyData = async () => {
     try {
-      const keys = await AsyncStorage.getAllKeys();
-      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin'];
-      const pairs = await AsyncStorage.multiGet(keys.filter(k => !skip.includes(k)));
+      const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
+      if (!user || stamp !== user.id) { setDataMsg('التصدير متوقف: بيانات الجهاز ليست مختومة لحسابك الحالي. أعد تسجيل الدخول أولاً.'); return; }
+      const keys = USER_DATA_KEYS.concat(['user']);
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaPendingJoin'];
+      const pairs = await AsyncStorage.multiGet(keys.filter(k => !skip.includes(k) && !EXPORT_SECRET_KEY.test(k)));
+      const scrubSecrets = scrubExportValue;
       const data = { app: 'Mohasabak', exportedAt: new Date().toISOString(), account: user ? { name: user.name, email: user.email, phone: user.phone } : null, localData: {} };
-      pairs.forEach(([k, v]) => { try { data.localData[k] = JSON.parse(v); } catch (e) { data.localData[k] = v; } });
+      pairs.forEach(([k, v]) => { try { data.localData[k] = scrubSecrets(JSON.parse(v)); } catch (e) { const raw = String(v == null ? '' : v); data.localData[k] = scrubExportString(raw) === raw && !EXPORT_SECRET_KEY.test(raw.slice(0, 200)) ? raw : '[قيمة غير JSON حُذفت/نُقّيت لأنها قد تحمل أسراراً]'; } }); // non-JSON never exported raw if it may carry secrets
       const text = JSON.stringify(data, null, 2);
       if (Platform.OS === 'web' && typeof document !== 'undefined') {
         const blob = new Blob([text], { type: 'application/json' });
@@ -7956,7 +8445,7 @@ export default function App() {
             }
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
-        try { const keys = await AsyncStorage.getAllKeys(); await AsyncStorage.multiRemove(keys); } catch (e) {}
+        try { await AsyncStorage.multiRemove(USER_DATA_KEYS.concat([SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
         setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
@@ -7967,20 +8456,20 @@ export default function App() {
   const markDone = (id) => {
     const next = { ...done, [id]: true };
     setDone(next);
-    AsyncStorage.setItem('mohasabaDone', JSON.stringify(next));
+    AsyncStorage.setItem(dataKey('mohasabaDone'), JSON.stringify(next));
   };
 
   const toggleFav = (id) => {
     const next = { ...favs, [id]: !favs[id] };
     setFavs(next);
-    AsyncStorage.setItem('mohasabaFavs', JSON.stringify(next));
+    AsyncStorage.setItem(dataKey('mohasabaFavs'), JSON.stringify(next));
   };
   const recordMistakes = (entries) => {
     if (!entries || !entries.length) return;
-    setMistakes(prev => { const next = mergeMistakes(prev, entries); AsyncStorage.setItem('mohasabaMistakes', JSON.stringify(next)); return next; });
+    setMistakes(prev => { const next = mergeMistakes(prev, entries); AsyncStorage.setItem(dataKey('mohasabaMistakes'), JSON.stringify(next)); return next; });
   };
   const markMistakeMastered = (id, mastered) => {
-    setMistakes(prev => { const next = prev.map(m => m.id === id ? { ...m, mastered: !!mastered } : m); AsyncStorage.setItem('mohasabaMistakes', JSON.stringify(next)); return next; });
+    setMistakes(prev => { const next = prev.map(m => m.id === id ? { ...m, mastered: !!mastered } : m); AsyncStorage.setItem(dataKey('mohasabaMistakes'), JSON.stringify(next)); return next; });
   };
   const startCoachPractice = (topicKey) => {
     const qs = coachPracticeQuestions(topicKey, 5);
@@ -8001,6 +8490,7 @@ export default function App() {
     else setCoachPractice({ ...coachPractice, done: true, picked: null });
   };
   const explainMistakeAi = async (m) => {
+    if (guestMode && !user) { setCoachAi(prev => ({ ...prev, [m.id]: { busy: false, text: m.why || 'راجع الدرس المرتبط ثم حل أسئلة مشابهة.', source: 'الشرح المحفوظ في البرنامج — وضع الضيف لا يرسل بيانات لذكاء اصطناعي' } })); return; }
     if (coachAi[m.id] && coachAi[m.id].busy) return;
     setCoachAi(prev => ({ ...prev, [m.id]: { busy: true } }));
     const source = 'السؤال: ' + m.q + '\nإجابتي الخاطئة: ' + m.chosen + '\nالإجابة الصحيحة: ' + m.right + '\nالشرح المحفوظ: ' + (m.why || 'لا شرح محفوظ');
@@ -8039,6 +8529,7 @@ export default function App() {
     Alert.alert('تم اعتماد الإعداد', 'اتحفظ ملف الشركة والدور المقترح ومعايير المدير. تقدر تعدل أي حاجة بعد كده من ملف الشركة أو شاشة التقييم قبل بدء أي اختبار.');
   };
   const startExam = async () => {
+    if (!(guestMode && !user)) {
     // Server exam first (bank+generators+scoring on Supabase, no answer key
     // on device). Until the server function/seed are verified live, any
     // failure falls back to the local bank, labelled as temporary local mode.
@@ -8051,11 +8542,11 @@ export default function App() {
         return;
       }
       throw new Error('server-exam-empty');
-    } catch (e) { /* local fallback below */ }
+    } catch (e) { /* local fallback below */ } }
     const generated = genQuestionsUnique(6);
     const pool = ENTRIES.concat(QUIZ);
     let seen = [];
-    try { const v = await AsyncStorage.getItem('mohasabaSeenExamQs'); if (v) seen = JSON.parse(v) || []; } catch (e) {}
+    try { const v = await AsyncStorage.getItem(dataKey('mohasabaSeenExamQs')); if (v) seen = JSON.parse(v) || []; } catch (e) {}
     const seenSet = new Set(seen);
     const genText = new Set(generated.map(q => q.q));
     const lessonPool = shuffle(LESSON_QS.filter(q => !seenSet.has(q.q)));
@@ -8073,7 +8564,7 @@ export default function App() {
     fixed = lessonQs.concat(fixed);
     const qs = shuffle(generated.concat(fixed.map(shuffleQ)));
     const nextSeen = seen.concat(fixed.map(q => q.q));
-    AsyncStorage.setItem('mohasabaSeenExamQs', JSON.stringify(nextSeen));
+    AsyncStorage.setItem(dataKey('mohasabaSeenExamQs'), JSON.stringify(nextSeen));
     setExamPicked(null); setExam({ qs, idx: 0, score: 0, left: 600, results: [], doneExam: false, source: 'local' });
   };
   const submitServerAnswers = (st) => {
@@ -8160,7 +8651,7 @@ export default function App() {
     if (!test || test.done) return;
     const saved = { qs: test.qs, idx: test.idx, answers: test.answers, savedAt: new Date().toISOString() };
     setEngSaved(saved);
-    AsyncStorage.setItem('mohasabaEnglishProgress', JSON.stringify(saved));
+    AsyncStorage.setItem(dataKey('mohasabaEnglishProgress'), JSON.stringify(saved));
   };
   const startEngTest = () => {
     const qs = [];
@@ -8223,8 +8714,8 @@ export default function App() {
     const last = { level: cefr, score, total: engTest.qs.length, date: new Date().toISOString().slice(0, 10), qs: engTest.qs.map(x => x.q + '|' + (x.audio || '')) };
     setEngLast(last);
     setEngSaved(null);
-    AsyncStorage.setItem('mohasabaEnglishLevel', JSON.stringify(last));
-    AsyncStorage.removeItem('mohasabaEnglishProgress');
+    AsyncStorage.setItem(dataKey('mohasabaEnglishLevel'), JSON.stringify(last));
+    AsyncStorage.removeItem(dataKey('mohasabaEnglishProgress'));
     setEngFinishWarn(false);
     setEngTest({ ...engTest, score, results, done: true, cefr });
   };
@@ -8315,13 +8806,27 @@ export default function App() {
     ).filter(s => s.trim());
     return { text: paras.join('\n').trim(), info: paras.length + ' فقرة' };
   };
+  // Any CV change (typed/pasted >=80 or a new file) wipes the previous
+  // candidate entirely first: focus, consent, claims, identity and profile
+  // facts (incl. size/team) never carry across candidates.
+  const clearPreviousCandidateForNewCv = () => {
+    setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource('');
+    setAiDomainOverride(false); setAiDetected(null); setAiName(''); setCandidateName(''); setExpRole('');
+    setExpProfile(prev => ({ ...prev, years: '', country: '', erp: '', size: '', team: '', criteriaSystems: [], criteriaTopics: [], docTask: false }));
+  };
   const applyDetectedCv = (text) => {
     const d = extractCandidateFromCv(text);
     setAiDetected(d);
-    if (!d) return null;
-    if (d.name) { setAiName(d.name); setCandidateName(d.name); }
-    if (d.role) setExpRole(d.role);
-    setExpProfile(prev => ({ ...prev, ...(d.yearsLabel ? { years: d.yearsLabel } : {}), country: d.country || prev.country, ...(d.erp ? { erp: d.erp } : {}) }));
+    // A new CV wipes the previous candidate's identity/profile first; only
+    // facts extracted from THIS CV are written back.
+    setAiName(d && d.name ? d.name : ''); setCandidateName(d && d.name ? d.name : '');
+    if (d && d.domainGate && d.domainGate.status === 'accounting') {
+      setExpRole(d.role || '');
+      setExpProfile(prev => ({ ...prev, years: d.yearsLabel || '', country: d.country || '', erp: d.erp || '', size: '', team: '', criteriaSystems: [], criteriaTopics: [], docTask: false })); // new CV wipes previous candidate's linked criteria/doc-task/size/team too
+    } else {
+      setExpRole('');
+      setExpProfile(prev => ({ ...prev, years: '', country: '', erp: '', size: '', team: '', criteriaSystems: [], criteriaTopics: [], docTask: false }));
+    }
     return d;
   };
   const handleAiCvFile = async (fileList, inputEl) => {
@@ -8332,7 +8837,7 @@ export default function App() {
     const ext = name.toLowerCase().split('.').pop();
     if (!['pdf', 'docx', 'txt'].includes(ext)) { setAiFileMsg(' الصيغة دي مش مدعومة. اختر PDF أو DOCX أو TXT.'); return; }
     if (file.size > 10 * 1024 * 1024) { setAiFileMsg(' الملف أكبر من 10 ميجا. اختر نسخة أصغر من السيرة.'); return; }
-    setAiFileBusy(true); setAiClaims(null);
+    setAiFileBusy(true); clearPreviousCandidateForNewCv(); // new file = new candidate, even if reading then fails
     setAiFileMsg('بنقرأ «' + name + '» على جهازك…');
     try {
       let result;
@@ -8651,7 +9156,7 @@ export default function App() {
     if (nextIdx >= readyTest.order.length) {
       const sc = readyScore(answers);
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
-      const sortedAxes = READY_AXES.slice().sort((a, b) => sc.axes[a.key].pct - sc.axes[b.key].pct);
+      const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
       const result = { id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: 'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً، درجة تقدير قدرة v' + READY_SCORE_VERSION + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' };
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
@@ -8665,9 +9170,9 @@ export default function App() {
       setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)) });
     }
   };
-  const readyReport = (result) => {
+  const readyReportPrint = (result) => {
     if (!result) return;
-    const axisLines = READY_AXES.map(a => a.name + ': ' + result.axes[a.key].pct + '%' + (result.axes[a.key].total ? ' (صح ' + result.axes[a.key].correct + '/' + result.axes[a.key].total + ')' : '')).join('\n');
+    const axisLines = READY_AXES.map(a => a.name + ': ' + (result.axes[a.key].pct === null ? 'غير مقاس' : result.axes[a.key].pct + '%') + (result.axes[a.key].total ? ' (صح ' + result.axes[a.key].correct + '/' + result.axes[a.key].total + ')' : '')).join('\n');
     const weakLines = result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا فجوات كفاءة ظاهرة في هذا القياس';
     const planKeys = result.exited ? [] : readyPlanKeys(result);
     const planLines = planKeys.length ? planKeys.map((k, i) => 'الأسبوع ' + (i + 1) + ': ' + READY_AXES.find(a => a.key === k).name + ' (' + result.axes[k].pct + '%)').join('\n') : '- لا محور تحت 75% — خطة الحفاظ على المستوى وقياس متابعة بعد 30 يوماً';
@@ -8678,10 +9183,10 @@ export default function App() {
     const summary = ' تقرير قياس كفاءة موظف — محاسبك\nالموظف: ' + (result.employeeName || 'موظف بدون اسم') + '\nالتاريخ: ' + result.date + (result.durationSec ? ' • مدة القياس: ' + Math.round(result.durationSec / 60) + ' دقيقة' : '') + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/36 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nجاهزية الموظف: ' + result.overall + '%\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + result.axes[a.key].pct + '%"></div></div></td></tr>').join('');
+      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + (result.axes[a.key].pct||0) + '%"></div></div></td></tr>').join('');
       const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير قياس الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
         + '<h1> تقرير قياس كفاءة موظف — محاسبك</h1><p>الموظف: ' + esc(result.employeeName || 'موظف بدون اسم') + ' • التاريخ: ' + result.date + ' • طبيعة القياس: ' + esc(result.confidence) + '</p>'
-        + '<div class="big">' + result.overall + '%</div><p>كفاءة الفريق العامة' + esc(delta) + '</p>'
+        + '<div class="big">' + result.overall + '%</div><p>جاهزية الموظف الفردية (لا تقارن بموظف آخر)' + esc(delta) + '</p>'
         + '<table>' + rows + '</table><h2>أبرز فجوات الكفاءة</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
         + '<h2>خطة تطوير فردية — 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
         + '<p>أعد القياس بعد 30 يوماً وقارن قبل/بعد. — محاسبك</p></body></html>';
@@ -8694,6 +9199,16 @@ export default function App() {
   };
 
 
+  // Print/share is manager-authority only; a reviewer views in-app only.
+  // Server manager/developer direct; local path must prove the manager PIN
+  // (requireManagerPin itself blocks reviewer/employee/candidate).
+  const readyReport = (result) => {
+    if (!result) return;
+    if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'المراجع يقدر يشوف تقرير الجاهزية داخل البرنامج بس، من غير طباعة أو مشاركة.'); return; }
+    if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'طباعة ومشاركة تقرير الجاهزية للمدير فقط.'); return; }
+    if (serverRole === 'manager' || (user && user.developer) || (!serverRole && appRole === 'manager' && managerUnlocked)) { readyReportPrint(result); return; }
+    requireManagerPin(() => readyReportPrint(result));
+  };
   const startInt = () => {
     const levels={}; INT_AXES.forEach(a=>levels[a.key]=2);
     const order=[]; for(let round=0;round<6;round++) INT_AXES.forEach(a=>order.push(a.key));
@@ -8707,8 +9222,8 @@ export default function App() {
       if(nextIdx>=intTest.order.length){
         const answers=intTest.answers; const sc=intScore(answers);
         const weak=answers.filter(x=>!x.correct);
-        const sorted=INT_AXES.slice().sort((a,b)=>sc.axes[a.key].pct-sc.axes[b.key].pct);
-        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على فجوات الكفاءة':'يحتاج تجهيزاً مركزاً قبل التقديم'};
+        const sorted=INT_AXES.slice().sort((a,b)=>(sc.axes[a.key].pct===null?101:sc.axes[a.key].pct)-(sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
+        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall===null?'لم يُقَس — لا حكم':sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على فجوات الكفاءة':'يحتاج تجهيزاً مركزاً قبل التقديم'};
         const hist=intHistory.concat([result]).slice(-12);
         setIntHistory(hist); AsyncStorage.setItem('mohasabaInterviewReadiness',JSON.stringify(hist));
         setIntTest({...intTest,done:true,result,picked:null,feedback:null});
@@ -8725,7 +9240,7 @@ export default function App() {
   };
   const intReport=(result)=>{
     if(!result)return;
-    const axisLines=INT_AXES.map(a=>a.name+': '+result.axes[a.key].pct+'%').join('\n');
+    const axisLines=INT_AXES.map(a=>a.name+': '+(result.axes[a.key].pct===null?'غير مقاس':result.axes[a.key].pct+'%')).join('\n');
     const weakLines=result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا فجوات كفاءة ظاهرة';
     const plan=result.sortedKeys.map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+result.axes[k].pct+'%)').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
     const prev=intHistory.length>1?intHistory[intHistory.length-2]:null;
@@ -8762,19 +9277,25 @@ export default function App() {
       const other = expHistory.find((x, xi) => candidateIdOf(x, xi) === compareIds[0]);
       const fp = x => x && x.fingerprint && x.fingerprint.code;
       if (!fp(h) || !fp(other) || fp(h) !== fp(other)) { Alert.alert('بصمة مختلفة', 'المقارنة العادلة بس بين مرشحين بنفس مرجع معايير التقييم المقفل.'); return; }
+      const formOf = x => x && (x.formFingerprint || (x.profile && x.profile.formFingerprint));
+      if (!formOf(h) || !formOf(other)) { Alert.alert('بصمة نموذج مفقودة', 'المقارنة ممنوعة: بصمة النموذج المتوازي غير موجودة عند أحد الطرفين، فلا نعرف هل أخذا نموذجين قابلين للمقارنة.'); return; }
+      if (formOf(h) !== formOf(other)) { Alert.alert('نموذج متوازٍ مختلف', 'المرشحان أخذا نموذجين متوازيين غير معادلين بالمعايرة بعد، فالمقارنة المباشرة ممنوعة حتى تثبت معادلة النماذج.'); return; }
     }
     setCompareIds(compareIds.concat([id]));
   };
-  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole('fin'); setExpProfile({ country: 'السعودية', years: '3 سنوات', size: 'متوسطة', erp: 'Odoo', team: 'لا فريق', criteriaSystems: null, criteriaTopics: [], docTask: false }); setManagerNoteDraft(''); setManagerReportDraft(null); setSelectedCandidateId(null); setCompareIds([]); };
+  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole(''); setExpProfile({ country: '', years: '', size: '', erp: '', team: '', criteriaSystems: null, criteriaTopics: [], docTask: false }); setManagerNoteDraft(''); setManagerReportDraft(null); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
-  const requireCompany = (next) => { if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
+  const requireCompany = (next) => { if ((guestMode && !user) || !user) { Alert.alert('يحتاج حساب شركة', 'وضع الضيف للتعلم الشخصي فقط. اختبار القبول وبيانات الشركة تحتاج تسجيلاً ورابط شركة.'); setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
+    if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
+    if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
+    setCandidateCvMode(true); // device handover: candidate ends at thank-you only
     const nm = (candidateName || aiName || '').trim();
     const normName = x => String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
-    if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); return; }
+    if (blockedExit) { if (isManager && !candidateCvMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     confirmTestLock(() => startExpLocked());
   };
   const startExpLocked = () => {
@@ -8783,22 +9304,26 @@ export default function App() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocus.trim() : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
+    profileWithCompany.sessionSeed = 'form-' + profileWithCompany.fingerprint.code; // deterministic parallel form, never unique per candidate
     const qs = buildExpQuestions(expRole, profileWithCompany).concat(profileWithCompany.docTask ? buildDocTaskQuestions(profileWithCompany.country) : []);
+    profileWithCompany.formFingerprint = (qs.find(q => q.formFingerprint) || {}).formFingerprint || null;
     const now = Date.now();
     expAnswerLock.current = null; testExitLock.current = null;
-    AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
-    setExpTest({ candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, qs, idx: 0, answers: [], picked: null, timeLeft: qs[0].timeLimit, questionStartedAt: now, deadlineAt: now + qs[0].timeLimit * 1000, startedAt: now, done: false, result: null });
+    // Handover is always candidate mode from the first saved moment; never read the not-yet-updated state.
+    AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: true, startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
+    setCandidateCvMode(true);
+    setExpTest({ candidateMode: true, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, qs, idx: 0, answers: [], picked: null, timeLeft: qs[0].timeLimit, questionStartedAt: now, deadlineAt: now + qs[0].timeLimit * 1000, startedAt: now, done: false, result: null });
     setTab('expVerify');
   };
   const failExpExit = (reason) => {
     if (!expTest || expTest.done || testExitLock.current) return;
     testExitLock.current = 'exp:' + expTest.startedAt;
-    const result = makeExitedExpResult({ candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, total: expTest.qs.length, reason });
+    const result = makeExitedExpResult({ candidateMode: expTest.candidateMode !== false, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, total: expTest.qs.length, reason });
     saveExpHistory(expHistory.concat([result]));
     AsyncStorage.removeItem('mohasabaActiveTest');
-    setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+    setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
     setExpTest({ ...expTest, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     setTab('expVerify');
   };
@@ -9003,7 +9528,7 @@ export default function App() {
     } catch (e) { setCompanyMsg('تسجيل طلب الترقية ما كملش — جرّب تاني.'); }
     finally { setCompanyBusy(false); }
   };
-  const requireManagerPin = (action) => {
+  const requireManagerPin = (action) => { if ((guestMode && !user) || !user) { Alert.alert('للمدير فقط', 'تقارير المدير غير متاحة في وضع الضيف.'); return; }
     // v71: with a server membership the role decides, not the PIN.
     if (serverRole === 'manager' || (user && user.developer)) { action(); return; }
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'دورك على الخادم «مراجع»: تقدر تشوف تقارير شركتك، لكن القرارات والحذف والإذن بالإعادة للمدير فقط.'); return; }
@@ -9011,12 +9536,44 @@ export default function App() {
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
       const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt('رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
-      if (!saved) ask('أول مرة: عيّن رقم مدير سري 4-6 أرقام (هيتطلب بعد كده لفتح التقارير والإذن والحذف وقرار مسؤول التوظيف)', pin => { if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); action(); });
-      else ask('رقم المدير السري — التقارير للمدير فقط', pin => { if(!pin||hash(pin)!==saved){Alert.alert('رقم المدير','الرقم غلط أو اتلغى — التقارير فضلت مقفولة.');return;} action(); });
+      if (!saved) { Alert.alert('رقم المدير غير مُعدّ', 'النتيجة والتقارير تفضل مخفية. تعيين رقم المدير لأول مرة متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر) من حسابي ← الخصوصية وبياناتي — الحساب المسجل العادي لا يعيّنه، ومش من شاشة نتيجة أو تسليم مرشح.'); return; }
+      else {
+        AsyncStorage.getItem('mohasabaPinAttempts').then(av => {
+          let att = { n: 0, until: 0 }; try { att = JSON.parse(av) || att; } catch (e) {}
+          if (att.until && Date.now() < att.until) { Alert.alert('رقم المدير', 'محاولات كثيرة غلط — التقارير مقفولة مؤقتاً. حاول بعد دقائق.'); return; }
+          ask('رقم المدير السري — التقارير للمدير فقط', pin => {
+            if (!pin || hash(pin) !== saved) {
+              const n = (att.n || 0) + 1;
+              AsyncStorage.setItem('mohasabaPinAttempts', JSON.stringify({ n, until: n >= 5 ? Date.now() + 5 * 60 * 1000 : 0 }));
+              Alert.alert('رقم المدير', n >= 5 ? 'خمس محاولات غلط — اتقفلت التقارير 5 دقائق.' : 'الرقم غلط أو اتلغى — التقارير فضلت مقفولة.');
+              return;
+            }
+            AsyncStorage.removeItem('mohasabaPinAttempts');
+            action();
+          });
+        }).catch(() => Alert.alert('رقم المدير', 'تعذر التحقق — التقارير فضلت مقفولة.'));
+      }
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
-  const isManager = !!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked);
-  const openManagerArea = (nextTab) => {
+  // Proven manager/owner only: server membership role 'manager', the
+  // company owner_id matching this account, or the developer entry. A
+  // merely registered account, a locally self-chosen 'manager' role, and
+  // employee/reviewer/candidate memberships prove nothing — local role
+  // selection is not authority, so initial PIN setup stays disabled for
+  // them until server membership is active (fail-closed, explained in UI).
+  const canSetupManagerPin = !!(user && (user.developer || serverRole === 'manager' || (companyCtx.company && companyCtx.company.owner_id && user.id && companyCtx.company.owner_id === user.id)));
+  const canPrintManagerReport = !!(user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked)));
+  const setupManagerPinInitial = () => {
+    if (!canSetupManagerPin || candidateCvMode || expLocked || readyLocked) { Alert.alert('تعيين رقم المدير', 'التعيين الأول متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر)، من حسابي ← الخصوصية وبياناتي، ومش أثناء تسليم مرشح أو اختبار شغال. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون رقم المدير، واختيار دور «مدير» محلياً لا يثبت سلطة.'); return; }
+    const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
+    const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt('رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
+    AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
+      if (saved) { Alert.alert('رقم المدير', 'رقم المدير مُعدّ أصلاً على الجهاز ده.'); return; }
+      ask('عيّن رقم مدير سري 4-6 أرقام (هيتطلب لفتح التقارير والإذن والحذف وقرار مسؤول التوظيف)', pin => { if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); Alert.alert('رقم المدير','اتعيّن رقم المدير. التقارير هتتفتح بيه بعد كده.'); });
+    }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
+  };
+  const isManager = !(guestMode && !user) && (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked));
+  const openManagerArea = (nextTab) => { if ((guestMode && !user) || !user) { Alert.alert('للمدير فقط', 'تقارير المدير غير متاحة في وضع الضيف.'); setTab('edu'); return; }
     if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» في شركتك — منطقة تقارير المدير مش متاحة لدورك.'); return; }
     if (['manager', 'reviewer'].includes(serverRole) || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
     if (managerUnlocked) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
@@ -9032,8 +9589,9 @@ export default function App() {
   });
   const startCandidateRetest = (h) => {
     const prof = h.profile || {};
-    setCandidateName(h.candidateName || ''); setAiName(''); setExpRole(h.role || 'fin');
-    setExpProfile({ country: prof.country || 'السعودية', years: prof.years || '3 سنوات', size: prof.size || 'متوسطة', erp: prof.erp || 'Odoo', team: prof.team || 'لا فريق', criteriaSystems: Array.isArray(prof.criteriaSystems) ? prof.criteriaSystems : null, criteriaTopics: Array.isArray(prof.criteriaTopics) ? prof.criteriaTopics : [], docTask: !!prof.docTask });
+    setCandidateName(h.candidateName || ''); setAiName(''); setExpRole(h.role || ''); // retest never invents fin/Saudi/3-years/Odoo defaults
+    // Retest: size/team are candidate/company facts, never defaulted.
+    setExpProfile({ country: prof.country || '', years: prof.years || '', size: prof.size || '', erp: prof.erp || '', team: prof.team || '', criteriaSystems: Array.isArray(prof.criteriaSystems) ? prof.criteriaSystems : [], criteriaTopics: Array.isArray(prof.criteriaTopics) ? prof.criteriaTopics : [], docTask: !!prof.docTask });
     setExpTest(null); requireCompany('expVerify');
   };
   const answerExp = (timedOut) => {
@@ -9054,8 +9612,8 @@ export default function App() {
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
-      const result = { claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
-      saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
+      const result = { candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
+      saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, timeLeft: 0, deadlineAt: null });
     } else {
       // Wall-clock deadline: background time counts. After a timeout the next
@@ -9063,7 +9621,7 @@ export default function App() {
       // cascades through questions instead of pausing the test.
       const nextStart = isTimeout ? (expTest.deadlineAt || now) : now;
       const deadlineAt = nextStart + expTest.qs[nextIdx].timeLimit * 1000;
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', startedAt: expTest.startedAt, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, idx: nextIdx, answers }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: expTest.candidateMode !== false, startedAt: expTest.startedAt, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, idx: nextIdx, answers }));
       setExpTest({ ...expTest, idx: nextIdx, answers, picked: null, questionStartedAt: nextStart, deadlineAt, timeLeft: Math.max(0, Math.ceil((deadlineAt - now) / 1000)) });
     }
   };
@@ -9102,9 +9660,10 @@ export default function App() {
   }, [testLocked, expLocked, readyLocked, expTest && expTest.idx, readyTest && readyTest.idx]);
   const expReport = (result) => {
     if (!result) return;
+    if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'المراجع يقدر يشوف التقرير داخل البرنامج بس، من غير طباعة أو مشاركة.'); return; }
     const flagLines = result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لا أنماط خطر ظاهرة في هذا الاختبار';
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
-    const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'السعودية') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + result.profile.size + ' • فريق: ' + result.profile.team
+    const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
       + (result.fingerprint ? '\n مرجع معايير التقييم المقفل: ' + result.fingerprint.text + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
       + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
       + '\n نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + (result.decisionLabel || result.verdict)
@@ -9135,6 +9694,15 @@ export default function App() {
   // ---- كاتب تقرير المدير (v68): قالب من الدرجات والادعاءات، وتحسين صياغة اختياري ----
   const renderManagerReportWriter = (result, id) => {
     if (!result || result.exited) return null;
+    if (serverRole === 'reviewer') { // reviewer: view only — never write/save/share/polish a manager report
+      const t = result.managerReport || '';
+      return (<View style={[styles.card, { borderWidth: 2, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+        <Text style={styles.cardTitle}>{'تقرير المدير المكتوب — عرض فقط'}</Text>
+        <Text style={styles.meta}>{'دورك مراجع: تقدر تشوف التقرير المحفوظ بس، من غير كتابة أو حفظ أو مشاركة أو تحسين صياغة.'}</Text>
+        {!!t && <Text selectable style={[styles.body, { marginTop: 10 }]}>{t}</Text>}
+        {!t && <Text style={styles.body}>{'لا تقرير مدير محفوظ بعد.'}</Text>}
+      </View>);
+    }
     const draft = managerReportDraft && managerReportDraft.id === id ? managerReportDraft : null;
     const text = draft ? draft.text : (result.managerReport || '');
     const generate = () => {
@@ -9605,7 +10173,7 @@ export default function App() {
                     </TouchableOpacity>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                       <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
-                      <TouchableOpacity style={styles.chip} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.chipTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
+                      <TouchableOpacity style={styles.chip} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: !h.archived }))}><Text style={styles.chipTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
                       {h.exited && !h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => allowCandidateRetest(h, id)}><Text style={[styles.chipTxt, { color: '#d97706' }]}>{'أذن بالإعادة'}</Text></TouchableOpacity>}
                       {h.exited && h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => startCandidateRetest(h)}><Text style={[styles.chipTxt, { color: '#16a34a' }]}>{'ابدأ الإعادة'}</Text></TouchableOpacity>}
                       <TouchableOpacity style={styles.chip} onPress={() => deleteCandidate(id)}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
@@ -9890,12 +10458,11 @@ export default function App() {
                   <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
                 </TouchableOpacity>))}
             </View>
-            <TextInput style={[styles.input, { marginTop: 12 }]} value={managerNoteDraft} onChangeText={(t) => { setManagerNoteDraft(t); setDecisionSaveMsg(null); }} placeholder={'ملاحظة مسؤول التوظيف (اختياري)'} />
+            <TextInput style={[styles.input, { marginTop: 12 }]} editable={serverRole !== 'reviewer'} value={managerNoteDraft} onChangeText={(t) => { if (serverRole === 'reviewer') return; setManagerNoteDraft(t); setDecisionSaveMsg(null); }} placeholder={serverRole === 'reviewer' ? 'مراجع — عرض فقط، لا ملاحظات' : 'ملاحظة مسؤول التوظيف (اختياري)'} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} accessibilityRole='button' onPress={() => {
               if (!h.managerDecision) { setDecisionSaveMsg({ id, ok: false, text: 'اختار القرار الأول من الاختيارات اللي فوق، وبعدين دوس حفظ.' }); return; }
               const at = new Date();
-              updateCandidate(id, { managerNote: managerNoteDraft.trim(), managerDecisionAt: at.toISOString() });
-              setDecisionSaveMsg({ id, ok: true, text: '✓ اتحفظ قرارك: ' + MANAGER_DECISION_LABEL(h.managerDecision) + (managerNoteDraft.trim() ? ' — مع ملاحظتك' : '') + ' • ' + at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+              requireManagerPin(() => { updateCandidate(id, { managerNote: managerNoteDraft.trim(), managerDecisionAt: at.toISOString() }); setDecisionSaveMsg({ id, ok: true, text: '✓ اتحفظ قرارك: ' + MANAGER_DECISION_LABEL(h.managerDecision) + (managerNoteDraft.trim() ? ' — مع ملاحظتك' : '') + ' • ' + at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }); });
             }}><Text style={styles.btnTxt}>{decisionSaveMsg && decisionSaveMsg.id === id && decisionSaveMsg.ok ? '✓ اتحفظ — دوس تاني لو عدّلت حاجة' : 'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
             {decisionSaveMsg && decisionSaveMsg.id === id && (
               <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: decisionSaveMsg.ok ? '#16a34a' : '#d97706', backgroundColor: decisionSaveMsg.ok ? '#dcfce7' : '#fef3c7' }}>
@@ -9906,7 +10473,7 @@ export default function App() {
           {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>}
           {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>}
           <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.btnGhost} onPress={() => updateCandidate(id, { archived: !h.archived })}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: !h.archived }))}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
         </View></FadeIn>); })()}
@@ -10115,11 +10682,25 @@ export default function App() {
                 {!!aiDetected.name && <Text style={styles.body}>{'الاسم: ' + aiDetected.name}</Text>}
                 {!!aiDetected.roleLabel && <Text style={styles.body}>{'الدور: ' + aiDetected.roleLabel}</Text>}
                 {aiDetected.yearsNum !== null && <Text style={styles.body}>{'سنوات الخبرة: ' + aiDetected.yearsNum + ' (' + aiDetected.yearsLabel + ')'}</Text>}
-                <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>
+                {!!aiDetected.country && <Text style={styles.body}>{'دولة الخبرة: ' + aiDetected.country + (aiDetected.erp ? ' • النظام: ' + aiDetected.erp : '')}</Text>}
+              </View>
+            )}
+            {aiDetected && aiDetected.domainGate && aiDetected.domainGate.status !== 'accounting' && (
+              <View style={{ backgroundColor: dark ? '#450a0a' : '#fef2f2', borderWidth: 2, borderColor: '#dc2626', borderRadius: 12, padding: 12, marginTop: 10 }}>
+                <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{(isManager && !candidateCvMode) ? (aiDetected.domainGate.status === 'non_accounting' ? 'السيرة ليست محاسبية — توقفنا' : aiDetected.domainGate.status === 'unreadable' ? 'السيرة غير مقروءة — توقفنا' : 'السيرة تحتاج مراجعة مدير — توقفنا') : 'تم الاستلام'}</Text>
+                <Text style={styles.body}>{(isManager && !candidateCvMode) ? aiDetected.domainGate.message : 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'}</Text>
+                {(isManager && !candidateCvMode) && <Text style={styles.meta}>{'أدلة مكتوبة: محاسبة [' + (aiDetected.domainGate.facts.accountingEvidence.join('، ') || 'لا دليل كافٍ') + '] • مجال آخر [' + (aiDetected.domainGate.facts.otherEvidence.join('، ') || 'لا دليل') + '] • الاستنتاج منفصل: ' + aiDetected.domainGate.inference.reason}</Text>}
+                {(isManager && !candidateCvMode) && aiDetected.domainGate.status === 'needs_manager_review' && !aiDomainOverride && (
+                  <TouchableOpacity style={[styles.btnGhost, { borderColor: '#b91c1c' }]} onPress={() => setAiDomainOverride(true)}><Text style={[styles.btnGhostTxt, { color: '#b91c1c' }]}>{'راجعت السيرة بنفسي وأؤكد أنها محاسبية'}</Text></TouchableOpacity>
+                )}
+                {(isManager && !candidateCvMode) && aiDomainOverride && <Text style={[styles.body, { fontWeight: '800' }]}>{'تم تأكيد المدير بعد المراجعة. سيظهر هذا التأكيد في نقاط التحقق.'}</Text>}
               </View>
             )}
             {/* حماية خصوصية داخلية: موافقة صريحة قبل التحليل، والوسيط يقيّد المعدل — لا تظهر للمرشح */}
-            {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { setAiCv(DUMMY_CV); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ بسيرة جاهزة'}</Text></TouchableOpacity>)}
+            {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { clearPreviousCandidateForNewCv(); setAiCv(DUMMY_CV); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ بسيرة جاهزة'}</Text></TouchableOpacity>)}
+            <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderWidth: 1, borderColor: '#d97706', borderRadius: 12, padding: 10, marginTop: 12 }}>
+              <Text style={[styles.body, { fontWeight: '800' }]}>{'تنبيه قبل الرفع: تحليل الذكاء الاصطناعي الخارجي للسير الوهمية التجريبية فقط حالياً. السيرة الحقيقية تُحلل محلياً على هذا الجهاز ولا تُرسل إلى Gemini.'}</Text>
+            </View>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -10127,37 +10708,57 @@ export default function App() {
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { setAiCv(t); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource(''); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
-            {(isManager && !candidateCvMode) && (<View><Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري — للمدير فقط، لا يظهر للمرشح)'}</Text>
-            <TextInput style={styles.input} value={aiFocus} onChangeText={setAiFocus} placeholder={'مثال: خبرة الإقفال الشهري وZATCA'} /></View>)}
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { if (t !== aiCv) clearPreviousCandidateForNewCv(); setAiCv(t); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            {(isManager && !candidateCvMode) && (<View><Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري — للمدير فقط، لا يظهر للمرشح، اختيار من قائمة ثابتة بلا نص حر)'}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+              <TouchableOpacity style={[styles.chip, aiFocus === '' && styles.chipActive]} onPress={() => setAiFocus('')}><Text style={[styles.chipTxt, aiFocus === '' && styles.chipTxtActive]}>{'بدون تركيز'}</Text></TouchableOpacity>
+              {AI_FOCUS_OPTIONS.map(o => (<TouchableOpacity key={o.key} style={[styles.chip, aiFocus === o.key && styles.chipActive]} onPress={() => setAiFocus(o.key)}><Text style={[styles.chipTxt, aiFocus === o.key && styles.chipTxtActive]}>{o.label}</Text></TouchableOpacity>))}
+            </View></View>)}
             <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
               <Text style={{ fontSize: 20 }}>{aiConsent ? '✓' : '○'}</Text>
               <Text style={[styles.body, { flex: 1 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
-              if (aiCv.trim().length < 80) { Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); return; }
+              if (aiCv.trim().length < 80) { if (isManager && !candidateCvMode) Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); else Alert.alert('تم الاستلام', 'راجع ملف سيرتك وحاول تاني، أو تواصل مع مسؤول التوظيف.'); return; }
               if (!aiConsent) { Alert.alert('الموافقة مطلوبة', 'فعّل موافقة تحليل السيرة أولاً.'); return; }
               const cleanCv = normalizeExtractedText(aiCv); setAiCv(cleanCv); applyDetectedCv(cleanCv);
               const det = applyDetectedCv(cleanCv) || aiDetected || {};
-              const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => cleanCv.toLowerCase().includes(x.toLowerCase().replace(' متقدم','')) || cleanCv.includes(x));
+              const gate = det.domainGate || classifyCvDomain(cleanCv);
+              const managerConfirmed = gate.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode;
+              if (gate.status !== 'accounting' && !managerConfirmed) {
+                setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource('');
+                if (isManager && !candidateCvMode) Alert.alert(gate.status === 'non_accounting' ? 'السيرة ليست محاسبية' : gate.status === 'unreadable' ? 'السيرة غير مقروءة' : 'مراجعة مدير مطلوبة', gate.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.');
+                return;
+              }
+              const factCv = stripNonFactClauses(cleanCv);
+              const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => new RegExp('\\b' + x.replace(' متقدم','').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(factCv));
               const claims = [];
               if (det.roleLabel) claims.push('الدور المعلن: ' + det.roleLabel);
               if (det.yearsNum !== null && det.yearsNum !== undefined) claims.push('سنوات الخبرة المعلنة: ' + det.yearsNum);
               if (det.country) claims.push('دولة الخبرة: ' + det.country);
               if (det.erp) claims.push('النظام المعلن: ' + det.erp);
               systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) claims.push('نظام مذكور في السيرة: ' + x); });
-              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => { if (cleanCv.includes(k) && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label); });
-              if (aiFocus.trim()) claims.push('تركيز المدير: ' + aiFocus.trim());
+              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => {
+                const clause = factCv.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت/.test(c));
+                if (clause && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label);
+              });
+              // Manager focus/confirmation are manager fields, never candidate claims.
               setAiBusy(true);
               try {
-                const ai = await analyzeCvWithAi(cleanCv, aiFocus.trim());
-                setAiClaims(ai.claims.length ? ai.claims : claims);
+                const ai = await analyzeCvWithAi(cleanCv, aiFocus, managerConfirmed); // aiFocus is an allowlist key, not free text
+                setAiClaims(ai.claims); // empty AI claims already rejected in analyzeCvWithAi
                 setAiQuestions(ai.questions); setAiFlags(ai.flags); setAiMcqs(ai.mcqs);
                 setAiSource('gemini');
               } catch (e) {
-                setAiClaims(claims.length ? claims : ['نقاط تحقق عامة من السيرة — التقييم سيتحقق من الدور والخبرة المستخرجين']);
+                if (e && (e.status === 422 || ['cv-non-accounting','cv-needs-manager-review','cv-domain-unconfirmed','cv-schema-rejected'].includes(e.code))) {
+                  setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiMcqs(null); setAiSource('');
+                  if (isManager && !candidateCvMode) Alert.alert('توقفنا عند بوابة السيرة', 'رفض الخادم تصنيف هذه السيرة كمحاسبية مؤكدة، فلن نكمل بتحليل محلي بديل. راجع السيرة أو أكّدها كمدير بعد مراجعة حقيقية.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.');
+                  return;
+                }
+                if (!claims.length) { setAiClaims(null); setAiQuestions([]); setAiFlags([]); setAiMcqs([]); setAiSource(''); if (isManager && !candidateCvMode) Alert.alert('لا نقاط تحقق مثبتة', 'لم نجد ادعاءات محاسبية صريحة كافية في السيرة، فتوقفنا بدل اختراع نقاط عامة. راجع النص أو ارفع سيرة أوضح.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
+                setAiClaims(claims);
                 setAiQuestions([]); setAiFlags([]); setAiMcqs([]);
-                setAiSource('local-fallback');
+                setAiSource(e && e.code === 'cv-real-blocked-free-tier' ? 'local-only-real-cv' : 'local-fallback');
               } finally { setAiBusy(false); }
             }}>
               <Text style={styles.btnTxt}>{aiBusy ? ((isManager && !candidateCvMode) ? ' الذكاء الاصطناعي بيحلل السيرة…' : ' بنستلم سيرتك ونجهز اختبارك…') : ((isManager && !candidateCvMode) ? ' حلل بالذكاء الاصطناعي وجهّز الاختبار' : ' قدّم السيرة')} </Text>
@@ -10166,7 +10767,7 @@ export default function App() {
           {(isManager && !candidateCvMode) && Array.isArray(aiClaims) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a' }]}>
               <Text style={styles.cardTitle}>{'✓ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز (للمدير/المراجع فقط)'}</Text>
-              <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : 'المصدر: تحليل محلي احتياطي — تعذر الوصول لوسيط Gemini. الاختبار الجاهز شغال عادي.'}</Text>
+              <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : aiSource === 'local-only-real-cv' ? 'المصدر: تحليل محلي على الجهاز فقط — السيرة الحقيقية لا تُرسل إلى Gemini في المرحلة المجانية. الاختبار الجاهز شغال عادي.' : 'المصدر: تحليل محلي احتياطي — تعذر الوصول لوسيط Gemini. الاختبار الجاهز شغال عادي.'}</Text>
               {aiClaims.map((c, i) => (
                 <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={[styles.body, { flex: 1 }]}>{'• ' + c}</Text>
@@ -10226,7 +10827,7 @@ export default function App() {
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
                    {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = done[done.length - 1]; const prevSame = last ? done.slice(0, -1).filter(h => normalizePersonName(h.employeeName) === normalizePersonName(last.employeeName)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
-                  <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف (صفحة واحدة)'}</Text></TouchableOpacity>
+                  {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف (صفحة واحدة)'}</Text></TouchableOpacity>}
                 </View>
               )}
               <View style={styles.card}>
@@ -10253,10 +10854,18 @@ export default function App() {
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && (
+          {readyTest && readyTest.done && readyTest.result && candidateCvMode && readyTest.result.exited && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
+              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
+              <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم تسجيل محاولتك — شكراً'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'المحاولة اتسلمت لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية.'}</Text>
+              <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
+            </View>
+          )}
+          {readyTest && readyTest.done && readyTest.result && !(candidateCvMode && readyTest.result.exited) && (
             <View>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall + '%'}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall === null || readyTest.result.overall === undefined ? 'غير مقاس' : readyTest.result.overall + '%'}</Text>
                 <Text style={styles.cardTitle}>{readyTest.result.exited ? ' محاولة منتهية بالخروج قبل الانتهاء' : 'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
                 {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/36 — ' + readyTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.meta}>{'طبيعة القياس: ' + readyTest.result.confidence}</Text>
@@ -10264,8 +10873,8 @@ export default function App() {
               </View>
               {READY_AXES.map(a => (
                 <View key={a.key} style={styles.card}>
-                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + readyTest.result.axes[a.key].pct + '%' + (readyTest.result.axes[a.key].total ? ' (صح ' + readyTest.result.axes[a.key].correct + '/' + readyTest.result.axes[a.key].total + ')' : '')}</Text>
-                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: readyTest.result.axes[a.key].pct + '%', backgroundColor: readyTest.result.axes[a.key].pct >= 70 ? '#16a34a' : readyTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + (readyTest.result.axes[a.key].pct === null ? 'غير مقاس' : readyTest.result.axes[a.key].pct + '%') + (readyTest.result.axes[a.key].total ? ' (صح ' + readyTest.result.axes[a.key].correct + '/' + readyTest.result.axes[a.key].total + ')' : '')}</Text>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: (readyTest.result.axes[a.key].pct || 0) + '%', backgroundColor: readyTest.result.axes[a.key].pct >= 70 ? '#16a34a' : readyTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
                 </View>
               ))}
               <View style={styles.card}>
@@ -10280,14 +10889,14 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'خطة تطوير فردية — 30 يوماً'}</Text>
                 {readyPlanKeys(readyTest.result).length ? readyPlanKeys(readyTest.result).map((k, i) => {
                   const ax = READY_AXES.find(a => a.key === k);
-                  return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + readyTest.result.axes[k].pct + '%) — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
+                  return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + (readyTest.result.axes[k].pct === null ? 'غير مقاس' : readyTest.result.axes[k].pct + '%') + ') — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
                 }) : <Text style={styles.body}>{'لا محور تحت 75% — خطة الحفاظ على المستوى، وقياس متابعة بعد 30 يوماً.'}</Text>}
                 <Text style={styles.meta}>{'بعد 30 يوماً أعد القياس وقارن قبل/بعد في نفس الشاشة.'}</Text>
               </View>
               {readyTest.result.exited && !readyTest.result.retestAllowed && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
               )}
-              {isManager && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>}
+              {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>}
               {!isManager && !readyTest.result.exited && <Text style={[styles.meta, { textAlign: 'center' }]}>{'دي نتيجتك وخطتك إنت بس. قياس المتابعة بعد 30 يوماً بنفس رابط دعوتك، في المكتب.'}</Text>}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لقياس كفاءة الفريق'}</Text></TouchableOpacity>
             </View>
@@ -10350,8 +10959,8 @@ export default function App() {
               </View>
               {INT_AXES.map(a => (
                 <View key={a.key} style={styles.card}>
-                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + intTest.result.axes[a.key].pct + '%'}</Text>
-                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: intTest.result.axes[a.key].pct + '%', backgroundColor: intTest.result.axes[a.key].pct >= 70 ? '#16a34a' : intTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                  <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + (intTest.result.axes[a.key].pct === null ? 'غير مقاس' : intTest.result.axes[a.key].pct + '%')}</Text>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: (intTest.result.axes[a.key].pct === null ? 'غير مقاس' : intTest.result.axes[a.key].pct + '%'), backgroundColor: intTest.result.axes[a.key].pct >= 70 ? '#16a34a' : intTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
                 </View>
               ))}
               <View style={styles.card}>
@@ -10556,12 +11165,12 @@ export default function App() {
                   <Text style={[styles.btnTxt, { color: expTest.picked === i ? '#fff' : (dark ? '#fde68a' : '#92400e') }]}>{op}</Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء وعرض مؤشر الاتساق' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء الاختبار' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء: لا رجوع ولا تنقّل. الخروج أو تبديل التطبيق = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>);
           })()}
-          {expTest && expTest.done && expTest.result && candidateCvMode && (
+          {expTest && expTest.done && expTest.result && (candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{expTest.result.exited ? 'تم تسجيل محاولتك' : 'شكراً — خلصت الاختبار'}</Text>
@@ -10569,15 +11178,15 @@ export default function App() {
               <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
             </View>
           )}
-          {expTest && expTest.done && expTest.result && !(candidateCvMode) && (
+          {expTest && expTest.done && expTest.result && !(candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
             <View>
-              <Text style={styles.sectionTitle}>{'الحكم النهائي'}</Text>
+              <Text style={styles.sectionTitle}>{'نتيجة الفرز التشخيصي — للمدير فقط'}</Text>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? ' خروج' : expTest.result.overall + '%'}</Text>
                 {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.cardTitle}>{'درجة اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{expTest.result.verdict}</Text>
-                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'قرار الفرز الحاسم: ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
+                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
                 <Text style={styles.meta}>{'هذا فرز تشخيصي قبل المعايرة الميدانية — تحقق بشرياً قبل أي قرار نهائي.'}</Text>
                 <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{'① درجة اتساق الخبرة (نواة ' + ((expTest.result.weights && expTest.result.weights.core) || 60) + '%): ' + (expTest.result.experienceScore !== undefined ? expTest.result.experienceScore : expTest.result.overall) + '%' + (expTest.result.fitScore !== null && expTest.result.fitScore !== undefined ? '② ملاءمة الشركة: ' + expTest.result.fitScore + '% (قطاع ' + expTest.result.sectorPct + '%' + (expTest.result.criteriaPct !== null && expTest.result.criteriaPct !== undefined ? ' + معايير ' + expTest.result.criteriaPct + '%' : '') + ')' : '')}</Text>
                 {expTest.result.fingerprint && <Text style={styles.meta}>{'مرجع معايير التقييم المقفل: ' + expTest.result.fingerprint.text}</Text>}
@@ -10772,6 +11381,7 @@ export default function App() {
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التعلّم'}</Text>
+          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{'وضع الضيف — تعلم شخصي فقط'}</Text><Text style={styles.body}>{'تقدمك محفوظ على الجهاز ده في مساحة ضيف منفصلة. اختبار القبول وبيانات الشركة وتقارير المدير غير متاحة هنا.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
           <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
@@ -10833,7 +11443,7 @@ export default function App() {
           <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: dark ? '#1e1b4b' : '#f3f4f6' }]}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }} onLongPress={() => Alert.alert(l.title, done[l.id] ? 'الدرس ده خلصان' : 'لسه ما خلصش', [
               { text: 'فتح للمراجعة', onPress: () => { setOpenLesson(l); setTab('lesson'); } },
-              { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem('mohasabaDone', JSON.stringify(next)); } },
+              { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem(dataKey('mohasabaDone'), JSON.stringify(next)); } },
               { text: 'إلغاء', style: 'cancel' },
             ])}>
               <Text style={styles.cardTitle}>{l.title}</Text>
@@ -10899,9 +11509,9 @@ export default function App() {
               <Text style={styles.cardTitle}>{'ضريبة القيمة المضافة'}</Text>
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'المبلغ قبل الضريبة'} value={inp.vat || ''} onChangeText={v => setNum('vat', v)} />
               <View style={styles.resultBox}><Text style={styles.resultLabel}>{'السعودية 15% — الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') * 0.15)}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'السعودية — الإجمالي شامل الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') * 1.15)}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'السعودية — الإجمالي شامل الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') + fmt(num('vat') * 0.15))}</Text></View>
               <View style={styles.resultBox}><Text style={styles.resultLabel}>{'مصر 14% — الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') * 0.14)}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'مصر — الإجمالي شامل الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') * 1.14)}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'مصر — الإجمالي شامل الضريبة'}</Text><Text style={styles.resultValue}>{fmt(num('vat') + fmt(num('vat') * 0.14))}</Text></View>
               <Text style={styles.body}>{'لو المبلغ شامل الضريبة: السعودية اقسم على 1.15، ومصر على 1.14 عشان تطلع الصافي.'}</Text>
             </View>
             )}
@@ -10909,7 +11519,8 @@ export default function App() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'حاسبة الزكاة 2.5%'}</Text>
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'إجمالي المال الخاضع للزكاة'} value={inp.zakat || ''} onChangeText={v => setNum('zakat', v)} />
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الزكاة المستحقة'}</Text><Text style={styles.resultValue}>{fmt(num('zakat') * 0.025)}</Text></View>
+              <TextInput style={styles.input} keyboardType='numeric' placeholder={'قيمة النصاب اليوم (85 جرام ذهب × سعر الجرام)'} value={inp.nisab || ''} onChangeText={v => setNum('nisab', v)} />
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الزكاة'}</Text><Text style={styles.resultValue}>{!num('nisab') ? 'أدخل قيمة النصاب أولاً' : (num('zakat') < num('nisab') ? 'دون النصاب: لا زكاة' : fmt(num('zakat') * 0.025))}</Text></View>
               <Text style={styles.body}>{'بشرط بلوغ النصاب (ما يعادل 85 جرام ذهب) ومرور حول قمري كامل. للشركات الوعاء الزكوي له حساب خاص عند هيئة الزكاة والضريبة.'}</Text>
             </View>
             )}
@@ -10931,8 +11542,9 @@ export default function App() {
                 <TouchableOpacity style={[styles.chip, isSaudi && styles.chipActive]} onPress={() => setIsSaudi(true)}><Text style={[styles.chipTxt, isSaudi && styles.chipTxtActive]}>{'سعودي'}</Text></TouchableOpacity>
               </View>
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'الراتب الأساسي'} value={inp.salary || ''} onChangeText={v => setNum('salary', v)} />
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{isSaudi ? 'تأمينات الموظف السعودي 9.75%' : 'تأمينات الموظف غير السعودي 0%'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * (isSaudi ? 0.0975 : 0))}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الصافي التقريبي'}</Text><Text style={styles.resultValue}>{fmt(num('salary') * (isSaudi ? 0.9025 : 1))}</Text></View>
+              <TextInput style={styles.input} keyboardType='numeric' placeholder={'بدل السكن (داخل في أجر الاشتراك)'} value={inp.housing || ''} onChangeText={v => setNum('housing', v)} />
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{isSaudi ? 'تأمينات الموظف 9.75% من (أساسي+سكن) بحد أقصى لأجر الاشتراك 45,000' : 'تأمينات الموظف غير السعودي 0%'}</Text><Text style={styles.resultValue}>{fmt(Math.min(num('salary') + num('housing'), 45000) * (isSaudi ? 0.0975 : 0))}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الصافي التقريبي (أساسي+سكن فقط، قبل أي بدلات/خصومات أخرى)'}</Text><Text style={styles.resultValue}>{fmt(num('salary') + num('housing') - Math.min(num('salary') + num('housing'), 45000) * (isSaudi ? 0.0975 : 0))}</Text></View>
               <Text style={styles.body}>{isSaudi ? 'حصة الشركة 11.75% بتتحملها الشركة فوق راتبك، مش بتتخصم منك.' : 'المقيم غير السعودي غالباً لا يُخصم منه تأمينات، والشركة تدفع 2% أخطار مهنية. تأكد من عقدك وقسيمة راتبك.'}</Text>
             </View>
             )}
@@ -10940,9 +11552,10 @@ export default function App() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'الإهلاك بالقسط الثابت'}</Text>
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'تكلفة الأصل'} value={inp.cost || ''} onChangeText={v => setNum('cost', v)} />
+              <TextInput style={styles.input} keyboardType='numeric' placeholder={'القيمة التخريدية (اتركها فارغة إن كانت صفراً)'} value={inp.salvage || ''} onChangeText={v => setNum('salvage', v)} />
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'العمر الإنتاجي بالسنين'} value={inp.life || ''} onChangeText={v => setNum('life', v)} />
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الإهلاك السنوي'}</Text><Text style={styles.resultValue}>{num('life') ? fmt(num('cost') / num('life')) : 0}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الإهلاك الشهري'}</Text><Text style={styles.resultValue}>{num('life') ? fmt(num('cost') / num('life') / 12) : 0}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الإهلاك السنوي (التكلفة − التخريدية) ÷ العمر'}</Text><Text style={styles.resultValue}>{num('life') && num('cost') >= num('salvage') ? fmt((num('cost') - num('salvage')) / num('life')) : '—'}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'الإهلاك الشهري'}</Text><Text style={styles.resultValue}>{num('life') && num('cost') >= num('salvage') ? fmt((num('cost') - num('salvage')) / num('life') / 12) : '—'}</Text></View>
             </View>
             )}
             {calc === 'be' && (
@@ -10952,7 +11565,7 @@ export default function App() {
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'سعر بيع الوحدة'} value={inp.price || ''} onChangeText={v => setNum('price', v)} />
               <TextInput style={styles.input} keyboardType='numeric' placeholder={'التكلفة المتغيرة للوحدة'} value={inp.varc || ''} onChangeText={v => setNum('varc', v)} />
               <View style={styles.resultBox}><Text style={styles.resultLabel}>{'هامش مساهمة الوحدة'}</Text><Text style={styles.resultValue}>{fmt(num('price') - num('varc'))}</Text></View>
-              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'وحدات التعادل'}</Text><Text style={styles.resultValue}>{(num('price') - num('varc')) > 0 ? Math.ceil(num('fixed') / (num('price') - num('varc'))) : 0}</Text></View>
+              <View style={styles.resultBox}><Text style={styles.resultLabel}>{'وحدات التعادل'}</Text><Text style={styles.resultValue}>{(num('price') - num('varc')) > 0 ? Math.ceil(num('fixed') / (num('price') - num('varc'))) : 'لا نقطة تعادل: هامش المساهمة صفر أو سالب'}</Text></View>
             </View>
             )}
             {calc === 'margin' && (
@@ -10984,7 +11597,8 @@ export default function App() {
         ))}
 
         {tab === 'welcome' && (
-          <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 24, paddingVertical: 36, marginTop: 8, minHeight: 640, overflow: 'hidden' }}>
+          <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 18, paddingVertical: 32, marginTop: 8, overflow: 'hidden' }}>
+            <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للتعلم' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
             <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
             <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
             <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
@@ -10997,10 +11611,10 @@ export default function App() {
                 <View style={{ width: 36, height: 1, backgroundColor: '#d1d5db' }} />
               </View>
             </View></FadeIn>
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6 }}>
-              <FloatCard emoji={''} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-6deg'} delay={0} />
+            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6, width: '100%', paddingHorizontal: 6 }}>
+              <FloatCard emoji={''} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-4deg'} delay={0} />
               <FloatCard emoji={''} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
-              <FloatCard emoji={''} label={lang === 'ar' ? 'الأدوات الحسابية' : 'Tools'} color={'#e0e7ff'} rotate={'7deg'} delay={700} />
+              <FloatCard emoji={''} label={lang === 'ar' ? 'الأدوات الحسابية' : 'Tools'} color={'#e0e7ff'} rotate={'4deg'} delay={700} />
             </View>
             <View style={{ height: 5, borderRadius: 3, backgroundColor: '#e5e7eb', marginTop: 44, overflow: 'hidden' }}>
               <View style={{ width: '62%', height: 5, borderRadius: 3, backgroundColor: '#7c3aed' }} />
@@ -11012,7 +11626,7 @@ export default function App() {
               <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
             {!!pendingJoin && <Text style={{ color: '#0f766e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
-            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف' : 'Registration is required for everyone — no guest entry'}</Text>
+            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'تقدر تتخطى للتعلّم كضيف — الشركة والتقارير واختبار القبول بعد التسجيل' : 'Skip to learn as a guest — company, reports and hiring test need registration'}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
               <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
               <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
@@ -11024,13 +11638,14 @@ export default function App() {
 
         {tab === 'login' && (
           <View>
+            {!user && <TouchableOpacity onPress={enterGuest} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للتعلم الشخصي' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
             <Text style={styles.q}>{authMode === 'register' ? (lang === 'ar' ? ' إنشاء حساب جديد' : ' Create account') : (lang === 'ar' ? ' تسجيل الدخول' : ' Sign in')}</Text>
             {user ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'✓ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY]); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
@@ -11056,8 +11671,11 @@ export default function App() {
                     const u = userFromSupabase(su, { name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '' });
                     // The chosen method just verified, even if confirmed_at lags in the payload.
                     if (authMethod === 'email') u.emailVerified = true; else u.phoneVerified = true;
+                    let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
+                    await ensureDataOwner(u.id, prevLocal);
+                    try { const pairs = await AsyncStorage.multiGet(GUEST_LEARNING_KEYS); const av = {}; pairs.forEach(([k,v]) => { try { av[k] = v ? JSON.parse(v) : null; } catch (e) {} }); setDone(av.mohasabaDone && typeof av.mohasabaDone === 'object' ? av.mohasabaDone : {}); setFavs(av.mohasabaFavs && typeof av.mohasabaFavs === 'object' ? av.mohasabaFavs : {}); setMistakes(Array.isArray(av.mohasabaMistakes) ? av.mohasabaMistakes.filter(m => m && m.id && m.q) : []); setEngSaved(av.mohasabaEnglishProgress && av.mohasabaEnglishProgress.qs ? av.mohasabaEnglishProgress : null); setEngLast(av.mohasabaEnglishLevel || null); } catch (e) { setDone({}); setFavs({}); setMistakes([]); setEngSaved(null); setEngLast(null); }
                     await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-                    setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
+                    setGuestMode(false); setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
                   } catch (e) {
                     setOtpMsg(lang === 'ar' ? 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد وحاول تاني.' : 'Wrong or expired code — request a new one and try again.');
                   } finally { setOtpBusy(false); }
@@ -11079,7 +11697,7 @@ export default function App() {
               </View>
             ) : (
               <View style={styles.card}>
-                <Text style={styles.meta}>{lang === 'ar' ? 'التسجيل مطلوب للكل — مفيش دخول كضيف. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Registration is required for everyone — no guest entry. Choose ONE verification method: email or phone, not both.'}</Text>
+                <Text style={styles.meta}>{lang === 'ar' ? 'تقدر تتخطى للتعلّم كضيف — الشركة والتقارير واختبار القبول بعد التسجيل. اختار طريقة تأكيد واحدة بس: إيميل أو رقم تليفون، مش الاتنين.' : 'Skip to learn as a guest — company, reports and hiring test need registration. Choose ONE verification method: email or phone, not both.'}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
                   <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => setAuthMode('register')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{lang === 'ar' ? 'حساب جديد' : 'New account'}</Text></TouchableOpacity>
                   <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => setAuthMode('login')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{lang === 'ar' ? 'عندي حساب' : 'I have an account'}</Text></TouchableOpacity>
@@ -11369,6 +11987,13 @@ export default function App() {
               </TouchableOpacity>
             </View>
             <View style={styles.card}>
+              <Text style={styles.cardTitle}>{'رقم المدير السري'}</Text>
+              <Text style={styles.body}>{canSetupManagerPin ? 'تعيين رقم المدير لأول مرة يكون من هنا فقط، وسلطتك كمدير/مالك مثبتة بعضوية شركتك على الخادم. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.' : 'تعيين رقم المدير معطّل لحسابك الحالي: يلزم مدير أو مالك مثبت بعضوية شركة على الخادم. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون الرقم، واختيار دور «مدير» محلياً لا يثبت سلطة. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.'}</Text>
+              <TouchableOpacity disabled={!canSetupManagerPin} style={[styles.btn, { backgroundColor: '#12275a', opacity: canSetupManagerPin ? 1 : 0.45 }]} onPress={setupManagerPinInitial} accessibilityRole='button'>
+                <Text style={styles.btnTxt}>{'تعيين رقم المدير لأول مرة'}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.card}>
               <Text style={styles.cardTitle}>{'تصدير بياناتي'}</Text>
               <Text style={styles.body}>{'نسخة كاملة من بياناتك على الجهاز ده في ملف JSON تقدر تحفظه أو تشاركه. اعمل التصدير قبل الحذف لو عايز تحتفظ بنسخة.'}</Text>
               {!!dataMsg && <Text style={[styles.meta, { marginTop: 8, fontWeight: '700' }]}>{dataMsg}</Text>}
@@ -11454,8 +12079,12 @@ export default function App() {
             ) : exam.doneExam || exam.left <= 0 ? (
               <View>
                 <Text style={styles.q}>{'لوحة نتيجتك النهائية'}</Text>
+                {exam.source === 'server' && !exam.serverScore ? (
+                  <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{exam.serverError ? 'غير محسوبة' : 'جارٍ الحساب على الخادم…'}</Text></View>
+                ) : (<>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{exam.score}{'من '}{exam.qs.length}</Text></View>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(exam.score / exam.qs.length * 100)}{'%'}</Text></View>
+                </>)}
                 {exam.source === 'server' && <Text style={styles.body}>{exam.serverError ? exam.serverError : exam.serverScore ? 'النتيجة محسوبة على السيرفر، ومفتاح الإجابات لم يصل لجهازك.' : 'جارٍ حساب النتيجة على السيرفر…'}</Text>}
                 {exam.source !== 'server' && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'صح ✓'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => r.correct).length}</Text></View>}
                 {exam.source !== 'server' && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'غلط ✕'}</Text><Text style={styles.resultValue}>{exam.results.filter(r => !r.correct).length}</Text></View>}
@@ -11556,7 +12185,7 @@ export default function App() {
               <View>
                 <Text style={styles.q}>{'نتيجتك في الإنجليزي'}</Text>
                 <View style={{ backgroundColor: '#4c1d95', borderRadius: 18, padding: 22, alignItems: 'center', marginTop: 10 }}>
-                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'مستواك حسب CEFR'}</Text>
+                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'تقدير داخلي تقريبي على سلم CEFR — غير معاير ولا شهادة'}</Text>
                   <Text style={{ color: '#fff', fontSize: 56, fontWeight: '900' }}>{engTest.cefr}</Text>
                   <Text style={{ color: '#fff', fontWeight: '700' }}>{engTest.score}{'من '}{engTest.qs.length}{' • '}{Math.round(engTest.score / engTest.qs.length * 100)}{'%'}</Text>
                 </View>
@@ -11775,8 +12404,8 @@ export default function App() {
 
       </ScrollView>
 
-      {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
-        {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
+      {!!(user || guestMode) && tab !== 'companySetup' && (<View style={styles.bottomNav}>
+        {(guestMode && !user ? [['edu', 'التعلّم'], ['calc', 'الأدوات'], ['login', 'تسجيل']] : [['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']]).filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
@@ -11784,7 +12413,7 @@ export default function App() {
         ); })}
       </View>)}
 
-      {!!user && searchOpen && (
+      {!!(user || guestMode) && searchOpen && (
         <View style={styles.searchOverlay}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)}>
@@ -11836,7 +12465,7 @@ export default function App() {
         </View>
       )}
 
-      {!!user && !searchOpen && !testLocked && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail'].includes(tab) && (
+      {!!(user || guestMode) && !searchOpen && !testLocked && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail'].includes(tab) && (
         <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
           <LineIcon name={'search'} color={'#fff'} size={24} />
         </TouchableOpacity>
@@ -11846,7 +12475,7 @@ export default function App() {
 }
 
 const makeStyles = (dark) => StyleSheet.create({
-  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#f4f4f8', padding: 16, paddingTop: 54 },
+  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#f4f4f8', padding: 16, paddingTop: 54, width: '100%', maxWidth: 860, alignSelf: 'center', marginHorizontal: 'auto' },
   bgDecor: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   bgCircle: { position: 'absolute' },
   title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f5f3ff' : '#1e1b4b' },
@@ -11910,7 +12539,7 @@ const makeStyles = (dark) => StyleSheet.create({
   flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95' },
   flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95', lineHeight: 32 },
   searchFab: { position: 'absolute', left: 16, bottom: 118, width: 48, height: 48, borderRadius: 26, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
-  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
+  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', maxWidth: 860, marginHorizontal: 'auto', backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
   searchClose: { backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   searchBadge: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', color: dark ? '#c4b5fd' : '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
 });
