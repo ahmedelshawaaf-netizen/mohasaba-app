@@ -21,7 +21,7 @@ function slice(from, to) {
   return src.slice(a, b);
 }
 const prelude = [
-  "const APP_VERSION = 'v84';",
+  "const APP_VERSION = 'v86';",
   slice('const isFinitePct', 'const normalizeMeasuredList'),
   slice('const READY_AXES = [', '];\n') + '];',
   slice('const normalizePersonName', '// ---- دعوات الفريق'),
@@ -57,7 +57,7 @@ const NOW = Date.parse('2026-12-14T12:00:00.000Z');
 /* --- 1. New/unmarked name-only: no attribution anywhere --- */
 for (const [label, r] of [
   ['unmarked', result({})],
-  ['v84-marked', result({ appVersion: 'v84' })],
+  ['v85-marked', result({ appVersion: 'v85' })],
   ['v83-marked', result({ appVersion: 'v83' })],
 ]) {
   check(label + ' name-only: teamResultsFor empty',
@@ -125,7 +125,7 @@ check('employeeId attributes to the right twin',
   teamResultsFor(empDup, [byId], rosterDup).length === 1
   && teamResultsFor(empA, [byId], rosterDup).length === 0);
 check('inviteCode attributes (new v84 result)',
-  teamResultsFor(empA, [Object.assign({}, byCode, { appVersion: 'v84' })], roster).length === 1);
+  teamResultsFor(empA, [Object.assign({}, byCode, { appVersion: 'v85' })], roster).length === 1);
 {
   const heat = teamHeatmap(roster, [byCode], {});
   check('id/code heatmap regression: measured 1, average 80, no gaps',
@@ -133,11 +133,11 @@ check('inviteCode attributes (new v84 result)',
 }
 check('sameEmployeeResults: shared id links, name alone does not',
   sameEmployeeResults(result({ employeeId: 'emp-a' }), result({ employeeId: 'emp-a' }), roster)
-  && !sameEmployeeResults(result({ appVersion: 'v84' }), result({ appVersion: 'v84' }), roster)
+  && !sameEmployeeResults(result({ appVersion: 'v85' }), result({ appVersion: 'v85' }), roster)
   && !sameEmployeeResults(result({ employeeId: 'emp-a' }), result({ employeeId: 'emp-c' }), rosterDup));
 
 /* --- 4. Exit: unmeasured, never 0% --- */
-const exitRaw = result({ exited: true, overall: 0, measured: true, appVersion: 'v84', employeeId: 'emp-a' });
+const exitRaw = result({ exited: true, overall: 0, measured: true, appVersion: 'v85', employeeId: 'emp-a' });
 const exitNorm = normalizeMeasuredResult(exitRaw);
 check('exit normalized: overall null, measured false',
   exitNorm.overall === null && exitNorm.measured === false);
@@ -155,8 +155,9 @@ check('genuine measured 0% stays 0% (regression)',
 check('source: exited ready/exp results created with overall:null',
   src.includes("overall:null,experienceScore:null,measured:false")
   && src.includes("overall:null,measured:false,englishRequired"));
-check('source: exit report shows غير مقاس — خروج, no 0% line',
-  src.includes("'غير مقاس — خروج'") && !src.includes("جاهزية الموظف: ' + pctText(result.overall)"));
+check('source: exit report is unmeasured/no judgement, no 0% line',
+  src.includes("status = result.exited ? 'exited'") && src.includes('لا حكم من محاولة غير مكتملة')
+  && !src.includes("جاهزية الموظف: ' + pctText(result.overall)"));
 
 /* --- 5. Join race: recheck after RPC before setTab/local acceptance --- */
 const joinStart = src.indexOf('const acceptJoinToken');
@@ -180,8 +181,8 @@ check('active test flag set synchronously at ready/exp/interview start',
   (src.match(/activeTestRef\.current = true;/g) || []).length >= 3);
 
 /* --- Version stamps --- */
-check('APP_VERSION v84 and invite/join links v84',
-  src.includes("const APP_VERSION = 'v84'") && src.includes("'?v=84#join='") && src.includes("'?v=84#'"));
+check('APP_VERSION v85+ and invite/join links follow APP_VERSION',
+  /const APP_VERSION = 'v(8[5-9]|9\d)'/.test(src) && src.includes("'?v=' + APP_VERSION.slice(1) + '#join='") && src.includes("'?v=' + APP_VERSION.slice(1) + '#'"));
 check('new ready/exp/team-summary results stamped appVersion',
   src.includes('measured: sc.measured, appVersion: APP_VERSION')
   && src.includes('appVersion: result.appVersion || APP_VERSION'));

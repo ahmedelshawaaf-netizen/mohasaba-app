@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v86'; // v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v86'; // v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -435,7 +435,7 @@ function buildJoinLink(token) {
   try {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
-  return base + '?v=84#join=' + encodeURIComponent(token);
+  return base + '?v=' + APP_VERSION.slice(1) + '#join=' + encodeURIComponent(token);
 }
 const LEGAL_UPDATED = 'آخر تحديث: 13 ديسمبر 2026 — نسخة تجريبية مغلقة';
 const PRIVACY_SECTIONS = [
@@ -4865,21 +4865,21 @@ function buildInviteLink(emp) {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
   const params = new URLSearchParams({ invite: emp.inviteCode || '', emp: emp.id || '', name: emp.name || '', code: emp.code || '', role: emp.role || '', branch: emp.branch || '' });
-  return base + '?v=84#' + params.toString();
+  return base + '?v=' + APP_VERSION.slice(1) + '#' + params.toString();
 }
 const teamResultTime = (r) => {
   const t = Date.parse((r && (r.completedAt || r.date)) || '');
   return isNaN(t) ? 0 : t;
 };
-// v84 attribution: a result is attributed to a roster employee ONLY by
-// employeeId or inviteCode. A name-only result (no employeeId and no
-// inviteCode) is NEVER attributed by name when it is new/unmarked. The
-// sole exception is a legacy result EXPLICITLY marked as pre-v83
-// (legacyPreV83 === true, or appVersion 'vNN' with NN < 83) AND safe:
-// exactly one roster employee carries that normalized name. Two identical
-// roster names, a missing/ambiguous roster, or any v83+ mark = no
-// attribution anywhere (results, index, heatmap, status, averages, gaps,
-// follow-up all derive from these two functions).
+// v85 attribution: a result has AT MOST ONE owner. employeeId, inviteCode
+// and name are signals that must AGREE: if they resolve to two different
+// roster employees (id of A + code of B, id/code of A + name of B, a
+// foreign id/code beside a known one, or a duplicated id/code on the
+// roster), the result is attributed to NOBODY — never to two employees,
+// never double-counted in measuredCount/averages/gaps/follow-up. A
+// name-only result is attributed only when explicitly marked pre-v83
+// (legacyPreV83 === true, or appVersion 'vNN' with NN < 83) AND exactly
+// one roster employee carries that normalized name (v84 rule, kept).
 function isLegacyPreV83Result(r) {
   if (!r || typeof r !== 'object') return false;
   if (r.legacyPreV83 === true) return true;
@@ -4892,75 +4892,118 @@ function legacyNameAttributionSafe(r, roster) {
   if (!nameKey || !Array.isArray(roster)) return false;
   return roster.filter(e => e && normalizePersonName(e.name) === nameKey).length === 1;
 }
-function teamResultsFor(emp, history, roster) {
-  if (!emp) return [];
-  const nameKey = normalizePersonName(emp.name);
-  return (Array.isArray(history) ? history : []).filter(r => r && (
-    (emp.id && r.employeeId && r.employeeId === emp.id) ||
-    (emp.inviteCode && r.inviteCode && r.inviteCode === emp.inviteCode) ||
-    (nameKey && normalizePersonName(r.employeeName) === nameKey && legacyNameAttributionSafe(r, roster))
-  ));
+// v85: a measured team result needs resolved evidence: not exited, axes
+// present, a finite overall, not flagged unmeasured, and resolvedCount
+// at/above its own minResolved when both are recorded. An
+// insufficient-evidence result (overall null / too few resolved) is
+// UNMEASURED: never done, never follow-up, heat cells unmeasured.
+function isMeasuredTeamResult(r) {
+  if (!r || r.exited || !r.axes || !isFinitePct(r.overall) || r.measured === false) return false;
+  if (typeof r.resolvedCount === 'number' && typeof r.minResolved === 'number' && r.resolvedCount < r.minResolved) return false;
+  return true;
 }
-// v84: two results are the same employee only by shared id/code, or both
-// legacy-marked pre-v83 name-only with a unique roster name. Name alone
-// (new results, identical names) never links them.
-function sameEmployeeResults(a, b, roster) {
-  if (!a || !b) return false;
-  if (a.employeeId && b.employeeId && a.employeeId === b.employeeId) return true;
-  if (a.inviteCode && b.inviteCode && a.inviteCode === b.inviteCode) return true;
-  const nameKey = normalizePersonName(a.employeeName);
-  return !!nameKey && nameKey === normalizePersonName(b.employeeName)
-    && legacyNameAttributionSafe(a, roster) && legacyNameAttributionSafe(b, roster);
-}
-// One pass over history for the whole roster: O(employees + results) instead
-// of scanning every result for every employee. Matching precedence and result
-// order are identical to teamResultsFor: id/code matches append to every
-// employee they match; name-only appends only for explicitly pre-v83
-// legacy results with exactly one roster name (v84), in history order.
-function teamResultsIndex(roster, history) {
-  const employees = Array.isArray(roster) ? roster : [];
-  const grouped = employees.map(() => []);
+function teamRosterMaps(roster) {
   const byId = new Map(), byInvite = new Map(), byName = new Map();
   const addKey = (map, key, idx) => {
     if (!key || key !== key) return; // empty or NaN can never match with ===
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(idx);
   };
-  employees.forEach((emp, idx) => {
+  (Array.isArray(roster) ? roster : []).forEach((emp, idx) => {
     if (!emp) return;
     addKey(byId, emp.id, idx);
     addKey(byInvite, emp.inviteCode, idx);
     addKey(byName, normalizePersonName(emp.name), idx);
   });
+  return { byId, byInvite, byName };
+}
+function teamResultOwnerWithMaps(r, maps) {
+  if (!r || typeof r !== 'object') return -1;
+  const nameKey = normalizePersonName(r.employeeName);
+  const byNameIdx = nameKey ? (maps.byName.get(nameKey) || []) : [];
+  if (!r.employeeId && !r.inviteCode) {
+    return (isLegacyPreV83Result(r) && byNameIdx.length === 1) ? byNameIdx[0] : -1;
+  }
+  const byIdIdx = r.employeeId ? (maps.byId.get(r.employeeId) || []) : [];
+  const byCodeIdx = r.inviteCode ? (maps.byInvite.get(r.inviteCode) || []) : [];
+  // A strong signal pointing outside the roster beside a known one is a
+  // mixed identity, not evidence for the known employee.
+  if ((r.employeeId && !byIdIdx.length) || (r.inviteCode && !byCodeIdx.length)) return -1;
+  const strong = new Set([...byIdIdx, ...byCodeIdx]);
+  if (strong.size !== 1) return -1; // id/code disagree or duplicated on roster
+  const owner = [...strong][0];
+  // Name must not point only at other employee(s). Identical twin names
+  // that include the owner are fine: id/code already disambiguated.
+  if (nameKey && byNameIdx.length && !byNameIdx.includes(owner)) return -1;
+  return owner;
+}
+function teamResultOwnerIndex(r, roster) {
+  return teamResultOwnerWithMaps(r, teamRosterMaps(roster));
+}
+function teamResultsFor(emp, history, roster) {
+  if (!emp) return [];
+  const employees = Array.isArray(roster) && roster.length ? roster : [emp];
+  let empIdx = employees.indexOf(emp);
+  if (empIdx < 0) {
+    const matches = employees.map((e, i) => (e && emp.id && e.id === emp.id && emp.inviteCode && e.inviteCode === emp.inviteCode) ? i : -1).filter(i => i >= 0);
+    empIdx = matches.length === 1 ? matches[0] : -2;
+  }
+  if (empIdx < 0) return [];
+  const maps = teamRosterMaps(employees);
+  return (Array.isArray(history) ? history : []).filter(r => teamResultOwnerWithMaps(r, maps) === empIdx);
+}
+// v85: two results are the same employee only when their identity signals
+// agree on one owner. Different employeeIds NEVER link, even with a shared
+// inviteCode; a mixed-identity result links to nobody. Without a roster,
+// only an identical id (or identical code with no conflicting id) links.
+function sameEmployeeResults(a, b, roster) {
+  if (!a || !b) return false;
+  if (a.employeeId && b.employeeId && a.employeeId !== b.employeeId) return false;
+  if (a.inviteCode && b.inviteCode && a.inviteCode !== b.inviteCode && !(a.employeeId && a.employeeId === b.employeeId)) return false;
+  if (Array.isArray(roster) && roster.length) {
+    const maps = teamRosterMaps(roster);
+    const oa = teamResultOwnerWithMaps(a, maps);
+    const ob = teamResultOwnerWithMaps(b, maps);
+    return oa >= 0 && oa === ob;
+  }
+  if (a.employeeId && b.employeeId) return a.employeeId === b.employeeId;
+  if (a.inviteCode && b.inviteCode) return a.inviteCode === b.inviteCode;
+  return false;
+}
+// One pass over history for the whole roster. Each result lands in at most
+// one employee's list (its single resolved owner), in history order.
+function teamResultsIndex(roster, history) {
+  const employees = Array.isArray(roster) ? roster : [];
+  const grouped = employees.map(() => []);
+  const maps = teamRosterMaps(employees);
   (Array.isArray(history) ? history : []).forEach(r => {
-    if (!r) return;
-    const targets = new Set();
-    if (r.employeeId && r.employeeId === r.employeeId) (byId.get(r.employeeId) || []).forEach(i => targets.add(i));
-    if (r.inviteCode && r.inviteCode === r.inviteCode) (byInvite.get(r.inviteCode) || []).forEach(i => targets.add(i));
-    if (!r.employeeId && !r.inviteCode && legacyNameAttributionSafe(r, employees)) {
-      const nameKey = normalizePersonName(r.employeeName);
-      const idxs = byName.get(nameKey) || [];
-      if (idxs.length === 1) targets.add(idxs[0]); // v84: identical names get nothing
-    }
-    targets.forEach(i => grouped[i].push(r));
+    const owner = teamResultOwnerWithMaps(r, maps);
+    if (owner >= 0) grouped[owner].push(r);
   });
   return grouped;
 }
 function teamEmployeeStatus(emp, history, nowMs, precomputedResults, roster) {
   const now = nowMs || Date.now();
   const all = precomputedResults || teamResultsFor(emp, history, roster);
-  const done = all.filter(r => !r.exited && r.axes);
-  const last = done.length ? done[done.length - 1] : null;
-  const prev = done.length > 1 ? done[done.length - 2] : null;
+  // v85: only measured results count as done/follow-up. An
+  // insufficient-evidence result alone is 'unmeasured', never done.
+  const measured = all.filter(isMeasuredTeamResult);
+  const last = measured.length ? measured[measured.length - 1] : null;
+  const prev = last ? (measured.slice(0, -1).filter(r => (r.scoreVersion || 1) === (last.scoreVersion || 1)).pop() || null) : null;
   const latestAny = all.length ? all[all.length - 1] : null;
   const lastDoneAt = last ? teamResultTime(last) : 0;
-  const followUpDueAt = last ? (Date.parse(emp.followUpDueAt || '') || (lastDoneAt + TEAM_FOLLOWUP_DAYS * 86400000)) : null;
+  // Follow-up derives from the last MEASURED result only; a stored
+  // followUpDueAt written by an insufficient/exit attempt is ignored.
+  const followUpDueAt = last ? lastDoneAt + TEAM_FOLLOWUP_DAYS * 86400000 : null;
   const startedAt = Date.parse(emp.startedAt || '') || 0;
+  const latestAt = latestAny ? teamResultTime(latestAny) : 0;
   let key = 'not_started'; let label = 'لم يبدأ بعد';
-  if (startedAt > lastDoneAt || (latestAny && latestAny.exited && teamResultTime(latestAny) >= lastDoneAt && (!last || latestAny !== last))) { key = 'in_progress'; label = 'بدأ ولم يكمل'; }
+  if (startedAt > lastDoneAt && startedAt > latestAt) { key = 'in_progress'; label = 'بدأ ولم يكمل'; }
+  else if (latestAny && latestAny.exited && latestAt >= lastDoneAt && (!last || latestAny !== last)) { key = 'in_progress'; label = 'بدأ ولم يكمل'; }
   else if (last && followUpDueAt && now >= followUpDueAt) { key = 'followup_due'; label = 'قياس المتابعة مستحق'; }
   else if (last) { key = 'done'; label = 'أكمل القياس'; }
-  return { key, label, measurements: done.length, last, prev, latestAny, followUpDueAt: followUpDueAt ? new Date(followUpDueAt).toISOString().slice(0, 10) : null };
+  else if (latestAny) { key = 'unmeasured'; label = 'غير مقاس — أدلة غير كافية'; }
+  return { key, label, measurements: measured.length, last, prev, latestAny, followUpDueAt: followUpDueAt ? new Date(followUpDueAt).toISOString().slice(0, 10) : null };
 }
 const heatCell = (pct) => !isFinitePct(pct)
   ? { bg: '#e5e7eb', fg: '#6b7280' }
@@ -4975,15 +5018,18 @@ function teamHeatmap(roster, history, opts) {
   const rows = employees.map((emp, idx) => {
     const st = teamEmployeeStatus(emp, history, null, groupedResults[idx], employees);
     const cells = {};
+    // v85: cells come only from the last MEASURED result; an
+    // insufficient-evidence attempt leaves every cell unmeasured.
     READY_AXES.forEach(a => { const raw = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; cells[a.key] = (!englishRequired && a.key === 'english') ? null : (isFinitePct(raw) ? raw : null); });
     return { emp, status: st, cells };
   });
   const axisSums = {}, axisCounts = {}, gapEmployees = {};
   READY_AXES.forEach(a => { axisSums[a.key] = 0; axisCounts[a.key] = 0; gapEmployees[a.key] = []; });
-  let measuredCount = 0;
+  let measuredCount = 0; let overallSum = 0;
   rows.forEach(r => {
-    if (!r.status.last || !isFinitePct(r.status.last.overall)) return; // unmeasured overall never counts as measured
+    if (!r.status.last) return; // unmeasured overall never counts as measured
     measuredCount++;
+    overallSum += r.status.last.overall;
     READY_AXES.forEach(a => {
       const v = r.cells[a.key];
       if (isFinitePct(v)) { axisSums[a.key] += v; axisCounts[a.key]++; }
@@ -5015,7 +5061,38 @@ function teamHeatmap(roster, history, opts) {
   });
   const judgedCoverage = coverage.filter(c => c.level !== 'unmeasured');
   const worstCoverage = judgedCoverage.length ? judgedCoverage.slice().sort((x, y) => x.strongCount - y.strongCount || x.measuredAxis - y.measuredAxis)[0] : null;
-  return { rows, measuredCount, rosterCount: employees.length, axisAverages, axisCounts, weakestAxis, gapGroups, coverage, worstCoverage };
+  return { rows, measuredCount, rosterCount: employees.length, overallAverage: measuredCount ? Math.round(overallSum / measuredCount) : null, axisAverages, axisCounts, weakestAxis, gapGroups, coverage, worstCoverage };
+}
+// v85 team-efficiency KPI: a REAL average of each attributed employee's
+// latest measured result — never one employee's score labelled as the
+// team. With no attributed measured employee it falls back to the last
+// measured result clearly labelled individual ('last'), and the delta is
+// only ever vs a previous measured result of the SAME employee (same
+// score version), never vs another employee. Insufficient/exit results
+// never enter the KPI.
+function teamEfficiencyKpi(roster, history, opts) {
+  const employees = Array.isArray(roster) ? roster : [];
+  const hist = Array.isArray(history) ? history : [];
+  const heat = teamHeatmap(employees, hist, opts);
+  const prevSameFor = (last) => {
+    if (!last) return null;
+    const at = hist.indexOf(last);
+    const pool = at >= 0 ? hist.slice(0, at) : hist;
+    return pool.filter(h => h !== last && isMeasuredTeamResult(h) && (h.scoreVersion || 1) === (last.scoreVersion || 1) && sameEmployeeResults(h, last, employees)).pop() || null;
+  };
+  if (heat.measuredCount > 0) {
+    let lastRow = null;
+    // Latest measured result wins; equal timestamps break by history order.
+    heat.rows.forEach(r => { if (r.status.last && (!lastRow || teamResultTime(r.status.last) > teamResultTime(lastRow.status.last) || (teamResultTime(r.status.last) === teamResultTime(lastRow.status.last) && hist.indexOf(r.status.last) > hist.indexOf(lastRow.status.last)))) lastRow = r; });
+    const last = lastRow ? lastRow.status.last : null;
+    const prevSame = prevSameFor(last);
+    return { kind: 'team', value: heat.overallAverage, measuredCount: heat.measuredCount, rosterCount: employees.length, last, lastEmployeeName: lastRow ? lastRow.emp.name : (last && last.employeeName) || '', prevSame, delta: prevSame && last ? last.overall - prevSame.overall : null, weakestAxis: heat.weakestAxis, weakestPct: heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null };
+  }
+  const measuredHist = hist.filter(isMeasuredTeamResult);
+  const last = measuredHist.length ? measuredHist[measuredHist.length - 1] : null;
+  if (!last) return { kind: null, value: null, measuredCount: 0, rosterCount: employees.length, last: null, lastEmployeeName: '', prevSame: null, delta: null, weakestAxis: null, weakestPct: null };
+  const prevSame = prevSameFor(last);
+  return { kind: 'last', value: last.overall, measuredCount: 0, rosterCount: employees.length, last, lastEmployeeName: last.employeeName || '', prevSame, delta: prevSame ? last.overall - prevSame.overall : null, weakestAxis: null, weakestPct: null };
 }
 
 // ---- بطاقة قرار المدير (قاعدة التصميم البسيطة المعتمدة 2026-12-14) ----
@@ -9285,6 +9362,7 @@ function AppInner() {
   const [upgradeNote, setUpgradeNote] = useState('');
   const companyLoadRef = useRef('');
   const joinAcceptRef = useRef('');
+  const joinInFlightRef = useRef(''); // v85: one accept_invite flight per token (effect + manual tap cannot double-fire)
   const inviteRoutedRef = useRef('');
   const [intTest, setIntTest] = useState(null);
   const [intHistory, setIntHistory] = useState([]);
@@ -9670,6 +9748,10 @@ function AppInner() {
     setOtpBusy(true); setOtpMsg('');
     try {
       await sendSupabaseOtp('email', email, { name: loginName.trim(), createUser: authMode === 'register' });
+      // v85 OTP race: a handover/test lock may have started while the code
+      // was being sent. Do not open the OTP step or change screens under
+      // the lock; the emailed code is not accepted on this device now.
+      if (inviteHashBlocked()) { setOtpMsg('الجهاز اتقفل أثناء إرسال الكود (تسليم مرشح/موظف أو اختبار شغال)، فما اتفتحش تسجيل دخول على الجهاز ده. بعد انتهاء القفل اطلب كوداً جديداً.'); return false; }
       const sentAt = Date.now();
       setAuthMethod('email'); setLoginEmail(email); setOtpCode(''); setOtpAttempts(0); setOtpSentAt(sentAt); setOtpNow(sentAt); setOtpStep(true); setTab('login');
       await savePendingEmailCode({ name: loginName.trim(), email, mode: authMode, sentAt, attempts: 0 });
@@ -9690,6 +9772,12 @@ function AppInner() {
     try {
       const session = await verifySupabaseOtp('email', email, code);
       if (!session || !session.access_token || !session.refresh_token) throw new Error('no-session');
+      // v85 OTP race: if a handover/test lock started while the code was
+      // being verified, do NOT store the session, switch the local user,
+      // clear the pending join into acceptance, or change screens. The
+      // code is consumed server-side; log in again after the lock lifts.
+      // Residual multi-tab risk is documented in docs/v85-join-otp-race.md.
+      if (inviteHashBlocked()) { setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e2) {} setOtpMsg('الجهاز اتقفل أثناء تأكيد الكود (تسليم مرشح/موظف أو اختبار شغال)، فما اتسجلش دخول على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل سجّل دخولك من جديد بكود جديد.'); return; }
       let su = session.user || null;
       if (su && (!su.email || String(su.email).toLowerCase() !== email)) throw new Error('email-mismatch');
       if (authMode === 'register' && loginName.trim() && !(su.user_metadata && su.user_metadata.name)) { try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {} }
@@ -9702,6 +9790,10 @@ function AppInner() {
       await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
       await clearPendingEmailCode();
       await loadAccountState();
+      // v85: final recheck before local acceptance. If the lock started
+      // during load, remove only this login's stored session/user (when
+      // still the stored one) and stay on the locked screen.
+      if (inviteHashBlocked()) { try { const sv = await AsyncStorage.getItem('user'); const stored = sv ? JSON.parse(sv) : null; if (stored && stored.id === u.id) await AsyncStorage.multiRemove([SUPABASE_SESSION_KEY, 'user']); } catch (e2) {} setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e2) {} setOtpMsg('الجهاز اتقفل أثناء إكمال تسجيل الدخول، فما اتطبقش الدخول على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل سجّل دخولك من جديد.'); return; }
       setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setOtpAttempts(0); setOtpMsg(''); setTab('home');
     } catch (e) {
       const nextAttempts = otpAttempts + 1; setOtpAttempts(nextAttempts); savePendingEmailCode({ attempts: nextAttempts });
@@ -10518,18 +10610,23 @@ function AppInner() {
     const axesPct = {};
     READY_AXES.forEach(a => { axesPct[a.key] = result.axes && result.axes[a.key] ? result.axes[a.key].pct : null; });
     if (!result.englishRequired) axesPct.english = null;
-    const summary = normalizeMeasuredResult({ track: 'employee', resultId: result.id, appVersion: result.appVersion || APP_VERSION, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, englishRequired: !!result.englishRequired, englishRequirementNote: result.englishRequired ? (result.englishRequirementNote || '') : '', englishPct: result.englishRequired && isFinitePct(result.englishPct) ? result.englishPct : null, timeouts: result.timeouts || 0, exited: !!result.exited });
+    const summary = normalizeMeasuredResult({ track: 'employee', resultId: result.id, appVersion: result.appVersion || APP_VERSION, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, resolvedCount: typeof result.resolvedCount === 'number' ? result.resolvedCount : null, minResolved: typeof result.minResolved === 'number' ? result.minResolved : null, axes: axesPct, scoreVersion: result.scoreVersion || 1, englishRequired: !!result.englishRequired, englishRequirementNote: result.englishRequired ? (result.englishRequirementNote || '') : '', englishPct: result.englishRequired && isFinitePct(result.englishPct) ? result.englishPct : null, timeouts: result.timeouts || 0, exited: !!result.exited });
     setTeamResults(prev => {
       const next = prev.filter(r => r.resultId !== result.id).concat([summary]).slice(-200);
       AsyncStorage.setItem('mohasabaTeamResults', JSON.stringify(next));
       return next;
     });
-    if (result.employeeId || result.inviteCode) {
+    // v85: patch only the single resolved owner (mixed identity patches
+    // nobody), and completedAt/followUpDueAt only for a MEASURED result —
+    // an insufficient-evidence attempt is not done and sets no follow-up.
+    const ownerIdx = teamResultOwnerIndex(result, teamRoster);
+    if (ownerIdx >= 0 && teamRoster[ownerIdx]) {
+      const ownerId = teamRoster[ownerIdx].id;
       patchTeamEmployee(
-        e => (result.employeeId && e.id === result.employeeId) || (result.inviteCode && e.inviteCode === result.inviteCode),
-        result.exited
-          ? { lastResultId: result.id }
-          : { completedAt: result.completedAt || new Date().toISOString(), followUpDueAt: new Date(Date.now() + TEAM_FOLLOWUP_DAYS * 86400000).toISOString(), lastResultId: result.id }
+        e => e.id === ownerId,
+        isMeasuredTeamResult(result)
+          ? { completedAt: result.completedAt || new Date().toISOString(), followUpDueAt: new Date(Date.now() + TEAM_FOLLOWUP_DAYS * 86400000).toISOString(), lastResultId: result.id }
+          : { lastResultId: result.id }
       );
     }
   };
@@ -10539,7 +10636,7 @@ function AppInner() {
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
     if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { Alert.alert('دعوة غير موجودة في قائمة الفريق', 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب من المدير دعوة صحيحة من قائمة الفريق.'); return; } // v82: no start, no active-test write
     const identity = readyIdentity(employeeName);
-    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && ((identity.employeeId && h.employeeId === identity.employeeId) || (identity.inviteCode && h.inviteCode === identity.inviteCode) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v84: name-only exit blocks only if legacy pre-v83 + unique roster name
+    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
     confirmTestLock(() => {
@@ -10557,7 +10654,7 @@ function AppInner() {
       testExitLock.current = null;
       const startedAt = Date.now();
       AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote }));
-      if (identity.employeeId || identity.inviteCode) patchTeamEmployee(e => (identity.employeeId && e.id === identity.employeeId) || (identity.inviteCode && e.inviteCode === identity.inviteCode), { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() });
+      if (identity.employeeId) patchTeamEmployee(e => e.id === identity.employeeId, { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() }); // v85: patch the one employee by id, never id-OR-code (could patch two)
       activeTestRef.current = true; // v84: synchronous, so a join RPC resolving now sees the lock
       setReadyTest({ employeeName, ...identity, startedAt, englishRequired, englishRequirementNote, candidateMode: !!handoverKind, idx: 0, order, levels, answers: [], picked: null, pickedAt: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, deadlineMono: monoNow() + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
       setTab('ready');
@@ -10626,9 +10723,9 @@ function AppInner() {
   }, [readyTest && readyTest.idx, readyTest && readyTest.deadlineAt, readyTest && readyTest.done, readyTest && readyTest.picked]);
   const readyReportPrint = (result) => {
     if (!result) return;
-    const prevPool = employeeResults.filter(h => !h.exited && isFinitePct(h.overall) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1)
-      && ((result.employeeId && h.employeeId === result.employeeId) || (result.inviteCode && h.inviteCode === result.inviteCode)
-        || (!result.employeeId && !result.inviteCode && !h.employeeId && !h.inviteCode && normalizePersonName(h.employeeName) === normalizePersonName(result.employeeName))));
+    // v85: before/after delta only vs the SAME employee (identity-resolved;
+    // mixed identity or name alone never links two people).
+    const prevPool = isMeasuredTeamResult(result) ? employeeResults.filter(h => isMeasuredTeamResult(h) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster)) : [];
     const rep = buildEmployeeReport(result, READY_AXES, { prev: prevPool.length ? prevPool[prevPool.length - 1] : null });
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
@@ -10951,6 +11048,8 @@ function AppInner() {
     // candidate mode, or any active test (incl. interview) — and clear
     // the stored pending join so it cannot fire after the lock lifts.
     if (inviteHashBlocked()) { await clearPendingJoin(); setCompanyMsg('دعوة الانضمام اتلغت واتمسحت لأن الجهاز مقفول دلوقتي (تسليم مرشح/موظف أو اختبار شغال). اطلب رابط انضمام جديد من مديرك بعد انتهاء القفل.'); return false; }
+    if (joinInFlightRef.current === String(token || '').trim()) return false; // v85: already in flight
+    joinInFlightRef.current = String(token || '').trim();
     setCompanyBusy(true);
     // v84 join race: the lock/test may start WHILE accept_invite is in
     // flight. Recheck after the RPC (and again after loading context)
@@ -10958,7 +11057,11 @@ function AppInner() {
     const joinBlockedAfterRpc = async () => {
       if (!inviteHashBlocked()) return false;
       await clearPendingJoin();
-      setCompanyMsg('الجهاز اتقفل أثناء تفعيل دعوة الانضمام (تسليم مرشح/موظف أو اختبار بدأ)، فما اتطبقش الانضمام على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل وإدخال رقم المدير، حدّث شاشة «الشركة والاشتراك» أو اطلب رابطاً جديداً من مديرك.');
+      // Honest limit (docs/v85-join-otp-race.md): accept_invite may have
+      // already consumed the invite and created the server membership
+      // before this recheck; the client cannot undo that. What is
+      // prevented is local acceptance (role/tab/profile) under the lock.
+      setCompanyMsg('الجهاز اتقفل أثناء تفعيل دعوة الانضمام (تسليم مرشح/موظف أو اختبار بدأ)، فما اتطبقش الانضمام على الجهاز ده ولا اتغيرت الشاشة. تنبيه: الدعوة ممكن تكون اتاستهلكت والعضوية اتعملت على الخادم قبل القفل — بعد انتهاء القفل وإدخال رقم المدير، راجع «الشركة والاشتراك» وخلي المدير يلغي العضوية لو مش مقصودة.');
       return true;
     };
     try {
@@ -10985,7 +11088,7 @@ function AppInner() {
       if (inviteHashBlocked()) return false;
       setTab('companyAdmin');
       return false;
-    } finally { setCompanyBusy(false); }
+    } finally { joinInFlightRef.current = ''; setCompanyBusy(false); }
   };
   // Accept a pending join link right after login/registration.
   useEffect(() => {
@@ -11298,17 +11401,17 @@ function AppInner() {
   const candidateResults = candidatePartition.accepted;
   const employeeResults = employeePartition.accepted;
   const employeeResultIdOf = (h, i) => (h && h.id) || ('legacy-emp-' + i);
-  const readyDone = employeeResults.filter(h => !h.exited);
-  const lastReady = readyDone.length ? readyDone[readyDone.length - 1] : null;
-  const sameEmpKey = (h) => h ? (h.employeeId || h.inviteCode || h.employeeCode || h.employeeName || null) : null;
-  const prevReady = lastReady ? readyDone.slice(0, -1).reverse().find(h => sameEmpKey(h) && sameEmpKey(h) === sameEmpKey(lastReady)) || null : null;
-  const readyDelta = prevReady && isFinitePct(lastReady.overall) && isFinitePct(prevReady.overall) ? lastReady.overall - prevReady.overall : null;
-  // Team aggregate (QA fix 2026-12-14): average of latest completed overall
-  // per roster employee only; never the last individual result relabelled.
-  const teamHeatHome = teamHeatmap(teamRoster, employeeResults, { englishRequired: englishRequiredEffective(companyProfile) });
-  const teamOveralls = teamHeatHome.rows.map(r => r.status.last && isFinitePct(r.status.last.overall) ? r.status.last.overall : null).filter(v => v !== null);
-  const teamOverall = teamOveralls.length ? Math.round(teamOveralls.reduce((x, y) => x + y, 0) / teamOveralls.length) : null;
-  const teamMeasuredLabel = 'مقاس ' + teamHeatHome.measuredCount + ' من ' + teamHeatHome.rosterCount;
+  // v85 QA: team KPI = real average of each attributed employee's latest
+  // MEASURED result, or a clearly labelled last individual measurement.
+  // Delta only vs the same employee (identity-resolved, same score
+  // version) — never vs another employee, never by name/code key alone.
+  const readyDone = employeeResults.filter(isMeasuredTeamResult);
+  const teamKpi = teamEfficiencyKpi(teamRoster, employeeResults, { englishRequired: englishRequiredEffective(companyProfile) });
+  const lastReady = teamKpi.last;
+  const prevReady = teamKpi.prevSame;
+  const readyDelta = teamKpi.delta;
+  const teamOverall = teamKpi.value;
+  const teamMeasuredLabel = teamKpi.kind === 'team' ? 'مقاس ' + teamKpi.measuredCount + ' من ' + teamKpi.rosterCount : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + (teamKpi.lastEmployeeName || 'موظف') : 'مقاس 0 من ' + teamKpi.rosterCount;
   const lastInt = intHistory.length ? intHistory[intHistory.length - 1] : null;
   const nextLesson = L.find(l => !done[l.id]) || L[0];
   const Ring = ({ value, label }) => (
@@ -11380,9 +11483,9 @@ function AppInner() {
   // مدير منفصل بمفردات الموظفين فقط (لا قبول/رفض توظيف هنا أبداً).
   const EmployeeReportView = ({ result }) => {
     if (!result) return null;
-    const prevPool = employeeResults.filter(h => !h.exited && isFinitePct(h.overall) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1)
-      && ((result.employeeId && h.employeeId === result.employeeId) || (result.inviteCode && h.inviteCode === result.inviteCode)
-        || (!result.employeeId && !result.inviteCode && !h.employeeId && !h.inviteCode && normalizePersonName(h.employeeName) === normalizePersonName(result.employeeName))));
+    // v85: before/after delta only vs the SAME employee (identity-resolved;
+    // mixed identity or name alone never links two people).
+    const prevPool = isMeasuredTeamResult(result) ? employeeResults.filter(h => isMeasuredTeamResult(h) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster)) : [];
     const rep = buildEmployeeReport(result, READY_AXES, { prev: prevPool.length ? prevPool[prevPool.length - 1] : null });
     const Finding = ({ f }) => (
       <View style={{ marginBottom: 6 }}>
@@ -11708,18 +11811,18 @@ function AppInner() {
         const suitable = activeCandidates.filter(h => h.decision === 'accept').length;
         const conditional = activeCandidates.filter(h => h.decision === 'conditional').length;
         const recentVerdicts = candidateRows.filter(x => !x.h.archived).slice().reverse().slice(0, 3);
-        const weakAxes = lastReady && lastReady.axes && isFinitePct(lastReady.overall) ? READY_AXES.filter(a => lastReady.axes[a.key] && isFinitePct(lastReady.axes[a.key].pct)).slice().sort((a, b) => lastReady.axes[a.key].pct - lastReady.axes[b.key].pct).slice(0, 2) : [];
+        const kpiWeakAxis = teamKpi.kind === 'team' ? teamKpi.weakestAxis : null; // v85: weakest axis of the team average, not of one employee
         return (
         <FadeIn delay={80}><View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 24, padding: 17, marginTop: 12 }}>
             <View style={{ width: 108, height: 108, borderRadius: 54, borderWidth: 11, borderColor: teamOverall === null ? (dark ? '#312e81' : '#e8e5ff') : teamOverall >= 70 ? '#16a34a' : teamOverall >= 45 ? '#d97706' : '#7c3aed', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#151038' : '#fff' }}>
               <Text style={{ fontSize: 26, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d' }}>{teamOverall !== null ? pctText(teamOverall) + '' : '—'}</Text>
-              <Text style={{ fontSize: 10.5, color: dark ? '#a5b4fc' : '#77778f', fontWeight: '700' }}>{'كفاءة الفريق (' + teamMeasuredLabel + ')'}</Text>
+              <Text style={{ fontSize: 10.5, color: dark ? '#a5b4fc' : '#77778f', fontWeight: '700' }}>{teamKpi.kind === 'last' ? 'آخر قياس فردي' : 'متوسط كفاءة الفريق (' + teamMeasuredLabel + ')'}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Tag>{teamOverall !== null ? 'متوسط آخر قياس لكل موظف' : 'خطوتك الجاية'}</Tag>
-              <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 9, lineHeight: 28 }}>{teamOverall !== null ? 'كفاءة الفريق ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' : 'لسه ما قستش كفاءة فريقك'}</Text>
-              <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 3 }}>{lastReady ? (weakAxes.length ? 'أضعف محور: ' + weakAxes[0].name + ' (' + pctText(lastReady.axes[weakAxes[0].key].pct) + '). خطة التطوير جاهزة.' : 'خطة التطوير وقياس المتابعة جاهزين.') : (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + ' بوقت 45 ثانية للسؤال، وخطة تطوير، وبعدها قياس متابعة يثبت التحسن برقم.'}</Text>
+              <Tag>{teamKpi.kind === 'team' ? 'متوسط آخر قياس لكل موظف' : teamKpi.kind === 'last' ? 'آخر قياس فردي' : 'خطوتك الجاية'}</Tag>
+              <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 9, lineHeight: 28 }}>{teamKpi.kind === 'team' ? 'متوسط كفاءة الفريق ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + (teamKpi.lastEmployeeName || 'موظف') + ' ' + pctText(teamOverall) : 'لسه ما قستش كفاءة فريقك'}</Text>
+              <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 3 }}>{teamKpi.kind === 'team' ? ((kpiWeakAxis ? 'أضعف محور في متوسط الفريق: ' + kpiWeakAxis.name + ' (' + pctText(teamKpi.weakestPct) + '). ' : '') + (readyDelta !== null ? 'آخر تغيير لنفس الموظف (' + teamKpi.lastEmployeeName + '): ' + (readyDelta >= 0 ? '+' : '') + readyDelta + ' نقطة عن قياسه السابق.' : 'لسه مفيش قياس سابق لنفس الموظف للمقارنة.')) : teamKpi.kind === 'last' ? ('ده قياس فردي، مش متوسط فريق. ' + (readyDelta !== null ? 'تغييره عن قياسه السابق لنفس الموظف: ' + (readyDelta >= 0 ? '+' : '') + readyDelta + ' نقطة.' : 'لسه مفيش قياس سابق لنفس الموظف للمقارنة.')) : (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + ' بوقت 45 ثانية للسؤال، وخطة تطوير، وبعدها قياس متابعة يثبت التحسن برقم.'}</Text>
             </View>
           </View>
 
@@ -11739,7 +11842,7 @@ function AppInner() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 11 }}>
             {isManager && <KpiCard label={'مرشحون قُيّموا'} value={String(activeCandidates.length)} sub={suitable + ' مناسب • ' + conditional + ' بشرط التدريب'} />}
             {isManager && <KpiCard label={'قرارات بانتظار الحفظ'} value={String(pendingDecisions)} sub={pendingDecisions ? 'احفظ قرارك النهائي عشان ما يضيعش' : 'كل القرارات محفوظة ✓'} />}
-            <KpiCard label={'كفاءة الفريق'} value={teamOverall !== null ? pctText(teamOverall) + '' : '—'} sub={teamOverall !== null ? teamMeasuredLabel + ' • حدود تشخيصية مؤقتة' : 'لسه ما اتقاستش'} />
+            <KpiCard label={teamKpi.kind === 'last' ? 'آخر قياس فردي' : 'كفاءة الفريق (متوسط)'} value={teamOverall !== null ? pctText(teamOverall) + '' : '—'} sub={teamKpi.kind === 'team' ? teamMeasuredLabel + (readyDelta !== null ? ' • آخر تغيير لنفس الموظف (' + teamKpi.lastEmployeeName + '): ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' نقطة' : ' • حدود تشخيصية مؤقتة') : teamKpi.kind === 'last' ? teamMeasuredLabel + ' • مش متوسط فريق' + (readyDelta !== null ? ' • عن قياسه السابق: ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' نقطة' : '') : 'لسه ما اتقاستش'} />
             <KpiCard label={'تقدم التعلّم'} value={pctText(pct)} sub={doneCount + ' من ' + L.length + ' درساً'} />
             {!isManager && <KpiCard label={'جاهزية المقابلة'} value={lastInt ? pctText(lastInt.overall) + '' : '—'} sub={lastInt ? 'آخر محاكاة مقابلة' : 'لسه ما اتقاستش'} />}
             {!isManager && <KpiCard label={'دروس متبقية'} value={String(Math.max(0, L.length - doneCount))} sub={'الدرس الجاي: ' + nextLesson.title} />}
@@ -11849,7 +11952,7 @@ function AppInner() {
                 <Text style={styles.cardTitle}>{user ? ' ' + user.name : ' ملفي'}</Text>
                 <Text style={styles.body}>{'الدروس المنجزة: ' + doneCount + ' / ' + L.length + ' (' + pctText(pct) + ')'}</Text>
                 <Text style={styles.body}>{'جاهزية المقابلة: ' + (lastInt ? pctText(lastInt.overall) + ' — ' + lastInt.verdict : 'لم تُقَس بعد')}</Text>
-                <Text style={styles.body}>{'جاهزية الفريق/التشخيص: ' + (lastReady ? pctText(lastReady.overall) + '' : 'لم تُقَس بعد')}</Text>
+                <Text style={styles.body}>{teamKpi.kind === 'team' ? 'متوسط كفاءة الفريق: ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + pctText(teamOverall) + ' — مش متوسط فريق' : 'جاهزية الفريق/التشخيص: لم تُقَس بعد'}</Text>
                 <Text style={styles.body}>{'قياسات التحقق من الخبرة: ' + expHistory.length}</Text>
               </View>
               <HubCard icon={'mic'} title={'قياس متابعة — محاكاة مقابلة'} sub={'قارن خط الأساس بقياس المتابعة وشوف تقدمك'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
@@ -11911,7 +12014,7 @@ function AppInner() {
                 </View>
               )}
               <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية'} sub={'أضف موظفينك (ابدأ بتجربة 3–5)، ابعت لكل واحد رابط دعوته، وتابع الحالة والفجوات المشتركة — بلا ترتيب علني'} onPress={() => openManagerArea('team')} accent={'#0f766e'} />
-              <HubCard icon={'chart'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30/60/90'} sub={teamOverall !== null ? 'كفاءة الفريق الحالية: ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
+              <HubCard icon={'chart'} title={'مؤشر كفاءة الفريق وخطة تطوير فردية 30/60/90'} sub={teamKpi.kind === 'team' ? 'متوسط كفاءة الفريق: ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' + (readyDelta !== null ? ' • آخر تغيير لنفس الموظف (' + teamKpi.lastEmployeeName + '): ' + (readyDelta >= 0 ? '▲ +' : '▼ ') + readyDelta + ' نقطة' : '') : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + (teamKpi.lastEmployeeName || 'موظف') + ' ' + pctText(teamOverall) + ' — مش متوسط فريق' : 'لسه مفيش قياس كفاءة فريق'} onPress={() => setTab('ready')} />
               <Text style={styles.sectionTitle}>{'تقارير كفاءة الموظفين المحفوظة'}</Text>
               {employeeRows.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا قياس كفاءة موظف بعد — ابدأ من دعوات الفريق أو قياس كفاءة الفريق.'}</Text></View>
                 : employeeRows.slice().reverse().map(({ h, i }) => { const id = employeeResultIdOf(h, i); return (
@@ -11937,8 +12040,8 @@ function AppInner() {
 
       {tab === 'team' && isManager && (() => {
         const heat = teamHeatmap(teamRoster, employeeResults, { englishRequired: englishRequiredEffective(companyProfile) });
-        const statusColor = { not_started: '#6b7280', in_progress: '#d97706', done: '#16a34a', followup_due: '#dc2626' };
-        const counts = { not_started: 0, in_progress: 0, done: 0, followup_due: 0 };
+        const statusColor = { not_started: '#6b7280', in_progress: '#d97706', done: '#16a34a', followup_due: '#dc2626', unmeasured: '#b45309' };
+        const counts = { not_started: 0, in_progress: 0, done: 0, followup_due: 0, unmeasured: 0 };
         heat.rows.forEach(r => { counts[r.status.key] = (counts[r.status.key] || 0) + 1; });
         const beforeAfter = heat.rows.filter(r => r.status.measurements >= 2 && r.status.prev && r.status.last && isFinitePct(r.status.prev.overall) && isFinitePct(r.status.last.overall));
         const teamMatrixKey = 'team-matrix-' + teamRoster.length + '-' + readyHistory.length + '-' + ((readyHistory[readyHistory.length - 1] || {}).id || 'none');
@@ -12148,7 +12251,7 @@ function AppInner() {
                           <Text style={{ fontWeight: '900', color: c.fg }}>{pctText(cells[a.key])}</Text>
                         </View>); })}
                       <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 8, alignItems: 'center' }}>
-                        <Text style={{ fontWeight: '900', color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? pctText(status.last.overall) + '' : '—'}</Text>
+                        <Text style={{ fontWeight: '900', fontSize: status.last ? 14 : 11, color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? pctText(status.last.overall) + '' : 'غير مقاس'}</Text>
                       </View>
                     </View>))}
                   <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
@@ -12157,11 +12260,11 @@ function AppInner() {
                       <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center', borderWidth: 2, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
                         <Text style={{ fontWeight: '900', color: c.fg }}>{pctText(heat.axisAverages[a.key])}</Text>
                       </View>); })}
-                    <View style={{ width: 62, padding: 8 }}><Text style={{ textAlign: 'center', color: dark ? '#a5b4fc' : '#66667f' }}>{'—'}</Text></View>
+                    <View style={{ width: 62, padding: 8, backgroundColor: heatCell(heat.overallAverage).bg, borderRadius: 8, alignItems: 'center' }}><Text style={{ fontWeight: '900', color: heatCell(heat.overallAverage).fg }}>{pctText(heat.overallAverage)}</Text></View>
                   </View>
                 </View>
               </ScrollView>
-              <Text style={styles.meta}>{'اسحب الجدول أفقياً لو الشاشة ضيقة. «—» يعني لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>
+              <Text style={styles.meta}>{'اسحب الجدول أفقياً لو الشاشة ضيقة. «غير مقاس» يعني مفيش قياس مكتمل بأدلة كافية على الحساب/الجهاز ده — مش صفر ومش ضعف.'}</Text>
 
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'فجوات مشتركة — تطوير جماعي'}</Text>
@@ -12215,7 +12318,7 @@ function AppInner() {
           </View>
 
           <Text style={styles.sectionTitle}>{'قائمة الفريق (' + teamRoster.length + ')'}</Text>
-          {teamRoster.length > 0 && <Text style={styles.meta}>{'لم يبدأ: ' + counts.not_started + ' • بدأ ولم يكمل: ' + counts.in_progress + ' • أكمل: ' + counts.done + ' • متابعة مستحقة: ' + counts.followup_due}</Text>}
+          {teamRoster.length > 0 && <Text style={styles.meta}>{'لم يبدأ: ' + counts.not_started + ' • بدأ ولم يكمل: ' + counts.in_progress + ' • أكمل: ' + counts.done + ' • متابعة مستحقة: ' + counts.followup_due + ' • غير مقاس: ' + counts.unmeasured}</Text>}
           {teamRoster.length === 0 ? (
             <View style={styles.card}><Text style={styles.body}>{'لسه مفيش موظفين في القائمة. أضف أول 3–5 للتجربة، وابعت لكل واحد رابطه، وقيسهم في المكتب.'}</Text></View>
           ) : heat.rows.map(({ emp, status }) => (
@@ -12230,7 +12333,7 @@ function AppInner() {
               <Text style={styles.body}>{'كود الدعوة: ' + emp.inviteCode + (emp.invitedAt ? ' • اتبعتت الدعوة: ' + String(emp.invitedAt).slice(0, 10) : ' • الدعوة لسه ما اتبعتتش')}</Text>
               {status.last
                 ? <Text style={styles.body}>{'آخر قياس: ' + pctText(status.last.overall) + ' • ' + status.last.date + ' • قياسات مكتملة: ' + status.measurements + (status.followUpDueAt ? ' • قياس المتابعة: ' + status.followUpDueAt : '')}</Text>
-                : <Text style={styles.body}>{status.key === 'in_progress' ? 'بدأ القياس ولم يكمله — الإعادة باعتمادك لو سُجل خروج.' : 'لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>}
+                : <Text style={styles.body}>{status.key === 'unmeasured' ? 'غير مقاس — أدلة غير كافية، فلا درجة ولا خطة ولا متابعة من الجلسة دي؛ أعد القياس بجلسة كاملة في المكتب.' : status.key === 'in_progress' ? 'بدأ القياس ولم يكمله — الإعادة باعتمادك لو سُجل خروج.' : 'لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                 <TouchableOpacity style={styles.chip} onPress={() => copyInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'انسخ رابط الدعوة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={styles.chip} onPress={() => shareInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'شارك الدعوة'}</Text></TouchableOpacity>
@@ -13808,7 +13911,7 @@ function AppInner() {
 
             <SettingsGroup title={'عن محاسبك'} sub={'الإصدار وحدود القياس بصراحة'}>
               <View style={{ padding: 16 }}>
-                <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0'}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0 (' + APP_VERSION + ')'}</Text>
                 <Text style={[styles.body, { marginTop: 8 }]}>{'تقييم كفاءات المرشحين والفريق • مسار تعليمي • مراجعة CMA بالعربية • أدوات حسابية في الرئيسية'}</Text>
                 <Text style={[styles.body, { marginTop: 10, fontWeight: '900' }]}>{'حدود القياس'}</Text>
                 <Text style={styles.body}>{'• فرز تشخيصي قبل المعايرة الميدانية، مش حكم نهائي على شخص.'}</Text>
