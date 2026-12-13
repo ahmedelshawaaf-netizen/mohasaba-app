@@ -8555,7 +8555,7 @@ export default function App() {
   const sendEmailCode = async (isResend) => {
     const email = loginEmail.trim().toLowerCase();
     if (authMode === 'register' && loginName.trim().length < 2) { setOtpMsg('اكتب اسمك الأول، وبعدين هنبعت كود التفعيل على إيميلك.'); return false; }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setOtpMsg('راجع الإيميل: لازم يكون مكتوب صح، زي name@email.com'); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setOtpMsg('راجع الإيميل: لازم يكون مكتوب صح، زي name@email.com'); return false; }
     const waitSec = Math.ceil((otpSentAt + 60000 - Date.now()) / 1000);
     if (isResend && waitSec > 0) { setOtpMsg('استنى ' + waitSec + ' ثانية قبل طلب كود جديد. الكود اللي وصلك لسه شغال.'); return false; }
     setOtpBusy(true); setOtpMsg('');
