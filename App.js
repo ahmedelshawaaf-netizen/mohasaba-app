@@ -10,7 +10,7 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 // local data (candidates, company, reports) on the same device, and vice
 // versa. Session/user keys are namespaced too: a guest has no session, so
 // server/AI calls fail closed to local mode.
-let GUEST_STORAGE = false;
+const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registration + email code only.
 const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
 const AsyncStorage = {
   getItem: (k) => RawAsyncStorage.getItem(guestKey(k)),
@@ -161,8 +161,99 @@ function LineIcon({ name, color, size }) {
 const SUPABASE_URL = 'https://eltlcrinktxtcckfpkrv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_XUpP-0aObvelws-iyWRpyQ_xAt77zpx';
 const SUPABASE_SESSION_KEY = 'mohasabaSupabaseSession';
+// SQL/PostgREST injection hardening (2026-12-14): user input is data only.
+// Identifiers (tables, columns, operators, RPC names, auth paths) come from
+// fixed allowlists; values are JSON bodies or URLSearchParams-encoded filter
+// values. Never concatenate a user value into SQL or a PostgREST filter.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
+const boundedText = (v, max, allowEmpty) => {
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  if ((!allowEmpty && !t) || t.length > max || /[\u0000-\u001f\u007f]/.test(t)) return null;
+  return t;
+};
+const invalidInput = (code) => { const e = new Error(code || 'invalid-input'); e.code = code || 'invalid-input'; e.status = 400; return e; };
+const AUTH_PATHS = new Set(['/otp', '/verify', '/token?grant_type=refresh_token', '/user', '/logout']);
+const REST_TABLES = {
+  user_data: { columns: ['user_id', 'key', 'value', 'updated_at'], methods: ['GET', 'POST', 'DELETE'] },
+  deletion_requests: { columns: ['id', 'user_id', 'email', 'phone', 'status', 'requested_at'], methods: ['POST'] },
+  memberships: { columns: ['company_id', 'user_id', 'role', 'display_name', 'email', 'status', 'created_at', 'updated_at'], methods: ['GET'] },
+  companies: { columns: ['id', 'name', 'plan', 'subscription_status', 'owner_id', 'created_at', 'updated_at'], methods: ['GET'] },
+  subscriptions: { columns: ['id', 'company_id', 'plan', 'status', 'seats', 'trial_ends_at', 'current_period_end', 'upgrade_interest_at', 'activated_by', 'created_at', 'updated_at'], methods: ['GET'] },
+  invites: { columns: ['id', 'company_id', 'role', 'label', 'email', 'expires_at', 'used_at', 'used_by', 'revoked_at', 'created_by', 'created_at'], methods: ['GET'] },
+};
+const REST_OPERATORS = new Set(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'is']);
+function buildRestPath(table, query) {
+  const spec = Object.prototype.hasOwnProperty.call(REST_TABLES, table) ? REST_TABLES[table] : null;
+  if (!spec) throw invalidInput('rest-table-not-allowed');
+  const q = query || {};
+  const params = new URLSearchParams();
+  if (q.select !== undefined) {
+    if (!Array.isArray(q.select) || !q.select.length || q.select.some(c => !spec.columns.includes(c))) throw invalidInput('rest-select-not-allowed');
+    params.set('select', q.select.join(','));
+  }
+  (q.filters || []).forEach(f => {
+    if (!Array.isArray(f) || f.length !== 3) throw invalidInput('rest-filter-invalid');
+    const [column, operator, value] = f;
+    if (!spec.columns.includes(column) || !REST_OPERATORS.has(operator)) throw invalidInput('rest-filter-not-allowed');
+    if (operator === 'is') {
+      if (value !== null) throw invalidInput('rest-filter-invalid');
+      params.append(column, 'is.null');
+      return;
+    }
+    if ((column === 'id' || column.endsWith('_id')) && !isUuid(value)) throw invalidInput('rest-uuid-invalid');
+    if (!['string', 'boolean', 'number'].includes(typeof value) || (typeof value === 'number' && !Number.isFinite(value))) throw invalidInput('rest-filter-value-invalid');
+    const v = typeof value === 'string' ? boundedText(value, 256, false) : String(value);
+    if (v === null) throw invalidInput('rest-filter-value-invalid');
+    params.append(column, operator + '.' + v);
+  });
+  if (q.order !== undefined) {
+    if (!Array.isArray(q.order) || q.order.length !== 2 || !spec.columns.includes(q.order[0]) || !['asc', 'desc'].includes(q.order[1])) throw invalidInput('rest-order-not-allowed');
+    params.set('order', q.order[0] + '.' + q.order[1]);
+  }
+  if (q.limit !== undefined) {
+    if (!Number.isInteger(q.limit) || q.limit < 1 || q.limit > 100) throw invalidInput('rest-limit-invalid');
+    params.set('limit', String(q.limit));
+  }
+  if (q.onConflict !== undefined) {
+    if (!Array.isArray(q.onConflict) || !q.onConflict.length || q.onConflict.some(c => !spec.columns.includes(c))) throw invalidInput('rest-conflict-not-allowed');
+    params.set('on_conflict', q.onConflict.join(','));
+  }
+  const qs = params.toString();
+  return '/' + table + (qs ? '?' + qs : '');
+}
+const RPC_NAMES = new Set(['accept_invite', 'create_company', 'create_invite', 'revoke_invite', 'request_upgrade']);
+function validateRpcArgs(name, args) {
+  if (!RPC_NAMES.has(name) || !args || typeof args !== 'object' || Array.isArray(args)) throw invalidInput('rpc-not-allowed');
+  const keys = Object.keys(args).sort().join(',');
+  if (name === 'accept_invite') {
+    const token = boundedText(args.p_token, 128, false);
+    if (keys !== 'p_token' || !token || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) throw invalidInput('rpc-args-invalid');
+    return { p_token: token };
+  }
+  if (name === 'create_company') {
+    const nameText = boundedText(args.p_name, 120, false);
+    if (keys !== 'p_name' || !nameText) throw invalidInput('rpc-args-invalid');
+    return { p_name: nameText };
+  }
+  if (name === 'create_invite') {
+    const label = args.p_label == null ? null : boundedText(args.p_label, 120, true);
+    if (keys !== 'p_company,p_days,p_label,p_role' || !isUuid(args.p_company) || !['reviewer', 'employee', 'candidate'].includes(args.p_role) || label === null && args.p_label != null || !Number.isInteger(args.p_days) || args.p_days < 1 || args.p_days > 30) throw invalidInput('rpc-args-invalid');
+    return { p_company: args.p_company, p_role: args.p_role, p_label: label || null, p_days: args.p_days };
+  }
+  if (name === 'revoke_invite') {
+    if (keys !== 'p_invite' || !isUuid(args.p_invite)) throw invalidInput('rpc-args-invalid');
+    return { p_invite: args.p_invite };
+  }
+  const note = args.p_note == null ? null : boundedText(args.p_note, 500, true);
+  if (keys !== 'p_company,p_note' || !isUuid(args.p_company) || note === null && args.p_note != null) throw invalidInput('rpc-args-invalid');
+  return { p_company: args.p_company, p_note: note || null };
+}
 async function supabaseAuth(path, opts) {
+  if (!AUTH_PATHS.has(path)) throw invalidInput('auth-path-not-allowed');
   const o = opts || {};
+  if (o.body !== undefined && JSON.stringify(o.body).length > 8192) throw invalidInput('auth-body-too-large');
   const res = await fetch(SUPABASE_URL + '/auth/v1' + path, {
     method: o.method || 'POST',
     headers: {
@@ -182,9 +273,31 @@ async function supabaseAuth(path, opts) {
 }
 // Verification is EITHER email OR phone — the user chooses one, never both required.
 const normalizePhone = (raw) => { let v = String(raw || '').replace(/[\s\-()]/g, ''); if (v.startsWith('00')) v = '+' + v.slice(2); else if (/^05\d{8}$/.test(v)) v = '+966' + v.slice(1); else if (/^01\d{9}$/.test(v)) v = '+20' + v.slice(1); else if (/^5\d{8}$/.test(v)) v = '+966' + v; return v; };
-const sendSupabaseOtp = (method, identifier, meta) => supabaseAuth('/otp', { body: method === 'phone' ? { phone: identifier, create_user: true, data: meta || {} } : { email: identifier, create_user: true, data: meta || {} } });
-const verifySupabaseOtp = (method, identifier, token) => supabaseAuth('/verify', { body: method === 'phone' ? { type: 'sms', phone: identifier, token } : { type: 'email', email: identifier, token } });
-const refreshSupabaseSession = (refreshToken) => supabaseAuth('/token?grant_type=refresh_token', { body: { refresh_token: refreshToken } });
+const validAuthIdentifier = (method, identifier) => {
+  const v = boundedText(identifier, 254, false);
+  if (!v) return null;
+  if (method === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v.toLowerCase() : null;
+  if (method === 'phone') return /^\+[1-9]\d{7,14}$/.test(v) ? v : null;
+  return null;
+};
+const sendSupabaseOtp = (method, identifier, meta) => {
+  const id = validAuthIdentifier(method, identifier);
+  const name = meta && meta.name != null ? boundedText(meta.name, 120, true) : '';
+  if (!id || name === null) return Promise.reject(invalidInput('auth-identifier-invalid'));
+  const data = name ? { name } : {};
+  return supabaseAuth('/otp', { body: method === 'phone' ? { phone: id, create_user: true, data } : { email: id, create_user: true, data } });
+};
+const verifySupabaseOtp = (method, identifier, token) => {
+  const id = validAuthIdentifier(method, identifier);
+  const code = boundedText(token, 6, false);
+  if (!id || !code || !/^\d{6}$/.test(code)) return Promise.reject(invalidInput('auth-otp-invalid'));
+  return supabaseAuth('/verify', { body: method === 'phone' ? { type: 'sms', phone: id, token: code } : { type: 'email', email: id, token: code } });
+};
+const refreshSupabaseSession = (refreshToken) => {
+  const token = boundedText(refreshToken, 4096, false);
+  if (!token) return Promise.reject(invalidInput('auth-refresh-invalid'));
+  return supabaseAuth('/token?grant_type=refresh_token', { body: { refresh_token: token } });
+};
 const fetchSupabaseUser = (accessToken) => supabaseAuth('/user', { method: 'GET', token: accessToken });
 // ---- Privacy / data sync (step 3, 2026-12-13) ----
 // Per-user progress sync to public.user_data (RLS: own rows only; migration
@@ -204,12 +317,20 @@ const hashStr = (str) => { let h = 5381; const t = String(str || ''); for (let i
 async function currentSession() {
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; return (sess && sess.access_token) ? sess : null; } catch (e) { return null; }
 }
-async function supabaseRest(path, opts) {
+async function supabaseRest(table, opts) {
   const o = opts || {};
+  const method = o.method || 'GET';
+  const isRpc = o.rpc === true && typeof table === 'string' && table.startsWith('rpc/') && RPC_NAMES.has(table.slice(4));
+  const spec = Object.prototype.hasOwnProperty.call(REST_TABLES, table) ? REST_TABLES[table] : null;
+  if (!isRpc && (!spec || !spec.methods.includes(method))) throw invalidInput('rest-method-not-allowed');
+  if (isRpc && method !== 'POST') throw invalidInput('rest-method-not-allowed');
+  if (o.prefer !== undefined && !['return=minimal', 'resolution=merge-duplicates,return=minimal'].includes(o.prefer)) throw invalidInput('rest-prefer-not-allowed');
+  if (o.body !== undefined && JSON.stringify(o.body).length > 1048576) throw invalidInput('rest-body-too-large');
+  const path = isRpc ? '/' + table : buildRestPath(table, o.query);
   const sess = await currentSession();
   if (!sess) { const err = new Error('no-session'); err.status = 401; throw err; }
   const res = await fetch(SUPABASE_URL + '/rest/v1' + path, {
-    method: o.method || 'GET',
+    method,
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + sess.access_token, 'Content-Type': 'application/json', ...(o.prefer ? { Prefer: o.prefer } : {}) },
     ...(o.body !== undefined ? { body: JSON.stringify(o.body) } : {}),
   });
@@ -228,7 +349,7 @@ async function supabaseRest(path, opts) {
 const COMPANY_ROLE_LABELS = { manager: 'مدير الشركة', reviewer: 'مراجع (عرض التقارير فقط)', employee: 'موظف', candidate: 'مرشح' };
 const PLAN_LABELS = { free: 'مجانية', trial: 'تجريبية', pro: 'احترافية' };
 const SUB_STATUS_LABELS = { trialing: 'فترة تجريبية شغالة', active: 'مفعّلة', past_due: 'مستحقة التجديد', canceled: 'ملغاة', expired: 'منتهية' };
-const supabaseRpc = (name, args) => supabaseRest('/rpc/' + name, { method: 'POST', body: args || {} });
+const supabaseRpc = (name, args) => { const clean = validateRpcArgs(name, args || {}); return supabaseRest('rpc/' + name, { method: 'POST', body: clean, rpc: true }); };
 function joinTokenFromUrl() {
   try {
     if (typeof window === 'undefined' || !window.location) return '';
@@ -270,7 +391,7 @@ const PRIVACY_SECTIONS = [
 ];
 const TERMS_SECTIONS = [
   ['طبيعة الخدمة', 'محاسبك أداة قياس تشخيصي وتطوير مهني للمحاسبين والمديرين: قياس جاهزية، محاكاة مقابلات، تحقق من الخبرة بأسئلة مؤقتة، مسار تعليمي ومراجعة CMA بالعربية. الخدمة حالياً في مرحلة تجريبية مغلقة ومجانية، ولسه مش منتجاً نهائياً للبيع أو الاعتماد الكامل.'],
-  ['الحساب والتسجيل', 'تقدر تدخل كضيف من غير تسجيل وتشوف البرنامج كاملاً؛ بيانات الضيف محلية معزولة على الجهاز ولا تتزامن، وربط شركة حقيقية على الخادم يحتاج تسجيلاً. التجربة والتخطي بلا تأكيد؛ التأكيد بطريقة واحدة (بريد أو تليفون، كود 6 أرقام) مطلوب فقط لربط حسابك بالخادم وشركة حقيقية والمزامنة. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
+  ['الحساب والتسجيل', 'الدخول بحساب مسجل فقط؛ لا يوجد وضع ضيف أو تخطي للتسجيل. العميل الجديد ينشئ حسابه بالاسم والبريد الإلكتروني، ثم يدخل كود التفعيل المرسل إلى بريده (6 أرقام). الكود مرتبط بالبريد الذي أُرسل إليه ولا يصلح لحساب آخر، وإعادة الإرسال تلغي الاعتماد على الكود السابق. إنت مسؤول عن صحة بياناتك وعن سرية رقم المدير لو فعّلته. لو أدخلت بيانات مرشح أو موظف، إنت مسؤول عن إعلامه وأخذ موافقته قبل القياس.'],
   ['الاستخدام المقبول', 'ممنوع الغش في الاختبارات المؤقتة أو محاولة استخراج بنك الأسئلة ومفاتيح الإجابة أو تجاوز قفل الاختبار ورقم المدير. ممنوع رفع سير ذاتية حقيقية في المرحلة التجريبية الحالية (سيرة وهمية للتجربة فقط) كما هو موضح في سياسة الخصوصية. ممنوع استخدام البرنامج بما يخالف القانون أو يضر بغيرك.'],
   ['حدود النتائج والقرارات', 'الدرجات والأحكام الصادرة (قبول/مشروط/رفض) فرز تشخيصي بحدود غير معايرة ميدانياً بعد، وقد تتأثر بظروف جلسة واحدة وضغط الوقت. لا يجوز الاعتماد عليها وحدها في قرار توظيف أو فصل أو تقييم مصيري، وإدارة محاسبك غير مسؤولة عن قرارات تُبنى على نتيجة واحدة دون تحقق بشري مستقل.'],
   ['المحتوى التعليمي', 'الدروس والأسئلة مكتوبة بأسلوبنا للتعلم والمراجعة، ومش بديل عن الكتب الرسمية وبنوك أسئلة الجهات المانحة للشهادات (زي CMA). اجتهدنا في الدقة، لكن المحتوى قد يحتوي أخطاء، والمرجع النهائي هو المصادر الرسمية والمعايير المنشورة.'],
@@ -290,11 +411,53 @@ const AI_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-ai';
 // with NO answer key; submission is scored server-side. Local bank remains a
 // labelled fallback until the migration+seed+function are deployed.
 const EXAM_PROXY_URL = SUPABASE_URL + '/functions/v1/mohasabak-exam';
+const EXAM_BANKS = new Set(['exp', 'lesson', 'entries', 'cma', 'ready']);
+const EXAM_ROLES = new Set(['general', 'fin', 'cost', 'acctMgr', 'finMgr', 'inventory', 'treasury', 'tax', 'audit', 'ap', 'ar', 'payroll', 'bank', 'fixedAssets', 'reporting']);
+function validateServerExam(action, payload) {
+  const p = payload || {};
+  if (action === 'start') {
+    const bank = p.bank == null ? 'exp' : p.bank;
+    const role = p.role == null ? '' : p.role;
+    const count = p.count == null ? 20 : p.count;
+    if (!EXAM_BANKS.has(bank) || (role !== '' && !EXAM_ROLES.has(role)) || !Number.isInteger(count) || count < 5 || count > 40) throw invalidInput('exam-input-invalid');
+    const out = { bank, role, count };
+    if (p.claimedYears != null) {
+      if (!Number.isInteger(p.claimedYears) || ![1, 3, 5, 10].includes(p.claimedYears)) throw invalidInput('exam-input-invalid');
+      out.claimedYears = p.claimedYears;
+    }
+    if (p.country != null) {
+      const country = boundedText(p.country, 40, false);
+      if (!country || !/^[A-Za-z\u0621-\u064A -]+$/.test(country)) throw invalidInput('exam-input-invalid');
+      out.country = country;
+    }
+    if (p.companyId != null) {
+      if (!isUuid(p.companyId)) throw invalidInput('exam-input-invalid');
+      out.companyId = p.companyId;
+    }
+    if (p.source != null) {
+      if (!['auto', 'generated', 'bank'].includes(p.source)) throw invalidInput('exam-input-invalid');
+      out.source = p.source;
+    }
+    return out;
+  }
+  if (action === 'submit') {
+    if (!isUuid(p.sessionId) || !p.answers || typeof p.answers !== 'object' || Array.isArray(p.answers)) throw invalidInput('exam-input-invalid');
+    const entries = Object.entries(p.answers);
+    if (entries.length > 40 || entries.some(([k, v]) => !/^[A-Za-z0-9_-]{1,80}$/.test(k) || !Number.isInteger(v) || v < 0 || v > 3)) throw invalidInput('exam-input-invalid');
+    return { sessionId: p.sessionId, answers: Object.fromEntries(entries) };
+  }
+  if (action === 'result') {
+    if (!isUuid(p.sessionId)) throw invalidInput('exam-input-invalid');
+    return { sessionId: p.sessionId };
+  }
+  throw invalidInput('exam-action-not-allowed');
+}
 async function serverExam(action, payload) {
+  const cleanPayload = validateServerExam(action, payload);
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
   if (!token) throw new Error('server-exam-needs-login');
-  const res = await fetch(EXAM_PROXY_URL, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...(payload || {}) }) });
+  const res = await fetch(EXAM_PROXY_URL, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...cleanPayload }) });
   let data = null; try { data = await res.json(); } catch (e) {}
   if (!res.ok || !data) throw new Error('server-exam-' + res.status);
   return data;
@@ -8018,8 +8181,9 @@ export default function App() {
   const aiCvFileRef = useRef(null);
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [guestMode, setGuestMode] = useState(false); // تخطي التسجيل: البرنامج كاملاً في مساحة ضيف محلية معزولة
-  const [trialIdentity, setTrialIdentity] = useState(null); // حساب تجربة محلي غير مؤكد: دخول فوري، والتأكيد لاحقاً لربط الخادم فقط
+  const guestMode = false; const setGuestMode = () => {}; // guest closed
+  const trialIdentity = null; const setTrialIdentity = () => {};
+  const [otpSentAt, setOtpSentAt] = useState(0); const [otpAttempts, setOtpAttempts] = useState(0); const [otpNow, setOtpNow] = useState(Date.now());
   const [authMode, setAuthMode] = useState('register'); // 'register' | 'login'
   const [loginName, setLoginName] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
@@ -8029,6 +8193,7 @@ export default function App() {
   const [otpCode, setOtpCode] = useState('');
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMsg, setOtpMsg] = useState('');
+  useEffect(() => { if (!otpStep) return undefined; const iv = setInterval(() => setOtpNow(Date.now()), 1000); return () => clearInterval(iv); }, [otpStep]);
   const [legalDoc, setLegalDoc] = useState('privacy'); // 'privacy' | 'terms'
   const [legalReturn, setLegalReturn] = useState('welcome');
   const [syncStatus, setSyncStatus] = useState('');
@@ -8221,6 +8386,7 @@ export default function App() {
     // A legacy local-only profile just prefills the form; it must verify by email once.
     (async () => {
       try {
+        try { const allKeys = await RawAsyncStorage.getAllKeys(); const gk = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); if (gk.length) await RawAsyncStorage.multiRemove(gk); } catch (e) {}
         // Ahmed's developer link: direct entry, no OTP, on this device only.
         const devToken = devTokenFromUrl();
         const storedDev = await AsyncStorage.getItem(DEV_ACCESS_KEY);
@@ -8246,22 +8412,44 @@ export default function App() {
         let local = null; try { local = uv ? JSON.parse(uv) : null; } catch (e) {}
         if (local) { if (local.name) setLoginName(local.name); if (local.email) setLoginEmail(local.email); if (local.phone) setLoginPhone(local.phone); }
         let session = null; try { session = sv ? JSON.parse(sv) : null; } catch (e) {}
+        if (!session || !session.access_token) {
+          try { const pv = await RawAsyncStorage.getItem('mohasabaPendingEmailCode'); const pend = pv ? JSON.parse(pv) : null;
+            if (pend && pend.email && pend.sentAt && Date.now() - pend.sentAt < 30 * 60 * 1000) { setLoginName(pend.name || ''); setLoginEmail(pend.email); setAuthMode(pend.mode === 'login' ? 'login' : 'register'); setAuthMethod('email'); setOtpSentAt(pend.sentAt); setOtpAttempts(Number(pend.attempts) || 0); setOtpStep(true); setTab('login'); setOtpMsg('رجعنا لخطوة الكود عشان ما تضيعش. اكتب أحدث كود وصلك على إيميلك، أو اطلب كوداً جديداً بعد مهلة إعادة الإرسال.'); }
+            else if (pend) await RawAsyncStorage.removeItem('mohasabaPendingEmailCode');
+          } catch (e) {}
+        }
         if (session && session.access_token) {
-          let su = null;
-          try { su = await fetchSupabaseUser(session.access_token); } catch (e) {
-            if (session.refresh_token) {
+          let su = null; let authInvalid = false;
+          const expiresAt = session.expires_at ? session.expires_at * 1000 : 0;
+          try {
+            if (expiresAt && expiresAt - Date.now() < 5 * 60 * 1000 && session.refresh_token) {
               const refreshed = await refreshSupabaseSession(session.refresh_token);
-              if (refreshed && refreshed.access_token) { session = refreshed; su = refreshed.user || await fetchSupabaseUser(refreshed.access_token); }
+              if (refreshed && refreshed.access_token) { session = refreshed; su = refreshed.user || null; }
             }
+            if (!su) su = await fetchSupabaseUser(session.access_token);
+          } catch (e) {
+            if (e && (e.status === 401 || e.status === 403)) {
+              try {
+                if (!session.refresh_token) throw e;
+                const refreshed = await refreshSupabaseSession(session.refresh_token);
+                if (!refreshed || !refreshed.access_token) throw e;
+                session = refreshed; su = refreshed.user || await fetchSupabaseUser(refreshed.access_token);
+              } catch (e2) { authInvalid = !!(e2 && (e2.status === 400 || e2.status === 401 || e2.status === 403)); }
+            }
+            // Network/server hiccup: keep the saved session. The client must
+            // not be asked to sign in again just because reopening was offline.
           }
           if (su && (su.email || su.phone)) {
             const u = userFromSupabase(su, local);
             await ensureDataOwner(u.id, local); await loadAccountState();
             await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-            setGuestMode(false); setUser(u); setTab('home');
-          } else { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); }
+            setUser(u); setTab('home');
+          } else if (!authInvalid && local && local.id && session.refresh_token) {
+            const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
+            if (stamp === local.id) { await loadAccountState(); setUser(local); setTab('home'); }
+          } else if (authInvalid) { await AsyncStorage.multiRemove([SUPABASE_SESSION_KEY, 'user']); }
         }
-      } catch (e) { try { await AsyncStorage.removeItem(SUPABASE_SESSION_KEY); } catch (e2) {} }
+      } catch (e) { /* keep saved session on transient startup failure */ }
       setAuthReady(true);
     })();
     AsyncStorage.getItem('mohasabaSettings').then(v => { if (v) { try { const st = JSON.parse(v); if (st) { if (typeof st.dark === 'boolean') setDark(st.dark); if (st.lang === 'ar' || st.lang === 'en') setLang(st.lang); if (typeof st.notif === 'boolean') setNotif(st.notif); if (typeof st.extraSections === 'boolean') setExtraSections(st.extraSections); if (st.role === 'manager' || st.role === 'accountant') setAppRole(st.role); } } catch (e) {} } setRoleReady(true); });
@@ -8336,12 +8524,11 @@ export default function App() {
   }, []);
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
-  useEffect(() => { if (guestMode && !user && (pendingInvite || pendingJoin)) { GUEST_STORAGE = false; setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setSearchOpen(false); setTab('login'); } }, [guestMode, user, pendingInvite, pendingJoin]);
-  useEffect(() => { if (authReady && !user && !guestMode && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, guestMode, tab]);
+  useEffect(() => { if (authReady && !user && !['welcome','login','legal'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
   useEffect(() => { if (user && !user.developer && !pendingInvite && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && !guestMode && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, guestMode, tab, appRole, managerUnlocked]);
+  useEffect(() => { if (user && ['people', 'candidateDetail', 'calibration', 'team'].includes(tab) && !((appRole === 'manager' && managerUnlocked) || user.developer)) setTab('home'); }, [user, tab, appRole, managerUnlocked]);
   // Invited employee: after registration/login go straight to team
   // measurement with identity prefilled (no company setup, no ranking).
   useEffect(() => {
@@ -8359,39 +8546,59 @@ export default function App() {
     window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const saveSettings = (patch) => { const safePatch = { ...patch }; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections, role: appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
-  const enterGuest = async (trial = null) => { if (!authReady) return;
-    let storedPending = false; try { const pv = await RawAsyncStorage.multiGet(['mohasabaPendingInvite','mohasabaPendingJoin']); storedPending = pv.some(([,v]) => !!v); } catch (e) {}
-    if (pendingInvite || pendingJoin || storedPending) { Alert.alert('رابط شركة', 'رابط الشركة الحقيقية يحتاج تسجيل حسابك أولاً عشان بيانات شركتك تفضل محمية. التخطي بيفتح البرنامج كاملاً في مساحة ضيف محلية من غير رابط شركة.'); setTab('login'); return; }
-    // Full app as guest, inside the isolated guest namespace only.
-    // A different trial identity (or plain guest after a trial) must never
-    // inherit the previous guest's company/team/results on this device.
+  const purgeLegacyGuestData = async () => { try { const all = await RawAsyncStorage.getAllKeys(); const gk = all.filter(k => String(k).startsWith('mohasabaGuest:')); if (gk.length) await RawAsyncStorage.multiRemove(gk); } catch (e) {} };
+  const enterGuest = async () => { await purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setTab('login'); Alert.alert('التسجيل مطلوب', 'وضع الضيف مقفول. أنشئ حسابك بالاسم والإيميل، وهنبعت لك كود تفعيل من 6 أرقام على إيميلك.'); };
+  const exitGuest = () => { purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode(''); setOtpMsg(''); setTab('welcome'); };
+  const PENDING_EMAIL_CODE_KEY = 'mohasabaPendingEmailCode';
+  const savePendingEmailCode = async (patch) => { try { const prevRaw = await RawAsyncStorage.getItem(PENDING_EMAIL_CODE_KEY); const prev = prevRaw ? JSON.parse(prevRaw) : {}; await RawAsyncStorage.setItem(PENDING_EMAIL_CODE_KEY, JSON.stringify({ ...prev, ...patch })); } catch (e) {} };
+  const clearPendingEmailCode = async () => { try { await RawAsyncStorage.removeItem(PENDING_EMAIL_CODE_KEY); } catch (e) {} };
+  const sendEmailCode = async (isResend) => {
+    const email = loginEmail.trim().toLowerCase();
+    if (authMode === 'register' && loginName.trim().length < 2) { setOtpMsg('اكتب اسمك الأول، وبعدين هنبعت كود التفعيل على إيميلك.'); return false; }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setOtpMsg('راجع الإيميل: لازم يكون مكتوب صح، زي name@email.com'); return false; }
+    const waitSec = Math.ceil((otpSentAt + 60000 - Date.now()) / 1000);
+    if (isResend && waitSec > 0) { setOtpMsg('استنى ' + waitSec + ' ثانية قبل طلب كود جديد. الكود اللي وصلك لسه شغال.'); return false; }
+    setOtpBusy(true); setOtpMsg('');
     try {
-      const prevRaw = await RawAsyncStorage.getItem('mohasabaGuest:mohasabaTrialIdentity');
-      const prev = prevRaw ? JSON.parse(prevRaw) : null;
-      const prevKey = prev ? String(prev.email || prev.phone || '').toLowerCase() : '';
-      const nextKey = trial ? String(trial.email || trial.phone || '').toLowerCase() : '';
-      if (prevKey !== nextKey) {
-        const all = await RawAsyncStorage.getAllKeys();
-        const guestKeys = all.filter(k => String(k).startsWith('mohasabaGuest:'));
-        if (guestKeys.length) await RawAsyncStorage.multiRemove(guestKeys);
-      }
-    } catch (e) {}
-    GUEST_STORAGE = true;
-    setDone({}); setFavs({}); setMistakes([]); setEngSaved(null); setEngLast(null);
-    setExpTest(null); setReadyTest(null); setIntTest(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
-    setTeamRoster([]); setTeamResults([]); setCalibRegister([]); setExpenses([]); setCoachAi({}); setCoachPractice(null); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink(''); setOtpStep(false);
-    setCompanyCtx({ status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] });
-    setTrialIdentity(trial || null);
-    setLoginName(trial && trial.name ? trial.name : ''); setLoginEmail(trial && trial.email ? trial.email : ''); setLoginPhone(trial && trial.phone ? trial.phone : ''); setOtpCode(''); setOtpMsg('');
-    if (trial) { try { await AsyncStorage.setItem('mohasabaTrialIdentity', JSON.stringify(trial)); } catch (e) {} }
-    setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
-    setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiSource('');
-    try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
-    await loadAccountState(); // reads guest-namespace keys only (wrapper)
-    setManagerUnlocked(true); setCandidateCvMode(false); setAppRole('manager'); setExtraSections(true);
-    setSearchOpen(false); setGuestMode(true); setTab('home');
+      await sendSupabaseOtp('email', email, { name: loginName.trim() });
+      const sentAt = Date.now();
+      setAuthMethod('email'); setLoginEmail(email); setOtpCode(''); setOtpAttempts(0); setOtpSentAt(sentAt); setOtpNow(sentAt); setOtpStep(true); setTab('login');
+      await savePendingEmailCode({ name: loginName.trim(), email, mode: authMode, sentAt, attempts: 0 });
+      setOtpMsg(isResend ? 'بعتنا كوداً جديداً على ' + email + '. استخدم أحدث كود بس؛ أي كود قبله ما تعتمدش عليه.' : 'بعتنا كود التفعيل على ' + email + '. افتح إيميلك واكتب الستة أرقام هنا.');
+      return true;
+    } catch (e) {
+      const rate = e && (e.status === 429 || /rate|too many|seconds/i.test(String(e.message || '')));
+      setOtpMsg(rate ? 'طلبت أكواد كتير في وقت قصير. استنى دقيقة، وبعدين دوس «ابعت كود جديد». لو وصلك كود قبل كده جرّب أحدث واحد.' : 'ما قدرناش نبعت الكود دلوقتي. راجع الإيميل والنت، وبعدين دوس «ابعت كود التفعيل» تاني. حسابك وبياناتك مش هيضيعوا.');
+      return false;
+    } finally { setOtpBusy(false); }
   };
-  const exitGuest = () => { GUEST_STORAGE = false; setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setSearchOpen(false); setExam(null); setEngTest(null); setCoachPractice(null); setOtpStep(false); setOtpCode(''); setOtpMsg(''); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink(''); setTab('welcome'); };
+  const verifyEmailCode = async (codeOverride) => {
+    const email = loginEmail.trim().toLowerCase();
+    const code = String(codeOverride || otpCode || '').replace(/[^0-9]/g, '').slice(0, 6);
+    if (code.length !== 6) { setOtpMsg('الكود ناقص: اكتب الستة أرقام كاملة زي ما وصلتك في الإيميل.'); return; }
+    if (otpAttempts >= 5) { setOtpMsg('جرّبت الكود 5 مرات. اطلب كوداً جديداً بعد انتهاء مهلة إعادة الإرسال، واستخدم أحدث كود بس.'); return; }
+    setOtpBusy(true); setOtpMsg('');
+    try {
+      const session = await verifySupabaseOtp('email', email, code);
+      if (!session || !session.access_token || !session.refresh_token) throw new Error('no-session');
+      let su = session.user || null;
+      if (su && (!su.email || String(su.email).toLowerCase() !== email)) throw new Error('email-mismatch');
+      if (authMode === 'register' && loginName.trim()) { try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {} }
+      const u = userFromSupabase(su, { name: loginName.trim(), email, phone: '' });
+      u.email = email; u.emailVerified = true;
+      let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
+      const ownerOk = await ensureDataOwner(u.id, prevLocal);
+      if (!ownerOk) throw new Error('data-owner-clear-failed');
+      await purgeLegacyGuestData();
+      await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
+      await clearPendingEmailCode();
+      await loadAccountState();
+      setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setOtpAttempts(0); setOtpMsg(''); setTab('home');
+    } catch (e) {
+      const nextAttempts = otpAttempts + 1; setOtpAttempts(nextAttempts); savePendingEmailCode({ attempts: nextAttempts });
+      setOtpMsg(nextAttempts >= 5 ? 'الكود ما اتقبلش 5 مرات. اطلب كوداً جديداً واستخدم أحدث كود بس.' : 'الكود غلط أو انتهت صلاحيته أو فيه كود أحدث منه. راجع أحدث إيميل، أو اطلب كوداً جديداً. فاضل ' + (5 - nextAttempts) + ' محاولات على الكود ده.');
+    } finally { setOtpBusy(false); }
+  };
   const openLegal = (doc, from) => { setLegalDoc(doc); setLegalReturn(from || tab); setTab('legal'); };
   const applySyncedKey = (key, value) => {
     try {
@@ -8420,7 +8627,7 @@ export default function App() {
     if (syncUnavailableRef.current && !manual) return;
     syncingRef.current = true; setSyncBusy(true);
     try {
-      const rows = await supabaseRest('/user_data?select=key,value,updated_at');
+      const rows = await supabaseRest('user_data', { query: { select: ['key', 'value', 'updated_at'] } });
       const server = {}; (Array.isArray(rows) ? rows : []).forEach(r => { if (r && SYNC_KEYS.includes(r.key)) server[r.key] = r.value; });
       let meta = {}; try { meta = JSON.parse((await AsyncStorage.getItem(SYNC_META_KEY)) || '{}') || {}; } catch (e) { meta = {}; }
       const pairs = await AsyncStorage.multiGet(SYNC_KEYS);
@@ -8442,7 +8649,7 @@ export default function App() {
         upserts.push({ user_id: user.id, key, value, updated_at: now });
         meta[key] = { hash: hashStr(local[key]), at: now };
       }
-      if (upserts.length) await supabaseRest('/user_data?on_conflict=user_id,key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: upserts });
+      if (upserts.length) await supabaseRest('user_data', { method: 'POST', query: { onConflict: ['user_id', 'key'] }, prefer: 'resolution=merge-duplicates,return=minimal', body: upserts });
       meta._lastSync = now;
       await AsyncStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
       syncUnavailableRef.current = false;
@@ -8458,6 +8665,23 @@ export default function App() {
     const iv = setInterval(() => { syncNow(false); }, 60000);
     const sub = AppState.addEventListener('change', (st) => { if (st === 'background' || st === 'inactive') syncNow(false); });
     return () => { clearTimeout(t); clearInterval(iv); if (sub && sub.remove) sub.remove(); };
+  }, [user && user.id]);
+  useEffect(() => {
+    if (!user || user.developer || !user.id) return undefined;
+    let stopped = false;
+    const refreshIfNeeded = async () => {
+      try {
+        const sess = await currentSession(); if (!sess || !sess.refresh_token) return;
+        const expiresAt = sess.expires_at ? sess.expires_at * 1000 : 0;
+        if (expiresAt && expiresAt - Date.now() > 10 * 60 * 1000) return;
+        const refreshed = await refreshSupabaseSession(sess.refresh_token);
+        if (!stopped && refreshed && refreshed.access_token) await AsyncStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(refreshed));
+      } catch (e) { /* keep session; retry next cycle, sign-in only if truly invalid on reopen */ }
+    };
+    refreshIfNeeded();
+    const iv = setInterval(refreshIfNeeded, 10 * 60 * 1000);
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') refreshIfNeeded(); });
+    return () => { stopped = true; clearInterval(iv); if (sub && sub.remove) sub.remove(); };
   }, [user && user.id]);
   const exportMyData = async () => {
     try {
@@ -8490,13 +8714,13 @@ export default function App() {
         let serverNote = '';
         try {
           if (user && !user.developer && user.id) {
-            try { await supabaseRest('/user_data?user_id=eq.' + encodeURIComponent(user.id), { method: 'DELETE', prefer: 'return=minimal' }); } catch (e) {}
+            try { await supabaseRest('user_data', { method: 'DELETE', query: { filters: [['user_id', 'eq', user.id]] }, prefer: 'return=minimal' }); } catch (e) {}
             let authDeleted = false;
             try { const sess = await currentSession(); if (sess) { await supabaseAuth('/user', { method: 'DELETE', token: sess.access_token }); authDeleted = true; } } catch (e) { authDeleted = false; }
             if (authDeleted) serverNote = 'اتحذف حسابك من الخادم وبيانات المزامنة.';
             else {
               let recorded = false;
-              try { await supabaseRest('/deletion_requests', { method: 'POST', prefer: 'return=minimal', body: { user_id: user.id, email: user.email || null, phone: user.phone || null } }); recorded = true; } catch (e) {}
+              try { await supabaseRest('deletion_requests', { method: 'POST', prefer: 'return=minimal', body: { user_id: user.id, email: boundedText(user.email || '', 254, true) || null, phone: boundedText(user.phone || '', 32, true) || null } }); recorded = true; } catch (e) {}
               serverNote = recorded
                 ? 'بيانات الجهاز والمزامنة اتحذفت، وطلب حذف حساب الدخول اتسجل رسمياً وهيتنفذ من الإدارة — تسجيل دخولك بنفس البريد قبل التنفيذ هيرجع حساباً فاضياً من غير بياناتك القديمة.'
                 : 'بيانات الجهاز اتحذفت وتم تسجيل خروجك. حذف حساب الدخول من الخادم ما اكتملش تلقائياً — تواصل مع إدارة محاسبك من بريدك المسجل لطلب إتمامه.';
@@ -8504,7 +8728,7 @@ export default function App() {
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
-        GUEST_STORAGE = false; setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
+        setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
         setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
@@ -8549,7 +8773,6 @@ export default function App() {
     else setCoachPractice({ ...coachPractice, done: true, picked: null });
   };
   const explainMistakeAi = async (m) => {
-    if (guestMode && !user) { setCoachAi(prev => ({ ...prev, [m.id]: { busy: false, text: m.why || 'راجع الدرس المرتبط ثم حل أسئلة مشابهة.', source: 'الشرح المحفوظ في البرنامج — وضع الضيف لا يرسل بيانات لذكاء اصطناعي' } })); return; }
     if (coachAi[m.id] && coachAi[m.id].busy) return;
     setCoachAi(prev => ({ ...prev, [m.id]: { busy: true } }));
     const source = 'السؤال: ' + m.q + '\nإجابتي الخاطئة: ' + m.chosen + '\nالإجابة الصحيحة: ' + m.right + '\nالشرح المحفوظ: ' + (m.why || 'لا شرح محفوظ');
@@ -8566,7 +8789,6 @@ export default function App() {
     setTab('company');
   };
   const setupAiNote = async () => {
-    if (guestMode && !user) { setSetupWiz(prev => prev ? { ...prev, msg: 'وضع الضيف لا يرسل بيانات لذكاء اصطناعي — الاقتراح الثابت بالقواعد أعلاه هو المعتمد للمراجعة.' } : prev); return; }
     if (!setupWiz || !setupWiz.suggestion || setupWiz.aiBusy) return;
     const s = setupWiz.suggestion;
     setSetupWiz({ ...setupWiz, aiBusy: true, msg: '' });
@@ -8589,7 +8811,7 @@ export default function App() {
     Alert.alert('تم اعتماد الإعداد', 'اتحفظ ملف الشركة والدور المقترح ومعايير المدير. تقدر تعدل أي حاجة بعد كده من ملف الشركة أو شاشة التقييم قبل بدء أي اختبار.');
   };
   const startExam = async () => {
-    if (!(guestMode && !user)) {
+    if (true) {
     // Server exam first (bank+generators+scoring on Supabase, no answer key
     // on device). Until the server function/seed are verified live, any
     // failure falls back to the local bank, labelled as temporary local mode.
@@ -8844,7 +9066,7 @@ export default function App() {
     if (!window.pdfjsLib) await loadCdnScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
     const data = await file.arrayBuffer();
-    const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+    const pdf = await window.pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
     const pages = [];
     for (let p = 1; p <= pdf.numPages; p++) {
       setAiFileMsg('بنقرأ صفحة ' + p + ' من ' + pdf.numPages + '…');
@@ -8913,7 +9135,7 @@ export default function App() {
       applyDetectedCv(cleanText);
       setAiFileMsg('✓ اتقرأ «' + name + '» (' + result.info + '، ' + cleanText.length + ' حرف) واتظبط النص العربي. راجعه تحت وعدّله لو محتاج، وبعدين حلّل السيرة.');
     } catch (e) {
-      setAiFileMsg(' ما قدرناش نقرأ «' + name + '»: ' + String(e && e.message || e) + ' — جرّب صيغة تانية أو الصق النص يدوياً.');
+      setAiFileMsg(' ما قدرناش نقرأ «' + name + '» — جرّب صيغة تانية أو الصق النص يدوياً.');
     } finally { setAiFileBusy(false); }
   };
   const pickAiCvFile = () => {
@@ -8959,7 +9181,7 @@ export default function App() {
         ? await ImagePicker.launchCameraAsync({ quality: 0.9, base64: true })
         : await ImagePicker.launchImageLibraryAsync({ allowsMultipleSelection: true, quality: 0.9, base64: true });
       if (!res.canceled && res.assets) addScanImages(res.assets.map(a => a.base64 ? 'data:image/jpeg;base64,' + a.base64 : a.uri));
-    } catch (e) { Alert.alert('حصلت مشكلة', String(e && e.message || e)); }
+    } catch (e) { Alert.alert('حصلت مشكلة', 'حصلت مشكلة مؤقتة. حاول تاني، ولو استمرت جرّب صيغة ملف تانية.'); }
   };
   const pickScan = (camera) => Platform.OS === 'web' ? pickScanWeb(camera) : pickScanNative(camera);
   const moveScan = (idx, dir) => setScanImages(prev => { const a = prev.slice(); const j = idx + dir; if (j < 0 || j >= a.length) return prev; const t = a[idx]; a[idx] = a[j]; a[j] = t; return a; });
@@ -9003,7 +9225,7 @@ export default function App() {
         if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: scanName });
         else Alert.alert('الـPDF جاهز', uri);
       }
-    } catch (e) { Alert.alert('حصلت مشكلة', String(e && e.message || e)); }
+    } catch (e) { Alert.alert('حصلت مشكلة', 'حصلت مشكلة مؤقتة. حاول تاني، ولو استمرت جرّب صيغة ملف تانية.'); }
     setScanBusy('');
   };
   const runScanOcr = async () => {
@@ -9011,7 +9233,7 @@ export default function App() {
     if (Platform.OS !== 'web') { Alert.alert('OCR على الويب', 'استخراج النص شغال في نسخة الويب حالياً'); return; }
     setScanBusy('بنقرأ النص OCR… ممكن ياخد وقت');
     try {
-      if (!window.Tesseract) await new Promise((resolve, reject) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc); });
+      if (!window.Tesseract) await new Promise((resolve, reject) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc); });
       const texts = [];
       for (let i = 0; i < scanImages.length; i++) {
         setScanBusy('بنقرأ صفحة ' + (i + 1) + ' من ' + scanImages.length + '…');
@@ -9019,7 +9241,7 @@ export default function App() {
         texts.push('--- صفحة ' + (i + 1) + ' ---\n' + (data.text || '').trim());
       }
       setScanOcr(texts.join('\n\n'));
-    } catch (e) { Alert.alert('OCR ما اشتغلش', 'اتأكد من النت وحاول تاني. ' + String(e && e.message || e)); }
+    } catch (e) { Alert.alert('OCR ما اشتغلش', 'اتأكد من النت وحاول تاني.'); }
     setScanBusy('');
   };
   const copyScanOcr = async () => {
@@ -9347,7 +9569,7 @@ export default function App() {
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
-  const requireCompany = (next) => { if (!user && !guestMode) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
+  const requireCompany = (next) => { if (!user) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
     if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
@@ -9471,23 +9693,23 @@ export default function App() {
   const loadCompanyContext = async () => {
     if (!user || user.developer || !user.id) { setCompanyCtx({ status: 'local', company: null, membership: null, subscription: null, members: [], invites: [] }); return null; }
     try {
-      const rows = await supabaseRest('/memberships?select=*&user_id=eq.' + encodeURIComponent(user.id) + '&status=eq.active');
+      const rows = await supabaseRest('memberships', { query: { select: REST_TABLES.memberships.columns, filters: [['user_id', 'eq', user.id], ['status', 'eq', 'active']] } });
       const mine = Array.isArray(rows) ? rows : [];
       if (!mine.length) { const ctx = { status: 'none', company: null, membership: null, subscription: null, members: [], invites: [] }; setCompanyCtx(ctx); return ctx; }
       const membership = mine.find(m => m.role === 'manager') || mine[0];
-      const cid = encodeURIComponent(membership.company_id);
+      const cid = membership.company_id;
       const [companies, subs] = await Promise.all([
-        supabaseRest('/companies?select=*&id=eq.' + cid),
-        supabaseRest('/subscriptions?select=*&company_id=eq.' + cid).catch(() => []),
+        supabaseRest('companies', { query: { select: REST_TABLES.companies.columns, filters: [['id', 'eq', cid]] } }),
+        supabaseRest('subscriptions', { query: { select: REST_TABLES.subscriptions.columns, filters: [['company_id', 'eq', cid]] } }).catch(() => []),
       ]);
       const company = (Array.isArray(companies) && companies[0]) || null;
       const subscription = (Array.isArray(subs) && subs[0]) || null;
       let members = []; let invites = [];
       if (['manager', 'reviewer'].includes(membership.role)) {
-        members = await supabaseRest('/memberships?select=*&company_id=eq.' + cid + '&order=created_at.asc').catch(() => []);
+        members = await supabaseRest('memberships', { query: { select: REST_TABLES.memberships.columns, filters: [['company_id', 'eq', cid]], order: ['created_at', 'asc'] } }).catch(() => []);
       }
       if (membership.role === 'manager') {
-        invites = await supabaseRest('/invites?select=id,role,label,expires_at,used_at,revoked_at,created_at&company_id=eq.' + cid + '&order=created_at.desc&limit=50').catch(() => []);
+        invites = await supabaseRest('invites', { query: { select: ['id', 'role', 'label', 'expires_at', 'used_at', 'revoked_at', 'created_at'], filters: [['company_id', 'eq', cid]], order: ['created_at', 'desc'], limit: 50 } }).catch(() => []);
       }
       const ctx = { status: 'server', company, membership, subscription, members: Array.isArray(members) ? members : [], invites: Array.isArray(invites) ? invites : [] };
       setCompanyCtx(ctx);
@@ -9588,7 +9810,7 @@ export default function App() {
     } catch (e) { setCompanyMsg('تسجيل طلب الترقية ما كملش — جرّب تاني.'); }
     finally { setCompanyBusy(false); }
   };
-  const requireManagerPin = (action) => { if (guestMode && !user) { action(); return; } if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); return; }
+  const requireManagerPin = (action) => { if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); return; }
     // v71: with a server membership the role decides, not the PIN.
     if (serverRole === 'manager' || (user && user.developer)) { action(); return; }
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'دورك على الخادم «مراجع»: تقدر تشوف تقارير شركتك، لكن القرارات والحذف والإذن بالإعادة للمدير فقط.'); return; }
@@ -9622,7 +9844,7 @@ export default function App() {
   // selection is not authority, so initial PIN setup stays disabled for
   // them until server membership is active (fail-closed, explained in UI).
   const canSetupManagerPin = !!(user && (user.developer || serverRole === 'manager' || (companyCtx.company && companyCtx.company.owner_id && user.id && companyCtx.company.owner_id === user.id)));
-  const canPrintManagerReport = !!((guestMode && !user) || (user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked))));
+  const canPrintManagerReport = !!((user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked))));
   const setupManagerPinInitial = () => {
     if (!canSetupManagerPin || candidateCvMode || expLocked || readyLocked) { Alert.alert('تعيين رقم المدير', 'التعيين الأول متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر)، من حسابي ← الخصوصية وبياناتي، ومش أثناء تسليم مرشح أو اختبار شغال. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون رقم المدير، واختيار دور «مدير» محلياً لا يثبت سلطة.'); return; }
     const hash = x => { let h=5381; for (let i=0;i<x.length;i++) h=((h<<5)+h+x.charCodeAt(i))>>>0; return String(h); };
@@ -9632,8 +9854,8 @@ export default function App() {
       ask('عيّن رقم مدير سري 4-6 أرقام (هيتطلب لفتح التقارير والإذن والحذف وقرار مسؤول التوظيف)', pin => { if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); Alert.alert('رقم المدير','اتعيّن رقم المدير. التقارير هتتفتح بيه بعد كده.'); });
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
-  const isManager = (guestMode && !user) || (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked));
-  const openManagerArea = (nextTab) => { if (guestMode && !user) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; } if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); setTab('login'); return; }
+  const isManager = (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked));
+  const openManagerArea = (nextTab) => { if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); setTab('login'); return; }
     if (serverRole === 'employee' || serverRole === 'candidate') { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» في شركتك — منطقة تقارير المدير مش متاحة لدورك.'); return; }
     if (['manager', 'reviewer'].includes(serverRole) || (user && user.developer)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
     if (managerUnlocked) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (nextTab) setTab(nextTab); return; }
@@ -10070,6 +10292,15 @@ export default function App() {
     );
   };
 
+  // Auth gate (fail-closed): render nothing but a loading screen until the
+  // saved-session check finishes, so no account screen can flash before we
+  // know who (if anyone) is signed in on this device.
+  if (!authReady) return (
+    <View style={[styles.container, { direction: 'rtl', alignItems: 'center', justifyContent: 'center' }, dark && { backgroundColor: '#0b1026' }]}>
+      <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f5f3ff' : '#0a1e5e' }}>{'محاسبك'}</Text>
+      <Text style={[styles.meta, { marginTop: 10 }]}>{'بنجهّز جلستك على الجهاز…'}</Text>
+    </View>
+  );
   return (
     <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 176 }}>
@@ -10532,7 +10763,7 @@ export default function App() {
           </View>
           {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>}
           {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>}
-          <TouchableOpacity style={styles.btn} onPress={() => expReport(h)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => expReport(h))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
           <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: !h.archived }))}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
@@ -11148,11 +11379,11 @@ export default function App() {
                 <TouchableOpacity style={styles.btnGhost} onPress={openSetupWizard}><Text style={styles.btnGhostTxt}>{'مش متأكد؟ مساعد إعداد الشركة والوظيفة يقترح الدور والمعايير'}</Text></TouchableOpacity>
                 </View>); })()}
               </View>
-              {expHistory.length > 0 && (
+              {isManager && expHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'قياسات سابقة'}</Text>
                   {expHistory.slice(-4).map((h, i) => <Text key={i} style={styles.body}>{h.date + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + ': اتساق ' + h.overall + '%' + (h.estimatedLabel ? ' • يشبه خبرة ' + h.estimatedLabel : '')}</Text>)}
-                  <TouchableOpacity style={styles.btn} onPress={() => expReport(expHistory[expHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف الأخير'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => expReport(expHistory[expHistory.length - 1]))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف الأخير'}</Text></TouchableOpacity>
                 </View>
               )}
               </View>)}
@@ -11334,7 +11565,7 @@ export default function App() {
               </View>
               {renderDocTaskResult(expTest.result)}
               {renderManagerReportWriter(expTest.result, expTest.result.id)}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => expReport(expTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => requireManagerPin(() => expReport(expTest.result))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
             </View>
           )}
@@ -11433,7 +11664,7 @@ export default function App() {
               ))}
             </View>
           )}
-          <Text style={styles.meta}>{guestMode && !user ? 'وضع الضيف: الشرح من المحفوظ في البرنامج فقط، وأخطاؤك محفوظة محلياً في مساحة الضيف ولا تتزامن.' : 'شرح «اشرح لي أكتر» بيبعت نص السؤال وإجابتك والصحيحة بس للخادم الوسيط الآمن، من غير اسمك أو سيرتك، ولو تعذر بيظهر الشرح المحفوظ. أخطاؤك محفوظة على جهازك وتتزامن مع حسابك.'}</Text>
+          <Text style={styles.meta}>{'شرح «اشرح لي أكتر» بيبعت نص السؤال وإجابتك والصحيحة بس للخادم الوسيط الآمن، من غير اسمك أو سيرتك، ولو تعذر بيظهر الشرح المحفوظ. أخطاؤك محفوظة على جهازك وتتزامن مع حسابك.'}</Text>
         </View></FadeIn>
         );
       })()}
@@ -11441,7 +11672,6 @@ export default function App() {
       {tab === 'edu' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التعلّم'}</Text>
-          {guestMode && !user && <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}><Text style={styles.cardTitle}>{trialIdentity ? 'حساب تجربة — البرنامج كاملاً من غير تأكيد' : 'وضع الضيف — البرنامج كاملاً'}</Text><Text style={styles.body}>{(trialIdentity ? ('دخلت فوراً للتجربة' + (trialIdentity.name ? ' يا ' + trialIdentity.name : '') + ' من غير تأكيد إيميل. ') : 'إنت شايف البرنامج كاملاً من غير تسجيل. ') + 'بياناتك محفوظة على الجهاز ده في مساحة معزولة ولا تتزامن؛ أكد إيميلك لاحقاً فقط لو عاوز تربط شركة حقيقية على الخادم؛ بيانات التجربة المحلية لا تنتقل تلقائياً لحسابك المؤكد.'}</Text><View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}><TouchableOpacity style={[styles.btn, { flex: 1, minWidth: 140 }]} onPress={() => setTab('login')} accessibilityRole='button'><Text style={styles.btnTxt}>{trialIdentity ? 'تأكيد الإيميل وربط الخادم' : 'إنشاء حساب / دخول'}</Text></TouchableOpacity><TouchableOpacity style={[styles.btnGhost, { flex: 1, minWidth: 120 }]} onPress={exitGuest} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج من الضيف'}</Text></TouchableOpacity></View></View>}
           <Text style={styles.meta}>{'اختر حاجة واحدة تبدأ بيها.'}</Text>
           <View style={styles.grid}>
             <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe', borderWidth: 0 }]} onPress={() => setTab('lessons')}>
@@ -11658,7 +11888,6 @@ export default function App() {
 
         {tab === 'welcome' && (
           <View style={{ backgroundColor: '#ffffff', borderRadius: 28, padding: 18, paddingVertical: 32, marginTop: 8, overflow: 'hidden' }}>
-            <TouchableOpacity onPress={() => enterGuest()} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, zIndex: 2 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>
             <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
             <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
             <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
@@ -11686,7 +11915,6 @@ export default function App() {
               <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
             {!!pendingJoin && <Text style={{ color: '#0f766e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
-            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 14, fontSize: 13, fontWeight: '700' }}>{lang === 'ar' ? 'تقدر تتخطى وتشوف البرنامج كاملاً كضيف من غير تسجيل — بياناتك محلية معزولة على الجهاز' : 'Skip and see the full app as a guest — your data stays local and isolated on this device'}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
               <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
               <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
@@ -11698,125 +11926,55 @@ export default function App() {
 
         {tab === 'login' && (
           <View>
-            {!user && <TouchableOpacity onPress={() => enterGuest()} accessibilityRole='button' accessibilityLabel='تخطي التسجيل والدخول كضيف للبرنامج كاملاً' style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 }}><Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 15 }}>{'تخطي ‹'}</Text></TouchableOpacity>}
             <Text style={styles.q}>{authMode === 'register' ? (lang === 'ar' ? ' إنشاء حساب جديد' : ' Create account') : (lang === 'ar' ? ' تسجيل الدخول' : ' Sign in')}</Text>
             {user ? (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'✓ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); setDone({}); setFavs({}); setMistakes([]); setCalibRegister([]); setExpenses([]); setEngLast(null); setEngSaved(null); setIntHistory([]); setExpTest(null); setReadyTest(null); setCandidateCvMode(false); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setPendingInvite(null); setPendingJoin(null); await RawAsyncStorage.multiRemove(['mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaPendingEmailCode']); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
             ) : otpStep ? (
               <View style={styles.card}>
-                <Text style={styles.meta}>{authMethod === 'phone'
-                  ? (lang === 'ar' ? 'بعتنا كود تأكيد من 6 أرقام برسالة على رقمك: ' + normalizePhone(loginPhone) + ' — اكتبه هنا عشان تدخل. الكود صالح لفترة قصيرة.' : 'We sent a 6-digit confirmation code by SMS to ' + normalizePhone(loginPhone) + ' — enter it to continue.')
-                  : (lang === 'ar' ? 'بعتنا كود تأكيد من 6 أرقام على إيميلك: ' + loginEmail.trim() + ' — اكتبه هنا عشان تدخل. الكود صالح لفترة قصيرة، ولو ما وصلش شوف السبام.' : 'We sent a 6-digit confirmation code to ' + loginEmail.trim() + ' — enter it to continue. Check spam if it does not arrive.')}</Text>
-                <Text style={styles.meta}>{lang === 'ar' ? 'كود التأكيد (6 أرقام)' : 'Confirmation code (6 digits)'}</Text>
-                <TextInput style={[styles.input, { textAlign: 'center', fontSize: 24, letterSpacing: 6 }]} value={otpCode} onChangeText={(t) => setOtpCode(t.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="123456" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" />
+                <Text style={styles.cardTitle}>{'كود تفعيل الإيميل'}</Text>
+                <Text style={styles.body}>{'بعتنا كوداً من 6 أرقام إلى:'}</Text>
+                <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{loginEmail.trim().toLowerCase()}</Text>
+                <Text style={styles.meta}>{'1) افتح الإيميل  2) انسخ أحدث كود  3) الصقه أو اكتبه هنا. لو ما وصلش خلال دقيقة، شوف «غير مرغوب فيها / Spam» و«العروض / Promotions»، واتأكد إن الإيميل مكتوب صح.'}</Text>
+                <Text style={styles.meta}>{'كود التفعيل (6 أرقام)'}</Text>
+                <TextInput style={[styles.input, { textAlign: 'center', fontSize: 28, letterSpacing: 8 }]} value={otpCode} onChangeText={(t) => { const c = t.replace(/[^0-9]/g, '').slice(0, 6); setOtpCode(c); if (c.length === 6 && !otpBusy) verifyEmailCode(c); }} placeholder="------" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus />
                 {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
-                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
-                  if (otpCode.length !== 6) { setOtpMsg(lang === 'ar' ? 'الكود 6 أرقام — راجعه واكتبه كامل.' : 'The code is 6 digits — enter it in full.'); return; }
-                  setOtpBusy(true); setOtpMsg('');
-                  try {
-                    const session = await verifySupabaseOtp(authMethod, identifier, otpCode);
-                    if (!session || !session.access_token) throw new Error('no session');
-                    let su = session.user || null;
-                    if (authMode === 'register' && loginName.trim()) {
-                      try { su = await supabaseAuth('/user', { method: 'PUT', token: session.access_token, body: { data: { name: loginName.trim() } } }); } catch (e) {}
-                    }
-                    const u = userFromSupabase(su, { name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '' });
-                    // The chosen method just verified, even if confirmed_at lags in the payload.
-                    if (authMethod === 'email') u.emailVerified = true; else u.phoneVerified = true;
-                    GUEST_STORAGE = false; let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
-                    const ownerOk = await ensureDataOwner(u.id, prevLocal);
-                    if (!ownerOk) throw new Error('data-owner-clear-failed');
-                    await loadAccountState();
-                    await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-                    setGuestMode(false); setTrialIdentity(null); setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setTab('home');
-                  } catch (e) {
-                    setOtpMsg(lang === 'ar' ? 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد وحاول تاني.' : 'Wrong or expired code — request a new one and try again.');
-                  } finally { setOtpBusy(false); }
-                }}>
-                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : (lang === 'ar' ? 'تأكيد الكود والدخول' : 'Verify code and enter')}</Text>
+                <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => verifyEmailCode()} accessibilityRole='button'>
+                  <Text style={styles.btnTxt}>{otpBusy ? 'لحظة…' : 'تفعيل الحساب والدخول'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} disabled={otpBusy} onPress={() => enterGuest({ name: loginName.trim(), email: authMethod === 'email' ? loginEmail.trim().toLowerCase() : '', phone: authMethod === 'phone' ? normalizePhone(loginPhone) : '', verified: false })} accessibilityRole='button'>
-                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'أكمل التجربة الآن من غير تأكيد' : 'Continue the trial now without verification'}</Text>
-                </TouchableOpacity>
-                <Text style={styles.meta}>{lang === 'ar' ? 'مش لازم تستنى الكود عشان تشوف البرنامج. التأكيد مطلوب بس لربط الخادم وشركة حقيقية والمزامنة.' : 'You do not need to wait for the code to see the app. Verification is only for server/company linking and sync.'}</Text>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
-                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
-                  setOtpBusy(true); setOtpMsg('');
-                  try { await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() }); setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'بعتنا كود جديد على رقمك.' : 'A new code was sent to your phone.') : (lang === 'ar' ? 'بعتنا كود جديد على إيميلك.' : 'A new code was sent to your email.')); }
-                  catch (e) { setOtpMsg(lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — استنى دقيقة وحاول تاني.' : 'Could not send the code now — wait a minute and retry.'); }
-                  finally { setOtpBusy(false); }
-                }}>
-                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'ابعت الكود تاني' : 'Resend code'}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setOtpStep(false); setOtpCode(''); setOtpMsg(''); }}>
-                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'رجوع وتعديل البيانات' : 'Back and edit details'}</Text>
+                {(() => { const waitSec = Math.max(0, Math.ceil((otpSentAt + 60000 - otpNow) / 1000)); return (
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, (otpBusy || waitSec > 0) && { opacity: 0.55 }]} disabled={otpBusy || waitSec > 0} onPress={() => sendEmailCode(true)} accessibilityRole='button'>
+                    <Text style={styles.btnTxt}>{waitSec > 0 ? ('ابعت كود جديد بعد ' + waitSec + ' ثانية') : 'ما وصلش؟ ابعت كود جديد'}</Text>
+                  </TouchableOpacity>); })()}
+                <Text style={styles.meta}>{'الكود مرتبط بالإيميل ده بس، ولا يصلح لحساب تاني. بعد التفعيل مرة واحدة، هتدخل مباشرة على نفس الجهاز من غير ما نطلب الكود كل مرة.'}</Text>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} disabled={otpBusy} onPress={async () => { setOtpStep(false); setOtpCode(''); setOtpMsg(''); await clearPendingEmailCode(); }} accessibilityRole='button'>
+                  <Text style={styles.btnTxt}>{'الإيميل غلط؟ رجوع وتعديله'}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={styles.card}>
-                <Text style={styles.meta}>{lang === 'ar' ? 'التجربة فورية: تقدر تتخطى أو تنشئ حساب تجربة وتشوف البرنامج كاملاً من غير تأكيد إيميل. التأكيد اختياري دلوقتي، ومطلوب بس لربط الخادم وشركة حقيقية والمزامنة — وبيكون بطريقة واحدة: إيميل أو تليفون.' : 'Instant trial: skip or create a trial account and see the full app without email verification. Verification is optional now, only for server/company linking and sync.'}</Text>
+                <Text style={styles.body}>{authMode === 'register' ? 'عميل جديد؟ اكتب اسمك وإيميلك، وهنبعت لك كود تفعيل من 6 أرقام. بعد إدخاله مرة واحدة هتدخل مباشرة على نفس الجهاز.' : 'عندك حساب؟ اكتب إيميلك وهنبعت لك كود دخول من 6 أرقام. على جهازك المفعّل هتدخل مباشرة من غير كود.'}</Text>
                 <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-                  <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => setAuthMode('register')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{lang === 'ar' ? 'حساب جديد' : 'New account'}</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => setAuthMode('login')} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{lang === 'ar' ? 'عندي حساب' : 'I have an account'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, authMode === 'register' && styles.chipOn]} onPress={() => { setAuthMode('register'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'register' && styles.chipTxtOn]}>{'عميل جديد'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.chip, authMode === 'login' && styles.chipOn]} onPress={() => { setAuthMode('login'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMode === 'login' && styles.chipTxtOn]}>{'عندي حساب'}</Text></TouchableOpacity>
                 </View>
                 {authMode === 'register' && (<>
-                  <Text style={styles.meta}>{lang === 'ar' ? 'الاسم' : 'Name'}</Text>
-                  <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={lang === 'ar' ? 'اسمك' : 'Your name'} />
+                  <Text style={styles.meta}>{'الاسم'}</Text>
+                  <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={'اسمك'} autoComplete="name" />
                 </>)}
-                <Text style={styles.meta}>{lang === 'ar' ? 'أكد حسابك بإيه؟ اختار واحدة' : 'Verify with what? Choose one'}</Text>
-                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-                  <TouchableOpacity style={[styles.chip, authMethod === 'email' && styles.chipOn]} onPress={() => { setAuthMethod('email'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMethod === 'email' && styles.chipTxtOn]}>{lang === 'ar' ? ' بالإيميل' : ' Email'}</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.chip, authMethod === 'phone' && styles.chipOn]} onPress={() => { setAuthMethod('phone'); setOtpMsg(''); }} accessibilityRole='button'><Text style={[styles.chipTxt, authMethod === 'phone' && styles.chipTxtOn]}>{lang === 'ar' ? ' برقم التليفون' : ' Phone'}</Text></TouchableOpacity>
-                </View>
-                {authMethod === 'email' ? (<>
-                  <Text style={styles.meta}>{lang === 'ar' ? 'البريد الإلكتروني' : 'Email'}</Text>
-                  <TextInput style={styles.input} value={loginEmail} onChangeText={setLoginEmail} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-                </>) : (<>
-                  <Text style={styles.meta}>{lang === 'ar' ? 'رقم التليفون' : 'Phone number'}</Text>
-                  <TextInput style={styles.input} value={loginPhone} onChangeText={setLoginPhone} placeholder="+9665xxxxxxxx" keyboardType="phone-pad" autoComplete="tel" />
-                </>)}
+                <Text style={styles.meta}>{'البريد الإلكتروني'}</Text>
+                <TextInput style={styles.input} value={loginEmail} onChangeText={(t) => { setLoginEmail(t); setOtpMsg(''); }} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
                 {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
-                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
-                  const identifierOk = authMethod === 'phone' ? /^\+\d{10,15}$/.test(identifier) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
-                  if (authMode === 'register') {
-                    if (!identifierOk || !loginName.trim()) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع البيانات: الاسم ورقم تليفون صحيح بكود الدولة.' : 'Check your details: name and a valid phone with country code.') : (lang === 'ar' ? 'راجع البيانات: الاسم وإيميل صحيح.' : 'Check your details: name and a valid email.')); return; }
-                    // Instant trial: no OTP is sent and nothing blocks entry.
-                    // Verification stays available later for server/company/sync.
-                    await enterGuest({ name: loginName.trim(), email: authMethod === 'email' ? identifier : '', phone: authMethod === 'phone' ? identifier : '', verified: false });
-                    return;
-                  }
-                  if (!identifierOk) { setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'راجع رقم التليفون بكود الدولة.' : 'Check your phone with country code.') : (lang === 'ar' ? 'راجع الإيميل.' : 'Check your email.')); return; }
-                  setOtpBusy(true); setOtpMsg('');
-                  try {
-                    await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() });
-                    setOtpCode(''); setOtpStep(true);
-                  } catch (e) {
-                    setOtpMsg(authMethod === 'phone' ? (lang === 'ar' ? 'ما قدرناش نبعت كود الرسالة دلوقتي — راجع الرقم أو جرّب التأكيد بالإيميل.' : 'Could not send the SMS code now — check the number or try email verification.') : (lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — راجع الإيميل واستنى دقيقة وحاول تاني.' : 'Could not send the code now — check the email, wait a minute and retry.'));
-                  } finally { setOtpBusy(false); }
-                }}>
-                  <Text style={styles.btnTxt}>{otpBusy ? (lang === 'ar' ? 'لحظة…' : 'Please wait…') : authMode === 'register' ? (lang === 'ar' ? 'ابدأ التجربة فوراً — من غير تأكيد إيميل' : 'Start the trial now — no email verification') : authMethod === 'phone' ? (lang === 'ar' ? 'ابعت كود الدخول على رقمي' : 'Text me the sign-in code') : (lang === 'ar' ? 'ابعت كود الدخول على إيميلي' : 'Email me the sign-in code')}</Text>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => sendEmailCode(false)} accessibilityRole='button'>
+                  <Text style={styles.btnTxt}>{otpBusy ? 'بنبعت الكود…' : authMode === 'register' ? 'ابعت كود التفعيل على إيميلي' : 'ابعت كود الدخول على إيميلي'}</Text>
                 </TouchableOpacity>
-                {authMode === 'register' && (
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={async () => {
-                  const identifier = authMethod === 'phone' ? normalizePhone(loginPhone) : loginEmail.trim().toLowerCase();
-                  const identifierOk = authMethod === 'phone' ? /^\+\d{10,15}$/.test(identifier) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
-                  if (!identifierOk || !loginName.trim()) { setOtpMsg(lang === 'ar' ? 'راجع الاسم وبيانات التأكيد الأول.' : 'Check your name and verification details first.'); return; }
-                  setOtpBusy(true); setOtpMsg('');
-                  try { await sendSupabaseOtp(authMethod, identifier, { name: loginName.trim() }); setOtpCode(''); setOtpStep(true); }
-                  catch (e) { setOtpMsg(lang === 'ar' ? 'ما قدرناش نبعت الكود دلوقتي — تقدر تبدأ التجربة فوراً وتأكد لاحقاً.' : 'Could not send the code now — start the trial now and verify later.'); }
-                  finally { setOtpBusy(false); }
-                }}>
-                  <Text style={styles.btnTxt}>{lang === 'ar' ? 'تأكيد الإيميل الآن وربط الخادم (اختياري)' : 'Verify now and link the server (optional)'}</Text>
-                </TouchableOpacity>)}
+                <Text style={styles.meta}>{'مفيش وضع ضيف. الكود للتفعيل والدخول الآمن، وبعدها جلستك محفوظة على جهازك.'}</Text>
               </View>
             )}
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 16, flexWrap: 'wrap' }}>
@@ -12488,7 +12646,7 @@ export default function App() {
 
       </ScrollView>
 
-      {!!(user || guestMode) && tab !== 'companySetup' && (<View style={styles.bottomNav}>
+      {!!user && tab !== 'companySetup' && (<View style={styles.bottomNav}>
         {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'التقارير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'interviewReady', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['team', 'calibration', 'candidateDetail'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'course', 'coach'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
             <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
@@ -12497,7 +12655,7 @@ export default function App() {
         ); })}
       </View>)}
 
-      {!!(user || guestMode) && searchOpen && (
+      {!!user && searchOpen && (
         <View style={styles.searchOverlay}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)}>
@@ -12549,7 +12707,7 @@ export default function App() {
         </View>
       )}
 
-      {!!(user || guestMode) && !searchOpen && !testLocked && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail'].includes(tab) && (
+      {!!user && !searchOpen && !testLocked && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail'].includes(tab) && (
         <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
           <LineIcon name={'search'} color={'#fff'} size={24} />
         </TouchableOpacity>
