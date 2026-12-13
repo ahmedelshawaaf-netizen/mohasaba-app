@@ -21,7 +21,7 @@ function slice(from, to) {
 }
 const prelude = [
   "const APP_VERSION = 'v85';",
-  slice('const isFinitePct', 'const normalizeMeasuredList'),
+  slice('const englishDocumentedReason', 'const normalizeMeasuredList'), // v87: english gate + evidence helpers live before isFinitePct
   slice('const READY_AXES = [', '];\n') + '];',
   slice('const normalizePersonName', '// ---- دعوات الفريق'),
   slice('// TEAM_HELPERS_START', '// TEAM_HELPERS_END'),
@@ -46,7 +46,7 @@ let seq = 0;
 const result = (over) => Object.assign({
   id: 'r-' + (++seq), employeeName: 'أحمد علي', employeeId: null, inviteCode: null,
   date: '2026-12-14', completedAt: '2026-12-14T00:00:00.000Z', overall: 50,
-  axes: axes(50), exited: false, scoreVersion: 2, appVersion: 'v85',
+  axes: axes(50), exited: false, scoreVersion: 2, appVersion: 'v85', resolvedCount: 24, minResolved: 18, // v87 evidence counters
 }, over);
 const empA = { id: 'emp-a', name: 'أحمد علي', inviteCode: 'MH-AAAAAA' };
 const empB = { id: 'emp-b', name: 'سارة حسن', inviteCode: 'MH-BBBBBB' };
@@ -77,15 +77,16 @@ const forB = (overall, over) => result(Object.assign(
   check('KPI delta requires same scoreVersion', kpi.delta === null);
 }
 {
-  // No roster attribution: last individual, labelled kind=last, delta same only
+  // v87 (supersedes v85 fallback): no roster attribution = KPI shows
+  // NOTHING. An unattributed result is never displayed, labelled or not.
   const hist = [result({ employeeId: 'x1', employeeName: 'فردي', overall: 60, axes: axes(60) }),
                 result({ employeeId: 'x2', employeeName: 'آخر', overall: 40, axes: axes(40) })];
   const kpi = teamEfficiencyKpi([], hist, {});
-  check('KPI fallback last individual 40, no cross-person delta',
-    kpi.kind === 'last' && kpi.value === 40 && kpi.delta === null && kpi.measuredCount === 0);
+  check('KPI fallback unattributed: kind null, no value (v87)',
+    kpi.kind === null && kpi.value === null && kpi.delta === null && kpi.measuredCount === 0);
   const hist2 = [hist[0], result({ employeeId: 'x1', employeeName: 'فردي', overall: 75, axes: axes(75) })];
   const kpi2 = teamEfficiencyKpi([], hist2, {});
-  check('KPI fallback delta same individual +15', kpi2.kind === 'last' && kpi2.delta === 15);
+  check('KPI fallback unattributed same id: still nothing (v87)', kpi2.kind === null && kpi2.value === null);
 }
 {
   const insuff = forA(null, { axes: axes(90), resolvedCount: 3, minResolved: 12 });

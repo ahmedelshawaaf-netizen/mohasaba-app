@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v86'; // v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v88'; // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -23,7 +23,27 @@ const englishRequiredEffective = (profile) => !!(profile && profile.englishRequi
 // v81 measurement honesty helpers: unmeasured is null (never 0/null%/NaN),
 // a timed-out unanswered question is unresolved (excluded, not wrong/weak).
 const isFinitePct = (v) => typeof v === 'number' && isFinite(v);
-const pctText = (v) => isFinitePct(v) ? Math.round(v) + '%' : 'غير مقاس';
+const clampPct = (v) => isFinitePct(v) ? Math.max(0, Math.min(100, v)) : null; // v87: a percentage never displays outside 0-100 (never 150%)
+const pctText = (v) => isFinitePct(v) ? Math.round(clampPct(v)) + '%' : 'غير مقاس';
+// v87 evidence counters: a measured result must carry integer
+// resolvedCount/minResolved with a real minimum (every scoring path
+// builds minResolved >= 9; ready >= 12, interview >= 9) and
+// resolvedCount at/above it. Missing/corrupt counters = unmeasured,
+// never a score by assertion.
+const isEvidenceCount = (v) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0;
+const hasEvidenceCounters = (r) => !!r && isEvidenceCount(r.resolvedCount) && isEvidenceCount(r.minResolved) && r.minResolved >= 9 && r.resolvedCount >= r.minResolved;
+// v87 axis evidence: number form is the team-summary pct map (result-level
+// counters carry the evidence); object form needs its own resolved total
+// >= 3 (readyScore/interviewScore only score an axis at total >= 3) and a
+// non-corrupt correct count. Raw pct outside 0-100 is a corrupt axis.
+const axisEvidencePct = (ax) => {
+  if (typeof ax === 'number') return (isFinite(ax) && ax >= 0 && ax <= 100) ? ax : null;
+  if (!ax || typeof ax !== 'object' || Array.isArray(ax)) return null;
+  if (!isFinitePct(ax.pct) || ax.pct < 0 || ax.pct > 100) return null;
+  if (!isEvidenceCount(ax.total) || ax.total < 3) return null;
+  if (ax.correct !== undefined && (!isEvidenceCount(ax.correct) || ax.correct > ax.total)) return null;
+  return ax.pct;
+};
 const barWidth = (v) => isFinitePct(v) ? Math.max(0, Math.min(100, v)) : 0;
 const resolvedAnswers = (answers) => (answers || []).filter(x => x && !x.timedOut);
 const normalizeMeasuredResult = (r) => {
@@ -33,8 +53,8 @@ const normalizeMeasuredResult = (r) => {
     const axes = {};
     Object.keys(out.axes).forEach(k => {
       const ax = out.axes[k];
-      if (ax && typeof ax === 'object') axes[k] = { ...ax, pct: isFinitePct(ax.pct) ? ax.pct : null };
-      else axes[k] = isFinitePct(ax) ? ax : null; // team-summary pct map
+      if (ax && typeof ax === 'object' && !Array.isArray(ax)) axes[k] = { ...ax, pct: (isEvidenceCount(ax.total) && ax.total >= 3 && (ax.correct === undefined || (isEvidenceCount(ax.correct) && ax.correct <= ax.total))) ? clampPct(ax.pct) : null }; // v87: axis without resolved evidence is unmeasured; pct clamped 0-100
+      else axes[k] = clampPct(ax); // team-summary pct map, clamped 0-100 (never 150)
     });
     out.axes = axes;
   }
@@ -49,18 +69,16 @@ const normalizeMeasuredResult = (r) => {
     out.englishPct = null; // gated off: never saved/synced/shown as a score
     if (out.axes && out.axes.english && typeof out.axes.english === 'object') out.axes = { ...out.axes, english: { ...out.axes.english, pct: null } };
     else if (out.axes && 'english' in out.axes) out.axes = { ...out.axes, english: null };
-  } else if (!isFinitePct(out.englishPct)) out.englishPct = null;
-  if (out.exited) { out.overall = null; out.measured = false; } // v84: exit is unmeasured, never 0%/measured
-  else if (!isFinitePct(out.overall)) out.overall = null;
-  else if (out.overall === 0 && !out.exited) {
-    // Careful legacy-zero normalization: only when evidence proves the zero
-    // was really "unmeasured" (all axes null, or too few resolved answers).
-    // A genuine 0% from enough resolved wrong answers stays 0%.
-    const ans = Array.isArray(out.answers) ? out.answers : null;
-    const resolved = ans ? resolvedAnswers(ans).length : null;
-    const axesAllNull = out.axes && Object.keys(out.axes).length > 0 && Object.values(out.axes).every(ax => !ax || (typeof ax === 'object' ? !isFinitePct(ax.pct) : !isFinitePct(ax)));
-    if (axesAllNull || (resolved !== null && resolved < 8)) out.overall = null;
-  }
+  } else out.englishPct = clampPct(out.englishPct); // v87: clamped 0-100, corrupt/missing = null
+  // v87: overall survives only with evidence counters at/above the
+  // minimum AND (when axes are recorded) at least 3 evidence-backed
+  // measured axes; missing/corrupt evidence = unmeasured (null), never
+  // a score. A genuine 0% with full evidence stays 0%. Surviving
+  // overall is clamped to 0-100 (never 150). Exit is unmeasured (v84).
+  const axisKeys = (out.axes && typeof out.axes === 'object' && !Array.isArray(out.axes)) ? Object.keys(out.axes) : [];
+  const measuredAxisCount = axisKeys.filter(k => (k !== 'english' || englishSnapshotOk) && isFinitePct(out.axes[k] && typeof out.axes[k] === 'object' ? out.axes[k].pct : out.axes[k])).length;
+  if (out.exited || !isFinitePct(out.overall) || !hasEvidenceCounters(out) || (axisKeys.length > 0 && measuredAxisCount < 3)) out.overall = null;
+  else out.overall = clampPct(out.overall);
   out.measured = !out.exited && out.overall !== null; // v84: exited never measured
   return out;
 };
@@ -560,6 +578,172 @@ function sanitizeAiMcqs(list) {
   });
   return out.slice(0, 8);
 }
+// ---- تحقق ادعاءات السيرة محلياً بالخوارزمية (إصلاح 2026-12-14) ----
+// Root cause of "every claim unmeasured": claim questions existed only on
+// the Gemini path (exactly 8 MCQs, dummy CV only on the free tier), so a
+// real CV fell back to local extraction with aiMcqs=[] and no claim was
+// ever measured; the document task was a manual toggle defaulting off.
+// Now an accepted accounting CV always generates claim-verification
+// questions algorithmically on-device (zero cost, no CV leaves the
+// device): 2 timed questions per measurable claim, each bound to the
+// literal claim text. Gemini (dummy CV only) may phrase questions, but
+// uncovered measurable claims are supplemented locally, and the
+// algorithm alone decides confirmed / unconfirmed / conflict /
+// unmeasured-with-declared-reason. No claim, role, years, country or
+// system is ever invented: a claim with no verifiable topic is reported
+// unmeasured with its reason, never silently dropped.
+const CLAIM_TOPIC_DEFS = [
+  ['bank', /تسويات بنكية|تسوية بنكية|مطابقة بنكية|bank reconciliation/i],
+  ['inventory', /جرد|مخزون|مستودع|inventory|warehouse/i],
+  ['costs', /تكاليف|انحراف|تكلفة|هامش|cost/i],
+  ['tax', /ZATCA|فاتورة إلكترونية|ضريب|قيمة مضافة|زكاة|VAT|ETA/i],
+  ['closing', /إقفال|قوائم مالية|قيود|ميزان مراجعة|دفتر أستاذ|closing|financial statements/i],
+  ['suppliers', /موردين|عملاء|ذمم|حسابات دائنة|حسابات مدينة|payable|receivable/i],
+  ['branches', /فروع|نقاط بيع|إيداعات|branches|POS/i],
+  ['payroll', /رواتب|أجور|payroll/i],
+  ['treasury', /خزينة|سيولة|تحصيل|treasury/i],
+  ['assets', /أصول ثابتة|إهلاك|fixed assets|depreciation/i],
+];
+const CLAIM_PROFILE_RE = /^(الدور المعلن|سنوات الخبرة المعلنة|دولة الخبرة|خبرة \d|محاسب |رئيس حسابات|مدير حسابات|مدير مالي)/;
+function claimSystemOf(claim) {
+  const m = String(claim || '').match(/(SAP|Oracle|Odoo|Microsoft Dynamics 365|NetSuite|Zoho Books|QuickBooks|Xero|Sage|ERPNext|SMACC|Material Control|Excel)/i);
+  return m ? m[1] : null;
+}
+function claimTopicKey(claim) {
+  const c = String(claim || '');
+  if (/نظام|ERP/i.test(c) && claimSystemOf(c)) return 'system';
+  for (const [key, re] of CLAIM_TOPIC_DEFS) if (re.test(c)) return key;
+  if (claimSystemOf(c)) return 'system';
+  if (CLAIM_PROFILE_RE.test(c)) return 'profile';
+  return null; // not verifiable by a timed question: declared, never invented
+}
+// Two curated verification questions per topic: [topic, q, correct, w1, w2, w3, why]
+const CLAIM_Q_BANK = {
+  bank: [
+    ['تحقق ادعاء: تسويات بنكية', 'شيك صادر مسجل في الدفاتر ولم يظهر في كشف البنك آخر الشهر. تصنيفه الصحيح في التسوية؟', 'فرق توقيت يخصم من رصيد الكشف ولا يحتاج قيداً جديداً في الدفاتر', 'خطأ تسجيل يضاف إلى رصيد الدفاتر بقيد تصحيح فوري', 'مصروف بنكي يخصم من رصيد الدفاتر بقيد إضافي آخر الشهر', 'إيراد مؤجل يضاف إلى رصيد الكشف دون معالجة محاسبية', 'الشيك غير المصروف فرق توقيت طبيعي يظهر في التسوية فقط.'],
+    ['تحقق ادعاء: تسويات بنكية', 'رسوم بنكية ظهرت في الكشف وغير مسجلة في الدفاتر. أول معالجة صحيحة؟', 'تسجيلها في الدفاتر وخصمها من الرصيد الدفتري قبل اعتماد التسوية', 'تجاهلها لأنها تخص البنك ولا تخص حسابات الشركة', 'إضافتها إلى الرصيد الدفتري كإيراد آخر من إيرادات الشركة', 'ترحيلها لشهر قادم دون قيد حتى تصل فاتورة الرسوم', 'الخصم الفعلي من الحساب يُسجل في الدفاتر قبل التسوية.'],
+  ],
+  inventory: [
+    ['تحقق ادعاء: مخزون وجرد', 'عجز جرد مركز في صنف عالي القيمة ووردية واحدة. أول خطوة قبل قيد العجز؟', 'إعادة عد مستقلة ومراجعة حركات القطع والصلاحيات ثم تحقيق بالنمط', 'قيد العجز فوراً وتحميله على أمين المستودع خصماً من مستحقاته', 'توزيع العجز على كل الأصناف بالتساوي باعتباره فاقداً عاماً', 'اعتباره فاقداً طبيعياً وإغلاق الموضوع ما دامت نسبته صغيرة', 'تركز العجز بالصنف والوردية نمط يحتاج تحقيقاً قبل أي قيد.'],
+    ['تحقق ادعاء: مخزون وجرد', 'مخزون بطيء الحركة تكلفته أعلى من صافي قيمته القابلة للتحقق. المعالجة الصحيحة؟', 'خفض قيمته لصافي القابل للتحقق والاعتراف بالفرق في الفترة', 'إبقاؤه بالتكلفة ما دام لم يُبع بعد ولم تتحقق خسارته فعلياً', 'رفع سعره البيعي دفترياً ليعوض فرق التكلفة عن القيمة', 'تحويله لأصل ثابت يستهلك على سنوات حتى يتحرك بيعياً', 'المخزون يقاس بالأقل بين التكلفة وصافي القيمة القابلة للتحقق.'],
+  ],
+  costs: [
+    ['تحقق ادعاء: محاسبة تكاليف', 'هامش منتج انخفض وأسعار شراء الخامات ثابتة. أول تحليل مهني؟', 'انحراف كمية واستخدام وهالك ومزيج مبيعات مقابل المعياري', 'رفع سعر البيع فوراً بنفس نسبة انخفاض الهامش', 'تحميل الفرق على فريق الإنتاج دون بيانات استخدام موثقة', 'إعادة توزيع التكاليف الثابتة على منتجات أخرى لإخفاء الانحراف', 'ثبات الأسعار يوجه التحليل لانحراف الكمية والمزيج والهالك.'],
+    ['تحقق ادعاء: محاسبة تكاليف', 'سعر معياري 10 وفعلي 13 وكمية مستخدمة 1,000 وحدة. انحراف السعر واتجاهه؟', '3,000 غير ملائم لأن الفعلي أعلى من المعياري', '3,000 ملائم لأن الشراء تم بسعر أعلى من المخطط', '13,000 غير ملائم بقيمة إجمالي تكلفة الشراء الفعلية', '10,000 ملائم بقيمة التكلفة المعيارية للكمية المستخدمة', 'انحراف السعر = (الفعلي − المعياري) × الكمية.'],
+  ],
+  tax: [
+    ['تحقق ادعاء: ضرائب وفاتورة إلكترونية', 'اكتشفت خصم ضريبة مدخلات بمستند غير مستوفٍ قبل تقديم الإقرار. خطوتك؟', 'إيقاف الخصم وتصحيح الإقرار وتوثيق المستند المطلوب قبل الاعتماد', 'خصمها ما دام الشراء حقيقياً واستكمال المستند في فترة لاحقة', 'خصم نصفها احتياطاً حتى يكتمل المستند ثم خصم الباقي', 'تحويلها لمصروف مع إبقاء الخصم كما هو في الإقرار', 'خصم المدخلات مشروط بمستند ضريبي مستوفٍ.'],
+    ['تحقق ادعاء: ضرائب وفاتورة إلكترونية', 'فاتورة بيع أُصدرت بمبلغ خاطئ واعتُمدت في المنظومة الإلكترونية. المعالجة السليمة؟', 'إشعار دائن/مدين موثق يصحح الأصل دون تعديله صامتاً', 'تعديل مبلغ الفاتورة الأصلية في النظام بعد اعتمادها', 'حذف الفاتورة وإصدار أخرى بنفس الرقم بالمبلغ الصحيح', 'تركها كما هي وتسوية الفرق نقداً مع العميل خارج النظام', 'المستند المعتمد لا يُعدل صامتاً؛ التصحيح بإشعار موثق.'],
+  ],
+  closing: [
+    ['تحقق ادعاء: إقفال وقيود', 'تسوية جوهرية لم تكتمل قبل موعد الإقفال الشهري. قرارك المهني؟', 'تصعيد موثق بأثرها وإقفال بتحفظ معلن أو تأجيل قصير معتمد', 'إخفاؤها بقيد على حساب وسيط وإقفال الفترة دون إفصاح', 'تعديل أرقام الفترة بعد نشر التقارير دون إشعار المستفيدين', 'إلغاء التسوية لأن الالتزام بموعد الإقفال أهم من دقتها', 'الجوهرية والتوثيق قبل سرعة الإقفال.'],
+    ['تحقق ادعاء: إقفال وقيود', 'قيد مرحل في فترة مقفلة اكتُشف خطؤه لاحقاً. المعالجة الرقابية؟', 'قيد تصحيحي في فترة مفتوحة باعتماد وربط بالمستند الأصلي', 'إعادة فتح الفترة وتعديل القيد الأصلي في مكانه ثم قفلها', 'حذف القيد الخاطئ وإعادة إدخاله صحيحاً بنفس تاريخه', 'تركه دون تصحيح ما دام أثره الصافي على النتيجة صفراً', 'مسار التدقيق يمنع التعديل الصامت للمرحل.'],
+  ],
+  suppliers: [
+    ['تحقق ادعاء: مطابقة موردين وعملاء', 'كشف مورد يختلف عن رصيده بالدفاتر بفواتير لم تصل الشركة بعد. أول خطوة؟', 'مطابقة مفردة بالمستندات وتحديد الفروق الزمنية والمسجلة قبل أي قيد', 'قيد فرق إجمالي على حساب وسيط لتطابق الرصيدين فوراً', 'اعتماد رصيد كشف المورد مرجعاً وتعديل الدفاتر به كاملاً', 'إيقاف السداد للمورد نهائياً حتى يصحح كشفه من طرفه', 'المطابقة بالمفردات والمستندات تسبق أي قيد تسوية.'],
+    ['تحقق ادعاء: مطابقة موردين وعملاء', 'سداد مورد سُجل مرتين في الدفاتر وظهر مرة في كشف البنك. المعالجة؟', 'عكس القيد المكرر في الدفاتر فيرتفع الرصيد الدفتري بالمبلغ', 'تسجيل سداد ثانٍ في البنك ليتطابق الطرفان على الازدواج', 'ترك القيدين واعتبار الفرق فرق توقيت طبيعياً في التسوية', 'تحميل المبلغ مصروفاً إضافياً وإغلاق حساب المورد به', 'ازدواج التسجيل يُعكس، لا يُبنى عليه سداد حقيقي ثانٍ.'],
+  ],
+  branches: [
+    ['تحقق ادعاء: فروع وإيداعات', 'إيداعات فرع أقل من مبيعاته النقدية بفرق صغير متكرر. المعالجة الصحيحة؟', 'مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق عجزاً قيد التحقق', 'تخفيض مبيعات الفرع النقدية لتطابق الإيداع البنكي كل يوم', 'ترحيل الفرق لإيداع الغد دون تسجيل حتى يتغطى تلقائياً', 'اعتباره عمولات بنكية دائماً دون مراجعة كشف تسوية البطاقات', 'فروق الفروع تُفكك وتوثق، لا تُخفى بتخفيض المبيعات.'],
+    ['تحقق ادعاء: فروع وإيداعات', 'هامش سلسلة فروع ينخفض وعجز الجرد يتركز في فرعين. أول لوحة رقابة تطلبها؟', 'هامش وعجز ومرتجعات وإلغاءات لكل فرع وصنف ووردية مع الإيداعات', 'إجمالي مبيعات الشركة وهامشها الكلي شهرياً فقط دون تفكيك', 'عدد الموظفين وساعات الإضافي بكل فرع مقارنة بالفروع الأخرى', 'رصيد مخزون السلسلة الإجمالي آخر الشهر مقارنة بالشهر السابق', 'قرار الفروع يحتاج تفكيكاً بالفرع والصنف والوردية.'],
+  ],
+  payroll: [
+    ['تحقق ادعاء: رواتب', 'قبل اعتماد مسير الرواتب ظهر فرق بين إجمالي المسير وسجل الحضور. أول إجراء؟', 'إيقاف الاعتماد ومطابقة الحضور والإضافي والخصومات مفرداً قبل الصرف', 'اعتماد المسير في موعده وتسوية الفرق في مسير الشهر التالي', 'توزيع الفرق على كل الموظفين بالتساوي حتى يتطابق الإجمالي', 'خصم الفرق من رواتب المشرفين باعتبارهم مسؤولي الحضور', 'مسير الرواتب لا يعتمد قبل مطابقة مدخلاته بالمستندات.'],
+    ['تحقق ادعاء: رواتب', 'موظف غادر منتصف الشهر وله سلفة قائمة. معالجة مستحقاته النهائية؟', 'احتساب مستحق الفترة وخصم السلفة الموثقة وتوثيق التسوية باعتماد', 'صرف راتب الشهر كاملاً وتأجيل خصم السلفة لمطالبة لاحقة', 'حجز كل مستحقاته حتى يسدد السلفة نقداً من خارج الشركة', 'شطب السلفة كمصروف وإغلاق ملفه دون تسوية موثقة', 'التسوية النهائية بالمستندات والاعتماد، لا بالحجز أو الشطب.'],
+  ],
+  treasury: [
+    ['تحقق ادعاء: خزينة وسيولة', 'رواتب مستحقة بعد أيام وتحصيل كبير من عميل غير مؤكد. أول إجراء؟', 'سيناريو سيولة يومي وتأمين الرواتب وخطة تمويل/تفاوض قبل الاستحقاق', 'انتظار التحصيل دون خطة بديلة ما دام العميل معروفاً بالسداد', 'سداد كل الموردين أولاً وترك الرواتب لما يصل من تحصيل', 'طلب تمويل بقيمة الرواتب كاملة دون مراجعة إيداعات الفروع', 'السيولة تدار بسيناريو ومهلة تصرف قبل الاستحقاق.'],
+    ['تحقق ادعاء: خزينة وسيولة', 'رصيد خزينة دفتري لا يطابق الجرد الفعلي للنقدية. أول خطوة؟', 'جرد مفاجئ مستقل ومطابقة الإيصالات والمصروفات وتوثيق الفرق قيد التحقق', 'قيد الفرق مصروفاً نثرياً وإغلاق الخزينة على الرصيد الفعلي', 'إضافة الفرق لإيرادات أخرى إن كان الفعلي أعلى من الدفتري', 'تحميل الفرق على أمين الخزينة فوراً دون مراجعة المستندات', 'فرق النقدية يوثق ويحقق قبل أي قيد أو تحميل.'],
+  ],
+  assets: [
+    ['تحقق ادعاء: أصول ثابتة', 'أصل ثابت بيع بأقل من قيمته الدفترية. أثر البيع محاسبياً؟', 'خسارة بيع بالفرق بين صافي المتحصل والقيمة الدفترية', 'ربح بيع لأن المتحصل نقدية جديدة دخلت حسابات الشركة', 'لا أثر ما دام الأصل خرج من السجل ومتحصلاته سُجلت', 'تخفيض مصروف الإهلاك بقيمة الفرق في فترة البيع', 'نتيجة الاستبعاد = صافي المتحصل − القيمة الدفترية.'],
+    ['تحقق ادعاء: أصول ثابتة', 'مصروف صيانة دورية عادية لأصل ثابت. معالجته الصحيحة؟', 'مصروف فترة لأنه لا يطيل العمر ولا يرفع الطاقة الإنتاجية', 'رسملته على تكلفة الأصل وإهلاكه على عمره المتبقي', 'تأجيله لحين بيع الأصل وخصمه من متحصلات البيع', 'تحميله على مخصص الإهلاك المتراكم مباشرة دون قيد مصروف', 'الصيانة العادية مصروف؛ الرسملة لما يطيل العمر أو يرفع الطاقة.'],
+  ],
+};
+const CLAIM_MAX_MEASURED = 6; // 2 questions each = 12 claim questions max
+function buildLocalClaimMcqs(claims) {
+  const list = (Array.isArray(claims) ? claims : []).map(c => String(c || '').trim()).filter(Boolean);
+  const mcqs = []; const unmeasured = []; let measured = 0;
+  const ordered = list.slice().sort((a, b) => {
+    const rank = c => { const t = claimTopicKey(c); return t && t !== 'profile' ? 0 : t === 'profile' ? 2 : 1; };
+    return rank(a) - rank(b);
+  });
+  ordered.forEach(claim => {
+    const topic = claimTopicKey(claim);
+    if (topic === 'profile') { unmeasured.push({ claim, reason: 'ادعاء دور/سنوات/دولة: يُربط بدليل النواة والمقارنة بالخبرة المعلنة في التقرير، لا بسؤال منفصل' }); return; }
+    if (!topic) { unmeasured.push({ claim, reason: 'لا موضوع تحقق محاسبي قابل للقياس بسؤال موقوت لهذا الادعاء كما صيغ في السيرة' }); return; }
+    if (measured >= CLAIM_MAX_MEASURED) { unmeasured.push({ claim, reason: 'تجاوز حد ادعاءات الجلسة الواحدة (' + CLAIM_MAX_MEASURED + ' ادعاءات بسؤالين لكل ادعاء) — يحتاج جلسة تحقق لاحقة' }); return; }
+    let qs = [];
+    if (topic === 'system') {
+      const sys = claimSystemOf(claim);
+      qs = [0, 2].map(v => { const q = expSystemQuestion(sys, 'ai', 45, v === 0 ? 5 : 3, v); return { claim, q: q.q, options: q.options, answer: q.answer, why: q.why }; });
+    } else {
+      qs = (CLAIM_Q_BANK[topic] || []).map(t => { const q = expMk(t, 'ai', 45); return { claim, q: q.q, options: q.options, answer: q.answer, why: q.why }; });
+    }
+    if (qs.length < 2) { unmeasured.push({ claim, reason: 'لا أسئلة تحقق جاهزة لموضوع هذا الادعاء بعد' }); return; }
+    measured++; qs.forEach(q => mcqs.push({ ...q, source: 'local' }));
+  });
+  return { mcqs, unmeasured, measuredClaims: measured };
+}
+// Supplement Gemini-phrased MCQs (dummy CV only) with local questions for
+// every measurable claim Gemini did not cover with 2 questions, and bind
+// each Gemini question to a literal claim from the CV. Unbound Gemini
+// claims are dropped: no invented claim enters the report.
+function bindClaimMcqs(claims, geminiMcqs) {
+  const list = (Array.isArray(claims) ? claims : []).map(c => String(c || '').trim()).filter(Boolean);
+  const bound = [];
+  (Array.isArray(geminiMcqs) ? geminiMcqs : []).forEach(m => {
+    const mc = String((m && m.claim) || '').trim();
+    const hit = list.find(c => c === mc || (mc && (c.includes(mc) || mc.includes(c))) || (claimTopicKey(c) && claimTopicKey(c) === claimTopicKey(mc) && claimTopicKey(c) !== 'profile'));
+    if (hit) bound.push({ ...m, claim: hit, source: 'gemini' });
+  });
+  const covered = {};
+  bound.forEach(m => { covered[m.claim] = (covered[m.claim] || 0) + 1; });
+  const local = buildLocalClaimMcqs(list.filter(c => (covered[c] || 0) < 2));
+  const mcqs = bound.concat(local.mcqs).slice(0, CLAIM_MAX_MEASURED * 2);
+  return { mcqs, unmeasured: local.unmeasured };
+}
+const CLAIM_STATUS_LABEL = { confirmed: 'مؤكد بالقياس', unconfirmed: 'غير مؤكد — دعم جزئي', conflict: 'تعارض مع القياس', unmeasured: 'غير مقاس' };
+// Per-claim evidence ledger for the manager report. Every claim in the CV
+// appears exactly once, linked to its questions / document task / core
+// comparison, or declared unmeasured with its reason.
+function buildClaimEvidence(claims, answers, opts) {
+  const o = opts || {};
+  const list = (Array.isArray(claims) ? claims : []).map(c => String(c || '').trim()).filter(Boolean);
+  const ai = (Array.isArray(answers) ? answers : []).filter(x => x && x.bucket === 'ai');
+  const plan = {};
+  (Array.isArray(o.unmeasured) ? o.unmeasured : []).forEach(u => { if (u && u.claim) plan[u.claim] = u.reason; });
+  return list.map(claim => {
+    const topic = claimTopicKey(claim);
+    const mine = ai.filter(x => x.claim === claim);
+    const resolved = mine.filter(x => !x.timedOut);
+    const correct = resolved.filter(x => x.correct).length;
+    const base = { claim, topic: topic || 'unknown', source: (o.sources && o.sources[claim]) || '',
+      questions: mine.map(x => ({ q: x.q || '', correct: !!x.correct, timedOut: !!x.timedOut })),
+      correct, total: resolved.length, asked: mine.length,
+      pct: resolved.length ? Math.round(correct / resolved.length * 100) : null,
+      docPct: topic === 'bank' && o.docTask ? o.docTask.pct : null };
+    if (mine.length && resolved.length) {
+      const status = correct === resolved.length && resolved.length >= 2 ? 'confirmed'
+        : correct === 0 ? 'conflict' : 'unconfirmed';
+      return { ...base, status, reason: status === 'confirmed' ? 'أصاب في كل أسئلة التحقق المرتبطة بالادعاء'
+        : status === 'conflict' ? 'لم يُصب في أي سؤال تحقق مرتبط بالادعاء — لا يُعتمد الادعاء دون تحقق مباشر'
+        : 'دعم جزئي فقط من أسئلة التحقق — يحتاج تحققاً مباشراً قبل الاعتماد' };
+    }
+    if (mine.length && !resolved.length) {
+      return { ...base, status: 'unmeasured', reason: 'انتهى الوقت دون إجابة في أسئلة التحقق المرتبطة — غير محسوم، لا خطأ ولا تأكيد' };
+    }
+    if (topic === 'profile') {
+      if (/سنوات|خبرة \d/.test(claim) && o.gapSteps !== null && o.gapSteps !== undefined && o.measured) {
+        const status = o.gapSteps <= 0 ? 'confirmed' : o.gapSteps >= 2 ? 'conflict' : 'unconfirmed';
+        return { ...base, status, reason: 'الدليل: أداء النواة الإلزامية مقابل الخبرة المعلنة (' + (o.gapLabel || '') + ')' };
+      }
+      return { ...base, status: 'unmeasured', reason: plan[claim] || 'يُستخدم لمعايرة الاختبار ولا يُقاس كمهارة منفصلة في هذه الجلسة' };
+    }
+    return { ...base, status: 'unmeasured', reason: plan[claim] || 'لا سؤال تحقق مرتبط بهذا الادعاء في هذه الجلسة' };
+  });
+}
+
 async function analyzeCvWithAi(cvText, focus, managerDomainConfirmed) {
   // Free-tier gate: a real CV never leaves the device to Gemini. Only the
   // exact built-in dummy CV may be sent until a paid/no-training tier is
@@ -4882,9 +5066,10 @@ const teamResultTime = (r) => {
 // one roster employee carries that normalized name (v84 rule, kept).
 function isLegacyPreV83Result(r) {
   if (!r || typeof r !== 'object') return false;
-  if (r.legacyPreV83 === true) return true;
-  const m = /^v(\d+)$/.exec(String(r.appVersion || '').trim());
-  return !!m && parseInt(m[1], 10) < 83;
+  const m = /^v(\d+)(?:\.\d+)?$/i.exec(String(r.appVersion || '').trim());
+  if (m) return parseInt(m[1], 10) < 83; // v87: a legacyPreV83 flag on a v83+ (e.g. v86) result NEVER attributes it
+  if (r.appVersion) return false; // unparseable recorded version: fail closed
+  return r.legacyPreV83 === true; // explicit mark only when no version was recorded
 }
 function legacyNameAttributionSafe(r, roster) {
   if (!r || r.employeeId || r.inviteCode || !isLegacyPreV83Result(r)) return false;
@@ -4892,15 +5077,37 @@ function legacyNameAttributionSafe(r, roster) {
   if (!nameKey || !Array.isArray(roster)) return false;
   return roster.filter(e => e && normalizePersonName(e.name) === nameKey).length === 1;
 }
-// v85: a measured team result needs resolved evidence: not exited, axes
-// present, a finite overall, not flagged unmeasured, and resolvedCount
-// at/above its own minResolved when both are recorded. An
-// insufficient-evidence result (overall null / too few resolved) is
-// UNMEASURED: never done, never follow-up, heat cells unmeasured.
+// v87 latest/prev selection is by DATE (completedAt, else date), never
+// by array order: a newer-dated result earlier in the array still wins,
+// and an undated/corrupt-dated result ranks oldest. Equal timestamps
+// break by later array position (insertion order is the only signal).
+function pickLatestByDate(list, accept, before) {
+  let best = null; let bestIdx = -1; let bestTime = 0;
+  (Array.isArray(list) ? list : []).forEach((r, i) => {
+    if (!r || (accept && !accept(r, i))) return;
+    const t = teamResultTime(r);
+    if (before && !(t < before.time || (t === before.time && i < before.index))) return;
+    if (!best || t > bestTime || (t === bestTime && i > bestIdx)) { best = r; bestIdx = i; bestTime = t; }
+  });
+  return best;
+}
+const latestByDate = (list, accept) => pickLatestByDate(list, accept || null, null);
+// v87: a measured team result needs ALL of: not exited, not flagged
+// unmeasured, overall finite inside 0-100 (raw 150 = corrupt =
+// unmeasured; normalize clamps stored values before display),
+// evidence counters present with resolvedCount at/above a real
+// minimum, and at least 3 evidence-backed measured axes (english only
+// with a documented requirement snapshot). Missing/corrupt evidence
+// is UNMEASURED: never done, never follow-up, heat cells unmeasured,
+// never in the KPI.
 function isMeasuredTeamResult(r) {
-  if (!r || r.exited || !r.axes || !isFinitePct(r.overall) || r.measured === false) return false;
-  if (typeof r.resolvedCount === 'number' && typeof r.minResolved === 'number' && r.resolvedCount < r.minResolved) return false;
-  return true;
+  if (!r || r.exited || r.measured === false) return false;
+  if (!isFinitePct(r.overall) || r.overall < 0 || r.overall > 100) return false;
+  if (!hasEvidenceCounters(r)) return false;
+  if (!r.axes || typeof r.axes !== 'object' || Array.isArray(r.axes)) return false;
+  const englishCounts = englishRequiredEffective(r);
+  const measuredAxes = Object.keys(r.axes).filter(k => (k !== 'english' || englishCounts) && axisEvidencePct(r.axes[k]) !== null).length;
+  return measuredAxes >= 3;
 }
 function teamRosterMaps(roster) {
   const byId = new Map(), byInvite = new Map(), byName = new Map();
@@ -4988,9 +5195,9 @@ function teamEmployeeStatus(emp, history, nowMs, precomputedResults, roster) {
   // v85: only measured results count as done/follow-up. An
   // insufficient-evidence result alone is 'unmeasured', never done.
   const measured = all.filter(isMeasuredTeamResult);
-  const last = measured.length ? measured[measured.length - 1] : null;
-  const prev = last ? (measured.slice(0, -1).filter(r => (r.scoreVersion || 1) === (last.scoreVersion || 1)).pop() || null) : null;
-  const latestAny = all.length ? all[all.length - 1] : null;
+  const last = latestByDate(measured); // v87: latest by date, not array order
+  const prev = last ? pickLatestByDate(measured, r => r !== last && (r.scoreVersion || 1) === (last.scoreVersion || 1), { time: teamResultTime(last), index: measured.indexOf(last) }) : null;
+  const latestAny = latestByDate(all);
   const lastDoneAt = last ? teamResultTime(last) : 0;
   // Follow-up derives from the last MEASURED result only; a stored
   // followUpDueAt written by an insufficient/exit attempt is ignored.
@@ -5020,7 +5227,7 @@ function teamHeatmap(roster, history, opts) {
     const cells = {};
     // v85: cells come only from the last MEASURED result; an
     // insufficient-evidence attempt leaves every cell unmeasured.
-    READY_AXES.forEach(a => { const raw = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; cells[a.key] = (!englishRequired && a.key === 'english') ? null : (isFinitePct(raw) ? raw : null); });
+    READY_AXES.forEach(a => { const raw = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; cells[a.key] = (!englishRequired && a.key === 'english') ? null : clampPct(raw); }); // v87: cell clamped 0-100, never 150
     return { emp, status: st, cells };
   });
   const axisSums = {}, axisCounts = {}, gapEmployees = {};
@@ -5063,10 +5270,10 @@ function teamHeatmap(roster, history, opts) {
   const worstCoverage = judgedCoverage.length ? judgedCoverage.slice().sort((x, y) => x.strongCount - y.strongCount || x.measuredAxis - y.measuredAxis)[0] : null;
   return { rows, measuredCount, rosterCount: employees.length, overallAverage: measuredCount ? Math.round(overallSum / measuredCount) : null, axisAverages, axisCounts, weakestAxis, gapGroups, coverage, worstCoverage };
 }
-// v85 team-efficiency KPI: a REAL average of each attributed employee's
-// latest measured result — never one employee's score labelled as the
-// team. With no attributed measured employee it falls back to the last
-// measured result clearly labelled individual ('last'), and the delta is
+// v87 team-efficiency KPI: a REAL average of each attributed employee's
+// latest-by-date measured result — never one employee's score labelled
+// as the team, and never an unattributed/mixed/name-only result at all
+// (attributed measured or nothing). The delta is
 // only ever vs a previous measured result of the SAME employee (same
 // score version), never vs another employee. Insufficient/exit results
 // never enter the KPI.
@@ -5076,9 +5283,9 @@ function teamEfficiencyKpi(roster, history, opts) {
   const heat = teamHeatmap(employees, hist, opts);
   const prevSameFor = (last) => {
     if (!last) return null;
-    const at = hist.indexOf(last);
-    const pool = at >= 0 ? hist.slice(0, at) : hist;
-    return pool.filter(h => h !== last && isMeasuredTeamResult(h) && (h.scoreVersion || 1) === (last.scoreVersion || 1) && sameEmployeeResults(h, last, employees)).pop() || null;
+    // v87: previous = latest by DATE before last (same employee, same
+    // score version), wherever it sits in the array.
+    return pickLatestByDate(hist, h => h !== last && isMeasuredTeamResult(h) && (h.scoreVersion || 1) === (last.scoreVersion || 1) && sameEmployeeResults(h, last, employees), { time: teamResultTime(last), index: hist.indexOf(last) });
   };
   if (heat.measuredCount > 0) {
     let lastRow = null;
@@ -5088,11 +5295,17 @@ function teamEfficiencyKpi(roster, history, opts) {
     const prevSame = prevSameFor(last);
     return { kind: 'team', value: heat.overallAverage, measuredCount: heat.measuredCount, rosterCount: employees.length, last, lastEmployeeName: lastRow ? lastRow.emp.name : (last && last.employeeName) || '', prevSame, delta: prevSame && last ? last.overall - prevSame.overall : null, weakestAxis: heat.weakestAxis, weakestPct: heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null };
   }
-  const measuredHist = hist.filter(isMeasuredTeamResult);
-  const last = measuredHist.length ? measuredHist[measuredHist.length - 1] : null;
+  // v87 fallback: ONLY an attributed measured result may show, latest
+  // by date. An unattributed, mixed-identity or name-only result is
+  // shown to NOBODY as a KPI — with no attributed measured employee
+  // the KPI is nothing (kind null), never a stranger's score labelled
+  // individual. (Attributed measured normally lands in kind 'team'
+  // above; this path stays fail-closed if that ever changes.)
+  const last = latestByDate(hist, h => isMeasuredTeamResult(h) && teamResultOwnerIndex(h, employees) >= 0);
   if (!last) return { kind: null, value: null, measuredCount: 0, rosterCount: employees.length, last: null, lastEmployeeName: '', prevSame: null, delta: null, weakestAxis: null, weakestPct: null };
+  const ownerIdx = teamResultOwnerIndex(last, employees);
   const prevSame = prevSameFor(last);
-  return { kind: 'last', value: last.overall, measuredCount: 0, rosterCount: employees.length, last, lastEmployeeName: last.employeeName || '', prevSame, delta: prevSame ? last.overall - prevSame.overall : null, weakestAxis: null, weakestPct: null };
+  return { kind: 'last', value: last.overall, measuredCount: 0, rosterCount: employees.length, last, lastEmployeeName: (employees[ownerIdx] && employees[ownerIdx].name) || '', prevSame, delta: prevSame ? last.overall - prevSame.overall : null, weakestAxis: null, weakestPct: null };
 }
 
 // ---- بطاقة قرار المدير (قاعدة التصميم البسيطة المعتمدة 2026-12-14) ----
@@ -5104,11 +5317,11 @@ function expDecisionCard(result) {
   if (!result) return null;
   const role = result.roleName || 'الدور المعلن';
   const verify = (result.verify || []).slice(0, 3);
-  if (result.exited) return { title: 'لا تسكين من هذه المحاولة', work: 'المحاولة انتهت بالخروج قبل الانتهاء، فلا نتيجة معتمدة منها.', supervision: 'إعادة التقييم باعتماد مسؤول التوظيف فقط، والسجل محفوظ للمراجعة.', notYet: 'لا يُعتمد على أي درجة جزئية من محاولة غير مكتملة.' };
+  if (result.exited) return { title: 'لا قسم مناسب من هذه المحاولة', work: 'المحاولة انتهت بالخروج قبل الانتهاء، فلا نتيجة معتمدة منها.', supervision: 'إعادة التقييم باعتماد مسؤول التوظيف فقط، والسجل محفوظ للمراجعة.', notYet: 'لا يُعتمد على أي درجة جزئية من محاولة غير مكتملة.' };
   if (result.decision === 'accept') return { title: 'يشتغل في: ' + role, work: 'مناسب مبدئياً للدور المعلن بمستوى خبرته المعلنة (' + (result.claimedLabel || '') + ') — اعتماد المدير مطلوب.', supervision: 'متابعة أداء بعد التعيين والتحقق البشري والمستندات قبل الاعتماد النهائي.', notYet: verify.length ? 'لا يُترك وحده في: ' + verify.join('، ') + ' حتى يتحقق المدير منها عملياً.' : 'لا ممنوعات مقاسة في هذا القياس؛ المهام الحساسة باعتماد المدير كالمعتاد.' };
   if (result.decision === 'conditional') return { title: 'يشتغل بمستوى أقل وبإشراف', work: 'يُعامل فقط بالمستوى المُقاس (' + (result.estimatedLabel || '—') + ') أو دور أدنى من ' + role + '، لا بالخبرة المعلنة.', supervision: 'تدريب محدد على الفجوات ثم قياس متابعة شرط الاعتماد المستقل.', notYet: verify.length ? 'ممنوع وحده حالياً في: ' + verify.join('، ') + '.' : 'ممنوع الاعتماد المستقل في مهام الدور المعلن قبل قياس المتابعة.' };
-  if (result.decision === 'insufficient' || !isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا قرار', work: 'لا تسكين من هذا القياس: الدليل المحسوم أقل من الحد الأدنى أو سنوات الخبرة غير مذكورة. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف ولا خطأ.', supervision: 'أكمل البيانات وأعد القياس قبل أي قرار.', notYet: 'ممنوع بناء قبول أو رفض على هذا القياس وحده.' };
-  return { title: 'لا تسكين حالياً', work: 'غير مناسب حالياً للدور المعلن (' + role + ') ولا لمستوى أدنى بناءً على هذا القياس وحده.', supervision: 'قرار المدير نهائي؛ إعادة التقييم باعتماده فقط بعد فترة تطوير موثقة.', notYet: verify.length ? 'أبرز ما يحتاج تطويراً قبل أي إعادة: ' + verify.join('، ') + '.' : 'لا اعتماد من هذه الجلسة.' };
+  if (result.decision === 'insufficient' || !isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا قرار', work: 'لا قسم مناسب يُحدَّد من هذا القياس: الدليل المحسوم أقل من الحد الأدنى أو سنوات الخبرة غير مذكورة. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف ولا خطأ.', supervision: 'أكمل البيانات وأعد القياس قبل أي قرار.', notYet: 'ممنوع بناء قبول أو رفض على هذا القياس وحده.' };
+  return { title: 'لا يوجد قسم مناسب بأمان حالياً', work: 'غير مناسب حالياً للدور المعلن (' + role + ') ولا لمستوى أدنى بناءً على هذا القياس وحده.', supervision: 'قرار المدير نهائي؛ إعادة التقييم باعتماده فقط بعد فترة تطوير موثقة.', notYet: verify.length ? 'أبرز ما يحتاج تطويراً قبل أي إعادة: ' + verify.join('، ') + '.' : 'لا اعتماد من هذه الجلسة.' };
 }
 function axesDecisionCard(result, axesDef, kindLabel) {
   if (!result || !result.axes) return null;
@@ -5118,7 +5331,7 @@ function axesDecisionCard(result, axesDef, kindLabel) {
   const weak = names(p => p !== null && p !== undefined && p < 60);
   const unmeasured = names(p => p === null || p === undefined);
   if (result.exited) return { title: 'لا حكم من محاولة غير مكتملة', work: 'المحاولة انتهت بالخروج قبل الانتهاء.', supervision: 'إعادة القياس باعتماد مسؤول التوظيف فقط.', notYet: 'لا خطة ولا درجة من محاولة غير مكتملة.' };
-  if (!isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا حكم', work: 'الإجابات المحسومة أقل من الحد الأدنى، فلا تسكين ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف.', supervision: 'أعد القياس كاملاً في المكتب قبل أي حكم.', notYet: 'ممنوع بناء قرار على هذا القياس وحده.' + (unmeasured.length ? ' وغير مقاس: ' + unmeasured.join('، ') + '.' : '') };
+  if (!isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا حكم', work: 'الإجابات المحسومة أقل من الحد الأدنى، فلا قسم مناسب ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف.', supervision: 'أعد القياس كاملاً في المكتب قبل أي حكم.', notYet: 'ممنوع بناء قرار على هذا القياس وحده.' + (unmeasured.length ? ' وغير مقاس: ' + unmeasured.join('، ') + '.' : '') };
   return {
     title: kindLabel + ': ' + pctText(result.overall) + ' (تشخيصي)',
     work: strong.length ? 'يشتغل بثقة في: ' + strong.join('، ') + '.' : 'لا محور قوي مقاس بعد — يبدأ بمهام تحت مراجعة.',
@@ -5254,7 +5467,7 @@ function buildEmployeeReport(result, axesDef, opts) {
   if (status === 'exited') {
     decisionFirst = { title: 'لا حكم من محاولة غير مكتملة', workNow: [], workSupervised: [], notYet: names(measured), unmeasured: names(unmeasured), line: 'المحاولة انتهت بالخروج قبل الانتهاء؛ إعادة القياس باعتماد المدير فقط، ولا خطة ولا توسيع مسؤوليات من هذه المحاولة.' };
   } else if (status === 'unmeasured') {
-    decisionFirst = { title: 'غير مقاس — أدلة غير كافية، لا قرار', workNow: [], workSupervised: [], notYet: [], unmeasured: names(axes), line: 'الإجابات المحسومة أقل من الحد الأدنى، فلا تسكين ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة = غير محسوم، لا خطأ ولا اتهام.' };
+    decisionFirst = { title: 'غير مقاس — أدلة غير كافية، لا قرار', workNow: [], workSupervised: [], notYet: [], unmeasured: names(axes), line: 'الإجابات المحسومة أقل من الحد الأدنى، فلا قسم مناسب ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة = غير محسوم، لا خطأ ولا اتهام.' };
   } else {
     const title = strong.length
       ? 'يشتغل الآن بثقة في: ' + names(strong).join('، ')
@@ -5406,7 +5619,7 @@ function orValidateInput(input) {
     // from the model entirely and can never appear in a placement.
     if (orIsNum(d.need) && d.need > 0) departments.push({ id, name, need: d.need, risk: d.risk, priority, sensitive: d.sensitive === true });
   });
-  if (!departments.length) errors.push('كل الأقسام احتياجها صفر — لا تسكين');
+  if (!departments.length) errors.push('كل الأقسام احتياجها صفر — لا قسم مناسب يُحدَّد');
   const sup = input.supervisor && typeof input.supervisor === 'object' ? input.supervisor : null;
   if (!sup) errors.push('لا مشرف مسمى — الإشراف الوهمي ممنوع');
   else {
@@ -5425,7 +5638,7 @@ function orValidateInput(input) {
     if (empNames.has(name)) errors.push('اسم موظف مكرر: ' + name);
     empIds.add(id); empNames.add(name);
     if (sup && ((sup.id && String(sup.id).trim() === id) || (orNormName(sup.name) !== '' && orNormName(sup.name) === name))) {
-      errors.push('المشرف لا يكون أحد الموظفين المسكّنين — لا إشراف ذاتي: ' + name);
+      errors.push('المشرف لا يكون أحد الموظفين المسندين لأقسام — لا إشراف ذاتي: ' + name);
     }
     const scoresIn = e.scores && typeof e.scores === 'object' && !Array.isArray(e.scores) ? e.scores : null;
     if (!scoresIn) { errors.push('درجات «' + name + '» مفقودة — غير مقاس لا يُخمّن'); return; }
@@ -5550,10 +5763,10 @@ function orBuildOutputs(model, primaryDeptIdxByEmp, backupDeptIdxByEmp) {
     const qualified = model.departments.some((d) => orSupervision(emp.scores[d.id], d.risk).allowed);
     const bestScore = Math.max.apply(null, measured.map((d) => emp.scores[d.id]));
     return {
-      employeeId: emp.id, employee: emp.name, type: 'training', label: 'تدريب قبل تسكين', backupDept,
+      employeeId: emp.id, employee: emp.name, type: 'training', label: 'تدريب قبل العمل في قسم', backupDept,
       reason: qualified
         ? 'مقاس ومؤهل (أعلى درجة ' + bestScore + ') لكن احتياج الأقسام الفعلية اكتمل في هذا الحل — تدريب معلن ومتابعة' + (backupDept ? '، وهو بديل مسمى لقسم ' + backupDept : '') + '، لا ترك صامت.'
-        : 'مقاس لكن لا قسم آمن له حالياً (أعلى درجة ' + bestScore + '; تحت 45 ممنوع، و45–59 في عالي الخطر ممنوع) — تدريب قبل أي تسكين.',
+        : 'مقاس لكن لا قسم آمن له حالياً (أعلى درجة ' + bestScore + '; تحت 45 ممنوع، و45–59 في عالي الخطر ممنوع) — تدريب قبل العمل في أي قسم.',
     };
   });
 }
@@ -5584,8 +5797,8 @@ function orSolve(input, opts) {
   const exclude = new Set(Array.isArray(o.excludeSignatures) ? o.excludeSignatures : []);
   const checked = orValidateInput(input);
   if (!checked.ok) {
-    const invalidMsg = 'لا تسكين آمن حالياً — المدخلات غير صالحة: ' + checked.errors.join('؛ ');
-    return { status: 'invalid', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا تسكين — مدخلات غير صالحة', invalidMsg), errors: checked.errors, message: invalidMsg, nodes: 0, elapsedMs: Date.now() - startedAt };
+    const invalidMsg = 'لا يوجد قسم مناسب بأمان حالياً — المدخلات غير صالحة: ' + checked.errors.join('؛ ');
+    return { status: 'invalid', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا قسم مناسب — مدخلات غير صالحة', invalidMsg), errors: checked.errors, message: invalidMsg, nodes: 0, elapsedMs: Date.now() - startedAt };
   }
   const model = checked.model;
   const E = model.employees.length; const D = model.departments.length;
@@ -5713,9 +5926,9 @@ function orSolve(input, opts) {
   }
   const elapsedMs = Date.now() - startedAt;
   if (!best) {
-    if (budgetHit) { const timeoutMsg = 'لا تسكين آمن حالياً — انتهت مهلة البحث قبل إيجاد حل، فلا ادعاء استحالة ولا أمثلية. قلّل الحجم أو زوّد المهلة.'; return { status: 'timeout_no_solution', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا تسكين — انتهت مهلة البحث', timeoutMsg), errors: [], message: timeoutMsg, nodes, elapsedMs }; }
-    const infeasibleMsg = 'لا تسكين آمن حالياً — لا حل يحقق كل القيود الصلبة معاً، ولن تُخفف القيود بصمت.';
-    return { status: 'infeasible', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا تسكين آمن حالياً', infeasibleMsg), errors: [], message: infeasibleMsg, nodes, elapsedMs };
+    if (budgetHit) { const timeoutMsg = 'لا يوجد قسم مناسب بأمان حالياً — انتهت مهلة البحث قبل إيجاد حل، فلا ادعاء استحالة ولا أمثلية. قلّل الحجم أو زوّد المهلة.'; return { status: 'timeout_no_solution', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا قسم مناسب — انتهت مهلة البحث', timeoutMsg), errors: [], message: timeoutMsg, nodes, elapsedMs }; }
+    const infeasibleMsg = 'لا يوجد قسم مناسب بأمان حالياً — لا حل يحقق كل القيود الصلبة معاً، ولن تُخفف القيود بصمت.';
+    return { status: 'infeasible', optimalProven: false, objective: null, gap: null, assignments: [], backups: [], outputs: orBlockedOutputs(input, 'لا يوجد قسم مناسب بأمان حالياً', infeasibleMsg), errors: [], message: infeasibleMsg, nodes, elapsedMs };
   }
   const backupDeptIdxByEmp = new Array(E).fill(-1);
   best.backupPicks.forEach((p) => { backupDeptIdxByEmp[p.empIdx] = p.deptIdx; });
@@ -5731,7 +5944,7 @@ function orSolve(input, opts) {
     employeeId: model.employees[p.empIdx].id, employee: model.employees[p.empIdx].name,
     deptId: model.departments[p.deptIdx].id, dept: model.departments[p.deptIdx].name,
     score: model.employees[p.empIdx].scores[model.departments[p.deptIdx].id],
-    primaryDept: best.primaryByEmp[p.empIdx] >= 0 ? model.departments[best.primaryByEmp[p.empIdx]].name : 'تدريب قبل تسكين',
+    primaryDept: best.primaryByEmp[p.empIdx] >= 0 ? model.departments[best.primaryByEmp[p.empIdx]].name : 'تدريب قبل العمل في قسم',
   }));
   const upperBound = budgetHit ? Math.max(best.objective, frontierBound) : best.objective;
   const gap = budgetHit ? Math.max(0, upperBound - best.objective) : 0;
@@ -5878,12 +6091,12 @@ function orScenarioFromMeasured(measured) {
 function orDecisionLines(result) {
   if (!result || (result.status !== 'optimal' && result.status !== 'timeout_best_found')) {
     return {
-      title: 'لا تسكين آمن حالياً',
+      title: 'لا يوجد قسم مناسب بأمان حالياً',
       work: ((result && result.message) || 'لا حل آمن بالقيود المعلنة.')
         + (result && Array.isArray(result.outputs) && result.outputs.length
           ? ' • مخرج كل موظف: ' + result.outputs.map((x) => x.employee + ': ' + x.label).join('، ') : ''),
       supervision: 'لا إشراف وهمي ولا تخفيف صامت للقيود — عالج سبب التوقف أولاً.',
-      forbidden: 'ممنوع اعتماد تسكين من هذا السيناريو حتى يظهر حل يحقق كل القيود الصلبة.',
+      forbidden: 'ممنوع اعتماد أي قسم مناسب من هذا السيناريو حتى يظهر حل يحقق كل القيود الصلبة.',
     };
   }
   const byDept = result.departments.map((dept) => {
@@ -5900,10 +6113,10 @@ function orDecisionLines(result) {
   const segregation = (result.segregationPairs || []).map(([a, b]) => deptName(a) + '×' + deptName(b)).join('، ');
   return {
     title: result.optimalProven
-      ? 'قرار التسكين الأمثل وفق النموذج (مؤشر ' + result.objective + '، فجوة 0)'
-      : 'أفضل تسكين وُجد (مؤشر ' + result.objective + '، فجوة ' + result.gap + ' — غير مثبت الأمثلية)',
+      ? 'القسم الأنسب لكل موظف وفق النموذج (مؤشر ' + result.objective + '، فجوة 0)'
+      : 'أفضل توزيع على الأقسام وُجد (مؤشر ' + result.objective + '، فجوة ' + result.gap + ' — غير مثبت الأمثلية)',
     work: byDept.join(' • ')
-      + (training.length ? ' • تدريب قبل تسكين: ' + training.join('، ') : '')
+      + (training.length ? ' • تدريب قبل العمل في قسم: ' + training.join('، ') : '')
       + (unmeasured.length ? ' • غير مقاس: ' + unmeasured.join('، ') : ''),
     supervision: result.supervisor.name + ': ' + result.supervisionHours + ' من ' + result.supervisor.capacityHours + ' ساعة أسبوعياً'
       + (reviewed ? ' — مراجعة: ' + reviewed : ' — الكل مستقل في هذا الحل') + '.',
@@ -6991,7 +7204,7 @@ function expCriteria(profile){
   return {systems,topics:topicKeys,items};
 }
 function expWeights(crit,profile){
-  if(profile&&profile.aiMode) return {core:60,sector:0,criteria:0,ai:40};
+  if(profile&&profile.aiMode) return crit&&crit.items.length?{core:60,sector:20,criteria:20,ai:40}:{core:80,sector:20,criteria:0,ai:40}; // claim questions + doc task are extra diagnostics on top, never replacing sector/criteria fit
   return crit&&crit.items.length?{core:60,sector:20,criteria:20}:{core:80,sector:20,criteria:0};
 }
 function expTestFingerprint(roleKey,profile,crit){
@@ -7005,7 +7218,7 @@ function expTestFingerprint(roleKey,profile,crit){
     'years:'+((profile&&profile.years)||'غير مذكورة'),'doc:'+(profile&&profile.docTask?'1':'0'),'ai:'+(profile&&profile.aiMode?'1':'0'),'parallel:'+(typeof EXP_PARALLEL!=='undefined'?Object.keys(EXP_PARALLEL).sort().map(k=>k+':'+((EXP_PARALLEL[k].chains||[]).length)+'/'+((EXP_PARALLEL[k].traps||[]).length)).join(','):'0'),'bank:'+(typeof EXP_BANK!=='undefined'&&EXP_BANK[expBaseRole(roleKey)]?((EXP_BANK[expBaseRole(roleKey)].singles||[]).length)+'/'+((EXP_BANK[expBaseRole(roleKey)].chains||[]).length):'0')].join('|');
   let h=0; for(let i=0;i<raw.length;i++){h=((h<<5)-h+raw.charCodeAt(i))|0;}
   const code='EXP-'+Math.abs(h).toString(36).toUpperCase();
-  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'غير مذكورة')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة ثابتة '+pctText(weights.core)+(weights.ai?' / أسئلة مخصصة من السيرة بالذكاء الاصطناعي '+pctText(weights.ai)+' (درجة تشخيصية منفصلة)':' / قطاع '+pctText(weights.sector)+' / معايير '+pctText(weights.criteria))+' • نسخة البنك: '+EXP_TEST_VERSION;
+  const text=code+' • الدور: '+roleName+' • الدولة: '+((profile&&profile.country)||'غير مذكورة')+' • أنشطة الشركة: '+sectorName+' • المعايير المقفلة: '+(criteriaLabels.join(' + ')||'لا معايير إضافية')+' • الأوزان: نواة ثابتة '+pctText(weights.core)+(weights.ai?' / قطاع '+pctText(weights.sector)+' / معايير '+pctText(weights.criteria)+' + أسئلة تحقق ادعاءات سيرة ومهمة مستندات (تشخيصية منفصلة)':' / قطاع '+pctText(weights.sector)+' / معايير '+pctText(weights.criteria))+' • نسخة البنك: '+EXP_TEST_VERSION;
   return {code,text,version:EXP_TEST_VERSION,weights,criteria:criteriaLabels,locked:true};
 }
 function expQuestionText(q){return [q.topic,q.q,q.why].concat(q.options||[]).join(' ');}
@@ -8215,14 +8428,17 @@ function buildExpQuestionsInner(roleKey,profile){
       seenQ.add(String(out.q||'').replace(/\s+/g,' ').trim());
       return out;
     }); }
-  // AI mode: 12 fixed core (60%, comparable for everyone) + 8 CV-tailored AI
-  // MCQs (40%, separate diagnostic score, never in the experience verdict).
-  if(profile&&profile.aiMode&&Array.isArray(profile.aiMcqs)&&profile.aiMcqs.length===8){
-    const coreTake=expQuestionCount(roleKey)===30?22:12; const core12=qs.filter(q=>q.bucket==='core'&&['chain','trap','practical','scenario'].includes(q.kind)).slice(0,coreTake);
-    const aiQs=profile.aiMcqs.map(m=>({topic:'ادعاء سيرة: '+m.claim,q:m.q,options:m.options,answer:m.answer,why:m.why||'سؤال مخصص لادعاء في السيرة.',kind:'ai',bucket:'ai',timeLimit:45,band:5,genBand:5,claim:m.claim}));
-    const merged=[]; let ci=0,ai=0;
-    while(ci<core12.length||ai<aiQs.length){ if(ci<core12.length)merged.push(core12[ci++]); if(ai<aiQs.length&&(merged.length%2===1||ci>=core12.length))merged.push(aiQs[ai++]); }
-    qs=merged.slice(0,expQuestionCount(roleKey));
+  // CV mode: the calibrated 20/30 (core + sector + criteria, so company
+  // fit stays measured) PLUS claim-verification questions bound to the
+  // CV's literal claims, interleaved. Claim score is a separate
+  // diagnostic, never in the experience verdict, and never replaces
+  // sector/criteria questions (that replacement made fit unmeasured).
+  if(profile&&profile.aiMode&&Array.isArray(profile.aiMcqs)&&profile.aiMcqs.length>=2){
+    const aiQs=profile.aiMcqs.map(m=>({topic:'ادعاء سيرة: '+m.claim,q:m.q,options:m.options,answer:m.answer,why:m.why||'سؤال تحقق مرتبط بادعاء في السيرة.',kind:'ai',bucket:'ai',timeLimit:45,band:5,genBand:5,claim:m.claim,claimSource:m.source||'local'}));
+    const merged=[]; let ai=0;
+    qs.forEach((q,i)=>{ merged.push(q); if(i%2===1&&ai<aiQs.length) merged.push(aiQs[ai++]); });
+    while(ai<aiQs.length) merged.push(aiQs[ai++]);
+    qs=merged;
   }
   qs=expCountryScrub(qs, profile&&profile.country, roleKey, profile);
   const w=fingerprint.weights;
@@ -8230,7 +8446,7 @@ function buildExpQuestionsInner(roleKey,profile){
   // Company profile + linked scenario are structured data rendered in their
   // own cards above the question — never glued into the question text, where
   // RTL bidi reordered ranges/percents and buried the actual question.
-  qs[0].introProfile=sectorKey?{name:profile.company.name||'',activities:companyIndustryLabel(profile.company),size:companySizeRange(profile.company.size),branches:companyBranchesRange(profile.company.branches),code:fingerprint.code,weights:w.ai?[['المحاور الأساسية الإلزامية',pctText(w.core)],['أسئلة مخصصة من سيرتك (درجة تشخيصية منفصلة)',pctText(w.ai)]]:[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)]],criteria:crit.items.length?crit.items.map(x=>x.label).join(' + '):'لا معايير إضافية'}:null;
+  qs[0].introProfile=sectorKey?{name:profile.company.name||'',activities:companyIndustryLabel(profile.company),size:companySizeRange(profile.company.size),branches:companyBranchesRange(profile.company.branches),code:fingerprint.code,weights:w.ai?[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)],['أسئلة تحقق من ادعاءات سيرتك + مهمة مستندات','تشخيصية منفصلة']]:[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)]],criteria:crit.items.length?crit.items.map(x=>x.label).join(' + '):'لا معايير إضافية'}:null;
   qs[0].introScenario={currency:introCur.trim(),stats:[['مبيعات الشهر',iNum(ctx.sales)],['النقدية',iNum(ctx.cash)],['المخزون',iNum(ctx.inv)],['وحدات المخزون',ctx.units.toLocaleString('en-US')+' × '+ctx.unitCost],['ذمم مدينة',iNum(ctx.rec)],['ذمم دائنة',iNum(ctx.pay)],['الحرق الشهري',iNum(ctx.burn)]]};
   qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
   let scenN=0, pracN=0;
@@ -8290,7 +8506,7 @@ function expScore(answers,roleKey,profile){
   const sectorAnswers=resolved.filter(x=>x.bucket==='sector'||x.sectorTopic);
   const criteriaAnswers=resolved.filter(x=>x.bucket==='criteria');
   const aiAnswers=resolved.filter(x=>x.bucket==='ai');
-  const aiPct=pctOf(aiAnswers,4);
+  const aiPct=pctOf(aiAnswers,2);
   const aiByClaim={}; aiAnswers.forEach(x=>{const k=x.claim||x.topic||'ادعاء';aiByClaim[k]=aiByClaim[k]||{correct:0,total:0};aiByClaim[k].total++;if(x.correct)aiByClaim[k].correct++;});
   Object.keys(aiByClaim).forEach(k=>{aiByClaim[k].pct=aiByClaim[k].total>=2?Math.round(aiByClaim[k].correct/aiByClaim[k].total*100):null;});
   // Chains: unresolved levels neither break nor advance depth.
@@ -8340,19 +8556,44 @@ function expScore(answers,roleKey,profile){
   const gapSteps=insufficient?0:EXP_BANDS.indexOf(claimed)-(estimated===0?-1:EXP_BANDS.indexOf(estimated));
   const estimatedLabel=insufficient?'غير مقاس — أدلة غير كافية':estimated===0?'أقل من سنة (مبتدئ)':EXP_EXPECTED[estimated].label;
   const gapLabel=insufficient?'أدلة غير كافية — لا مقارنة ولا قرار من هذا القياس':!claimedKnown?'سنوات الخبرة المعلنة غير مذكورة — لا مقارنة ممكنة':gapSteps<=0?'الأداء يطابق أو يتجاوز الخبرة المعلنة':gapSteps===1?'الأداء أقل بدرجة واحدة من المعلن — يُعامل بمستوى الخبرة المقاسة لا المعلنة':'فجوة كبيرة بين المعلن والأداء — لا يُعتمد الادعاء، والقرار على مستوى الخبرة المقاسة فقط';
-  const companyFit=(insufficient||aiAnswers.length)?null:companyFitScore(resolved,overall,practical,consistency,roleKey,profile);
+  const companyFit=insufficient?null:companyFitScore(resolved,overall,practical,consistency,roleKey,profile); // fit measured from sector/criteria answers even in CV mode
   const fitScore=companyFit?companyFit.fit:null;
   const baseDecision=insufficient?'insufficient':(meetsClaimed&&gapSteps<=0)?'accept':(estimated>=1&&overall>=40&&gapSteps<=1)?'conditional':'reject';
   const needsFitTraining=baseDecision==='accept'&&fitScore!==null&&fitScore<60;
-  const decision=needsFitTraining?'conditional':baseDecision;
-  const decisionLabel=baseDecision==='accept'&&needsFitTraining
+  // Claim-evidence ledger + fail-closed completeness gate for CV
+  // candidates: if a required measurement could not be made (no
+  // verifiable claim measured, company fit unmeasured despite company
+  // activities, or document task missing), the report declares the
+  // reason and NO accept/reject verdict is issued from this session.
+  const doc = docTaskScore(allAnswers);
+  const claimEvidence = buildClaimEvidence((profile && profile.claims) || [], allAnswers, {
+    sources: (profile && profile.claimSources) || {},
+    unmeasured: (profile && profile.claimPlan && profile.claimPlan.unmeasured) || [],
+    docTask: doc, gapSteps: insufficient ? null : gapSteps, gapLabel, measured: !insufficient,
+  });
+  const measurableClaims = claimEvidence.filter(e => e.topic !== 'profile' && e.topic !== 'unknown');
+  const measuredClaims = measurableClaims.filter(e => e.status !== 'unmeasured');
+  const incompleteReasons = [];
+  if (profile && profile.cvBound) {
+    if (!claimEvidence.length) incompleteReasons.push('لا ادعاءات سيرة مسجلة قابلة للربط بالقياس في هذه الجلسة');
+    else if (!measurableClaims.length) incompleteReasons.push('لا ادعاءات محاسبية قابلة للتحقق بسؤال موقوت في السيرة كما صيغت');
+    else if (!measuredClaims.length) incompleteReasons.push('لم يُقَس أي ادعاء قابل للتحقق (أسئلة التحقق غير محسومة أو غير مبنية)');
+    if (fitScore === null && profile.company && companyActivities(profile.company).length && !insufficient) incompleteReasons.push('ملاءمة الشركة غير مقاسة رغم وجود أنشطة شركة مقفلة');
+    if (!doc) incompleteReasons.push('مهمة المستندات العملية لم تُبنَ أو لم تُستكمل في هذه الجلسة');
+    else if (doc.pct === null) incompleteReasons.push('مهمة المستندات غير محسومة (إجابات محسومة أقل من الحد الأدنى)');
+  }
+  const measurementComplete = !incompleteReasons.length;
+  const decision=!measurementComplete?'insufficient':needsFitTraining?'conditional':baseDecision;
+  const decisionLabel=!measurementComplete
+    ?'غير مقاس بالكامل — لا قبول ولا رفض من هذه الجلسة: '+incompleteReasons.join('؛ ')+'. أكمل القياس الناقص أولاً، والقرار النهائي للمدير.'
+    :baseDecision==='accept'&&needsFitTraining
     ?' مناسب من حيث الخبرة بشرط التدريب على قطاع/نظام الشركة — ملاءمة الشركة '+pctText(fitScore)+'، وقياس متابعة الملاءمة بعد التدريب شرط الاعتماد المستقل'
     :decision==='accept'?'مناسب مبدئياً للدور المعلن بمستوى خبرته المعلنة — اعتماد المدير مطلوب'
     :decision==='conditional'?' مناسب بشرط التدريب — غير معتمد بالخبرة المعلنة، يُعامل فقط بالمستوى المُقاس ('+estimatedLabel+') أو دور أدنى، وقياس المتابعة بعد تدريب محدد شرط للترقية للمستوى المعلن'
     :decision==='insufficient'?'غير مقاس — أدلة غير كافية للحكم: الإجابات المحسومة أقل من الحد الأدنى أو سنوات الخبرة غير مذكورة؛ أكمل البيانات وأعد القياس، ولا قرار من هذا القياس'
     :'غير مناسب حالياً للدور المعلن ولا لمستوى أدنى بناءً على هذا القياس وحده — قرار المدير نهائي';
   if(!insufficient&&gapSteps>=2) flags.push(gapLabel);
-  return {overall,experienceScore,measured:overall!==null,resolvedCount,minResolved,coreResolved:coreAnswers.length,minCore,fitScore,corePct:insufficient?null:corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:allAnswers.filter(x=>x.bucket!=='doc'&&x.timedOut).length,avgTime:resolvedCount?Math.round(resolved.filter(x=>x.bucket!=='doc').reduce((sum,x)=>sum+(x.timeUsed||0),0)/resolvedCount):0,docTask:docTaskScore(allAnswers),bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
+  return {overall,experienceScore,measured:overall!==null,resolvedCount,minResolved,coreResolved:coreAnswers.length,minCore,fitScore,corePct:insufficient?null:corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:allAnswers.filter(x=>x.bucket!=='doc'&&x.timedOut).length,avgTime:resolvedCount?Math.round(resolved.filter(x=>x.bucket!=='doc').reduce((sum,x)=>sum+(x.timeUsed||0),0)/resolvedCount):0,docTask:doc,claimEvidence,incompleteReasons,measurementComplete,fitUnmeasuredReason:fitScore===null?(insufficient?'أدلة النواة غير كافية فلا ملاءمة شركة من هذه الجلسة':'لا إجابات محسومة كافية في أسئلة القطاع/المعايير'):null,docUnmeasuredReason:!doc?'لا مهمة مستندات في هذه الجلسة':doc.pct===null?'إجابات مهمة المستندات المحسومة أقل من الحد الأدنى':null,bandPct,bandCount,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
 
 
@@ -8719,9 +8960,20 @@ function buildManagerReport(result) {
   lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • مستوى مُقاس: ' + (result.estimatedLabel || '—'));
   if (result.exited) lines.push('المحاولة انتهت بالخروج قبل الانتهاء، فلا درجات معتمدة منها وإعادة التقييم باعتماد مسؤول التوظيف.');
   lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + ' — ' + (result.verdict || ''));
-  if (result.fitScore !== null && result.fitScore !== undefined) lines.push('درجة الملاءمة للشركة: ' + pctText(result.fitScore) + ' (قطاع ' + pctText(result.sectorPct) + '' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + pctText(result.criteriaPct) + '' : '') + ') — منفصلة عن حكم الخبرة.');
+  if (result.fitScore !== null && result.fitScore !== undefined) lines.push('درجة الملاءمة للشركة: ' + pctText(result.fitScore) + ' (قطاع ' + pctText(result.sectorPct) + '' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + pctText(result.criteriaPct) : '') + ') — منفصلة عن حكم الخبرة.');
+  else lines.push('ملاءمة الشركة: غير مقاسة — ' + (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة') + '.');
   if (result.aiTotal) lines.push('درجة ادعاءات السيرة (تشخيصية منفصلة): ' + pctText(result.aiPct) + ' (' + result.aiCorrect + '/' + result.aiTotal + ').');
+  else if (claims.length) lines.push('درجة ادعاءات السيرة: غير مقاسة — لا أسئلة تحقق محسومة مرتبطة بادعاءات السيرة في هذه الجلسة.');
   if (result.docTask) lines.push('مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة، لا تدخل حكم الخبرة): ' + pctText(result.docTask.pct) + ' (' + result.docTask.earned + '/' + result.docTask.max + ' نقطة، أصاب ' + result.docTask.correct + ' من ' + result.docTask.total + ' فروق).');
+  else lines.push('مهمة المستندات العملية: غير مقاسة — ' + (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة') + '.');
+  const ledger = (result.claimEvidence && result.claimEvidence.length) ? result.claimEvidence
+    : buildClaimEvidence(claims, result.answers || [], { sources: (result.profile && result.profile.claimSources) || {}, unmeasured: (result.profile && result.profile.claimPlan && result.profile.claimPlan.unmeasured) || [], docTask: result.docTask, gapSteps: result.decision === 'insufficient' ? null : result.gapSteps, gapLabel: result.gapLabel, measured: !!result.measured });
+  if (ledger.length) {
+    lines.push('');
+    lines.push('ادعاءات السيرة ودليل كل ادعاء:');
+    ledger.forEach(e => lines.push('- «' + e.claim + '»: ' + CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + ' سؤال تحقق، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '') + ' — ' + e.reason + (e.source ? ' | الدليل الحرفي من السيرة: «' + e.source + '»' : '')));
+  }
+  if (result.incompleteReasons && result.incompleteReasons.length) lines.push('قياس ناقص — لا حكم قبول/رفض من هذه الجلسة: ' + result.incompleteReasons.join('؛ ') + '.');
   lines.push('عمق السلاسل: ' + pctText(result.depth) + ' • الاتساق الداخلي: ' + pctText(result.consistency) + ' • الأداء العملي الرقمي: ' + pctText(result.practical) + ' • انتهى الوقت دون إجابة في ' + (result.timeouts || 0) + ' سؤالاً (غير محسوم: لا خطأ ولا ضعف، واستُبعد من الدرجة).');
   lines.push('');
   lines.push('نقاط القوة المقاسة:');
@@ -8839,11 +9091,12 @@ function candidateReportHtml(result) {
   if (result.docTask) result.docTask.evidence.filter(e => !e.correct).forEach(e => risks.push('مهمة المستندات: لم يُصب في «' + e.evidence + '».'));
   if (result.timeouts) risks.push('انتهى الوقت دون إجابة في ' + result.timeouts + ' سؤالاً — غير محسوم، استُبعد من الدرجة والفجوات والقرار؛ لا يُحسب خطأ ولا ضعفاً.');
   const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
-  const claims = (result.claims || []).length ? result.claims.map(c => {
-    const m = (result.aiByClaim || {})[c];
-    const state = m && isFinitePct(m.pct) ? (m.pct >= 75 ? 'مدعوم بالقياس ' + pctText(m.pct) + '' : m.pct >= 50 ? 'دعم جزئي ' + pctText(m.pct) + '' : 'لم يدعمه القياس ' + pctText(m.pct) + '') : 'لم يُقَس منفصلاً في هذه الجلسة (أدلة غير كافية)';
-    return '<tr><td>' + esc(c) + '</td><td><b>' + esc(state) + '</b></td></tr>';
-  }).join('') : '<tr><td colspan="2">لا ادعاءات سيرة مسجلة في هذه الجلسة.</td></tr>';
+  const ledger = (result.claimEvidence && result.claimEvidence.length) ? result.claimEvidence
+    : buildClaimEvidence(result.claims || [], result.answers || [], { sources: (result.profile && result.profile.claimSources) || {}, unmeasured: (result.profile && result.profile.claimPlan && result.profile.claimPlan.unmeasured) || [], docTask: result.docTask, gapSteps: result.decision === 'insufficient' ? null : result.gapSteps, gapLabel: result.gapLabel, measured: !!result.measured });
+  const claims = ledger.length ? ledger.map(e => {
+    const state = CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + '، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '');
+    return '<tr><td>' + esc(e.claim) + (e.source ? '<br><small>الدليل الحرفي: «' + esc(e.source) + '»</small>' : '') + '</td><td><b>' + esc(state) + '</b><br><small>' + esc(e.reason) + '</small></td></tr>';
+  }).join('') : '<tr><td colspan="2">لا ادعاءات سيرة مسجلة في هذه الجلسة — غير مقاسة، ولا حكم من ادعاءات غير مسجلة.</td></tr>';
   const ref = result.fingerprint ? result.fingerprint.text : (result.id || '—');
   const company = result.profile && result.profile.company ? (result.profile.company.name || 'بدون اسم') : '—';
   const training = result.decision === 'insufficient' || !isFinitePct(result.overall)
@@ -8853,15 +9106,15 @@ function candidateReportHtml(result) {
     : result.decision === 'accept'
       ? 'متابعة أداء بعد التعيين (30/90 يوماً) للتحقق من صدق القياس، وإعادة قياس عند تغيير الدور.'
       : 'لا اعتماد من هذه الجلسة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط بعد فترة تطوير موثقة.';
-  const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:14px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:16px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:14px}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:16px;padding:16px}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
+  const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:14px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:16px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:14px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:16px;padding:16px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرشح — محاسبك</title><style>' + css + '</style></head><body><div class="page">'
     + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(ref) + '</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>المستوى المُقاس: ' + esc(result.estimatedLabel || '—') + '</span></div>'
     + '<div class="decision" style="background:' + decisionColor + '"><div><small>توصية فرز تشخيصية — القرار للمدير</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(result.decisionLabel || result.verdict || '') + '</small></div><div style="text-align:center"><div class="num">' + pctText(expScore) + '</div><small>درجة اتساق الخبرة</small></div></div>'
     + '<div class="scores">'
-    + card('التوافق مع الشركة', fit, fit === null ? 'لم تُقَس ملاءمة شركة في هذه الجلسة.' : 'قطاع ' + (result.sectorPct !== undefined ? pctText(result.sectorPct) + '' : '—') + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' • معايير مدير ' + pctText(result.criteriaPct) + '' : '') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
-    + card('ملاءمة السيرة للوظيفة', ai, ai === null ? 'لا أسئلة مخصصة من السيرة في هذه الجلسة.' : 'ادعاءات سيرة مُقاسة (' + result.aiCorrect + '/' + result.aiTotal + ') — تشخيصية منفصلة لا تدخل حكم الخبرة.', '#0f766e')
-    + card('مهمة المستندات العملية', doc, doc === null ? 'لا مهمة مستندات في هذه الجلسة.' : 'تسوية بنكية: ' + result.docTask.earned + '/' + result.docTask.max + ' نقطة — تشخيصية منفصلة.', '#b45309')
+    + card('التوافق مع الشركة', fit, fit === null ? 'غير مقاسة — ' + (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة') + '.' : 'قطاع ' + (result.sectorPct !== undefined ? pctText(result.sectorPct) + '' : '—') + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' • معايير مدير ' + pctText(result.criteriaPct) + '' : '') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
+    + card('ملاءمة السيرة للوظيفة', ai, ai === null ? 'غير مقاسة — لا أسئلة تحقق محسومة مرتبطة بادعاءات السيرة في هذه الجلسة.' : 'ادعاءات سيرة مُقاسة (' + result.aiCorrect + '/' + result.aiTotal + ') — تشخيصية منفصلة لا تدخل حكم الخبرة.', '#0f766e')
+    + card('مهمة المستندات العملية', doc, doc === null ? 'غير مقاسة — ' + (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة') + '.' : 'تسوية بنكية: ' + result.docTask.earned + '/' + result.docTask.max + ' نقطة — تشخيصية منفصلة.', '#b45309')
     + '</div>'
     + '<div class="cols"><div class="box ev"><h2>أدلة من الاختبار</h2>' + list(evidence, 'لا أدلة قوة بارزة في هذا القياس وحده.') + '</div>'
     + '<div class="box risk"><h2>المخاطر ونقاط تستحق السؤال</h2>' + list(risks, 'لا مخاطر ظاهرة في هذا القياس وحده.') + '</div></div>'
@@ -8869,10 +9122,145 @@ function candidateReportHtml(result) {
     + '<h2 class="sec">قرار مسؤول التوظيف</h2><div class="mgr"><b>' + esc(result.managerDecision ? MANAGER_DECISION_LABEL(result.managerDecision) : 'لم يُحفظ قرار نهائي بعد') + '</b>'
     + (result.managerNote ? '<br>ملاحظة: ' + esc(result.managerNote) : '')
     + '<br>' + esc(training) + '</div>'
-    + '<div class="note">هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
+    + '<div class="note">تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
     + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى مسؤول التوظيف فقط، ولا يُعرض على المرشح.</span></footer>'
     + '</div></body></html>';
 }
+
+// ---- تقارير PDF عربية مصممة للمشاركة والطباعة (2026-12-14) ----
+// REPORT_PDF_START
+// One RTL shell for manager-only reports: candidate / employee / team /
+// suitable-department (OR). Decision first, evidence with denominators,
+// unmeasured is never zero and always carries its reason, cards never split
+// across pages. Zero cost: browser print-to-PDF + Web Share on web phones,
+// expo-print file + native share sheet on native. Candidate/employee never
+// shares their own report — callers gate on manager authority first.
+const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
+const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:14px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:16px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:16px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}.info{background:#f5f3ff;border:2px solid #c4b5fd}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#1e1b4b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:8px}.toolbar{position:sticky;top:0;background:#1e1b4b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#1e1b4b;cursor:pointer}.toolbar button.primary{background:#16a34a;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
+function reportShellHtml(o) {
+  const date = o.date || new Date().toISOString().slice(0, 10);
+  return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escReportHtml(o.title) + '</title><style>' + REPORT_PDF_CSS + '</style></head><body><div class="page">'
+    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 7 حالات فقط</div></header>'
+    + '<div class="wrap"><div class="who"><div><b>' + escReportHtml(o.who) + '</b><br><span>' + escReportHtml(o.meta || '') + '</span></div><span>' + escReportHtml(o.metaSide || '') + '</span></div>'
+    + '<div class="decision" style="background:' + (o.decisionColor || '#6d28d9') + '"><div><small>القرار أولاً — توصية تشخيصية، والقرار للمدير</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
+    + (o.decisionNum ? '<div style="text-align:center"><div class="num">' + escReportHtml(o.decisionNum) + '</div><small>' + escReportHtml(o.decisionNumLabel || '') + '</small></div>' : '') + '</div>'
+    + (o.bodyHtml || '')
+    + '<div class="note">' + escReportHtml(REPORT_CALIBRATION_NOTE) + (o.noteExtra ? ' ' + escReportHtml(o.noteExtra) : '') + '</div>'
+    + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على المرشح أو الموظف صاحب التقرير.</span></footer>'
+    + '</div></body></html>';
+}
+const reportListHtml = (items, empty) => '<ul>' + ((items && items.length) ? items : [empty]).map(x => '<li>' + escReportHtml(x) + '</li>').join('') + '</ul>';
+const reportScoreCard = (title, pct, sub, color) => '<div class="score"><div class="score-t">' + escReportHtml(title) + '</div><div class="score-v" style="color:' + color + '">' + (isFinitePct(pct) ? pctText(pct) : 'غير مقاس') + '</div><div class="track"><div class="fill" style="width:' + barWidth(pct) + '%;background:' + color + '"></div></div><div class="score-s">' + escReportHtml(sub) + '</div></div>';
+function employeeReportHtml(result, rep) {
+  const axes = rep.mastery.axes || [];
+  const finding = (f) => f.axisName + ' (' + (isFinitePct(f.pct) ? pctText(f.pct) : 'غير مقاس — ليس صفراً') + ') — ' + f.evidenceLine + (f.evidence && f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '');
+  const axisRows = axes.map(a => {
+    const denom = a.total ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة' : (a.evidence && a.evidence.length ? a.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : 'لا تفاصيل إجابات محفوظة');
+    const why = isFinitePct(a.pct) ? denom : 'غير مقاس — ليس صفراً: ' + (a.key === 'english' ? 'خارج الدرجة لعدم وجود طلب شركة موثق، أو أدلة غير كافية في هذا المحور' : 'أدلة محسومة غير كافية في هذا المحور، فلا حكم عليه');
+    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(a.state.label) + '</td><td>' + escReportHtml(why) + '</td></tr>';
+  }).join('');
+  const planCol = (title, lines) => '<div class="box info"><h2>' + escReportHtml(title) + '</h2>' + reportListHtml(lines, 'لا خطوة من هذا القياس') + '</div>';
+  const body = '<div class="scores">'
+    + reportScoreCard('الإتقان الحالي', rep.mastery.overall, rep.mastery.delta !== null && rep.mastery.delta !== undefined ? 'السابق ' + pctText(rep.mastery.prevOverall) + '، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة (نفس الموظف ونفس نسخة الدرجة)' : 'قياس واحد تشخيصي — لا مقارنة سابقة لنفس الموظف', '#0f766e')
+    + reportScoreCard('محاور مقاسة', axes.length ? Math.round(100 * axes.filter(a => isFinitePct(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => isFinitePct(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
+    + reportScoreCard('قابلية النقل', null, rep.transferability.label, '#b45309')
+    + '</div>'
+    + '<h2 class="sec">المحاور بالأدلة والمقامات</h2><table><tr><th>المحور</th><th>الدرجة</th><th>الحالة</th><th>الدليل</th></tr>' + axisRows + '</table>'
+    + '<div class="cols"><div class="box ev"><h2>نقاط القوة (بأدلة)</h2>' + reportListHtml(rep.strengths.map(finding), 'لا قوة مثبتة في هذا القياس وحده.') + '</div>'
+    + '<div class="box risk"><h2>نقاط الضعف ومناطق التحقق</h2>' + reportListHtml(rep.weaknesses.concat(rep.verificationAreas).map(finding), 'لا فجوة واضحة مقاسة.') + '</div></div>'
+    + '<h2 class="sec">الإشراف حسب المحور</h2>' + reportListHtml(rep.supervision.map(s => s.axisName + ': ' + s.action), 'لا إشراف يُبنى على قياس غير مكتمل.')
+    + '<h2 class="sec">خطة 30/60/90</h2><div class="cols">' + planCol('أول 30 يوماً', rep.plan.d30) + planCol('حتى 60 يوماً', rep.plan.d60) + '</div><div class="cols">' + planCol('حتى 90 يوماً', rep.plan.d90) + planCol('بوابات الخطة', rep.plan.gates) + '</div>'
+    + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml((rep.managerDecision.current || 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + rep.managerDecision.note : '') + '. ' + rep.managerDecision.line) + '</div>';
+  return reportShellHtml({
+    kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + rep.employeeName, who: rep.employeeName,
+    meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + (result.employeeRole || 'الدور غير مذكور') + (result.branch ? ' • فرع ' + result.branch : ''),
+    metaSide: rep.mastery.label, date: rep.date,
+    decision: rep.decisionFirst.title, decisionSub: rep.decisionFirst.line,
+    decisionColor: rep.status === 'measured' ? '#0f766e' : '#b45309',
+    decisionNum: isFinitePct(rep.mastery.overall) ? pctText(rep.mastery.overall) : 'غير مقاس', decisionNumLabel: 'الإتقان الحالي',
+    bodyHtml: body, noteExtra: rep.honesty,
+  });
+}
+function teamReportHtml(heat, axesDef, englishRequired) {
+  const avg = heat.overallAverage;
+  const axisRows = axesDef.map(a => {
+    const v = heat.axisAverages[a.key]; const n = heat.axisCounts[a.key] || 0;
+    const cov = (heat.coverage || []).find(c => c.axis.key === a.key);
+    const covText = !cov || cov.level === 'unmeasured' ? 'غير مقاس — لا حكم على التغطية' : cov.level === 'none' ? 'لا تغطية قوية مقاسة' : cov.level === 'single' ? 'تغطية بشخص واحد فقط (' + cov.strongNames[0] + ')' : cov.level === 'fragile' ? 'تغطية هشة بشخصين أقوياء' : 'تغطية آمنة بثلاثة أقوياء فأكثر';
+    const why = isFinitePct(v) ? 'متوسط آخر قياس مقاس لكل موظف (مقاس ' + n + ' في المحور)' : (a.key === 'english' && !englishRequired ? 'غير مقاس — ليس صفراً: خارج الدرجة لعدم وجود طلب شركة موثق' : 'غير مقاس — ليس صفراً: لا قياس مكتمل في هذا المحور بعد');
+    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(v) ? pctText(v) : 'غير مقاس') + '</b></td><td>' + escReportHtml(why) + '</td><td>' + escReportHtml(covText) + '</td></tr>';
+  }).join('');
+  const gaps = (heat.gapGroups || []).map(g => g.axis.name + ': فجوة عند ' + g.employees.length + ' موظفاً تحت 60% (' + g.employees.join('، ') + ') — ابدأ التطوير من هنا');
+  const peopleRows = (heat.rows || []).map(r => '<tr><td><b>' + escReportHtml(r.emp.name) + '</b></td><td>' + (r.status.last && isFinitePct(r.status.last.overall) ? pctText(r.status.last.overall) : 'غير مقاس — ليس صفراً') + '</td><td>' + escReportHtml(r.status.label || r.status.key || '') + '</td></tr>').join('');
+  const body = '<div class="scores">'
+    + reportScoreCard('متوسط كفاءة الفريق', avg, 'مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ' موظفين — غير المقاس لا يدخل المتوسط وليس صفراً', '#0f766e')
+    + reportScoreCard('أضعف محور مقاس', heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null, heat.weakestAxis ? heat.weakestAxis.name + ' (مقاس ' + (heat.axisCounts[heat.weakestAxis.key] || 0) + ' في المحور)' : 'لا محور مقاس بعد — لا حكم', '#dc2626')
+    + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + heat.worstCoverage.axis.name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#b45309')
+    + '</div>'
+    + '<h2 class="sec">المحاور بالمقامات والتغطية</h2><table><tr><th>المحور</th><th>المتوسط</th><th>الأساس</th><th>التغطية</th></tr>' + axisRows + '</table>'
+    + '<div class="cols"><div class="box risk"><h2>فجوات مشتركة</h2>' + reportListHtml(gaps, 'لا فجوة مشتركة واضحة تحت 60% في آخر قياس.') + '</div>'
+    + '<div class="box ev"><h2>حدود هذا التقرير</h2>' + reportListHtml(['موظفون حاليون فقط — لا مرشحين في هذا التقرير', 'ترتيب الأسماء بترتيب الإضافة، لا ترتيب علني بالدرجة', 'غير المقاس ليس صفراً وسببه مذكور في جدوله'], '') + '</div></div>'
+    + '<h2 class="sec">حالة كل موظف (للمدير فقط)</h2><table><tr><th>الموظف</th><th>آخر قياس</th><th>الحالة</th></tr>' + (peopleRows || '<tr><td colspan="3">لا موظفين في القائمة بعد.</td></tr>') + '</table>';
+  return reportShellHtml({
+    kind: 'تقرير كفاءة فريق', title: 'تقرير كفاءة فريق — محاسبك', who: 'كفاءة الفريق',
+    meta: 'موظفون حاليون فقط — منفصل عن المرشحين • مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount,
+    metaSide: isFinitePct(avg) ? 'المتوسط ' + pctText(avg) : 'لم يُقَس الفريق بعد',
+    decision: heat.measuredCount ? 'متوسط كفاءة الفريق ' + pctText(avg) + ' (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')' : 'لسه ما اتقاستش كفاءة الفريق — لا قرار',
+    decisionSub: heat.weakestAxis ? 'ابدأ التطوير من أضعف محور مقاس: ' + heat.weakestAxis.name : 'ابدأ بقياس 3–5 معروف مستواهم أولاً',
+    decisionColor: heat.measuredCount ? '#0f766e' : '#b45309',
+    decisionNum: isFinitePct(avg) ? pctText(avg) : 'غير مقاس', decisionNumLabel: 'متوسط الفريق',
+    bodyHtml: body,
+  });
+}
+function orReportHtml(best, lines, sourceLabel) {
+  const feasible = best && (best.status === 'optimal' || best.status === 'timeout_best_found');
+  const assignRows = feasible ? best.assignments.map(a => '<tr><td><b>' + escReportHtml(a.employee) + '</b></td><td>يعمل في قسم ' + escReportHtml(a.dept) + '</td><td>' + escReportHtml(a.score) + '</td><td>' + escReportHtml(a.supervision) + (a.supHours ? ' (' + a.supHours + ' ساعة)' : '') + '</td></tr>').join('') : '';
+  const backupRows = feasible ? best.backups.map(b => '<tr><td>' + escReportHtml(b.dept) + '</td><td>أقرب قسم آخر له بديل: ' + escReportHtml(b.employee) + '</td><td>' + escReportHtml(b.score) + '</td></tr>').join('') : '';
+  const outputRows = best && best.outputs ? best.outputs.map(x => '<tr><td><b>' + escReportHtml(x.employee) + '</b></td><td>' + escReportHtml(x.label) + '</td><td>' + escReportHtml(x.reason) + '</td></tr>').join('') : '';
+  const body = '<div class="box info"><h2>مصدر الدرجات وحدوده</h2>' + reportListHtml([sourceLabel || 'سيناريو معلن — راجع مصدر الدرجات قبل أي قرار حقيقي'], '') + '</div>'
+    + (feasible ? '<h2 class="sec">القسم الأنسب له الآن لكل موظف</h2><table><tr><th>الموظف</th><th>القسم المناسب</th><th>الدرجة</th><th>الإشراف</th></tr>' + assignRows + '</table>'
+      + '<h2 class="sec">البدلاء</h2><table><tr><th>القسم</th><th>البديل</th><th>الدرجة</th></tr>' + (backupRows || '<tr><td colspan="3">لا بدلاء في هذا الحل.</td></tr>') + '</table>' : '')
+    + '<h2 class="sec">مخرج كل موظف (حد العدالة)</h2><table><tr><th>الموظف</th><th>المخرج</th><th>السبب</th></tr>' + (outputRows || '<tr><td colspan="3">لا مخرجات — لا يوجد قسم مناسب بأمان حالياً.</td></tr>') + '</table>'
+    + '<div class="cols"><div class="box ev"><h2>الإشراف</h2>' + reportListHtml([lines.supervision], '') + '</div>'
+    + '<div class="box risk"><h2>ممنوع</h2>' + reportListHtml([lines.forbidden], '') + '</div></div>';
+  return reportShellHtml({
+    kind: 'تقرير القسم المناسب', title: 'تقرير القسم المناسب — محاسبك', who: 'القسم المناسب لكل موظف',
+    meta: 'موظفون حاليون فقط — منفصل عن المرشحين',
+    metaSide: feasible ? 'مؤشر ' + best.objective + (best.optimalProven ? ' • فجوة 0' : ' • فجوة ' + best.gap + ' — غير مثبت الأمثلية') : 'لا حل آمن بالقيود المعلنة',
+    decision: lines.title, decisionSub: lines.work,
+    decisionColor: feasible ? '#0f766e' : '#dc2626',
+    decisionNum: feasible ? String(best.objective) : '—', decisionNumLabel: 'مؤشر النموذج',
+    bodyHtml: body, noteExtra: '«الأمثل» يعني الأفضل وفق النموذج والدرجات والأوزان المعلنة فقط؛ الدرجات تشخيصية والأوزان أحكام إدارية.',
+  });
+}
+// Manager-only PDF share: native = real PDF file via expo-print + share
+// sheet; web phone = designed page with حفظ PDF (print) + مشاركة buttons
+// (Web Share), popup-blocked fallback downloads the report file.
+async function shareReportPdf(html, title, fallbackText) {
+  try {
+    if (Platform.OS !== 'web') {
+      const { uri } = await Print.printToFileAsync({ html });
+      if (await Sharing.isAvailableAsync()) { await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: title, UTI: 'com.adobe.pdf' }); return true; }
+      Alert.alert(title, uri); return true;
+    }
+    const toolbar = '<div class="toolbar"><button class="primary" onclick="window.print()">حفظ PDF / طباعة</button><button onclick="if(navigator.share){navigator.share({title:document.title,text:document.title}).catch(function(){})}else{window.print()}">مشاركة</button></div>';
+    const page = html.replace('<body>', '<body>' + toolbar);
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(page); w.document.close(); w.focus(); return true; }
+    const blob = new Blob([page], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = title + '.html'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    Alert.alert('اتنزّل التقرير', 'المتصفح حجب النافذة، فنزّلنا ملف التقرير — افتحه واختر حفظ PDF / طباعة.');
+    return true;
+  } catch (e) {
+    if (fallbackText) { Share.share({ title, message: fallbackText }); return false; }
+    Alert.alert('حصلت مشكلة', 'حصلت مشكلة مؤقتة في تجهيز التقرير. حاول تاني.');
+    return false;
+  }
+}
+// REPORT_PDF_END
+
 
 // ---- قفل الاختبار: الخروج قبل الانتهاء = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف ----
 // Exit is recorded as an exit (not a cheating accusation): calls/crashes happen,
@@ -9261,6 +9649,7 @@ function AppInner() {
   const [aiFocus, setAiFocus] = useState('');
   const [aiConsent, setAiConsent] = useState(false);
   const [aiClaims, setAiClaims] = useState(null);
+  const [aiClaimSources, setAiClaimSources] = useState({}); // literal CV clause per claim, manager report only
   const [aiQuestions, setAiQuestions] = useState(null);
   const [aiMcqs, setAiMcqs] = useState(null);
   const [aiFlags, setAiFlags] = useState(null);
@@ -10636,7 +11025,7 @@ function AppInner() {
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
     if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { Alert.alert('دعوة غير موجودة في قائمة الفريق', 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب من المدير دعوة صحيحة من قائمة الفريق.'); return; } // v82: no start, no active-test write
     const identity = readyIdentity(employeeName);
-    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
+    const blockedExit = latestByDate(readyHistory, h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
     confirmTestLock(() => {
@@ -10725,8 +11114,8 @@ function AppInner() {
     if (!result) return;
     // v85: before/after delta only vs the SAME employee (identity-resolved;
     // mixed identity or name alone never links two people).
-    const prevPool = isMeasuredTeamResult(result) ? employeeResults.filter(h => isMeasuredTeamResult(h) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster)) : [];
-    const rep = buildEmployeeReport(result, READY_AXES, { prev: prevPool.length ? prevPool[prevPool.length - 1] : null });
+    const prev = isMeasuredTeamResult(result) ? pickLatestByDate(employeeResults, h => isMeasuredTeamResult(h) && h !== result && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster), { time: teamResultTime(result), index: employeeResults.indexOf(result) }) : null; // v87: prev by date
+    const rep = buildEmployeeReport(result, READY_AXES, { prev });
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
     const summary = 'تقرير كفاءة موظف — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + rep.employeeName + '\nالتاريخ: ' + rep.date
@@ -10742,16 +11131,7 @@ function AppInner() {
       + '\nبوابات الخطة:\n' + rep.plan.gates.map(g => '- ' + g).join('\n')
       + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current || 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + rep.managerDecision.note : '')
       + '\n' + rep.honesty;
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير كفاءة موظف</title><style>body{font-family:sans-serif;padding:28px;color:#111827;line-height:1.8}h1{color:#0f766e}pre{font-family:sans-serif;white-space:pre-wrap}</style></head><body>'
-        + '<h1>تقرير كفاءة موظف — محاسبك</h1><pre>' + esc(summary) + '</pre></body></html>';
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
-      else Alert.alert('تقرير كفاءة موظف', summary);
-    } else {
-      Share.share({ title: 'تقرير كفاءة موظف', message: summary });
-    }
+    shareReportPdf(employeeReportHtml(result, rep), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
   };
 
 
@@ -10825,7 +11205,7 @@ function AppInner() {
     const axisLines=INT_AXES.map(a=>a.name+': '+(result.axes[a.key].pct===null?'غير مقاس':pctText(result.axes[a.key].pct))).join('\n');
     const weakLines=!isFinitePct(result.overall)?'- غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم':result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا فجوات كفاءة ظاهرة';
     const plan=!isFinitePct(result.overall)?'غير مقاس — أدلة غير كافية، لا خطة ولا حكم من هذه الجلسة؛ أعد المحاكاة كاملة.':result.sortedKeys.filter(k=>isFinitePct(result.axes[k].pct)).map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+pctText(result.axes[k].pct)+')').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
-    const prev=intHistory.length>1&&isFinitePct(result.overall)?intHistory.slice(0,-1).filter(h=>isFinitePct(h.overall)&&(h.scoreVersion||1)===(result.scoreVersion||1)&&!!h.englishRequired===!!result.englishRequired).pop()||null:null;
+    const prev=isFinitePct(result.overall)?pickLatestByDate(intHistory,h=>h!==result&&isFinitePct(h.overall)&&(h.scoreVersion||1)===(result.scoreVersion||1)&&!!h.englishRequired===!!result.englishRequired,{time:teamResultTime(result),index:intHistory.indexOf(result)}):null; // v87: prev by date
     const delta=prev?'\nالمقارنة بالقياس السابق: '+pctText(prev.overall)+' ← '+pctText(result.overall):'';
     const summary=' تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+pctText(result.overall)+' — '+result.verdict+'\nالإنجليزية: '+(result.englishRequired?'داخل الدرجة بطلب شركة موثق':'خارج الدرجة — غير مقاس، ليس صفراً')+(result.timeouts?'\nانتهى الوقت في '+result.timeouts+' سؤالاً: غير محسوم ولم يدخل الدرجة':'')+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nمجالات الكفاءة:\n'+axisLines+'\n\nفجوات تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
     if(Platform.OS==='web'&&typeof window!=='undefined'){
@@ -10880,6 +11260,7 @@ function AppInner() {
   const startExp = () => { if (!requireCompany()) return;
     if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
+    if (aiCv.trim().length >= 80 && !(Array.isArray(aiClaims) && aiClaims.length)) { if (isManager && !candidateCvMode) Alert.alert('ادعاءات السيرة غير مربوطة — توقفنا', 'السيرة موجودة لكن لم تُستخرج/تُربط ادعاءاتها بعد. حلل السيرة أولاً وراجع نقاط التحقق، فلن يبدأ اختبار مرشح بسيرة دون أسئلة تحقق ومهمة مستندات مربوطة بادعاءاته.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     const handoverKind = handoverKindFor('candidate'); // v82: manager device locks + PIN prepared even if PIN session closed; candidate mode set only when the test actually starts
     const nm = (candidateName || aiName || '').trim();
     const normName = x => String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
@@ -10893,7 +11274,14 @@ function AppInner() {
     // be reused for every candidate for the same job to stay comparable.
     const lockedSystems = (expProfile.criteriaSystems === null ? (companyProfile.systems || []).filter(x => x !== 'Excel') : expProfile.criteriaSystems).slice(0, 3);
     const lockedTopics = (Array.isArray(expProfile.criteriaTopics) ? expProfile.criteriaTopics : []).slice(0, Math.max(0, 3 - lockedSystems.length));
-    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim()); const aiBound = claimsBound && aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8; const profileWithCompany = { ...expProfile, claims: claimsBound ? aiClaims : [], aiMode: aiBound, aiMcqs: aiBound ? aiMcqs : [], focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    const claimsBound = Array.isArray(aiClaims) && aiCv.trim().length >= 80 && (!aiDetected || !aiDetected.name || !candidateName.trim() || aiDetected.name.trim() === candidateName.trim());
+    // Claim questions come from Gemini phrasing (dummy CV) and/or the
+    // local algorithmic builder (real CV / AI unavailable). Rebuild
+    // locally at start if state lost them, so an accepted CV can never
+    // silently start with zero claim questions again.
+    const boundPlan = claimsBound ? bindClaimMcqs(aiClaims, Array.isArray(aiMcqs) ? aiMcqs : []) : { mcqs: [], unmeasured: [] };
+    const aiBound = claimsBound && boundPlan.mcqs.length >= 2;
+    const profileWithCompany = { ...expProfile, cvBound: claimsBound, claims: claimsBound ? aiClaims : [], claimSources: claimsBound ? aiClaimSources : {}, claimPlan: { unmeasured: boundPlan.unmeasured }, aiMode: aiBound, aiMcqs: aiBound ? boundPlan.mcqs : [], docTask: claimsBound ? true : !!expProfile.docTask, focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     profileWithCompany.sessionSeed = 'form-' + profileWithCompany.fingerprint.code; // deterministic parallel form, never unique per candidate
     const qs = buildExpQuestions(expRole, profileWithCompany).concat(profileWithCompany.docTask ? buildDocTaskQuestions(profileWithCompany.country) : []);
@@ -11305,6 +11693,7 @@ function AppInner() {
   const expReport = (result) => {
     if (!result) return;
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'المراجع يقدر يشوف التقرير داخل البرنامج بس، من غير طباعة أو مشاركة.'); return; }
+    if (serverRole === 'candidate' || serverRole === 'employee' || candidateCvMode) { Alert.alert('للمدير فقط', 'تقرير المرشح للمدير فقط — المرشح لا يشارك تقريره بنفسه.'); return; }
     const flagLines = result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لا أنماط خطر ظاهرة في هذا الاختبار';
     const verifyLines = result.verify.length ? result.verify.map(v => '- ' + v).join('\n') : '- لا نقاط تحقق ظاهرة';
     const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
@@ -11326,13 +11715,8 @@ function AppInner() {
       + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + MANAGER_DECISION_LABEL(result.managerDecision) + (result.managerNote ? ' — ' + result.managerNote : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
       + (result.docTask ? '\n مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة): ' + pctText(result.docTask.pct) + ' (' + result.docTask.earned + '/' + result.docTask.max + ' نقطة)\n' + result.docTask.evidence.map(e => (e.correct ? '- أصاب: ' : '- لم يُصب: ') + e.evidence + ' (' + e.points + '/' + e.maxPoints + ')').join('\n') : '')
       + '\n\n' + (result.managerReport || buildManagerReport(result))
-      + '\n\n هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب بالمستوى المُقاس، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const html = candidateReportHtml(result);
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
-      else Alert.alert('تقرير التحقق من الخبرة', summary);
-    } else Share.share({ title: 'تقرير التحقق من خبرة الدور', message: summary });
+      + '\n\n تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب بالمستوى المُقاس، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
+    shareReportPdf(candidateReportHtml(result), 'تقرير مرشح — ' + (result.candidateName || 'مرشح'), summary);
   };
 
   // ---- كاتب تقرير المدير (v68): قالب من الدرجات والادعاءات، وتحسين صياغة اختياري ----
@@ -11412,7 +11796,7 @@ function AppInner() {
   const readyDelta = teamKpi.delta;
   const teamOverall = teamKpi.value;
   const teamMeasuredLabel = teamKpi.kind === 'team' ? 'مقاس ' + teamKpi.measuredCount + ' من ' + teamKpi.rosterCount : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + (teamKpi.lastEmployeeName || 'موظف') : 'مقاس 0 من ' + teamKpi.rosterCount;
-  const lastInt = intHistory.length ? intHistory[intHistory.length - 1] : null;
+  const lastInt = latestByDate(intHistory); // v87: latest by date
   const nextLesson = L.find(l => !done[l.id]) || L[0];
   const Ring = ({ value, label }) => (
     <View style={{ alignItems: 'center' }}>
@@ -11485,8 +11869,8 @@ function AppInner() {
     if (!result) return null;
     // v85: before/after delta only vs the SAME employee (identity-resolved;
     // mixed identity or name alone never links two people).
-    const prevPool = isMeasuredTeamResult(result) ? employeeResults.filter(h => isMeasuredTeamResult(h) && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster)) : [];
-    const rep = buildEmployeeReport(result, READY_AXES, { prev: prevPool.length ? prevPool[prevPool.length - 1] : null });
+    const prev = isMeasuredTeamResult(result) ? pickLatestByDate(employeeResults, h => isMeasuredTeamResult(h) && h !== result && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster), { time: teamResultTime(result), index: employeeResults.indexOf(result) }) : null; // v87: prev by date
+    const rep = buildEmployeeReport(result, READY_AXES, { prev });
     const Finding = ({ f }) => (
       <View style={{ marginBottom: 6 }}>
         <TouchableOpacity onPress={() => toggleDetails(f.evidenceId)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
@@ -12055,16 +12439,16 @@ function AppInner() {
             const feasible = best && (best.status === 'optimal' || best.status === 'timeout_best_found');
             const altSummary = (r) => r.assignments.map(a => a.employee + ' ← ' + a.dept).join(' • ')
               + (r.outputs.some(x => x.type === 'training') ? ' • تدريب: ' + r.outputs.filter(x => x.type === 'training').map(x => x.employee).join('، ') : '');
-            const sensText = (label, r) => label + ': ' + (r.status === 'infeasible' ? 'لا تسكين آمن حالياً' : r.status === 'optimal' ? (r.changed ? 'التسكين اتغيّر (مؤشر ' + r.objective + ')' : 'نفس التسكين (مؤشر ' + r.objective + ')') : 'غير مثبت — ' + r.message);
+            const sensText = (label, r) => label + ': ' + (r.status === 'infeasible' ? 'لا يوجد قسم مناسب بأمان حالياً' : r.status === 'optimal' ? (r.changed ? 'القسم المناسب اتغيّر (مؤشر ' + r.objective + ')' : 'نفس القسم المناسب (مؤشر ' + r.objective + ')') : 'غير مثبت — ' + r.message);
             const orKey = 'or-' + orSource + '-' + ((best && best.signature) || 'none') + '-' + heat.measuredCount + '-' + readyHistory.length;
             const orReviewerOnly = serverRole === 'reviewer'; // reviewer views the OR card only — never saves a manager decision
             const decisionChoices = feasible
               ? [{ key: 'adopt_best', label: best.optimalProven ? 'اعتمد الحل الأمثل' : 'اعتمد أفضل ما وُجد (غير مثبت الأمثلية)' }]
                 .concat(analysis.alternatives.slice(1).map((r, i) => ({ key: 'alternative_' + (i + 2), label: 'اعتمد البديل ' + (i + 2) + ' (مؤشر ' + r.objective + ')' })))
                 .concat([{ key: 'defer', label: 'أجّل القرار' }, { key: 'reject', label: 'ارفض التوصية' }])
-              : [{ key: 'defer', label: 'أجّل — لا تسكين آمن حالياً' }];
+              : [{ key: 'defer', label: 'أجّل — لا يوجد قسم مناسب بأمان حالياً' }];
             const saveOrDecision = () => {
-              if (orReviewerOnly) { setOrDecisionMsg('مراجع — عرض فقط: قرار التسكين وحفظه للمدير فقط، والمراجع لا يحفظ قرار مدير.'); return; }
+              if (orReviewerOnly) { setOrDecisionMsg('مراجع — عرض فقط: قرار القسم المناسب وحفظه للمدير فقط، والمراجع لا يحفظ قرار مدير.'); return; }
               // A stale draft naming an alternative that no longer exists is
               // declared and stopped — never silently converted to adopting
               // the best solution.
@@ -12091,7 +12475,7 @@ function AppInner() {
             };
             return (
             <View style={[styles.card, { borderWidth: 2, borderColor: feasible ? '#0f766e' : '#dc2626' }]}>
-              <Text style={styles.cardTitle}>{'قرار التسكين — Operations Research'}</Text>
+              <Text style={styles.cardTitle}>{'القسم المناسب لكل موظف — Operations Research'}</Text>
               <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>
                 {orSource === 'measured'
                   ? 'مصدر الدرجات: فريقك المقاس على الجهاز ده محلياً، بمقابلة تقريبية معلنة (مخزون←تكاليف ومخزون، موردون←قوائم وإقفال، بنوك وعملاء←أساسيات، ضرائب←ضرائب). الاحتياج والإشراف قيم سيناريو — لا أقسام شركة مخزنة ولا عزل شركات مثبت، فلا قرار حقيقي منها بعد.'
@@ -12120,7 +12504,7 @@ function AppInner() {
                 </Text>
               )}
               {!!orDecisionMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0f766e' }]}>{orDecisionMsg}</Text>}
-              {orReviewerOnly && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'مراجع — عرض فقط: تقدر تشوف توصية التسكين ودليلها، لكن اعتمادها أو مخالفتها وحفظ قرار المدير للمدير فقط.'}</Text>}
+              {orReviewerOnly && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'مراجع — عرض فقط: تقدر تشوف توصية القسم المناسب ودليلها، لكن اعتمادها أو مخالفتها وحفظ قرار المدير للمدير فقط.'}</Text>}
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                 {!orReviewerOnly && (
                 <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0f766e' }]} onPress={() => toggleDetails(orKey + '-decide')} accessibilityRole='button'>
@@ -12130,6 +12514,10 @@ function AppInner() {
                   <Text style={styles.btnGhostTxt}>{detailsOpen[orKey + '-evidence'] ? 'إخفاء الدليل ▲' : 'شوف الدليل'}</Text>
                 </TouchableOpacity>
               </View>
+              {!orReviewerOnly && (
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', marginTop: 8 }]} onPress={() => shareReportPdf(orReportHtml(best, lines, orSource === 'measured' ? 'درجات فريق مقاسة على جهاز المدير محلياً بمقابلة تقريبية معلنة للمحاور — الاحتياج والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت، فلا قرار حقيقي منها بعد.' : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك.'), 'تقرير القسم المناسب — محاسبك', lines.title + '\n' + lines.work)} accessibilityRole='button'>
+                <Text style={styles.btnTxt}>{'مشاركة تقرير القسم المناسب PDF'}</Text>
+              </TouchableOpacity>)}
               {!orReviewerOnly && !!detailsOpen[orKey + '-decide'] && (
                 <View style={{ marginTop: 10 }}>
                   <Text style={styles.meta}>{best && !best.optimalProven ? 'القرار قرارك إنت — النموذج بيوصي بس، والحل المعروض أفضل ما وُجد وغير مثبت الأمثلية. مخالفته لبديل أعلى مؤشراً لا تحتاج سبباً إلزامياً؛ التأجيل أو الرفض أو مخالفة حل مثبت الأمثلية تحتاج سبباً مكتوباً.' : 'القرار قرارك إنت — النموذج بيوصي بس. أي اختيار غير اعتماد الحل الأمثل محتاج سبب مكتوب وبيتحفظ معاه.'}</Text>
@@ -12194,6 +12582,10 @@ function AppInner() {
             <Text style={styles.meta}>{'تنبيه بصراحة: الخريطة دي بتجمع القياسات المسجلة على حساب/جهاز المدير ده. نتيجة الموظف على جهازه بتتزامن مع حسابه هو؛ تجميع كل الأجهزة تلقائياً عند المدير هييجي مع خطوة حسابات الشركات وجداول الخادم (آخر خطوة).'}</Text>
           </View>
 
+          {serverRole !== 'reviewer' && (
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b' }]} onPress={() => shareReportPdf(teamReportHtml(heat, READY_AXES, englishRequiredEffective(companyProfile)), 'تقرير كفاءة فريق — محاسبك', 'تقرير كفاءة فريق — مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount)} accessibilityRole='button'>
+            <Text style={styles.btnTxt}>{'مشاركة تقرير كفاءة الفريق PDF'}</Text>
+          </TouchableOpacity>)}
           <Text style={styles.sectionTitle}>{'خريطة الفريق المبسطة'}</Text>
           <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
             <Text style={styles.cardTitle}>{heat.measuredCount === 0 ? 'لسه مفيش قياس مكتمل' : 'حالة الفريق في سطور (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')'}</Text>
@@ -12747,22 +13139,31 @@ function AppInner() {
               }
               const factCv = stripNonFactClauses(cleanCv);
               const systemsFound = COMPANY_SYSTEMS.concat(['Excel متقدم']).filter(x => new RegExp('\\b' + x.replace(' متقدم','').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(factCv));
-              const claims = [];
-              if (det.roleLabel) claims.push('الدور المعلن: ' + det.roleLabel);
-              if (det.yearsNum !== null && det.yearsNum !== undefined) claims.push('سنوات الخبرة المعلنة: ' + det.yearsNum);
-              if (det.country) claims.push('دولة الخبرة: ' + det.country);
-              if (det.erp) claims.push('النظام المعلن: ' + det.erp);
-              systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) claims.push('نظام مذكور في السيرة: ' + x); });
-              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي']].forEach(([k,label]) => {
-                const clause = factCv.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت/.test(c));
-                if (clause && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label);
+              const claims = []; const claimSources = {};
+              const clauseFor = (k) => (factCv.split(/[\n.،؛]/).find(c => c.includes(k)) || '').trim().slice(0, 220);
+              const addClaim = (claim, key) => { if (!claims.includes(claim)) { claims.push(claim); const src = key ? clauseFor(key) : ''; if (src) claimSources[claim] = src; } };
+              [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['مطابقة الموردين','مطابقة موردين وعملاء'],['مطابقة العملاء','مطابقة موردين وعملاء'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي'],['رواتب','رواتب وأجور'],['قيود يومية','قيود يومية وإقفال'],['قوائم مالية','قوائم مالية وإقفال'],['أصول ثابتة','أصول ثابتة وإهلاك']].forEach(([k,label]) => {
+                const clause = factCv.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت|أجيد|يجيد/.test(c));
+                if (clause && !claims.some(c => c.includes(label))) { claims.push('مهارة معلنة: ' + label); claimSources['مهارة معلنة: ' + label] = clause.trim().slice(0, 220); }
               });
+              systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) addClaim('نظام مذكور في السيرة: ' + x, x.replace(' متقدم', '')); });
+              if (det.erp && !claims.some(c => c.includes(det.erp))) addClaim('النظام المعلن: ' + det.erp, det.erp);
+              if (det.roleLabel) addClaim('الدور المعلن: ' + det.roleLabel, det.roleLabel);
+              if (det.yearsNum !== null && det.yearsNum !== undefined) addClaim('سنوات الخبرة المعلنة: ' + det.yearsNum, 'خبرة');
+              if (det.country) addClaim('دولة الخبرة: ' + det.country, det.country);
               // Manager focus/confirmation are manager fields, never candidate claims.
               setAiBusy(true);
               try {
                 const ai = await analyzeCvWithAi(cleanCv, aiFocus, managerConfirmed); // aiFocus is an allowlist key, not free text
-                setAiClaims(ai.claims); // empty AI claims already rejected in analyzeCvWithAi
-                setAiQuestions(ai.questions); setAiFlags(ai.flags); setAiMcqs(ai.mcqs);
+                // Gemini only phrases: its claims must bind to literal CV
+                // claims extracted locally, and uncovered measurable
+                // claims get local algorithmic questions. The algorithm
+                // decides every claim status in the report.
+                const boundClaims = claims.length ? claims : ai.claims;
+                const bound = bindClaimMcqs(boundClaims, ai.mcqs);
+                setAiClaims(boundClaims); setAiClaimSources(claimSources);
+                setAiQuestions(ai.questions); setAiFlags(ai.flags); setAiMcqs(bound.mcqs);
+                setExpProfile(prev => ({ ...prev, docTask: true })); // accepted CV always gets the document task
                 setAiSource('gemini');
               } catch (e) {
                 if (e && (e.status === 422 || ['cv-non-accounting','cv-needs-manager-review','cv-domain-unconfirmed','cv-schema-rejected'].includes(e.code))) {
@@ -12771,8 +13172,13 @@ function AppInner() {
                   return;
                 }
                 if (!claims.length) { setAiClaims(null); setAiQuestions([]); setAiFlags([]); setAiMcqs([]); setAiSource(''); if (isManager && !candidateCvMode) Alert.alert('لا نقاط تحقق مثبتة', 'لم نجد ادعاءات محاسبية صريحة كافية في السيرة، فتوقفنا بدل اختراع نقاط عامة. راجع النص أو ارفع سيرة أوضح.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
-                setAiClaims(claims);
-                setAiQuestions([]); setAiFlags([]); setAiMcqs([]);
+                // Local algorithmic claim verification: a real CV (never
+                // sent to Gemini on the free tier) still generates
+                // 2 timed questions per measurable claim on-device.
+                const localPlan = buildLocalClaimMcqs(claims);
+                setAiClaims(claims); setAiClaimSources(claimSources);
+                setAiQuestions([]); setAiFlags([]); setAiMcqs(localPlan.mcqs);
+                setExpProfile(prev => ({ ...prev, docTask: true })); // accepted CV always gets the document task
                 setAiSource(e && e.code === 'cv-real-blocked-free-tier' ? 'local-only-real-cv' : 'local-fallback');
               } finally { setAiBusy(false); }
             }}>
@@ -12791,7 +13197,7 @@ function AppInner() {
               ))}
               {Array.isArray(aiFlags) && aiFlags.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'نقاط تستحق السؤال'}</Text>{aiFlags.map((c, i) => <Text key={i} style={styles.body}>{'• ' + c}</Text>)}</View>)}
               {Array.isArray(aiQuestions) && aiQuestions.length > 0 && (<View><Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'أسئلة مخصصة من ادعاءات السيرة (للمدير — لا تظهر للمرشح قبل الاختبار)'}</Text>{aiQuestions.map((c, i) => <Text key={i} style={styles.body}>{(i + 1) + '. ' + c}</Text>)}</View>)}
-              <Text style={styles.meta}>{aiSource === 'gemini' && Array.isArray(aiMcqs) && aiMcqs.length === 8 ? 'الاختبار بوقت وبلا تصحيح أثناءه: نواة ثابتة للمقارنة العادلة + 8 أسئلة مخصصة من ادعاءات السيرة بالذكاء الاصطناعي بدرجة تشخيصية منفصلة لا تدخل حكم الخبرة. العدد 20 سؤالاً، و30 لرئيس الحسابات فأعلى.' : 'الاختبار بوقت: المحاور الأساسية الإلزامية + مجالات نشاط شركتك + معاييرك المقفلة (20 سؤالاً، و30 لرئيس الحسابات فأعلى). أسئلة الذكاء الاصطناعي المخصصة لم تكتمل في هذا التحليل، فالاختبار بالبنك الجاهز.'}</Text>
+              <Text style={styles.meta}>{'الاختبار بوقت وبلا تصحيح أثناءه: نواة ثابتة + أسئلة قطاع شركتك ومعاييرك المقفلة (درجة ملاءمة شركة) + ' + (Array.isArray(aiMcqs) ? aiMcqs.length : 0) + ' سؤال تحقق مرتبط بادعاءات السيرة (سؤالان لكل ادعاء قابل للقياس، درجة تشخيصية منفصلة) + مهمة مستندات عملية. كل ادعاء يظهر في تقريرك بدليله: مؤكد/غير مؤكد/تعارض/غير مقاس بسبب معلن، وإن تعذر قياس مطلوب فلن يصدر حكم قبول/رفض ناقص.'}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                 {[['مهمة المستندات: مقفولة', false], ['مهمة المستندات: مفعّلة', true]].map(([label, v]) => (
                   <TouchableOpacity key={label} style={[styles.chip, !!expProfile.docTask === v && styles.chipActive]} onPress={() => setExpProfile({ ...expProfile, docTask: v })}>
@@ -12842,7 +13248,7 @@ function AppInner() {
                   {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
-                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = done[done.length - 1]; const prevSame = last && isFinitePct(last.overall) ? done.slice(0, -1).filter(h => isFinitePct(h.overall) && sameEmployeeResults(h, last, teamRoster)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
+                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = latestByDate(done, h => teamResultOwnerIndex(h, teamRoster) >= 0); const prevSame = last ? pickLatestByDate(done, h => h !== last && sameEmployeeResults(h, last, teamRoster), { time: teamResultTime(last), index: done.indexOf(last) }) : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
                   {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير كفاءة الموظف — قرار أولاً وخطة 30/60/90'}</Text></TouchableOpacity>}
                 </View>
               )}

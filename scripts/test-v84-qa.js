@@ -22,7 +22,7 @@ function slice(from, to) {
 }
 const prelude = [
   "const APP_VERSION = 'v86';",
-  slice('const isFinitePct', 'const normalizeMeasuredList'),
+  slice('const englishDocumentedReason', 'const normalizeMeasuredList'), // v87: english gate + evidence helpers live before isFinitePct
   slice('const READY_AXES = [', '];\n') + '];',
   slice('const normalizePersonName', '// ---- دعوات الفريق'),
   slice('// TEAM_HELPERS_START', '// TEAM_HELPERS_END'),
@@ -45,7 +45,7 @@ const axes = (pct) => Object.fromEntries(
 const result = (over) => Object.assign({
   id: 'r-' + Math.random(), employeeName: 'أحمد علي', employeeId: null, inviteCode: null,
   date: '2026-12-14', completedAt: '2026-12-14T00:00:00.000Z', overall: 50,
-  axes: axes(50), exited: false,
+  axes: axes(50), exited: false, resolvedCount: 24, minResolved: 18, // v87 evidence counters
 }, over);
 const empA = { id: 'emp-a', name: 'أحمد علي', inviteCode: 'MH-AAAAAA' };
 const empB = { id: 'emp-b', name: 'سارة حسن', inviteCode: 'MH-BBBBBB' };
