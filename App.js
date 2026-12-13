@@ -13,7 +13,7 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registration + email code only.
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45; // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v83'; // QA v82 rejection fixes: strict roster identity (id+code+name or proven manager), own-device exclusions, cancel grants no identity, join lock guard + storage clear, interview in activeTest, serverRole-null company edit fail-closed
+const APP_VERSION = 'v84'; // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -49,7 +49,8 @@ const normalizeMeasuredResult = (r) => {
     if (out.axes && out.axes.english && typeof out.axes.english === 'object') out.axes = { ...out.axes, english: { ...out.axes.english, pct: null } };
     else if (out.axes && 'english' in out.axes) out.axes = { ...out.axes, english: null };
   } else if (!isFinitePct(out.englishPct)) out.englishPct = null;
-  if (!isFinitePct(out.overall)) out.overall = null;
+  if (out.exited) { out.overall = null; out.measured = false; } // v84: exit is unmeasured, never 0%/measured
+  else if (!isFinitePct(out.overall)) out.overall = null;
   else if (out.overall === 0 && !out.exited) {
     // Careful legacy-zero normalization: only when evidence proves the zero
     // was really "unmeasured" (all axes null, or too few resolved answers).
@@ -59,7 +60,7 @@ const normalizeMeasuredResult = (r) => {
     const axesAllNull = out.axes && Object.keys(out.axes).length > 0 && Object.values(out.axes).every(ax => !ax || (typeof ax === 'object' ? !isFinitePct(ax.pct) : !isFinitePct(ax)));
     if (axesAllNull || (resolved !== null && resolved < 8)) out.overall = null;
   }
-  out.measured = out.overall !== null;
+  out.measured = !out.exited && out.overall !== null; // v84: exited never measured
   return out;
 };
 const normalizeMeasuredList = (list) => Array.isArray(list) ? list.map(normalizeMeasuredResult) : [];
@@ -427,7 +428,7 @@ function buildJoinLink(token) {
   try {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
-  return base + '?v=83#join=' + encodeURIComponent(token);
+  return base + '?v=84#join=' + encodeURIComponent(token);
 }
 const LEGAL_UPDATED = 'آخر تحديث: 13 ديسمبر 2026 — نسخة تجريبية مغلقة';
 const PRIVACY_SECTIONS = [
@@ -4794,7 +4795,7 @@ function rosterIdentityFor(opts) {
   }
   if (o.managerProven) {
     const key = normalizePersonName(o.employeeName);
-    if (key) return roster.find(e => e && normalizePersonName(e.name) === key) || null;
+    if (key) { const matches = roster.filter(e => e && normalizePersonName(e.name) === key); return matches.length === 1 ? matches[0] : null; } // v84: identical names are ambiguous, grant no identity
   }
   return null;
 }
@@ -4857,25 +4858,58 @@ function buildInviteLink(emp) {
     if (typeof window !== 'undefined' && window.location && /^https?:$/.test(window.location.protocol)) base = window.location.origin + window.location.pathname;
   } catch (e) {}
   const params = new URLSearchParams({ invite: emp.inviteCode || '', emp: emp.id || '', name: emp.name || '', code: emp.code || '', role: emp.role || '', branch: emp.branch || '' });
-  return base + '?v=83#' + params.toString();
+  return base + '?v=84#' + params.toString();
 }
 const teamResultTime = (r) => {
   const t = Date.parse((r && (r.completedAt || r.date)) || '');
   return isNaN(t) ? 0 : t;
 };
-function teamResultsFor(emp, history) {
+// v84 attribution: a result is attributed to a roster employee ONLY by
+// employeeId or inviteCode. A name-only result (no employeeId and no
+// inviteCode) is NEVER attributed by name when it is new/unmarked. The
+// sole exception is a legacy result EXPLICITLY marked as pre-v83
+// (legacyPreV83 === true, or appVersion 'vNN' with NN < 83) AND safe:
+// exactly one roster employee carries that normalized name. Two identical
+// roster names, a missing/ambiguous roster, or any v83+ mark = no
+// attribution anywhere (results, index, heatmap, status, averages, gaps,
+// follow-up all derive from these two functions).
+function isLegacyPreV83Result(r) {
+  if (!r || typeof r !== 'object') return false;
+  if (r.legacyPreV83 === true) return true;
+  const m = /^v(\d+)$/.exec(String(r.appVersion || '').trim());
+  return !!m && parseInt(m[1], 10) < 83;
+}
+function legacyNameAttributionSafe(r, roster) {
+  if (!r || r.employeeId || r.inviteCode || !isLegacyPreV83Result(r)) return false;
+  const nameKey = normalizePersonName(r.employeeName);
+  if (!nameKey || !Array.isArray(roster)) return false;
+  return roster.filter(e => e && normalizePersonName(e.name) === nameKey).length === 1;
+}
+function teamResultsFor(emp, history, roster) {
   if (!emp) return [];
   const nameKey = normalizePersonName(emp.name);
   return (Array.isArray(history) ? history : []).filter(r => r && (
     (emp.id && r.employeeId && r.employeeId === emp.id) ||
     (emp.inviteCode && r.inviteCode && r.inviteCode === emp.inviteCode) ||
-    (!r.employeeId && !r.inviteCode && nameKey && normalizePersonName(r.employeeName) === nameKey)
+    (nameKey && normalizePersonName(r.employeeName) === nameKey && legacyNameAttributionSafe(r, roster))
   ));
+}
+// v84: two results are the same employee only by shared id/code, or both
+// legacy-marked pre-v83 name-only with a unique roster name. Name alone
+// (new results, identical names) never links them.
+function sameEmployeeResults(a, b, roster) {
+  if (!a || !b) return false;
+  if (a.employeeId && b.employeeId && a.employeeId === b.employeeId) return true;
+  if (a.inviteCode && b.inviteCode && a.inviteCode === b.inviteCode) return true;
+  const nameKey = normalizePersonName(a.employeeName);
+  return !!nameKey && nameKey === normalizePersonName(b.employeeName)
+    && legacyNameAttributionSafe(a, roster) && legacyNameAttributionSafe(b, roster);
 }
 // One pass over history for the whole roster: O(employees + results) instead
 // of scanning every result for every employee. Matching precedence and result
-// order are identical to teamResultsFor, including duplicate names/ids: a
-// result is appended to every employee it matches, in history order.
+// order are identical to teamResultsFor: id/code matches append to every
+// employee they match; name-only appends only for explicitly pre-v83
+// legacy results with exactly one roster name (v84), in history order.
 function teamResultsIndex(roster, history) {
   const employees = Array.isArray(roster) ? roster : [];
   const grouped = employees.map(() => []);
@@ -4896,17 +4930,18 @@ function teamResultsIndex(roster, history) {
     const targets = new Set();
     if (r.employeeId && r.employeeId === r.employeeId) (byId.get(r.employeeId) || []).forEach(i => targets.add(i));
     if (r.inviteCode && r.inviteCode === r.inviteCode) (byInvite.get(r.inviteCode) || []).forEach(i => targets.add(i));
-    if (!r.employeeId && !r.inviteCode) {
+    if (!r.employeeId && !r.inviteCode && legacyNameAttributionSafe(r, employees)) {
       const nameKey = normalizePersonName(r.employeeName);
-      if (nameKey) (byName.get(nameKey) || []).forEach(i => targets.add(i));
+      const idxs = byName.get(nameKey) || [];
+      if (idxs.length === 1) targets.add(idxs[0]); // v84: identical names get nothing
     }
     targets.forEach(i => grouped[i].push(r));
   });
   return grouped;
 }
-function teamEmployeeStatus(emp, history, nowMs, precomputedResults) {
+function teamEmployeeStatus(emp, history, nowMs, precomputedResults, roster) {
   const now = nowMs || Date.now();
-  const all = precomputedResults || teamResultsFor(emp, history);
+  const all = precomputedResults || teamResultsFor(emp, history, roster);
   const done = all.filter(r => !r.exited && r.axes);
   const last = done.length ? done[done.length - 1] : null;
   const prev = done.length > 1 ? done[done.length - 2] : null;
@@ -4931,7 +4966,7 @@ function teamHeatmap(roster, history, opts) {
   const employees = Array.isArray(roster) ? roster : [];
   const groupedResults = teamResultsIndex(employees, history);
   const rows = employees.map((emp, idx) => {
-    const st = teamEmployeeStatus(emp, history, null, groupedResults[idx]);
+    const st = teamEmployeeStatus(emp, history, null, groupedResults[idx], employees);
     const cells = {};
     READY_AXES.forEach(a => { const raw = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; cells[a.key] = (!englishRequired && a.key === 'english') ? null : (isFinitePct(raw) ? raw : null); });
     return { emp, status: st, cells };
@@ -8525,7 +8560,7 @@ function makeExitedExpResult(o){
   const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||20,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {candidateMode:o.candidateMode!==false,claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,...sc,
-    overall:0,experienceScore:0,measured:false,fitScore:null,companyFit:null,docTask:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
+    overall:null,experienceScore:null,measured:false,appVersion:APP_VERSION,fitScore:null,companyFit:null,docTask:null,meetsClaimed:false,estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء',decision:'reject',
     decisionLabel:'✕ محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا اعتماد من هذه المحاولة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا تقدير خبرة من هذه المحاولة.',
     flags:[' خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/'+exitInfo.total+' بعد '+exitInfo.answered+' إجابة — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'].concat(sc.flags||[]),
@@ -8536,7 +8571,7 @@ function makeExitedReadyResult(o){
   const weak=answers.filter(x=>!x.correct&&!x.timedOut);
   const sortedAxes=READY_AXES.slice().sort((a,b)=>(sc.axes[a.key].pct===null?101:sc.axes[a.key].pct)-(sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
-  return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:0,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,timeouts:sc.timeouts,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
+  return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,timeouts:sc.timeouts,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
@@ -10233,7 +10268,7 @@ export default function App() {
     const axesPct = {};
     READY_AXES.forEach(a => { axesPct[a.key] = result.axes && result.axes[a.key] ? result.axes[a.key].pct : null; });
     if (!result.englishRequired) axesPct.english = null;
-    const summary = normalizeMeasuredResult({ resultId: result.id, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, englishRequired: !!result.englishRequired, englishRequirementNote: result.englishRequired ? (result.englishRequirementNote || '') : '', englishPct: result.englishRequired && isFinitePct(result.englishPct) ? result.englishPct : null, timeouts: result.timeouts || 0, exited: !!result.exited });
+    const summary = normalizeMeasuredResult({ resultId: result.id, appVersion: result.appVersion || APP_VERSION, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, englishRequired: !!result.englishRequired, englishRequirementNote: result.englishRequired ? (result.englishRequirementNote || '') : '', englishPct: result.englishRequired && isFinitePct(result.englishPct) ? result.englishPct : null, timeouts: result.timeouts || 0, exited: !!result.exited });
     setTeamResults(prev => {
       const next = prev.filter(r => r.resultId !== result.id).concat([summary]).slice(-200);
       AsyncStorage.setItem('mohasabaTeamResults', JSON.stringify(next));
@@ -10253,7 +10288,7 @@ export default function App() {
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
     if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { Alert.alert('دعوة غير موجودة في قائمة الفريق', 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب من المدير دعوة صحيحة من قائمة الفريق.'); return; } // v82: no start, no active-test write
     const identity = readyIdentity(employeeName);
-    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && ((identity.employeeId && h.employeeId === identity.employeeId) || (identity.inviteCode && h.inviteCode === identity.inviteCode) || normalizePersonName(h.employeeName) === normalizePersonName(employeeName)));
+    const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && ((identity.employeeId && h.employeeId === identity.employeeId) || (identity.inviteCode && h.inviteCode === identity.inviteCode) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v84: name-only exit blocks only if legacy pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
     confirmTestLock(() => {
@@ -10272,6 +10307,7 @@ export default function App() {
       const startedAt = Date.now();
       AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote }));
       if (identity.employeeId || identity.inviteCode) patchTeamEmployee(e => (identity.employeeId && e.id === identity.employeeId) || (identity.inviteCode && e.inviteCode === identity.inviteCode), { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() });
+      activeTestRef.current = true; // v84: synchronous, so a join RPC resolving now sees the lock
       setReadyTest({ employeeName, ...identity, startedAt, englishRequired, englishRequirementNote, candidateMode: !!handoverKind, idx: 0, order, levels, answers: [], picked: null, pickedAt: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
       setTab('ready');
     }, handoverKind);
@@ -10309,7 +10345,7 @@ export default function App() {
       const sc = readyScore(answers, { englishRequired: !!readyTest.englishRequired });
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !x.timedOut && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-      const result = { measured: sc.measured, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
+      const result = { measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
@@ -10339,21 +10375,21 @@ export default function App() {
   }, [readyTest && readyTest.idx, readyTest && readyTest.deadlineAt, readyTest && readyTest.done, readyTest && readyTest.picked]);
   const readyReportPrint = (result) => {
     if (!result) return;
-    const axisLines = READY_AXES.map(a => a.name + ': ' + (result.axes[a.key].pct === null ? 'غير مقاس' : pctText(result.axes[a.key].pct) + '') + (result.axes[a.key].total ? ' (صح ' + result.axes[a.key].correct + '/' + result.axes[a.key].total + ')' : '')).join('\n');
-    const weakLines = !isFinitePct(result.overall) && !result.exited ? '- غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم' : result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا فجوات كفاءة ظاهرة في هذا القياس';
+    const axisLines = READY_AXES.map(a => a.name + ': ' + (result.exited || result.axes[a.key].pct === null ? 'غير مقاس' + (result.exited ? ' — خروج' : '') : pctText(result.axes[a.key].pct) + '') + (!result.exited && result.axes[a.key].total ? ' (صح ' + result.axes[a.key].correct + '/' + result.axes[a.key].total + ')' : '')).join('\n'); // v84: exit report shows unmeasured/exit, never 0% or partial axis scores
+    const weakLines = result.exited ? '- غير مقاس — محاولة منتهية بالخروج، فلا فجوات ولا حكم ولا خطة من هذه المحاولة' : !isFinitePct(result.overall) ? '- غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم' : result.weak.length ? result.weak.map(w => '- ' + w.skill).join('\n') : '- لا فجوات كفاءة ظاهرة في هذا القياس';
     const planKeys = result.exited ? [] : readyPlanKeys(result);
     const planLines = !isFinitePct(result.overall) ? '- غير مقاس — أدلة غير كافية، لا خطة ولا حكم من هذه الجلسة؛ أعد القياس بجلسة كاملة.' : planKeys.length ? planKeys.map((k, i) => 'الأسبوع ' + (i + 1) + ': ' + READY_AXES.find(a => a.key === k).name + ' (' + pctText(result.axes[k].pct) + ')').join('\n') : '- لا محور تحت 75% — خطة الحفاظ على المستوى وقياس متابعة بعد 30 يوماً';
     const resultIdx = readyHistory.findIndex(h => result.id && h.id === result.id);
-    const prevPool = (resultIdx >= 0 ? readyHistory.slice(0, resultIdx) : readyHistory).filter(h => !h.exited && isFinitePct(h.overall) && isFinitePct(result.overall) && (h.scoreVersion || 1) === (result.scoreVersion || 1) && normalizePersonName(h.employeeName) === normalizePersonName(result.employeeName));
+    const prevPool = (resultIdx >= 0 ? readyHistory.slice(0, resultIdx) : readyHistory).filter(h => !h.exited && isFinitePct(h.overall) && isFinitePct(result.overall) && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster)); // v84: before/after by identity, never name alone
     const prev = !result.exited && prevPool.length ? prevPool[prevPool.length - 1] : null;
     const delta = prev ? '\nالمقارنة بالقياس السابق: ' + pctText(prev.overall) + ' ← ' + pctText(result.overall) + ' (' + (result.overall - prev.overall >= 0 ? '+' : '') + (result.overall - prev.overall) + ' نقطة)' : '';
-    const summary = ' تقرير قياس كفاءة موظف — محاسبك\nالموظف: ' + (result.employeeName || 'موظف بدون اسم') + '\nالتاريخ: ' + result.date + (result.durationSec ? ' • مدة القياس: ' + Math.round(result.durationSec / 60) + ' دقيقة' : '') + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/' + (result.exitInfo.total || 30) + ' (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nجاهزية الموظف: ' + (result.overall === null || result.overall === undefined ? 'غير مقاس' : pctText(result.overall) + '') + '\nالإنجليزية: ' + (result.englishRequired ? 'داخل الدرجة بطلب شركة موثق' : 'خارج الدرجة — غير مقاس، ليس صفراً') + (result.timeouts ? '\nانتهى الوقت في ' + result.timeouts + ' سؤالاً: غير محسوم ولم يدخل الدرجة' : '') + '\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
+    const summary = ' تقرير قياس كفاءة موظف — محاسبك\nالموظف: ' + (result.employeeName || 'موظف بدون اسم') + '\nالتاريخ: ' + result.date + (result.durationSec ? ' • مدة القياس: ' + Math.round(result.durationSec / 60) + ' دقيقة' : '') + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/' + (result.exitInfo.total || 30) + ' (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nجاهزية الموظف: ' + (result.exited ? 'غير مقاس — خروج' : result.overall === null || result.overall === undefined ? 'غير مقاس' : pctText(result.overall) + '') + '\nالإنجليزية: ' + (result.englishRequired ? 'داخل الدرجة بطلب شركة موثق' : 'خارج الدرجة — غير مقاس، ليس صفراً') + (result.timeouts ? '\nانتهى الوقت في ' + result.timeouts + ' سؤالاً: غير محسوم ولم يدخل الدرجة' : '') + '\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + (result.axes[a.key].pct === null ? 'غير مقاس' : pctText(result.axes[a.key].pct) + '') + '</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + barWidth(result.axes[a.key].pct) + '%"></div></div></td></tr>').join('');
+      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + (result.exited || result.axes[a.key].pct === null ? 'غير مقاس' + (result.exited ? ' — خروج' : '') : pctText(result.axes[a.key].pct) + '') + '</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + barWidth(result.exited ? null : result.axes[a.key].pct) + '%"></div></div></td></tr>').join('');
       const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير قياس الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
         + '<h1> تقرير قياس كفاءة موظف — محاسبك</h1><p>الموظف: ' + esc(result.employeeName || 'موظف بدون اسم') + ' • التاريخ: ' + result.date + ' • طبيعة القياس: ' + esc(result.confidence) + '</p>'
-        + '<div class="big">' + (result.overall === null || result.overall === undefined ? 'غير مقاس' : pctText(result.overall) + '') + '</div><p>جاهزية الموظف الفردية (لا تقارن بموظف آخر)' + esc(delta) + '</p>'
+        + '<div class="big">' + (result.exited ? 'غير مقاس — خروج' : result.overall === null || result.overall === undefined ? 'غير مقاس' : pctText(result.overall) + '') + '</div><p>جاهزية الموظف الفردية (لا تقارن بموظف آخر)' + esc(delta) + '</p>'
         + '<table>' + rows + '</table><h2>أبرز فجوات الكفاءة</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
         + '<h2>خطة تطوير فردية — 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
         + '<p>أعد القياس بعد 30 يوماً وقارن قبل/بعد. — محاسبك</p></body></html>';
@@ -10383,6 +10419,7 @@ export default function App() {
     const levels={}; INT_AXES.forEach(a=>levels[a.key]=2);
     const order=[]; for(let round=0;round<6;round++) activeAxes.forEach(a=>order.push(a.key));
     const startedAt = Date.now();
+    activeTestRef.current = true; // v84 synchronous active-test flag
     setIntTest({idx:0,order,levels,answers:[],picked:null,pickedAt:null,current:genIntQ(order[0],2,[]),done:false,result:null,feedback:null,englishRequired,englishRequirementNote,startedAt,questionStartedAt:startedAt,deadlineAt:startedAt+STANDARD_QUESTION_SECONDS*1000,timeLeft:STANDARD_QUESTION_SECONDS});
     setTab('interviewReady');
   };
@@ -10506,6 +10543,7 @@ export default function App() {
     // Handover is always candidate mode from the first saved moment; never read the not-yet-updated state.
     AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: true, handover: !!handoverKind, startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
     setCandidateCvMode(true);
+    activeTestRef.current = true; // v84 synchronous active-test flag
     setExpTest({ candidateMode: true, handover: !!handoverKind, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, qs, idx: 0, answers: [], picked: null, pickedAt: null, timeLeft: qs[0].timeLimit, questionStartedAt: now, deadlineAt: now + qs[0].timeLimit * 1000, startedAt: now, done: false, result: null });
     setTab('expVerify');
   };
@@ -10623,10 +10661,14 @@ export default function App() {
       }
       const ctx = { status: 'server', company, membership, subscription, members: Array.isArray(members) ? members : [], invites: Array.isArray(invites) ? invites : [] };
       setCompanyCtx(ctx);
-      // Role from the server membership, not the PIN.
-      if (['manager', 'reviewer'].includes(membership.role)) { if (!handoverRef.current) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); } } // handover lock survives role reload
-      else { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
-      if (company && company.name && ['employee', 'candidate'].includes(membership.role)) saveCompanyProfile({ name: company.name, onboarded: true }, { system: true });
+      // v84: under handover/candidate/active test, server context is read
+      // but NOT locally accepted (no unlock, role save, or profile save).
+      if (!inviteHashBlocked()) {
+        // Role from the server membership, not the PIN.
+        if (['manager', 'reviewer'].includes(membership.role)) { setManagerUnlocked(true); saveSettings({ role: 'manager' }); }
+        else { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
+        if (company && company.name && ['employee', 'candidate'].includes(membership.role)) saveCompanyProfile({ name: company.name, onboarded: true }, { system: true });
+      }
       return ctx;
     } catch (e) {
       // Tables not applied yet (or offline): honest local/PIN fallback.
@@ -10647,10 +10689,22 @@ export default function App() {
     // the stored pending join so it cannot fire after the lock lifts.
     if (inviteHashBlocked()) { await clearPendingJoin(); setCompanyMsg('دعوة الانضمام اتلغت واتمسحت لأن الجهاز مقفول دلوقتي (تسليم مرشح/موظف أو اختبار شغال). اطلب رابط انضمام جديد من مديرك بعد انتهاء القفل.'); return false; }
     setCompanyBusy(true);
+    // v84 join race: the lock/test may start WHILE accept_invite is in
+    // flight. Recheck after the RPC (and again after loading context)
+    // before any setTab, name prefill, or local acceptance.
+    const joinBlockedAfterRpc = async () => {
+      if (!inviteHashBlocked()) return false;
+      await clearPendingJoin();
+      setCompanyMsg('الجهاز اتقفل أثناء تفعيل دعوة الانضمام (تسليم مرشح/موظف أو اختبار بدأ)، فما اتطبقش الانضمام على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل وإدخال رقم المدير، حدّث شاشة «الشركة والاشتراك» أو اطلب رابطاً جديداً من مديرك.');
+      return true;
+    };
     try {
       const res = await supabaseRpc('accept_invite', { p_token: String(token || '').trim() });
+      if (await joinBlockedAfterRpc()) return false;
       await clearPendingJoin();
+      if (inviteHashBlocked()) { setCompanyMsg('الجهاز اتقفل أثناء تفعيل دعوة الانضمام، فما اتطبقش الانضمام على الجهاز ده ولا اتغيرت الشاشة.'); return false; }
       const ctx = await loadCompanyContext();
+      if (await joinBlockedAfterRpc()) return false;
       const role = (res && res.role) || (ctx && ctx.membership && ctx.membership.role) || '';
       const coName = (res && res.company && res.company.name) || (ctx && ctx.company && ctx.company.name) || 'شركتك';
       setCompanyMsg('انضممت إلى «' + coName + '» بدور: ' + (COMPANY_ROLE_LABELS[role] || role) + '. دورك جاي من عضويتك على الخادم، وبيانات شركتك بس هي اللي ظاهرة ليك.');
@@ -10662,8 +10716,10 @@ export default function App() {
       const m = String((e && e.message) || '');
       const map = { 'invite-not-found': 'رابط الدعوة مش صحيح — اطلب رابطاً جديداً من مديرك.', 'invite-used': 'الدعوة دي اتستخدمت قبل كده — كل رابط لمرة واحدة. اطلب رابطاً جديداً.', 'invite-expired': 'الدعوة انتهت صلاحيتها — اطلب رابطاً جديداً من مديرك.', 'invite-revoked': 'المدير ألغى الدعوة دي — تواصل معاه لو محتاج دعوة جديدة.', 'seats-full': 'مقاعد اشتراك الشركة اكتملت — المدير يقدر يطلب زيادة المقاعد من شاشة الاشتراك.' };
       const known = Object.keys(map).find(k => m.includes(k));
+      if (inviteHashBlocked()) { await clearPendingJoin(); return false; } // v84: lock started during RPC — no setTab/local acceptance
       setCompanyMsg(known ? map[known] : 'ما قدرناش نفعّل الدعوة دلوقتي (نت أو الخادم لسه مش مفعّل) — جرّب تاني من شاشة «الشركة والاشتراك».');
       if (known) await clearPendingJoin();
+      if (inviteHashBlocked()) return false;
       setTab('companyAdmin');
       return false;
     } finally { setCompanyBusy(false); }
@@ -10833,7 +10889,7 @@ export default function App() {
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
-      const result = { candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
+      const result = { appVersion: APP_VERSION, candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
       saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); if (handoverRef.current) updateHandover({ done: true, resultId: result.id }); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, pickedAt: null, timeLeft: 0, deadlineAt: null });
     } else {
@@ -12251,7 +12307,7 @@ export default function App() {
                   {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
-                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = done[done.length - 1]; const prevSame = last && isFinitePct(last.overall) ? done.slice(0, -1).filter(h => isFinitePct(h.overall) && normalizePersonName(h.employeeName) === normalizePersonName(last.employeeName)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
+                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = done[done.length - 1]; const prevSame = last && isFinitePct(last.overall) ? done.slice(0, -1).filter(h => isFinitePct(h.overall) && sameEmployeeResults(h, last, teamRoster)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
                   {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف (صفحة واحدة)'}</Text></TouchableOpacity>}
                 </View>
               )}
@@ -12316,7 +12372,7 @@ export default function App() {
                 <Text style={styles.cardTitle}>{readyTest.result.exited ? ' محاولة منتهية بالخروج قبل الانتهاء' : 'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
                 {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/' + (readyTest.result.exitInfo.total || 30) + ' — ' + readyTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.meta}>{'طبيعة القياس: ' + readyTest.result.confidence}</Text>
-                {!readyTest.result.exited && (() => { const prevSame = isFinitePct(readyTest.result.overall) ? readyHistory.filter(h => !h.exited && isFinitePct(h.overall) && h.id !== readyTest.result.id && (h.scoreVersion || 1) === (readyTest.result.scoreVersion || 1) && normalizePersonName(h.employeeName) === normalizePersonName(readyTest.result.employeeName)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + pctText(prevSame.overall) + ' ← بعد: ' + pctText(readyTest.result.overall) + ' (' + (readyTest.result.overall - prevSame.overall >= 0 ? '+' : '') + (readyTest.result.overall - prevSame.overall) + ' نقطة)'}</Text> : null; })()}
+                {!readyTest.result.exited && (() => { const prevSame = isFinitePct(readyTest.result.overall) ? readyHistory.filter(h => !h.exited && isFinitePct(h.overall) && h.id !== readyTest.result.id && (h.scoreVersion || 1) === (readyTest.result.scoreVersion || 1) && sameEmployeeResults(h, readyTest.result, teamRoster)).pop() : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + pctText(prevSame.overall) + ' ← بعد: ' + pctText(readyTest.result.overall) + ' (' + (readyTest.result.overall - prevSame.overall >= 0 ? '+' : '') + (readyTest.result.overall - prevSame.overall) + ' نقطة)'}</Text> : null; })()}
               </View>
               {READY_AXES.map(a => (
                 <View key={a.key} style={styles.card}>
