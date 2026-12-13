@@ -12,6 +12,11 @@ import RawAsyncStorage from '@react-native-async-storage/async-storage';
 // server/AI calls fail closed to local mode.
 const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registration + email code only.
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
+const STANDARD_QUESTION_SECONDS = 45; // Ahmed-approved v80: one standard question time; document task excepted
+// English enters readiness/interview scores ONLY with a documented company
+// requirement the manager enables in the company profile (default off).
+// A toggle without a written documented reason does not count as documented.
+const englishRequiredEffective = (profile) => !!(profile && profile.englishRequired === true && String(profile.englishRequirementNote || '').trim().length >= 3);
 const COMPANY_CREATION_DISABLED_MSG = 'إنشاء الشركات متوقف مؤقتاً بقرار الإدارة حتى اكتمال مراجعة الأمان وعزل الشركات. حسابك وبياناتك الحالية كما هي، ولن يتم إنشاء شركة جديدة الآن.';
 const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
 const AsyncStorage = {
@@ -4668,18 +4673,27 @@ function genReadyQ(axisKey,skillIdx,level,variant,used){
   }
   return { axis:axisKey, axisName:axis.name, skill, lesson:axis.skills[skillIdx%4][1], level, q:frame+q, options:o.options, answer:o.answer, explain:'راجع مهارة «'+skill+'» في الدرس المرتبط، ثم أعد حلها بأرقام مختلفة حتى تثبت الطريقة لا الإجابة.' };
 }
-const READY_SCORE_VERSION=2;
-function readyScore(answers){
-  // Ability estimate (score v2): sequential update per axis, harder questions
-  // move the estimate more. Old got/max % rewarded an early wrong answer by
-  // shrinking the denominator and easing later questions (86% vs 82%).
-  const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0,theta:0};});
-  answers.forEach(x=>{const a=axes[x.axis];if(!a)return;a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}
+const READY_SCORE_VERSION=3; // v80: 45s/question, timeout=unresolved (excluded), english gated; not comparable with v2
+function readyScore(answers,opts){
+  // Ability estimate (score v3): sequential update per axis, harder questions
+  // move the estimate more. Timed-out answers are unresolved: excluded from
+  // the estimate entirely (never counted as wrong, never an accusation).
+  // English is excluded (pct null = unmeasured, not zero) unless a documented
+  // company requirement is enabled; then it is measured and scored normally,
+  // and also reported separately either way when answers exist.
+  const englishRequired=!!(opts&&opts.englishRequired);
+  const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0,theta:0,timeouts:0};});
+  let timeouts=0;
+  (answers||[]).forEach(x=>{const a=axes[x.axis];if(!a)return;
+    if(x.timedOut){a.timeouts++;timeouts++;return;}
+    a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}
     const expected=1/(1+Math.exp(-(a.theta-((x.level||2)-2)*0.9)));
     a.theta+=0.85*((x.correct?1:0)-expected);});
   READY_AXES.forEach(a=>{const ax=axes[a.key];ax.pct=ax.total?Math.max(0,Math.min(100,Math.round(50+23*ax.theta))):null;ax.theta=Math.round(ax.theta*100)/100;}); // unmeasured axis = null, excluded from overall/plan
-  const measuredAxes=READY_AXES.filter(a=>axes[a.key].pct!==null); const overall=measuredAxes.length?Math.round(measuredAxes.reduce((s,a)=>s+axes[a.key].pct,0)/measuredAxes.length):null;
-  return {axes,overall,scoreVersion:READY_SCORE_VERSION};
+  const englishPct=axes.english?axes.english.pct:null;
+  if(!englishRequired&&axes.english)axes.english.pct=null; // gated off: unmeasured in the score, never zero
+  const measuredAxes=READY_AXES.filter(a=>axes[a.key].pct!==null); const overall=measuredAxes.length?Math.round(measuredAxes.reduce((sum,a)=>sum+axes[a.key].pct,0)/measuredAxes.length):null;
+  return {axes,overall,scoreVersion:READY_SCORE_VERSION,englishRequired,englishPct,timeouts};
 }
 const normalizePersonName=x=>String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
 const readyPlanKeys=result=>result&&result.sortedKeys?result.sortedKeys.filter(k=>result.axes[k]&&result.axes[k].pct!==null&&result.axes[k].pct<75&&result.axes[k].total>=3).slice(0,4):[]; // plan needs minimum evidence per axis
@@ -4805,13 +4819,14 @@ const heatCell = (pct) => pct === null || pct === undefined
   : pct >= 60 ? { bg: '#d9f99d', fg: '#365314' }
   : pct >= 45 ? { bg: '#fde68a', fg: '#78350f' }
   : { bg: '#fecaca', fg: '#7f1d1d' };
-function teamHeatmap(roster, history) {
+function teamHeatmap(roster, history, opts) {
+  const englishRequired=!!(opts&&opts.englishRequired); // gated off: english cell/average/gap = unmeasured (null), never zero
   const employees = Array.isArray(roster) ? roster : [];
   const groupedResults = teamResultsIndex(employees, history);
   const rows = employees.map((emp, idx) => {
     const st = teamEmployeeStatus(emp, history, null, groupedResults[idx]);
     const cells = {};
-    READY_AXES.forEach(a => { cells[a.key] = st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null; });
+    READY_AXES.forEach(a => { cells[a.key] = (!englishRequired && a.key === 'english') ? null : (st.last && st.last.axes && st.last.axes[a.key] ? st.last.axes[a.key].pct : null); });
     return { emp, status: st, cells };
   });
   const axisSums = {}, axisCounts = {}, gapEmployees = {};
@@ -4840,6 +4855,37 @@ function teamHeatmap(roster, history) {
     employees: gapEmployees[a.key],
   })).filter(g => g.employees.length > 0);
   return { rows, measuredCount, axisAverages, weakestAxis, gapGroups };
+}
+
+// ---- بطاقة قرار المدير (قاعدة التصميم البسيطة المعتمدة 2026-12-14) ----
+// Decision first, details on tap, plain manager language, no claim stronger
+// than calibration. Placement lines come only from measured data: the tested
+// role / measured axes. No department is invented; unmeasured = no judgement.
+const axisStateLabel = (pct) => pct === null || pct === undefined ? 'غير مقاس' : pct >= 75 ? 'قوي' : pct >= 60 ? 'يحتاج تطوير' : 'فجوة واضحة';
+function expDecisionCard(result) {
+  if (!result) return null;
+  const role = result.roleName || 'الدور المعلن';
+  const verify = (result.verify || []).slice(0, 3);
+  if (result.exited) return { title: 'لا تسكين من هذه المحاولة', work: 'المحاولة انتهت بالخروج قبل الانتهاء، فلا نتيجة معتمدة منها.', supervision: 'إعادة التقييم باعتماد مسؤول التوظيف فقط، والسجل محفوظ للمراجعة.', notYet: 'لا يُعتمد على أي درجة جزئية من محاولة غير مكتملة.' };
+  if (result.decision === 'accept') return { title: 'يشتغل في: ' + role, work: 'مناسب مبدئياً للدور المعلن بمستوى خبرته المعلنة (' + (result.claimedLabel || '') + ') — اعتماد المدير مطلوب.', supervision: 'متابعة أداء بعد التعيين والتحقق البشري والمستندات قبل الاعتماد النهائي.', notYet: verify.length ? 'لا يُترك وحده في: ' + verify.join('، ') + ' حتى يتحقق المدير منها عملياً.' : 'لا ممنوعات مقاسة في هذا القياس؛ المهام الحساسة باعتماد المدير كالمعتاد.' };
+  if (result.decision === 'conditional') return { title: 'يشتغل بمستوى أقل وبإشراف', work: 'يُعامل فقط بالمستوى المُقاس (' + (result.estimatedLabel || '—') + ') أو دور أدنى من ' + role + '، لا بالخبرة المعلنة.', supervision: 'تدريب محدد على الفجوات ثم قياس متابعة شرط الاعتماد المستقل.', notYet: verify.length ? 'ممنوع وحده حالياً في: ' + verify.join('، ') + '.' : 'ممنوع الاعتماد المستقل في مهام الدور المعلن قبل قياس المتابعة.' };
+  if (result.decision === 'insufficient') return { title: 'لا قرار بعد — الدليل ناقص', work: 'لا تسكين من هذا القياس: سنوات الخبرة غير مذكورة أو أسئلة النواة أقل من الحد الأدنى.', supervision: 'أكمل البيانات وأعد القياس قبل أي قرار.', notYet: 'ممنوع بناء قبول أو رفض على هذا القياس وحده.' };
+  return { title: 'لا تسكين حالياً', work: 'غير مناسب حالياً للدور المعلن (' + role + ') ولا لمستوى أدنى بناءً على هذا القياس وحده.', supervision: 'قرار المدير نهائي؛ إعادة التقييم باعتماده فقط بعد فترة تطوير موثقة.', notYet: verify.length ? 'أبرز ما يحتاج تطويراً قبل أي إعادة: ' + verify.join('، ') + '.' : 'لا اعتماد من هذه الجلسة.' };
+}
+function axesDecisionCard(result, axesDef, kindLabel) {
+  if (!result || !result.axes) return null;
+  const names = (pred) => axesDef.filter(a => result.axes[a.key] && pred(result.axes[a.key].pct)).map(a => a.name);
+  const strong = names(p => p !== null && p !== undefined && p >= 75);
+  const mid = names(p => p !== null && p !== undefined && p >= 60 && p < 75);
+  const weak = names(p => p !== null && p !== undefined && p < 60);
+  const unmeasured = names(p => p === null || p === undefined);
+  if (result.exited) return { title: 'لا حكم من محاولة غير مكتملة', work: 'المحاولة انتهت بالخروج قبل الانتهاء.', supervision: 'إعادة القياس باعتماد مسؤول التوظيف فقط.', notYet: 'لا خطة ولا درجة من محاولة غير مكتملة.' };
+  return {
+    title: result.overall === null || result.overall === undefined ? 'غير مقاس — لا حكم' : kindLabel + ': ' + result.overall + '% (تشخيصي)',
+    work: strong.length ? 'يشتغل بثقة في: ' + strong.join('، ') + '.' : 'لا محور قوي مقاس بعد — يبدأ بمهام تحت مراجعة.',
+    supervision: mid.length ? 'بإشراف ومراجعة في: ' + mid.join('، ') + '.' : 'لا محور في منطقة الإشراف المتوسطة في هذا القياس.',
+    notYet: (weak.length ? 'لا يُترك وحده في: ' + weak.join('، ') + ' حتى خطة التطوير وقياس المتابعة.' : 'لا فجوة واضحة مقاسة.') + (unmeasured.length ? ' وغير مقاس (لا حكم عليه): ' + unmeasured.join('، ') + '.' : ''),
+  };
 }
 // TEAM_HELPERS_END
 
@@ -5661,13 +5707,17 @@ function genIntQ(axisKey,level,used){
  const ax=INT_AXES.find(a=>a.key===axisKey);
  return {axis:axisKey,axisName:ax.name,skill:x[2],level:x[1],q:x[3],options:o.options,answer:o.answer,model:x[8]};
 }
-function intScore(answers){
- const axes={}; INT_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0};});
- answers.forEach(x=>{const a=axes[x.axis];a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}});
+function intScore(answers,opts){
+ const englishRequired=!!(opts&&opts.englishRequired);
+ const axes={}; INT_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,got:0,max:0,correct:0,total:0,timeouts:0};});
+ let timeouts=0;
+ (answers||[]).forEach(x=>{const a=axes[x.axis];if(!a)return;if(x.timedOut){a.timeouts++;timeouts++;return;}a.max+=x.level;a.total++;if(x.correct){a.got+=x.level;a.correct++;}});
  INT_AXES.forEach(a=>{axes[a.key].pct=axes[a.key].max?Math.round(axes[a.key].got/axes[a.key].max*100):null;}); // unmeasured axis = null, never 0%
+ const englishPct=axes.english?axes.english.pct:null;
+ if(!englishRequired&&axes.english)axes.english.pct=null; // gated off: separate/unmeasured, not zero
  const measured=INT_AXES.filter(a=>axes[a.key].pct!==null);
  const overall=measured.length?Math.round(measured.reduce((sum,a)=>sum+axes[a.key].pct,0)/measured.length):null;
- return {axes,overall};
+ return {axes,overall,englishRequired,englishPct,timeouts,scoreVersion:2};
 }
 
 // ===== اختبار التحقق من خبرة الدور (مؤقّت، تحت ضغط) =====
@@ -5851,36 +5901,36 @@ function expPractical(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const 
   const A=ctx.cash, B=Math.max(2000,Math.round(ctx.cash*0.04/1000)*1000), C=Math.round(ctx.pay*0.25/1000)*1000;
   if(roleKey==='fin'){
     const adj=A-B; const o=rOpts(rMoney(adj),[rMoney(adj-C),rMoney(A),rMoney(adj+B)]);
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: بضاعة مرفوضة وتسوية بنك',q:' محاكاة مهمة عمل بمستندات (جزء 1 من 2 — تسوية بنك): رصيد الدفاتر المعلن '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: بضاعة مرفوضة وتسوية بنك',q:' محاكاة مهمة عمل بمستندات (جزء 1 من 2 — تسوية بنك): رصيد الدفاتر المعلن '+rMoney(A)+'، عمولات بنكية غير مسجلة '+rMoney(B)+'، وشيكات معلقة '+rMoney(C)+'. كم رصيد الدفاتر المعدل؟',options:o.options,answer:o.answer,why:'الدفاتر المعدلة = الرصيد ناقص العمولات غير المسجلة = '+rMoney(adj)+'، والشيكات المعلقة تخص جهة البنك.',kind:'practical',timeLimit:45};
   }
   if(roleKey==='cost'){
     const units=Math.round(ctx.units*0.05), diff=ctx.unitCost; const val=units*diff; const o=rOpts(rMoney(val),rCloseMoney(val));
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: عجز مخزون',q:'محاكاة مهمة عمل بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+cur+'. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: عجز مخزون',q:'محاكاة مهمة عمل بوقت: في نفس الشركة (مخزونها '+rMoney(ctx.inv)+') العجز المؤكد '+units+' وحدة (5% من وحدات المخزون)، تكلفة الوحدة '+diff+cur+'. قيمة العجز؟',options:o.options,answer:o.answer,why:units+'×'+diff+' = '+rMoney(val)+'.',kind:'practical',timeLimit:45};
   }
   if(roleKey==='acctMgr'){
     const rev=ctx.sales, err=Math.round(ctx.sales*0.06/1000)*1000; const pct=Math.round(err/rev*1000)/10; const o=rOpts(pct+'%',[(Math.round((pct+1.5)*10)/10)+'%',(Math.max(0.5,Math.round((pct-1.5)*10)/10))+'%',(Math.round((pct+3)*10)/10)+'%']);
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: جوهرية خطأ',q:'محاكاة مهمة عمل بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: جوهرية خطأ',q:'محاكاة مهمة عمل بوقت: إيرادات شهر '+rMoney(rev)+' وخطأ مكتشف '+rMoney(err)+'. نسبة الخطأ للإيرادات؟',options:o.options,answer:o.answer,why:'النسبة = الخطأ على الإيرادات = '+pct+'%، وتُقيّم الجوهرية كمياً ونوعياً.',kind:'practical',timeLimit:45};
   }
   const cash=ctx.cash, burn=ctx.burn; const weeks=Math.round(cash/burn*4.33*10)/10; const o=rOpts(weeks+' أسبوعاً تقريباً',[(Math.round((weeks+1)*10)/10)+' أسبوعاً تقريباً',(Math.max(1,Math.round((weeks-1)*10)/10))+' أسبوعاً تقريباً',(Math.round((weeks+2)*10)/10)+' أسبوعاً تقريباً']);
-  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: مدى السيولة',q:'محاكاة مهمة عمل بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: مدى السيولة',q:'محاكاة مهمة عمل بوقت: كاش متاح '+rMoney(cash)+' وصافي حرق شهري '+rMoney(burn)+'. كم أسبوعاً يكفي الكاش تقريباً؟',options:o.options,answer:o.answer,why:'أشهر الكفاية = الكاش على الحرق، وتحوّل لأسابيع بضربها في 4.33 = '+weeks+' أسبوعاً.',kind:'practical',timeLimit:45};
 }
 function expPractical2(roleKey,ctx,country){ roleKey=expBaseRole(roleKey); const eg=country==='مصر'; const sa=country==='السعودية'; const cur=eg?' جنيه':sa?' ريال':' وحدة نقدية'; const rMoney=n=>Math.round(n).toLocaleString('en-US')+cur; const rCloseMoney=n=>rClose(n).map(rMoney); const vatRate=eg?0.14:sa?0.15:0.10; // third country: stated hypothetical rate in the question, never Saudi law by default
   ctx=ctx||expCtx();
   const A=Math.round(ctx.sales*0.1/1000)*1000, B=Math.round(ctx.inv*0.4/1000)*1000;
   if(roleKey==='fin'){
     const net=Math.round(A/(1+vatRate)), vat=A-net; const o=rOpts(rMoney(vat),[rMoney(Math.round(A*vatRate)),rMoney(Math.round(vat*0.92)),rMoney(Math.round(vat*1.08))]);
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: فاتورة وبضاعة مرفوضة',q:' محاكاة مهمة عمل بمستندات (جزء 2 من 2): فاتورة مورد شاملة ضريبة قيمة مضافة بنسبة '+(vatRate*100)+'% وإجماليها '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: فاتورة وبضاعة مرفوضة',q:' محاكاة مهمة عمل بمستندات (جزء 2 من 2): فاتورة مورد شاملة ضريبة قيمة مضافة بنسبة '+(vatRate*100)+'% وإجماليها '+rMoney(A)+' (10% من مبيعات الشهر). قيمة الضريبة داخلها؟',options:o.options,answer:o.answer,why:'الصافي = الإجمالي على '+(1+vatRate)+'، والضريبة هي الفرق = '+rMoney(vat)+'.',kind:'practical',timeLimit:45};
   }
   if(roleKey==='cost'){
     const open=ctx.inv, buy=Math.round(ctx.sales*0.55/1000)*1000, close=Math.round(ctx.inv*0.9/1000)*1000; const cogs=open+buy-close; const o=rOpts(rMoney(cogs),rCloseMoney(cogs));
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تكلفة بضاعة',q:'محاكاة مهمة عمل بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تكلفة بضاعة',q:'محاكاة مهمة عمل بوقت: مخزون أول (نفس مخزون الشركة المعلن) '+rMoney(open)+' ومشتريات '+rMoney(buy)+' ومخزون آخر '+rMoney(close)+'. تكلفة البضاعة المباعة؟',options:o.options,answer:o.answer,why:'أول + مشتريات - آخر = '+rMoney(cogs)+'.',kind:'practical',timeLimit:45};
   }
   if(roleKey==='acctMgr'){
     const total=ctx.sales, done=Math.round(ctx.sales*0.72/1000)*1000; const pct=Math.round(done/total*100); const o=rOpts(pct+'%',rClosePct(pct));
-    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تقدم الإقفال',q:'محاكاة مهمة عمل بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:90};
+    return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: تقدم الإقفال',q:'محاكاة مهمة عمل بوقت: مهام إقفال قيمتها التشغيلية '+rMoney(total)+' أُنجز منها '+rMoney(done)+'. نسبة الإنجاز؟',options:o.options,answer:o.answer,why:'المنجز على الإجمالي = '+pct+'%.',kind:'practical',timeLimit:45};
   }
   const rec=ctx.rec, sales=ctx.sales; const dso=Math.round(rec/sales*30); const o=rOpts(dso+' يوماً تقريباً',[(dso+3)+' يوماً تقريباً',Math.max(5,dso-3)+' يوماً تقريباً',(dso+6)+' يوماً تقريباً']);
-  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: أيام التحصيل',q:'محاكاة مهمة عمل بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:90};
+  return {practicalTask:true,topic:'محاكاة مهمة عمل بمستندات: أيام التحصيل',q:'محاكاة مهمة عمل بوقت: ذمم مدينة (نفس ذمم الشركة المعلنة) '+rMoney(rec)+' ومبيعات شهر آجلة '+rMoney(sales)+'. أيام التحصيل التقريبية؟',options:o.options,answer:o.answer,why:'الذمم على مبيعات الشهر × 30 = '+dso+' يوماً تقريباً.',kind:'practical',timeLimit:45};
 }
 
 // ===== ضوابط الخبراء: المحاور الأساسية الإلزامية 60% + قطاع 20% + معايير مدير (حد أقصى 3) 20% =====
@@ -5999,7 +6049,7 @@ function expSystemQuestion(system,kind,timeLimit,band,variant){
       :['نظام '+label+': أثر مساعد','فاتورة مورد سُجلت في '+label+' ولم تصل بضاعتها بعد. أخطر أثر لاعتمادها للدفع الآن؟','التزام ودفع بلا استلام، وربما ضريبة مدخلات قبل استيفاء المستند','لا أثر ما دام المورد معروفاً وستصل البضاعة قبل استحقاق الفاتورة','يرتفع المخزون تلقائياً بمجرد تسجيل الفاتورة في كل الأنظمة قبل وصولها','تنخفض الذمم الدائنة عند تسجيل الفاتورة لا سدادها فيقل الالتزام الظاهر','المطابقة الثلاثية تسبق اعتماد الدفع في أي نظام.'];
   }
   const o=rOpts(t[2],[t[3],t[4],t[5]]);
-  return {topic:t[0]+' (معيار مدير مقفل)',q:t[1],options:o.options,answer:o.answer,why:t[6],kind:kind||'criteria',timeLimit:timeLimit||40,criteriaSystem:system,bucket:'criteria',band:band||5,genBand:band||5};
+  return {topic:t[0]+' (معيار مدير مقفل)',q:t[1],options:o.options,answer:o.answer,why:t[6],kind:kind||'criteria',timeLimit:timeLimit||45,criteriaSystem:system,bucket:'criteria',band:band||5,genBand:band||5};
 }
 function expTopicQuestion(item,band,roleKey,profile,used,crit){ roleKey=expBaseRole(roleKey);
   const topic=EXP_CRITERIA_TOPICS.find(t=>t.key===item.value);
@@ -6031,15 +6081,15 @@ function expCriteriaQuestion(item,band,variant,roleKey,profile,used,crit){
 function expConsistency(profile){
   const crit=expCriteria(profile);
   const chosenSystem=crit.systems.includes(profile.erp)?profile.erp:crit.systems[0];
-  const q1=chosenSystem?expSystemQuestion(chosenSystem,'consistency',40):(()=>{const o=rOpts('أطابق المستندات والتسويات وأوثق الاستثناءات قبل اعتماد أي رقم',['أعتمد الرقم الأقرب لما أتوقعه وأسوّي الفرق بقيد تقديري يُراجع لاحقاً','أرحّل الفرق للفترة التالية وأتابعه ضمن تسوياتها دون إيقاف الإقفال','أعدّل نسخة المستند المحفوظة لدينا لتطابق الدفاتر وأطلب تأكيد المصدر']);return {topic:'اتساق منهج العمل',q:'عند اختلاف مستند خارجي عن الدفاتر قبل الإقفال، منهجك العملي؟',options:o.options,answer:o.answer,why:'المطابقة والتوثيق قبل الاعتماد بصمة ممارسة حقيقية.',kind:'consistency',timeLimit:40};})();
+  const q1=chosenSystem?expSystemQuestion(chosenSystem,'consistency',45):(()=>{const o=rOpts('أطابق المستندات والتسويات وأوثق الاستثناءات قبل اعتماد أي رقم',['أعتمد الرقم الأقرب لما أتوقعه وأسوّي الفرق بقيد تقديري يُراجع لاحقاً','أرحّل الفرق للفترة التالية وأتابعه ضمن تسوياتها دون إيقاف الإقفال','أعدّل نسخة المستند المحفوظة لدينا لتطابق الدفاتر وأطلب تأكيد المصدر']);return {topic:'اتساق منهج العمل',q:'عند اختلاف مستند خارجي عن الدفاتر قبل الإقفال، منهجك العملي؟',options:o.options,answer:o.answer,why:'المطابقة والتوثيق قبل الاعتماد بصمة ممارسة حقيقية.',kind:'consistency',timeLimit:45};})();
   let q2;
   if(profile.team && profile.team!=='لا فريق'){
     const o=rOpts('أوزع الإقفال حسب المخاطرة وأراجع الحرجة بنفسي مع مواعيد وسيطة واضحة',['أتولى كل مهام الإقفال بنفسي وأوزع على الفريق الأعمال الروتينية فقط','أوزع المهام بالتساوي وأترك الفريق دون متابعة حتى موعد التسليم','ألغي مراجعة التسويات الحرجة هذه المرة لتوفير الوقت واللحاق بالموعد']);
-    q2={topic:'اتساق حجم الفريق',q:'ذكرت أن فريقك '+profile.team+'. عند إقفال مضغوط، توزيع العمل السليم؟',options:o.options,answer:o.answer,why:'حجم الفريق المعلن يجب أن يظهر في أسلوب التوزيع والمراجعة.',kind:'consistency',timeLimit:40};
+    q2={topic:'اتساق حجم الفريق',q:'ذكرت أن فريقك '+profile.team+'. عند إقفال مضغوط، توزيع العمل السليم؟',options:o.options,answer:o.answer,why:'حجم الفريق المعلن يجب أن يظهر في أسلوب التوزيع والمراجعة.',kind:'consistency',timeLimit:45};
   } else {
     const o=rOpts('أرتب الأولويات حسب المخاطرة وأوثق ما سيتأخر وأصعّده مبكراً',['أبدأ بالمهام السهلة أولاً لتقليل البنود المفتوحة ثم أعالج الثقيلة أخيراً','أواصل دون إبلاغ المدير بالتأخير المتوقع حتى يتضح حجمه عند الموعد','أرحّل القيود دون مراجعة أخيرة اعتماداً على مراجعتي أثناء الإعداد']);
-    q2=profile.size?{topic:'اتساق حجم الشركة',q:'ذكرت حجم شركة '+profile.size+' وخبرة '+profile.years+'. عند ضغط إقفال، أولويتك؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40}
-      :{topic:'اتساق منهج العمل',q:'عند ضغط إقفال وتعدد مهام مستحقة في نفس الوقت، أولويتك العملية؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:40}; // no size/team claim invented
+    q2=profile.size?{topic:'اتساق حجم الشركة',q:'ذكرت حجم شركة '+profile.size+' وخبرة '+profile.years+'. عند ضغط إقفال، أولويتك؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:45}
+      :{topic:'اتساق منهج العمل',q:'عند ضغط إقفال وتعدد مهام مستحقة في نفس الوقت، أولويتك العملية؟',options:o.options,answer:o.answer,why:'إدارة المخاطرة والتصعيد المبكر بصمة ممارسة.',kind:'consistency',timeLimit:45}; // no size/team claim invented
   }
   return [q1,q2];
 }
@@ -6967,6 +7017,7 @@ function buildExpQuestions(roleKey,profile){
       seen.add(expQuestionSignature(out)); usedText.add(out.q);
       return out;
     });
+    qs=qs.map(q=>(q.bucket==='doc'||q.kind==='document')?q:{...q,timeLimit:STANDARD_QUESTION_SECONDS}); // v80: standard 45s, document task excepted
     qs=expBalanceAnswerPositions(expOrderForm(qs));
     const formFingerprint=expFormFingerprint(seed,qs);
     qs.forEach(q=>{q.sessionSeed=seed;q.formFingerprint=formFingerprint;});
@@ -7051,15 +7102,15 @@ function buildExpQuestionsInner(roleKey,profile){
   const tagCore=q=>({...q,bucket:'core'});
   const parallel=EXP_PARALLEL[expBaseRole(roleKey)]||{chains:[],traps:[]};
   const pickedChains=rShuf(bank.chains.concat(parallel.chains)).slice(0,2);
-  const chainA=pickedChains[0].map((t,i)=>tagCore(expMk(t,'chain',50,'A',i+1)));
-  const chainB=pickedChains[1].map((t,i)=>tagCore(expMk(t,'chain',50,'B',i+1)));
+  const chainA=pickedChains[0].map((t,i)=>tagCore(expMk(t,'chain',45,'A',i+1)));
+  const chainB=pickedChains[1].map((t,i)=>tagCore(expMk(t,'chain',45,'B',i+1)));
   const scenPool=rShuf(bank.singles.map(t=>expMk(t,'scenario',45)).concat(EXP_ACCOUNTANT.filter(x=>x.role===expBaseRole(roleKey)).map(x=>{const q=expMk(x.t,'scenario',45);q.genBand=x.band;return q;})).concat(expGenQuestions(roleKey,profile,120,'scenario',45)));
   const sectorActs=companyActivities(profile&&profile.company);
   const sectorKey=sectorActs.length?sectorActs[0].sector:null;
   const sectorQs=sectorActs.length?expSectorQuestionsDistributed(profile):[];
   const singles=(sectorQs.length===4?sectorQs:[3,5,3,10].map(b=>{const i=scenPool.findIndex(q=>q.genBand===b||(!q.genBand&&b!==10));return i>=0?scenPool.splice(i,1)[0]:scenPool.shift();}))
     .map((q,i)=>({...q,bucket:q.bucket||'sector',sectorTopic:q.sectorBankMissing?false:true,sector:q.sectorBankMissing?null:(q.sector||sectorKey||null),activity:q.activity||null,band:q.genBand||q.band||[3,5,3,10][i],genBand:q.genBand||[3,5,3,10][i]}));
-  const traps=rShuf(bank.traps.concat(parallel.traps)).slice(0,2).map(t=>tagCore(expMk(t,'trap',35)));
+  const traps=rShuf(bank.traps.concat(parallel.traps)).slice(0,2).map(t=>tagCore(expMk(t,'trap',45)));
   const practical=[tagCore(expPractical(roleKey,ctx,profile&&profile.country)),tagCore(expPractical2(roleKey,ctx,profile&&profile.country))];
   // Criteria slots preserve calibrated bands [1,1,5,5] so total bands stay 4/5/8/3.
   const slotBands=[1,1,5,5];
@@ -7078,7 +7129,7 @@ function buildExpQuestionsInner(roleKey,profile){
   } else {
     // No manager criteria: the 20% returns to mandatory core (lower role +
     // consistency), so the test never gets easier by choosing nothing.
-    const lower=rShuf(bank.lower.map(t=>expMk(t,'lower',40)).concat(expGenQuestions(roleKey,profile,12,'lower',40).filter(q=>q.genBand===1))).slice(0,2);
+    const lower=rShuf(bank.lower.map(t=>expMk(t,'lower',45)).concat(expGenQuestions(roleKey,profile,12,'lower',45).filter(q=>q.genBand===1))).slice(0,2);
     const cons=expConsistency({...profile,criteriaSystems:[],criteriaTopics:[]});
     criteriaQs=[lower[0],lower[1],cons[0],cons[1]].map((q,i)=>({...q,bucket:'core',band:[1,3,5,10][i],genBand:[1,3,5,10][i]}));
   }
@@ -7797,12 +7848,12 @@ function makeExitedExpResult(o){
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
 function makeExitedReadyResult(o){
-  const answers=o.answers||[]; const sc=readyScore(answers);
-  const weak=answers.filter(x=>!x.correct);
+  const answers=o.answers||[]; const sc=readyScore(answers,{englishRequired:!!o.englishRequired});
+  const weak=answers.filter(x=>!x.correct&&!x.timedOut);
   const sortedAxes=READY_AXES.slice().sort((a,b)=>(sc.axes[a.key].pct===null?101:sc.axes[a.key].pct)-(sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:36,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
+  const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString(),partialOverall:sc.overall};
   return {id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:0,axes:sc.axes,weak,sortedKeys:sortedAxes.map(a=>a.key),
-    confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من 36 ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
+    confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
 
@@ -8261,6 +8312,8 @@ export default function App() {
   const [intHistory, setIntHistory] = useState([]);
   const [expTest, setExpTest] = useState(null);
   const expAnswerLock = useRef(null);
+  const readyAnswerLock = useRef(null);
+  const intAnswerLock = useRef(null);
   const testExitLock = useRef(null);
   const [expHistory, setExpHistory] = useState([]);
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
@@ -8278,12 +8331,14 @@ export default function App() {
   const [expDrop, setExpDrop] = useState(null);
   const [expCountrySearch, setExpCountrySearch] = useState('');
   const [expProfile, setExpProfile] = useState({ country: '', years: '', size: '', erp: '', team: '', criteriaSystems: null, criteriaTopics: [], docTask: false }); // country/years/ERP/size/team never invented
-  const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
+  const [companyProfile, setCompanyProfile] = useState({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' });
   const [companyDrop, setCompanyDrop] = useState(null);
   const [companyReady, setCompanyReady] = useState(false);
   const [showMoreHome, setShowMoreHome] = useState(false);
   const [showMoreMeasure, setShowMoreMeasure] = useState(false);
   const [showExpAdvanced, setShowExpAdvanced] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState({}); // v80 simple design: details folded until tapped
+  const toggleDetails = (k) => setDetailsOpen(prev => ({ ...prev, [k]: !prev[k] }));
   const [customSystem, setCustomSystem] = useState('');
   const saveCompanyProfile = (patch) => { const next = { ...companyProfile, ...patch }; setCompanyProfile(next); AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(next)); };
   const [jobSearch, setJobSearch] = useState('محاسب');
@@ -8353,7 +8408,7 @@ export default function App() {
       await AsyncStorage.multiRemove(USER_DATA_KEYS.concat([SYNC_META_KEY]));
       setDone({}); setFavs({}); setMistakes([]); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
       setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null); setTeamRoster([]); setTeamResults([]);
-      setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' });
+      setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' });
       setManagerUnlocked(false); setCandidateCvMode(false); setExpTest(null); setReadyTest(null); try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
       await AsyncStorage.setItem(DATA_OWNER_KEY, uid);
       return true;
@@ -8399,7 +8454,7 @@ export default function App() {
             const cv = await AsyncStorage.getItem('mohasabaCompanyProfile');
             const cp = cv ? JSON.parse(cv) : null;
             if (!cp || !companyActivities(cp).length) {
-              const seed = { name: 'محاسبك — تطوير', industry: 'تجزئة وفروع ومحلات', sector: 'retail', activities: [{ industry: 'تجزئة وفروع ومحلات', sector: 'retail' }], onboarded: true, size: '51–200 موظف', erp: 'Odoo', systems: ['Odoo'], branches: '6–10 فروع' };
+              const seed = { name: 'محاسبك — تطوير', industry: 'تجزئة وفروع ومحلات', sector: 'retail', activities: [{ industry: 'تجزئة وفروع ومحلات', sector: 'retail' }], onboarded: true, size: '51–200 موظف', erp: 'Odoo', systems: ['Odoo'], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' };
               await AsyncStorage.setItem('mohasabaCompanyProfile', JSON.stringify(seed));
               setCompanyProfile(seed);
             }
@@ -8484,7 +8539,7 @@ export default function App() {
       let active = null; try { active = JSON.parse(av); } catch (e) {}
       if (active && active.kind === 'exp') {
         const restoredCandidateMode = active.candidateMode !== false; // missing flag = candidate, fail-closed
-        const result = makeExitedExpResult({ candidateMode: restoredCandidateMode, candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        const result = makeExitedExpResult({ candidateMode: restoredCandidateMode, candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, total: active.total || 30, englishRequired: !!active.englishRequired, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         expHist = expHist.concat([result]).slice(-50);
         AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(expHist));
         setCandidateCvMode(restoredCandidateMode); setManagerUnlocked(false); // lock first: refresh shows thank-you/lock, never the exit result
@@ -8727,7 +8782,7 @@ export default function App() {
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
-        setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
+        setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
         setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
@@ -9341,7 +9396,7 @@ export default function App() {
       { text: 'احذف من القائمة', style: 'destructive', onPress: () => { saveTeamRoster(teamRoster.filter(e => e.id !== emp.id)); setTeamMsg('اتشال ' + emp.name + ' من القائمة.'); } },
     ]);
   };
-  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nمديرك دعاك لقياس كفاءة فردي (36 سؤالاً على 6 محاور) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده وسجّل حسابك، وهيفتح القياس باسمك مباشرة:\n' + buildInviteLink(emp) + '\nكود الدعوة: ' + emp.inviteCode + '\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
+  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nمديرك دعاك لقياس كفاءة فردي (' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + '، 45 ثانية للسؤال) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده وسجّل حسابك، وهيفتح القياس باسمك مباشرة:\n' + buildInviteLink(emp) + '\nكود الدعوة: ' + emp.inviteCode + '\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
   const copyInvite = async (emp) => {
     patchTeamEmployee(e => e.id === emp.id, { invitedAt: new Date().toISOString() });
     const link = buildInviteLink(emp);
@@ -9378,7 +9433,7 @@ export default function App() {
   const recordTeamResult = (result) => {
     const axesPct = {};
     READY_AXES.forEach(a => { axesPct[a.key] = result.axes && result.axes[a.key] ? result.axes[a.key].pct : null; });
-    const summary = { resultId: result.id, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, exited: !!result.exited };
+    const summary = { resultId: result.id, employeeId: result.employeeId || null, inviteCode: result.inviteCode || null, employeeName: result.employeeName, date: result.date, completedAt: result.completedAt || null, overall: result.overall, axes: axesPct, scoreVersion: result.scoreVersion || 1, englishRequired: !!result.englishRequired, englishPct: result.englishPct !== undefined ? result.englishPct : null, timeouts: result.timeouts || 0, exited: !!result.exited };
     setTeamResults(prev => {
       const next = prev.filter(r => r.resultId !== result.id).concat([summary]).slice(-200);
       AsyncStorage.setItem('mohasabaTeamResults', JSON.stringify(next));
@@ -9400,25 +9455,27 @@ export default function App() {
     const blockedExit = readyHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && ((identity.employeeId && h.employeeId === identity.employeeId) || (identity.inviteCode && h.inviteCode === identity.inviteCode) || normalizePersonName(h.employeeName) === normalizePersonName(employeeName)));
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     confirmTestLock(() => {
+      const englishRequired = englishRequiredEffective(companyProfile); // default off: english axis not asked, not scored
+      const activeAxes = READY_AXES.filter(a => englishRequired || a.key !== 'english');
       const levels = {}; READY_AXES.forEach(a => levels[a.key] = 2);
       // Balanced blueprint: every skill once in rounds 1-4, two random skills
       // repeated in rounds 5-6; axis order shuffled each round so employees
       // do not all receive the identical sequence to share.
-      const skillOrders = {}; READY_AXES.forEach(a => { const first = rShuf([0, 1, 2, 3]); skillOrders[a.key] = first.concat(rShuf(first).slice(0, 2)); });
+      const skillOrders = {}; activeAxes.forEach(a => { const first = rShuf([0, 1, 2, 3]); skillOrders[a.key] = first.concat(rShuf(first).slice(0, 2)); });
       const order = [];
-      for (let round = 0; round < 6; round++) rShuf(READY_AXES).forEach(a => order.push({ axis: a.key, skillIdx: skillOrders[a.key][round], variant: round }));
+      for (let round = 0; round < 6; round++) rShuf(activeAxes).forEach(a => order.push({ axis: a.key, skillIdx: skillOrders[a.key][round], variant: round }));
       testExitLock.current = null;
       const startedAt = Date.now();
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName, ...identity, startedAt, idx: 0, answers: [] }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired }));
       if (identity.employeeId || identity.inviteCode) patchTeamEmployee(e => (identity.employeeId && e.id === identity.employeeId) || (identity.inviteCode && e.inviteCode === identity.inviteCode), { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() });
-      setReadyTest({ employeeName, ...identity, startedAt, idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), done: false, result: null });
+      setReadyTest({ employeeName, ...identity, startedAt, englishRequired, idx: 0, order, levels, answers: [], picked: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
       setTab('ready');
     });
   };
   const failReadyExit = (reason) => {
     if (!readyTest || readyTest.done || testExitLock.current) return;
     testExitLock.current = 'ready:' + Date.now();
-    const result = makeExitedReadyResult({ employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, reason });
+    const result = makeExitedReadyResult({ employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, total: readyTest.order ? readyTest.order.length : 30, englishRequired: !!readyTest.englishRequired, reason });
     const hist = readyHistory.concat([result]).slice(-100);
     setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
     recordTeamResult(result);
@@ -9426,31 +9483,54 @@ export default function App() {
     setReadyTest({ ...readyTest, done: true, result, picked: null });
     setTab('ready');
   };
-  const answerReady = () => {
-    if (!readyTest || readyTest.picked === null) return;
+  const answerReady = (timedOut) => {
+    if (!readyTest || readyTest.done || !readyTest.current) return;
+    const now = Date.now();
+    const isTimeout = !!timedOut || (readyTest.deadlineAt && now >= readyTest.deadlineAt);
+    if (!isTimeout && readyTest.picked === null) return;
+    const lockKey = readyTest.startedAt + ':' + readyTest.idx + ':' + readyTest.deadlineAt;
+    if (readyAnswerLock.current === lockKey) return;
+    readyAnswerLock.current = lockKey;
     const cur = readyTest.current;
-    const correct = readyTest.picked === cur.answer;
-    const answers = readyTest.answers.concat([{ axis: cur.axis, skill: cur.skill, lesson: cur.lesson, level: cur.level, correct, q: cur.q, explain: cur.explain }]);
+    // A selection made before the deadline counts; no selection at expiry is
+    // unresolved/unanswered: excluded from the score, never an accusation.
+    const unresolved = isTimeout && readyTest.picked === null;
+    const correct = !unresolved && readyTest.picked === cur.answer;
+    const answers = readyTest.answers.concat([{ axis: cur.axis, skill: cur.skill, lesson: cur.lesson, level: cur.level, correct, timedOut: unresolved, timeUsed: unresolved ? STANDARD_QUESTION_SECONDS : Math.max(0, Math.min(STANDARD_QUESTION_SECONDS, Math.round((now - (readyTest.questionStartedAt || now)) / 1000))), q: cur.q, explain: cur.explain }]);
     const levels = { ...readyTest.levels };
-    levels[cur.axis] = Math.max(1, Math.min(3, levels[cur.axis] + (correct ? 1 : -1)));
+    if (!unresolved) levels[cur.axis] = Math.max(1, Math.min(3, levels[cur.axis] + (correct ? 1 : -1))); // timeout does not ease/harden: unresolved
     const nextIdx = readyTest.idx + 1;
     if (nextIdx >= readyTest.order.length) {
-      const sc = readyScore(answers);
-      const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
+      const sc = readyScore(answers, { englishRequired: !!readyTest.englishRequired });
+      const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !x.timedOut && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-      const result = { id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: 'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً، درجة تقدير قدرة v' + READY_SCORE_VERSION + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' };
+      const result = { id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak, sortedKeys: sortedAxes.map(a => a.key), confidence: 'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' };
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
       recordTeamResult(result);
       AsyncStorage.removeItem('mohasabaActiveTest');
-      setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null });
+      setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null, deadlineAt: null, timeLeft: 0 });
     } else {
       const nx = readyTest.order[nextIdx];
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName: readyTest.employeeName, employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers }));
-      setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)) });
+      const nextStart = isTimeout ? (readyTest.deadlineAt || now) : now; // wall-clock: absence cascades, never pauses
+      const deadlineAt = nextStart + STANDARD_QUESTION_SECONDS * 1000;
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', employeeName: readyTest.employeeName, employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers, total: readyTest.order.length, englishRequired: !!readyTest.englishRequired }));
+      setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)), questionStartedAt: nextStart, deadlineAt, timeLeft: Math.max(0, Math.ceil((deadlineAt - now) / 1000)) });
     }
   };
+  useEffect(() => {
+    if (!readyTest || readyTest.done || !readyTest.deadlineAt) return;
+    const tick = () => {
+      const remainingMs = readyTest.deadlineAt - Date.now();
+      if (remainingMs <= 0) { answerReady(true); return; }
+      const left = Math.ceil(remainingMs / 1000);
+      if (left !== readyTest.timeLeft) setReadyTest(prev => (prev && !prev.done && prev.deadlineAt === readyTest.deadlineAt ? { ...prev, timeLeft: left } : prev));
+    };
+    tick();
+    const iv = setInterval(tick, 200);
+    return () => clearInterval(iv);
+  }, [readyTest && readyTest.idx, readyTest && readyTest.deadlineAt, readyTest && readyTest.done, readyTest && readyTest.picked]);
   const readyReportPrint = (result) => {
     if (!result) return;
     const axisLines = READY_AXES.map(a => a.name + ': ' + (result.axes[a.key].pct === null ? 'غير مقاس' : result.axes[a.key].pct + '%') + (result.axes[a.key].total ? ' (صح ' + result.axes[a.key].correct + '/' + result.axes[a.key].total + ')' : '')).join('\n');
@@ -9461,13 +9541,13 @@ export default function App() {
     const prevPool = (resultIdx >= 0 ? readyHistory.slice(0, resultIdx) : readyHistory).filter(h => !h.exited && (h.scoreVersion || 1) === (result.scoreVersion || 1) && normalizePersonName(h.employeeName) === normalizePersonName(result.employeeName));
     const prev = !result.exited && prevPool.length ? prevPool[prevPool.length - 1] : null;
     const delta = prev ? '\nالمقارنة بالقياس السابق: ' + prev.overall + '% ← ' + result.overall + '% (' + (result.overall - prev.overall >= 0 ? '+' : '') + (result.overall - prev.overall) + ' نقطة)' : '';
-    const summary = ' تقرير قياس كفاءة موظف — محاسبك\nالموظف: ' + (result.employeeName || 'موظف بدون اسم') + '\nالتاريخ: ' + result.date + (result.durationSec ? ' • مدة القياس: ' + Math.round(result.durationSec / 60) + ' دقيقة' : '') + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/36 (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nجاهزية الموظف: ' + result.overall + '%\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
+    const summary = ' تقرير قياس كفاءة موظف — محاسبك\nالموظف: ' + (result.employeeName || 'موظف بدون اسم') + '\nالتاريخ: ' + result.date + (result.durationSec ? ' • مدة القياس: ' + Math.round(result.durationSec / 60) + ' دقيقة' : '') + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء عند سؤال ' + result.exitInfo.atQuestion + '/' + (result.exitInfo.total || 30) + ' (' + result.exitInfo.reason + ') • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '') + '\nجاهزية الموظف: ' + (result.overall === null || result.overall === undefined ? 'غير مقاس' : result.overall + '%') + '\nالإنجليزية: ' + (result.englishRequired ? 'داخل الدرجة بطلب شركة موثق' : 'خارج الدرجة — غير مقاس، ليس صفراً') + (result.timeouts ? '\nانتهى الوقت في ' + result.timeouts + ' سؤالاً: غير محسوم ولم يدخل الدرجة' : '') + '\nثقة القياس: ' + result.confidence + delta + '\n\nمجالات الكفاءة:\n' + axisLines + '\n\nأبرز فجوات الكفاءة:\n' + weakLines + '\n\nخطة تطوير فردية — 30 يوماً:\n' + planLines;
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + result.axes[a.key].pct + '%</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + (result.axes[a.key].pct||0) + '%"></div></div></td></tr>').join('');
+      const rows = READY_AXES.map(a => '<tr><td>' + a.icon + ' ' + esc(a.name) + '</td><td><b>' + (result.axes[a.key].pct === null ? 'غير مقاس' : result.axes[a.key].pct + '%') + '</b></td><td><div style="background:#e5e7eb;height:12px;border-radius:99px"><div style="background:#7c3aed;height:12px;border-radius:99px;width:' + (result.axes[a.key].pct||0) + '%"></div></div></td></tr>').join('');
       const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير قياس الفريق</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}</style></head><body>'
         + '<h1> تقرير قياس كفاءة موظف — محاسبك</h1><p>الموظف: ' + esc(result.employeeName || 'موظف بدون اسم') + ' • التاريخ: ' + result.date + ' • طبيعة القياس: ' + esc(result.confidence) + '</p>'
-        + '<div class="big">' + result.overall + '%</div><p>جاهزية الموظف الفردية (لا تقارن بموظف آخر)' + esc(delta) + '</p>'
+        + '<div class="big">' + (result.overall === null || result.overall === undefined ? 'غير مقاس' : result.overall + '%') + '</div><p>جاهزية الموظف الفردية (لا تقارن بموظف آخر)' + esc(delta) + '</p>'
         + '<table>' + rows + '</table><h2>أبرز فجوات الكفاءة</h2><pre style="font-family:sans-serif">' + esc(weakLines) + '</pre>'
         + '<h2>خطة تطوير فردية — 30 يوماً</h2><pre style="font-family:sans-serif">' + esc(planLines) + '</pre>'
         + '<p>أعد القياس بعد 30 يوماً وقارن قبل/بعد. — محاسبك</p></body></html>';
@@ -9491,47 +9571,71 @@ export default function App() {
     requireManagerPin(() => readyReportPrint(result));
   };
   const startInt = () => {
+    const englishRequired = englishRequiredEffective(companyProfile); // default off: english axis not asked, not scored
+    const activeAxes = INT_AXES.filter(a => englishRequired || a.key !== 'english');
     const levels={}; INT_AXES.forEach(a=>levels[a.key]=2);
-    const order=[]; for(let round=0;round<6;round++) INT_AXES.forEach(a=>order.push(a.key));
-    setIntTest({idx:0,order,levels,answers:[],picked:null,current:genIntQ(order[0],2,[]),done:false,result:null,feedback:null});
+    const order=[]; for(let round=0;round<6;round++) activeAxes.forEach(a=>order.push(a.key));
+    const startedAt = Date.now();
+    setIntTest({idx:0,order,levels,answers:[],picked:null,current:genIntQ(order[0],2,[]),done:false,result:null,feedback:null,englishRequired,startedAt,questionStartedAt:startedAt,deadlineAt:startedAt+STANDARD_QUESTION_SECONDS*1000,timeLeft:STANDARD_QUESTION_SECONDS});
     setTab('interviewReady');
   };
-  const answerInt = () => {
-    if(!intTest||intTest.picked===null)return;
+  const answerInt = (timedOut) => {
+    if(!intTest||intTest.done||!intTest.current)return;
+    const now=Date.now();
     if(intTest.feedback){
+      if(timedOut)return; // timer paused while reading the model answer
       const nextIdx=intTest.idx+1;
       if(nextIdx>=intTest.order.length){
-        const answers=intTest.answers; const sc=intScore(answers);
-        const weak=answers.filter(x=>!x.correct);
+        const answers=intTest.answers; const sc=intScore(answers,{englishRequired:!!intTest.englishRequired});
+        const weak=answers.filter(x=>!x.correct&&!x.timedOut);
         const sorted=INT_AXES.slice().sort((a,b)=>(sc.axes[a.key].pct===null?101:sc.axes[a.key].pct)-(sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),verdict:sc.overall===null?'لم يُقَس — لا حكم':sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على فجوات الكفاءة':'يحتاج تجهيزاً مركزاً قبل التقديم'};
+        const result={date:new Date().toISOString().slice(0,10),overall:sc.overall,axes:sc.axes,weak,answers,sortedKeys:sorted.map(a=>a.key),englishRequired:!!intTest.englishRequired,englishPct:sc.englishPct,timeouts:sc.timeouts,totalQuestions:intTest.order.length,scoreVersion:2,verdict:sc.overall===null?'لم يُقَس — لا حكم':sc.overall>=80?'جاهز للمقابلة بثقة':sc.overall>=60?'قريب — ركز على فجوات الكفاءة':'يحتاج تجهيزاً مركزاً قبل التقديم'};
         const hist=intHistory.concat([result]).slice(-12);
         setIntHistory(hist); AsyncStorage.setItem('mohasabaInterviewReadiness',JSON.stringify(hist));
-        setIntTest({...intTest,done:true,result,picked:null,feedback:null});
+        setIntTest({...intTest,done:true,result,picked:null,feedback:null,deadlineAt:null,timeLeft:0});
       } else {
         const used=intTest.answers.map(x=>x.q);
-        setIntTest({...intTest,idx:nextIdx,picked:null,feedback:null,current:genIntQ(intTest.order[nextIdx],intTest.levels[intTest.order[nextIdx]],used)});
+        setIntTest({...intTest,idx:nextIdx,picked:null,feedback:null,current:genIntQ(intTest.order[nextIdx],intTest.levels[intTest.order[nextIdx]],used),questionStartedAt:now,deadlineAt:now+STANDARD_QUESTION_SECONDS*1000,timeLeft:STANDARD_QUESTION_SECONDS});
       }
       return;
     }
-    const cur=intTest.current; const correct=intTest.picked===cur.answer;
-    const answers=intTest.answers.concat([{axis:cur.axis,skill:cur.skill,level:cur.level,correct,q:cur.q,model:cur.model,correctText:cur.options[cur.answer]}]);
-    const levels={...intTest.levels}; levels[cur.axis]=Math.max(1,Math.min(3,levels[cur.axis]+(correct?1:-1)));
-    setIntTest({...intTest,answers,levels,feedback:{correct}});
+    const isTimeout=!!timedOut||(intTest.deadlineAt&&now>=intTest.deadlineAt);
+    if(!isTimeout&&intTest.picked===null)return;
+    const lockKey=intTest.startedAt+':'+intTest.idx+':'+intTest.deadlineAt;
+    if(intAnswerLock.current===lockKey)return;
+    intAnswerLock.current=lockKey;
+    const cur=intTest.current;
+    const unresolved=isTimeout&&intTest.picked===null; // expired unanswered = unresolved, excluded, no accusation
+    const correct=!unresolved&&intTest.picked===cur.answer;
+    const answers=intTest.answers.concat([{axis:cur.axis,skill:cur.skill,level:cur.level,correct,timedOut:unresolved,timeUsed:unresolved?STANDARD_QUESTION_SECONDS:Math.max(0,Math.min(STANDARD_QUESTION_SECONDS,Math.round((now-(intTest.questionStartedAt||now))/1000))),q:cur.q,model:cur.model,correctText:cur.options[cur.answer]}]);
+    const levels={...intTest.levels}; if(!unresolved)levels[cur.axis]=Math.max(1,Math.min(3,levels[cur.axis]+(correct?1:-1)));
+    setIntTest({...intTest,answers,levels,feedback:{correct,timedOut:unresolved},deadlineAt:null,timeLeft:0});
   };
+  useEffect(() => {
+    if (!intTest || intTest.done || intTest.feedback || !intTest.deadlineAt) return;
+    const tick = () => {
+      const remainingMs = intTest.deadlineAt - Date.now();
+      if (remainingMs <= 0) { answerInt(true); return; }
+      const left = Math.ceil(remainingMs / 1000);
+      if (left !== intTest.timeLeft) setIntTest(prev => (prev && !prev.done && !prev.feedback && prev.deadlineAt === intTest.deadlineAt ? { ...prev, timeLeft: left } : prev));
+    };
+    tick();
+    const iv = setInterval(tick, 200);
+    return () => clearInterval(iv);
+  }, [intTest && intTest.idx, intTest && intTest.deadlineAt, intTest && intTest.done, intTest && intTest.feedback, intTest && intTest.picked]);
   const intReport=(result)=>{
     if(!result)return;
     const axisLines=INT_AXES.map(a=>a.name+': '+(result.axes[a.key].pct===null?'غير مقاس':result.axes[a.key].pct+'%')).join('\n');
     const weakLines=result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا فجوات كفاءة ظاهرة';
-    const plan=result.sortedKeys.map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+result.axes[k].pct+'%)').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
-    const prev=intHistory.length>1?intHistory[intHistory.length-2]:null;
+    const plan=result.sortedKeys.filter(k=>result.axes[k].pct!==null).map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+result.axes[k].pct+'%)').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
+    const prev=intHistory.length>1?intHistory.slice(0,-1).filter(h=>(h.scoreVersion||1)===(result.scoreVersion||1)&&!!h.englishRequired===!!result.englishRequired).pop()||null:null;
     const delta=prev?'\nالمقارنة بالقياس السابق: '+prev.overall+'% ← '+result.overall+'%':'';
-    const summary=' تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+result.overall+'% — '+result.verdict+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nمجالات الكفاءة:\n'+axisLines+'\n\nفجوات تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
+    const summary=' تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+(result.overall===null||result.overall===undefined?'غير مقاس':result.overall+'%')+' — '+result.verdict+'\nالإنجليزية: '+(result.englishRequired?'داخل الدرجة بطلب شركة موثق':'خارج الدرجة — غير مقاس، ليس صفراً')+(result.timeouts?'\nانتهى الوقت في '+result.timeouts+' سؤالاً: غير محسوم ولم يدخل الدرجة':'')+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nمجالات الكفاءة:\n'+axisLines+'\n\nفجوات تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
     if(Platform.OS==='web'&&typeof window!=='undefined'){
       const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-      const rows=INT_AXES.map(a=>'<tr><td>'+a.icon+' '+esc(a.name)+'</td><td><b>'+result.axes[a.key].pct+'%</b></td></tr>').join('');
+      const rows=INT_AXES.map(a=>'<tr><td>'+a.icon+' '+esc(a.name)+'</td><td><b>'+(result.axes[a.key].pct===null?'غير مقاس':result.axes[a.key].pct+'%')+'</b></td></tr>').join('');
       const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
-       +'<h1> تقرير جاهزية المقابلة — محاسبك</h1><p>'+result.date+' • '+esc(result.verdict)+'</p><div class="big">'+result.overall+'%</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
+       +'<h1> تقرير جاهزية المقابلة — محاسبك</h1><p>'+result.date+' • '+esc(result.verdict)+'</p><div class="big">'+(result.overall===null||result.overall===undefined?'غير مقاس':result.overall+'%')+'</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
        +'<table>'+rows+'</table><h2>فجوات تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
       const w=window.open('','_blank'); if(w){w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);} else Alert.alert('تقرير جاهزية المقابلة',summary);
     } else Share.share({title:'تقرير جاهزية المقابلة',message:summary});
@@ -10084,6 +10188,24 @@ export default function App() {
     </TouchableOpacity>
   );
 
+  // بطاقة قرار المدير أولاً (قاعدة بسيطة معتمدة): قرار + زرّان، والدليل مطوي.
+  const DecisionCard = ({ card, decideKey, evidenceKey, decideLabel }) => {
+    if (!card) return null;
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+        <Text style={[styles.cardTitle, { fontSize: 21 }]}>{card.title}</Text>
+        <Text style={styles.body}>{'يشتغل فين: ' + card.work}</Text>
+        <Text style={styles.body}>{'بإشراف إيه: ' + card.supervision}</Text>
+        <Text style={styles.body}>{'ممنوع إيه لحد ما يتحقق: ' + card.notYet}</Text>
+        <Text style={styles.meta}>{'توصية تشخيصية من قياس واحد — القرار النهائي للمدير، ولا ادعاء أقوى من المعايرة المؤقتة.'}</Text>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => toggleDetails(decideKey)} accessibilityRole='button'><Text style={styles.btnTxt}>{detailsOpen[decideKey] ? 'إخفاء القرار ▲' : (decideLabel || 'قرر / اعتمد')}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btnGhost, { flex: 1, marginTop: 0 }]} onPress={() => toggleDetails(evidenceKey)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{detailsOpen[evidenceKey] ? 'إخفاء الدليل ▲' : 'شوف الدليل'}</Text></TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   // ---- مكتبة مكونات محاسبك (12 مكوّناً، RTL أولاً) — معتمدة 2026-12-12 ----
   // قاعدة واضحة لأحمد: اللي عليه سهم ‹ يتداس، وكارت الأرقام للقراءة فقط بلا سهم.
   const Chevron = ({ warn }) => (
@@ -10335,7 +10457,7 @@ export default function App() {
             <View style={{ flex: 1 }}>
               <Tag>{lastReady ? (readyDelta !== null ? 'قياس المتابعة' : 'خط الأساس') : 'خطوتك الجاية'}</Tag>
               <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 9, lineHeight: 28 }}>{lastReady ? (readyDelta !== null ? (readyDelta >= 0 ? 'الفريق اتحسّن ' + readyDelta + ' نقطة' : 'الفريق تراجع ' + Math.abs(readyDelta) + ' نقطة') : 'آخر قياس كفاءة' + (lastReady.date ? ' — ' + lastReady.date : '')) : 'لسه ما قستش كفاءة فريقك'}</Text>
-              <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 3 }}>{lastReady ? (weakAxes.length ? 'أضعف محور: ' + weakAxes[0].name + ' (' + lastReady.axes[weakAxes[0].key].pct + '%). خطة التطوير جاهزة.' : 'خطة التطوير وقياس المتابعة جاهزين.') : '36 سؤالاً على 6 محاور، وخطة تطوير، وبعدها قياس متابعة يثبت التحسن برقم.'}</Text>
+              <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 3 }}>{lastReady ? (weakAxes.length ? 'أضعف محور: ' + weakAxes[0].name + ' (' + lastReady.axes[weakAxes[0].key].pct + '%). خطة التطوير جاهزة.' : 'خطة التطوير وقياس المتابعة جاهزين.') : (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + ' بوقت 45 ثانية للسؤال، وخطة تطوير، وبعدها قياس متابعة يثبت التحسن برقم.'}</Text>
             </View>
           </View>
 
@@ -10496,7 +10618,7 @@ export default function App() {
 
 
       {tab === 'team' && isManager && (() => {
-        const heat = teamHeatmap(teamRoster, readyHistory);
+        const heat = teamHeatmap(teamRoster, readyHistory, { englishRequired: englishRequiredEffective(companyProfile) });
         const statusColor = { not_started: '#6b7280', in_progress: '#d97706', done: '#16a34a', followup_due: '#dc2626' };
         const counts = { not_started: 0, in_progress: 0, done: 0, followup_due: 0 };
         heat.rows.forEach(r => { counts[r.status.key] = (counts[r.status.key] || 0) + 1; });
@@ -10510,6 +10632,105 @@ export default function App() {
             <Text style={styles.body}>{'1) أضف الموظف (الاسم مطلوب، الكود والفرع اختياري) وهيتولد له كود ورابط دعوة خاص. 2) انسخ الرابط أو شاركه — هيفتح له التسجيل ثم قياس الفريق باسمه مباشرة. 3) أو قيسه هنا على جهاز المكتب بزر «قيسه هنا». ابدأ بتجربة 3–5 معروف مستواهم، وبعدها كمل باقي الفريق.'}</Text>
             <Text style={styles.meta}>{'تنبيه بصراحة: الخريطة دي بتجمع القياسات المسجلة على حساب/جهاز المدير ده. نتيجة الموظف على جهازه بتتزامن مع حسابه هو؛ تجميع كل الأجهزة تلقائياً عند المدير هييجي مع خطوة حسابات الشركات وجداول الخادم (آخر خطوة).'}</Text>
           </View>
+
+          <Text style={styles.sectionTitle}>{'خريطة الفريق المبسطة'}</Text>
+          <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+            <Text style={styles.cardTitle}>{heat.measuredCount === 0 ? 'لسه مفيش قياس مكتمل' : 'حالة الفريق في سطور (' + heat.measuredCount + ' اتقاسوا)'}</Text>
+            {READY_AXES.map(a => {
+              const avg = heat.axisAverages[a.key];
+              const gap = heat.gapGroups.find(g => g.axis.key === a.key);
+              const unmeasured = heat.rows.filter(r => r.status.last && (r.cells[a.key] === null || r.cells[a.key] === undefined)).length;
+              const gapLine = a.key === 'english' && !englishRequiredEffective(companyProfile)
+                ? 'خارج الدرجة لعدم وجود طلب شركة موثق — غير مقاس، ليس صفراً'
+                : avg === null ? 'غير مقاس بعد — لا حكم عليه، وليس صفراً'
+                : gap ? 'فجوة عند ' + gap.employees.length + ' موظفاً تحت 60% — ابدأ التطوير من هنا'
+                : 'لا فجوة واضحة تحت 60% في آخر قياس' + (unmeasured ? '، و' + unmeasured + ' غير مقاس في المحور ده' : '');
+              return <Text key={a.key} style={styles.body}>{a.name + ': ' + axisStateLabel(avg) + (avg === null ? '' : ' (' + avg + '%)') + ' — ' + gapLine}</Text>;
+            })}
+            <Text style={styles.meta}>{'حالة واحدة لكل محور وفجوة في سطر. «غير مقاس» ليس صفراً ولا ضعفاً، ومفيش ترتيب علني بين الزملاء. حدود الدرجات تشخيصية وغير معايرة ميدانياً بعد.'}</Text>
+            {beforeAfter.length > 0 && <Text style={[styles.body, { fontWeight: '900' }]}>{'قبل/بعد: ' + beforeAfter.map(({ emp, status }) => emp.name + ' ' + status.prev.overall + '% ← ' + status.last.overall + '%').join(' • ')}</Text>}
+            <TouchableOpacity style={[styles.btnGhost, { marginTop: 8 }]} onPress={() => toggleDetails('team-matrix')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{detailsOpen['team-matrix'] ? 'إخفاء المصفوفة التفصيلية ▲' : 'شوف المصفوفة التفصيلية'}</Text></TouchableOpacity>
+          </View>
+          {!!detailsOpen['team-matrix'] && (<View>
+          {heat.measuredCount === 0 ? (
+            <View style={styles.card}><Text style={styles.body}>{'الخريطة هتظهر بعد أول قياس مكتمل. كل صف موظف، وكل عمود محور من الستة، واللون بيوري مستوى المحور: أخضر قوي، أصفر يحتاج تطوير، أحمر فجوة واضحة.'}</Text></View>
+          ) : (
+            <View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'متوسط الفريق لكل محور (' + heat.measuredCount + ' اتقاسوا)'}</Text>
+                {READY_AXES.map(a => (
+                  <Text key={a.key} style={[styles.body, heat.weakestAxis && a.key === heat.weakestAxis.key && { fontWeight: '900', color: '#dc2626' }]}>
+                    {a.name + ': ' + (heat.axisAverages[a.key] === null ? '—' : heat.axisAverages[a.key] + '%') + (heat.weakestAxis && a.key === heat.weakestAxis.key ? ' — أضعف محور في الفريق، ابدأ التطوير الجماعي من هنا' : '')}
+                  </Text>))}
+                <Text style={styles.meta}>{'المتوسط من آخر قياس مكتمل لكل موظف. حدود الدرجات تشخيصية وغير معايرة ميدانياً بعد — للتطوير، لا لقرارات مصيرية.'}</Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+                <View>
+                  <View style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'الموظف'}</Text></View>
+                    {READY_AXES.map(a => (
+                      <View key={a.key} style={{ width: 72, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}>
+                        <Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{a.name}</Text>
+                      </View>))}
+                    <View style={{ width: 62, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}><Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{'الإجمالي'}</Text></View>
+                  </View>
+                  {heat.rows.map(({ emp, status, cells }) => (
+                    <View key={emp.id} style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
+                      <View style={{ width: 110, padding: 6, justifyContent: 'center' }}>
+                        <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{emp.name}</Text>
+                        {!!emp.branch && <Text style={{ fontSize: 11, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right' }}>{emp.branch}</Text>}
+                      </View>
+                      {READY_AXES.map(a => { const c = heatCell(cells[a.key]); return (
+                        <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center' }}>
+                          <Text style={{ fontWeight: '900', color: c.fg }}>{cells[a.key] === null ? 'غير مقاس' : cells[a.key] + '%'}</Text>
+                        </View>); })}
+                      <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 8, alignItems: 'center' }}>
+                        <Text style={{ fontWeight: '900', color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? status.last.overall + '%' : '—'}</Text>
+                      </View>
+                    </View>))}
+                  <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'متوسط الفريق'}</Text></View>
+                    {READY_AXES.map(a => { const c = heatCell(heat.axisAverages[a.key]); return (
+                      <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center', borderWidth: 2, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
+                        <Text style={{ fontWeight: '900', color: c.fg }}>{heat.axisAverages[a.key] === null ? 'غير مقاس' : heat.axisAverages[a.key] + '%'}</Text>
+                      </View>); })}
+                    <View style={{ width: 62, padding: 8 }}><Text style={{ textAlign: 'center', color: dark ? '#a5b4fc' : '#66667f' }}>{'—'}</Text></View>
+                  </View>
+                </View>
+              </ScrollView>
+              <Text style={styles.meta}>{'اسحب الجدول أفقياً لو الشاشة ضيقة. «—» يعني لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'فجوات مشتركة — تطوير جماعي'}</Text>
+                {heat.gapGroups.length === 0
+                  ? <Text style={styles.body}>{'مفيش محور تحت 60% عند أي موظف اتقاس — حافظوا على المستوى وأعيدوا القياس بعد 30 يوماً.'}</Text>
+                  : heat.gapGroups.map(g => (
+                    <Text key={g.axis.key} style={styles.body}>
+                      {g.axis.name + ' (متوسط ' + g.average + '%): ' + g.employees.join('، ') + (g.employees.length >= 2 ? ' — فجوة مشتركة، درّبهم سوا على المحور ده' : ' — تطوير فردي')}
+                    </Text>))}
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'قبل / بعد — قياس المتابعة'}</Text>
+                {beforeAfter.length === 0
+                  ? <Text style={styles.body}>{'هتظهر هنا مقارنة كل موظف بنفسه بعد قياسه التاني (بعد خطة الـ30 يوم). المقارنة لنفس الموظف فقط، لا بين الزملاء.'}</Text>
+                  : beforeAfter.map(({ emp, status }) => (
+                    <View key={emp.id} style={{ marginBottom: 10 }}>
+                      <Text style={[styles.body, { fontWeight: '900' }]}>
+                        {emp.name + ': ' + status.prev.overall + '% ← ' + status.last.overall + '% (' + (status.last.overall - status.prev.overall >= 0 ? '+' : '') + (status.last.overall - status.prev.overall) + ' نقطة)'}
+                      </Text>
+                      <Text style={styles.meta}>
+                        {READY_AXES.map(a => {
+                          const before = status.prev.axes && status.prev.axes[a.key] ? status.prev.axes[a.key].pct : null;
+                          const after = status.last.axes && status.last.axes[a.key] ? status.last.axes[a.key].pct : null;
+                          return a.name + ' ' + (before === null ? '—' : before + '%') + '←' + (after === null ? '—' : after + '%');
+                        }).join(' • ')}
+                      </Text>
+                    </View>))}
+              </View>
+            </View>
+          )}
+          </View>)}
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'إضافة موظف'}</Text>
@@ -10556,85 +10777,6 @@ export default function App() {
             </View>
           ))}
 
-          <Text style={styles.sectionTitle}>{'الخريطة الحرارية — الموظفون × المحاور الستة'}</Text>
-          {heat.measuredCount === 0 ? (
-            <View style={styles.card}><Text style={styles.body}>{'الخريطة هتظهر بعد أول قياس مكتمل. كل صف موظف، وكل عمود محور من الستة، واللون بيوري مستوى المحور: أخضر قوي، أصفر يحتاج تطوير، أحمر فجوة واضحة.'}</Text></View>
-          ) : (
-            <View>
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'متوسط الفريق لكل محور (' + heat.measuredCount + ' اتقاسوا)'}</Text>
-                {READY_AXES.map(a => (
-                  <Text key={a.key} style={[styles.body, heat.weakestAxis && a.key === heat.weakestAxis.key && { fontWeight: '900', color: '#dc2626' }]}>
-                    {a.name + ': ' + (heat.axisAverages[a.key] === null ? '—' : heat.axisAverages[a.key] + '%') + (heat.weakestAxis && a.key === heat.weakestAxis.key ? ' — أضعف محور في الفريق، ابدأ التطوير الجماعي من هنا' : '')}
-                  </Text>))}
-                <Text style={styles.meta}>{'المتوسط من آخر قياس مكتمل لكل موظف. حدود الدرجات تشخيصية وغير معايرة ميدانياً بعد — للتطوير، لا لقرارات مصيرية.'}</Text>
-              </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-                <View>
-                  <View style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
-                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'الموظف'}</Text></View>
-                    {READY_AXES.map(a => (
-                      <View key={a.key} style={{ width: 72, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}>
-                        <Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{a.name}</Text>
-                      </View>))}
-                    <View style={{ width: 62, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}><Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{'الإجمالي'}</Text></View>
-                  </View>
-                  {heat.rows.map(({ emp, status, cells }) => (
-                    <View key={emp.id} style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
-                      <View style={{ width: 110, padding: 6, justifyContent: 'center' }}>
-                        <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{emp.name}</Text>
-                        {!!emp.branch && <Text style={{ fontSize: 11, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right' }}>{emp.branch}</Text>}
-                      </View>
-                      {READY_AXES.map(a => { const c = heatCell(cells[a.key]); return (
-                        <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center' }}>
-                          <Text style={{ fontWeight: '900', color: c.fg }}>{cells[a.key] === null ? '—' : cells[a.key] + '%'}</Text>
-                        </View>); })}
-                      <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 8, alignItems: 'center' }}>
-                        <Text style={{ fontWeight: '900', color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? status.last.overall + '%' : '—'}</Text>
-                      </View>
-                    </View>))}
-                  <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
-                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'متوسط الفريق'}</Text></View>
-                    {READY_AXES.map(a => { const c = heatCell(heat.axisAverages[a.key]); return (
-                      <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center', borderWidth: 2, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
-                        <Text style={{ fontWeight: '900', color: c.fg }}>{heat.axisAverages[a.key] === null ? '—' : heat.axisAverages[a.key] + '%'}</Text>
-                      </View>); })}
-                    <View style={{ width: 62, padding: 8 }}><Text style={{ textAlign: 'center', color: dark ? '#a5b4fc' : '#66667f' }}>{'—'}</Text></View>
-                  </View>
-                </View>
-              </ScrollView>
-              <Text style={styles.meta}>{'اسحب الجدول أفقياً لو الشاشة ضيقة. «—» يعني لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>
-
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'فجوات مشتركة — تطوير جماعي'}</Text>
-                {heat.gapGroups.length === 0
-                  ? <Text style={styles.body}>{'مفيش محور تحت 60% عند أي موظف اتقاس — حافظوا على المستوى وأعيدوا القياس بعد 30 يوماً.'}</Text>
-                  : heat.gapGroups.map(g => (
-                    <Text key={g.axis.key} style={styles.body}>
-                      {g.axis.name + ' (متوسط ' + g.average + '%): ' + g.employees.join('، ') + (g.employees.length >= 2 ? ' — فجوة مشتركة، درّبهم سوا على المحور ده' : ' — تطوير فردي')}
-                    </Text>))}
-              </View>
-
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'قبل / بعد — قياس المتابعة'}</Text>
-                {beforeAfter.length === 0
-                  ? <Text style={styles.body}>{'هتظهر هنا مقارنة كل موظف بنفسه بعد قياسه التاني (بعد خطة الـ30 يوم). المقارنة لنفس الموظف فقط، لا بين الزملاء.'}</Text>
-                  : beforeAfter.map(({ emp, status }) => (
-                    <View key={emp.id} style={{ marginBottom: 10 }}>
-                      <Text style={[styles.body, { fontWeight: '900' }]}>
-                        {emp.name + ': ' + status.prev.overall + '% ← ' + status.last.overall + '% (' + (status.last.overall - status.prev.overall >= 0 ? '+' : '') + (status.last.overall - status.prev.overall) + ' نقطة)'}
-                      </Text>
-                      <Text style={styles.meta}>
-                        {READY_AXES.map(a => {
-                          const before = status.prev.axes && status.prev.axes[a.key] ? status.prev.axes[a.key].pct : null;
-                          const after = status.last.axes && status.last.axes[a.key] ? status.last.axes[a.key].pct : null;
-                          return a.name + ' ' + (before === null ? '—' : before + '%') + '←' + (after === null ? '—' : after + '%');
-                        }).join(' • ')}
-                      </Text>
-                    </View>))}
-              </View>
-            </View>
-          )}
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
         </View></FadeIn>
         );
@@ -10725,21 +10867,8 @@ export default function App() {
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{' ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
           <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (h.fingerprint ? ' • بصمة ' + h.fingerprint.code : '') + (h.archived ? ' • مؤرشف' : '')}</Text>
-          <View style={[styles.card, { alignItems: 'center' }]}>
-            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? ' خروج' : h.overall + '%'}</Text>
-            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد مسؤول التوظيف فقط')}</Text>}
-            <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
-            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
-            <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + (h.docTask ? ' • مهمة المستندات: ' + h.docTask.pct + '%' : '')}</Text>
-            <Text style={styles.body}>{'مستوى مُقاس: ' + (h.estimatedLabel || '—') + ' / معلنة: ' + (h.claimedLabel || '—')}</Text>
-            {h.fingerprint && <Text style={styles.meta}>{' ' + h.fingerprint.text}</Text>}
-            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
-            {!!(h.profile && h.profile.aiFlags && h.profile.aiFlags.length) && <Text style={styles.body}>{'نقاط تستحق السؤال: ' + h.profile.aiFlags.join(' • ')}</Text>}
-            {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + h.profile.aiQuestions.join(' • ')}</Text>}
-            {!!(h.profile && h.profile.aiSource) && <Text style={styles.meta}>{'مصدر تحليل السيرة: ' + (h.profile.aiSource === 'gemini' ? 'Gemini عبر وسيط Supabase الآمن' : 'تحليل محلي احتياطي')}</Text>}
-          </View>
-          {renderDocTaskResult(h)}
-          {renderManagerReportWriter(h, id)}
+          <DecisionCard card={expDecisionCard(h)} decideKey={'cand-decide-' + id} evidenceKey={'cand-evidence-' + id} />
+          {!!detailsOpen['cand-decide-' + id] && (<View>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي'}</Text>
             <Text style={styles.meta}>{'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.'}</Text>
@@ -10761,11 +10890,24 @@ export default function App() {
               </View>
             )}
           </View>
-          {h.exited && !h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(h, id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>}
-          {h.exited && h.retestAllowed && <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(h)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>}
-          <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => expReport(h))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: !h.archived }))}><Text style={styles.btnGhostTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة المرشح'}</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => deleteCandidate(id)}><Text style={styles.btnTxt}>{'حذف المرشح وبياناته'}</Text></TouchableOpacity>
+          </View>)}
+          {!!detailsOpen['cand-evidence-' + id] && (<View>
+          <View style={[styles.card, { alignItems: 'center' }]}>
+            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? ' خروج' : h.overall + '%'}</Text>
+            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد مسؤول التوظيف فقط')}</Text>}
+            <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
+            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
+            <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined ? h.fitScore + '%' : '—') + (h.docTask ? ' • مهمة المستندات: ' + h.docTask.pct + '%' : '')}</Text>
+            <Text style={styles.body}>{'مستوى مُقاس: ' + (h.estimatedLabel || '—') + ' / معلنة: ' + (h.claimedLabel || '—')}</Text>
+            {h.fingerprint && <Text style={styles.meta}>{' ' + h.fingerprint.text}</Text>}
+            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiFlags && h.profile.aiFlags.length) && <Text style={styles.body}>{'نقاط تستحق السؤال: ' + h.profile.aiFlags.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + h.profile.aiQuestions.join(' • ')}</Text>}
+            {!!(h.profile && h.profile.aiSource) && <Text style={styles.meta}>{'مصدر تحليل السيرة: ' + (h.profile.aiSource === 'gemini' ? 'Gemini عبر وسيط Supabase الآمن' : 'تحليل محلي احتياطي')}</Text>}
+          </View>
+          {renderDocTaskResult(h)}
+          {renderManagerReportWriter(h, id)}
+          </View>)}
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للتقارير'}</Text></TouchableOpacity>
         </View></FadeIn>); })()}
 
@@ -10935,6 +11077,22 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
               </ScrollView>
+            )}
+          </View>
+          <View style={styles.card}>
+            <Text style={styles.stepTitle}>{'الخطوة الخامسة — هل الإنجليزية مطلوبة فعلاً في الشغل؟'}</Text>
+            <Text style={styles.meta}>{'افتراضياً الإنجليزية خارج اختبارات جاهزية الموظفين ومحاكاة المقابلة وخارج درجتها، وتظهر «غير مقاس» لا صفراً. فعّلها فقط لو عندك طلب شركة موثق (وصف وظيفي/متطلب عميل) واكتب سببه؛ من غير سبب مكتوب تفضل خارج الدرجة. اختبار الإنجليزية الشخصي التطوعي يبقى متاحاً دائماً.'}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+              <Text style={[styles.body, { flex: 1, fontWeight: '900' }]}>{companyProfile.englishRequired ? 'طلب إنجليزية موثق مفعّل' : 'لا طلب موثق — الإنجليزية خارج الدرجة'}</Text>
+              <TogglePill on={!!companyProfile.englishRequired} label={'طلب إنجليزية موثق'} onPress={() => saveCompanyProfile({ englishRequired: !companyProfile.englishRequired })} />
+            </View>
+            {!!companyProfile.englishRequired && (
+              <View>
+                <Text style={styles.meta}>{'سبب الطلب الموثق — مطلوب عشان تدخل الإنجليزية الدرجة'}</Text>
+                <TextInput style={styles.input} value={companyProfile.englishRequirementNote || ''} onChangeText={(t) => saveCompanyProfile({ englishRequirementNote: t })} placeholder={'مثال: الوصف الوظيفي المعتمد يشترط مراسلات إنجليزية مع موردين'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+                {!englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{'لسه ما دخلتش الدرجة: اكتب سبب الطلب الموثق أولاً.'}</Text>}
+                {englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'مفعّلة وموثقة: هتدخل اختبارات الجاهزية/المقابلة ودرجتها من القياس الجاي.'}</Text>}
+              </View>
             )}
           </View>
           <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
@@ -11107,13 +11265,14 @@ export default function App() {
             <View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
-                <Text style={styles.body}>{'قياس فردي لكل موظف على حدة (مش نتيجة جماعية للفريق): 36 سؤالاً تكيفياً على 6 محاور، منها ضرائب سعودية. تجاوب صح يصعب اللي بعده في نفس المحور وتغلط يسهل، وترتيب المحاور والمهارات يختلف من موظف لآخر. النتيجة تشخيص أولي يوجه التدريب، وليست مقياساً كاملاً للكفاءة، والمقارنة قبل/بعد لنفس الموظف فقط.'}</Text>
-                {READY_AXES.map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name + ': ' + a.skills.map(x => x[0]).join(' • ')}</Text>)}
+                <Text style={styles.body}>{'قياس فردي لكل موظف على حدة (مش نتيجة جماعية للفريق): ' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً تكيفياً على 6 محاور' : '30 سؤالاً تكيفياً على 5 محاور محاسبية — الإنجليزية خارج القياس والدرجة لعدم وجود طلب شركة موثق') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ السؤال غير محسوم ولا يدخل الدرجة، لا اتهام. تجاوب صح يصعب اللي بعده في نفس المحور وتغلط يسهل. النتيجة تشخيص أولي يوجه التدريب، وليست مقياساً كاملاً للكفاءة، والمقارنة قبل/بعد لنفس الموظف فقط.'}</Text>
+                {READY_AXES.filter(a => englishRequiredEffective(companyProfile) || a.key !== 'english').map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name + ': ' + a.skills.map(x => x[0]).join(' • ')}</Text>)}
+                {!englishRequiredEffective(companyProfile) && <Text style={styles.meta}>{'إنجليزي مقابلات: غير مقاس هنا — يدخل فقط لو المدير فعّل طلب شركة موثقاً من ملف الشركة. اختبار الإنجليزية الشخصي التطوعي موجود لوحده.'}</Text>}
               </View>
               {isManager && readyHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'خط الأساس ← قياس المتابعة'}</Text>
-                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' • ' + h.date + (h.exited ? ' —  محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/36' + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' • ' + h.date + (h.exited ? ' —  محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/' + (h.exitInfo.total || 30) + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' — الجاهزية ' + h.overall + '%')}</Text>)}
                   {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
@@ -11132,20 +11291,24 @@ export default function App() {
           )}
           {readyTest && !readyTest.done && (
             <View>
-              <Text style={styles.meta}>{(readyTest.employeeName ? readyTest.employeeName + ' • ' : '') + 'سؤال ' + (readyTest.idx + 1) + ' من 36 • ' + readyTest.current.axisName + ' • مهارة: ' + readyTest.current.skill + ' • مستوى الصعوبة ' + readyTest.current.level + '/3'}</Text>
-              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: ((readyTest.idx) / 36 * 100) + '%', backgroundColor: '#7c3aed' }} /></View>
+              <Text style={styles.meta}>{(readyTest.employeeName ? readyTest.employeeName + ' • ' : '') + 'سؤال ' + (readyTest.idx + 1) + ' من ' + readyTest.order.length + ' • ' + readyTest.current.axisName + ' • مهارة: ' + readyTest.current.skill + ' • مستوى الصعوبة ' + readyTest.current.level + '/3'}</Text>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: ((readyTest.idx) / readyTest.order.length * 100) + '%', backgroundColor: '#7c3aed' }} /></View>
+              <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: readyTest.timeLeft <= 10 ? '#dc2626' : '#7c3aed', paddingVertical: 10 }]}>
+                <Text style={{ fontSize: 34, fontWeight: '900', color: readyTest.timeLeft <= 10 ? '#dc2626' : '#7c3aed' }}>{readyTest.timeLeft}</Text>
+                <Text style={styles.meta}>{'ثانية متبقية لهذا السؤال (45 قياسياً) — انتهاء الوقت من غير اختيار = غير محسوم، لا يدخل الدرجة'}</Text>
+              </View>
               <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{readyTest.current.q}</Text></View>
               {readyTest.current.options.map((op, i) => (
                 <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: readyTest.picked === i ? '#7c3aed' : (dark ? '#241b52' : '#ede9fe'), marginBottom: 8 }]} onPress={() => setReadyTest({ ...readyTest, picked: i })}>
                   <Text style={[styles.btnTxt, { color: readyTest.picked === i ? '#fff' : (dark ? '#ede9fe' : '#4c1d95') }]}>{op}</Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerReady}><Text style={styles.btnTxt}>{readyTest.idx === 35 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerReady(false)}><Text style={styles.btnTxt}>{readyTest.idx === readyTest.order.length - 1 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل: الخروج أو تبديل التطبيق = محاولة منتهية بالخروج مسجلة، وإعادة التقييم باعتماد مسؤول التوظيف.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && candidateCvMode && readyTest.result.exited && (
+          {readyTest && readyTest.done && readyTest.result && candidateCvMode && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم تسجيل محاولتك — شكراً'}</Text>
@@ -11153,12 +11316,30 @@ export default function App() {
               <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && !(candidateCvMode && readyTest.result.exited) && (
+          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && (
             <View>
+              <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
+              <DecisionCard card={axesDecisionCard(readyTest.result, READY_AXES, 'جاهزية الموظف')} decideKey={'ready-decide-' + readyTest.result.id} evidenceKey={'ready-evidence-' + readyTest.result.id} />
+              {!!detailsOpen['ready-decide-' + readyTest.result.id] && (<View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'خطة تطوير فردية — 30 يوماً'}</Text>
+                {readyPlanKeys(readyTest.result).length ? readyPlanKeys(readyTest.result).map((k, i) => {
+                  const ax = READY_AXES.find(a => a.key === k);
+                  return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + (readyTest.result.axes[k].pct === null ? 'غير مقاس' : readyTest.result.axes[k].pct + '%') + ') — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
+                }) : <Text style={styles.body}>{'لا محور تحت 75% — خطة الحفاظ على المستوى، وقياس متابعة بعد 30 يوماً.'}</Text>}
+                <Text style={styles.meta}>{'بعد 30 يوماً أعد القياس وقارن قبل/بعد في نفس الشاشة.'}</Text>
+              </View>
+              {readyTest.result.exited && !readyTest.result.retestAllowed && (
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
+              )}
+              {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>}
+              {!isManager && !readyTest.result.exited && <Text style={[styles.meta, { textAlign: 'center' }]}>{'دي نتيجتك وخطتك إنت بس. قياس المتابعة بعد 30 يوماً بنفس رابط دعوتك، في المكتب.'}</Text>}
+              </View>)}
+              {!!detailsOpen['ready-evidence-' + readyTest.result.id] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: '#7c3aed' }}>{readyTest.result.overall === null || readyTest.result.overall === undefined ? 'غير مقاس' : readyTest.result.overall + '%'}</Text>
                 <Text style={styles.cardTitle}>{readyTest.result.exited ? ' محاولة منتهية بالخروج قبل الانتهاء' : 'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
-                {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/36 — ' + readyTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
+                {readyTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خرج عند سؤال ' + readyTest.result.exitInfo.atQuestion + '/' + (readyTest.result.exitInfo.total || 30) + ' — ' + readyTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.meta}>{'طبيعة القياس: ' + readyTest.result.confidence}</Text>
                 {!readyTest.result.exited && (() => { const prevSame = readyHistory.filter(h => !h.exited && h.id !== readyTest.result.id && (h.scoreVersion || 1) === (readyTest.result.scoreVersion || 1) && normalizePersonName(h.employeeName) === normalizePersonName(readyTest.result.employeeName)).pop(); return prevSame ? <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + prevSame.overall + '% ← بعد: ' + readyTest.result.overall + '% (' + (readyTest.result.overall - prevSame.overall >= 0 ? '+' : '') + (readyTest.result.overall - prevSame.overall) + ' نقطة)'}</Text> : null; })()}
               </View>
@@ -11176,19 +11357,7 @@ export default function App() {
                   </TouchableOpacity>
                 )) : <Text style={styles.body}>{'لا فجوات كفاءة ظاهرة، حافظ على المستوى وأعد القياس بعد شهر.'}</Text>}
               </View>
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'خطة تطوير فردية — 30 يوماً'}</Text>
-                {readyPlanKeys(readyTest.result).length ? readyPlanKeys(readyTest.result).map((k, i) => {
-                  const ax = READY_AXES.find(a => a.key === k);
-                  return <Text key={k} style={styles.body}>{'الأسبوع ' + (i + 1) + ': ' + ax.icon + ' ' + ax.name + ' (' + (readyTest.result.axes[k].pct === null ? 'غير مقاس' : readyTest.result.axes[k].pct + '%') + ') — دروس: ' + ax.skills.map(x => x[0]).join('، ')}</Text>;
-                }) : <Text style={styles.body}>{'لا محور تحت 75% — خطة الحفاظ على المستوى، وقياس متابعة بعد 30 يوماً.'}</Text>}
-                <Text style={styles.meta}>{'بعد 30 يوماً أعد القياس وقارن قبل/بعد في نفس الشاشة.'}</Text>
-              </View>
-              {readyTest.result.exited && !readyTest.result.retestAllowed && (
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
-              )}
-              {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyTest.result)}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>}
-              {!isManager && !readyTest.result.exited && <Text style={[styles.meta, { textAlign: 'center' }]}>{'دي نتيجتك وخطتك إنت بس. قياس المتابعة بعد 30 يوماً بنفس رابط دعوتك، في المكتب.'}</Text>}
+              </View>)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setReadyTest(null)}><Text style={styles.btnTxt}>{'رجوع لقياس كفاءة الفريق'}</Text></TouchableOpacity>
             </View>
           )}
@@ -11199,13 +11368,13 @@ export default function App() {
       {tab === 'interviewReady' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'محاكاة مقابلة — قياس الجاهزية'}</Text>
-          <Text style={styles.meta}>{'محاكاة مقابلة حقيقية: تقني، سعودي عملي، إنجليزي، وسلوكي'}</Text>
+          <Text style={styles.meta}>{englishRequiredEffective(companyProfile) ? 'محاكاة مقابلة: تقني، سعودي عملي، إنجليزي (بطلب شركة موثق)، وسلوكي' : 'محاكاة مقابلة: تقني، سعودي عملي، وسلوكي — الإنجليزية خارجها وخارج درجتها'}</Text>
           {!intTest && (
             <View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بتشتغل؟'}</Text>
-                <Text style={styles.body}>{'24 سؤالاً تكيفياً على 4 محاور من مواقف مقابلة حقيقية. بعد كل إجابة تشوف الصح والإرشاد النموذجي، وفي النهاية نسبة لكل محور وخطة 14 يوماً. النتيجة تشخيص أولي، لا ضمان قبول ولا حكم نهائي.'}</Text>
-                {INT_AXES.map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name}</Text>)}
+                <Text style={styles.body}>{(englishRequiredEffective(companyProfile) ? '24 سؤالاً تكيفياً على 4 محاور' : '18 سؤالاً تكيفياً على 3 محاور — الإنجليزية غير مقاسة هنا لعدم وجود طلب شركة موثق، واختبارها الشخصي التطوعي لوحده') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ غير محسوم ولا يدخل الدرجة. بعد كل إجابة تشوف الصح والإرشاد النموذجي، وفي النهاية نسبة لكل محور وخطة 14 يوماً. النتيجة تشخيص أولي، لا ضمان قبول ولا حكم نهائي.'}</Text>
+                {INT_AXES.filter(a => englishRequiredEffective(companyProfile) || a.key !== 'english').map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name}</Text>)}
                 <Text style={styles.meta}>{'نصيحة: جاوب كأنك قاعد قدام المدير، وبعد النتيجة تدرب على الإجابات بصوت عالٍ.'}</Text>
               </View>
               {intHistory.length > 0 && (
@@ -11220,8 +11389,13 @@ export default function App() {
           )}
           {intTest && !intTest.done && (
             <View>
-              <Text style={styles.meta}>{'سؤال ' + (intTest.idx + 1) + ' من 24 • ' + intTest.current.axisName + ' • ' + intTest.current.skill + ' • صعوبة ' + intTest.current.level + '/3'}</Text>
-              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (intTest.idx / 24 * 100) + '%', backgroundColor: '#db2777' }} /></View>
+              <Text style={styles.meta}>{'سؤال ' + (intTest.idx + 1) + ' من ' + intTest.order.length + ' • ' + intTest.current.axisName + ' • ' + intTest.current.skill + ' • صعوبة ' + intTest.current.level + '/3'}</Text>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginVertical: 10, overflow: 'hidden' }}><View style={{ height: 10, width: (intTest.idx / intTest.order.length * 100) + '%', backgroundColor: '#db2777' }} /></View>
+              {!intTest.feedback && (
+              <View style={[styles.card, { alignItems: 'center', borderWidth: 2, borderColor: intTest.timeLeft <= 10 ? '#dc2626' : '#db2777', paddingVertical: 10 }]}>
+                <Text style={{ fontSize: 34, fontWeight: '900', color: intTest.timeLeft <= 10 ? '#dc2626' : '#db2777' }}>{intTest.timeLeft}</Text>
+                <Text style={styles.meta}>{'ثانية متبقية لهذا السؤال (45 قياسياً) — انتهاء الوقت من غير اختيار = غير محسوم'}</Text>
+              </View>)}
               <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{intTest.current.q}</Text></View>
               {intTest.current.options.map((op, i) => {
                 const isAnswer = intTest.feedback && i === intTest.current.answer;
@@ -11233,17 +11407,27 @@ export default function App() {
               })}
               {intTest.feedback && (
                 <View style={[styles.card, { borderWidth: 2, borderColor: intTest.feedback.correct ? '#16a34a' : '#dc2626' }]}>
-                  <Text style={styles.cardTitle}>{intTest.feedback.correct ? '✓ إجابة قوية' : '✕ الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer]}</Text>
+                  <Text style={styles.cardTitle}>{intTest.feedback.timedOut ? 'انتهى الوقت — السؤال غير محسوم ولم يدخل الدرجة. الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer] : intTest.feedback.correct ? '✓ إجابة قوية' : '✕ الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer]}</Text>
                   <Text style={styles.body}>{'إرشاد الإجابة النموذجية: ' + intTest.current.model}</Text>
                 </View>
               )}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: intTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={answerInt}><Text style={styles.btnTxt}>{intTest.feedback ? (intTest.idx === 23 ? '✓ شوف نتيجة الجاهزية' : 'السؤال اللي بعده ←') : 'تأكيد الإجابة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: intTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerInt(false)}><Text style={styles.btnTxt}>{intTest.feedback ? (intTest.idx === intTest.order.length - 1 ? '✓ شوف نتيجة الجاهزية' : 'السؤال اللي بعده ←') : 'تأكيد الإجابة'}</Text></TouchableOpacity>
             </View>
           )}
           {intTest && intTest.done && intTest.result && (
             <View>
+              <DecisionCard card={axesDecisionCard(intTest.result, INT_AXES, 'جاهزية المقابلة')} decideKey={'int-decide-' + intTest.result.date + '-' + intTest.result.totalQuestions} evidenceKey={'int-evidence-' + intTest.result.date + '-' + intTest.result.totalQuestions} decideLabel={'قرر / اعتمد الخطة'} />
+              {!!detailsOpen['int-decide-' + intTest.result.date + '-' + intTest.result.totalQuestions] && (<View>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'خطة 14 يوماً'}</Text>
+                {intTest.result.sortedKeys.map((k, i) => { const ax = INT_AXES.find(a => a.key === k); return <Text key={k} style={styles.body}>{'الأيام ' + (i * 3 + 1) + '–' + (i * 3 + 3) + ': ' + ax.icon + ' ' + ax.name + ' (' + (intTest.result.axes[k].pct === null ? 'غير مقاس' : intTest.result.axes[k].pct + '%') + ') — تدرب على أسئلته وإجاباته النموذجية بصوت عالٍ'}</Text>; })}
+                <Text style={styles.body}>{'اليومان 13–14: محاكاة كاملة بوقت، تسجيل صوتك، ومراجعة أضعف إجاباتك.'}</Text>
+              </View>
+              <TouchableOpacity style={styles.btn} onPress={() => intReport(intTest.result)}><Text style={styles.btnTxt}>{'تقرير جاهزية المقابلة — طباعة / مشاركة'}</Text></TouchableOpacity>
+              </View>)}
+              {!!detailsOpen['int-evidence-' + intTest.result.date + '-' + intTest.result.totalQuestions] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: '#db2777' }}>{intTest.result.overall + '%'}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: '#db2777' }}>{intTest.result.overall === null || intTest.result.overall === undefined ? 'غير مقاس' : intTest.result.overall + '%'}</Text>
                 <Text style={styles.cardTitle}>{'جاهزية المقابلة'}</Text>
                 <Text style={styles.body}>{intTest.result.verdict}</Text><Text style={styles.meta}>{'تشخيص أولي من محاكاة واحدة — الأداء الحقيقي يثبت بالتدريب بصوت عالٍ ومقابلات فعلية.'}</Text>
                 {intHistory.length > 1 && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + intHistory[intHistory.length - 2].overall + '% ← بعد: ' + intTest.result.overall + '%'}</Text>}
@@ -11258,12 +11442,7 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'فجوات تحتاج تجهيزاً'}</Text>
                 {intTest.result.weak.length ? intTest.result.weak.map((w, i) => <Text key={i} style={styles.body}>{'• ' + w.skill + ' — ' + w.model}</Text>) : <Text style={styles.body}>{'لا فجوات كفاءة ظاهرة. حافظ على التدريب بصوت عالٍ.'}</Text>}
               </View>
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'خطة 14 يوماً'}</Text>
-                {intTest.result.sortedKeys.map((k, i) => { const ax = INT_AXES.find(a => a.key === k); return <Text key={k} style={styles.body}>{'الأيام ' + (i * 3 + 1) + '–' + (i * 3 + 3) + ': ' + ax.icon + ' ' + ax.name + ' (' + intTest.result.axes[k].pct + '%) — تدرب على أسئلته وإجاباته النموذجية بصوت عالٍ'}</Text>; })}
-                <Text style={styles.body}>{'اليومان 13–14: محاكاة كاملة بوقت، تسجيل صوتك، ومراجعة أضعف إجاباتك.'}</Text>
-              </View>
-              <TouchableOpacity style={styles.btn} onPress={() => intReport(intTest.result)}><Text style={styles.btnTxt}>{'تقرير جاهزية المقابلة — طباعة / مشاركة'}</Text></TouchableOpacity>
+              </View>)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setIntTest(null)}><Text style={styles.btnTxt}>{'رجوع لمؤشر المقابلة'}</Text></TouchableOpacity>
             </View>
           )}
@@ -11282,7 +11461,7 @@ export default function App() {
               {showExpAdvanced && (<View style={{ marginTop: 14 }}>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
-                <Text style={styles.body}>{'اختر الدور المعلن وبيانات الخبرة، ثم 20 سؤالاً لكل سؤال عدّاد تنازلي: السيناريوهات 45–50 ثانية، الفخاخ 35–40، والمهام العملية 90 ثانية. انتهى الوقت؟ ينتقل تلقائياً، واختيارك المحدد قبل انتهاء الوقت يُحسب، وغير المحدد يُحسب خطأ. الوقت يمشي حتى في الخلفية ولا رجوع ولا تنقّل أثناء الاختبار. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة فرز تشخيصي قبل المعايرة الميدانية، يصدر في تقرير مدير: قبول مبدئي للدور المعلن، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض مبدئي، مع تحقق بشري قبل القرار النهائي. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
+                <Text style={styles.body}>{'اختر الدور المعلن وبيانات الخبرة، ثم أسئلة لكل سؤال عدّاد تنازلي قياسي 45 ثانية (عدا مهمة المستندات إن فُعّلت). انتهى الوقت؟ ينتقل تلقائياً، واختيارك المحدد قبل انتهاء الوقت يُحسب، وغير المحدد غير مجاب/غير محسوم لا اتهام. الوقت يمشي حتى في الخلفية ولا رجوع ولا تنقّل أثناء الاختبار. لا تصحيح أثناء الاختبار حتى لا يتعلم المرشح من الأسئلة. النتيجة فرز تشخيصي قبل المعايرة الميدانية، يصدر في تقرير مدير: قبول مبدئي للدور المعلن، أو قبول مشروط بمستوى الخبرة المقاسة، أو رفض مبدئي، مع تحقق بشري قبل القرار النهائي. الحكم على الأداء المقاس تحت الضغط، لا اتهام بالكذب.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
@@ -11472,6 +11651,27 @@ export default function App() {
           {expTest && expTest.done && expTest.result && !(candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
             <View>
               <Text style={styles.sectionTitle}>{'نتيجة الفرز التشخيصي — للمدير فقط'}</Text>
+              <Text style={styles.meta}>{(expTest.result.candidateName || 'مرشح بدون اسم') + ' • ' + expTest.result.roleName}</Text>
+              <DecisionCard card={expDecisionCard(expTest.result)} decideKey={'exp-decide-' + expTest.result.id} evidenceKey={'exp-evidence-' + expTest.result.id} />
+              {!!detailsOpen['exp-decide-' + expTest.result.id] && (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي — احفظه دلوقتي'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                  {['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'].map(v => (
+                    <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
+                      <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
+                    </TouchableOpacity>))}
+                </View>
+                {expTest.result.exited && !expTest.result.retestAllowed && (
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
+                )}
+                {expTest.result.exited && expTest.result.retestAllowed && (
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>
+                )}
+                <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); openManagerArea('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في التقارير'}</Text></TouchableOpacity>
+              </View>
+              )}
+              {!!detailsOpen['exp-evidence-' + expTest.result.id] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? ' خروج' : expTest.result.overall + '%'}</Text>
                 {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
@@ -11547,25 +11747,10 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'مراجعة الإجابات'}</Text>
                 {expTest.result.answers.map((a, i) => <Text key={i} style={styles.body}>{(a.correct ? '✓ ' : a.timedOut ? ' ' : '✕ ') + a.topic + ' (' + a.timeUsed + ' ث) — ' + a.why}</Text>)}
               </View>
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي — احفظه دلوقتي'}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                  {['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'].map(v => (
-                    <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
-                      <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
-                    </TouchableOpacity>))}
-                </View>
-                {expTest.result.exited && !expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
-                )}
-                {expTest.result.exited && expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>
-                )}
-                <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); openManagerArea('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في التقارير'}</Text></TouchableOpacity>
-              </View>
               {renderDocTaskResult(expTest.result)}
               {renderManagerReportWriter(expTest.result, expTest.result.id)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => requireManagerPin(() => expReport(expTest.result))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+              </View>)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
             </View>
           )}
@@ -11932,7 +12117,7 @@ export default function App() {
                 <Text style={styles.cardTitle}>{'✓ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); setDone({}); setFavs({}); setMistakes([]); setCalibRegister([]); setExpenses([]); setEngLast(null); setEngSaved(null); setIntHistory([]); setExpTest(null); setReadyTest(null); setCandidateCvMode(false); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع' }); setPendingInvite(null); setPendingJoin(null); await RawAsyncStorage.multiRemove(['mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaPendingEmailCode']); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); setDone({}); setFavs({}); setMistakes([]); setCalibRegister([]); setExpenses([]); setEngLast(null); setEngSaved(null); setIntHistory([]); setExpTest(null); setReadyTest(null); setCandidateCvMode(false); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setPendingInvite(null); setPendingJoin(null); await RawAsyncStorage.multiRemove(['mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaPendingEmailCode']); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
