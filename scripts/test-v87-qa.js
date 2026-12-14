@@ -142,20 +142,20 @@ check('isMeasured english axis counts only with documented snapshot',
   isMeasuredTeamResult(forA(80, { axes: { basics: { pct: 80, correct: 3, total: 6 }, cost: { pct: 80, correct: 3, total: 6 }, english: { pct: 80, correct: 3, total: 6 } } })) === false
   && isMeasuredTeamResult(forA(80, { englishRequired: true, englishRequirementNote: 'متطلب عميل معتمد في وصف وظيفي رسمي', axes: { basics: { pct: 80, correct: 3, total: 6 }, cost: { pct: 80, correct: 3, total: 6 }, english: { pct: 80, correct: 3, total: 6 } } })) === true);
 {
-  // One corrupt 150 axis beside 3 valid axes: measured, cell clamped.
+  // One corrupt 150 axis beside valid axes: cell unmeasured (v93-fix7 corrupt, never clamped).
   const r = forA(80, { axes: { basics: { pct: 150, correct: 3, total: 6 }, cost: { pct: 80, correct: 3, total: 6 }, tax: { pct: 80, correct: 3, total: 6 }, close: { pct: 80, correct: 3, total: 6 }, excel: { pct: 80, correct: 3, total: 6 }, english: { pct: null, correct: 0, total: 0 } } });
   const heat = teamHeatmap(roster, [r], {});
-  check('heat cell for raw 150 axis clamped to 100, average <= 100',
-    heat.rows[0].cells.basics === 100 && heat.axisAverages.basics === 100);
+  check('heat cell for raw 150 axis unmeasured, never clamped to 100',
+    heat.rows[0].cells.basics === null && (heat.axisAverages.basics === null || heat.axisAverages.basics <= 100));
   const kpi150 = teamEfficiencyKpi(roster, [forA(150)], {});
   check('KPI overall 150 raw: nothing shown', kpi150.kind === null && kpi150.value === null);
 }
 
-/* --- 2b. normalize: clamp or unmeasured, never 150 --- */
+/* --- 2b. normalize: corrupt out-of-range = unmeasured, never clamped (v93-fix7) --- */
 {
   const n = normalizeMeasuredResult(forA(150));
-  check('normalize overall 150 clamped to 100 (never 150)', n.overall === 100 && n.measured === true);
-  check('normalize overall -20 clamped to 0', normalizeMeasuredResult(forA(-20)).overall === 0);
+  check('normalize overall 150 corrupt -> unmeasured (never clamped to 100)', n.overall === null && n.measured === false);
+  check('normalize overall -20 corrupt -> unmeasured (never clamped to 0)', normalizeMeasuredResult(forA(-20)).overall === null);
   const noCounters = normalizeMeasuredResult(forA(80, { resolvedCount: undefined, minResolved: undefined }));
   check('normalize missing counters: unmeasured', noCounters.overall === null && noCounters.measured === false);
   const corrupt = normalizeMeasuredResult(forA(80, { resolvedCount: '24', minResolved: 18 }));
@@ -165,7 +165,7 @@ check('isMeasured english axis counts only with documented snapshot',
   const tinyMin = normalizeMeasuredResult(forA(80, { resolvedCount: 8, minResolved: 8 }));
   check('normalize minimum too small: unmeasured', tinyMin.overall === null);
   const ax150 = normalizeMeasuredResult(forA(80, { axes: { basics: { pct: 150, correct: 3, total: 6 }, cost: { pct: 80, correct: 3, total: 6 }, tax: { pct: 80, correct: 3, total: 6 } } }));
-  check('normalize axis pct 150 clamped to 100', ax150.axes.basics.pct === 100);
+  check('normalize axis pct 150 corrupt -> axis unmeasured', ax150.axes.basics.pct === null);
   const axWeak = normalizeMeasuredResult(forA(80, { axes: { basics: { pct: 80, correct: 1, total: 2 }, cost: { pct: 80, correct: 3, total: 6 }, tax: { pct: 80, correct: 3, total: 6 }, close: { pct: 80, correct: 3, total: 6 } } }));
   check('normalize axis total<3: axis unmeasured, overall kept (3 axes left)',
     axWeak.axes.basics.pct === null && axWeak.overall === 80);
@@ -173,17 +173,17 @@ check('isMeasured english axis counts only with documented snapshot',
   check('normalize axes without evidence totals: overall unmeasured',
     axNoTotal.axes.basics.pct === null && axNoTotal.overall === null);
   const numAx = normalizeMeasuredResult(forA(80, { axes: { basics: 150, cost: 80, tax: 80 } }));
-  check('normalize number-form axis 150 clamped to 100', numAx.axes.basics === 100);
+  check('normalize number-form axis 150 corrupt -> unmeasured', numAx.axes.basics === null);
   const allNullAxes = normalizeMeasuredResult(forA(80, { axes: axes(null) }));
   check('normalize all axes unmeasured: overall unmeasured', allNullAxes.overall === null);
   const expShape = normalizeMeasuredResult(result({ overall: 70, axes: {}, resolvedCount: 15, minResolved: 12 }));
   check('normalize no-axes shape (candidate) with counters: overall kept', expShape.overall === 70);
   check('normalize genuine 0% with full evidence stays 0',
-    normalizeMeasuredResult(forA(0)).overall === 0);
-  check('pctText never shows 150 / negative',
-    pctText(150) === '100%' && pctText(-5) === '0%' && pctText(null) === 'غير مقاس');
+    normalizeMeasuredResult(forA(0, { axes: Object.fromEntries(['basics','cost','tax','close','excel','english'].map(k => [k, { pct: 0, correct: 0, total: 6 }])) })).overall === 0);
+  check('pctText corrupt out-of-range shows unmeasured, never clamped',
+    pctText(150) === 'غير مقاس' && pctText(-5) === 'غير مقاس' && pctText(null) === 'غير مقاس' && pctText(0) === '0%' && pctText(100) === '100%');
   const eng = normalizeMeasuredResult(forA(80, { englishRequired: true, englishRequirementNote: 'متطلب عميل معتمد في وصف وظيفي رسمي', englishPct: 150 }));
-  check('normalize englishPct 150 clamped (documented)', eng.englishPct === 100);
+  check('normalize englishPct 150 corrupt -> null (documented)', eng.englishPct === null);
   const engOff = normalizeMeasuredResult(forA(80, { englishRequired: true, englishRequirementNote: '', englishPct: 90 }));
   check('normalize englishPct undocumented: null', engOff.englishPct === null && engOff.englishRequired === false);
 }
@@ -221,7 +221,7 @@ check('isMeasured english axis counts only with documented snapshot',
 }
 
 /* --- Source guards --- */
-check('source APP_VERSION v88 (v87 taken by parallel publish)', /const APP_VERSION = 'v88'/.test(src));
+check('source APP_VERSION v99', /const APP_VERSION = 'v104'/.test(src));
 check('source KPI fallback requires attributed owner',
   src.includes('isMeasuredTeamResult(h) && teamResultOwnerIndex(h, employees) >= 0'));
 check('source no measuredHist array-order fallback',

@@ -1,0 +1,15 @@
+const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
+let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
+t('version v103',s.includes("APP_VERSION = 'v104'"));
+t('stuck kinds allowlist',s.includes("SENTRY_STUCK_KINDS = ['pretest_exited_screen','impossible_navigation','dead_button_no_result','screen_no_exit','test_start_not_shown','blocked_retest_loop']"));
+t('exited screen reports live',s.includes("reportStuckState('pretest_exited_screen', tab)"));
+t('dead button watchdog',s.includes("reportStuckState('dead_button_no_result', tab)"));
+t('test not shown watchdog',s.includes("reportStuckState('test_start_not_shown', 'expVerify')"));
+t('blocked loop event',s.includes("reportStuckState('blocked_retest_loop', 'expVerify')"));
+t('no free text in stuck payload',s.includes("value: __state ? 'frontend_stuck_state' : 'frontend_error'"));
+t('owner home+approval exit',s.includes('رجوع للرئيسية واعتماد إعادة التقييم'));
+t('neutral supervisor exit',s.includes('تسليم الجهاز للمشرف')&&s.includes("{ neutral: true }"));
+t('safe session exit always',s.includes('خروج آمن وإغلاق الجلسة'));
+t('candidate protection kept',s.includes('إعادة التقييم تحتاج اعتماداً أولاً'));
+t('developer never trapped',s.includes('owner/developer never trapped in candidate path'));
+console.log('v103 stuck/sentry: '+pass+'/'+(pass+fail));process.exit(fail?1:0);

@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v103'; // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v104'; // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 
 // ---- Sentry (v102: enabled, frontend errors only) ----
 // Ahmed: frontend errors only, release = app version, screen + device
@@ -6622,6 +6622,9 @@ const hgIncidentValidate = (incident, record) => {
   if (!hgAppealTimeOk(incident.at)) reasons.push('وقت تسجيل بلاغ الحادثة غير صالح');
   if (!hgAppealTimeOk(incident.occurredAt)) reasons.push('وقت وقوع الحادثة غير صالح/مفقود');
   if (hgAppealTimeOk(incident.at) && hgAppealTimeOk(incident.occurredAt) && Date.parse(incident.occurredAt) > Date.parse(incident.at)) reasons.push('وقت وقوع الحادثة مستقبلي بعد تسجيله');
+  if (incident.occurredUntil !== undefined && incident.occurredUntil !== '' && !hgAppealTimeOk(incident.occurredUntil)) reasons.push('نهاية نطاق الحادثة غير صالحة');
+  if (hgAppealTimeOk(incident.occurredAt) && hgAppealTimeOk(incident.occurredUntil) && Date.parse(incident.occurredUntil) < Date.parse(incident.occurredAt)) reasons.push('نهاية نطاق الحادثة قبل بدايته');
+  if (hgAppealTimeOk(incident.at) && hgAppealTimeOk(incident.occurredUntil) && Date.parse(incident.occurredUntil) > Date.parse(incident.at)) reasons.push('نهاية نطاق الحادثة مستقبلية بعد تسجيله');
   if (hgAppealTimeOk(incident.at) && hgAppealTimeOk(incident.occurredAt) && Date.parse(incident.occurredAt) < hgIncidentEarliestMs(record, Date.parse(incident.at))) reasons.push('وقت وقوع الحادثة قبل القياس بأكثر من الحد المعقول (' + HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS + ' ساعة قبل اكتمال القياس) — واقعة أقدم من جلسة القياس لا تحفظ تحويلاً');
   if (hgAppealCleanText(incident.id) && hgAppealTimeOk(incident.at) && hgAppealReasonTextOk(incident.fact)
     && incident.id !== 'incident-' + hgAppealHash(personName + '|' + incident.at + '|' + hgAppealCleanText(incident.fact)).slice(0, 10)) reasons.push('سلسلة بلاغ الحادثة لا تطابق معرفه/وقته/واقعته');
@@ -6643,8 +6646,12 @@ function hgIncidentReportState(record, draft, ctx) {
   if (d.occurredAt !== undefined && d.occurredAt !== '' && !hgAppealTimeOk(d.occurredAt)) return { ok: false, errors: ['وقت وقوع الحادثة غير صالح — وثّق وقتاً حقيقياً لا مستقبلياً'] };
   const occurredAt = hgAppealTimeOk(d.occurredAt) ? d.occurredAt : at;
   if (Date.parse(occurredAt) > Date.parse(at)) return { ok: false, errors: ['وقت وقوع الحادثة مستقبلي — لا بلاغ بواقعة لم تحدث بعد'] };
+  const occurredUntil = hgAppealTimeOk(d.occurredUntil) ? d.occurredUntil : '';
+  if (d.occurredUntil !== undefined && d.occurredUntil !== '' && !occurredUntil) return { ok: false, errors: ['نهاية نطاق الحادثة غير صالحة — اختر وقتاً حقيقياً'] };
+  if (occurredUntil && Date.parse(occurredUntil) < Date.parse(occurredAt)) return { ok: false, errors: ['نهاية النطاق قبل بدايته — اختر «إلى» بعد «من»'] };
+  if (occurredUntil && Date.parse(occurredUntil) > Date.parse(at)) return { ok: false, errors: ['نهاية نطاق الحادثة مستقبلية — لا بلاغ بواقعة لم تحدث بعد'] };
   if (Date.parse(occurredAt) < hgIncidentEarliestMs(rec, Date.parse(at))) return { ok: false, errors: ['وقت وقوع الحادثة قبل القياس بأكثر من الحد المعقول (' + HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS + ' ساعة قبل اكتمال القياس) — وثّق واقعة جلسة القياس نفسها بوقتها الحقيقي'] };
-  const incident = { id: 'incident-' + hgAppealHash(personName + '|' + at + '|' + fact).slice(0, 10), at, occurredAt, reporter, personName, reason, fact, phaseAtReport: hgPhaseInfo(rec, at).phase };
+  const incident = { id: 'incident-' + hgAppealHash(personName + '|' + at + '|' + fact).slice(0, 10), at, occurredAt, ...(occurredUntil ? { occurredUntil } : {}), reporter, personName, reason, fact, phaseAtReport: hgPhaseInfo(rec, at).phase };
   const incidentReports = [...(Array.isArray(rec.incidentReports) ? rec.incidentReports : []), incident];
   return { ok: true, incident, incidentReports, label: 'سُجل بلاغ حادثة إجرائي بوقته وواقعته وفاعله فقط — لا تجميد ولا منع قرار ولا استهلاك لحق مراجعة إجراء القياس؛ يتحول لمراجعة بعد إشعار موثق الاستلام دون إعادة شرح، بحد أقصى نهاية نافذة المراجعة + 72 ساعة استكمالاً فقط.' };
 }
@@ -13128,6 +13135,10 @@ function AppInner() {
   const [extraSections, setExtraSections] = useState(false); // manager focus: side sections hidden by default
   const [appRole, setAppRole] = useState(null); // 'manager' | 'accountant' — redesign direction 1
   const [managerUnlocked, setManagerUnlocked] = useState(false); // session-only: reports need manager PIN every app open
+  const [pinSetup, setPinSetup] = useState(null); // v104 inline PIN setup card {stage,context,nextTab,doneLabel}
+  const [pinDraft, setPinDraft] = useState(''); const [pinConfirm, setPinConfirm] = useState(''); const [pinMsg, setPinMsg] = useState('');
+  const pinSetupActionRef = useRef(null);
+  const fieldRefs = useRef({}); const focusField = (k) => { const el = fieldRefs.current[k]; if (el && el.focus) el.focus(); };
   const [teamResultsOnly, setTeamResultsOnly] = useState(false); // manager panel: results/decisions only, never invites or test start
   const [roleReady, setRoleReady] = useState(false);
   const [aiName, setAiName] = useState('');
@@ -13231,6 +13242,19 @@ function AppInner() {
   const [companyCtx, setCompanyCtx] = useState({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] });
   const serverRole = companyCtx.status === 'server' && companyCtx.membership ? companyCtx.membership.role : null;
   const testEntrant = !!(pendingInvite || candidateCvMode || handoverLock || serverRole === 'candidate' || serverRole === 'employee'); // entered via test link/mode: test-only interface, never manager UI
+  // v104: inline manager-PIN setup where the need arises. Eligible = signed-in
+  // account owner on their own device, never a test entrant/handover/candidate/
+  // employee/reviewer. The PIN is a device screen lock only — it grants no
+  // server permission and proves no company authority (NO-GO unchanged).
+  const canSetupPinInline = () => !!(user && !testEntrant && !candidateCvMode && !handoverRef.current && !pendingInvite && serverRole !== 'employee' && serverRole !== 'candidate' && serverRole !== 'reviewer');
+  const openPinSetup = (opts) => { const o = opts || {}; if (!canSetupPinInline()) return false; pinSetupActionRef.current = typeof o.onDone === 'function' ? o.onDone : null; setPinDraft(''); setPinConfirm(''); setPinMsg(''); setPinSetup({ stage: 'form', context: o.context || 'manager', nextTab: o.nextTab || null, doneLabel: o.doneLabel || 'دخول وضع المدير' }); return true; };
+  const savePinInline = async () => { const norm = (t) => String(t || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, ''); const pin = norm(pinDraft); const conf = norm(pinConfirm);
+    if (!/^\d{4,6}$/.test(pin)) { setPinMsg('اكتب رقماً سرياً من 4 إلى 6 أرقام.'); return; }
+    if (pin !== conf) { setPinMsg('الرقمان مش زي بعض — اكتب نفس الرقم في الخانتين.'); return; }
+    try { const existing = await AsyncStorage.getItem('mohasabaManagerPin'); if (existing) { setPinMsg('رقم المدير مُعدّ أصلاً على الجهاز ده — ادخل بيه.'); setPinSetup((v) => v ? { ...v, stage: 'done' } : v); return; }
+      await AsyncStorage.setItem('mohasabaManagerPin', makePinHash(pin)); setPinDraft(''); setPinConfirm(''); setPinMsg('اتعيّن رقم المدير واتحفظ على الجهاز ده.'); setPinSetup((v) => v ? { ...v, stage: 'done' } : v);
+    } catch (e) { setPinMsg('تعذر حفظ الرقم — جرّب تاني.'); } };
+  const finishPinSetup = () => { const act = pinSetupActionRef.current; const ctx = pinSetup && pinSetup.context; const nextTab = pinSetup && pinSetup.nextTab; pinSetupActionRef.current = null; setPinSetup(null); if (ctx === 'handover' || ctx === 'preview') { setManagerUnlocked(false); if (act) act(); return; } setManagerUnlocked(true); saveSettings({ role: 'manager' }); if (act) { act(); return; } setTab(nextTab || 'people'); };
   const [companyMsg, setCompanyMsg] = useState('');
   const [companyBusy, setCompanyBusy] = useState(false);
   const [pendingJoin, setPendingJoin] = useState(null); // {token, openedAt}
@@ -14522,7 +14546,7 @@ function AppInner() {
     // Handover on the manager's device: a manager PIN must exist BEFORE the
     // candidate/employee takes the device, or nobody could unlock reports.
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
-      if (!saved) { Alert.alert('عيّن رقم المدير أولاً', 'قبل تسليم الجهاز لمرشح أو موظف لازم يكون رقم المدير مُعدّاً، عشان التقارير تتقفل أثناء الاختبار وبعد التسليم ولا تُفتح إلا برقم المدير. عيّنه من حسابي ← الخصوصية وبياناتي ثم ابدأ.'); return; }
+      if (!saved) { if (openPinSetup({ context: 'handover', doneLabel: 'ابدأ الاختبار', onDone: begin })) return; Alert.alert('عيّن رقم المدير أولاً', 'قبل تسليم الجهاز لمرشح أو موظف لازم يكون رقم المدير مُعدّاً، عشان التقارير تتقفل أثناء الاختبار وبعد التسليم ولا تُفتح إلا برقم المدير.'); return; }
       begin();
     }).catch(() => Alert.alert('رقم المدير', 'تعذر التحقق من رقم المدير — لم يبدأ الاختبار.'));
   };
@@ -15210,7 +15234,7 @@ function AppInner() {
     const hash = makePinHash;
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
       const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt(neutral ? 'رمز المشرف' : 'رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
-      if (!saved) { if (neutral) Alert.alert('رمز المشرف غير مُعدّ', 'الشاشة تفضل مقفولة. سلّم الجهاز للمشرف ليكمل من حسابه.'); else Alert.alert('رقم المدير غير مُعدّ', 'النتيجة والتقارير تفضل مخفية. تعيين رقم المدير لأول مرة متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر) من حسابي ← الخصوصية وبياناتي — الحساب المسجل العادي لا يعيّنه، ومش من شاشة نتيجة أو تسليم مرشح.'); return; }
+      if (!saved) { if (neutral) Alert.alert('رمز المشرف غير مُعدّ', 'الشاشة تفضل مقفولة. سلّم الجهاز للمشرف ليكمل من حسابه.'); else if (!openPinSetup({ context: 'manager', doneLabel: 'دخول وضع المدير', onDone: action })) Alert.alert('رقم المدير غير مُعدّ', 'النتيجة والتقارير تفضل مخفية. تعيين الرقم متاح لصاحب الحساب على جهازه، ومش من شاشة مرشح أو تسليم.'); return; }
       else {
         AsyncStorage.getItem('mohasabaPinAttempts').then(av => {
           let att = { n: 0, until: 0 }; try { att = JSON.parse(av) || att; } catch (e) {}
@@ -15237,15 +15261,13 @@ function AppInner() {
   // employee/reviewer/candidate memberships prove nothing — local role
   // selection is not authority, so initial PIN setup stays disabled for
   // them until server membership is active (fail-closed, explained in UI).
-  const canSetupManagerPin = !!(user && (user.developer || serverRole === 'manager' || (companyCtx.company && companyCtx.company.owner_id && user.id && companyCtx.company.owner_id === user.id)));
+  const canSetupManagerPin = canSetupPinInline(); // v104: account owner on own device; PIN = screen lock, not server authority
   const canPrintManagerReport = !!(!handoverLock && !candidateCvMode && !pendingInvite && !testEntrant && user && (user.developer || serverRole === 'manager' || (!serverRole && appRole === 'manager' && managerUnlocked)));
   const setupManagerPinInitial = () => {
-    if (!canSetupManagerPin || candidateCvMode || handoverLock || expLocked || readyLocked) { Alert.alert('تعيين رقم المدير', 'التعيين الأول متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر)، من حسابي ← الخصوصية وبياناتي، ومش أثناء تسليم مرشح أو اختبار شغال. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون رقم المدير، واختيار دور «مدير» محلياً لا يثبت سلطة.'); return; }
-    const hash = makePinHash;
-    const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt('رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
+    if (!canSetupManagerPin || candidateCvMode || handoverLock || expLocked || readyLocked) { Alert.alert('تعيين رقم المدير', 'التعيين متاح لصاحب الحساب على جهازه، ومش أثناء تسليم مرشح أو اختبار شغال. الرقم قفل شاشة للجهاز، لا صلاحية خادم ولا إثبات سلطة شركة.'); return; }
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
       if (saved) { Alert.alert('رقم المدير', 'رقم المدير مُعدّ أصلاً على الجهاز ده.'); return; }
-      ask('عيّن رقم مدير سري 4-6 أرقام (هيتطلب لفتح التقارير والإذن والحذف وقرار مسؤول التوظيف)', pin => { if(!pin||!/^\d{4,6}$/.test(pin)){Alert.alert('رقم المدير','لازم 4-6 أرقام.');return;} AsyncStorage.setItem('mohasabaManagerPin',hash(pin)); Alert.alert('رقم المدير','اتعيّن رقم المدير. التقارير هتتفتح بيه بعد كده.'); });
+      openPinSetup({ context: 'manager', doneLabel: 'دخول وضع المدير' });
     }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
   };
   const isManager = (!handoverLock && !candidateCvMode && !pendingInvite && !testEntrant && (!!(user && user.developer) || ['manager', 'reviewer'].includes(serverRole) || (!serverRole && appRole === 'manager' && managerUnlocked))); // locked during candidate/employee handover until PIN
@@ -15844,10 +15866,49 @@ function AppInner() {
       <View style={{ marginTop: 10 }}>
         <Text style={styles.meta}>{'بلاغ الحادثة يوثق الوقت والواقعة فقط، ولا يجمّد قراراً ولا يمنعه ولا يستهلك حق مراجعة إجراء القياس؛ يتحول لمراجعة بعد الإشعار دون إعادة شرح.'}</Text>
         <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'ماذا حدث ومتى؟ مثال: انقطع الاتصال عند السؤال 10 الساعة كذا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.fact || ''} onChangeText={(t) => set({ fact: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المبلّغ/المشرف الحقيقي (إلزامي — كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reporter || ''} onChangeText={(t) => set({ reporter: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'وقت وقوع الحادثة YYYY-MM-DD HH:mm (لا مستقبلي ولا قبل القياس بأكثر من 48 ساعة — فارغ يعني وقت التسجيل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.occurredAt || ''} onChangeText={(t) => set({ occurredAt: t, occurredAtError: '' })} />
-        {!!draft.occurredAtError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.occurredAtError}</Text>}
-        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const parsed = hgParseUserDateTimeIso(draft.occurredAt); if (parsed === null) { set({ occurredAtError: 'وقت وقوع الحادثة غير صالح — اكتبه YYYY-MM-DD HH:mm بتاريخ حقيقي، ولم يُسجل بلاغ.' }); return; } onSave({ action: 'incident', fact: draft.fact, reporter: draft.reporter, occurredAt: parsed }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل بلاغ الحادثة'}</Text></TouchableOpacity>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المبلّغ/المشرف الحقيقي (إلزامي — كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reporter || ''} onChangeText={(t) => set({ reporter: t })} returnKeyType='done' />
+        {(() => { const nowD = new Date(); const defT = { day: 0, hour: nowD.getHours(), minute: Math.floor(nowD.getMinutes() / 5) * 5 };
+          const fromT = draft.fromTime && typeof draft.fromTime === 'object' ? draft.fromTime : defT;
+          const toT = draft.toTime && typeof draft.toTime === 'object' ? draft.toTime : fromT;
+          const range = draft.timeRange === true;
+          const pad2 = (n) => String(n).padStart(2, '0');
+          const toIso = (t) => { const d = new Date(); d.setDate(d.getDate() + (t.day || 0)); d.setHours(t.hour || 0, t.minute || 0, 0, 0); return d.toISOString(); };
+          const stepper = (label, t, key) => (
+            <View style={{ marginTop: 8 }}>
+              <Text style={[styles.body, { fontWeight: '900' }]}>{label}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                {[[0, 'اليوم'], [-1, 'أمس'], [-2, 'قبل يومين']].map(([d, l]) => (
+                  <TouchableOpacity key={l} style={[styles.chip, (t.day || 0) === d && styles.chipActive]} onPress={() => set({ [key]: { ...t, day: d }, occurredAtError: '' })} accessibilityRole='button' accessibilityState={{ selected: (t.day || 0) === d }}><Text style={[styles.chipTxt, (t.day || 0) === d && styles.chipTxtActive]}>{l}</Text></TouchableOpacity>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8 }}>
+                <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, hour: ((t.hour || 0) + 23) % 24 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' ساعة أقل'}><Text style={styles.chipTxt}>{'− ساعة'}</Text></TouchableOpacity>
+                <Text style={{ fontSize: 26, fontWeight: '900', fontVariant: ['tabular-nums'], color: dark ? '#f5f3ff' : '#19193d' }}>{pad2(t.hour || 0) + ':' + pad2(t.minute || 0)}</Text>
+                <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, hour: ((t.hour || 0) + 1) % 24 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' ساعة أكثر'}><Text style={styles.chipTxt}>{'+ ساعة'}</Text></TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 6 }}>
+                <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, minute: ((t.minute || 0) + 55) % 60 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' خمس دقائق أقل'}><Text style={styles.chipTxt}>{'− 5 دقائق'}</Text></TouchableOpacity>
+                <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, minute: ((t.minute || 0) + 5) % 60 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' خمس دقائق أكثر'}><Text style={styles.chipTxt}>{'+ 5 دقائق'}</Text></TouchableOpacity>
+              </View>
+            </View>
+          );
+          return (
+            <View style={{ marginTop: 8 }}>
+              <Text style={[styles.body, { fontWeight: '900' }]}>{'وقت وقوع الحادثة — اختر بالأسهم، بلا كتابة تاريخ'}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                <TouchableOpacity style={[styles.chip, !range && styles.chipActive]} onPress={() => set({ timeRange: false, occurredAtError: '' })} accessibilityRole='button' accessibilityState={{ selected: !range }}><Text style={[styles.chipTxt, !range && styles.chipTxtActive]}>{'وقت واحد'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.chip, range && styles.chipActive]} onPress={() => set({ timeRange: true, toTime: toT, occurredAtError: '' })} accessibilityRole='button' accessibilityState={{ selected: range }}><Text style={[styles.chipTxt, range && styles.chipTxtActive]}>{'من وقت إلى وقت'}</Text></TouchableOpacity>
+              </View>
+              {stepper(range ? 'من' : 'الوقت', fromT, 'fromTime')}
+              {!!range && stepper('إلى', toT, 'toTime')}
+              {!!draft.occurredAtError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.occurredAtError}</Text>}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const fromIso = toIso(fromT); const untilIso = range ? toIso(toT) : '';
+                if (Date.parse(fromIso) > Date.now()) { set({ occurredAtError: 'الوقت المختار في المستقبل — اختر وقتاً فات، أو غيّر اليوم لأمس.' }); return; }
+                if (range && Date.parse(untilIso) > Date.now()) { set({ occurredAtError: 'نهاية النطاق في المستقبل — اختر وقتاً فات.' }); return; }
+                if (range && Date.parse(untilIso) < Date.parse(fromIso)) { set({ occurredAtError: 'نهاية النطاق قبل بدايته — اختر «إلى» بعد «من» (لو عبرت منتصف الليل غيّر يوم البداية لأمس).' }); return; }
+                onSave({ action: 'incident', fact: draft.fact, reporter: draft.reporter, occurredAt: fromIso, ...(range ? { occurredUntil: untilIso } : {}) }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل بلاغ الحادثة'}</Text></TouchableOpacity>
+            </View>
+          ); })()}
       </View>
     );
   });
@@ -17102,9 +17163,9 @@ function AppInner() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'إضافة موظف'}</Text>
             <Text style={styles.meta}>{'اسم الموظف — مطلوب'}</Text>
-            <TextInput style={styles.input} value={teamForm.name} onChangeText={(t) => setTeamForm({ ...teamForm, name: t })} placeholder={'مثال: محمد أحمد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <TextInput style={styles.input} value={teamForm.name} onChangeText={(t) => setTeamForm({ ...teamForm, name: t })} placeholder={'مثال: محمد أحمد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamCode')} />
             <Text style={styles.meta}>{'كود الموظف — اختياري'}</Text>
-            <TextInput style={styles.input} value={teamForm.code} onChangeText={(t) => setTeamForm({ ...teamForm, code: t })} placeholder={'مثال: ACC-014'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <TextInput ref={(el) => { fieldRefs.current.teamCode = el; }} style={styles.input} value={teamForm.code} onChangeText={(t) => setTeamForm({ ...teamForm, code: t })} placeholder={'مثال: ACC-014'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} autoCapitalize='characters' returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamBranch')} />
             <Text style={styles.meta}>{'الدور'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
               {TEAM_ROLES.map(r => (
@@ -17113,7 +17174,7 @@ function AppInner() {
                 </TouchableOpacity>))}
             </View>
             <Text style={styles.meta}>{'الفرع — اختياري'}</Text>
-            <TextInput style={styles.input} value={teamForm.branch} onChangeText={(t) => setTeamForm({ ...teamForm, branch: t })} placeholder={'مثال: فرع الدمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+            <TextInput ref={(el) => { fieldRefs.current.teamBranch = el; }} style={styles.input} value={teamForm.branch} onChangeText={(t) => setTeamForm({ ...teamForm, branch: t })} placeholder={'مثال: فرع الدمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} returnKeyType='done' onSubmitEditing={addTeamEmployee} />
             {!!teamMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0f766e' }]}>{teamMsg}</Text>}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addTeamEmployee} accessibilityRole='button'><Text style={styles.btnTxt}>{'أضف الموظف وولّد دعوته'}</Text></TouchableOpacity>
           </View>
@@ -17497,7 +17558,7 @@ function AppInner() {
           {(() => { const showMgr = isManager && !candidateCvMode; return (<View>
           <Text style={[styles.meta, { fontSize: 16 }]}>{showMgr ? 'عرض المدير: المستخرج ونقاط التحقق — المرشح ما يشوفش التحليل.' : 'قدّم سيرتك، وبعدها يبدأ الاختبار.'}</Text>
           {showMgr ? (
-            <TouchableOpacity style={styles.btnGhost} onPress={() => { AsyncStorage.getItem('mohasabaManagerPin').then(saved => { if (!saved) { Alert.alert('عيّن رقم المدير أولاً', 'معاينة المرشح تقفل جلسة المدير ولا تُفتح إلا برقم المدير. عيّنه أولاً من حسابي ← الخصوصية وبياناتي.'); return; } lockHandover('preview'); }); }}><Text style={styles.btnGhostTxt}>{'معاينة ما يراه المرشح ‹'}</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.btnGhost} onPress={() => { AsyncStorage.getItem('mohasabaManagerPin').then(saved => { if (!saved) { if (openPinSetup({ context: 'preview', doneLabel: 'معاينة ما يراه المرشح', onDone: () => lockHandover('preview') })) return; Alert.alert('عيّن رقم المدير أولاً', 'معاينة المرشح تقفل جلسة المدير ولا تُفتح إلا برقم المدير.'); return; } lockHandover('preview'); }); }}><Text style={styles.btnGhostTxt}>{'معاينة ما يراه المرشح ‹'}</Text></TouchableOpacity>
            ) : (handoverLock ? (
             <TouchableOpacity style={styles.btnGhost} onPress={supervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>
            ) : (!testEntrant ? (
@@ -17527,9 +17588,7 @@ function AppInner() {
             )}
             {/* حماية خصوصية داخلية: موافقة صريحة قبل التحليل، والوسيط يقيّد المعدل — لا تظهر للمرشح */}
             {(isManager && !candidateCvMode) && (<TouchableOpacity style={styles.btnGhost} onPress={() => { clearPreviousCandidateForNewCv(); setAiCv(DUMMY_CV); applyDetectedCv(DUMMY_CV); }}><Text style={styles.btnGhostTxt}>{'املأ بسيرة جاهزة'}</Text></TouchableOpacity>)}
-            <View style={{ backgroundColor: dark ? '#451a03' : '#fffbeb', borderWidth: 1, borderColor: '#d97706', borderRadius: 8, padding: 10, marginTop: 12 }}>
-              <Text style={[styles.body, { fontWeight: '800' }]}>{'تنبيه قبل الرفع: تحليل الذكاء الاصطناعي الخارجي للسير الوهمية التجريبية فقط حالياً. السيرة الحقيقية تُحلل محلياً على هذا الجهاز ولا تُرسل إلى Gemini.'}</Text>
-            </View>
+            <Text style={[styles.meta, { marginTop: 12 }]}>{'سيرتك الحقيقية تُحلَّل على هذا الجهاز ولا تُرسل خارجياً.'}</Text>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
@@ -17682,7 +17741,7 @@ function AppInner() {
               )}
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'اسم الموظف اللي هيتقاس'}</Text>
-                <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} editable={!pendingInvite} />
+                <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} editable={!pendingInvite} returnKeyType='done' />
                 <Text style={styles.meta}>{pendingInvite ? 'الاسم من رابط دعوتك ومقفول. لو مش إنت، ألغِ الدعوة من فوق.' : 'كل موظف يقاس لوحده باسمه.'}</Text>
               </View>
               <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{'الاختبار مقفل حتى الانتهاء — أغلق الإشعارات والمكالمات.'}</Text>
@@ -17903,7 +17962,7 @@ function AppInner() {
               </View>)}
               <View style={styles.card}>
                 <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'اسم المرشح'}</Text>
-                <TextInput style={styles.input} value={candidateName} onChangeText={setCandidateName} placeholder={'اسم المرشح — هيتحفظ مع الحكم والتقرير'} />
+                <TextInput style={styles.input} value={candidateName} onChangeText={setCandidateName} placeholder={'اسم المرشح — هيتحفظ مع الحكم والتقرير'} returnKeyType='done' />
                 <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'دولة الخبرة *'}</Text>
                 <ExpDrop dropKey='country' searchable value={expProfile.country} options={EXP_COUNTRIES.map(c => ({ value: c, label: c }))} onPick={v => setExpProfile({ ...expProfile, country: v })} />
                 {!(expProfile.country === 'السعودية' || expProfile.country === 'مصر') && <Text style={styles.meta}>{'تنبيه: البنك المحلي المعاير حالياً للسعودية ومصر فقط؛ هذه الدولة تُقاس بالنواة العامة.'}</Text>}
@@ -18583,10 +18642,10 @@ function AppInner() {
                 </View>
                 {authMode === 'register' && (<>
                   <Text style={styles.meta}>{'الاسم'}</Text>
-                  <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={'اسمك'} autoComplete="name" />
+                  <TextInput style={styles.input} value={loginName} onChangeText={setLoginName} placeholder={'اسمك'} autoComplete="name" returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('loginEmail')} />
                 </>)}
                 <Text style={styles.meta}>{'البريد الإلكتروني'}</Text>
-                <TextInput style={styles.input} value={loginEmail} onChangeText={(t) => { setLoginEmail(t); setOtpMsg(''); }} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+                <TextInput ref={(el) => { fieldRefs.current.loginEmail = el; }} style={styles.input} value={loginEmail} onChangeText={(t) => { setLoginEmail(t); setOtpMsg(''); }} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" returnKeyType='done' onSubmitEditing={() => sendEmailCode(false)} />
                 {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => sendEmailCode(false)} accessibilityRole='button'>
                   <Text style={styles.btnTxt}>{otpBusy ? 'بنبعت الكود…' : authMode === 'register' ? 'ابعت كود التفعيل على إيميلي' : 'ابعت كود الدخول على إيميلي'}</Text>
@@ -18848,7 +18907,7 @@ function AppInner() {
             </View>
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'رقم المدير السري'}</Text>
-              <Text style={styles.body}>{canSetupManagerPin ? 'تعيين رقم المدير لأول مرة يكون من هنا فقط، وسلطتك كمدير/مالك مثبتة بعضوية شركتك على الخادم. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.' : 'تعيين رقم المدير معطّل لحسابك الحالي: يلزم مدير أو مالك مثبت بعضوية شركة على الخادم. الحساب المسجل العادي والموظف والمراجع والمرشح لا يعيّنون الرقم، واختيار دور «مدير» محلياً لا يثبت سلطة. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.'}</Text>
+              <Text style={styles.body}>{canSetupManagerPin ? 'عيّن رقم المدير هنا أو في نفس المكان وقت ما تحتاجه. الرقم قفل شاشة لجهازك يفتح التقارير المحلية، وهو مش صلاحية خادم ولا إثبات سلطة شركة. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.' : 'تعيين رقم المدير معطّل في وضعك الحالي (مرشح/موظف/مراجع أو تسليم جهاز). من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.'}</Text>
               <TouchableOpacity disabled={!canSetupManagerPin} style={[styles.btn, { backgroundColor: '#12275a', opacity: canSetupManagerPin ? 1 : 0.45 }]} onPress={setupManagerPinInitial} accessibilityRole='button'>
                 <Text style={styles.btnTxt}>{'تعيين رقم المدير لأول مرة'}</Text>
               </TouchableOpacity>
@@ -19259,6 +19318,29 @@ function AppInner() {
         )}
 
       </ScrollView>
+
+      {!!pinSetup && !testEntrant && !handoverLock && (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10,8,30,0.55)', justifyContent: 'center', padding: 18, zIndex: 60 }}>
+          <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
+            <Text style={[styles.cardTitle, { fontSize: 22 }]}>{pinSetup.stage === 'done' ? 'اتعيّن رقم المدير' : 'عيّن رقم المدير هنا'}</Text>
+            <Text style={styles.body}>{pinSetup.context === 'handover' ? 'قبل تسليم الجهاز للمرشح أو الموظف لازم رقم مدير يقفل التقارير أثناء الاختبار وبعده. عيّنه هنا دلوقتي، وبعدها ابدأ.' : 'رقم المدير قفل شاشة لجهازك يفتح لوحة النتائج والقرارات المحلية. هو مش صلاحية خادم ولا إثبات سلطة شركة.'}</Text>
+            {pinSetup.stage !== 'done' ? (
+              <View>
+                <TextInput style={[styles.input, { marginTop: 10, textAlign: 'center', fontSize: 20 }]} placeholder={'رقم سري 4-6 أرقام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={pinDraft} onChangeText={(t) => { setPinDraft(t); setPinMsg(''); if (String(t).replace(/\D/g, '').length >= 6) focusField('pinConfirm'); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('pinConfirm')} autoFocus accessibilityLabel='رقم المدير الجديد' />
+                <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center', fontSize: 20 }]} placeholder={'اكتب الرقم تاني للتأكيد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} ref={(el) => { fieldRefs.current.pinConfirm = el; }} value={pinConfirm} onChangeText={(t) => { setPinConfirm(t); setPinMsg(''); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='done' onSubmitEditing={savePinInline} accessibilityLabel='تأكيد رقم المدير' />
+                {!!pinMsg && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{pinMsg}</Text>}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={savePinInline} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ رقم المدير'}</Text></TouchableOpacity>
+              </View>
+            ) : (
+              <View>
+                {!!pinMsg && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{pinMsg}</Text>}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={finishPinSetup} accessibilityRole='button'><Text style={styles.btnTxt}>{pinSetup.doneLabel || 'دخول وضع المدير'}</Text></TouchableOpacity>
+              </View>
+            )}
+            <TouchableOpacity style={styles.btnGhost} onPress={() => { pinSetupActionRef.current = null; setPinSetup(null); setPinDraft(''); setPinConfirm(''); setTab('home'); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إلغاء ورجوع للرئيسية'}</Text></TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {!!user && tab !== 'companySetup' && !handoverLock && !testLocked && !testEntrant && !preTestExited && (<View style={styles.bottomNav}>
         {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'لوحة المدير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['candidates', 'candidateDetail', 'employees', 'employeeDetail', 'team', 'calibration'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'interviewReady', 'course', 'coach'].includes(tab)); return (
