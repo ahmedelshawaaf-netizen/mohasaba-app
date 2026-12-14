@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v93'; // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v94'; // v94: appeal reason category + specific written explanation are mandatory before submit/freeze/review; audit trail shown to reviewer/manager; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -5580,6 +5580,16 @@ function hgSanitizePlan(p) {
 // floor in evidence/explanation/scope/resolution reason. Words carrying
 // digits or letters from other alphabets (after folding) do not count.
 const hgDistinctWords = (v) => new Set(hgNormName(v).split(' ').filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2)).size; // 'dddd eeee ffff' is symbolic too
+const HG_GENERIC_APPEAL_WORDS = new Set(['انا','اني','عندي','عايز','اريد','اطلب','طلب','طعن','الطعن','مراجعه','مراجعة','نتيجه','النتيجه','النتيجة','قرار','القرار','غلط','خطا','خطأ','مشكله','مشكلة','سبب','اسباب','عطل','تقني','بيانات','سؤال','غامض','ظروف','جلسه','جلسة','وصول','ترتيبات','هويه','هوية','صحيحه','صحيحة','غير','في','من','علي','على','الي','إلى','اثناء','أثناء','او','أو','و','لا','ما','لم','لن','هو','هي','ده','دي','كده','جدا','جداً','قوي','قويه','عامه','عامة','عام','شامل','كامل','تام','تماما','تماماً','ارجو','أرجو','فضلا','فضلاً','لو','سمحت','شكرا','شكراً']);
+const hgAppealReasonTextOk = (v) => {
+  const text = hgStr(v).trim();
+  if (text.length < 30 || text.length > 1000) return false;
+  const words = hgNormName(text).split(' ').filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2);
+  const distinct = new Set(words);
+  const specific = [...distinct].filter((w) => !HG_GENERIC_APPEAL_WORDS.has(w));
+  return distinct.size >= 6 && specific.length >= 4;
+};
+const hgAppealAuditTrail = (a) => (Array.isArray(a && a.auditTrail) ? a.auditTrail.filter((e) => e && typeof e === 'object' && !Array.isArray(e)).slice(-20).map((e) => ({ event: hgStr(e.event).slice(0,60), reason: hgStr(e.reason).slice(0,60), reasonText: hgStr(e.reasonText).slice(0,1000), submittedBy: hgStr(e.submittedBy).slice(0,60), actor: hgStr(e.actor).slice(0,120), at: hgStr(e.at).slice(0,80) })) : []);
 const hgAppealReviewerOk = (a, personName) => !!(a && !a.corruptStored && hgValidPersonName(a.reviewer) && hgValidPersonName(a.decisionMakerName) && !hgSameName(a.reviewer, a.decisionMakerName) && !(personName && hgSameName(a.reviewer, personName)) && !(personName && hgSameName(a.decisionMakerName, personName))); // v93-fix4: decision maker is never the person themself
 function hgSanitizeAppeal(a, ctx) {
   if (!a) return null;
@@ -5588,12 +5598,12 @@ function hgSanitizeAppeal(a, ctx) {
   // shape) is never silently deleted — deleting it would unfreeze a final
   // negative. It is treated as OPEN and flagged until corrected/resolved
   // through a valid independent reviewer.
-  if (typeof a !== 'object' || Array.isArray(a) || !['open', 'closed-accepted', 'closed-rejected'].includes(a.status) || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) {
+  if (typeof a !== 'object' || Array.isArray(a) || !['open', 'closed-accepted', 'closed-rejected'].includes(a.status) || !HG_APPEAL_REASONS.some((r) => r.key === a.reason) || !hgAppealReasonTextOk(a.reasonText)) {
     const src = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
-    return { reason: hgStr(src.reason), status: 'open', reviewer: hgStr(src.reviewer).slice(0, 120), decisionMakerName: hgStr(src.decisionMakerName).slice(0, 120), submittedBy: src.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(src.at), invalidStored: true, corruptStored: true, storedStatus: hgStr(src.status), reviewerInvalid: true, decisionMakerInvalid: !!(personName && src.decisionMakerName && hgSameName(src.decisionMakerName, personName)) };
+    return { reason: hgStr(src.reason), reasonText: hgStr(src.reasonText).slice(0,1000), auditTrail: hgAppealAuditTrail(src), status: 'open', reviewer: hgStr(src.reviewer).slice(0, 120), decisionMakerName: hgStr(src.decisionMakerName).slice(0, 120), submittedBy: src.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(src.at), invalidStored: true, corruptStored: true, storedStatus: hgStr(src.status), reviewerInvalid: true, decisionMakerInvalid: !!(personName && src.decisionMakerName && hgSameName(src.decisionMakerName, personName)) };
   }
   const status = a.status;
-  const out = { reason: a.reason, status, reviewer: hgStr(a.reviewer).slice(0, 120), decisionMakerName: hgStr(a.decisionMakerName).slice(0, 120), submittedBy: a.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(a.at) };
+  const out = { reason: a.reason, reasonText: hgStr(a.reasonText).trim().slice(0,1000), auditTrail: hgAppealAuditTrail(a), status, reviewer: hgStr(a.reviewer).slice(0, 120), decisionMakerName: hgStr(a.decisionMakerName).slice(0, 120), submittedBy: a.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(a.at) };
   if (status === 'open') {
     // A recorded reviewer who is the maker/person (or symbolic), or a maker
     // who is the person themself, is flagged and never called independent;
@@ -5745,12 +5755,12 @@ function hgAppealLines(record) {
   const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName }) : null;
   if (!a) return [];
   const label = (HG_APPEAL_REASONS.find((r) => r.key === a.reason) || {}).label || a.reason || 'سبب غير صالح';
-  if (a.corruptStored) return ['طعن مخزن فاسد السبب/الحالة — يُعامل مفتوحاً موسوماً ولا يُحذف ولا يفك التجميد؛ القرار السلبي النهائي موقوف بطعن حتى تصحيح السبب وتسمية مراجع مستقل مختلف فعلاً عن صاحب القرار والشخص وحسم صالح.'];
+  if (a.corruptStored) return ['طعن مخزن فاسد السبب/الشرح/الحالة — يُعامل مفتوحاً موسوماً ولا يُحذف ولا يفك التجميد؛ القرار السلبي النهائي موقوف بطعن حتى كتابة سبب مصنف وشرح محدد وتسمية مراجع مستقل مختلف فعلاً عن صاحب القرار والشخص وحسم صالح.'];
   if (a.invalidStored) return ['طعن مخزن محسوم غير صالح (' + label + '): بلا مراجع مستقل مختلف فعلاً حسمه بنفسه وبسبب كافٍ — لا يُعتمد حسمه ولا يفك التجميد؛ القرار السلبي النهائي يبقى موقوفاً بطعن حتى حسم صالح بمراجع مستقل مسمى.'];
   if (a.status === 'open') {
     if (a.decisionMakerInvalid) return ['طعن مفتوح (' + label + ') — صاحب القرار المسجل هو الشخص نفسه، فلا يُعتمد ولا يُسمى المراجع مستقلاً عنه: يلزم تصحيح صاحب القرار وتسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
     if (a.reviewer && a.reviewerInvalid) return ['طعن مفتوح (' + label + ') — المراجع المسجل («' + hgSafePersonDisplay(a.reviewer) + '») ليس مستقلاً عن صاحب القرار/الشخص أو اسم غير صالح، فلا يُسمى مراجعاً مستقلاً: يلزم إعادة تسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
-    return ['طعن مفتوح (' + label + ')' + (a.reviewer ? ' — المراجع المستقل: ' + hgSafePersonDisplay(a.reviewer, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : ' — بانتظار تسمية مراجع مستقل') + ': القرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+    return ['طعن مفتوح (' + label + ') — سبب وشرح الطعن محفوظان في سجل التدقيق للمراجع والمدير' + (a.reviewer ? ' — المراجع المستقل: ' + hgSafePersonDisplay(a.reviewer, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : ' — بانتظار تسمية مراجع مستقل') + ': القرار السلبي النهائي موقوف بطعن حتى الحسم.'];
   }
   return ['طعن محسوم (' + label + '): ' + (a.status === 'closed-accepted' ? 'قُبل الطعن' : 'رُفض الطعن') + (a.resolutionReason ? ' — السبب: ' + a.resolutionReason : '') + (a.resolvedBy ? ' — حسمه: ' + hgSafePersonDisplay(a.resolvedBy, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : '') + '.'];
 }
@@ -6188,9 +6198,10 @@ const HG_APPEAL_REASONS = [
 ];
 function hgAppealState(a, ctx) {
   const c = ctx && typeof ctx === 'object' ? ctx : {};
-  if (!a || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) return { ok: false, errors: ['سبب طعن مصنف'] };
+  if (!a || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) return { ok: false, errors: ['أولاً اختر سبب طعن محدداً'] };
+  if (!hgAppealReasonTextOk(a.reasonText)) return { ok: false, errors: ['ثانياً اكتب شرحاً محدداً لسبب الطعن (30 حرفاً و6 كلمات متميزة على الأقل، لا شرح فارغ أو عام جداً) قبل الإرسال أو تجميد الحكم أو المراجعة'] };
   if (a.submittedBy === 'self') {
-    // The rights-holder submits with a reason only: no manager PIN, no
+    // The rights-holder submits only after category + specific written reason: no manager PIN, no
     // result revealed. Reviewer is assigned later by the manager.
     return { ok: true, selfSubmitted: true, freezesFinalNegative: true, label: 'تم استلام طعنك وتسجيله — القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة، وسيتواصل معك المسؤول بالنتيجة.', outcomes: ['تأييد بسبب مكتوب', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة'] };
   }
@@ -6210,7 +6221,7 @@ function hgAppealResolveState(a, resolution, ctx) {
   const cur = hgSanitizeAppeal(a, { personName: c.personName });
   const errors = [];
   if (!cur || cur.status !== 'open') errors.push('لا طعن مفتوحاً لحسمه');
-  if (cur && cur.corruptStored) errors.push('طعن مخزن فاسد السبب/الحالة — صحّح السبب وسمِّ مراجعاً مستقلاً أولاً، ولا حسم ولا فك تجميد قبل ذلك');
+  if (cur && cur.corruptStored) errors.push('طعن مخزن فاسد السبب/الشرح/الحالة — اكتب سبباً مصنفاً وشرحاً محدداً وسمِّ مراجعاً مستقلاً أولاً، ولا حسم ولا فك تجميد قبل ذلك');
   if (cur && c.personName && cur.decisionMakerName && hgSameName(cur.decisionMakerName, c.personName)) errors.push('صاحب القرار المسجل هو الشخص نفسه — صحّحه وسمِّ مراجعاً مستقلاً قبل الحسم');
   if (!resolution || !['accepted', 'rejected'].includes(resolution.outcome)) errors.push('نتيجة الحسم (قبول/رفض الطعن)');
   if (!resolution || hgDistinctWords(resolution.resolutionReason) < 4) errors.push('سبب حسم مكتوب (4 كلمات متميزة فأكثر — التكرار لا يكفي)');
@@ -6229,7 +6240,7 @@ function hgAppealResolveState(a, resolution, ctx) {
   if (by && maker && hgSameName(by, maker)) errors.push('صاحب القرار لا يحسم الطعن على قراره بنفسه — الحسم للمراجع المستقل المسمى');
   if (by && cur && cur.reviewer && !hgSameName(by, cur.reviewer)) errors.push('الحاسم يجب أن يكون المراجع المستقل المسمى نفسه (' + hgSafePersonDisplay(cur.reviewer, 'مراجع مسمى — اسمه بصيغة حكم سلبي محجوب') + ') — لا صاحب القرار ولا شخص آخر');
   if (errors.length) return { ok: false, errors };
-  return { ok: true, appeal: { ...cur, status: resolution.outcome === 'accepted' ? 'closed-accepted' : 'closed-rejected', resolutionReason: hgStr(resolution.resolutionReason), resolvedBy: by, resolvedAt: new Date().toISOString() } };
+  return { ok: true, appeal: { ...cur, auditTrail: [...(cur.auditTrail || []), { event: 'appeal_resolved', reason: cur.reason, reasonText: cur.reasonText, submittedBy: cur.submittedBy, actor: by, at: new Date().toISOString() }], status: resolution.outcome === 'accepted' ? 'closed-accepted' : 'closed-rejected', resolutionReason: hgStr(resolution.resolutionReason), resolvedBy: by, resolvedAt: new Date().toISOString() } };
 }
 // ميزان الشغل والإشراف للفريق: عبء وتغطية من آخر قياس، بلا ترتيب أشخاص.
 function hgTeamBalance(heat, axesDef, englishRequired) {
@@ -6464,7 +6475,7 @@ const hgQueueFingerprint = (kind, r, axesDef) => {
     'fingerprint=' + tag(rec.fingerprint),
     'plan=' + fields(rec.humanPlan && typeof rec.humanPlan === 'object' ? rec.humanPlan : {}, ['departmentName', 'vacancyConfirmed', 'supervisorName', 'supervisorQualified', 'supervisorIndependent', 'requiredHours', 'capacityHours', 'backupName', 'backupQualified', 'backupCapacityHours', 'managerName', 'supervisorLoadRatio', 'overlapConfirmed', 'reviewConfirmed', 'critical', 'soleHolderOfCritical', 'separationConflict', 'corruptFlags', 'loadRatio', 'criticalTasks', 'maxCriticalTasks']),
     'planType=' + tag(rec.humanPlan && typeof rec.humanPlan === 'object' ? 'obj' : rec.humanPlan),
-    'appeal=' + fields(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? rec.humanAppeal : {}, ['status', 'reason', 'reviewer', 'decisionMakerName', 'resolutionReason', 'resolvedBy', 'resolvedAt', 'submittedBy', 'corruptStored', 'invalidStored', 'reviewerInvalid', 'decisionMakerInvalid']),
+    'appeal=' + fields(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? rec.humanAppeal : {}, ['status', 'reason', 'reviewer', 'decisionMakerName', 'reasonText', 'auditTrail', 'resolutionReason', 'resolvedBy', 'resolvedAt', 'submittedBy', 'corruptStored', 'invalidStored', 'reviewerInvalid', 'decisionMakerInvalid']),
     'appealType=' + tag(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? 'obj' : rec.humanAppeal),
     'charter=' + fields(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? rec.humanCharterAck : {}, ['ack', 'purpose', 'who', 'appealRouteShown', 'confidentialChannelShown', 'respectfulNotice', 'nextStepCommunicated']),
     'charterType=' + tag(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? 'obj' : rec.humanCharterAck),
@@ -13661,10 +13672,12 @@ function AppInner() {
   const hgAppealAction = (kind, record, id, draft, msgKey) => {
     const personName = kind === 'candidate' ? record.candidateName : record.employeeName;
     const save = (patch) => { if (kind === 'candidate') updateCandidate(id, patch); else updateEmployeeResult(id, patch); };
+    const existingAppeal = hgSanitizeAppeal(record.humanAppeal, { personName });
+    if (draft.action === 'self' && existingAppeal && existingAppeal.status === 'open' && !existingAppeal.corruptStored) { setHgMsg({ key: msgKey, ok: false, text: 'طعنك مسجل بالفعل وسببه المكتوب محفوظ — لا إرسال مكرر ولا تبديل للشرح أو المراجع.' }); return; }
     if (draft.action === 'self') {
-      const v = hgAppealState({ reason: draft.reason, submittedBy: 'self' });
+      const v = hgAppealState({ reason: draft.reason, reasonText: draft.reasonText, submittedBy: 'self' });
       if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
-      save({ humanAppeal: { reason: draft.reason, status: 'open', reviewer: '', decisionMakerName: '', submittedBy: 'self', at: new Date().toISOString() } });
+      const at = new Date().toISOString(); const prior = [...(existingAppeal && Array.isArray(existingAppeal.auditTrail) ? existingAppeal.auditTrail : []), ...(existingAppeal && existingAppeal.status !== 'open' ? [{ event: 'prior_appeal_closed_snapshot', reason: existingAppeal.reason, reasonText: existingAppeal.reasonText, submittedBy: existingAppeal.submittedBy, actor: existingAppeal.resolvedBy || '', at: existingAppeal.resolvedAt || existingAppeal.at || '' }] : [])]; const completing = !!(existingAppeal && existingAppeal.status === 'open' && existingAppeal.corruptStored); save({ humanAppeal: { reason: draft.reason, reasonText: hgStr(draft.reasonText).trim(), auditTrail: [...prior, { event: completing ? 'appeal_reason_completed_by_person' : 'appeal_submitted', reason: draft.reason, reasonText: hgStr(draft.reasonText).trim(), submittedBy: completing ? existingAppeal.submittedBy : 'self', actor: personName, at }], status: 'open', reviewer: completing ? existingAppeal.reviewer : '', decisionMakerName: completing ? existingAppeal.decisionMakerName : '', submittedBy: completing ? existingAppeal.submittedBy : 'self', at: completing && existingAppeal.at ? existingAppeal.at : at } });
       setHgMsg({ key: msgKey, ok: true, text: v.label });
       return;
     }
@@ -13683,11 +13696,13 @@ function AppInner() {
       return;
     }
     const existing = hgSanitizeAppeal(record.humanAppeal, { personName });
-    const appealReason = existing && existing.status === 'open' && HG_APPEAL_REASONS.some((r) => r.key === existing.reason) ? existing.reason : draft.reason; // corrupt stored reason is corrected, never kept
-    const v = hgAppealState({ reason: appealReason, reviewer: draft.reviewer, decisionMakerName: draft.decisionMakerName }, { personName });
+    const existingValidReason = !!(existing && existing.status === 'open' && !existing.corruptStored && HG_APPEAL_REASONS.some((r) => r.key === existing.reason) && hgAppealReasonTextOk(existing.reasonText));
+    const appealReason = existingValidReason ? existing.reason : (draft.reason || '');
+    const appealReasonText = existingValidReason ? existing.reasonText : hgStr(draft.reasonText).trim();
+    const v = hgAppealState({ reason: appealReason, reasonText: appealReasonText, reviewer: draft.reviewer, decisionMakerName: draft.decisionMakerName }, { personName });
     if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
     requireManagerPin(() => {
-      save({ humanAppeal: { reason: appealReason, status: 'open', reviewer: hgStr(draft.reviewer), decisionMakerName: hgStr(draft.decisionMakerName), submittedBy: existing ? existing.submittedBy : 'manager', at: existing && existing.at ? existing.at : new Date().toISOString() } });
+      const at = new Date().toISOString(); const priorAudit = [...(existing && Array.isArray(existing.auditTrail) ? existing.auditTrail : []), ...(existing && existing.status !== 'open' ? [{ event: 'prior_appeal_closed_snapshot', reason: existing.reason, reasonText: existing.reasonText, submittedBy: existing.submittedBy, actor: existing.resolvedBy || '', at: existing.resolvedAt || existing.at || '' }] : [])]; save({ humanAppeal: { reason: appealReason, reasonText: appealReasonText, auditTrail: [...priorAudit, { event: existing && existing.status === 'open' ? 'appeal_reason_confirmed_reviewer_assigned' : 'appeal_submitted', reason: appealReason, reasonText: appealReasonText, submittedBy: existing ? existing.submittedBy : 'manager', actor: hgStr(draft.decisionMakerName), at }], status: 'open', reviewer: hgStr(draft.reviewer), decisionMakerName: hgStr(draft.decisionMakerName), submittedBy: existing ? existing.submittedBy : 'manager', at: existing && existing.at ? existing.at : at } });
       setHgMsg({ key: msgKey, ok: true, text: v.label });
     });
   };
@@ -13820,12 +13835,18 @@ function AppInner() {
     const draft = (hgAppealDraft && hgAppealDraft.key === recordKey) ? hgAppealDraft.values : {};
     const set = (patch) => setHgAppealDraft({ key: recordKey, values: { ...draft, ...patch } });
     const reasonChips = (
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+      <View>
+        <Text style={[styles.body, { fontWeight: '900' }]}>{'أولاً: اختر سبب الطعن المحدد'}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         {HG_APPEAL_REASONS.map((r) => (
           <TouchableOpacity key={r.key} style={[styles.chip, draft.reason === r.key && styles.chipActive]} onPress={() => set({ reason: r.key })} accessibilityRole='button'>
             <Text style={[styles.chipTxt, draft.reason === r.key && styles.chipTxtActive]}>{r.label}</Text>
           </TouchableOpacity>
         ))}
+        </View>
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثانياً: اكتب شرح سبب الطعن قبل أي حاجة'}</Text>
+        <Text style={styles.meta}>{'اشرح ما حدث تحديداً ومتى وأثره. لا يُرسل الطعن ولا يتجمد الحكم ولا تبدأ المراجعة بشرح فارغ أو عام جداً.'}</Text>
+        <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline placeholder={'مثال: انقطع الاتصال عند السؤال العاشر ولم تظهر بقية الأسئلة حتى انتهى الوقت'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
       </View>
     );
     return (
@@ -13835,9 +13856,25 @@ function AppInner() {
           ? 'نتيجتك تطويرية أولاً: قوة وخطة 30 يوماً وإعادة قياس، ولا ترتيب علني ولا عقاب من أول قياس. من اطّلع: المدير صاحب القرار فقط على هذا الجهاز.'
           : 'شكراً لوقتك. الخطوة التالية عند مسؤول التوظيف، ولا درجة أو وسم أو رفض آلي يصلك. عند عطل أو بيانات خاطئة أو سؤال غامض لك حق طلب مراجعة مستقلة.'}</Text>
         {appeal && appeal.status !== 'open' && <Text style={[styles.body, { fontWeight: '900' }]}>{hgAppealLines(record).join(' ')}</Text>}
+        {!selfMode && appeal && appeal.status !== 'open' && !!appeal.reasonText && <Text style={styles.body}>{'سبب الطعن المكتوب (للمدير والمراجع فقط): ' + hgMaskNegativeText(record, appeal.reasonText)}</Text>}
         {appeal && appeal.status === 'open' ? (
           <View>
             <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{hgAppealLines(record).join(' ') + ' الحسم: تأييد بسبب مكتوب أو إعادة مكافئة أو تصحيح بيانات.'}</Text>
+            {!selfMode && !!appeal.reasonText && <Text style={styles.body}>{'سبب الطعن المكتوب (للمدير والمراجع فقط): ' + hgMaskNegativeText(record, appeal.reasonText)}</Text>}
+            {!selfMode && Array.isArray(appeal.auditTrail) && appeal.auditTrail.length > 0 && <Text style={styles.meta}>{'سجل التدقيق: ' + appeal.auditTrail.map((e) => e.event + (e.at ? ' @ ' + e.at : '')).join('؛ ')}</Text>}
+            {selfMode && appeal.corruptStored && (
+              <View>
+                <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'طعنك محفوظ ومجمد، لكن سببه المكتوب ناقص. أكمله أولاً قبل أي مراجعة.'}</Text>
+                {reasonChips}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'self' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'استكمال سبب الطعن المكتوب'}</Text></TouchableOpacity>
+              </View>
+            )}
+            {!selfMode && appeal.corruptStored && (
+              <View>
+                <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'قبل المراجعة: صحّح سبب الطعن واكتب شرحه المحدد أولاً.'}</Text>
+                {reasonChips}
+              </View>
+            )}
             {!selfMode && !appealReviewerOk && (
               <View>
                 <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
@@ -13860,12 +13897,13 @@ function AppInner() {
           </View>
         ) : selfMode ? (
           <View>
-            <Text style={styles.body}>{'تقديم طعنك بنفسك: اختر السبب فقط — إقرار استلام فوري، دون كشف أي نتيجة.'}</Text>
+            <Text style={styles.body}>{'تقديم طعنك بنفسك: سبب الطعن وشرحه المحدد أولاً، ثم إقرار الاستلام — دون كشف أي نتيجة.'}</Text>
             {reasonChips}
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'self' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تقديم الطعن واستلام إقرار'}</Text></TouchableOpacity>
           </View>
         ) : (
           <View>
+            <Text style={styles.body}>{'لا تسجيل ولا تجميد ولا مراجعة قبل اختيار سبب الطعن وكتابة شرحه المحدد.'}</Text>
             {reasonChips}
             <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
             <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
