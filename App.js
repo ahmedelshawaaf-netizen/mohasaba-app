@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v94'; // v94: appeal reason category + specific written explanation are mandatory before submit/freeze/review; audit trail shown to reviewer/manager; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v94'; // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -580,7 +580,7 @@ const PRIVACY_SECTIONS = [
   ['بياناتك بتتحفظ فين؟ والمزامنة', 'الأصل إن بياناتك على جهازك. لما تسجل دخولك، البرنامج بيزامن تقدمك ونتائجك تلقائياً مع حسابك على خادم Supabase في جدول خاص بيك، محمي بقواعد وصول على مستوى الصف: كل مستخدم يقدر يوصل لصفوفه هو بس. رقم المدير السري وجلسة تسجيل الدخول عمرهم ما بيتزامنوا. لو مفيش نت أو المزامنة لسه مش مفعّلة على الخادم، البرنامج بيكمل محلياً عادي من غير ما يتعطل، وتقدر تشوف حالة المزامنة وتشغّلها يدوياً من «الإعدادات ← الخصوصية وبياناتي».'],
   ['التقارير للمدير فقط', 'تقارير المرشحين والفريق مقفولة برقم المدير السري وبتتفتح في الجلسة بس، ومفيش ترتيب علني بين الزملاء. قائمة فريق المدير وأكواد دعواتهم وملخصات نتائجهم بتتزامن تحت حساب المدير نفسه، ورابط الدعوة بيحمل اسم الموظف ودوره وفرعه وكود دعوته عشان يفتح القياس بهويته. مسؤولية المدير إنه يعرّف المرشح أو الموظف إن فيه قياس وتقرير، وياخد موافقته قبل إدخال بياناته أو سيرته.'],
   ['حدود القياس بصراحة', 'نتائج محاسبك فرز تشخيصي أولي، وحدود الدرجات لسه مش معايرة ميدانياً على محاسبين معروف مستواهم. النتيجة الواحدة مش حكم نهائي على شخص، وممنوع تبني عليها وحدها قرار توظيف أو فصل أو أي قرار مصيري. القرار البشري المسؤول هو الأساس، والبرنامج أداة مساعدة.'],
-  ['الاحتفاظ والحذف والتصدير', 'بياناتك بتفضل موجودة طول ما حسابك موجود. من «الإعدادات ← الخصوصية وبياناتي» تقدر في أي وقت: تصدّر نسخة من بياناتك (ملف JSON)، أو تحذف حسابك وبياناتك. الحذف بيمسح بيانات الجهاز وبيانات المزامنة على الخادم، وبيطلب حذف حساب الدخول نفسه؛ لو حذف الحساب من الخادم احتاج تنفيذاً يدوياً من الإدارة، البرنامج بيسجل طلب حذف رسمي وبيقولك ده بصراحة بدل ما يدّعي إن الحذف اكتمل.'],
+  ['الاحتفاظ والحذف والتصدير', 'الاحتفاظ مقترح غير معتمد بمراجعة قانونية: أدلة القياس/القرار 6 أشهر وسجل مراجعة إجراء القياس 12 شهراً من الإشعار/الحسم ثم حذف/تجهيل مقترح — مقترح غير معتمد بعد، ولا يُنفذ حذف تلقائي ولا ادعاء تنفيذ حذف قبل اعتماد قانوني وإجراء موثق، مع إيقاف عند نزاع/مراجعة قائمة وتنبيه استحقاق داخلي عند بلوغ الموعد المقترح. وبخلاف ذلك بياناتك بتفضل موجودة طول ما حسابك موجود. من «الإعدادات ← الخصوصية وبياناتي» تقدر في أي وقت: تصدّر نسخة من بياناتك (ملف JSON)، أو تحذف حسابك وبياناتك. الحذف بيمسح بيانات الجهاز وبيانات المزامنة على الخادم، وبيطلب حذف حساب الدخول نفسه؛ لو حذف الحساب من الخادم احتاج تنفيذاً يدوياً من الإدارة، البرنامج بيسجل طلب حذف رسمي وبيقولك ده بصراحة بدل ما يدّعي إن الحذف اكتمل.'],
   ['مين بيعالج بياناتك معانا؟', 'مزودو خدمة بس بالقدر اللازم لتشغيل البرنامج: Supabase (الحسابات وقاعدة البيانات والخادم الوسيط)، وGoogle Gemini لتحليل السيرة الوهمية في التجربة الحالية كما هو موضح فوق، ومزود إرسال بريد أكواد التأكيد. مفيش مشاركة لأغراض تسويقية.'],
   ['حقوقك والتواصل', 'ليك حق الوصول لبياناتك وتصديرها وتصحيحها وحذفها من داخل البرنامج كما هو موضح. لأي استفسار عن الخصوصية تواصل مع إدارة محاسبك عبر نفس القناة اللي وصلك منها رابط البرنامج، وهنرد عليك من البريد المسجل في حسابك.'],
 ];
@@ -5391,7 +5391,7 @@ function hgBuildAlternative(input, dept, mode, near, dc) {
           : mode === 'safe' ? 'مهام ضيقة مثبتة الأدلة + تحقق قصير قبل التوسيع' : mode === 'balanced' ? 'مهام القسم المثبتة بالأدلة، بإشراف مباشر' : 'مهام مثبتة + مهام تعلم مجاورة بإشراف، بلا استقلال في الحساس/غير المقاس',
     supervision: { supervisorId: sup.id || null, supervisorName: sup.nameAr || null, requiredHours: requiredHoursShown, capacityHours, actualHours, coverageRatio: capacityHours !== null && requiredHours > 0 ? hgRound3(Math.min(1, capacityHours / requiredHours)) : null, partialCoverage, backupCapacityHours, backupPartialCoverage: backupPartial, coverageComplete: !partialAny, effectiveness: supEff.effectiveness, real: supEff.real, backupId: sup.backup && sup.backup.qualified === true ? sup.backup.id : null, backupName: sup.backup && sup.backup.qualified === true ? (sup.backup.nameAr || null) : null, noteAr: (partialCoverage ? 'تغطية جزئية: المتاح ' + actualHours + ' ساعة فعلية من المطلوب ' + requiredHoursShown + ' ساعة أسبوعياً — لا تُعرض المطلوبة كأنها مشرفة كلها، والخطة مشروطة لا موصى بها حتى تكتمل السعة. ' : '') + (backupPartial ? 'بدالة جزئية/غير معلنة السعة: سعة البديل ' + (backupCapacityHours === null ? 'غير معلنة' : backupCapacityHours + ' ساعة') + ' من المطلوب ' + requiredHoursShown + ' ساعة — الخطة مشروطة لا موصى بها حتى تكتمل. ' : '') + (dc.supervisionRequired ? 'إشراف حقيقي شرط للإسناد؛ غيابه يوقف الخطة' : 'مراجعة دورية؛ الاستقلال داخل النطاق المثبت فقط') },
     prohibitedTasksAr: prohibited,
-    nextStepAr: belowNames.length ? 'تحقق/تدريب في الأقسام دون الحد المعلن (' + belowNames.join('، ') + ') وإعادة قياس/تحقق قبل أي توسيع — لا اعتماد توسع من هذه الخطة' : unmeasuredNames.length ? 'قياس/تحقق في الأقسام المطلوبة غير المقاسة (' + unmeasuredNames.join('، ') + ') قبل أي توسيع أو حسم — المتاح انتظار/إعادة قياس' : partialAny ? 'أكمل سعة المشرف والبديل إلى 100% من الساعات المطلوبة أو أعد إعلان النطاق بسعة حقيقية موثقة، ثم إعادة تقييم — لا اعتماد توسع بتغطية جزئية' : near.near ? 'تحقق قصير/مهمة مستندات/مقابلة منظمة قبل أي حسم، ثم قرار مدير موقّع' : mode === 'developmental' ? 'بدء نطاق التعلم بإشراف وإعادة تحقق قبل توسيع الاستقلال' : 'قرار مدير موقّع بعد فتح الأدلة، ومراجعة إشراف وعبء بعد 30 يوماً',
+    nextStepAr: belowNames.length ? 'تحقق/تدريب في الأقسام دون الحد المعلن (' + belowNames.join('، ') + ') وإعادة قياس/تحقق قبل أي توسيع — لا اعتماد توسع من هذه الخطة' : unmeasuredNames.length ? 'قياس/تحقق في الأقسام المطلوبة غير المقاسة (' + unmeasuredNames.join('، ') + ') قبل أي توسيع أو حسم — المتاح انتظار/إعادة قياس' : partialAny ? 'أكمل سعة المشرف والبديل إلى 100% من الساعات المطلوبة أو أعد إعلان النطاق بسعة حقيقية موثقة، ثم إعادة تقييم — لا اعتماد توسع بتغطية جزئية' : near.near ? 'تحقق قصير/مهمة مستندات/تحقق مستندات منظم قبل أي حسم، ثم قرار مدير موقّع' : mode === 'developmental' ? 'بدء نطاق التعلم بإشراف وإعادة تحقق قبل توسيع الاستقلال' : 'قرار مدير موقّع بعد فتح الأدلة، ومراجعة إشراف وعبء بعد 30 يوماً',
     _riskInternal: hgPlanRiskInternal(factors),
     _lex: [Math.max(factors.H, factors.G) > 0.7 ? 1 : 0, factors.S > 0.7 ? 1 : 0],
   };
@@ -5537,7 +5537,7 @@ const hgJoin = (v, sep) => hgStrList(v).join(sep || '؛ ');
 function hgSanitizePlan(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
   const out = {};
-  ['departmentName', 'supervisorName', 'backupName', 'managerName'].forEach((k) => { const v = hgStr(p[k]); if (v) out[k] = v.slice(0, 120); });
+  ['departmentName', 'supervisorName', 'backupName', 'managerName'].forEach((k) => { const v = hgAppealCleanText(p[k]); if (v) out[k] = v.slice(0, 120); }); // B3: bidi/format controls never stored in names
   ['requiredHours', 'capacityHours', 'backupCapacityHours', 'supervisorLoadRatio', 'loadRatio', 'criticalTasks', 'maxCriticalTasks'].forEach((k) => { const n = hgPosNum(p[k]); if (n !== null) out[k] = n; });
   const slr = hgNonNegNum(p.supervisorLoadRatio); if (slr !== null) out.supervisorLoadRatio = slr; else delete out.supervisorLoadRatio;
   const lr = hgNonNegNum(p.loadRatio); if (lr !== null) out.loadRatio = lr; else delete out.loadRatio;
@@ -5580,48 +5580,1174 @@ function hgSanitizePlan(p) {
 // floor in evidence/explanation/scope/resolution reason. Words carrying
 // digits or letters from other alphabets (after folding) do not count.
 const hgDistinctWords = (v) => new Set(hgNormName(v).split(' ').filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2)).size; // 'dddd eeee ffff' is symbolic too
-const HG_GENERIC_APPEAL_WORDS = new Set(['انا','اني','عندي','عايز','اريد','اطلب','طلب','طعن','الطعن','مراجعه','مراجعة','نتيجه','النتيجه','النتيجة','قرار','القرار','غلط','خطا','خطأ','مشكله','مشكلة','سبب','اسباب','عطل','تقني','بيانات','سؤال','غامض','ظروف','جلسه','جلسة','وصول','ترتيبات','هويه','هوية','صحيحه','صحيحة','غير','في','من','علي','على','الي','إلى','اثناء','أثناء','او','أو','و','لا','ما','لم','لن','هو','هي','ده','دي','كده','جدا','جداً','قوي','قويه','عامه','عامة','عام','شامل','كامل','تام','تماما','تماماً','ارجو','أرجو','فضلا','فضلاً','لو','سمحت','شكرا','شكراً']);
-const hgAppealReasonTextOk = (v) => {
-  const text = hgStr(v).trim();
-  if (text.length < 30 || text.length > 1000) return false;
-  const words = hgNormName(text).split(' ').filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2);
-  const distinct = new Set(words);
-  const specific = [...distinct].filter((w) => !HG_GENERIC_APPEAL_WORDS.has(w));
-  return distinct.size >= 6 && specific.length >= 4;
+// ---- v94 appeal: right preserved on request, freeze only on completion ----
+// Ahmed's amended decision + specialists' ruling: pressing "request
+// review" (even before the explanation is finished) immediately preserves
+// the right and freezes a snapshot/fingerprint of the decision+evidence
+// with the request time in the audit trail — but no substantive review is
+// sent, the decision's effect is NOT frozen, no reviewer capacity is
+// reserved and no new final decision may issue until a classified reason
+// + a valid short specific explanation, or a documented help request.
+// One completion within 48h of the request; after that an explicit
+// recorded incomplete-closure (never automatic). One appeal per decision:
+// no new appeal after resolution/incomplete-closure on the same record.
+// Freeze is time-boxed (7 days to resolve, declared) with explicit
+// escalation/closure for a stated reason — never a silent unfreeze.
+// Help request substitutes for the explanation to SEND the review, but
+// before resolution a dictated/assisted explanation must be recorded in
+// the audit; the manager never rewrites the person's words — any
+// correction is labelled assisted and the original is preserved.
+// The reviewer writes why they accept/reject: closed resolution category
+// + non-generic explanation; acceptance remedy is equivalent retest /
+// data correction + recalculation / measurement cancellation — NEVER a
+// manual score raise. Audit is internal with written names (no server
+// identity yet); the explanation floor is a minimum, not a truth verdict.
+const HG_APPEAL_REASONS = [
+  { key: 'technical', label: 'عطل تقني أثناء القياس' },
+  { key: 'data', label: 'بيانات أو هوية غير صحيحة' },
+  { key: 'question', label: 'سؤال غامض أو خارج الغرض المعلن' },
+  { key: 'scoring', label: 'خطأ حساب/درجة أو عدّادات أدلة' },
+  { key: 'access', label: 'ترتيبات وصول أو ظروف جلسة' },
+  { key: 'process', label: 'إجراء/معاملة أو تعارض مصالح في القرار' },
+];
+const HG_RESOLUTION_CATEGORIES = [
+  { key: 'error_confirmed', label: 'ثبت خطأ أثّر في القياس أو القرار', outcome: 'accepted' },
+  { key: 'data_error', label: 'ثبت خطأ بيانات/هوية', outcome: 'accepted' },
+  { key: 'measurement_invalid', label: 'القياس غير صالح للاعتماد', outcome: 'accepted' },
+  { key: 'process_breach', label: 'خلل إجراء/تعارض أثّر في القرار', outcome: 'accepted' },
+  { key: 'no_error_found', label: 'راجعت الأدلة ولم يثبت خطأ', outcome: 'rejected' },
+  { key: 'evidence_insufficient', label: 'الأدلة لا تثبت سبب الطعن', outcome: 'rejected' },
+  { key: 'out_of_scope', label: 'الطلب خارج نطاق مراجعة هذا القرار', outcome: 'rejected' },
+];
+const HG_APPEAL_REMEDIES = [
+  { key: 'equivalent_retest', label: 'إعادة مكافئة' },
+  { key: 'data_correction_recalc', label: 'تصحيح بيانات وإعادة حساب الأدلة' },
+  { key: 'measurement_cancelled', label: 'إلغاء القياس' },
+];
+const HG_APPEAL_EVENT_AR = {
+  appeal_requested: 'حُفظ حق طلب المراجعة وجُمّدت نسخة القرار والأدلة',
+  appeal_submitted: 'أُرسلت المراجعة الموضوعية وتجمّد أثر القرار',
+  appeal_completed: 'استُكمل سبب الطعن وشرحه وأُرسلت المراجعة',
+  appeal_reason_completed_by_person: 'استكمل الشخص سبب الطعن وشرحه',
+  appeal_reason_confirmed_reviewer_assigned: 'أُكّد السبب وسُمّي المراجع',
+  appeal_help_requested: 'طُلبت مساعدة موثقة لكتابة الشرح وأُرسلت المراجعة',
+  appeal_assisted_explanation: 'سُجّل شرح مُملَى/مساعَد موثق (الأصل محفوظ)',
+  appeal_reviewer_assigned: 'سُمّي المراجع المستقل',
+  appeal_reviewer_changed: 'غُيّر المراجع بسبب مسجل (قبل/بعد)',
+  appeal_decision_maker_changed: 'صُحّح صاحب القرار (قبل/بعد)',
+  appeal_submitted_by_corrected: 'صُحّح مصدر التقديم (قبل/بعد)',
+  appeal_original_snapshot: 'حُفظت نسخة الأصل قبل الاستكمال/التصحيح',
+  prior_appeal_closed_snapshot: 'نسخة طعن سابق محسوم',
+  appeal_escalated: 'صُعّد صراحة بسبب مسجل — لا فك تجميد صامت',
+  appeal_closed_incomplete: 'أُغلق لنقص الشرح بعد المهلة بقرار صريح مسجل',
+  appeal_resolved: 'حُسم الطعن بسبب وفئة مغلقة',
+  appeal_audit_recovered: 'استُرد سجل التدقيق صراحة بسبب مسجل — الأرشيف محفوظ لا محذوف',
+  appeal_recovery_recorded: 'سُجل سبب استرداد أصل فاسد/بلا وقت طلب موثق قبل الاستكمال',
+  appeal_window_recovered: 'استُردت نافذة المراجعة بعد انتهائها بسبب وفاعل مسجلين',
+  appeal_incident_converted: 'حُوّل بلاغ حادثة موثق إلى مراجعة إجراء القياس دون إعادة شرح',
 };
-const hgAppealAuditTrail = (a) => (Array.isArray(a && a.auditTrail) ? a.auditTrail.filter((e) => e && typeof e === 'object' && !Array.isArray(e)).slice(-20).map((e) => ({ event: hgStr(e.event).slice(0,60), reason: hgStr(e.reason).slice(0,60), reasonText: hgStr(e.reasonText).slice(0,1000), submittedBy: hgStr(e.submittedBy).slice(0,60), actor: hgStr(e.actor).slice(0,120), at: hgStr(e.at).slice(0,80) })) : []);
-const hgAppealReviewerOk = (a, personName) => !!(a && !a.corruptStored && hgValidPersonName(a.reviewer) && hgValidPersonName(a.decisionMakerName) && !hgSameName(a.reviewer, a.decisionMakerName) && !(personName && hgSameName(a.reviewer, personName)) && !(personName && hgSameName(a.decisionMakerName, personName))); // v93-fix4: decision maker is never the person themself
-function hgSanitizeAppeal(a, ctx) {
-  if (!a) return null;
-  const personName = ctx && typeof ctx === 'object' ? ctx.personName : null;
-  // v93-fix4: a stored appeal with a corrupt reason/status (or corrupt
-  // shape) is never silently deleted — deleting it would unfreeze a final
-  // negative. It is treated as OPEN and flagged until corrected/resolved
-  // through a valid independent reviewer.
-  if (typeof a !== 'object' || Array.isArray(a) || !['open', 'closed-accepted', 'closed-rejected'].includes(a.status) || !HG_APPEAL_REASONS.some((r) => r.key === a.reason) || !hgAppealReasonTextOk(a.reasonText)) {
-    const src = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
-    return { reason: hgStr(src.reason), reasonText: hgStr(src.reasonText).slice(0,1000), auditTrail: hgAppealAuditTrail(src), status: 'open', reviewer: hgStr(src.reviewer).slice(0, 120), decisionMakerName: hgStr(src.decisionMakerName).slice(0, 120), submittedBy: src.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(src.at), invalidStored: true, corruptStored: true, storedStatus: hgStr(src.status), reviewerInvalid: true, decisionMakerInvalid: !!(personName && src.decisionMakerName && hgSameName(src.decisionMakerName, personName)) };
+const HG_APPEAL_EVENTS = Object.keys(HG_APPEAL_EVENT_AR);
+// C: resolution category <-> remedy are linked; an accepted category only
+// carries its own remedy family, never any remedy the reviewer prefers.
+const HG_RESOLUTION_REMEDIES = {
+  error_confirmed: ['data_correction_recalc', 'equivalent_retest', 'measurement_cancelled'],
+  data_error: ['data_correction_recalc', 'measurement_cancelled'],
+  measurement_invalid: ['measurement_cancelled', 'equivalent_retest'],
+  process_breach: ['equivalent_retest', 'measurement_cancelled'],
+};
+const hgRemedyForCategoryOk = (category, remedy) => (HG_RESOLUTION_REMEDIES[category] || []).includes(remedy);
+const HG_POSITIVE_DECISIONS = ['مناسب نهائياً', 'مناسب بشرط التدريب', 'اعتماد بإشراف محدد', 'اعتماد خطة التطوير'];
+const HG_APPEAL_MAX_TEXT = 600;
+const HG_APPEAL_COMPLETE_HOURS = 72; // specialist ruling (latest): 72h to complete the explanation after pressing the review button, superseding 48h
+const HG_APPEAL_RESOLVE_DAYS = 7;
+const HG_APPEAL_AUDIT_MAX = 40;
+// QA: bidi/format controls never ride inside a stored explanation — they
+// can visually reorder Arabic text in manager/reviewer displays.
+// v94 re-attack 9: ONE invisible/format set, identical to hgNormName's
+// first strip — 034F, 061C, 180E, 200B-200F (incl. ZWNJ 200C/ZWJ 200D:
+// identity folding already removes them, so stored text must too or a
+// name could read one way and match another), 202A-202E, 2060-206F
+// (incl. 2061-2064 invisible operators, 2066-2069 isolates, 206A-206F
+// deprecated formats), FEFF, FE0F, 00AD soft hyphen, FFF9-FFFB
+// interlinear annotation, and tags E0000-E007F (E0001, E0020-E007F).
+const HG_INVISIBLE_RE = /[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu;
+const hgAppealCleanText = (v) => (typeof v === 'string' ? v.replace(HG_INVISIBLE_RE, '').trim() : '');
+const hgAppealCleanName = (v) => hgAppealCleanText(v).slice(0, 120);
+const HG_GENERIC_APPEAL_WORDS = new Set(['انا','اني','عندي','عايز','اريد','اطلب','طلب','طلبت','طعن','الطعن','مراجعه','نتيجه','قرار','غلط','خطا','مشكله','سبب','اسباب','بسبب','عطل','تقني','بيانات','سوال','غامض','ظروف','ظرف','جلسه','وصول','ترتيبات','هويه','صحيحه','غير','علي','الي','اثناء','او','لا','ما','لم','لن','هو','هي','ده','دي','كده','جدا','قوي','قويه','عامه','عام','شامل','شامله','كامل','كليا','كامله','تامه','نهاييه','تام','تماما','ارجو','فضلا','لو','سمحت','شكرا','اعاده','النظر','نظر','الموضوع','موضوع','بالكامل','راض','راضي','لاني','لان','عشان','علشان','محتاج','لازم','ضروري','مهم','عاجل','بسرعه','الان','حالا','فورا','ايضا','كمان','يعني','اصلا','هنا','هناك','هذا','هذه','ذلك','كل','شي','امر','حاجه','وضع','حاله','كان','كانت','يكون','صار','تم','يتم','حساب','درجه','درجات','نقاط','اجراء','اجراءات','عمليه','معالجه','نهاييا','عن','في','من','مع','بعد','قبل','عند','لدي','بين','حول','نحو','ضد','دون','غيري','نفسي','حقي','حق','حقوقي','ظلم','ظلمني','مظلوم','تعسف','اجحاف','انصاف','عدل','عداله','مساواه','تمييز','محاباه','وساطه','مجامله','قصد','متعمد','عمدا','بالقصد','استهداف','مستهدف']);
+const hgAppealWordGeneric = (w) => HG_GENERIC_APPEAL_WORDS.has(w) || HG_GENERIC_APPEAL_WORDS.has(w.replace(/^و/, '')) || HG_GENERIC_APPEAL_WORDS.has(w.replace(/^ال/, '')) || HG_GENERIC_APPEAL_WORDS.has(w.replace(/^وال/, '')) || HG_GENERIC_APPEAL_WORDS.has('ال' + w);
+// Fair lighter floor: numbers / a question reference count as specifics,
+// generic filler never does however long. This is a minimum for sending
+// the review, never a judgement that the explanation is true.
+const hgAppealTextCheck = (v) => {
+  const text = hgAppealCleanText(v);
+  const tokens = hgNormName(text).split(' ').filter(Boolean);
+  const words = tokens.filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2);
+  const distinct = new Set(words);
+  const specific = [...distinct].filter((w) => !hgAppealWordGeneric(w));
+  const hasRef = /[0-9\u0660-\u0669\u06F0-\u06F9]/.test(text);
+  const missing = [];
+  if (text.length > HG_APPEAL_MAX_TEXT) missing.push('الشرح أطول من ' + HG_APPEAL_MAX_TEXT + ' حرف — اختصره في الواقعة المحددة');
+  else if (text.length < 12) missing.push('اكتب جملة قصيرة محددة (12 حرفاً على الأقل): ماذا حدث؟');
+  else if (!(specific.length >= 3 || (specific.length >= 2 && distinct.size >= 3) || (hasRef && specific.length >= 1 && distinct.size >= 2))) missing.push('اذكر واقعة محددة: ماذا حدث ومتى أو أي سؤال/رقم — كلمات عامة وحدها لا تكفي مهما طالت (حد أدنى للشرح، لا حكم على صدقه)');
+  return { ok: missing.length === 0, missing, length: text.length, max: HG_APPEAL_MAX_TEXT, specific: specific.length, distinct: distinct.size, hasRef, text };
+};
+const hgAppealReasonTextOk = (v) => hgAppealTextCheck(v).ok;
+const hgAppealTimeOk = (v) => { if (typeof v !== 'string' || !v.trim()) return false; const t = Date.parse(v); return isFinite(t) && t >= Date.parse('2020-01-01T00:00:00Z') && t <= Date.parse('2100-01-01T00:00:00Z'); };
+const hgAppealHash = (s) => { let h = 0x811c9dc5; const str = String(s || ''); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8) + str.length.toString(16); };
+// Snapshot/fingerprint of the decision + evidence at request time: the
+// reviewer judges what was decided then, even if the record later moves.
+// B (v94-fix): the snapshot STORES the full evidence core — axes with
+// pct/correct/total, section pcts, evidence counters, decision +
+// manager decision — every value range-checked (out-of-range is stored
+// as null + a corrupt flag, never clamped, never raw). The fingerprint
+// covers that decision/evidence core and is recomputable from the stored
+// core, so a tampered snapshot fails sanitize. The plan/supervisor/
+// manager as they stood at request time are stored too with their own
+// planFingerprint: completing the supervision plan during the appeal is
+// legitimate work, so a plan change is REPORTED, not rejected — what is
+// frozen and enforced is the decision, the score and the evidence.
+const hgAppealPctOrNull = (v) => (hgPctSound(v) ? v : null);
+const hgAppealCountOrNull = (v, max) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+const hgAppealSnapshotCore = (record) => {
+  const r = record && typeof record === 'object' && !Array.isArray(record) ? record : {};
+  const axes = {};
+  if (r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes)) Object.keys(r.axes).sort().slice(0, 40).forEach((k) => {
+    const ax = r.axes[k]; const key = hgAppealCleanText(k).slice(0, 40); if (!key) return;
+    if (ax && typeof ax === 'object' && !Array.isArray(ax)) axes[key] = { pct: hgAppealPctOrNull(ax.pct), correct: hgAppealCountOrNull(ax.correct, 60), total: hgAppealCountOrNull(ax.total, 60), pctCorrupt: ax.pct !== null && ax.pct !== undefined && !hgPctSound(ax.pct) };
+    else axes[key] = { pct: hgAppealPctOrNull(ax), correct: null, total: null, pctCorrupt: ax !== null && ax !== undefined && !hgPctSound(ax) };
+  });
+  const fitRaw = r.fitScore !== null && r.fitScore !== undefined ? r.fitScore : (r.companyFit && typeof r.companyFit === 'object' && !Array.isArray(r.companyFit) ? r.companyFit.fit : null);
+  const sections = {};
+  [['depth', r.depth], ['depthA', r.depthA], ['depthB', r.depthB], ['consistency', r.consistency], ['practical', r.practical], ['realism', r.realism], ['scenario', r.scenario], ['fit', fitRaw], ['englishPct', r.englishPct]].forEach(([k, v]) => { sections[k] = { pct: hgAppealPctOrNull(v), pctCorrupt: v !== null && v !== undefined && !hgPctSound(v) }; });
+  const planRaw = hgSanitizePlan(r.humanPlan);
+  const plan = {};
+  ['departmentName', 'supervisorName', 'backupName', 'managerName', 'requiredHours', 'capacityHours', 'backupCapacityHours', 'supervisorLoadRatio', 'loadRatio', 'vacancyConfirmed', 'supervisorQualified', 'supervisorIndependent', 'backupQualified', 'overlapConfirmed', 'reviewConfirmed', 'separationConflict', 'critical', 'soleHolderOfCritical'].forEach((k) => { plan[k] = planRaw[k] === undefined ? null : planRaw[k]; });
+  plan.corruptFlags = Array.isArray(planRaw.corruptFlags) ? [...planRaw.corruptFlags].sort() : [];
+  return {
+    id: hgStr(r.id).slice(0, 80), date: hgStr(r.date).slice(0, 40),
+    decision: hgAppealCleanText(r.decision).slice(0, 60),
+    managerDecision: hgAppealCleanText(r.managerDecision).slice(0, 80),
+    employeeManagerDecision: hgAppealCleanText(r.employeeManagerDecision).slice(0, 80),
+    overall: hgAppealPctOrNull(r.overall), overallCorrupt: r.overall !== null && r.overall !== undefined && !hgPctSound(r.overall),
+    axes, sections,
+    counters: { resolvedCount: hgAppealCountOrNull(r.resolvedCount, 200), minResolved: hgAppealCountOrNull(r.minResolved, 200), totalQuestions: hgAppealCountOrNull(r.totalQuestions, 200), coreResolved: hgAppealCountOrNull(r.coreResolved, 200), coreCorrect: hgAppealCountOrNull(r.coreCorrect, 200), timeouts: hgAppealCountOrNull(r.timeouts, 200) },
+    fingerprintCode: (r.fingerprint && typeof r.fingerprint === 'object' ? hgStr(r.fingerprint['code']) : hgStr(r.fingerprint)).slice(0, 80),
+    plan,
+  };
+};
+const hgAppealEvidenceCore = (core) => { const { plan, ...rest } = core || {}; return rest; };
+const hgAppealSnapshot = (record, at) => {
+  const core = hgAppealSnapshotCore(record);
+  return { version: 2, at: hgStr(at), fingerprint: hgAppealHash(JSON.stringify(hgAppealEvidenceCore(core))), planFingerprint: hgAppealHash(JSON.stringify(core.plan)), decision: core.decision, managerDecision: core.managerDecision, employeeManagerDecision: core.employeeManagerDecision, overall: core.overall, core };
+};
+const hgAppealSnapshotCoreSound = (core) => {
+  if (!core || typeof core !== 'object' || Array.isArray(core)) return false;
+  if (core.overall !== null && !hgPctSound(core.overall)) return false;
+  if (!core.axes || typeof core.axes !== 'object' || Array.isArray(core.axes)) return false;
+  for (const ax of Object.values(core.axes)) {
+    if (!ax || typeof ax !== 'object') return false;
+    if (ax.pct !== null && ax.pct !== undefined && !hgPctSound(ax.pct)) return false;
+    if (ax.correct !== null && ax.correct !== undefined && hgAppealCountOrNull(ax.correct, 60) === null) return false;
+    if (ax.total !== null && ax.total !== undefined && hgAppealCountOrNull(ax.total, 60) === null) return false;
+    if (typeof ax.correct === 'number' && typeof ax.total === 'number' && ax.correct > ax.total) return false;
   }
-  const status = a.status;
-  const out = { reason: a.reason, reasonText: hgStr(a.reasonText).trim().slice(0,1000), auditTrail: hgAppealAuditTrail(a), status, reviewer: hgStr(a.reviewer).slice(0, 120), decisionMakerName: hgStr(a.decisionMakerName).slice(0, 120), submittedBy: a.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(a.at) };
+  if (!core.sections || typeof core.sections !== 'object' || Array.isArray(core.sections)) return false;
+  for (const sec of Object.values(core.sections)) { if (!sec || typeof sec !== 'object' || (sec.pct !== null && sec.pct !== undefined && !hgPctSound(sec.pct))) return false; }
+  if (!core.counters || typeof core.counters !== 'object' || Array.isArray(core.counters)) return false;
+  for (const v of Object.values(core.counters)) { if (v !== null && v !== undefined && hgAppealCountOrNull(v, 200) === null) return false; }
+  return true;
+};
+const hgSanitizeAppealSnapshot = (s) => {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  if (!/^[0-9a-f]{8,20}$/i.test(hgStr(s.fingerprint)) || !hgAppealTimeOk(s.at)) return null;
+  if (s.version === 2 || (s.core && typeof s.core === 'object')) {
+    if (!hgAppealSnapshotCoreSound(s.core)) return null;
+    // Tamper-evident: both fingerprints must recompute from the stored core.
+    if (hgAppealHash(JSON.stringify(hgAppealEvidenceCore(s.core))) !== hgStr(s.fingerprint)) return null;
+    if (hgAppealHash(JSON.stringify((s.core && s.core.plan) || null)) !== hgStr(s.planFingerprint)) return null;
+    return { version: 2, at: hgStr(s.at), fingerprint: hgStr(s.fingerprint), planFingerprint: hgStr(s.planFingerprint), decision: hgAppealCleanText(s.core.decision).slice(0, 60), managerDecision: hgAppealCleanText(s.core.managerDecision).slice(0, 80), employeeManagerDecision: hgAppealCleanText(s.core.employeeManagerDecision).slice(0, 80), overall: s.core.overall, core: s.core };
+  }
+  // Legacy v1 snapshot (pre-fix): decision/score/counters only, range-checked.
+  const overall = s.overall === null || s.overall === undefined ? null : (hgPctSound(s.overall) ? s.overall : undefined);
+  if (overall === undefined) return null;
+  const cnt = (v) => (v === null || v === undefined ? null : hgAppealCountOrNull(v, 200));
+  if ([s.resolvedCount, s.minResolved, s.totalQuestions].some((v) => v !== null && v !== undefined && cnt(v) === null)) return null;
+  return { version: 1, at: hgStr(s.at), fingerprint: hgStr(s.fingerprint), decision: hgAppealCleanText(s.decision).slice(0, 60), managerDecision: hgAppealCleanText(s.managerDecision).slice(0, 80), employeeManagerDecision: hgAppealCleanText(s.employeeManagerDecision).slice(0, 80), overall, resolvedCount: cnt(s.resolvedCount), minResolved: cnt(s.minResolved), totalQuestions: cnt(s.totalQuestions), fingerprintCode: hgStr(s.fingerprintCode).slice(0, 80) };
+};
+// B: verify the frozen decision/score/evidence against the CURRENT record
+// at completion / assignment / resolution. A changed decision or score
+// rejects the transition; a changed plan/supervisor is only reported.
+const hgAppealSnapshotCheck = (appeal, record) => {
+  const snap = appeal && appeal.snapshot;
+  if (!snap) return { ok: true, changed: [], planChanged: false, noSnapshot: true };
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return { ok: false, changed: ['لا سجل حالي للتحقق من بصمة النسخة المجمدة'], planChanged: false };
+  const nowCore = hgAppealSnapshotCore(record);
+  if (snap.version === 2 && snap.core) {
+    const changed = [];
+    const a = hgAppealEvidenceCore(snap.core), b = hgAppealEvidenceCore(nowCore);
+    if (a.id !== b.id) changed.push('معرف السجل تغير منذ الطلب');
+    if (a.date !== b.date) changed.push('تاريخ السجل تغير منذ الطلب');
+    if (a.fingerprintCode !== b.fingerprintCode) changed.push('بصمة معايير التقييم تغيرت منذ الطلب');
+    if (a.decision !== b.decision) changed.push('قرار القياس تغير منذ الطلب');
+    const mgrChanged = a.managerDecision !== b.managerDecision || a.employeeManagerDecision !== b.employeeManagerDecision;
+    const positiveNow = HG_POSITIVE_DECISIONS.includes(b.managerDecision) || HG_POSITIVE_DECISIONS.includes(b.employeeManagerDecision);
+    if (mgrChanged && !positiveNow) changed.push('قرار المدير تغير منذ الطلب'); // QA: incomplete request never blocks a positive decision; supersede is reported, not a snapshot break
+    if (a.overall !== b.overall || a.overallCorrupt !== b.overallCorrupt) changed.push('الدرجة تغيرت منذ الطلب');
+    if (JSON.stringify(a.axes) !== JSON.stringify(b.axes)) changed.push('أدلة المحاور تغيرت منذ الطلب');
+    if (JSON.stringify(a.sections) !== JSON.stringify(b.sections)) changed.push('أدلة الأقسام تغيرت منذ الطلب');
+    if (JSON.stringify(a.counters) !== JSON.stringify(b.counters)) changed.push('عدّادات الأدلة تغيرت منذ الطلب');
+    return { ok: changed.length === 0, changed, planChanged: hgAppealHash(JSON.stringify(nowCore.plan)) !== snap.planFingerprint, positiveSuperseded: mgrChanged && positiveNow };
+  }
+  const changed = [];
+  if (snap.fingerprintCode !== nowCore.fingerprintCode) changed.push('بصمة معايير التقييم تغيرت منذ الطلب');
+  if (snap.decision !== nowCore.decision) changed.push('قرار القياس تغير منذ الطلب');
+  const mgrChanged1 = snap.managerDecision !== nowCore.managerDecision || snap.employeeManagerDecision !== nowCore.employeeManagerDecision;
+  const positiveNow1 = HG_POSITIVE_DECISIONS.includes(nowCore.managerDecision) || HG_POSITIVE_DECISIONS.includes(nowCore.employeeManagerDecision);
+  if (mgrChanged1 && !positiveNow1) changed.push('قرار المدير تغير منذ الطلب');
+  if (snap.overall !== nowCore.overall) changed.push('الدرجة تغيرت منذ الطلب');
+  if (snap.resolvedCount !== nowCore.counters.resolvedCount || snap.minResolved !== nowCore.counters.minResolved || snap.totalQuestions !== nowCore.counters.totalQuestions) changed.push('عدّادات الأدلة تغيرت منذ الطلب');
+  return { ok: changed.length === 0, changed, planChanged: false, positiveSuperseded: mgrChanged1 && positiveNow1 };
+};
+// Audit trail: whitelist events, valid times, bounded fields, non-decreasing
+// times. Anything over a limit or forged is MARKED corrupt — never silently
+// truncated into a clean history (algorithm-expert fixture). B3: every
+// name/actor/before/after/closeReason/reasonText is bidi-cleaned on store.
+const hgAppealAuditSanitizeList = (raw, max) => {
+  if (raw === undefined) return { trail: [], corrupt: false, reasons: [] };
+  if (!Array.isArray(raw)) return { trail: [], corrupt: true, reasons: ['حاوية سجل التدقيق فاسدة'] };
+  const reasons = [];
+  if (raw.length > max) reasons.push('سجل التدقيق فوق الحد (' + raw.length + ' > ' + max + ') — اقتطاع موسوم لا صامت');
+  let prevAt = null;
+  const trail = raw.slice(0, max).map((e) => {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) { reasons.push('حدث تدقيق فاسد الشكل'); return { event: '', at: '', corruptEntry: true }; }
+    const out = { event: hgStr(e.event), reason: hgStr(e.reason).slice(0, 60), reasonText: hgAppealCleanText(e.reasonText), submittedBy: hgStr(e.submittedBy).slice(0, 60), actor: hgAppealCleanName(e.actor), at: hgStr(e.at).slice(0, 80) };
+    let bad = false;
+    if (!HG_APPEAL_EVENTS.includes(out.event)) { reasons.push('حدث تدقيق خارج القائمة: ' + (out.event || 'فارغ')); bad = true; }
+    if (!hgAppealTimeOk(out.at)) { reasons.push('وقت حدث تدقيق غير صالح'); bad = true; }
+    else { if (prevAt !== null && Date.parse(out.at) < prevAt) { reasons.push('ترتيب أوقات سجل التدقيق غير متصاعد'); bad = true; } prevAt = Math.max(prevAt === null ? 0 : prevAt, Date.parse(out.at)); }
+    if (out.reasonText.length > HG_APPEAL_MAX_TEXT) { reasons.push('شرح حدث تدقيق فوق ' + HG_APPEAL_MAX_TEXT + ' حرف — موسوم لا مقتطع صامتاً'); bad = true; }
+    if (typeof e.reasonText === 'string' && new RegExp(HG_INVISIBLE_RE.source, 'u').test(e.reasonText)) out.bidiStripped = true;
+    ['outcome', 'resolutionCategory', 'remedy', 'snapshotFingerprint', 'archiveFingerprint'].forEach((k) => { const v = hgStr(e[k]); if (v) out[k] = v.slice(0, 160); });
+    ['before', 'after', 'reviewer', 'decisionMakerName'].forEach((k) => { const v = hgAppealCleanName(e[k]); if (v) out[k] = v; }); // reviewer/maker carried by a requested event is preserved so the chain marks it corrupt, never silently dropped
+    if (hgStr(e.incidentId)) out.incidentId = hgStr(e.incidentId).slice(0, 80);
+    const cr = hgAppealCleanText(e.closeReason); if (cr) out.closeReason = cr;
+    if (cr.length > HG_APPEAL_MAX_TEXT) { reasons.push('سبب إغلاق في التدقيق فوق الحد — موسوم'); bad = true; }
+    const rr = hgAppealCleanText(e.resolutionReason); if (rr) out.resolutionReason = rr;
+    if (rr.length > HG_APPEAL_MAX_TEXT) { reasons.push('سبب حسم في التدقيق فوق الحد — موسوم'); bad = true; }
+    if (hgAppealTimeOk(e.newDeadline)) out.newDeadline = hgStr(e.newDeadline);
+    else if ('newDeadline' in e && e.newDeadline !== undefined && e.newDeadline !== '') { reasons.push('موعد جديد في التدقيق بوقت فاسد'); bad = true; }
+    if (typeof e.archivedCount === 'number' && Number.isInteger(e.archivedCount) && e.archivedCount >= 0) out.archivedCount = e.archivedCount;
+    if (e.assisted === true) out.assisted = true;
+    if (e.notificationAck === true) out.notificationAck = true;
+    if (e.conflictDisclosure === true || e.conflictDisclosure === false) out.conflictDisclosure = e.conflictDisclosure;
+    else if ('conflictDisclosure' in e && e.conflictDisclosure !== undefined) { reasons.push('إقرار تعارض في التدقيق بنوع فاسد'); bad = true; }
+    if (bad) out.corruptEntry = true;
+    return out;
+  });
+  return { trail, corrupt: reasons.length > 0, reasons: [...new Set(reasons)] };
+};
+const hgAppealAuditSanitize = (a) => hgAppealAuditSanitizeList(a && typeof a === 'object' ? a.auditTrail : undefined, HG_APPEAL_AUDIT_MAX);
+const hgAppealAuditTrail = (a) => hgAppealAuditSanitize(a).trail;
+const hgAppealAllEvents = (a) => [...((a && Array.isArray(a.auditArchive)) ? a.auditArchive : []), ...((a && Array.isArray(a.auditTrail)) ? a.auditTrail : [])];
+const hgAppealValidEvents = (a) => hgAppealAllEvents(a).filter((e) => e && !e.corruptEntry && HG_APPEAL_EVENTS.includes(e.event) && hgAppealTimeOk(e.at));
+const HG_APPEAL_SUBMIT_EVENTS = ['appeal_submitted', 'appeal_completed', 'appeal_reason_completed_by_person', 'appeal_help_requested', 'appeal_reason_confirmed_reviewer_assigned'];
+// B2: never append past the audit cap (the newest event would be the one
+// sanitize truncates away) and never append onto a corrupt trail — the
+// explicit recorded recovery (archive, never delete) is the only path.
+const hgAppealAppendCheck = (cur, n) => {
+  if (cur && cur.auditArchiveCorrupt) return { ok: false, auditCorrupt: true, auditArchiveCorrupt: true, errors: ['أرشيف تدقيق الطعن موسوم فاسداً (' + ((cur.auditArchiveCorruptReasons || []).join('؛ ')) + ') — يمنع الانتقالات كفساد السجل نفسه حتى استرداد صريح مسجل يعزله ببصمة أرشيف مطابقة'] };
+  if (cur && cur.auditCorrupt) return { ok: false, auditCorrupt: true, errors: ['سجل تدقيق الطعن موسوم فاسداً (' + ((cur.auditCorruptReasons || []).join('؛ ')) + ') — لا إضافة عليه ولا حسم/تصعيد/تسمية قبل استرداد صريح مسجل بسبب وفاعل (الأرشيف محفوظ لا محذوف)'] };
+  if (((cur && cur.auditTrail) || []).length + (n || 1) > HG_APPEAL_AUDIT_MAX) return { ok: false, auditFull: true, errors: ['سجل التدقيق بلغ حده (' + HG_APPEAL_AUDIT_MAX + ') — لا إضافة فوق السقف ولا حذف لأحدث حدث ولا جمود: نفّذ الاسترداد الصريح المسجل (أرشفة السجل بسبب وفاعل) ثم تابع'] };
+  return { ok: true, errors: [] };
+};
+const hgAppealReviewerOk = (a, personName) => !!(a && !a.corruptStored && hgValidPersonName(a.reviewer) && hgValidPersonName(a.decisionMakerName) && !hgSameName(a.reviewer, a.decisionMakerName) && !(personName && hgSameName(a.reviewer, personName)) && !(personName && hgSameName(a.decisionMakerName, personName)));
+const hgAppealReasonOk = (key) => HG_APPEAL_REASONS.some((r) => r.key === key);
+// D: the 600 cap holds in sanitize even with help — an over-long text is
+// never a complete explanation, help or not.
+const hgAppealComplete = (a) => !!(a && hgAppealReasonOk(a.reason) && hgAppealCleanText(a.reasonText).length <= HG_APPEAL_MAX_TEXT && (hgAppealReasonTextOk(a.reasonText) || a.helpRequested === true));
+// D + v94 re-attack 5/7: the audit chain is verified on READ, not only
+// written carefully. Escalation must be by a non-person with a valid
+// reason, after the deadline, extending at most 7d from its own time.
+// Top-level reason/reasonText/reviewer/decisionMakerName are bound to
+// the last completed/help/assign/change events. Requested/submitted/
+// completed/help actors are checked against submittedBy/assisted.
+// Duplicate requested/submit/resolved events are rejected (events
+// quarantined behind an original-snapshot/recovery boundary are
+// superseded history, never a second live chain), a resolved event in
+// an open appeal is rejected, a requested event carrying a reviewer or
+// decision-maker is corrupt, and assistedExplanation requires its
+// assisted event. The assisted writer may never become reviewer/maker.
+const HG_CORRUPT_SOURCE_ACTOR = 'مصدر تقديم فاسد موسوم';
+const hgAppealAssistedWriters = (a) => {
+  const out = [];
+  hgAppealValidEvents(a).forEach((e) => { if ((e.assisted === true || e.event === 'appeal_assisted_explanation') && e.actor) out.push(e.actor); });
+  if (a && hgAppealCleanName(a.assistedBy)) out.push(hgAppealCleanName(a.assistedBy));
+  return out;
+};
+const hgAppealChain = (a, personName) => {
+  const events = hgAppealValidEvents(a);
+  const reasons = [];
+  let prevAt = null;
+  events.forEach((e) => { const t = Date.parse(e.at); if (prevAt !== null && t < prevAt) reasons.push('ترتيب أوقات أحداث الطعن غير متصاعد'); prevAt = Math.max(prevAt === null ? 0 : prevAt, t); });
+  const requestedEvents = events.filter((e) => e.event === 'appeal_requested');
+  const submitEvents = events.filter((e) => HG_APPEAL_SUBMIT_EVENTS.includes(e.event));
+  const escalatedEvents = events.filter((e) => e.event === 'appeal_escalated');
+  const resolvedEvents = events.filter((e) => e.event === 'appeal_resolved');
+  const requestedEvent = requestedEvents[0] || null;
+  const submittedEvent = submitEvents[0] || null;
+  const resolvedEvent = resolvedEvents[0] || null;
+  // Duplicate live events, segment by segment across quarantine boundaries.
+  const segments = [[]];
+  events.forEach((e) => { if (e.event === 'appeal_original_snapshot' || e.event === 'appeal_recovery_recorded') segments.push([]); else segments[segments.length - 1].push(e); });
+  segments.forEach((seg) => {
+    if (seg.filter((e) => e.event === 'appeal_requested').length > 1) reasons.push('حدث طلب مراجعة مكرر في سلسلة حية واحدة');
+    if (seg.filter((e) => HG_APPEAL_SUBMIT_EVENTS.includes(e.event)).length > 1) reasons.push('حدث إرسال/استكمال/مساعدة مكرر في سلسلة حية واحدة');
+  });
+  if (resolvedEvents.length > 1) reasons.push('حدث حسم مكرر');
+  if (resolvedEvent && a && a.status === 'open') reasons.push('حدث حسم سابق داخل طعن مفتوح');
+  if (escalatedEvents.length > 1) reasons.push('أكثر من تصعيد/تمديد واحد مسجل');
+  const snapFp = a && a.snapshot ? a.snapshot.fingerprint : '';
+  if (snapFp) events.filter((e) => ['appeal_requested', ...HG_APPEAL_SUBMIT_EVENTS].includes(e.event)).forEach((e) => { if (e.snapshotFingerprint !== snapFp) reasons.push('بصمة حدث ' + e.event + ' لا تطابق بصمة النسخة المجمدة'); });
+  if (requestedEvent && a.requestedAt && hgAppealTimeOk(a.requestedAt) && Date.parse(requestedEvent.at) !== Date.parse(a.requestedAt)) reasons.push('وقت طلب الطعن لا يطابق حدثه في التدقيق');
+  if (submittedEvent && a.submittedAt && hgAppealTimeOk(a.submittedAt) && Date.parse(submittedEvent.at) !== Date.parse(a.submittedAt)) reasons.push('وقت إرسال المراجعة لا يطابق حدثه في التدقيق');
+  // legacy appeals may lack top submittedAt; the submitted event's own at is the documented time (mismatch above still binds when both exist)
+  const correctedIdx = events.findIndex((e) => e.event === 'appeal_submitted_by_corrected');
+  const actorIsPerson = (e) => !!(personName && e.actor && hgSameName(e.actor, personName));
+  requestedEvents.forEach((e, i) => {
+    if (e.reviewer || e.decisionMakerName) reasons.push('حدث طلب يحمل مراجعاً/صاحب قرار قبل الإرسال — فاسد، لا حجز سعة في مرحلة الطلب');
+    if (!personName) return;
+    if (a && a.submittedByInvalid) { if (e.actor !== HG_CORRUPT_SOURCE_ACTOR && correctedIdx < 0) reasons.push('مصدر تقديم فاسد فاعل طلبه ليس محايداً موسوماً'); return; }
+    if (correctedIdx >= 0 && events.indexOf(e) < correctedIdx) return; // pre-correction source history
+    if (e.assisted) { if (actorIsPerson(e) || !hgValidPersonName(e.actor)) reasons.push('فاعل طلب مساعَد هو الشخص/غير صالح'); }
+    else if (a && a.submittedBy === 'manager') { if (actorIsPerson(e) || !hgValidPersonName(e.actor)) reasons.push('فاعل طلب المدير هو الشخص/غير صالح رغم أن مصدره «المدير»'); }
+    else if (a && a.submittedBy === 'self' && !actorIsPerson(e)) reasons.push('فاعل طلب المراجعة ليس الشخص رغم أن مصدره «بنفسه»');
+  });
+  submitEvents.forEach((e) => {
+    if (!personName) return;
+    if (e.event === 'appeal_submitted') {
+      if (a && a.submittedBy === 'self' && !e.assisted && !actorIsPerson(e)) reasons.push('فاعل إرسال الطعن ليس الشخص رغم أن مصدره «بنفسه»');
+      if (a && a.submittedBy === 'manager' && actorIsPerson(e)) reasons.push('فاعل إرسال الطعن هو الشخص رغم أن مصدره «المدير»');
+      if (e.assisted && (actorIsPerson(e) || !hgValidPersonName(e.actor))) reasons.push('فاعل إرسال مساعَد هو الشخص/غير صالح');
+    } else {
+      // Completion/help writer may differ from the original source
+      // (mixed writers), but a non-person writer must be assisted-marked.
+      if (!actorIsPerson(e) && !(e.assisted && hgValidPersonName(e.actor))) reasons.push('فاعل استكمال/مساعدة ليس الشخص ولا مساعَداً موسوماً باسم صالح');
+    }
+  });
+  // Top-level binding to last relevant events.
+  const lastSubmit = submitEvents[submitEvents.length - 1] || null;
+  const assistedEvents = events.filter((e) => e.event === 'appeal_assisted_explanation');
+  const lastAssisted = assistedEvents[assistedEvents.length - 1] || null;
+  if (a && lastSubmit) {
+    if (a.reason && lastSubmit.reason && a.reason !== lastSubmit.reason) reasons.push('فئة سبب الطعن العلوية لا تطابق آخر حدث إرسال/استكمال/مساعدة');
+    const boundText = lastAssisted ? lastAssisted.reasonText : (lastSubmit.reasonText || '');
+    if (boundText && hgAppealCleanText(a.reasonText) !== boundText) reasons.push('شرح الطعن العلوي لا يطابق آخر حدث استكمال/مساعدة موثق');
+    if (!boundText && hgAppealCleanText(a.reasonText) && lastSubmit.event === 'appeal_help_requested' && !lastAssisted) reasons.push('شرح علوي بلا حدث شرح مساعَد يوثقه بعد طلب المساعدة');
+  }
+  const assignEvents = events.filter((e) => e.event === 'appeal_reviewer_assigned' || e.event === 'appeal_reviewer_changed');
+  const makerEvents = events.filter((e) => e.event === 'appeal_decision_maker_changed');
+  if (a && (a.reviewer || assignEvents.length)) {
+    const lastAssign = assignEvents[assignEvents.length - 1] || null;
+    if (a.reviewer && !lastAssign && a.status !== 'closed-rejected' && a.status !== 'closed-accepted') reasons.push('مراجع علوي بلا حدث تسمية/تغيير مراجع يربطه'); // legacy closed binds via resolver==reviewer; open must record assignment
+    if (lastAssign && !hgSameName(lastAssign.after, a.reviewer || '')) reasons.push('المراجع العلوي لا يطابق آخر حدث تسمية/تغيير مراجع');
+    if (lastAssign && a.reason && lastAssign.reason && a.reason !== lastAssign.reason) reasons.push('فئة السبب العلوية لا تطابق حدث تسمية المراجع');
+  }
+  if (a && (a.decisionMakerName || makerEvents.length)) {
+    const lastMaker = makerEvents[makerEvents.length - 1] || null;
+    const lastAssign = assignEvents[assignEvents.length - 1] || null;
+    if (lastMaker && !hgSameName(lastMaker.after, a.decisionMakerName || '')) reasons.push('صاحب القرار العلوي لا يطابق آخر حدث تصحيح صاحب قرار');
+    else if (!lastMaker && lastAssign && a.decisionMakerName && !hgSameName(lastAssign.actor, a.decisionMakerName)) reasons.push('صاحب القرار العلوي لا يطابق فاعل تسمية المراجع');
+    else if (!lastMaker && !lastAssign && a.decisionMakerName && a.reviewer && a.status !== 'closed-rejected' && a.status !== 'closed-accepted') reasons.push('صاحب قرار علوي بلا حدث تسمية/تصحيح يربطه');
+  }
+  if (a && a.assistedExplanation === true) {
+    const assistedSubmit = submitEvents.some((e) => e.assisted && e.reasonText && e.reasonText === hgAppealCleanText(a.reasonText));
+    if (!lastAssisted && !assistedSubmit) reasons.push('شرح مساعَد علوي بلا حدث شرح مساعَد/إرسال مساعَد يوثقه');
+  }
+  if (lastAssisted && !(a && (a.helpRequested === true || a.assistedExplanation === true))) reasons.push('حدث شرح مساعَد بلا طلب مساعدة/شرح مساعَد علوي');
+  const assistedWriters = hgAppealAssistedWriters(a);
+  if (a && a.reviewer && assistedWriters.some((w) => hgSameName(w, a.reviewer))) reasons.push('كاتب الشرح المساعَد صار مراجعاً لاحقاً — ممنوع');
+  if (a && a.decisionMakerName && assistedWriters.some((w) => hgSameName(w, a.decisionMakerName))) reasons.push('كاتب الشرح المساعَد صار صاحب قرار — ممنوع');
+  const submittedAtMs = submittedEvent ? Date.parse(submittedEvent.at) : (hgAppealTimeOk(a && a.submittedAt) ? Date.parse(a.submittedAt) : null);
+  const firstDeadlineMs = submittedAtMs !== null ? submittedAtMs + HG_APPEAL_RESOLVE_DAYS * 86400e3 : null;
+  let resolveDeadlineMs = firstDeadlineMs;
+  escalatedEvents.forEach((e) => {
+    if (!hgValidPersonName(e.actor) || (personName && hgSameName(e.actor, personName))) reasons.push('فاعل التصعيد هو الشخص/غير صالح');
+    if (!hgAppealReasonTextOk(e.reasonText)) reasons.push('سبب التصعيد غير صالح/عام');
+    if (firstDeadlineMs === null) reasons.push('تصعيد بلا سلسلة إرسال ومهلة حسم موثقة');
+    else if (Date.parse(e.at) <= firstDeadlineMs) reasons.push('تصعيد قبل تجاوز مهلة الحسم');
+    if (!hgAppealTimeOk(e.newDeadline)) reasons.push('تصعيد بلا موعد جديد موثق');
+    else {
+      const nd = Date.parse(e.newDeadline);
+      if (nd <= Date.parse(e.at) || nd > Date.parse(e.at) + HG_APPEAL_RESOLVE_DAYS * 86400e3) reasons.push('موعد التصعيد الجديد خارج حد 7 أيام من التصعيد');
+      if (resolveDeadlineMs === null || nd > resolveDeadlineMs) resolveDeadlineMs = nd;
+    }
+    if (a && a.escalatedAt && Date.parse(a.escalatedAt) !== Date.parse(e.at)) reasons.push('وقت التصعيد العلوي لا يطابق حدثه');
+    if (a && a.escalationReason && hgAppealCleanText(a.escalationReason) !== e.reasonText) reasons.push('سبب التصعيد العلوي لا يطابق حدثه');
+    if (a && a.escalatedBy && !hgSameName(a.escalatedBy, e.actor)) reasons.push('فاعل التصعيد العلوي لا يطابق حدثه');
+  });
+  if (a && a.escalatedAt && !escalatedEvents.length) reasons.push('تصعيد علوي بلا حدث تصعيد في التدقيق');
+  if (a && hgAppealTimeOk(a.resolveDeadline) && resolveDeadlineMs !== null && Math.abs(Date.parse(a.resolveDeadline) - resolveDeadlineMs) > 1000) reasons.push('مهلة الحسم المعلنة لا تطابق سلسلة الإرسال/التصعيد');
+  if (resolvedEvent) {
+    if (!submittedEvent) reasons.push('حسم بلا حدث إرسال/استكمال/مساعدة سابق حقيقي — نسخة الأصل لا تعد إرسالاً');
+    if (submittedEvent && Date.parse(resolvedEvent.at) < Date.parse(submittedEvent.at)) reasons.push('الحسم قبل إرسال المراجعة');
+    if (a.resolvedAt && hgAppealTimeOk(a.resolvedAt) && Date.parse(resolvedEvent.at) !== Date.parse(a.resolvedAt)) reasons.push('وقت الحسم لا يطابق حدثه في التدقيق');
+    if (snapFp && resolvedEvent.snapshotFingerprint && resolvedEvent.snapshotFingerprint !== snapFp) reasons.push('بصمة حدث الحسم لا تطابق بصمة النسخة المجمدة');
+    if (firstDeadlineMs !== null && Date.parse(resolvedEvent.at) > firstDeadlineMs && !escalatedEvents.some((e) => Date.parse(e.at) <= Date.parse(resolvedEvent.at))) reasons.push('حسم متأخر بعد 7 أيام بلا تصعيد مسجل قبله');
+  }
+  return { ok: reasons.length === 0, reasons: [...new Set(reasons)], events, requestedEvent, submittedEvent, escalatedEvents, resolvedEvent, resolveDeadlineMs, assistedWriters };
+};
+function hgSanitizeAppeal(a, ctx) {
+  if (a === null || a === undefined) return null; // truly absent
+  const personName = ctx && typeof ctx === 'object' ? ctx.personName : null;
+  const nowMs = ctx && hgAppealTimeOk(ctx.now) ? Date.parse(ctx.now) : Date.now();
+  const src = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
+  const audit = hgAppealAuditSanitize(src);
+  const archive = hgAppealAuditSanitizeList(src.auditArchive, 5000);
+  const submittedByValid = src.submittedBy === 'self' || src.submittedBy === 'manager';
+  const base = {
+    reason: hgStr(src.reason), reasonText: hgAppealCleanText(src.reasonText),
+    auditTrail: audit.trail, reviewer: hgAppealCleanName(src.reviewer),
+    decisionMakerName: hgAppealCleanName(src.decisionMakerName),
+    submittedBy: submittedByValid ? src.submittedBy : '',
+    at: hgStr(src.at), requestedAt: hgStr(src.requestedAt) || hgStr(src.at),
+    snapshot: hgSanitizeAppealSnapshot(src.snapshot),
+  };
+  if (src.snapshot !== undefined && src.snapshot !== null && !base.snapshot) base.snapshotInvalid = true;
+  if (base.reasonText.length > HG_APPEAL_MAX_TEXT) base.reasonTextTooLong = true; // D: 600 cap in sanitize, help or not
+  if (Array.isArray(src.auditArchive) && src.auditArchive.length) base.auditArchive = archive.trail;
+  if (archive.corrupt) {
+    // A recorded audit recovery that archived exactly this archive
+    // (matching fingerprint in the live trail) quarantines it: marked,
+    // preserved, but no longer blocking. Any other archive corruption
+    // blocks transitions like trail corruption (re-attack 8).
+    const archiveFp = hgAppealHash(JSON.stringify(archive.trail));
+    const quarantined = audit.trail.some((e) => e.event === 'appeal_audit_recovered' && e.archiveFingerprint === archiveFp);
+    if (quarantined) { base.auditArchiveQuarantined = true; base.auditArchiveCorruptReasons = archive.reasons; }
+    else { base.auditArchiveCorrupt = true; base.auditArchiveCorruptReasons = archive.reasons; }
+  }
+  if ((!submittedByValid && 'submittedBy' in src && src.submittedBy !== undefined && src.submittedBy !== '') || src.submittedByInvalid === true) base.submittedByInvalid = true; // F: marked, never whitened; survives re-sanitizing
+  if (audit.corrupt) { base.auditCorrupt = true; base.auditCorruptReasons = audit.reasons; }
+  if (src.helpRequested === true) base.helpRequested = true;
+  else if ('helpRequested' in src && src.helpRequested !== undefined && typeof src.helpRequested !== 'boolean') base.helpRequestedInvalid = true;
+  if (src.assistedExplanation === true) base.assistedExplanation = true;
+  if (hgAppealCleanName(src.assistedBy)) base.assistedBy = hgAppealCleanName(src.assistedBy);
+  if (hgStr(src.incidentId)) base.incidentId = hgStr(src.incidentId).slice(0, 80);
+  ['notifiedAt', 'receiptAt', 'reviewWindowEndsAt'].forEach((k) => { if (hgAppealTimeOk(src[k])) base[k] = hgStr(src[k]); });
+  if (src.completionUsed === true) base.completionUsed = true;
+  if (hgAppealTimeOk(src.submittedAt)) base.submittedAt = hgStr(src.submittedAt);
+  if (hgAppealTimeOk(src.resolveDeadline)) base.resolveDeadline = hgStr(src.resolveDeadline);
+  if (hgAppealTimeOk(src.escalatedAt)) base.escalatedAt = hgStr(src.escalatedAt);
+  if (hgAppealCleanText(src.escalationReason)) base.escalationReason = hgAppealCleanText(src.escalationReason);
+  if (hgAppealCleanName(src.escalatedBy)) base.escalatedBy = hgAppealCleanName(src.escalatedBy);
+  if (src.originalSnapshot && typeof src.originalSnapshot === 'object' && !Array.isArray(src.originalSnapshot)) {
+    const o = src.originalSnapshot;
+    base.originalSnapshot = { status: hgStr(o.status).slice(0, 40), reason: hgStr(o.reason).slice(0, 60), reasonText: hgAppealCleanText(o.reasonText).slice(0, 2000), resolutionReason: hgAppealCleanText(o.resolutionReason).slice(0, 2000), resolvedBy: hgAppealCleanName(o.resolvedBy), submittedBy: hgStr(o.submittedBy).slice(0, 60), fingerprint: hgStr(o.fingerprint).slice(0, 40), at: hgStr(o.at).slice(0, 80) };
+  }
+  const corrupt = (storedStatus, extra) => ({ ...base, status: 'open', invalidStored: true, corruptStored: true, storedStatus: hgStr(storedStatus), reviewerInvalid: true, decisionMakerInvalid: !!(personName && base.decisionMakerName && hgSameName(base.decisionMakerName, personName)), ...(extra || {}) });
+  // Present-but-falsy (false/0/'') or non-object humanAppeal is CORRUPT and
+  // open — never whitened to absence (that would silently unfreeze).
+  if (typeof a !== 'object' || Array.isArray(a)) return corrupt(src.status);
+  const status = src.status;
+  if (status === 'requested') {
+    // A/F: right preserved, explanation incomplete — including a help
+    // request still missing its category, which is NEVER lost. A stored
+    // requested with no appeal_requested event, a fingerprint mismatch,
+    // a submitted event already, or a future request time is corrupt
+    // and fails closed as frozen-open, marked.
+    const chain = hgAppealChain(base, personName);
+    const future = hgAppealTimeOk(base.requestedAt) && Date.parse(base.requestedAt) > nowMs + 60e3;
+    if (!base.snapshot || !hgAppealTimeOk(base.requestedAt) || future || !chain.requestedEvent || chain.submittedEvent || hgAppealComplete(base) || audit.corrupt || base.auditArchiveCorrupt || base.reviewer || base.decisionMakerName || chain.reasons.length) {
+      return corrupt(status, { requestedCorruptReasons: [...(future ? ['وقت الطلب في المستقبل'] : []), ...(!chain.requestedEvent ? ['طلب مخزن بلا حدث appeal_requested'] : []), ...chain.reasons] });
+    }
+    return { ...base, status: 'requested', completeDeadline: new Date(Date.parse(base.requestedAt) + HG_APPEAL_COMPLETE_HOURS * 3600e3).toISOString() };
+  }
   if (status === 'open') {
-    // A recorded reviewer who is the maker/person (or symbolic), or a maker
-    // who is the person themself, is flagged and never called independent;
-    // the appeal itself stays open/frozen.
+    if (!hgAppealComplete(base)) return corrupt(status);
+    const out = { ...base, status: 'open' };
+    const chain = hgAppealChain(out, personName);
+    if (!chain.submittedEvent) out.chainMissing = true; // legacy open: resolve blocked until a real recorded submission chain exists
+    if (chain.reasons.length || out.auditArchiveCorrupt) out.chainReasons = [...chain.reasons, ...(out.auditArchiveCorrupt ? ['أرشيف تدقيق فاسد يمنع الانتقالات حتى استرداد صريح مسجل'] : [])];
     if (personName && out.decisionMakerName && hgSameName(out.decisionMakerName, personName)) out.decisionMakerInvalid = true;
-    if (out.reviewer && !hgAppealReviewerOk(out, personName)) out.reviewerInvalid = true;
+    if ((out.reviewer && !hgAppealReviewerOk(out, personName)) || src.reviewerInvalid === true) out.reviewerInvalid = true; // stored invalid flag survives sanitize until a recorded reassignment clears it
     return out;
   }
-  out.resolutionReason = hgStr(a.resolutionReason).slice(0, 500); out.resolvedBy = hgStr(a.resolvedBy).slice(0, 120); out.resolvedAt = hgStr(a.resolvedAt);
-  // v93-fix3: a stored closed appeal is fact ONLY with a truly independent
-  // named reviewer who personally resolved it with a sufficient written
-  // reason. Otherwise it is invalid, flagged, and does NOT unfreeze: it
-  // is treated as still open until a valid resolution.
-  const valid = hgAppealReviewerOk(out, personName) && hgValidPersonName(out.resolvedBy) && hgSameName(out.resolvedBy, out.reviewer) && hgDistinctWords(out.resolutionReason) >= 4;
-  if (!valid) return { ...out, status: 'open', invalidStored: true, storedStatus: status, reviewerInvalid: out.reviewer ? !hgAppealReviewerOk(out, personName) : false };
-  return out;
+  if (status === 'closed-incomplete') {
+    const events = hgAppealValidEvents(base);
+    const closedEvent = events.find((e) => e.event === 'appeal_closed_incomplete') || null;
+    const requestedEvent = events.find((e) => e.event === 'appeal_requested') || null;
+    const closedBy = hgAppealCleanName(src.closedBy);
+    const closeReason = hgAppealCleanText(src.closeReason);
+    // F/A: closedBy and the event's own reason/actor/time must agree, the
+    // notification acknowledgement must be recorded in the event, and
+    // closure is strictly AFTER the exact +48h instant.
+    const valid = !audit.corrupt && requestedEvent && closedEvent && hgAppealTimeOk(base.requestedAt) && hgAppealTimeOk(src.closedAt)
+      && Date.parse(src.closedAt) === Date.parse(closedEvent.at)
+      && Date.parse(src.closedAt) > Date.parse(base.requestedAt) + HG_APPEAL_COMPLETE_HOURS * 3600e3
+      && hgValidPersonName(closedBy) && hgSameName(closedEvent.actor, closedBy)
+      && !(personName && hgSameName(closedBy, personName))
+      && hgAppealReasonTextOk(closeReason) && closedEvent.closeReason === closeReason
+      && closedEvent.notificationAck === true
+      && !hgAppealComplete(base) && !events.some((e) => HG_APPEAL_SUBMIT_EVENTS.includes(e.event));
+    if (!valid) return corrupt(status);
+    return { ...base, status: 'closed-incomplete', closedAt: hgStr(src.closedAt), closeReason, closedBy, notificationAck: true, notifiedBy: hgAppealCleanName(src.notifiedBy) || closedBy };
+  }
+  if (status === 'closed-accepted' || status === 'closed-rejected') {
+    const out = { ...base, status, resolutionReason: hgAppealCleanText(src.resolutionReason), resolvedBy: hgAppealCleanName(src.resolvedBy), resolvedAt: hgStr(src.resolvedAt), resolutionCategory: hgStr(src.resolutionCategory), remedy: hgStr(src.remedy) };
+    if (src.conflictDisclosure === true || src.conflictDisclosure === false) out.conflictDisclosure = src.conflictDisclosure;
+    const outcome = status === 'closed-accepted' ? 'accepted' : 'rejected';
+    const categoryOk = HG_RESOLUTION_CATEGORIES.some((c) => c.key === out.resolutionCategory && c.outcome === outcome);
+    const remedyOk = outcome === 'accepted' ? hgRemedyForCategoryOk(out.resolutionCategory, out.remedy) : !out.remedy;
+    const chain = hgAppealChain(out, personName);
+    const resolvedEvent = chain.resolvedEvent;
+    const eventOk = !!(resolvedEvent && resolvedEvent.outcome === outcome && resolvedEvent.resolutionCategory === out.resolutionCategory
+      && (outcome === 'rejected' || resolvedEvent.remedy === out.remedy)
+      && hgAppealReasonTextOk(resolvedEvent.resolutionReason) && resolvedEvent.resolutionReason === out.resolutionReason
+      && hgValidPersonName(resolvedEvent.actor) && hgSameName(resolvedEvent.actor, out.resolvedBy)
+      && resolvedEvent.conflictDisclosure === false);
+    if (!out.resolvedAt && resolvedEvent) out.resolvedAt = resolvedEvent.at; // derived from the audit event, never invented
+    const valid = hgAppealComplete(out) && categoryOk && remedyOk && !base.auditArchiveCorrupt && hgAppealReviewerOk(out, personName) && hgValidPersonName(out.resolvedBy) && hgSameName(out.resolvedBy, out.reviewer) && hgAppealReasonTextOk(out.resolutionReason) && out.conflictDisclosure === false && !base.submittedByInvalid && !audit.corrupt && chain.ok && eventOk && (!out.helpRequested || out.assistedExplanation === true || chain.events.some((e) => e.event === 'appeal_assisted_explanation'));
+    if (!valid) return { ...out, status: 'open', invalidStored: true, ...(!hgAppealComplete(out) ? { corruptStored: true } : {}), storedStatus: status, chainReasons: chain.reasons, reviewerInvalid: out.reviewer ? !hgAppealReviewerOk(out, personName) : false };
+    return out;
+  }
+  return corrupt(status);
 }
-const HG_OVERRIDE_REASONS = ['دليل عمل مباشر', 'مهمة مستندات', 'مقابلة منظمة', 'حاجة قسم موثقة', 'ظرف قياس موثق'];
+// Freeze of effect: ONLY a complete open appeal (or corrupt stored, fail
+// closed). A requested-incomplete appeal does not freeze, mask or hold
+// capacity — but it blocks any NEW final decision until completed,
+// help-sent, or explicitly closed for incompleteness.
+const hgAppealOpen = (record) => { const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null; return !!(a && a.status === 'open'); };
+const hgAppealRequested = (record) => { const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null; return !!(a && a.status === 'requested'); };
+// C: an accepted remedy is executed, not decorative. Measurement
+// cancellation / equivalent retest stop any NEW final decision from this
+// same measurement; data correction stops it until the evidence actually
+// differs from the frozen snapshot (the correction really happened).
+const hgAppealRemedyBlock = (record) => {
+  const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null;
+  if (!a || a.status !== 'closed-accepted') return { blocked: false, remedy: '', label: '' };
+  const remedyLabel = (HG_APPEAL_REMEDIES.find((r) => r.key === a.remedy) || {}).label || a.remedy;
+  if (a.remedy === 'data_correction_recalc' && a.snapshot) {
+    const chk = hgAppealSnapshotCheck(a, record);
+    const evidenceChanged = chk.changed.some((c) => c.includes('الدرجة') || c.includes('المحاور') || c.includes('الأقسام') || c.includes('عدّادات'));
+    if (evidenceChanged) return { blocked: false, remedy: a.remedy, label: 'صُححت البيانات وأُعيد الحساب فعلاً (الأدلة تختلف عن النسخة المجمدة) — القرار الجديد من الأدلة المصححة فقط' };
+  }
+  return { blocked: true, remedy: a.remedy, label: 'حُسمت المراجعة لصالح سببها وأثرها المنفذ «' + remedyLabel + '» — لا قرار نهائي جديد من هذا القياس نفسه؛ المتاح انتظار/إعادة مكافئة/قياس مصحح جديد' };
+};
+const hgAppealBlocksFinal = (record) => { const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null; if (!a) return false; if (hgAppealRemedyBlock(record).blocked) return true; const snapDec = a.snapshot ? (a.snapshot.managerDecision || a.snapshot.employeeManagerDecision) : ''; const positive = !a.corruptStored && HG_POSITIVE_DECISIONS.includes(({ 'قبول نهائي': 'مناسب نهائياً', 'قبول مشروط': 'مناسب بشرط التدريب' })[snapDec] || snapDec); return !!(a.status === 'requested' || a.status === 'open') && !positive; };
+
+// ===== v94 phases (Ahmed + ops/legal/calibration/QA rulings) =====
+// The test inside the company replaces any interview-as-decision stage:
+// during and immediately after the test there is NO result, NO reason,
+// NO appeal button — a neutral receipt only. A later unified
+// notification (same wording/button for every candidate, so it cannot
+// reveal the outcome) opens a 7-calendar-day review window counted
+// from documented receipt/opening, never from sending. Snapshot freezes
+// at notification issuance. Employee developmental result is private
+// and visible only after a private notification/receipt stage.
+const HG_REVIEW_WINDOW_DAYS = 7;
+const HG_NOTIFY_TARGET_BUSINESS_DAYS = 3;
+const HG_NOTIFY_MAX_BUSINESS_DAYS = 5;
+const HG_NOTIFY_DELAY_MAX_COUNT = 1; // one delay notice only
+const HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS = 5; // up to 5 extra business days past the max, total cap
+const HG_RENOTIFY_MAX_COUNT = 1; // one documented re-notification only — no window-reset loop
+const HG_WINDOW_RECOVERY_MAX_DAYS = 7; // announced cap: documented recovery at most 7 calendar days after window end
+const HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS = 48; // incident may predate completion by at most a session-length allowance
+const HG_PHASE_FUTURE_SKEW_MS = 60e3; // clock-skew allowance before a stored phase time counts as future/corrupt
+const HG_EVIDENCE_RETENTION_MONTHS = 6; // PROPOSED only, not approved, pending legal review
+const HG_APPEAL_LOG_RETENTION_MONTHS = 12; // PROPOSED only, not approved, pending legal review
+const HG_RETENTION_PROPOSED_AR = 'الاحتفاظ مقترح غير معتمد بمراجعة قانونية: أدلة القياس/القرار 6 أشهر وسجل مراجعة إجراء القياس 12 شهراً من الإشعار/الحسم ثم حذف/تجهيل مقترح — مقترح غير معتمد بعد، ولا يُنفذ حذف تلقائي ولا ادعاء تنفيذ حذف قبل اعتماد قانوني وإجراء موثق، مع إيقاف عند نزاع/مراجعة قائمة.';
+const HG_CANDIDATE_NOTICE_VERSION = 'candidate-notice-v2-2026-12-14';
+const HG_LEGAL_REVIEW_NOTE = 'تنبيه داخلي: مراجعة قانونية سعودية/مصرية لازمة قبل أي تجربة حقيقية، ولا ادعاء حماية قانونية مطلقة. ممنوع قول «نجحت» أو أي حكم نتيجة للمرشح خارج التطبيق — الإشعار الموحد فقط. ' + HG_RETENTION_PROPOSED_AR;
+const HG_REVIEW_BUTTON_AR = 'طلب مراجعة إجراء القياس (اختياري)';
+const HG_CANDIDATE_PRE_TEST_NOTICE_AR = HG_INTERNAL_LABEL + '. قبل أن تبدأ: هذا الاختبار مرحلة تقييم واحدة ضمن مراحل اختيار الشركة، وليس وعداً بقبول ولا تعييناً، ولا نتيجة فورية بعده، ولا ينشئ حقاً في الوظيفة. إتمام الاختبار يعني استلام إجاباتك فقط. القرار بعد مراجعة الشركة وتحقق المستندات وقرار المدير، وقد تختار الشركة شخصاً آخر أو تغلق الشاغر. المعايير مقفلة قبل الاختبار. سيصلك إشعار موحد الشكل والزر عبر القناة المسجلة خلال 3 أيام عمل وبحد أقصى 5 أيام عمل، بلا درجة وبلا سبب تفصيلي، ولا تختلف الخطوة التالية إلا بعد قرار الشركة وبإشعار لاحق. الانتظار تأخير بموعد جديد وليس إغلاقاً نهائياً ولا يبدأ نافذة مراجعة، وإشعار التأخير مرة واحدة حتى 5 أيام عمل إضافية ويصدر قبل حد الإشعار الأقصى وإلا لا يقنن الخرق رجعياً، وإعادة الإشعار مرة واحدة بحد أقصى، واسترداد نافذة منتهية موثقاً بحد أقصى 7 أيام تقويمية بعد نهايتها لا بعدها. بعد إشعار موثق واستلام موثق يمكنك اختيارياً — إيجابياً كان القرار أو سلبياً أو منسحباً أو غير مكتمل، ودون تجميد أي أثر إيجابي — طلب مراجعة إجراء القياس خلال 7 أيام تقويمية من الاستلام الموثق بزر اختياري داخل التطبيق بمسار ذاتي برمز الإيصال/إقرار الاستلام، ثم استكمال سبب مصنف وشرح قصير أو مساعدة موثقة خلال 72 ساعة من ضغط الزر. بعد حسم المراجعة سترى فئة الحسم وأثره وسبباً إجرائياً مختصراً محايداً، بلا درجة وبلا سبب توظيف وبلا اسم مراجع. ' + HG_RETENTION_PROPOSED_AR;
+const HG_CANDIDATE_RECEIPT_AR = HG_INTERNAL_LABEL + '. شكراً لوقتك. تم استلام إجاباتك، وهذا الإيصال استلام فقط ولا يعني أي قرار. سيصلك إشعار موحد الشكل والزر عبر القناة المسجلة خلال 3 أيام عمل وبحد أقصى 5 أيام عمل. احتفظ برقم الإيصال — يظهر مرة واحدة هنا عند الإتمام ولا يظهر بعدها في بطاقة الإقرار ولا لأي دور مديري، وبه تقر اختيارياً باستلام الإشعار داخل التطبيق ويظهر زر مراجعة إجراء القياس الاختياري، وبه تعود لاحقاً من شاشة عودة المرشح برقم الإيصال.';
+const HG_EMPLOYEE_RECEIPT_AR = HG_INTERNAL_LABEL + '. شكراً. تم استلام قياسك، وهذا الإيصال استلام فقط. نتيجتك التطويرية خاصة بك وستظهر لك بعد مرحلة إشعار/مشاركة خاصة واستلام موثق، لا فوراً بعد القياس. احتفظ برقم الإيصال — يظهر مرة واحدة هنا عند الإتمام ولا يظهر بعدها في بطاقة الإقرار ولا لأي دور مديري — لإقرار الاستلام الاختياري داخل التطبيق.';
+const HG_NOTIFICATION_UNIFIED_AR = 'شكراً لوقتك ومشاركتك. اكتملت مرحلة التقييم الحالية. سيصلك عبر القناة المسجلة إشعار بالخطوة التالية بعد قرار الشركة، بلا درجة وبلا سبب تفصيلي في هذا الإشعار الموحد. يمكنك اختيارياً طلب مراجعة إجراء القياس خلال 7 أيام تقويمية من استلام هذا الإشعار الموثق، ثم استكمال سبب مصنف وشرح قصير أو مساعدة موثقة خلال 72 ساعة من ضغط الزر. الزر الاختياري داخل التطبيق بعد إقرار الاستلام برمز الإيصال: «' + HG_REVIEW_BUTTON_AR + '». بعد حسم المراجعة سترى فئة الحسم وأثره وسبباً إجرائياً مختصراً محايداً، بلا درجة وبلا سبب توظيف وبلا اسم مراجع. استرداد نافذة منتهية موثقاً بحد أقصى 7 أيام تقويمية بعد نهايتها لا بعدها.';
+const HG_NOTIFICATION_CLOSURE_AR = HG_NOTIFICATION_UNIFIED_AR;
+const HG_NOTIFICATION_NEXT_AR = HG_NOTIFICATION_UNIFIED_AR;
+const HG_EMPLOYEE_NOTIFICATION_AR = HG_NOTIFICATION_UNIFIED_AR;
+const HG_PERSON_APPEAL_NEUTRAL_AR = 'طلب مراجعة إجراء القياس مسجل. سيصلك إشعار بالخطوة التالية عبر القناة المسجلة.';
+const HG_PHASE_AR = {
+  testing: 'القياس جارٍ — لا نتيجة ولا زر مراجعة',
+  'completed-awaiting-notification': 'اكتمل القياس — بانتظار الإشعار الموحد',
+  'notified-awaiting-receipt': 'صدر الإشعار الموحد — بانتظار إقرار/دليل استلام الشخص',
+  'notified-review-window': 'استلام موثق — نافذة مراجعة إجراء القياس مفتوحة',
+  expired: 'انتهت نافذة مراجعة إجراء القياس',
+  'corrupt-frozen': 'مرحلة إشعار مخزنة فاسدة — مجمدة موسومة، لا فك تجميد بحذف أو تعديل',
+};
+const HG_PHASE_EVENT_AR = {
+  test_completed_receipt_issued: 'اكتمل القياس وصدر إيصال محايد',
+  notification_delayed_no_decision_yet: 'إشعار تأخير محايد — انتظار بموعد جديد، لا قرار ولا نافذة',
+  result_notified: 'صدر الإشعار الموحد وجُمّدت نسخة القرار والأدلة',
+  result_renotified_decision_changed: 'أُعيد الإشعار بسبب مسجل — صُفّر الاستلام والنافذة',
+  notification_receipted_review_window_opened: 'وُثّق إقرار/دليل استلام الشخص وفُتحت نافذة المراجعة',
+};
+const HG_PHASE_EVENTS = Object.keys(HG_PHASE_EVENT_AR);
+const hgAddBusinessDays = (iso, n) => { // Saudi weekend Fri/Sat, UTC-deterministic
+  let t = Date.parse(iso); let added = 0;
+  while (added < n) { t += 86400e3; const dow = new Date(t).getUTCDay(); if (dow !== 5 && dow !== 6) added++; }
+  return new Date(t).toISOString();
+};
+const hgReceiptNumber = (record) => 'إيصال-' + hgAppealHash(String((record && record.id) || '') + '|' + String((record && (record.completedAt || record.date)) || '') + '|' + hgRecordPersonName(record || {})).slice(0, 8).toUpperCase();
+// Safe user-date parsing (incident occurredAt / delay newDue): returns ''
+// for empty input, an ISO string for a real local date/datetime, and null
+// for garbage — never throws RangeError from Date#toISOString on an
+// invalid date, and never silently rolls 2026-02-30 into March.
+const hgParseUserDateTimeIso = (v, endOfDay) => {
+  const text = typeof v === 'string' ? v.trim() : '';
+  if (!text) return '';
+  if (/Z$|[+-]\d{2}:?\d{2}$/.test(text)) return hgAppealTimeOk(text) ? new Date(Date.parse(text)).toISOString() : null;
+  const m = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const hh = m[4] === undefined ? (endOfDay ? 23 : 0) : +m[4];
+  const mm = m[5] === undefined ? (endOfDay ? 59 : 0) : +m[5];
+  const ss = m[6] === undefined ? (endOfDay && m[4] === undefined ? 59 : 0) : +m[6];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mm > 59 || ss > 59) return null;
+  const dt = new Date(y, mo - 1, d, hh, mm, ss);
+  if (isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || dt.getHours() !== hh || dt.getMinutes() !== mm) return null;
+  const iso = dt.toISOString();
+  return hgAppealTimeOk(iso) ? iso : null;
+};
+// Candidate return by receipt code: exact match (trim + Latin case-fold)
+// against the stored receipt number or the derived legacy one. Returns
+// the record only — the caller renders the neutral receipt card, never
+// a result, score or decision.
+const hgFindCandidateByReceiptCode = (records, code) => {
+  const wanted = hgAppealCleanText(code).toUpperCase();
+  if (!wanted || !Array.isArray(records)) return null;
+  return records.find((h) => h && typeof h === 'object' && hgStr(h.candidateName)
+    && (hgAppealCleanText(h.reviewPhase && h.reviewPhase.receiptNumber).toUpperCase() === wanted
+      || hgReceiptNumber(h).toUpperCase() === wanted)) || null;
+};
+const hgPhaseRenotifyCount = (ph) => {
+  if (!ph || typeof ph !== 'object') return 0;
+  const events = Array.isArray(ph.phaseLog) ? ph.phaseLog.filter((e) => e && e.event === 'result_renotified_decision_changed').length : 0;
+  const stored = Number.isInteger(ph.renotifyCount) && ph.renotifyCount >= 0 ? ph.renotifyCount : 0;
+  return Math.max(events, stored);
+};
+// Effective first-notification deadline: the max, extended only by a
+// delay notice issued BEFORE the max was breached (a delay after the
+// breach never retro-legalizes it), capped at max + delay allowance.
+const hgPhaseNotifyDeadlineMs = (ph) => {
+  if (!ph || !hgAppealTimeOk(ph.notificationMaxAt) || !hgAppealTimeOk(ph.completedAt)) return null;
+  const maxMs = Date.parse(ph.notificationMaxAt);
+  const capMs = Date.parse(hgAddBusinessDays(ph.completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS + HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS));
+  const dn = Array.isArray(ph.delayNotices) && ph.delayNotices.length === 1 ? ph.delayNotices[0] : null;
+  if (dn && hgAppealTimeOk(dn.at) && hgAppealTimeOk(dn.newDueAt)
+    && Date.parse(dn.at) <= maxMs && Date.parse(dn.newDueAt) > maxMs && Date.parse(dn.newDueAt) <= capMs) return Date.parse(dn.newDueAt);
+  return maxMs;
+};
+const hgIncidentEarliestMs = (record, atMs) => {
+  const anchor = record && ((record.reviewPhase && record.reviewPhase.completedAt) || record.completedAt);
+  const anchorMs = hgAppealTimeOk(anchor) ? Date.parse(anchor) : atMs;
+  return anchorMs - HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS * 3600e3;
+};
+const hgPhaseInitial = (kind, completedAtIso, record) => {
+  const completedAt = hgAppealTimeOk(completedAtIso) ? completedAtIso : new Date().toISOString();
+  return {
+    phase: 'completed-awaiting-notification', kind: kind === 'employee' ? 'employee' : 'candidate',
+    receiptNumber: hgReceiptNumber(record || {}), completedAt,
+    notificationChannel: hgAppealCleanText(record && record.notificationChannel) || 'قناة التواصل المسجلة لدى الشركة',
+    notificationStatus: 'pending',
+    notificationDueAt: hgAddBusinessDays(completedAt, HG_NOTIFY_TARGET_BUSINESS_DAYS),
+    notificationMaxAt: hgAddBusinessDays(completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS),
+    reviewWindowDays: HG_REVIEW_WINDOW_DAYS, // locked before/at test, unified for everyone
+    notifiedAt: '', notifiedBy: '', receiptAt: '', reviewWindowEndsAt: '', reminderAt: '',
+    receiptDocumentedBy: '', receiptChannel: '', receiptAckRef: '',
+    delayNotices: [], renotifyCount: 0, notificationSnapshot: null,
+    phaseLog: [{ event: 'test_completed_receipt_issued', at: completedAt, actor: '' }],
+  };
+};
+const hgPhaseOf = (record) => (record && typeof record === 'object' && record.reviewPhase && typeof record.reviewPhase === 'object' && !Array.isArray(record.reviewPhase) ? record.reviewPhase : null);
+const hgPhaseDecisionOf = (record, kind) => {
+  const raw = kind === 'employee' ? hgAppealCleanText(record && record.employeeManagerDecision) : hgAppealCleanText(record && record.managerDecision);
+  return ({ 'قبول نهائي': 'مناسب نهائياً', 'قبول مشروط': 'مناسب بشرط التدريب', 'رفض نهائي': 'غير مناسب نهائياً' })[raw] || raw;
+};
+const HG_WAIT_DECISION_VALUES = ['انتظار', 'إعادة قياس قبل التوسيع'];
+const HG_NEGATIVE_DECISION_VALUES = ['غير مناسب نهائياً', 'لا توسيع مسؤوليات حالياً'];
+const hgPhaseClosureWithoutDecision = (record) => !!(record && (record.exited === true || record.measured === false || record.measurementComplete === false || (Array.isArray(record.incompleteReasons) && record.incompleteReasons.length) || (typeof record.resolvedCount === 'number' && typeof record.minResolved === 'number' && record.resolvedCount < record.minResolved)));
+// Fail-closed sanitize of a STORED phase: any broken time order, window
+// length, log chain, delay cap or missing notification snapshot marks
+// the phase corrupt-FROZEN — deleting the snapshot never unfreezes, and
+// no window/receipt is honoured from a corrupt phase. The only way out
+// is a documented re-notification, which always resets receipt/window.
+function hgSanitizePhase(record, nowIso) {
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const isFuture = (v) => hgAppealTimeOk(v) && Date.parse(v) > nowMs + HG_PHASE_FUTURE_SKEW_MS;
+  const rec = record && typeof record === 'object' && !Array.isArray(record) ? record : null;
+  if (!rec || rec.reviewPhase === undefined || rec.reviewPhase === null) return { present: false, corrupt: false, reasons: [], phase: null };
+  const ph = hgPhaseOf(rec);
+  if (!ph) return { present: true, corrupt: true, reasons: ['حاوية مرحلة الإشعار فاسدة الشكل'], phase: null };
+  const reasons = [];
+  const personName = hgRecordPersonName(rec);
+  const kind = ph.kind;
+  if (kind !== 'candidate' && kind !== 'employee') reasons.push('نوع مرحلة الإشعار غير صالح');
+  if (kind === 'candidate' && hgStr(rec.employeeName) && !hgStr(rec.candidateName)) reasons.push('نوع المرحلة لا يطابق سجل الموظف');
+  if (kind === 'employee' && hgStr(rec.candidateName) && !hgStr(rec.employeeName)) reasons.push('نوع المرحلة لا يطابق سجل المرشح');
+  if (ph.reviewWindowDays !== HG_REVIEW_WINDOW_DAYS) reasons.push('نافذة المراجعة المخزنة ليست 7 أيام حصراً');
+  if (!hgAppealCleanText(ph.receiptNumber)) reasons.push('رقم إيصال المرحلة مفقود');
+  if (!hgAppealCleanText(ph.notificationChannel)) reasons.push('قناة الإشعار المخزنة مفقودة');
+  const tOk = (v) => hgAppealTimeOk(v);
+  const tMs = (v) => (tOk(v) ? Date.parse(v) : null);
+  const completedMs = tMs(ph.completedAt), dueMs = tMs(ph.notificationDueAt), maxMs = tMs(ph.notificationMaxAt);
+  if (completedMs === null) reasons.push('وقت اكتمال القياس في المرحلة غير صالح');
+  if (dueMs === null || maxMs === null) reasons.push('موعدا الإشعار المستهدف/الأقصى غير صالحين');
+  if (completedMs !== null && maxMs !== null && ph.notificationMaxAt !== hgAddBusinessDays(ph.completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS)) reasons.push('حد الإشعار الأقصى لا يساوي الاكتمال + 5 أيام عمل');
+  const delayCapMs = completedMs !== null ? Date.parse(hgAddBusinessDays(ph.completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS + HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS)) : null;
+  if (completedMs !== null && dueMs !== null && (dueMs < completedMs || (delayCapMs !== null && dueMs > delayCapMs))) reasons.push('موعد الإشعار المستهدف خارج ترتيب/سقف التأخير');
+  // delay notices: one only, documented, inside the total cap
+  const delays = ph.delayNotices;
+  if (!Array.isArray(delays)) reasons.push('حاوية إشعارات التأخير فاسدة');
+  else {
+    if (delays.length > HG_NOTIFY_DELAY_MAX_COUNT) reasons.push('إشعارات تأخير فوق الحد الواحد');
+    delays.forEach((dn) => {
+      if (!dn || typeof dn !== 'object' || Array.isArray(dn) || !tOk(dn.at) || !tOk(dn.newDueAt) || !hgValidPersonName(dn.actor) || (personName && hgSameName(dn.actor, personName)) || !hgAppealReasonTextOk(dn.reasonText)) { reasons.push('إشعار تأخير مخزن فاسد الفاعل/السبب/الوقت'); return; }
+      if (completedMs !== null && Date.parse(dn.at) < completedMs) reasons.push('إشعار تأخير قبل اكتمال القياس');
+      if (isFuture(dn.at)) reasons.push('إشعار تأخير مخزن بوقت إصدار مستقبلي');
+      if (maxMs !== null && Date.parse(dn.at) > maxMs) reasons.push('إشعار تأخير صدر بعد خرق حد الإشعار الأقصى — لا يقنن الخرق رجعياً');
+      if (maxMs !== null && Date.parse(dn.newDueAt) <= maxMs) reasons.push('موعد تأخير لا يتجاوز حد الإشعار الأقصى — ليس تمديداً');
+      if (Date.parse(dn.newDueAt) <= Date.parse(dn.at) || (delayCapMs !== null && Date.parse(dn.newDueAt) > delayCapMs)) reasons.push('موعد تأخير خارج سقف 5 أيام عمل إضافية');
+      if (tOk(ph.notifiedAt) && Date.parse(dn.at) > Date.parse(ph.notifiedAt)) reasons.push('إشعار تأخير بعد صدور الإشعار الموحد');
+    });
+    if (delays.length && dueMs !== null && tOk(delays[delays.length - 1].newDueAt) && ph.notificationDueAt !== delays[delays.length - 1].newDueAt) reasons.push('موعد الإشعار لا يطابق آخر إشعار تأخير');
+  }
+  // phase log chain: known events, valid non-decreasing times
+  const log = ph.phaseLog;
+  if (!Array.isArray(log) || !log.length) reasons.push('سجل مرحلة الإشعار مفقود/فاسد');
+  else {
+    let prev = null;
+    log.forEach((e) => {
+      if (!e || typeof e !== 'object' || Array.isArray(e) || !HG_PHASE_EVENTS.includes(e.event) || !tOk(e.at)) { reasons.push('حدث مرحلة إشعار خارج القائمة/بوقت فاسد'); return; }
+      if (prev !== null && Date.parse(e.at) < prev) reasons.push('أحداث مرحلة الإشعار خارج الترتيب الزمني');
+      if (isFuture(e.at)) reasons.push('حدث مرحلة إشعار بوقت مستقبلي');
+      prev = Date.parse(e.at);
+      if (e.event !== 'test_completed_receipt_issued' && !hgValidPersonName(e.actor)) reasons.push('حدث مرحلة بلا فاعل صالح');
+      if (e.event === 'result_renotified_decision_changed' && !hgAppealReasonTextOk(e.reasonText)) reasons.push('إعادة إشعار مخزنة بلا سبب موثق');
+    });
+  }
+  const logEvents = Array.isArray(log) ? log.filter((e) => e && HG_PHASE_EVENTS.includes(e.event) && tOk(e.at)) : [];
+  const lastNotifyIdx = logEvents.map((e) => e.event).lastIndexOf('result_notified') > logEvents.map((e) => e.event).lastIndexOf('result_renotified_decision_changed')
+    ? logEvents.map((e) => e.event).lastIndexOf('result_notified') : logEvents.map((e) => e.event).lastIndexOf('result_renotified_decision_changed');
+  const lastNotify = lastNotifyIdx >= 0 ? logEvents[lastNotifyIdx] : null;
+  const receiptEventsAfterNotify = lastNotify ? logEvents.slice(lastNotifyIdx + 1).filter((e) => e.event === 'notification_receipted_review_window_opened') : [];
+  if (isFuture(ph.completedAt)) reasons.push('وقت اكتمال القياس في المرحلة مستقبلي');
+  if (ph.renotifyCount !== undefined && (!Number.isInteger(ph.renotifyCount) || ph.renotifyCount < 0)) reasons.push('عدّاد إعادة الإشعار المخزن فاسد');
+  if (hgPhaseRenotifyCount(ph) > HG_RENOTIFY_MAX_COUNT) reasons.push('إعادة إشعار فوق السقف الواحد — لا تصفير متكرر للنافذة');
+  const status = hgAppealCleanText(ph.notificationStatus);
+  if (!['pending', 'delayed', 'sent', 'receipted'].includes(status)) reasons.push('حالة إشعار مخزنة غير معروفة');
+  const notifiedMs = tMs(ph.notifiedAt), receiptMs = tMs(ph.receiptAt), endsMs = tMs(ph.reviewWindowEndsAt), reminderMs = tMs(ph.reminderAt);
+  const hasNotified = !!hgAppealCleanText(ph.notifiedAt), hasReceipt = !!hgAppealCleanText(ph.receiptAt), hasEnds = !!hgAppealCleanText(ph.reviewWindowEndsAt);
+  if (hasNotified && notifiedMs === null) reasons.push('وقت إصدار الإشعار غير صالح');
+  if (isFuture(ph.notifiedAt)) reasons.push('إصدار إشعار بوقت مستقبلي — مرحلة فاسدة مجمدة');
+  if (hasReceipt && receiptMs === null) reasons.push('وقت الاستلام غير صالح');
+  if (isFuture(ph.receiptAt)) reasons.push('استلام موثق بوقت مستقبلي — مرحلة فاسدة مجمدة ونافذة لا تفتح قبل الاستلام');
+  if (hasEnds && endsMs === null) reasons.push('وقت نهاية النافذة غير صالح');
+  if ((status === 'pending' || status === 'delayed') && (hasNotified || hasReceipt || hasEnds)) reasons.push('حالة انتظار مع أوقات إشعار/استلام مخزنة');
+  if (status === 'delayed' && !(Array.isArray(delays) && delays.length)) reasons.push('حالة تأخير بلا إشعار تأخير موثق');
+  if (status === 'pending' && Array.isArray(delays) && delays.length) reasons.push('إشعار تأخير مخزن مع حالة انتظار أولى');
+  if (hasNotified || status === 'sent' || status === 'receipted') {
+    if (!hasNotified || notifiedMs === null) reasons.push('إشعار صادر بلا وقت إصدار صالح');
+    if (completedMs !== null && notifiedMs !== null && notifiedMs < completedMs) reasons.push('إصدار الإشعار قبل اكتمال القياس');
+    if (!hgValidPersonName(ph.notifiedBy) || (personName && hgSameName(ph.notifiedBy, personName))) reasons.push('مُصدر الإشعار المخزن غير صالح/هو الشخص');
+    const snap = hgSanitizeAppealSnapshot(ph.notificationSnapshot);
+    if (!snap) reasons.push('لقطة إشعار إلزامية مفقودة/فاسدة — مرحلة مجمدة موسومة، حذف اللقطة لا يفك التجميد');
+    else {
+      if (snap.at !== ph.notifiedAt) reasons.push('وقت لقطة الإشعار لا يطابق وقت الإصدار');
+      if (!lastNotify || lastNotify.at !== ph.notifiedAt || !hgSameName(lastNotify.actor, ph.notifiedBy) || lastNotify.snapshotFingerprint !== snap.fingerprint) reasons.push('سلسلة إصدار الإشعار لا تطابق اللقطة/المُصدر/الوقت');
+    }
+    if (!lastNotify) reasons.push('لا حدث إصدار إشعار في سلسلة المرحلة');
+    const firstNotify = logEvents.find((e) => e.event === 'result_notified');
+    const deadlineMs = hgPhaseNotifyDeadlineMs(ph);
+    const esc = ph.lateNotificationEscalation;
+    const escSound = !!(esc && typeof esc === 'object' && !Array.isArray(esc) && hgAppealTimeOk(esc.at)
+      && hgValidPersonName(esc.actor) && !(personName && hgSameName(esc.actor, personName))
+      && hgAppealReasonTextOk(esc.reasonText) && hgAppealTimeOk(esc.deadlineAt)
+      && maxMs !== null && delayCapMs !== null && Date.parse(esc.deadlineAt) >= maxMs && Date.parse(esc.deadlineAt) <= delayCapMs);
+    if (esc !== undefined && esc !== null && !escSound) reasons.push('تصعيد إصدار متأخر مخزن فاسد الفاعل/السبب/الحد');
+    if (firstNotify && deadlineMs !== null && Date.parse(firstNotify.at) > deadlineMs
+      && !(escSound && esc.at === firstNotify.at)) reasons.push('إصدار إشعار بعد حد الإشعار الأقصى/التأخير بلا تصعيد موثق — لا قبول صامت للخرق');
+    if (escSound && firstNotify && Date.parse(firstNotify.at) <= deadlineMs) reasons.push('تصعيد إصدار متأخر مخزن بلا إصدار متأخر فعلي');
+  }
+  if (hasReceipt || status === 'receipted' || hasEnds) {
+    if (!hasNotified) reasons.push('استلام/نهاية نافذة بلا إشعار صادر');
+    if (!hasReceipt || receiptMs === null) reasons.push('نهاية نافذة بلا استلام موثق');
+    if (notifiedMs !== null && receiptMs !== null && receiptMs < notifiedMs) reasons.push('الاستلام قبل إصدار الإشعار');
+    if (!hasEnds || endsMs === null) reasons.push('استلام موثق بلا نهاية نافذة');
+    if (receiptMs !== null && endsMs !== null && endsMs !== receiptMs + HG_REVIEW_WINDOW_DAYS * 86400e3) reasons.push('نهاية النافذة لا تساوي الاستلام + 7 أيام تقويمية حصراً');
+    if (endsMs !== null && receiptMs !== null && endsMs <= receiptMs) reasons.push('نهاية النافذة قبل/عند الاستلام');
+    if (reminderMs === null || (endsMs !== null && reminderMs !== endsMs - 48 * 3600e3)) reasons.push('تذكير النافذة لا يساوي النهاية − 48 ساعة');
+    if (!hgValidPersonName(ph.receiptDocumentedBy)) reasons.push('موثّق الاستلام المخزن غير صالح — لا نسبة افتراضية للشخص');
+    if (!hgAppealCleanText(ph.receiptChannel) || hgAppealCleanText(ph.receiptAckRef).length < 4) reasons.push('دليل استلام الشخص المخزن ناقص القناة/مرجع الإقرار');
+    if (receiptEventsAfterNotify.length !== 1) reasons.push('سلسلة استلام المرحلة مفقودة/مكررة بعد آخر إشعار');
+    else {
+      const re = receiptEventsAfterNotify[0];
+      if (re.at !== ph.receiptAt || !hgSameName(re.actor, ph.receiptDocumentedBy) || hgAppealCleanText(re.channel) !== hgAppealCleanText(ph.receiptChannel) || hgAppealCleanText(re.ackRef) !== hgAppealCleanText(ph.receiptAckRef)) reasons.push('حدث الاستلام لا يطابق موثّقه/قناته/مرجع إقراره');
+    }
+    if (status !== 'receipted') reasons.push('استلام مخزن مع حالة إشعار غير مستلمة');
+  } else if (status === 'sent' && receiptEventsAfterNotify.length) {
+    reasons.push('حدث استلام في السلسلة بلا استلام مخزن');
+  }
+  return { present: true, corrupt: reasons.length > 0, reasons, phase: ph };
+}
+const hgPhaseInfo = (record, nowIso) => {
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const san = hgSanitizePhase(record, new Date(nowMs).toISOString());
+  if (!san.present) return { phase: record && (record.completedAt || record.date) ? 'completed-awaiting-notification' : 'testing', phaseAr: HG_PHASE_AR[record && (record.completedAt || record.date) ? 'completed-awaiting-notification' : 'testing'], legacy: true, corrupt: false, corruptReasons: [], frozen: false, windowOpen: false, expired: false, receipted: false, notified: false, reminderDue: false, notificationOverdue: false, reviewWindowEndsAt: '', notificationDueAt: '', notificationMaxAt: '', receiptNumber: hgReceiptNumber(record || {}), notificationChannel: 'قناة التواصل المسجلة لدى الشركة' };
+  const ph = san.phase || {};
+  if (san.corrupt) return { phase: 'corrupt-frozen', phaseAr: HG_PHASE_AR['corrupt-frozen'], legacy: false, corrupt: true, corruptReasons: san.reasons, frozen: true, windowOpen: false, expired: false, receipted: false, notified: false, reminderDue: false, notificationOverdue: false, reviewWindowEndsAt: '', notificationDueAt: hgAppealTimeOk(ph.notificationDueAt) ? ph.notificationDueAt : '', notificationMaxAt: hgAppealTimeOk(ph.notificationMaxAt) ? ph.notificationMaxAt : '', receiptNumber: hgAppealCleanText(ph.receiptNumber) || hgReceiptNumber(record), notificationChannel: hgAppealCleanText(ph.notificationChannel) || 'قناة التواصل المسجلة لدى الشركة', notificationStatus: hgAppealCleanText(ph.notificationStatus) || '' };
+  const receipted = hgAppealTimeOk(ph.receiptAt) && Date.parse(ph.receiptAt) <= nowMs + HG_PHASE_FUTURE_SKEW_MS;
+  const endsMs = hgAppealTimeOk(ph.reviewWindowEndsAt) ? Date.parse(ph.reviewWindowEndsAt) : null;
+  const windowOpen = receipted && endsMs !== null && Date.parse(ph.receiptAt) <= nowMs && nowMs <= endsMs; // never opens before receipt
+  const expired = receipted && endsMs !== null && nowMs > endsMs;
+  const notified = hgAppealTimeOk(ph.notifiedAt);
+  const appeal = record.humanAppeal ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record), now: new Date(nowMs).toISOString() }) : null;
+  const phase = expired ? 'expired' : windowOpen ? 'notified-review-window' : notified ? 'notified-awaiting-receipt' : 'completed-awaiting-notification';
+  return {
+    phase, phaseAr: HG_PHASE_AR[phase], legacy: false, corrupt: false, corruptReasons: [], frozen: windowOpen,
+    windowOpen, expired, receipted, notified,
+    reminderDue: windowOpen && endsMs - nowMs <= 48 * 3600e3 && !appeal,
+    notificationOverdue: !notified && hgPhaseNotifyDeadlineMs(ph) !== null && nowMs > hgPhaseNotifyDeadlineMs(ph),
+    reviewWindowEndsAt: ph.reviewWindowEndsAt || '', notificationDueAt: ph.notificationDueAt || '', notificationMaxAt: ph.notificationMaxAt || '',
+    receiptNumber: ph.receiptNumber || hgReceiptNumber(record), notificationChannel: ph.notificationChannel || 'قناة التواصل المسجلة لدى الشركة',
+    notificationStatus: ph.notificationStatus || 'pending',
+    renotifyCount: hgPhaseRenotifyCount(ph),
+    windowRecoveryEndsAt: endsMs !== null ? new Date(endsMs + HG_WINDOW_RECOVERY_MAX_DAYS * 86400e3).toISOString() : '',
+  };
+};
+function hgPhaseNotifyState(record, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const rec = record && typeof record === 'object' && !Array.isArray(record) ? record : null;
+  if (!rec || !hgRecordPersonName(rec)) return { ok: false, errors: ['لا سجل شخص مكتمل لإشعاره'] };
+  const kind = c.kind === 'employee' || (rec.employeeName && !rec.candidateName) ? 'employee' : 'candidate';
+  const personName = hgRecordPersonName(rec);
+  const actor = hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor) || hgSameName(actor, personName)) return { ok: false, errors: ['اسم من يصدر الإشعار الحقيقي المختلف عن الشخص (كلمتان فأكثر)'] };
+  const at = hgAppealNow(c);
+  const decision = hgPhaseDecisionOf(rec, kind);
+  const closureWithoutDecision = hgPhaseClosureWithoutDecision(rec);
+  if (HG_WAIT_DECISION_VALUES.includes(decision) && !closureWithoutDecision) return { ok: false, errors: ['الانتظار تأخير لا إغلاق نهائي — لا إشعار موحد ولا نافذة مراجعة تبدأ؛ أرسل إشعار تأخير واحداً بموعد جديد ضمن السقف'] };
+  if (!decision && !closureWithoutDecision) return { ok: false, errors: ['لا قرار مسجل بعد — الإشعار الموحد يصدر بعد قرار المدير المسجل أو إغلاق منسحب/غير مكتمل موثق؛ قبل ذلك إشعار تأخير بموعد جديد فقط، لا قرار ولا نافذة مراجعة'] };
+  if (decision && !HG_POSITIVE_DECISIONS.includes(decision) && !HG_NEGATIVE_DECISION_VALUES.includes(decision) && !closureWithoutDecision) return { ok: false, errors: ['قرار مسجل غير معروف القيمة — لا إشعار موحد حتى تصحيح القرار'] };
+  const san = hgSanitizePhase(rec, at);
+  const stored = hgPhaseOf(rec);
+  const snapshot = hgAppealSnapshot(rec, at);
+  // Late first issuance (after max, or after a pre-breach delay's new
+  // due) is never silently accepted: it needs a documented escalation
+  // by a named person other than the issuer and the person.
+  const lateGate = (basePh) => {
+    const deadlineMs = hgPhaseNotifyDeadlineMs(basePh);
+    if (deadlineMs === null || Date.parse(at) <= deadlineMs) return { ok: true, escalation: (basePh && basePh.lateNotificationEscalation) || null, late: false };
+    const reasonText = hgAppealCleanText(d.lateEscalationReason || d.escalationReason);
+    const escalatedBy = hgAppealCleanName(d.lateEscalatedBy || d.escalatedBy);
+    if (!hgAppealReasonTextOk(reasonText) || !hgValidPersonName(escalatedBy) || hgSameName(escalatedBy, personName) || hgSameName(escalatedBy, actor)) {
+      return { ok: false, late: true, errors: ['تجاوز إصدار الإشعار حد الإشعار الأقصى/موعد التأخير (' + hgAppealDeadlineText('الحد', new Date(deadlineMs).toISOString(), at) + ') — لا إصدار صامت بعد الخرق؛ يلزم تصعيد موثق: سبب تصعيد مكتوب غير عام واسم مصعّد مختلف عن المُصدر والشخص، أو يبقى الإصدار مرفوضاً موسوماً بالخرق'] };
+    }
+    return { ok: true, late: true, escalation: { at, actor: escalatedBy, reasonText, deadlineAt: new Date(deadlineMs).toISOString() } };
+  };
+  const channel = hgAppealCleanText(d.channel) || (stored && hgAppealCleanText(stored.notificationChannel)) || 'قناة التواصل المسجلة لدى الشركة';
+  if (stored && (hgAppealTimeOk(stored.notifiedAt) || san.corrupt)) {
+    // Re-notification (incl. corrupt-phase recovery) ALWAYS resets
+    // receipt/window; the new window runs only from a new documented
+    // receipt. It needs a documented reason — never a silent reset,
+    // and deleting a snapshot is recovered here, not by unfreezing.
+    if (hgPhaseRenotifyCount(stored) >= HG_RENOTIFY_MAX_COUNT) return { ok: false, renotifyCapReached: true, errors: ['استُنفدت إعادة الإشعار الواحدة المعلنة — لا إعادة ثانية ولا تصفير متكرر لنافذة المراجعة؛ صعّد موثقاً خارج مسار إعادة الإشعار ولا تُعد الإصدار صامتاً'] };
+    const reasonText = hgAppealCleanText(d.reasonText);
+    if (!hgAppealReasonTextOk(reasonText)) return { ok: false, errors: [(san.corrupt ? 'مرحلة إشعار مخزنة فاسدة مجمدة (' + san.reasons.join('؛ ') + ') — ' : 'إعادة إشعار — ') + 'يلزم سبب مكتوب غير عام يوثق إعادة الإصدار؛ إعادة الإشعار مرة واحدة بحد أقصى وتصفّر الاستلام والنافذة دائماً ونافذة جديدة من استلام موثق جديد'] };
+    const base = (() => {
+      if (!san.corrupt) return stored;
+      // Corrupt-phase recovery: keep only sound chain parts, quarantine
+      // the rest explicitly (never silently delete, never stay stuck).
+      const completedAt = hgAppealTimeOk(stored.completedAt) ? stored.completedAt : (hgAppealTimeOk(rec.completedAt) ? rec.completedAt : at);
+      const init = hgPhaseInitial(kind, completedAt, rec);
+      const logSound = Array.isArray(stored.phaseLog) && stored.phaseLog.length && stored.phaseLog.every((e, i, arr) => e && HG_PHASE_EVENTS.includes(e.event) && hgAppealTimeOk(e.at) && Date.parse(e.at) <= Date.parse(at) + HG_PHASE_FUTURE_SKEW_MS && (i === 0 || Date.parse(e.at) >= Date.parse(arr[i - 1].at)) && (e.event === 'test_completed_receipt_issued' || hgValidPersonName(e.actor)) && (e.event !== 'result_renotified_decision_changed' || hgAppealReasonTextOk(e.reasonText)));
+      const delaysSound = Array.isArray(stored.delayNotices) && stored.delayNotices.length <= HG_NOTIFY_DELAY_MAX_COUNT && stored.delayNotices.every((dn) => dn && hgAppealTimeOk(dn.at) && hgAppealTimeOk(dn.newDueAt) && hgValidPersonName(dn.actor) && !(personName && hgSameName(dn.actor, personName)) && hgAppealReasonTextOk(dn.reasonText) && Date.parse(dn.at) >= Date.parse(completedAt) && Date.parse(dn.at) <= Date.parse(at) + HG_PHASE_FUTURE_SKEW_MS && Date.parse(dn.at) <= Date.parse(hgAddBusinessDays(completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS)) && Date.parse(dn.newDueAt) > Date.parse(hgAddBusinessDays(completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS)) && Date.parse(dn.newDueAt) > Date.parse(dn.at) && Date.parse(dn.newDueAt) <= Date.parse(hgAddBusinessDays(completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS + HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS)));
+      return { ...init, receiptNumber: hgAppealCleanText(stored.receiptNumber) || hgReceiptNumber(rec), notificationChannel: channel,
+        phaseLog: logSound ? stored.phaseLog : init.phaseLog, ...(logSound ? {} : { corruptPhaseLogQuarantined: stored.phaseLog }),
+        delayNotices: delaysSound ? stored.delayNotices : [], ...(delaysSound ? {} : { corruptDelayNoticesQuarantined: stored.delayNotices }),
+        renotifyCount: hgPhaseRenotifyCount(stored),
+        ...(stored.lateNotificationEscalation ? { lateNotificationEscalation: stored.lateNotificationEscalation } : {}),
+        notificationDueAt: delaysSound && stored.delayNotices.length ? stored.delayNotices[stored.delayNotices.length - 1].newDueAt : init.notificationDueAt };
+    })();
+    const priorIssued = hgAppealTimeOk(stored.notifiedAt) || (Array.isArray(stored.phaseLog) && stored.phaseLog.some((e) => e && (e.event === 'result_notified' || e.event === 'result_renotified_decision_changed') && hgAppealTimeOk(e.at)));
+    const gate = priorIssued ? { ok: true, escalation: base.lateNotificationEscalation || null, late: false } : lateGate(base);
+    if (!gate.ok) return gate;
+    const next = { ...base, kind, notificationChannel: channel, notificationStatus: 'sent', notifiedAt: at, notifiedBy: actor, receiptAt: '', reviewWindowEndsAt: '', reminderAt: '', receiptDocumentedBy: '', receiptChannel: '', receiptAckRef: '', renotifyCount: hgPhaseRenotifyCount(base) + 1, ...(gate.escalation ? { lateNotificationEscalation: gate.escalation } : {}), notificationSnapshot: snapshot, phaseLog: [...(Array.isArray(base.phaseLog) ? base.phaseLog : []), { event: 'result_renotified_decision_changed', at, actor, channel, reasonText, snapshotFingerprint: snapshot.fingerprint }] };
+    const chk = hgSanitizePhase({ ...rec, reviewPhase: next }, at);
+    if (chk.corrupt) return { ok: false, errors: ['إعادة الإشعار لم تنتج مرحلة سليمة: ' + chk.reasons.join('؛ ')] };
+    return { ok: true, renotified: true, lateEscalated: !!gate.late, reviewPhase: next, label: (gate.late ? 'إصدار متأخر بعد الحد صُعّد موثقاً بسبب ومصعّد مسميين — الخرق موسوم لا مقنن صامتاً. ' : '') + 'أُعيد الإشعار الموحد بسبب مسجل (إعادة واحدة بحد أقصى) — صُفّر الاستلام ونافذة المراجعة دائماً، وجُمّدت نسخة جديدة، ونافذة جديدة 7 أيام من استلام موثق جديد فقط. نص الإشعار الموحد: ' + HG_NOTIFICATION_UNIFIED_AR };
+  }
+  const ph = stored || hgPhaseInitial(kind, rec.completedAt || rec.date || at, rec);
+  const gate = lateGate(ph);
+  if (!gate.ok) return gate;
+  const next = { ...ph, kind, notificationChannel: channel, notificationStatus: 'sent', notifiedAt: at, notifiedBy: actor, receiptAt: '', reviewWindowEndsAt: '', reminderAt: '', receiptDocumentedBy: '', receiptChannel: '', receiptAckRef: '', renotifyCount: hgPhaseRenotifyCount(ph), ...(gate.escalation ? { lateNotificationEscalation: gate.escalation } : {}), notificationSnapshot: snapshot, phaseLog: [...(ph.phaseLog || []), { event: 'result_notified', at, actor, channel, snapshotFingerprint: snapshot.fingerprint }] };
+  const chk = hgSanitizePhase({ ...rec, reviewPhase: next }, at);
+  if (chk.corrupt) return { ok: false, errors: ['الإشعار لم ينتج مرحلة سليمة: ' + chk.reasons.join('؛ ')] };
+  return { ok: true, lateEscalated: !!gate.late, reviewPhase: next, label: (gate.late ? 'إصدار متأخر بعد حد الإشعار/التأخير صُعّد موثقاً بسبب ومصعّد مسميين — الخرق موسوم لا مقنن صامتاً. ' : '') + 'صدر الإشعار الموحد الشكل والزر وجُمّدت نسخة القرار والأدلة عند الإصدار — نافذة مراجعة إجراء القياس 7 أيام تقويمية من إقرار/دليل استلام الشخص الموثق لا من الإرسال، والخطوة التالية تختلف فقط بعد قرار الشركة وبإشعار لاحق. نص الإشعار: ' + HG_NOTIFICATION_UNIFIED_AR };
+}
+function hgPhaseReceiptState(record, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const rec = record && typeof record === 'object' ? record : null;
+  const ph = rec && hgPhaseOf(rec);
+  const at = hgAppealNow(c);
+  const san = rec ? hgSanitizePhase(rec, at) : { present: false, corrupt: true, reasons: ['لا سجل'] };
+  if (!ph || san.corrupt || !hgAppealTimeOk(ph.notifiedAt)) return { ok: false, errors: ['لا إشعار موحد سليم صادر لتوثيق استلامه' + (san.corrupt ? ' — المرحلة المخزنة فاسدة مجمدة (' + san.reasons.join('؛ ') + ')؛ إعادة إشعار موثقة أولاً، وحذف لقطة لا يفك التجميد' : ' — الاستلام الموثق بعد الإصدار فقط')] };
+  if (hgAppealTimeOk(ph.receiptAt)) return { ok: true, alreadyReceipted: true, reviewPhase: ph, label: 'الاستلام موثق سابقاً بدليل إقرار الشخص — إعادة التوثيق لا تصفّر نافذة المراجعة.' };
+  const personName = hgRecordPersonName(rec);
+  const selfAck = d.selfAck === true;
+  const actor = selfAck ? personName : hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor)) return { ok: false, errors: ['فاعل توثيق استلام صالح باسم حقيقي (كلمتان فأكثر) — لا نسبة افتراضية للشخص ولا عدّاد بلا فاعل'] };
+  const channel = hgAppealCleanText(d.channel || d.receiptChannel) || (selfAck ? 'داخل التطبيق' : '');
+  const ackRef = hgAppealCleanText(d.ackRef || d.receiptAckRef || d.receiptCode);
+  if (!channel || ackRef.length < 4) return { ok: false, errors: ['إقرار/دليل استلام من الشخص مطلوب لفتح العدّاد: قناة الاستلام + مرجع إقرار الشخص (مرجع رسالة إقرار موثقة) — المدير وحده بلا دليل لا يفتح نافذة'] };
+  if (selfAck && ackRef !== hgAppealCleanText(ph.receiptNumber)) return { ok: false, errors: ['رمز الإيصال المدخل لا يطابق إيصال هذا السجل — الإقرار الذاتي داخل التطبيق برمز الإيصال الصحيح فقط'] };
+  if (!selfAck && ackRef === hgAppealCleanText(ph.receiptNumber)) return { ok: false, errors: ['رمز الإيصال سر إقرار الشخص وحده — لا يستخدمه مدير/مراجع لتوثيق الاستلام ولا يعرض لأي دور مديري؛ وثّق مرجع رسالة إقرار الشخص الخارجية أو دعه يقر ذاتياً داخل التطبيق'] };
+  if (Date.parse(at) < Date.parse(ph.notifiedAt)) return { ok: false, errors: ['وقت الاستلام قبل وقت إصدار الإشعار — غير صالح'] };
+  const ends = new Date(Date.parse(at) + HG_REVIEW_WINDOW_DAYS * 86400e3).toISOString();
+  const ackRefStored = selfAck ? 'إقرار-ذاتي-داخل-التطبيق' : ackRef; // never store the receipt secret as the ack ref
+  const next = { ...ph, notificationStatus: 'receipted', receiptAt: at, reviewWindowEndsAt: ends, reminderAt: new Date(Date.parse(ends) - 48 * 3600e3).toISOString(), receiptDocumentedBy: actor, receiptChannel: channel, receiptAckRef: ackRefStored, phaseLog: [...(ph.phaseLog || []), { event: 'notification_receipted_review_window_opened', at, actor, channel, ackRef: ackRefStored }] };
+  const chk = hgSanitizePhase({ ...rec, reviewPhase: next }, at);
+  if (chk.corrupt) return { ok: false, errors: ['توثيق الاستلام لم ينتج مرحلة سليمة: ' + chk.reasons.join('؛ ')] };
+  return { ok: true, reviewPhase: next, label: 'وُثّق إقرار/دليل استلام الشخص (القناة: ' + channel + '، مرجع الإقرار محفوظ) وفتحت نافذة مراجعة إجراء القياس 7 أيام تقويمية من الاستلام — ' + hgAppealDeadlineText('نهاية النافذة', ends, at) + '، وتذكير داخلي قبل 48 ساعة من نهايتها إن لم يُطلب مراجعة. زر «' + HG_REVIEW_BUTTON_AR + '» اختياري داخل التطبيق.' };
+}
+function hgPhaseDelayState(record, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const rec = record && typeof record === 'object' ? record : null;
+  if (!rec || !hgRecordPersonName(rec)) return { ok: false, errors: ['لا سجل شخص لإشعار تأخيره'] };
+  const kind = c.kind === 'employee' || (rec.employeeName && !rec.candidateName) ? 'employee' : 'candidate';
+  const actor = hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor) || hgSameName(actor, hgRecordPersonName(rec))) return { ok: false, errors: ['اسم من يصدر إشعار التأخير المختلف عن الشخص'] };
+  const reasonText = hgAppealCleanText(d.reasonText);
+  if (!hgAppealReasonTextOk(reasonText)) return { ok: false, errors: ['سبب تأخير داخلي مكتوب غير عام'] };
+  const decision = hgPhaseDecisionOf(rec, kind);
+  if (decision && !HG_WAIT_DECISION_VALUES.includes(decision) && !hgPhaseClosureWithoutDecision(rec)) return { ok: false, errors: ['قرار نهائي/إيجابي مسجل — أصدر الإشعار الموحد، لا إشعار تأخير يمدد الإغلاق'] };
+  const at = hgAppealNow(c);
+  const san = hgSanitizePhase(rec, at);
+  if (san.corrupt) return { ok: false, errors: ['مرحلة إشعار مخزنة فاسدة مجمدة (' + san.reasons.join('؛ ') + ') — لا تأخير عليها؛ إعادة إشعار موثقة أو تصحيح مرحلة أولاً'] };
+  const ph = hgPhaseOf(rec) || hgPhaseInitial(kind, rec.completedAt || rec.date || at, rec);
+  if (hgAppealTimeOk(ph.notifiedAt)) return { ok: false, errors: ['الإشعار صدر بالفعل — لا إشعار تأخير بعده'] };
+  if ((ph.delayNotices || []).length >= HG_NOTIFY_DELAY_MAX_COUNT) return { ok: false, errors: ['استُخدم إشعار التأخير الواحد — لا تأخير ثانٍ؛ أصدر الإشعار الموحد أو قراراً معللاً ضمن السقف'] };
+  if (hgAppealTimeOk(ph.notificationMaxAt) && Date.parse(at) > Date.parse(ph.notificationMaxAt)) return { ok: false, errors: ['خُرق حد الإشعار الأقصى فعلاً (' + hgAppealDeadlineText('الحد', ph.notificationMaxAt, at) + ') — إشعار تأخير الآن لا يقنن الخرق رجعياً؛ أصدر الإشعار الموحد بتصعيد موثق للخرق أو صعّد موثقاً، ولا تأخير بعد الخرق'] };
+  const capAt = hgAddBusinessDays(ph.completedAt, HG_NOTIFY_MAX_BUSINESS_DAYS + HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS);
+  if (d.newDueAt !== undefined && d.newDueAt !== '' && !hgAppealTimeOk(d.newDueAt)) return { ok: false, errors: ['موعد التأخير الجديد غير صالح — اكتب تاريخاً حقيقياً YYYY-MM-DD ضمن السقف، ولا يُستبدل صامتاً بموعد آخر'] };
+  const newDueAt = hgAppealTimeOk(d.newDueAt) ? d.newDueAt : hgAddBusinessDays(ph.notificationMaxAt, HG_NOTIFY_DELAY_MAX_BUSINESS_DAYS);
+  if (Date.parse(newDueAt) <= Date.parse(at)) return { ok: false, errors: ['موعد الإشعار الجديد يجب أن يكون مستقبلياً'] };
+  if (hgAppealTimeOk(ph.notificationMaxAt) && Date.parse(newDueAt) <= Date.parse(ph.notificationMaxAt)) return { ok: false, errors: ['موعد التأخير يجب أن يتجاوز حد الإشعار الأقصى (' + hgAppealDeadlineText('الحد', ph.notificationMaxAt, at) + ') — موعد قبله ليس تمديداً'] };
+  if (Date.parse(newDueAt) > Date.parse(capAt)) return { ok: false, errors: ['موعد التأخير فوق السقف الإجمالي: تأخير واحد حتى 5 أيام عمل إضافية فوق حد الإشعار الأقصى (' + hgAppealDeadlineText('السقف', capAt, at) + ')'] };
+  const next = { ...ph, notificationStatus: 'delayed', notificationDueAt: newDueAt, delayNotices: [...(ph.delayNotices || []), { at, actor, reasonText, newDueAt }], phaseLog: [...(ph.phaseLog || []), { event: 'notification_delayed_no_decision_yet', at, actor, newDueAt }] };
+  const chk = hgSanitizePhase({ ...rec, reviewPhase: next }, at);
+  if (chk.corrupt) return { ok: false, errors: ['إشعار التأخير لم ينتج مرحلة سليمة: ' + chk.reasons.join('؛ ')] };
+  return { ok: true, reviewPhase: next, label: 'أُرسل إشعار تأخير محايد واحد ضمن السقف: الانتظار تأخير لا إغلاق نهائي، لا قرار بعد، والموعد الجديد للإشعار الموحد ' + hgAppealLocalTime(newDueAt) + ' (سقف إجمالي: حد الإشعار الأقصى + 5 أيام عمل) — انتظار الإشعار لا يبدأ عدّاد مراجعة.' };
+}
+// Incident report: immediate fault evidence during/after the test. It
+// freezes nothing, blocks no decision and consumes no review; after a
+// documented notification receipt it converts to a review without
+// re-explanation, at the latest by review-window end + 72h (completion
+// grace only — never years later). A corrupt/chainless incident is
+// refused at conversion without consuming the one review.
+const hgIncidentValidate = (incident, record) => {
+  const reasons = [];
+  const personName = hgRecordPersonName(record || {});
+  if (!incident || typeof incident !== 'object' || Array.isArray(incident)) return ['بلاغ حادثة فاسد الشكل'];
+  if (!hgAppealCleanText(incident.id)) reasons.push('بلاغ حادثة بلا معرف سلسلة');
+  if (!hgValidPersonName(personName)) reasons.push('شخص بلاغ الحادثة غير صالح/مفقود');
+  if (incident.personName && personName && !hgSameName(incident.personName, personName)) reasons.push('بلاغ حادثة لشخص آخر');
+  if (!hgValidPersonName(incident.reporter)) reasons.push('فاعل/مبلّغ الحادثة غير صالح/مفقود — لا نسبة افتراضية');
+  if (!hgAppealReasonOk(incident.reason)) reasons.push('فئة بلاغ الحادثة غير صالحة');
+  if (!hgAppealReasonTextOk(incident.fact)) reasons.push('واقعة بلاغ الحادثة فاسدة/عامة');
+  if (!hgAppealTimeOk(incident.at)) reasons.push('وقت تسجيل بلاغ الحادثة غير صالح');
+  if (!hgAppealTimeOk(incident.occurredAt)) reasons.push('وقت وقوع الحادثة غير صالح/مفقود');
+  if (hgAppealTimeOk(incident.at) && hgAppealTimeOk(incident.occurredAt) && Date.parse(incident.occurredAt) > Date.parse(incident.at)) reasons.push('وقت وقوع الحادثة مستقبلي بعد تسجيله');
+  if (hgAppealTimeOk(incident.at) && hgAppealTimeOk(incident.occurredAt) && Date.parse(incident.occurredAt) < hgIncidentEarliestMs(record, Date.parse(incident.at))) reasons.push('وقت وقوع الحادثة قبل القياس بأكثر من الحد المعقول (' + HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS + ' ساعة قبل اكتمال القياس) — واقعة أقدم من جلسة القياس لا تحفظ تحويلاً');
+  if (hgAppealCleanText(incident.id) && hgAppealTimeOk(incident.at) && hgAppealReasonTextOk(incident.fact)
+    && incident.id !== 'incident-' + hgAppealHash(personName + '|' + incident.at + '|' + hgAppealCleanText(incident.fact)).slice(0, 10)) reasons.push('سلسلة بلاغ الحادثة لا تطابق معرفه/وقته/واقعته');
+  return reasons;
+};
+function hgIncidentReportState(record, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const rec = record && typeof record === 'object' ? record : {};
+  const personName = hgRecordPersonName(rec) || hgAppealCleanName(c.personName);
+  if (!hgValidPersonName(personName)) return { ok: false, errors: ['شخص بلاغ الحادثة مطلوب باسم حقيقي (كلمتان فأكثر) — لا بلاغ بلا شخص'] };
+  const reporter = hgAppealCleanName(d.reporter || d.actor);
+  if (!hgValidPersonName(reporter)) return { ok: false, errors: ['فاعل/مبلّغ الحادثة مطلوب باسم حقيقي (كلمتان فأكثر) — لا نسبة افتراضية للشخص'] };
+  const fact = hgAppealCleanText(d.fact || d.reasonText);
+  if (!hgAppealReasonTextOk(fact)) return { ok: false, errors: ['بلاغ الحادثة يوثق واقعة محددة ووقتها فقط: ' + hgAppealTextCheck(fact).missing.join('؛ ')] };
+  if (d.reason !== undefined && d.reason !== '' && !hgAppealReasonOk(d.reason)) return { ok: false, errors: ['فئة بلاغ الحادثة غير صالحة — اختر فئة سبب مصنفة'] };
+  const reason = hgAppealReasonOk(d.reason) ? d.reason : 'technical';
+  const at = hgAppealNow(c);
+  if (d.occurredAt !== undefined && d.occurredAt !== '' && !hgAppealTimeOk(d.occurredAt)) return { ok: false, errors: ['وقت وقوع الحادثة غير صالح — وثّق وقتاً حقيقياً لا مستقبلياً'] };
+  const occurredAt = hgAppealTimeOk(d.occurredAt) ? d.occurredAt : at;
+  if (Date.parse(occurredAt) > Date.parse(at)) return { ok: false, errors: ['وقت وقوع الحادثة مستقبلي — لا بلاغ بواقعة لم تحدث بعد'] };
+  if (Date.parse(occurredAt) < hgIncidentEarliestMs(rec, Date.parse(at))) return { ok: false, errors: ['وقت وقوع الحادثة قبل القياس بأكثر من الحد المعقول (' + HG_INCIDENT_BEFORE_COMPLETION_MAX_HOURS + ' ساعة قبل اكتمال القياس) — وثّق واقعة جلسة القياس نفسها بوقتها الحقيقي'] };
+  const incident = { id: 'incident-' + hgAppealHash(personName + '|' + at + '|' + fact).slice(0, 10), at, occurredAt, reporter, personName, reason, fact, phaseAtReport: hgPhaseInfo(rec, at).phase };
+  const incidentReports = [...(Array.isArray(rec.incidentReports) ? rec.incidentReports : []), incident];
+  return { ok: true, incident, incidentReports, label: 'سُجل بلاغ حادثة إجرائي بوقته وواقعته وفاعله فقط — لا تجميد ولا منع قرار ولا استهلاك لحق مراجعة إجراء القياس؛ يتحول لمراجعة بعد إشعار موثق الاستلام دون إعادة شرح، بحد أقصى نهاية نافذة المراجعة + 72 ساعة استكمالاً فقط.' };
+}
+const hgRetentionInfo = (record, nowIso) => {
+  const ph = hgPhaseOf(record) || {};
+  const appeal = record && record.humanAppeal ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null;
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const disputeHold = !!(appeal && (appeal.status === 'open' || appeal.status === 'requested' || appeal.corruptStored));
+  const baseIso = (appeal && hgAppealTimeOk(appeal.resolvedAt) && appeal.resolvedAt) || ph.notifiedAt || ph.completedAt || (record && record.completedAt) || '';
+  if (!hgAppealTimeOk(baseIso)) return { label: HG_RETENTION_PROPOSED_AR + ' تنبيه استحقاق داخلي يظهر عند بلوغ الموعد المقترح، ولا ادعاء تنفيذ حذف.', evidenceUntil: '', appealLogUntil: '', disputeHold, evidenceDue: false, appealLogDue: false, retentionDue: false };
+  const addMonths = (iso, m) => { const d = new Date(iso); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString(); };
+  const evidenceUntil = addMonths(baseIso, HG_EVIDENCE_RETENTION_MONTHS);
+  const appealLogUntil = addMonths(baseIso, HG_APPEAL_LOG_RETENTION_MONTHS);
+  const evidenceDue = !disputeHold && nowMs > Date.parse(evidenceUntil);
+  const appealLogDue = !disputeHold && nowMs > Date.parse(appealLogUntil);
+  const retentionDue = evidenceDue || appealLogDue;
+  return { evidenceUntil, appealLogUntil, disputeHold, evidenceDue, appealLogDue, retentionDue, label: HG_RETENTION_PROPOSED_AR + ' المواعيد المقترحة: الأدلة حتى ' + hgAppealLocalTime(evidenceUntil) + '، وسجل المراجعة حتى ' + hgAppealLocalTime(appealLogUntil) + (disputeHold ? ' — موقوف حالياً لمراجعة/نزاع قائم (استثناء النزاع)' : '') + (retentionDue ? ' — تنبيه استحقاق داخلي: بلغ الاحتفاظ موعده المقترح؛ راجع قانونياً قبل أي حذف/تجهيل، ولم يُنفذ حذف ولم يُدعَ تنفيذه.' : ' — تنبيه استحقاق داخلي عند بلوغ الموعد المقترح، بلا حذف تلقائي وبلا ادعاء تنفيذ حذف.') };
+};
+const hgWaitExpiryInfo = (record, nowIso) => {
+  const decision = hgPhaseDecisionOf(record || {}, record && record.employeeName && !record.candidateName ? 'employee' : 'candidate');
+  const waitUntil = hgStr(record && (record.waitUntil || (record.humanOverride && record.humanOverride.waitUntil)));
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const expired = HG_WAIT_DECISION_VALUES.includes(decision) && hgAppealTimeOk(waitUntil) && nowMs > Date.parse(waitUntil);
+  return { waitUntil, expired, label: expired ? 'انتهى تاريخ الانتظار المسجل — الانتظار تأخير لا إغلاق نهائي: يتحول الآن إلى إشعار موحد مشعر أو قرار معلل أو تأخير أخير ضمن السقف، لا انتظار مفتوح ولا نافذة بدأت.' : '' };
+};
+
+// A: deadlines are shown in LOCAL time with the remaining/overdue span —
+// never a raw ISO string to the person or the manager.
+const hgAppealLocalTime = (iso) => {
+  if (!hgAppealTimeOk(iso)) return 'وقت غير موثق';
+  const d = new Date(iso); const pad = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' بالتوقيت المحلي';
+};
+const hgAppealSpanAr = (ms) => {
+  const abs = Math.abs(ms); const days = Math.floor(abs / 86400e3); const hours = Math.floor((abs % 86400e3) / 3600e3); const mins = Math.floor((abs % 3600e3) / 60e3);
+  if (days > 0) return days + ' يوم و' + hours + ' ساعة';
+  if (hours > 0) return hours + ' ساعة و' + mins + ' دقيقة';
+  return Math.max(1, mins) + ' دقيقة';
+};
+const hgAppealRemainingAr = (iso, nowIso) => {
+  if (!hgAppealTimeOk(iso)) return '';
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const diff = Date.parse(iso) - nowMs;
+  if (diff > 0) return 'متبقٍ ' + hgAppealSpanAr(diff);
+  if (diff === 0) return 'ينتهي الآن بالضبط';
+  return 'تجاوز منذ ' + hgAppealSpanAr(diff);
+};
+const hgAppealDeadlineText = (label, iso, nowIso) => label + ' ' + hgAppealLocalTime(iso) + ' (' + hgAppealRemainingAr(iso, nowIso) + ')';
+// A: a live line above the button naming exactly what this press will do.
+const hgAppealPressPreview = (draft, phase) => {
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const help = d.helpRequested === true;
+  const reason = hgAppealReasonOk(d.reason) ? d.reason : '';
+  const textOk = hgAppealReasonTextOk(d.reasonText);
+  const verb = phase === 'complete' ? 'عند ضغط الاستكمال' : 'عند الضغط';
+  if (help && !reason) return verb + ': مساعدة مطلوبة تنقص الفئة — يُحفظ حقك ونسخة القرار والأدلة الآن ولا يضيع الطلب، لكن لا تُرسل مراجعة موضوعية ولا يتجمد أثر القرار حتى تختار فئة السبب خلال 72 ساعة.';
+  if (help && reason) return verb + ': تُرسل المراجعة بطلب مساعدة موثق ويتوقف أثر القرار/الإغلاق (لا أثر إيجابي يتجمد)، ويُسجل شرحك المُملَى/المساعَد قبل الحسم.';
+  if (reason && textOk) return verb + ': تُرسل المراجعة الموضوعية ويتوقف أثر القرار/الإغلاق حتى حسم مراجع مستقل خلال 7 أيام، ولا يتجمد أي أثر إيجابي.';
+  const missing = [...(reason ? [] : ['فئة السبب']), ...(textOk ? [] : ['شرح قصير محدد أو طلب مساعدة'])].join(' و');
+  return verb + ': يُحفظ حقك ونسخة القرار والأدلة الآن (ينقص: ' + missing + ') — لا تُرسل مراجعة موضوعية ولا يتجمد أثر القرار ولا تُحجز سعة مراجع، ولا يصدر قرار نهائي جديد؛ أكمل مرة واحدة خلال 72 ساعة.';
+};
+// A: manager counters for incomplete requests, highlighting the overdue.
+const hgAppealManagerCounts = (records, nowIso) => {
+  const nowMs = hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now();
+  const out = { incomplete: 0, overdue48: 0, overdueComplete: 0, helpMissingCategory: 0, open: 0, overdueResolve: 0, reviewRemindersDue: 0, notificationOverdue: 0, waitExpired: 0, phaseCorrupt: 0, retentionDue: 0 };
+  (Array.isArray(records) ? records : []).forEach((record) => {
+    if (!record || typeof record !== 'object' || Array.isArray(record) || record.archived === true) return;
+    const a = hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record), now: new Date(nowMs).toISOString() });
+    const phInfo0 = hgPhaseInfo(record, new Date(nowMs).toISOString());
+    if (phInfo0.reminderDue) out.reviewRemindersDue++;
+    if (phInfo0.notificationOverdue) out.notificationOverdue++;
+    if (hgWaitExpiryInfo(record, new Date(nowMs).toISOString()).expired) out.waitExpired++;
+    if (phInfo0.corrupt) out.phaseCorrupt++;
+    if (hgRetentionInfo(record, new Date(nowMs).toISOString()).retentionDue) out.retentionDue++;
+    if (!a) return;
+    if (a.status === 'requested') {
+      out.incomplete++;
+      if (a.helpRequested && !a.reason) out.helpMissingCategory++;
+      if (hgAppealTimeOk(a.completeDeadline) && nowMs > Date.parse(a.completeDeadline)) { out.overdue48++; out.overdueComplete++; }
+    }
+    if (a.status === 'open') {
+      out.open++;
+      const chain = hgAppealChain(a, hgRecordPersonName(record));
+      if (chain.resolveDeadlineMs !== null && nowMs > chain.resolveDeadlineMs && !chain.escalatedEvents.length) out.overdueResolve++;
+    }
+
+  });
+  return out;
+};
+const hgAppealAuditLinesAr = (a) => (a && Array.isArray(a.auditTrail) ? hgAppealAllEvents(a).map((e) => (HG_APPEAL_EVENT_AR[e.event] || ('حدث غير معروف موسوم: ' + (e.event || 'فارغ'))) + (e.at ? ' — ' + hgAppealLocalTime(e.at) : '') + (e.actor ? ' — ' + hgSafePersonDisplay(e.actor) : '') + (e.before || e.after ? ' (قبل: ' + (e.before || '—') + ' ← بعد: ' + (e.after || '—') + ')' : '') + (e.event === 'appeal_escalated' && e.reasonText ? ' — السبب: ' + e.reasonText : '') + (e.newDeadline ? ' — ' + hgAppealDeadlineText('الموعد الجديد', e.newDeadline) : '') + (e.assisted ? ' [مساعَد]' : '') + (e.corruptEntry ? ' [موسوم فاسداً]' : '')).join('؛ ') : '');
+const HG_RESOLUTION_PERSON_REASON_AR = {
+  error_confirmed: 'رُوجع إجراء القياس والأدلة المرتبطة به وثبت خلل يستوجب الأثر المعلن أدناه.',
+  data_error: 'رُوجعت البيانات المرتبطة بالقياس وثبت خلل بيانات يستوجب الأثر المعلن أدناه.',
+  measurement_invalid: 'رُوجع إجراء القياس ولم يثبت صالحاً للاعتماد، فيطبق الأثر المعلن أدناه.',
+  process_breach: 'رُوجع إجراء القرار وثبت خلل إجرائي يستوجب الأثر المعلن أدناه.',
+  no_error_found: 'رُوجع إجراء القياس والأدلة المرتبطة به ولم يثبت خلل إجرائي يغير الأثر القائم.',
+  evidence_insufficient: 'رُوجع إجراء القياس والأدلة المتاحة ولم تثبت واقعة إجرائية تغير الأثر القائم.',
+  out_of_scope: 'رُوجع الطلب وتبين أن موضوعه خارج نطاق مراجعة إجراء هذا القياس.',
+};
+function hgAppealLines(record, nowIso, audience) {
+  // Audience split: before resolution the person text is neutral and
+  // identical across outcomes. After resolution the person sees the
+  // resolution category, its effect and a short neutral procedural
+  // reason — never a score, a hiring reason or a reviewer name (this
+  // disclosure is announced in the pre-test notice). Manager default.
+  if (audience === 'person') {
+    const a0 = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record), now: nowIso }) : null;
+    if (!a0) return [];
+    if (a0.status === 'requested' && !a0.corruptStored) return ['طلب مراجعة إجراء القياس محفوظ — أكمل سبباً مصنفاً وشرحاً قصيراً أو مساعدة موثقة خلال 72 ساعة من ضغط الزر (' + hgAppealDeadlineText('آخر موعد للاستكمال', a0.completeDeadline, nowIso) + ').'];
+    if (a0.status === 'closed-accepted' || a0.status === 'closed-rejected') {
+      const cat = (HG_RESOLUTION_CATEGORIES.find((x) => x.key === a0.resolutionCategory) || {}).label || 'فئة حسم موثقة';
+      const remedy = (HG_APPEAL_REMEDIES.find((x) => x.key === a0.remedy) || {}).label || '';
+      const effect = a0.status === 'closed-accepted' ? ('الأثر: ' + (remedy || 'أثر موثق') + ' — وسيصلك إشعار بالخطوة التالية عبر القناة المسجلة.') : 'الأثر: يبقى أثر مرحلة التقييم كما أُشعرت به، وسيصلك إشعار بالخطوة التالية عبر القناة المسجلة.';
+      return ['اكتملت مراجعة إجراء القياس. فئة الحسم: ' + cat + '. سبب إجرائي مختصر: ' + (HG_RESOLUTION_PERSON_REASON_AR[a0.resolutionCategory] || 'رُوجع إجراء القياس والأدلة المرتبطة به وحُسم بفئة موثقة.') + ' ' + effect];
+    }
+    if (a0.status === 'closed-incomplete') return ['اكتملت مراجعة إجراء القياس إجرائياً. فئة الحسم: إغلاق لنقص الاستكمال. سبب إجرائي مختصر: لم يصل استكمال مصنف خلال مهلة 72 ساعة المعلنة. الأثر: يبقى أثر مرحلة التقييم كما أُشعرت به.'];
+    return [HG_PERSON_APPEAL_NEUTRAL_AR];
+  }
+  const personName = hgRecordPersonName(record);
+  const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName, now: nowIso }) : null;
+  if (!a) return [];
+  const label = (HG_APPEAL_REASONS.find((r) => r.key === a.reason) || {}).label || a.reason || 'سبب غير مصنف بعد';
+  if (a.corruptStored) return ['طعن مخزن فاسد السبب/الشرح/الحالة/التدقيق' + ((a.requestedCorruptReasons || []).length ? ' (' + a.requestedCorruptReasons.join('؛ ') + ')' : '') + ' — يُعامل مفتوحاً موسوماً ولا يُحذف ولا يفك التجميد؛ القرار السلبي النهائي موقوف بطعن حتى استكمال سبب مصنف وشرح محدد (أو مساعدة موثقة) وتسمية مراجع مستقل مختلف فعلاً عن صاحب القرار والشخص وحسم صالح.'];
+  if (a.invalidStored) return ['طعن مخزن محسوم غير صالح (' + label + '): بلا مراجع مستقل مختلف فعلاً حسمه بنفسه بفئة مغلقة وسبب غير عام وسلسلة تدقيق سابقة حقيقية — لا يُعتمد حسمه ولا يفك التجميد؛ القرار السلبي النهائي يبقى موقوفاً بطعن حتى حسم صالح بمراجع مستقل مسمى.'];
+  if (a.status === 'requested') {
+    const helpLine = a.helpRequested && !a.reason ? 'مساعدة مطلوبة تنقص الفئة: طلب المساعدة محفوظ ولا يضيع، وينقصه اختيار فئة السبب فقط لإرسال المراجعة. ' : (a.helpRequested ? 'مساعدة مطلوبة محفوظة وينقص إرسالها اكتمال الفئة/الشرح. ' : '');
+    const overdue = hgAppealTimeOk(a.completeDeadline) && (hgAppealTimeOk(nowIso) ? Date.parse(nowIso) : Date.now()) > Date.parse(a.completeDeadline);
+    return [helpLine + 'طلب مراجعة محفوظ الحق (' + label + ') منذ ' + hgAppealLocalTime(a.requestedAt) + ' ونسخة القرار والأدلة (محاور وأقسام وعدّادات وقرار) مجمّدة ببصمة ' + ((a.snapshot && a.snapshot.fingerprint) || '') + ' — لم تُرسل مراجعة موضوعية بعد ولم يتجمد أثر القرار ولم تُحجز سعة مراجع، ولا يصدر قرار نهائي جديد حتى استكمال واحد خلال 72 ساعة (' + hgAppealDeadlineText('آخر موعد للاستكمال', a.completeDeadline, nowIso) + ')' + (overdue ? ' — تجاوزت المهلة: الإغلاق لنقص صريح مسجل بإقرار إبلاغ فقط، لا تلقائي' : ' أو طلب مساعدة موثق بفئة') + '.'];
+  }
+  if (a.status === 'closed-incomplete') return ['طعن أُغلق لنقص الشرح (' + label + ') بقرار صريح مسجل بعد مهلة 72 ساعة مع إقرار إبلاغ مسجل' + (a.closeReason ? ' — السبب: ' + a.closeReason : '') + (a.closedBy ? ' — أغلقه: ' + hgSafePersonDisplay(a.closedBy) : '') + (a.closedAt ? ' — ' + hgAppealLocalTime(a.closedAt) : '') + '. لا طعن جديد على نفس القرار في هذا السجل.'];
+  if (a.status === 'open') {
+    if (a.decisionMakerInvalid) return ['طعن مفتوح (' + label + ') — صاحب القرار المسجل هو الشخص نفسه، فلا يُعتمد ولا يُسمى المراجع مستقلاً عنه: يلزم تصحيح صاحب القرار وتسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+    if (a.reviewer && a.reviewerInvalid) return ['طعن مفتوح (' + label + ') — المراجع المسجل («' + hgSafePersonDisplay(a.reviewer) + '») ليس مستقلاً عن صاحب القرار/الشخص أو اسم غير صالح، فلا يُسمى مراجعاً مستقلاً: يلزم إعادة تسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+    const chain = hgAppealChain(a, personName);
+    const esc = chain.escalatedEvents[0];
+    const escLine = esc ? ' — صُعّد مرة واحدة بسبب مسجل يظهر للشخص: ' + (esc.reasonText || a.escalationReason || '') + '، و' + hgAppealDeadlineText('الموعد الجديد للحسم', esc.newDeadline || a.resolveDeadline, nowIso) + ' (لا تمديد ثانٍ)' : '';
+    return ['طعن مفتوح (' + label + ')' + (a.helpRequested && !a.assistedExplanation ? ' بطلب مساعدة موثق — الشرح المُملَى/المساعَد يُسجل قبل الحسم' : ' — سبب وشرح الطعن محفوظان في سجل التدقيق للمراجع والمدير فقط') + (a.reviewer ? ' — المراجع المستقل: ' + hgSafePersonDisplay(a.reviewer, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : ' — بانتظار تسمية مراجع مستقل') + (a.chainMissing ? ' — سلسلة إرسال سابقة غير موثقة في التدقيق: لا حسم قبل استكمال/تأكيد مسجل يبني سلسلة حقيقية الآن' : '') + (a.resolveDeadline ? ' — ' + hgAppealDeadlineText('مهلة الحسم المعلنة حتى', a.resolveDeadline, nowIso) + ' ثم تصعيد واحد صريح بسبب، لا فك صامت' : '') + escLine + ': القرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+  }
+  const cat = (HG_RESOLUTION_CATEGORIES.find((c) => c.key === a.resolutionCategory) || {}).label || '';
+  const remedy = (HG_APPEAL_REMEDIES.find((r) => r.key === a.remedy) || {}).label || '';
+  const block = hgAppealRemedyBlock(record);
+  return ['مراجعة محسومة (' + label + '): ' + (a.status === 'closed-accepted' ? 'حُسمت لصالح سبب المراجعة' : 'حُسمت بعدم ثبوت سبب المراجعة') + (cat ? ' — فئة الحسم: ' + cat : '') + (remedy ? ' — الأثر المنفذ: ' + remedy + ' (لا رفع يدوي للدرجة)' : '') + (a.resolutionReason ? ' — السبب: ' + a.resolutionReason : '') + (a.resolvedBy ? ' — حسمه: ' + hgSafePersonDisplay(a.resolvedBy, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : '') + (a.resolvedAt ? ' — ' + hgAppealLocalTime(a.resolvedAt) : '') + (block.blocked ? '. ' + block.label : '') + '. لا طعن جديد على نفس القرار في هذا السجل.'];
+}
+// Legacy employee identity: a no-id historical result is matched by its
+// real history index (identity or unique name+date), never by -1 — and a
+// patch that matches nothing reports failure instead of false success.
+const hgEmployeeLegacyId = (history, result) => {
+  if (!result || typeof result !== 'object') return null;
+  if (result.id) return result.id;
+  const hist = Array.isArray(history) ? history : [];
+  let idx = hist.indexOf(result);
+  if (idx < 0) {
+    const matches = hist.map((h, i) => ({ h, i })).filter(({ h }) => h && !h.id && hgStr(h.employeeName) && hgSameName(h.employeeName, result.employeeName) && hgStr(h.date) === hgStr(result.date) && hgStr(h.completedAt) === hgStr(result.completedAt));
+    if (matches.length === 1) idx = matches[0].i;
+  }
+  return idx >= 0 ? 'legacy-emp-' + idx : null;
+};
+const hgApplyEmployeePatch = (history, id, patch) => {
+  const hist = Array.isArray(history) ? history : [];
+  let matched = false;
+  const next = hist.map((h, i) => { const hid = (h && h.id) || ('legacy-emp-' + i); if (hid === id) { matched = true; return { ...h, track: 'employee', ...patch }; } return h; });
+  return { ok: matched, next };
+};
+const HG_OVERRIDE_REASONS = ['دليل عمل مباشر', 'مهمة مستندات', 'تحقق مستندات منظم', 'حاجة قسم موثقة', 'ظرف قياس موثق'];
+const HG_INTERNAL_DECISION_REASONS = ['أُغلق الشاغر', 'اختير مرشح آخر للشاغر', 'تحقق المستندات لم يكتمل', 'قسم/إشراف مناسب غير متوفر حالياً', 'توقيت أو ميزانية التوظيف', 'سبب داخلي آخر موثق']; // manager-only closed categories; never sent to the candidate
 const HG_OVERRIDE_DECISIONS = ['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار', 'اعتماد خطة التطوير', 'اعتماد بإشراف محدد', 'إعادة قياس قبل التوسيع', 'لا توسيع مسؤوليات حالياً'];
 // v93-fix4: only an actual wait decision may use the wait exemption. A
 // wait RECOMMENDATION (near threshold / corrupt candidate decision) never
@@ -5655,7 +6781,10 @@ function hgSanitizeOverride(o, ctx) {
   const out = {};
   let invalid = false;
   const keep = (k, ok) => { const v = hgStr(o[k]); if (!v) return; if (ok(v)) out[k] = v.slice(0, 500); else invalid = true; };
+  if (hgStr(o.reasonCategory) === 'مقابلة منظمة') o = { ...o, reasonCategory: 'تحقق مستندات منظم' }; // legacy alias: interview is not a decision stage
   keep('reasonCategory', (v) => HG_OVERRIDE_REASONS.includes(v));
+  keep('internalReasonCategory', (v) => HG_INTERNAL_DECISION_REASONS.includes(v));
+  keep('waitUntil', (v) => hgAppealTimeOk(v));
   keep('reasonText', (v) => hgDistinctWords(v) >= 4);
   keep('evidence', (v) => hgDistinctWords(v) >= 3 && v.length >= 12);
   keep('scope', (v) => hgDistinctWords(v) >= 2 && v.length >= 8);
@@ -5705,7 +6834,9 @@ function hgSanitizeCharter(c, expected) {
   if (!pairOk) return null;
   if (expected && (purpose !== expected.purpose || who !== expected.who)) return null;
   if (!(c.appealRouteShown === true && c.confidentialChannelShown === true && c.respectfulNotice === true && c.nextStepCommunicated === true)) return null;
-  return { ack: true, purpose, who, at: hgStr(c.at), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+  if (hgStr(c.noticeVersion) && hgStr(c.noticeVersion) !== HG_CANDIDATE_NOTICE_VERSION) return null; // unknown notice text version is not an ack of the current text; empty/absent = legacy ack
+  const ackName = hgAppealCleanName(c.name);
+  return { ack: true, purpose, who, at: hgStr(c.at), ...(ackName ? { name: ackName } : {}), ...(hgStr(c.noticeVersion) ? { noticeVersion: hgStr(c.noticeVersion) } : {}), reviewWindowDays: typeof c.reviewWindowDays === 'number' ? c.reviewWindowDays : HG_REVIEW_WINDOW_DAYS, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
 }
 const hgRecordPersonName = (record) => (record && typeof record === 'object' ? (hgStr(record.candidateName) || hgStr(record.employeeName)) : '');
 // v93-fix5: the record's ACTUAL near-threshold/sensitivity, derived from
@@ -5728,7 +6859,6 @@ const hgRecordOverrideContext = (record) => {
   const sensitive = !measured || near || hgIsNegativeLabel(rec.managerDecision) || hgIsNegativeLabel(rec.employeeManagerDecision);
   return { personName: hgRecordPersonName(rec), nearThreshold: near, sensitive, measurementUncertain: !measured };
 };
-const hgAppealOpen = (record) => { const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null; return !!(a && a.status === 'open'); };
 function hgOverrideLines(record) {
   const o = record && typeof record === 'object' ? hgSanitizeOverride(record.humanOverride, hgRecordOverrideContext(record)) : null;
   if (!o) return [];
@@ -5750,20 +6880,6 @@ function hgOverrideLines(record) {
   return [parts.join(' — ')];
 }
 const hgSafePersonDisplay = (name, fallback) => (hgIsNegativeLabel(name) ? (fallback || 'اسم مسمى بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً') : name); // v93-fix8 (low): a reviewer/manager name written as a negative judgement never prints raw in appeal/override lines (PDF/text/UI)
-function hgAppealLines(record) {
-  const personName = hgRecordPersonName(record);
-  const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName }) : null;
-  if (!a) return [];
-  const label = (HG_APPEAL_REASONS.find((r) => r.key === a.reason) || {}).label || a.reason || 'سبب غير صالح';
-  if (a.corruptStored) return ['طعن مخزن فاسد السبب/الشرح/الحالة — يُعامل مفتوحاً موسوماً ولا يُحذف ولا يفك التجميد؛ القرار السلبي النهائي موقوف بطعن حتى كتابة سبب مصنف وشرح محدد وتسمية مراجع مستقل مختلف فعلاً عن صاحب القرار والشخص وحسم صالح.'];
-  if (a.invalidStored) return ['طعن مخزن محسوم غير صالح (' + label + '): بلا مراجع مستقل مختلف فعلاً حسمه بنفسه وبسبب كافٍ — لا يُعتمد حسمه ولا يفك التجميد؛ القرار السلبي النهائي يبقى موقوفاً بطعن حتى حسم صالح بمراجع مستقل مسمى.'];
-  if (a.status === 'open') {
-    if (a.decisionMakerInvalid) return ['طعن مفتوح (' + label + ') — صاحب القرار المسجل هو الشخص نفسه، فلا يُعتمد ولا يُسمى المراجع مستقلاً عنه: يلزم تصحيح صاحب القرار وتسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
-    if (a.reviewer && a.reviewerInvalid) return ['طعن مفتوح (' + label + ') — المراجع المسجل («' + hgSafePersonDisplay(a.reviewer) + '») ليس مستقلاً عن صاحب القرار/الشخص أو اسم غير صالح، فلا يُسمى مراجعاً مستقلاً: يلزم إعادة تسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
-    return ['طعن مفتوح (' + label + ') — سبب وشرح الطعن محفوظان في سجل التدقيق للمراجع والمدير' + (a.reviewer ? ' — المراجع المستقل: ' + hgSafePersonDisplay(a.reviewer, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : ' — بانتظار تسمية مراجع مستقل') + ': القرار السلبي النهائي موقوف بطعن حتى الحسم.'];
-  }
-  return ['طعن محسوم (' + label + '): ' + (a.status === 'closed-accepted' ? 'قُبل الطعن' : 'رُفض الطعن') + (a.resolutionReason ? ' — السبب: ' + a.resolutionReason : '') + (a.resolvedBy ? ' — حسمه: ' + hgSafePersonDisplay(a.resolvedBy, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : '') + '.'];
-}
 // v93-fix3 (M1): ANY negative judgement label is masked while an appeal
 // is open, in every output — banner small line, text reports, candidate
 // detail, result screen, decision-card title — not only manager decision.
@@ -6068,7 +7184,7 @@ function hgCandidatePlan(result, opts) {
     context: hgContext('hiring', result),
   };
   const ev = hgEvaluate(input, opts);
-  return { ...ev, kind: 'candidate', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
+  return { ...ev, kind: 'candidate', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), appealRequested: hgAppealRequested(result), reviewWindowOpen: hgPhaseInfo(result).windowOpen || hgPhaseInfo(result).corrupt, appealBlocksFinal: hgAppealBlocksFinal(result), appealRemedyBlock: hgAppealRemedyBlock(result).blocked, appealRemedy: hgAppealRemedyBlock(result).remedy, appealRemedyLabel: hgAppealRemedyBlock(result).label, overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
 }
 function hgEmployeePlan(result, axesDef, opts) {
   if (!result || typeof result !== 'object') return null;
@@ -6110,7 +7226,7 @@ function hgEmployeePlan(result, axesDef, opts) {
     context: hgContext('team', result),
   };
   const ev = hgEvaluate(input, opts);
-  return { ...ev, kind: 'employee', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
+  return { ...ev, kind: 'employee', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), appealRequested: hgAppealRequested(result), reviewWindowOpen: hgPhaseInfo(result).windowOpen || hgPhaseInfo(result).corrupt, appealBlocksFinal: hgAppealBlocksFinal(result), appealRemedyBlock: hgAppealRemedyBlock(result).blocked, appealRemedy: hgAppealRemedyBlock(result).remedy, appealRemedyLabel: hgAppealRemedyBlock(result).label, overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
 }
 // سطور النتيجة العملية أولاً: قسم مناسب ← يعمل الآن ← بإشراف مين ← ممنوع ← خطوة جاية
 function hgPracticalLines(plan, kind) {
@@ -6133,7 +7249,7 @@ function hgPracticalLines(plan, kind) {
     'ممنوع عليه: ' + hgJoin(plan.prohibitedTasksAr),
     'الخطوة الجاية: ' + plan.nextStepAr,
   ];
-  if (plan.nearThreshold && plan.nearThreshold.near) lines.push('قريب من الحد — غير محسوم: الأدلة قريبة من حد نطاق، فلا حسم من جلسة واحدة ولا وسم يتغير بنقطة؛ تحقق قصير/مهمة مستندات/مقابلة منظمة أولاً.');
+  if (plan.nearThreshold && plan.nearThreshold.near) lines.push('قريب من الحد — غير محسوم: الأدلة قريبة من حد نطاق، فلا حسم من جلسة واحدة ولا وسم يتغير بنقطة؛ تحقق قصير/مهمة مستندات/تحقق مستندات منظم أولاً.');
   const violations = (plan.hardConstraints.departments[0] ? plan.hardConstraints.departments[0].violations : []).concat(plan.hardConstraints.globalViolations);
   if (violations.length) lines.push('قيود صلبة موقفة للخطة: ' + violations.map((v) => v.ar).join('؛ '));
   (Array.isArray(plan.appealLines) ? plan.appealLines : []).forEach((l) => lines.push(l));
@@ -6168,7 +7284,7 @@ function hgValidateOverride(o) {
   if (o && o.managerName && o.personName && hgSameName(o.managerName, o.personName)) errors.push('صاحب القرار هو الشخص نفسه — يلزم صاحب قرار مختلف فعلاً');
   if (o && o.secondApprover && ((o.managerName && hgSameName(o.secondApprover, o.managerName)) || (o.personName && hgSameName(o.secondApprover, o.personName)))) errors.push('الموافق الثاني هو صاحب القرار/الشخص نفسه — يلزم شخص مختلف فعلاً');
   if (o && needsDocs) {
-    if (!HG_OVERRIDE_REASONS.includes(hgStr(o.reasonCategory))) errors.push('سبب مصنف من القائمة');
+    if (!HG_OVERRIDE_REASONS.includes(hgStr(o.reasonCategory) === 'مقابلة منظمة' ? 'تحقق مستندات منظم' : hgStr(o.reasonCategory))) errors.push('سبب مصنف من القائمة');
     if (hgDistinctWords(o.reasonText) < 4) errors.push('شرح سبب من 4 كلمات متميزة فأكثر — التكرار لا يكفي');
     if (hgDistinctWords(o.evidence) < 3 || hgStr(o.evidence).length < 12) errors.push('دليل بديل مكتوب (3 كلمات متميزة فأكثر — التكرار لا يكفي)');
     if (hgDistinctWords(o.scope) < 2 || hgStr(o.scope).length < 8) errors.push('نطاق التجاوز (كلمتان متميزتان فأكثر — التكرار لا يكفي)');
@@ -6188,59 +7304,473 @@ function hgValidateOverride(o) {
   if (o && ['sensitive', 'nearThreshold', 'repeated', 'explicitAck'].some((k) => k in o && o[k] !== undefined && typeof o[k] !== 'boolean')) errors.push('أعلام تجاوز بنوع فاسد — قيم boolean صريحة فقط');
   if (o && (o.nearThreshold || o.appealOpen) && !isWaitDecision && o.explicitAck !== true) errors.push('إقرار صريح أن الحالة قريبة حد/طعن مفتوح');
   if (o && o.appealOpen && finalNegative) errors.push('الطعن المفتوح يجمّد القرار السلبي النهائي — موقوف بطعن حتى الحسم');
+  if (o && o.appealRemedyBlock && !isWaitDecision) errors.push('حُسمت المراجعة لصالح سببها وأثرها المنفذ (إلغاء قياس/تصحيح/إعادة مكافئة) يوقف أي قرار نهائي جديد من هذا القياس نفسه — المتاح انتظار/إعادة قياس');
+  if (o && o.appealRequested && finalNegative) errors.push('طلب مراجعة محفوظ الحق ناقص الشرح — لا يصدر قرار سلبي نهائي جديد حتى استكمال واحد خلال 72 ساعة أو مساعدة موثقة أو إغلاق نقص صريح مسجل (القرار الإيجابي لا يمنعه الطلب الناقص)');
+  if (o && o.reviewWindowOpen && finalNegative) errors.push('نافذة مراجعة إجراء القياس مفتوحة — لا قرار سلبي نهائي قبل انقضائها أو حسم مراجعة');
+  if (o && o.requiresInternalReason && !HG_INTERNAL_DECISION_REASONS.includes(hgStr(o.internalReasonCategory))) errors.push('سبب قرار داخلي من فئات مغلقة إلزامي عند عدم اختيار الموصى بملاءمته (للمدير فقط، لا يصل المرشح)');
+  if (o && o.requiresWaitUntil && !(hgAppealTimeOk(o.waitUntil) && Date.parse(o.waitUntil) > Date.now() - 86400e3)) errors.push('انتظار بتاريخ انتهاء إلزامي صالح — عند انتهائه يتحول لإغلاق مشعر أو قرار معلل، لا انتظار مفتوح');
   return { ok: errors.length === 0, errors };
 }
-const HG_APPEAL_REASONS = [
-  { key: 'technical', label: 'عطل تقني أثناء القياس' },
-  { key: 'data', label: 'بيانات أو هوية غير صحيحة' },
-  { key: 'question', label: 'سؤال غامض أو خارج الغرض المعلن' },
-  { key: 'access', label: 'ترتيبات وصول أو ظروف جلسة' },
-];
-function hgAppealState(a, ctx) {
-  const c = ctx && typeof ctx === 'object' ? ctx : {};
-  if (!a || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) return { ok: false, errors: ['أولاً اختر سبب طعن محدداً'] };
-  if (!hgAppealReasonTextOk(a.reasonText)) return { ok: false, errors: ['ثانياً اكتب شرحاً محدداً لسبب الطعن (30 حرفاً و6 كلمات متميزة على الأقل، لا شرح فارغ أو عام جداً) قبل الإرسال أو تجميد الحكم أو المراجعة'] };
-  if (a.submittedBy === 'self') {
-    // The rights-holder submits only after category + specific written reason: no manager PIN, no
-    // result revealed. Reviewer is assigned later by the manager.
-    return { ok: true, selfSubmitted: true, freezesFinalNegative: true, label: 'تم استلام طعنك وتسجيله — القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة، وسيتواصل معك المسؤول بالنتيجة.', outcomes: ['تأييد بسبب مكتوب', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة'] };
-  }
-  const reviewer = hgStr(a.reviewer);
+// v94 appeal state transitions. Every transition returns the FULL next
+// appeal object (audit appended, never rewritten, never past the cap) or
+// explicit errors. E/B1: the audit actor is the actual writer — a manager
+// writing for the person is assisted, with a valid assistedBy, or refused.
+const hgAppealNow = (ctx) => (ctx && hgAppealTimeOk(ctx.now) ? ctx.now : new Date().toISOString());
+const hgAppealOriginalOf = (a) => ({ status: hgStr(a && a.storedStatus) || hgStr(a && a.status), reason: hgStr(a && a.reason), reasonText: hgAppealCleanText(a && a.reasonText).slice(0, 2000), resolutionReason: hgAppealCleanText(a && a.resolutionReason).slice(0, 2000), resolvedBy: hgAppealCleanName(a && a.resolvedBy), submittedBy: hgStr(a && a.submittedBy), fingerprint: hgAppealHash(JSON.stringify([a && a.status, a && a.reason, a && a.reasonText, a && a.resolutionReason, a && a.resolvedBy, a && a.auditTrail, a && a.auditArchive])), at: hgStr(a && a.at) });
+const hgAppealReviewerErrors = (reviewer, maker, personName) => {
   const errors = [];
   if (!hgValidPersonName(reviewer)) errors.push('مراجع مستقل مسمى باسم حقيقي (حروف، كلمتان فأكثر — لا اسم رمزي)');
-  const maker = hgStr(a.decisionMakerName) || hgStr(c.decisionMakerName);
   if (!hgValidPersonName(maker)) errors.push('اسم صاحب القرار الحقيقي (حروف، كلمتان فأكثر — لإثبات أن المراجع مختلف عنه)');
   if (reviewer && maker && hgSameName(reviewer, maker)) errors.push('المراجع هو صاحب القرار نفسه — يلزم مراجع مختلف فعلاً');
-  if (reviewer && c.personName && hgSameName(reviewer, c.personName)) errors.push('المراجع هو الشخص نفسه — يلزم مراجع مختلف فعلاً');
-  if (maker && c.personName && hgSameName(maker, c.personName)) errors.push('صاحب القرار هو الشخص نفسه — يلزم صاحب قرار مختلف فعلاً عن الشخص');
+  if (reviewer && personName && hgSameName(reviewer, personName)) errors.push('المراجع هو الشخص نفسه — يلزم مراجع مختلف فعلاً');
+  if (maker && personName && hgSameName(maker, personName)) errors.push('صاحب القرار هو الشخص نفسه — يلزم صاحب قرار مختلف فعلاً عن الشخص');
+  return errors;
+};
+// Who actually wrote this? self -> the person; manager writing an
+// explanation/help for the person -> assisted with a valid assistedBy.
+const hgAppealWriter = (d, c, submittedBy, writesForPerson) => {
+  const personName = hgAppealCleanName(c.personName);
+  const assistedBy = hgAppealCleanName(d.assistedBy);
+  if (assistedBy && !hgValidPersonName(assistedBy)) return { ok: false, errors: ['اسم من ساعد في كتابة الشرح الحقيقي (كلمتان فأكثر) — يُوسم مساعَداً ويحفظ الأصل'] };
+  if (assistedBy && personName && hgSameName(assistedBy, personName)) return { ok: false, errors: ['المساعد في الكتابة هو الشخص نفسه — المساعدة من شخص آخر مختلف فعلاً'] };
+  if (submittedBy === 'manager') {
+    if (writesForPerson && !assistedBy) return { ok: false, errors: ['كتابة المدير عن الشخص مساعَدة إلزامياً: اسم من ساعد/كتب عنه (assistedBy) صالح، وإلا رُفض — لا كتابة باسم الشخص'] };
+    const actor = assistedBy || hgAppealCleanName(d.actor);
+    if (!hgValidPersonName(actor)) return { ok: false, errors: ['اسم الكاتب الفعلي الحقيقي (المدير/المساعد، كلمتان فأكثر) — فاعل التدقيق هو الكاتب فعلاً لا الشخص'] };
+    if (personName && hgSameName(actor, personName)) return { ok: false, errors: ['الكاتب المسجل هو الشخص نفسه رغم أن المصدر «المدير» — صحّح المصدر أو الكاتب'] };
+    return { ok: true, actor, assistedBy, assisted: !!assistedBy };
+  }
+  return { ok: true, actor: assistedBy || personName, assistedBy, assisted: !!assistedBy };
+};
+// D: completing a corrupt original with no proven request time (or long
+// after it) needs a recorded recovery reason + actor — never a silent
+// pass years later.
+const hgAppealRecoveryGate = (cur, d, c, at) => {
+  if (!(cur.corruptStored || cur.invalidStored || cur.chainMissing || (cur.chainReasons && cur.chainReasons.length))) return { ok: true, event: null };
+  const chain = hgAppealChain(cur, c.personName);
+  const provenMs = chain.requestedEvent ? Date.parse(chain.requestedEvent.at) : null;
+  const atMs = Date.parse(at);
+  const stale = provenMs === null || atMs > provenMs + HG_APPEAL_COMPLETE_HOURS * 3600e3;
+  if (!stale) return { ok: true, event: null };
+  const priorRecovery = chain.events.some((e) => e.event === 'appeal_recovery_recorded'); // re-attack 4: a prior escalation never counts as recovery of a corrupt/stale original
+  if (priorRecovery) return { ok: true, event: null };
+  const reasonText = hgAppealCleanText(d.recoveryReason);
+  const actor = hgAppealCleanName(d.recoveryActor) || hgAppealCleanName(d.assistedBy) || hgAppealCleanName(d.actor);
+  if (!hgAppealReasonTextOk(reasonText) || !hgValidPersonName(actor) || (c.personName && hgSameName(actor, c.personName))) {
+    return { ok: false, errors: ['أصل فاسد/بلا سلسلة بلا وقت طلب موثق أو بعد مهلته بزمن: الاستكمال يحتاج سبب استرداد مكتوباً غير عام وفاعلاً مسمى مختلفاً عن الشخص يُسجل في التدقيق — لا مرور صامت بعد سنوات'] };
+  }
+  return { ok: true, event: { event: 'appeal_recovery_recorded', reason: cur.reason || '', reasonText, submittedBy: cur.submittedBy || '', actor, at } };
+};
+const hgAppealSnapshotGate = (cur, c) => {
+  if (!cur.snapshot) return { ok: true, planChanged: false };
+  const chk = hgAppealSnapshotCheck(cur, c.record);
+  if (!chk.ok) return { ok: false, errors: ['بصمة النسخة المجمدة لا تطابق السجل الحالي: ' + chk.changed.join('؛ ') + ' — لا استكمال/تسمية/حسم على قرار أو درجة تغيرا منذ الطلب؛ وثّق التغيير وابدأ قياساً/قراراً جديداً'] };
+  return { ok: true, planChanged: chk.planChanged };
+};
+// Request: preserves the right + snapshot immediately, complete or not.
+// A: a help request without a category is saved as requested with
+// helpRequested — «مساعدة مطلوبة تنقص الفئة» — never lost. Complete
+// (category + valid explanation, or documented help with category) sends
+// the substantive review and freezes the effect; incomplete stays requested.
+function hgAppealRequestState(draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const existing = c.existing !== undefined ? hgSanitizeAppeal(c.existing, { personName: c.personName, now: c.now }) : null;
+  if (existing && (existing.status === 'closed-accepted' || existing.status === 'closed-rejected' || existing.status === 'closed-incomplete')) return { ok: false, errors: ['مراجعة واحدة فقط لكل قرار: هذا القرار حُسم/أُغلق لنقص في نفس السجل — لا طعن جديد عليه'] };
+  if (existing && existing.status === 'open' && !existing.corruptStored && !existing.invalidStored) return { ok: false, errors: [existing.chainMissing ? 'الطعن مفتوح لكن سلسلة إرساله غير موثقة — الاستكمال/التأكيد المسجل من بطاقة الطعن يبني سلسلة حقيقية الآن، لا طلب جديد' : 'الطعن مسجل ومراجعته مرسلة بالفعل — لا إرسال مكرر ولا تبديل للشرح أو المراجع'] };
+  if (existing && existing.status === 'requested') return { ok: false, errors: ['حقك محفوظ بطلب سابق — الاستكمال الواحد خلال 72 ساعة، لا طلب جديد'] };
+  // Review promise for EVERY notified person: positive, negative,
+  // withdrawn (exited) and incomplete alike — opening a review never
+  // freezes a positive effect. Wait is a delay, not a final closure,
+  // and starts no window. Manager registration before a documented
+  // receipt is refused so it cannot burn the one review.
+  const rec = c.record && typeof c.record === 'object' && !Array.isArray(c.record) ? c.record : null;
+  const corruptRecovery = !!(existing && (existing.corruptStored || existing.invalidStored));
+  const incidentIdWanted = hgStr(d.incidentId || d.fromIncidentId);
+  const incident = incidentIdWanted && rec && Array.isArray(rec.incidentReports) ? rec.incidentReports.find((x) => x && x.id === incidentIdWanted) : null;
+  if (incidentIdWanted && !incident) return { ok: false, errors: ['بلاغ الحادثة المراد تحويله غير موجود في سجل الشخص — لا تحويل بلا بلاغ موثق، ولم يُستهلك حق المراجعة'] };
+  if (incident && rec && rec.humanAppeal && typeof rec.humanAppeal === 'object' && rec.humanAppeal.incidentId === incident.id) return { ok: false, errors: ['بلاغ الحادثة حُوّل لمراجعة من قبل — لا تحويل مكرر'] };
+  if (incident) {
+    const incReasons = hgIncidentValidate(incident, rec || {});
+    if (incReasons.length) return { ok: false, errors: ['بلاغ حادثة فاسد الواقعة/بلا سلسلة صالحة يرفض دون استهلاك حق المراجعة: ' + incReasons.join('؛ ')] };
+  }
+  let phaseInfo = null; let windowRecoveryEvent = null; let positiveDecisionNow = false;
+  if (!corruptRecovery) {
+    if (!rec || !hgRecordPersonName(rec)) return { ok: false, errors: ['طلب مراجعة إجراء القياس يلزم سجل شخص محدد مشعَر — لا طلب على سجل فارغ'] };
+    const hasCand = !!hgStr(rec.candidateName), hasEmp = !!hgStr(rec.employeeName);
+    if (hasCand && hasEmp) return { ok: false, errors: ['سجل بشكلين (مرشح وموظف) — نوع الشخص غير صحيح/غامض، لا طلب مراجعة حتى تصحيح الهوية'] };
+    const kind = hasEmp ? 'employee' : 'candidate';
+    if (c.kind && c.kind !== kind) return { ok: false, errors: ['نوع الشخص في الطلب لا يطابق السجل — لا طلب مراجعة عبر مسار آخر'] };
+    if (c.personName && !hgSameName(c.personName, hgRecordPersonName(rec))) return { ok: false, errors: ['اسم الشخص في الطلب لا يطابق سجل القياس'] };
+    if (rec.archived === true) return { ok: false, errors: ['سجل مؤرشف — لا طلب مراجعة عليه؛ بلاغ حادثة إجرائي فقط إن وجدت واقعة'] };
+    const decisionNow = hgPhaseDecisionOf(rec, kind);
+    const closureWithoutDecision = hgPhaseClosureWithoutDecision(rec);
+    positiveDecisionNow = HG_POSITIVE_DECISIONS.includes(decisionNow);
+    if (HG_WAIT_DECISION_VALUES.includes(decisionNow) && !closureWithoutDecision) return { ok: false, errors: ['الانتظار تأخير لا إغلاق نهائي ولا يبدأ نافذة مراجعة — إشعار تأخير واحد بموعد جديد ضمن السقف، وطلب المراجعة بعد إشعار موحد موثق الاستلام'] };
+    if (!decisionNow && !closureWithoutDecision) return { ok: false, errors: ['لا قرار مسجل ولا إغلاق منسحب/غير مكتمل موثق بعد — طلب مراجعة إجراء القياس بعد إشعار موحد موثق الاستلام فقط؛ قبل ذلك بلاغ حادثة لا يستهلك الحق'] };
+    if (decisionNow && !positiveDecisionNow && !HG_NEGATIVE_DECISION_VALUES.includes(decisionNow) && !closureWithoutDecision) return { ok: false, errors: ['قرار مسجل غير معروف القيمة — لا طلب مراجعة حتى تصحيح القرار وإشعاره'] };
+    phaseInfo = hgPhaseInfo(rec, c.now);
+    if (phaseInfo.corrupt) return { ok: false, errors: ['مرحلة إشعار مخزنة فاسدة مجمدة موسومة (' + phaseInfo.corruptReasons.join('؛ ') + ') — لا طلب مراجعة عليها ولا فك تجميد بحذف لقطة؛ إعادة إشعار موثقة تصفّر الاستلام والنافذة أولاً، ولم يُستهلك حق المراجعة'] };
+    if (!hgPhaseOf(rec) || !phaseInfo.notified || !phaseInfo.receipted) return { ok: false, errors: ['لا إشعار موثق الاستلام بعد — أثناء الاختبار وبعده مباشرة إيصال محايد فقط، وزر مراجعة إجراء القياس الاختياري يظهر داخل التطبيق بعد الإشعار الموحد وإقرار/دليل استلام الشخص؛ تسجيل المدير قبل ذلك لا يستهلك المراجعة الواحدة'] };
+    if (!phaseInfo.windowOpen) {
+      const nowMs = Date.parse(hgAppealNow(c));
+      const endsMs = Date.parse(phaseInfo.reviewWindowEndsAt);
+      if (incident) {
+        // Incident conversion cap: window end + 72h completion grace
+        // only, and only for an incident preserved inside the window.
+        if (!(Date.parse(incident.at) <= endsMs)) return { ok: false, errors: ['بلاغ الحادثة سُجل بعد نهاية نافذة المراجعة — لا يحفظ تحويلاً بعدها، ولم يُستهلك حق المراجعة بطلب عادي موثق الاسترداد'] };
+        if (nowMs > endsMs + HG_APPEAL_COMPLETE_HOURS * 3600e3) return { ok: false, errors: ['تجاوز تحويل بلاغ الحادثة حده الأقصى: نهاية نافذة المراجعة + 72 ساعة استكمالاً فقط — لا تحويل بعد سنوات، ولم يُستهلك حق المراجعة'] };
+      } else {
+        const recReason = hgAppealCleanText(d.windowRecoveryReason);
+        const recActor = hgAppealCleanName(d.windowRecoveryActor);
+        if (nowMs > endsMs + HG_WINDOW_RECOVERY_MAX_DAYS * 86400e3) return { ok: false, errors: ['تجاوز استرداد النافذة سقفه الزمني المعلن: استرداد موثق بحد أقصى ' + HG_WINDOW_RECOVERY_MAX_DAYS + ' أيام تقويمية بعد نهاية نافذة المراجعة (' + hgAppealDeadlineText('سقف الاسترداد', new Date(endsMs + HG_WINDOW_RECOVERY_MAX_DAYS * 86400e3).toISOString(), hgAppealNow(c)) + ') — لا طلب ولا استرداد بعد السقف، ولم يُستهلك حق بطلب عادي'] };
+        if (!hgAppealReasonTextOk(recReason) || !hgValidPersonName(recActor) || hgSameName(recActor, hgRecordPersonName(rec))) return { ok: false, errors: ['انتهت نافذة مراجعة إجراء القياس (7 أيام تقويمية من الاستلام الموثق) — لا طلب بعدها إلا استرداد موثق بسبب وفاعل مختلف عن الشخص وبحد أقصى ' + HG_WINDOW_RECOVERY_MAX_DAYS + ' أيام تقويمية بعد نهايتها (' + hgAppealDeadlineText('سقف الاسترداد', new Date(endsMs + HG_WINDOW_RECOVERY_MAX_DAYS * 86400e3).toISOString(), hgAppealNow(c)) + ')'] };
+        windowRecoveryEvent = { event: 'appeal_window_recovered', reason: '', reasonText: recReason, submittedBy: '', actor: recActor, at: hgAppealNow(c) };
+      }
+    }
+    const notifSnap = hgPhaseOf(rec).notificationSnapshot;
+    const chk0 = hgAppealSnapshotCheck({ snapshot: notifSnap }, rec);
+    if (!chk0.ok) return { ok: false, errors: ['تغير القرار/الأدلة بعد إصدار الإشعار (' + chk0.changed.join('؛ ') + ') — يلزم قرار جديد وإشعار جديد ونافذة جديدة قبل أي طلب مراجعة'] };
+  }
+  // F: a corrupt submittedBy at creation is MARKED, never whitened to
+  // self/manager; the right is preserved as requested until corrected
+  // with a recorded reason.
+  const submittedByInvalid = d.submittedBy !== undefined && d.submittedBy !== '' && d.submittedBy !== 'self' && d.submittedBy !== 'manager';
+  const submittedBy = submittedByInvalid ? '' : (d.submittedBy === 'manager' ? 'manager' : 'self');
+  if (submittedBy === 'manager' && !hgStr(c.personName)) return { ok: false, errors: ['مسار المدير يلزم اسم الشخص صاحب القرار — لا تسجيل بلا شخص محدد'] };
+  const reason = hgAppealReasonOk(d.reason) ? d.reason : (incident && hgAppealReasonOk(incident.reason) ? incident.reason : '');
+  const reasonText = hgAppealCleanText(d.reasonText) || (incident ? hgAppealCleanText(incident.fact) : '');
+  const help = d.helpRequested === true && !incident;
+  const writer = incident && submittedBy === 'manager'
+    ? (hgValidPersonName(d.actor) && !hgSameName(d.actor, c.personName || hgRecordPersonName(rec || {})) ? { ok: true, actor: hgAppealCleanName(d.actor), assistedBy: incident.reporter && !hgSameName(incident.reporter, c.personName || hgRecordPersonName(rec || {})) ? hgAppealCleanName(incident.reporter) : '', assisted: true } : { ok: false, errors: ['اسم من يحوّل بلاغ الحادثة لمراجعة (مختلف عن الشخص)'] })
+    : submittedByInvalid
+    ? (hgAppealCleanName(d.assistedBy) && !hgValidPersonName(d.assistedBy) ? { ok: false, errors: ['اسم من ساعد في كتابة الشرح الحقيقي (كلمتان فأكثر)'] } : { ok: true, actor: HG_CORRUPT_SOURCE_ACTOR, assistedBy: hgAppealCleanName(d.assistedBy), assisted: false }) // re-attack 7: corrupt source actor is neutral-marked, never the person
+    : hgAppealWriter(d, c, submittedBy || 'self', !!(reasonText || help));
+  if (!writer.ok) return { ok: false, errors: writer.errors };
+  const at = hgAppealNow(c);
+  const snapshot = (!corruptRecovery && rec && hgPhaseOf(rec) && hgPhaseOf(rec).notificationSnapshot) ? hgPhaseOf(rec).notificationSnapshot : hgAppealSnapshot(c.record || {}, at); // frozen at notification issuance
+  const complete = !!(reason && reasonText.length <= HG_APPEAL_MAX_TEXT && (hgAppealReasonTextOk(reasonText) || help) && !submittedByInvalid);
+  if (existing && (existing.corruptStored || existing.invalidStored) && !complete) return { ok: false, errors: ['الأصل المخزن فاسد ومجمّد موسوماً — لا طلب ناقص يفك تجميده؛ الاستكمال الواحد بفئة وشرح محدد أو مساعدة موثقة بفئة، ونسخة الأصل تُحفظ قبلها'] };
+  const recovery = existing ? hgAppealRecoveryGate(existing, d, c, at) : { ok: true, event: null };
+  if (!recovery.ok) return { ok: false, errors: recovery.errors };
+  const events = [];
+  let originalSnapshot = existing && existing.originalSnapshot ? existing.originalSnapshot : undefined;
+  if (existing && (existing.corruptStored || existing.invalidStored)) {
+    originalSnapshot = hgAppealOriginalOf(existing);
+    events.push({ event: 'appeal_original_snapshot', reason: existing.reason || '', reasonText: '', submittedBy: existing.submittedBy || '', actor: writer.actor, at, snapshotFingerprint: originalSnapshot.fingerprint });
+  }
+  if (recovery.event) events.push(recovery.event);
+  if (windowRecoveryEvent) events.push({ ...windowRecoveryEvent, reason, submittedBy, snapshotFingerprint: snapshot.fingerprint });
+  if (incident) events.push({ event: 'appeal_incident_converted', reason, reasonText, submittedBy, actor: writer.actor, at, snapshotFingerprint: snapshot.fingerprint, incidentId: incident.id, ...(writer.assisted ? { assisted: true } : {}) });
+  events.push({ event: 'appeal_requested', reason, reasonText: complete && !help ? reasonText : '', submittedBy, actor: writer.actor, at, snapshotFingerprint: snapshot.fingerprint, ...(incident ? { incidentId: incident.id } : {}), ...(writer.assisted ? { assisted: true } : {}) });
+  if (complete) events.push({ event: help && !hgAppealReasonTextOk(reasonText) ? 'appeal_help_requested' : 'appeal_submitted', reason, reasonText: help && !hgAppealReasonTextOk(reasonText) ? '' : reasonText, submittedBy, actor: writer.actor, at, snapshotFingerprint: snapshot.fingerprint, ...(writer.assisted ? { assisted: true } : {}) });
+  if (existing) { const cap = hgAppealAppendCheck(existing, events.length); if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt }; }
+  const auditTrail = [...(existing && Array.isArray(existing.auditTrail) ? existing.auditTrail : []), ...events];
+  const base = { reason, reasonText, auditTrail, ...(incident ? { incidentId: incident.id } : {}), ...(phaseInfo ? { notifiedAt: hgPhaseOf(rec).notifiedAt, receiptAt: hgPhaseOf(rec).receiptAt, reviewWindowEndsAt: phaseInfo.reviewWindowEndsAt } : {}), ...(existing && existing.auditArchive ? { auditArchive: existing.auditArchive } : {}), reviewer: '', decisionMakerName: '', submittedBy, ...(submittedByInvalid ? { submittedByInvalid: true } : {}), at, requestedAt: at, snapshot, ...(help ? { helpRequested: true } : {}), ...(writer.assistedBy ? { assistedBy: writer.assistedBy } : {}), ...(writer.assisted && hgAppealReasonTextOk(reasonText) ? { assistedExplanation: true } : {}), ...(originalSnapshot ? { originalSnapshot } : {}) };
+  if (!complete) {
+    const check = hgAppealTextCheck(reasonText);
+    const missing = [...(submittedByInvalid ? ['مصدر التقديم فاسد موسوم — يصحَّح بسبب مسجل قبل إرسال المراجعة'] : []), ...(help && !reason ? ['مساعدة مطلوبة تنقص الفئة: اختر فئة سبب الطعن'] : reason ? [] : ['أولاً اختر فئة سبب الطعن']), ...(reasonText.length > HG_APPEAL_MAX_TEXT ? ['الشرح أطول من ' + HG_APPEAL_MAX_TEXT + ' حرف — محفوظ كاملاً موسوماً بلا اقتطاع، اختصره قبل الإرسال'] : help ? [] : check.missing)];
+    return { ok: true, requested: true, freezesFinalNegative: false, blocksFinal: !positiveDecisionNow, reservesReviewer: false, appeal: { ...base, status: 'requested' }, missing, label: (help && !reason ? 'مساعدة مطلوبة تنقص الفئة — ' : '') + 'حُفظ حقك في المراجعة الآن وجُمّدت نسخة القرار والأدلة (محاور وأقسام وعدّادات وقرار) ببصمتها — لم تُرسل مراجعة موضوعية بعد ولم يتجمد أثر القرار. أكمل مرة واحدة خلال 72 ساعة (' + hgAppealDeadlineText('آخر موعد', new Date(Date.parse(at) + HG_APPEAL_COMPLETE_HOURS * 3600e3).toISOString(), at) + '): فئة سبب وشرح قصير محدد، أو مساعدة موثقة بفئة.' };
+  }
+  const helpSent = help && !hgAppealReasonTextOk(reasonText);
+  return { ok: true, requested: false, freezesFinalNegative: !positiveDecisionNow, blocksFinal: !positiveDecisionNow, reservesReviewer: false, appeal: { ...base, status: 'open', submittedAt: at, resolveDeadline: new Date(Date.parse(at) + HG_APPEAL_RESOLVE_DAYS * 86400e3).toISOString() }, label: positiveDecisionNow ? 'تم استلام طلبك وإرسال مراجعة إجراء القياس — الأثر الإيجابي والخطوة التالية لا يتجمدان بطلب المراجعة، وسيصلك بعد الحسم فئة الحسم وأثره وسبب إجرائي مختصر محايد.' : helpSent ? 'تم استلام طلب المساعدة الموثق وإرسال المراجعة — أثر القرار/الإغلاق موقوف حتى مراجعة مستقلة، وسيُسجل شرحك المُملَى/المساعَد قبل الحسم.' : 'تم استلام طعنك وإرسال المراجعة — أثر القرار/الإغلاق موقوف حتى مراجعة مستقلة، وسيصلك بعد الحسم فئة الحسم وأثره وسبب إجرائي مختصر محايد.', outcomes: ['حسم بفئة وسبب إجرائي محايد', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة', 'إلغاء القياس'] };
+}
+// The ONE completion, within 48h of the request (exact +48h accepted).
+// Also the recorded confirmation that builds a real chain for a legacy /
+// corrupt original — with a recovery reason when its request time is
+// unproven or stale. After 48h: explicit incomplete-closure only.
+function hgAppealCompleteState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur) return { ok: false, errors: ['لا طلب مراجعة محفوظاً لاستكماله'] };
+  if (cur.status === 'closed-accepted' || cur.status === 'closed-rejected' || cur.status === 'closed-incomplete') return { ok: false, errors: ['مراجعة واحدة فقط لكل قرار: حُسم/أُغلق في نفس السجل — لا استكمال ولا طعن جديد'] };
+  if (cur.status === 'open' && !cur.corruptStored && !cur.invalidStored && !cur.chainMissing && !(cur.chainReasons && cur.chainReasons.length)) return { ok: false, errors: ['المراجعة مرسلة بالفعل — لا استكمال ثانٍ ولا تبديل للشرح'] };
+  if (cur.completionUsed && cur.status === 'requested') return { ok: false, errors: ['استُخدم الاستكمال الواحد بالفعل — لا استكمال ثانٍ'] };
+  const at = hgAppealNow(c);
+  const chain = hgAppealChain(cur, c.personName);
+  const requestedAt = chain.requestedEvent ? chain.requestedEvent.at : (hgAppealTimeOk(cur.requestedAt) && Date.parse(cur.requestedAt) <= Date.parse(at) + 60e3 ? cur.requestedAt : '');
+  if (cur.status === 'requested' && requestedAt && Date.parse(at) > Date.parse(requestedAt) + HG_APPEAL_COMPLETE_HOURS * 3600e3) return { ok: false, expired: true, errors: ['انتهت مهلة الاستكمال (72 ساعة من الطلب) — الإغلاق لنقص يكون صريحاً مسجلاً من المدير بإقرار إبلاغ، لا تلقائياً ولا باستكمال متأخر'] };
+  const reason = hgAppealReasonOk(d.reason) ? d.reason : (hgAppealReasonOk(cur.reason) ? cur.reason : '');
+  // re-attack 6: an over-600 explanation with help is rejected at
+  // completion, original preserved in the requested appeal — never
+  // silently truncated to 600 on the way to open.
+  if (hgAppealCleanText(d.reasonText).length > HG_APPEAL_MAX_TEXT || hgAppealCleanText(cur.reasonText).length > HG_APPEAL_MAX_TEXT) return { ok: false, errors: ['الشرح أطول من ' + HG_APPEAL_MAX_TEXT + ' حرف — لا اقتطاع صامت عند الاستكمال ولو مع مساعدة؛ الأصل محفوظ كاملاً في الطلب، اختصره في الواقعة المحددة ثم استكمل'] };
+  const reasonText = hgAppealCleanText(d.reasonText) || (hgAppealReasonTextOk(cur.reasonText) ? hgAppealCleanText(cur.reasonText) : '');
+  const textOk = hgAppealReasonTextOk(reasonText);
+  const help = (d.helpRequested === true || cur.helpRequested === true) && !textOk;
+  if (!reason) return { ok: false, errors: [help || cur.helpRequested ? 'مساعدة مطلوبة تنقص الفئة: اختر فئة سبب الطعن (تقني/بيانات/سؤال/حساب/وصول/إجراء) لإرسال المراجعة' : 'أولاً اختر فئة سبب الطعن (تقني/بيانات/سؤال/حساب/وصول/إجراء)'] };
+  if (!help && !textOk) return { ok: false, errors: hgAppealTextCheck(reasonText).missing };
+  const byManager = d.byManager === true || d.submittedBy === 'manager' || (hgAppealCleanName(d.actor) && c.personName && !hgSameName(d.actor, c.personName));
+  const writer = hgAppealWriter(d, c, byManager ? 'manager' : 'self', true);
+  if (!writer.ok) return { ok: false, errors: writer.errors };
+  let submittedBy = cur.submittedBy || 'self';
+  const events = [];
+  if (cur.submittedByInvalid) {
+    const correctionReason = hgAppealCleanText(d.correctionReason) || hgAppealCleanText(d.swapReason);
+    if (!(d.submittedBy === 'self' || d.submittedBy === 'manager') || !hgAppealReasonTextOk(correctionReason)) return { ok: false, errors: ['مصدر تقديم الطعن فاسد موسوم — تصحيحه إلزامي بمصدر صحيح وسبب مكتوب غير عام يُسجل قبل/بعد، لا تبييض'] };
+    submittedBy = d.submittedBy;
+    events.push({ event: 'appeal_submitted_by_corrected', reason, reasonText: correctionReason, submittedBy, actor: writer.actor, at, before: 'فاسد/غير معروف', after: submittedBy });
+  }
+  const snapGate = hgAppealSnapshotGate(cur, c);
+  if (!snapGate.ok) return { ok: false, errors: snapGate.errors };
+  const recovery = hgAppealRecoveryGate(cur, d, c, at);
+  if (!recovery.ok) return { ok: false, errors: recovery.errors };
+  let originalSnapshot = cur.originalSnapshot;
+  if (cur.corruptStored || cur.invalidStored || cur.chainMissing || (cur.chainReasons && cur.chainReasons.length)) {
+    originalSnapshot = hgAppealOriginalOf(cur);
+    events.push({ event: 'appeal_original_snapshot', reason: cur.reason || '', reasonText: '', submittedBy: cur.submittedBy || '', actor: writer.actor, at, snapshotFingerprint: originalSnapshot.fingerprint });
+  }
+  if (recovery.event) events.push(recovery.event);
+  const snapshot = cur.snapshot || (c.record ? hgAppealSnapshot(c.record, at) : null);
+  let nextRequestedAt = requestedAt || at;
+  if (!chain.requestedEvent) {
+    nextRequestedAt = at;
+    events.push({ event: 'appeal_requested', reason, reasonText: '', submittedBy, actor: writer.actor, at, snapshotFingerprint: snapshot ? snapshot.fingerprint : '', ...(writer.assisted ? { assisted: true } : {}) });
+  }
+  events.push({ event: help ? 'appeal_help_requested' : 'appeal_completed', reason, reasonText: help ? '' : reasonText, submittedBy, actor: writer.actor, at, snapshotFingerprint: snapshot ? snapshot.fingerprint : '', ...(writer.assisted ? { assisted: true } : {}) });
+  const cap = hgAppealAppendCheck(cur, events.length);
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const appeal = { reason, reasonText: help ? hgAppealCleanText(cur.reasonText) : reasonText, ...(writer.assistedBy ? { assistedBy: writer.assistedBy } : cur.assistedBy ? { assistedBy: cur.assistedBy } : {}), auditTrail: [...(cur.auditTrail || []), ...events], ...(cur.auditArchive ? { auditArchive: cur.auditArchive } : {}), status: 'open', reviewer: cur.reviewer || '', decisionMakerName: cur.decisionMakerName || '', submittedBy, at: cur.at || at, requestedAt: nextRequestedAt, submittedAt: at, resolveDeadline: new Date(Date.parse(at) + HG_APPEAL_RESOLVE_DAYS * 86400e3).toISOString(), snapshot, completionUsed: true, ...(help ? { helpRequested: true } : {}), ...(writer.assisted && textOk ? { assistedExplanation: true } : {}), ...(originalSnapshot ? { originalSnapshot } : {}) };
+  return { ok: true, freezesFinalNegative: true, planChanged: snapGate.planChanged, appeal, label: (help ? 'سُجل طلب المساعدة الموثق وأُرسلت المراجعة — القرار السلبي النهائي موقوف بطعن، وشرحك المُملَى/المساعَد يُسجل قبل الحسم.' : 'اكتمل الطعن وأُرسلت المراجعة — القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة.') + (snapGate.planChanged ? ' تنبيه: خطة الإشراف/المشرف تغيرا منذ الطلب — النسخة المجمدة تحفظ ما كان، والتغيير ظاهر لا مرفوض وحده.' : '') };
+}
+// Explicit incomplete-closure strictly after 48h: recorded, reasoned,
+// with a recorded notification acknowledgement — never automatic.
+function hgAppealCloseIncompleteState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || cur.status !== 'requested') return { ok: false, errors: ['لا طلب ناقصاً مفتوحاً لإغلاقه لنقص'] };
+  if (c.record && hgPhaseOf(c.record)) { const pi = hgPhaseInfo(c.record, c.now); if (!pi.receipted || (hgAppealTimeOk(cur.requestedAt) && hgAppealTimeOk(hgPhaseOf(c.record).receiptAt) && Date.parse(cur.requestedAt) < Date.parse(hgPhaseOf(c.record).receiptAt))) return { ok: false, errors: ['إغلاق المدير قبل إشعار موثق الاستلام لا يستهلك المراجعة الواحدة — لا إغلاق نقص لطلب سابق للإشعار؛ وثّق الإشعار والاستلام أولاً'] }; }
+  const at = hgAppealNow(c);
+  if (!hgAppealTimeOk(cur.requestedAt) || Date.parse(at) <= Date.parse(cur.requestedAt) + HG_APPEAL_COMPLETE_HOURS * 3600e3) return { ok: false, errors: ['مهلة الاستكمال (72 ساعة) لم تنتهِ بعد (' + hgAppealDeadlineText('آخر موعد', cur.completeDeadline, at) + ') — لا إغلاق نقص قبلها ولا عند حدها بالضبط؛ الإغلاق بعدها فقط'] };
+  const closedBy = hgAppealCleanName(d.closedBy);
+  if (!hgValidPersonName(closedBy)) return { ok: false, errors: ['اسم من يغلق لنقص الحقيقي (كلمتان فأكثر)'] };
+  if (c.personName && hgSameName(closedBy, c.personName)) return { ok: false, errors: ['الشخص لا يغلق طلب نفسه لنقص — الإغلاق الصريح للمدير/المسؤول'] };
+  const closeReason = hgAppealCleanText(d.closeReason);
+  if (!hgAppealReasonTextOk(closeReason)) return { ok: false, errors: ['سبب إغلاق نقص مكتوب غير عام: ' + hgAppealTextCheck(closeReason).missing.join('، ')] };
+  const notifiedBy = hgAppealCleanName(d.notifiedBy) || closedBy;
+  if (d.notificationAck !== true || !hgValidPersonName(notifiedBy)) return { ok: false, errors: ['إغلاق النقص يشترط إقرار إبلاغ مسجلاً: أقر بأن الشخص أُبلغ بمهلة الاستكمال وبالإغلاق، باسم من أبلغه'] };
+  const cap = hgAppealAppendCheck(cur, 1);
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const auditTrail = [...(cur.auditTrail || []), { event: 'appeal_closed_incomplete', reason: cur.reason || '', reasonText: '', submittedBy: cur.submittedBy, actor: closedBy, at, closeReason, notificationAck: true }];
+  return { ok: true, appeal: { ...cur, status: 'closed-incomplete', auditTrail, closedAt: at, closeReason, closedBy, notificationAck: true, notifiedBy }, label: 'أُغلق الطلب لنقص الشرح بقرار صريح مسجل بعد مهلة 72 ساعة مع إقرار إبلاغ مسجل — لا طعن جديد على نفس القرار في هذا السجل.' };
+}
+// Reviewer/maker assignment. F: no assignment for a corrupt/incomplete
+// appeal, and B2: assignment checks audit corruption/cap first. A
+// complete open appeal's reviewer is never silently swapped.
+function hgAppealAssignState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || cur.status !== 'open') return { ok: false, errors: ['لا طعن مفتوحاً مكتملاً لتسمية مراجع — الطلب الناقص لا يحجز سعة مراجع قبل الاستكمال/المساعدة بفئة'] };
+  if (cur.corruptStored || cur.invalidStored) return { ok: false, errors: ['طعن مخزن فاسد/غير مكتمل — لا تسمية مراجع قبل استكمال سبب مصنف وشرح محدد (أو مساعدة بفئة) يبني سلسلة حقيقية'] };
+  if (!hgStr(c.personName)) return { ok: false, errors: ['مسار المدير يلزم اسم الشخص صاحب القرار'] };
+  const snapGate = hgAppealSnapshotGate(cur, c);
+  if (!snapGate.ok) return { ok: false, errors: snapGate.errors };
+  const reviewer = hgAppealCleanName(d.reviewer) || cur.reviewer;
+  const maker = hgAppealCleanName(d.decisionMakerName) || cur.decisionMakerName;
+  const errors = hgAppealReviewerErrors(reviewer, maker, c.personName);
+  const assistedWritersA = hgAppealAssistedWriters(cur);
+  if (assistedWritersA.some((w) => hgSameName(w, reviewer))) errors.push('كاتب الشرح المساعَد لا يكون مراجعاً لاحقاً — سمِّ مراجعاً آخر مستقلاً');
+  if (assistedWritersA.some((w) => hgSameName(w, maker))) errors.push('كاتب الشرح المساعَد لا يكون صاحب قرار — صحّح صاحب القرار');
   if (errors.length) return { ok: false, errors };
-  return { ok: true, freezesFinalNegative: true, label: 'الطعن مفتوح: القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة', outcomes: ['تأييد بسبب مكتوب', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة'] };
+  const at = hgAppealNow(c);
+  const events = [];
+  const swapReason = hgAppealCleanText(d.swapReason);
+  if (cur.reviewer && hgAppealReviewerOk(cur, c.personName) && !hgSameName(reviewer, cur.reviewer)) {
+    if (!['reviewer_conflict', 'reviewer_unavailable'].includes(d.swapCategory) || !hgAppealReasonTextOk(swapReason)) return { ok: false, errors: ['حارس فعل: لا تبديل لمراجع طعن مفتوح مكتمل إلا لتعارض مصالح/تعذر موثق بفئة وسبب مكتوب — ويُسجل قبل/بعد'] };
+    events.push({ event: 'appeal_reviewer_changed', reason: cur.reason, reasonText: swapReason, submittedBy: cur.submittedBy, actor: maker, at, before: cur.reviewer, after: reviewer });
+  } else if (reviewer && !hgSameName(reviewer, cur.reviewer)) {
+    events.push({ event: 'appeal_reviewer_assigned', reason: cur.reason, reasonText: '', submittedBy: cur.submittedBy, actor: maker, at, before: cur.reviewer || '', after: reviewer });
+  }
+  if (maker && cur.decisionMakerName && !hgSameName(maker, cur.decisionMakerName)) {
+    if (!hgAppealReasonTextOk(swapReason)) return { ok: false, errors: ['تصحيح صاحب القرار يلزم سبباً مكتوباً ويُسجل قبل/بعد'] };
+    events.push({ event: 'appeal_decision_maker_changed', reason: cur.reason, reasonText: swapReason, submittedBy: cur.submittedBy, actor: maker, at, before: cur.decisionMakerName, after: maker });
+  }
+  let submittedBy = cur.submittedBy;
+  if (cur.submittedByInvalid) {
+    if (!(d.submittedBy === 'self' || d.submittedBy === 'manager') || !hgAppealReasonTextOk(swapReason)) return { ok: false, errors: ['مصدر تقديم الطعن فاسد موسوم — لا تسمية قبل تصحيحه بمصدر صحيح وسبب مكتوب غير عام يُسجل قبل/بعد'] };
+    events.push({ event: 'appeal_submitted_by_corrected', reason: cur.reason, reasonText: swapReason, submittedBy: d.submittedBy, actor: maker, at, before: 'فاسد/غير معروف', after: d.submittedBy });
+    submittedBy = d.submittedBy;
+  }
+  const cap = hgAppealAppendCheck(cur, Math.max(1, events.length));
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const appeal = { ...cur, reviewer, decisionMakerName: maker, submittedBy, auditTrail: [...(cur.auditTrail || []), ...events] };
+  delete appeal.reviewerInvalid; delete appeal.decisionMakerInvalid; delete appeal.submittedByInvalid;
+  return { ok: true, planChanged: snapGate.planChanged, appeal, label: 'سُمّي المراجع المستقل: ' + reviewer + ' — مهلة الحسم المعلنة 7 أيام من إرسال المراجعة، ثم تصعيد واحد صريح بسبب.' + (snapGate.planChanged ? ' خطة الإشراف تغيرت منذ الطلب — ظاهر في النسخة المجمدة.' : '') };
+}
+// Dictated/assisted explanation: recorded before resolution when help was
+// requested; the original words are preserved, corrections labelled.
+function hgAppealAssistedState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || cur.status !== 'open' || !cur.helpRequested) return { ok: false, errors: ['لا طعن مفتوحاً بطلب مساعدة لتسجيل شرح مساعَد'] };
+  if (cur.assistedExplanation) return { ok: false, errors: ['الشرح المساعَد مسجل بالفعل — لا إعادة صياغة من المدير'] };
+  const text = hgAppealCleanText(d.reasonText);
+  if (!hgAppealReasonTextOk(text)) return { ok: false, errors: hgAppealTextCheck(text).missing };
+  const assistedBy = hgAppealCleanName(d.assistedBy);
+  if (!hgValidPersonName(assistedBy)) return { ok: false, errors: ['اسم من ساعد في الكتابة الحقيقي (كلمتان فأكثر) — يُوسم الشرح مساعَداً'] };
+  if (c.personName && hgSameName(assistedBy, c.personName)) return { ok: false, errors: ['المساعد في الكتابة هو الشخص نفسه — المساعدة من شخص آخر مختلف فعلاً'] };
+  if ((cur.reviewer && hgSameName(assistedBy, cur.reviewer)) || (cur.decisionMakerName && hgSameName(assistedBy, cur.decisionMakerName))) return { ok: false, errors: ['كاتب الشرح المساعَد لا يكون المراجع المسمى ولا صاحب القرار — مساعد آخر مختلف فعلاً'] };
+  const at = hgAppealNow(c);
+  const cap = hgAppealAppendCheck(cur, 1);
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const auditTrail = [...(cur.auditTrail || []), { event: 'appeal_assisted_explanation', reason: cur.reason, reasonText: text, submittedBy: cur.submittedBy, actor: assistedBy, at, assisted: true }];
+  return { ok: true, appeal: { ...cur, reasonText: text, assistedExplanation: true, assistedBy, auditTrail }, label: 'سُجل شرحك المُملَى/المساعَد موثقاً كما هو — أي تصحيح لاحق يوسم مساعَداً ويحفظ الأصل.' };
+}
+// A: ONE explicit escalation/extension, only after the declared 7 days
+// have actually passed, by an actor who is not the person, shown to the
+// person with its reason and the new deadline. B2: checks audit first.
+function hgAppealEscalateState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || cur.status !== 'open') return { ok: false, errors: ['لا طعن مفتوحاً لتصعيده'] };
+  if (cur.corruptStored || cur.invalidStored || cur.chainMissing || (cur.chainReasons && cur.chainReasons.length) || cur.auditCorrupt || cur.auditArchiveCorrupt || cur.submittedByInvalid || cur.reviewerInvalid || cur.decisionMakerInvalid) return { ok: false, errors: ['طعن فاسد/غير صالح السلسلة — لا تصعيد على أصل فاسد؛ الاستكمال/الاسترداد الموثق أولاً، والتصعيد السابق لا يعد استرداداً'] };
+  if (!hgStr(c.personName)) return { ok: false, errors: ['التصعيد يلزم اسم الشخص صاحب القرار لإثبات أن الفاعل ليس الشخص'] };
+  const actor = hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor)) return { ok: false, errors: ['اسم من يصعّد الحقيقي (كلمتان فأكثر)'] };
+  if (hgSameName(actor, c.personName)) return { ok: false, errors: ['الشخص لا يصعّد طعنه بنفسه — التصعيد من مسؤول مختلف فعلاً'] };
+  const reasonText = hgAppealCleanText(d.reasonText);
+  if (!hgAppealReasonTextOk(reasonText)) return { ok: false, errors: ['سبب تصعيد مكتوب غير عام'] };
+  const chain = hgAppealChain(cur, c.personName);
+  if (chain.escalatedEvents.length >= 1) return { ok: false, errors: ['استُخدم التصعيد/التمديد الواحد بالفعل — لا تمديد ثانٍ؛ الحسم الآن أو يبقى متأخراً موسوماً'] };
+  const at = hgAppealNow(c);
+  if (chain.resolveDeadlineMs === null) return { ok: false, errors: ['لا مهلة حسم موثقة بسلسلة إرسال حقيقية — أكمل/أكّد الطعن مسجلاً أولاً قبل أي تصعيد'] };
+  if (Date.parse(at) <= chain.resolveDeadlineMs) return { ok: false, errors: ['مهلة الحسم (7 أيام) لم تتجاوز بعد (' + hgAppealDeadlineText('آخر موعد', new Date(chain.resolveDeadlineMs).toISOString(), at) + ') — التصعيد الواحد بعد تجاوزها فقط'] };
+  const cap = hgAppealAppendCheck(cur, 1);
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const newDeadline = new Date(Date.parse(at) + HG_APPEAL_RESOLVE_DAYS * 86400e3).toISOString();
+  const auditTrail = [...(cur.auditTrail || []), { event: 'appeal_escalated', reason: cur.reason, reasonText, submittedBy: cur.submittedBy, actor, at, newDeadline }];
+  return { ok: true, appeal: { ...cur, auditTrail, resolveDeadline: newDeadline, escalatedAt: at, escalationReason: reasonText, escalatedBy: actor }, label: 'صُعّد الطعن مرة واحدة صراحة بسبب يظهر للشخص: ' + reasonText + ' — ' + hgAppealDeadlineText('الموعد الجديد للحسم', newDeadline, at) + '؛ التجميد قائم، لا فك صامت ولا تمديد ثانٍ.' };
+}
+// B2 recovery: at the audit cap or with a corrupt trail there is an
+// explicit recorded path — archive the whole trail (never delete the
+// newest event, never append past the cap) with actor + reason, then
+// continue on a fresh trail that references the archive fingerprint.
+function hgAppealAuditRecoverState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || (cur.status !== 'open' && cur.status !== 'requested')) return { ok: false, errors: ['لا طعن مفتوحاً/ناقصاً لاسترداد سجل تدقيقه'] };
+  if (!hgStr(c.personName)) return { ok: false, errors: ['استرداد التدقيق يلزم اسم الشخص صاحب القرار'] };
+  const actor = hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor) || hgSameName(actor, c.personName)) return { ok: false, errors: ['اسم من يسترد التدقيق الحقيقي المختلف عن الشخص (كلمتان فأكثر)'] };
+  const reasonText = hgAppealCleanText(d.reasonText);
+  if (!hgAppealReasonTextOk(reasonText)) return { ok: false, errors: ['سبب استرداد تدقيق مكتوب غير عام يُسجل مع الأرشفة'] };
+  const rawTrail = existingRaw && Array.isArray(existingRaw.auditTrail) ? existingRaw.auditTrail : [];
+  const rawArchive = existingRaw && Array.isArray(existingRaw.auditArchive) ? existingRaw.auditArchive : [];
+  const totalEvents = rawArchive.length + rawTrail.length;
+  if (totalEvents > 5000) return { ok: false, errors: ['استرداد التدقيق مرفوض: مجموع أحداث الأرشيف والسجل ' + totalEvents + ' حدثاً فوق حد الأرشيف 5000 — لا اقتطاع صامت ولا فقد؛ قسّم الأرشيف/صدّره بمراجعة موثقة أولاً ثم استرد'] };
+  if (!cur.auditCorrupt && !cur.auditArchiveCorrupt && rawTrail.length < HG_APPEAL_AUDIT_MAX - 2) return { ok: false, errors: ['سجل التدقيق لم يبلغ حده وليس موسوماً فاسداً — لا أرشفة بلا حاجة'] };
+  const at = hgAppealNow(c);
+  const archive = hgAppealAuditSanitizeList([...rawArchive, ...rawTrail], 5000).trail;
+  const archiveFingerprint = hgAppealHash(JSON.stringify(archive));
+  const event = { event: 'appeal_audit_recovered', reason: cur.reason || '', reasonText, submittedBy: cur.submittedBy || '', actor, at, archivedCount: archive.length, archiveFingerprint, snapshotFingerprint: cur.snapshot ? cur.snapshot.fingerprint : '' };
+  const appeal = { ...cur, auditTrail: [event], auditArchive: archive };
+  delete appeal.auditCorrupt; delete appeal.auditCorruptReasons; delete appeal.auditArchiveCorrupt; delete appeal.auditArchiveCorruptReasons; appeal.auditArchiveQuarantined = true;
+  return { ok: true, appeal, label: 'استُرد سجل التدقيق صراحة: أُرشف ' + archive.length + ' حدثاً محفوظاً لا محذوفاً ببصمة أرشيف ' + archiveFingerprint + '، ويستمر الطعن بسجل جديد مرجعي — لا جمود ولا غسل.' };
+}
+// F: correcting a corrupt submittedBy needs a recorded reason; if the
+// appeal content was already complete, correction sends the review.
+function hgAppealCorrectSubmittedByState(existingRaw, draft, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = draft && typeof draft === 'object' ? draft : {};
+  const cur = hgSanitizeAppeal(existingRaw, { personName: c.personName, now: c.now });
+  if (!cur || !cur.submittedByInvalid) return { ok: false, errors: ['لا مصدر تقديم فاسداً موسوماً لتصحيحه'] };
+  if (cur.status !== 'requested' && cur.status !== 'open') return { ok: false, errors: ['لا تصحيح لمصدر تقديم طعن محسوم/مغلق'] };
+  if (!(d.submittedBy === 'self' || d.submittedBy === 'manager')) return { ok: false, errors: ['المصدر الصحيح: قدّمه الشخص بنفسه أو سجّله المدير'] };
+  const correctionReason = hgAppealCleanText(d.correctionReason) || hgAppealCleanText(d.swapReason);
+  if (!hgAppealReasonTextOk(correctionReason)) return { ok: false, errors: ['تصحيح مصدر التقديم الفاسد يلزم سبباً مكتوباً غير عام يُسجل قبل/بعد — لا تبييض'] };
+  const actor = hgAppealCleanName(d.actor);
+  if (!hgValidPersonName(actor) || (c.personName && hgSameName(actor, c.personName))) return { ok: false, errors: ['اسم من يصحح المصدر الحقيقي المختلف عن الشخص (كلمتان فأكثر)'] };
+  const at = hgAppealNow(c);
+  const events = [{ event: 'appeal_submitted_by_corrected', reason: cur.reason || '', reasonText: correctionReason, submittedBy: d.submittedBy, actor, at, before: 'فاسد/غير معروف', after: d.submittedBy }];
+  const sendsNow = cur.status === 'requested' && hgAppealComplete({ ...cur, submittedBy: d.submittedBy, submittedByInvalid: false });
+  if (sendsNow) events.push({ event: cur.helpRequested && !hgAppealReasonTextOk(cur.reasonText) ? 'appeal_help_requested' : 'appeal_submitted', reason: cur.reason, reasonText: cur.helpRequested && !hgAppealReasonTextOk(cur.reasonText) ? '' : cur.reasonText, submittedBy: d.submittedBy, actor: d.submittedBy === 'self' ? hgAppealCleanName(c.personName) : actor, at, snapshotFingerprint: cur.snapshot ? cur.snapshot.fingerprint : '' });
+  const cap = hgAppealAppendCheck(cur, events.length);
+  if (!cap.ok) return { ok: false, errors: cap.errors, auditFull: cap.auditFull, auditCorrupt: cap.auditCorrupt };
+  const appeal = { ...cur, submittedBy: d.submittedBy, auditTrail: [...(cur.auditTrail || []), ...events], ...(sendsNow ? { status: 'open', submittedAt: at, resolveDeadline: new Date(Date.parse(at) + HG_APPEAL_RESOLVE_DAYS * 86400e3).toISOString(), completionUsed: true } : {}) };
+  delete appeal.submittedByInvalid;
+  return { ok: true, appeal, label: sendsNow ? 'صُحح مصدر التقديم بسبب مسجل قبل/بعد وأُرسلت المراجعة المكتملة — القرار السلبي النهائي موقوف بطعن.' : 'صُحح مصدر التقديم بسبب مسجل قبل/بعد — أكمل الطلب خلال مهلته.' };
+}
+// Legacy entry kept for callers/tests: self request/complete, or manager
+// register (personName mandatory in the manager path).
+function hgAppealState(a, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const d = a && typeof a === 'object' ? a : {};
+  if (d.submittedBy === 'self') {
+    const v = hgAppealRequestState(d, c);
+    return v.ok ? { ...v, selfSubmitted: true } : v;
+  }
+  if (!hgStr(c.personName)) return { ok: false, errors: ['مسار المدير يلزم اسم الشخص صاحب القرار — لا تسجيل طعن بلا شخص محدد'] };
+  const v = hgAppealRequestState({ ...d, submittedBy: 'manager' }, c);
+  if (!v.ok) return v;
+  if (v.requested) return v;
+  if (d.reviewer || d.decisionMakerName) {
+    const asg = hgAppealAssignState(v.appeal, d, { ...c, record: c.record || {} }); // snapshot was taken from c.record||{} above; verify against the same record
+    if (!asg.ok) return { ok: false, errors: asg.errors, appeal: v.appeal, requested: false };
+    return { ok: true, freezesFinalNegative: true, appeal: asg.appeal, label: 'الطعن مفتوح: القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة', outcomes: v.outcomes };
+  }
+  return { ok: false, errors: hgAppealReviewerErrors(hgAppealCleanName(d.reviewer), hgAppealCleanName(d.decisionMakerName) || hgAppealCleanName(c.decisionMakerName), c.personName), appeal: v.appeal };
 }
 function hgAppealResolveState(a, resolution, ctx) {
   const c = ctx && typeof ctx === 'object' ? ctx : {};
-  const cur = hgSanitizeAppeal(a, { personName: c.personName });
+  const cur = hgSanitizeAppeal(a, { personName: c.personName, now: c.now });
   const errors = [];
-  if (!cur || cur.status !== 'open') errors.push('لا طعن مفتوحاً لحسمه');
-  if (cur && cur.corruptStored) errors.push('طعن مخزن فاسد السبب/الشرح/الحالة — اكتب سبباً مصنفاً وشرحاً محدداً وسمِّ مراجعاً مستقلاً أولاً، ولا حسم ولا فك تجميد قبل ذلك');
+  if (!hgStr(c.personName)) errors.push('الحسم يلزم اسم الشخص صاحب القرار — لا حسم بلا شخص محدد');
+  if (!cur || cur.status !== 'open') errors.push(cur && cur.status === 'requested' ? 'الطلب ناقص لم تُرسل مراجعته بعد — لا حسم قبل استكمال/مساعدة موثقة بفئة' : 'لا طعن مفتوحاً لحسمه');
+  if (cur && cur.corruptStored) errors.push('طعن مخزن فاسد — استكمل سبباً مصنفاً وشرحاً محدداً (أو مساعدة موثقة بفئة) وسمِّ مراجعاً مستقلاً أولاً، ولا حسم ولا فك تجميد قبل ذلك');
+  if (cur && cur.auditCorrupt) errors.push('سجل تدقيق الطعن موسوم فاسداً (' + (cur.auditCorruptReasons || []).join('؛ ') + ') — لا حسم على تدقيق مزور/مقتطع؛ الاسترداد الصريح المسجل أولاً');
+  if (cur && cur.auditArchiveCorrupt) errors.push('أرشيف تدقيق الطعن موسوم فاسداً (' + (cur.auditArchiveCorruptReasons || []).join('؛ ') + ') — يمنع الحسم كفساد السجل حتى استرداد صريح مسجل يعزله');
+  if (cur && cur.reviewerInvalid) errors.push('المراجع المسجل موسوم غير صالح/غير مستقل — أعد تسمية مراجع مستقل صالح قبل الحسم');
+  if (cur && cur.decisionMakerInvalid) errors.push('صاحب القرار المسجل موسوم غير صالح — صحّحه قبل الحسم');
+  if (cur && cur.reviewer && !hgValidPersonName(cur.reviewer)) errors.push('اسم المراجع المسجل غير صالح (حروف، كلمتان فأكثر) — أعد التسمية قبل الحسم');
+  if (cur && cur.decisionMakerName && !hgValidPersonName(cur.decisionMakerName)) errors.push('اسم صاحب القرار المسجل غير صالح (حروف، كلمتان فأكثر) — صحّحه قبل الحسم');
+  if (cur && cur.submittedByInvalid) errors.push('مصدر تقديم الطعن فاسد موسوم — صحّحه بسبب مسجل قبل/بعد قبل الحسم، لا تبييض');
+  if (cur && cur.helpRequested && !cur.assistedExplanation) errors.push('طلب مساعدة موثق: سجّل الشرح المُملَى/المساعَد في التدقيق قبل الحسم — المدير لا يعيد صياغة شرح الشخص من عنده');
   if (cur && c.personName && cur.decisionMakerName && hgSameName(cur.decisionMakerName, c.personName)) errors.push('صاحب القرار المسجل هو الشخص نفسه — صحّحه وسمِّ مراجعاً مستقلاً قبل الحسم');
-  if (!resolution || !['accepted', 'rejected'].includes(resolution.outcome)) errors.push('نتيجة الحسم (قبول/رفض الطعن)');
-  if (!resolution || hgDistinctWords(resolution.resolutionReason) < 4) errors.push('سبب حسم مكتوب (4 كلمات متميزة فأكثر — التكرار لا يكفي)');
-  const by = resolution ? hgStr(resolution.resolvedBy) : '';
+  // D: no washing at resolution — a real requested/submitted chain must
+  // already exist; an original_snapshot never counts as a submission.
+  const chain = cur ? hgAppealChain(cur, c.personName) : null;
+  if (cur && cur.status === 'open' && !cur.corruptStored && chain && !chain.submittedEvent) errors.push('لا سلسلة إرسال سابقة حقيقية في التدقيق (requested/submitted) — نسخة الأصل لا تعد إرسالاً؛ الاستكمال/التأكيد المسجل يبني السلسلة الآن ثم الحسم');
+  if (chain && chain.reasons.length) errors.push('سلسلة تدقيق الطعن غير سليمة: ' + chain.reasons.join('؛ '));
+  const at = hgAppealNow(c);
+  if (chain && chain.submittedEvent && chain.escalatedEvents.length === 0) {
+    const firstDeadlineMs = Date.parse(chain.submittedEvent.at) + HG_APPEAL_RESOLVE_DAYS * 86400e3;
+    if (Date.parse(at) > firstDeadlineMs) errors.push('تجاوزت مهلة الحسم المعلنة (7 أيام) بلا تصعيد مسجل — صعّد مرة واحدة صراحة بسبب وفاعل ليس الشخص وموعد جديد يظهر للشخص، ثم احسم');
+  }
+  if (cur && cur.snapshot) { const g = hgAppealSnapshotGate(cur, c); if (!g.ok) errors.push(...g.errors); }
+  const r = resolution && typeof resolution === 'object' ? resolution : {};
+  if (!['accepted', 'rejected'].includes(r.outcome)) errors.push('نتيجة الحسم (لصالح سبب المراجعة/عدم ثبوته)');
+  const category = HG_RESOLUTION_CATEGORIES.find((x) => x.key === r.resolutionCategory);
+  if (!category || category.outcome !== r.outcome) errors.push('فئة حسم مغلقة مطابقة للنتيجة (قبول: ثبت خطأ/بيانات/قياس غير صالح/خلل إجراء — رفض: لم يثبت خطأ/أدلة غير كافية/خارج النطاق)');
+  const resolutionReason = hgAppealCleanText(r.resolutionReason);
+  if (!hgAppealReasonTextOk(resolutionReason)) errors.push('سبب حسم مكتوب غير عام: ' + hgAppealTextCheck(resolutionReason).missing.join('، '));
+  if (r.outcome === 'accepted' && !HG_APPEAL_REMEDIES.some((x) => x.key === r.remedy)) errors.push('أثر القبول من القائمة: إعادة مكافئة أو تصحيح بيانات وإعادة حساب أو إلغاء قياس');
+  else if (r.outcome === 'accepted' && category && !hgRemedyForCategoryOk(r.resolutionCategory, r.remedy)) errors.push('أثر القبول لا يطابق فئة الحسم: «' + category.label + '» أثرها ' + (HG_RESOLUTION_REMEDIES[r.resolutionCategory] || []).map((k) => (HG_APPEAL_REMEDIES.find((x) => x.key === k) || {}).label || k).join(' أو '));
+  if (r.outcome === 'rejected' && r.remedy) errors.push('حسم بعدم ثبوت السبب بلا أثر — لا إعادة/تصحيح/إلغاء معه');
+  if ('manualScore' in r || 'scoreAdjustment' in r || 'newOverall' in r || 'raisedScore' in r) errors.push('لا رفع يدوي للدرجة إطلاقاً — القبول أثره إعادة مكافئة/تصحيح وإعادة حساب/إلغاء قياس فقط');
+  if (typeof r.conflictDisclosure !== 'boolean') errors.push('إقرار تعارض مصالح من المراجع قبل الحسم (لا تعارض/يوجد تعارض مُفصح)');
+  else if (r.conflictDisclosure === true) errors.push('المراجع أفصح عن تعارض مصالح — لا يحسم؛ بدّل المراجع بسبب موثق قبل/بعد');
+  const by = hgAppealCleanName(r.resolvedBy);
   if (!hgValidPersonName(by)) errors.push('اسم من حسم الطعن الحقيقي (حروف، كلمتان فأكثر)');
   if (by && c.personName && hgSameName(by, c.personName)) errors.push('الشخص لا يحسم طعنه بنفسه');
   if (cur && !cur.reviewer) errors.push('سمِّ مراجعاً مستقلاً أولاً قبل الحسم');
-  // v93-fix2 (H1): only the named independent reviewer may resolve — the
-  // decision maker cannot judge their own appeal, and no random third
-  // person can either. Normalized comparison, so punctuation variants of
-  // the reviewer's name still match and variants of the maker's do not pass.
-  const maker = cur ? (hgStr(cur.decisionMakerName) || hgStr(c.decisionMakerName)) : '';
+  const maker = cur ? (hgAppealCleanName(cur.decisionMakerName) || hgAppealCleanName(c.decisionMakerName)) : '';
   if (cur && cur.reviewer && !maker) errors.push('اسم صاحب القرار غير مسجل — لا حسم حتى يثبت استقلال المراجع عنه');
   if (cur && cur.reviewer && maker && hgSameName(cur.reviewer, maker)) errors.push('المراجع المسجل هو صاحب القرار نفسه — أعد تسمية مراجع مستقل فعلاً قبل الحسم');
   if (cur && cur.reviewer && c.personName && hgSameName(cur.reviewer, c.personName)) errors.push('المراجع المسجل هو الشخص نفسه — أعد تسمية مراجع مستقل فعلاً قبل الحسم');
   if (by && maker && hgSameName(by, maker)) errors.push('صاحب القرار لا يحسم الطعن على قراره بنفسه — الحسم للمراجع المستقل المسمى');
   if (by && cur && cur.reviewer && !hgSameName(by, cur.reviewer)) errors.push('الحاسم يجب أن يكون المراجع المستقل المسمى نفسه (' + hgSafePersonDisplay(cur.reviewer, 'مراجع مسمى — اسمه بصيغة حكم سلبي محجوب') + ') — لا صاحب القرار ولا شخص آخر');
+  if (cur) { const aw = hgAppealAssistedWriters(cur); if (aw.some((w) => (cur.reviewer && hgSameName(w, cur.reviewer)) || (maker && hgSameName(w, maker)) || (by && hgSameName(w, by)))) errors.push('كاتب الشرح المساعَد لا يكون مراجعاً ولا صاحب قرار ولا حاسماً — أعد التسمية بشخص آخر مستقل'); }
+  if (cur && !errors.length) { const cap = hgAppealAppendCheck(cur, 1); if (!cap.ok) errors.push(...cap.errors); }
   if (errors.length) return { ok: false, errors };
-  return { ok: true, appeal: { ...cur, auditTrail: [...(cur.auditTrail || []), { event: 'appeal_resolved', reason: cur.reason, reasonText: cur.reasonText, submittedBy: cur.submittedBy, actor: by, at: new Date().toISOString() }], status: resolution.outcome === 'accepted' ? 'closed-accepted' : 'closed-rejected', resolutionReason: hgStr(resolution.resolutionReason), resolvedBy: by, resolvedAt: new Date().toISOString() } };
+  const lateAfterExtension = chain.resolveDeadlineMs !== null && Date.parse(at) > chain.resolveDeadlineMs && chain.escalatedEvents.length >= 1;
+  const auditTrail = [...(cur.auditTrail || []), { event: 'appeal_resolved', reason: cur.reason, reasonText: cur.reasonText, submittedBy: cur.submittedBy, actor: by, at, outcome: r.outcome, resolutionCategory: r.resolutionCategory, resolutionReason, remedy: r.outcome === 'accepted' ? r.remedy : '', conflictDisclosure: false, snapshotFingerprint: cur.snapshot ? cur.snapshot.fingerprint : '' }];
+  return { ok: true, lateAfterExtension, appeal: { ...cur, auditTrail, status: r.outcome === 'accepted' ? 'closed-accepted' : 'closed-rejected', resolutionCategory: r.resolutionCategory, resolutionReason, remedy: r.outcome === 'accepted' ? r.remedy : '', conflictDisclosure: false, resolvedBy: by, resolvedAt: at }, label: (r.outcome === 'accepted' ? 'حُسمت المراجعة لصالح سببها — الأثر المنفذ: ' + ((HG_APPEAL_REMEDIES.find((x) => x.key === r.remedy) || {}).label || '') + '، بلا رفع يدوي للدرجة ولا قرار نهائي جديد من هذا القياس نفسه.' : 'حُسمت المراجعة بعدم ثبوت سببها بفئة وسبب مكتوب — أثر مرحلة التقييم كما أُشعر به الشخص، ويصله فئة الحسم وأثره وسبب إجرائي مختصر محايد.') + (lateAfterExtension ? ' تنبيه: الحسم متأخر بعد التمديد الواحد وموسوم كذلك.' : '') };
 }
 // ميزان الشغل والإشراف للفريق: عبء وتغطية من آخر قياس، بلا ترتيب أشخاص.
 function hgTeamBalance(heat, axesDef, englishRequired) {
@@ -6276,6 +7806,10 @@ function hgDecisionGate(plan, decision) {
   const isFinalOrExpansion = HG_FINAL_NEGATIVE_DECISIONS.includes(v) || HG_EXPANSION_DECISIONS.includes(v);
   if (!isFinalOrExpansion) return { ok: false, errors: ['قرار خارج القائمة المعتمدة'] };
   if (!plan || typeof plan !== 'object') return { ok: false, errors: ['لا خطة ضمانات محسوبة — لا حسم نهائي ولا توسيع'] };
+  if (plan.appealRemedyBlock) return { ok: false, errors: [(plan.appealRemedyLabel || 'حُسمت المراجعة لصالح سببها وأثرها المنفذ يوقف أي قرار نهائي جديد من هذا القياس نفسه') + '؛ المتاح انتظار/إعادة قياس'] };
+  if (plan.appealRequested && HG_FINAL_NEGATIVE_DECISIONS.includes(v)) return { ok: false, errors: ['طلب مراجعة محفوظ الحق ناقص الشرح — لا قرار سلبي نهائي جديد حتى الاستكمال/المساعدة/إغلاق النقص الصريح؛ القرار الإيجابي والانتظار متاحان'] };
+  if (plan.appealOpen && HG_FINAL_NEGATIVE_DECISIONS.includes(v)) return { ok: false, errors: ['طعن مفتوح يجمّد القرار السلبي النهائي حتى الحسم'] };
+  if (plan.reviewWindowOpen && HG_FINAL_NEGATIVE_DECISIONS.includes(v)) return { ok: false, errors: ['نافذة مراجعة إجراء القياس مفتوحة بعد إشعار موثق — لا قرار سلبي نهائي قبل انقضاء النافذة أو حسم مراجعة'] };
   if (plan.status === 'plan_recommended') return { ok: true, errors: [] };
   const why = {
     blocked_hard_constraint: 'الخطة موقوفة بقيد صلب (ميثاق/مسار طعن أو قيد آخر) — لا حسم نهائي ولا توسيع حتى يغلق القيد وقياس جديد بإقرار',
@@ -6475,7 +8009,7 @@ const hgQueueFingerprint = (kind, r, axesDef) => {
     'fingerprint=' + tag(rec.fingerprint),
     'plan=' + fields(rec.humanPlan && typeof rec.humanPlan === 'object' ? rec.humanPlan : {}, ['departmentName', 'vacancyConfirmed', 'supervisorName', 'supervisorQualified', 'supervisorIndependent', 'requiredHours', 'capacityHours', 'backupName', 'backupQualified', 'backupCapacityHours', 'managerName', 'supervisorLoadRatio', 'overlapConfirmed', 'reviewConfirmed', 'critical', 'soleHolderOfCritical', 'separationConflict', 'corruptFlags', 'loadRatio', 'criticalTasks', 'maxCriticalTasks']),
     'planType=' + tag(rec.humanPlan && typeof rec.humanPlan === 'object' ? 'obj' : rec.humanPlan),
-    'appeal=' + fields(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? rec.humanAppeal : {}, ['status', 'reason', 'reviewer', 'decisionMakerName', 'reasonText', 'auditTrail', 'resolutionReason', 'resolvedBy', 'resolvedAt', 'submittedBy', 'corruptStored', 'invalidStored', 'reviewerInvalid', 'decisionMakerInvalid']),
+    'appeal=' + fields(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? rec.humanAppeal : {}, ['status', 'reason', 'reviewer', 'decisionMakerName', 'reasonText', 'auditTrail', 'auditArchive', 'resolutionReason', 'resolvedBy', 'resolvedAt', 'submittedBy', 'submittedByInvalid', 'submittedAt', 'resolveDeadline', 'escalatedAt', 'escalationReason', 'corruptStored', 'invalidStored', 'reviewerInvalid', 'decisionMakerInvalid', 'requestedAt', 'snapshot', 'helpRequested', 'assistedExplanation', 'resolutionCategory', 'remedy', 'conflictDisclosure', 'closedAt', 'closeReason', 'closedBy', 'notificationAck', 'originalSnapshot']),
     'appealType=' + tag(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? 'obj' : rec.humanAppeal),
     'charter=' + fields(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? rec.humanCharterAck : {}, ['ack', 'purpose', 'who', 'appealRouteShown', 'confidentialChannelShown', 'respectfulNotice', 'nextStepCommunicated']),
     'charterType=' + tag(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? 'obj' : rec.humanCharterAck),
@@ -6514,7 +8048,10 @@ function hgManagerReviewQueue(candidateResults, employeeResults, axesDef) {
   (Array.isArray(employeeResults) ? employeeResults : []).filter((h) => h && typeof h === 'object' && !Array.isArray(h) && h.archived !== true).forEach((h) => tally('employee', h, () => hgLightPlanStatus('employee', h, axesDef)));
   const ledger = hgSupervisorLedger(candidateResults, employeeResults);
   const overCapacity = ledger.filter((e) => e.overCapacity).length;
-  return { near, supervision, appeals, verification, blocked, ledger, overCapacity, total: near + supervision + appeals + verification + blocked + overCapacity };
+  // A: incomplete review requests are manager work too, overdue-48h
+  // highlighted separately — a help request missing its category counts.
+  const appealCounts = hgAppealManagerCounts([...(Array.isArray(candidateResults) ? candidateResults : []), ...(Array.isArray(employeeResults) ? employeeResults : [])]);
+  return { near, supervision, appeals, verification, blocked, ledger, overCapacity, incompleteAppeals: appealCounts.incomplete, overdueIncomplete48: appealCounts.overdue48, helpMissingCategory: appealCounts.helpMissingCategory, overdueResolve: appealCounts.overdueResolve, total: near + supervision + appeals + verification + blocked + overCapacity + appealCounts.incomplete };
 }
 // HUMAN_GUARANTEES_END
 
@@ -6931,7 +8468,7 @@ function expDecisionCard(result) {
     : baseTitle;
   return {
     title,
-    work: lines[2].replace('يعمل الآن في: ', '') + ' توصية فرز أولية بحد داخلي غير معاير؛ لا تثبت سنوات خبرة، واعتماد المدير ومقابلة وتحقق مطلوب.',
+    work: lines[2].replace('يعمل الآن في: ', '') + ' توصية فرز أولية بحد داخلي غير معاير؛ لا تثبت سنوات خبرة، واعتماد المدير وتحقق مستندات مطلوب.',
     supervision: lines[3].replace('بإشراف: ', ''),
     notYet: plan.prohibitedTasksAr.join('؛ ') + (verify.length ? ' ونقاط تحقق: ' + verify.join('، ') + '.' : '.'),
     nextStep: plan.nextStepAr,
@@ -10329,11 +11866,11 @@ function expScore(answers,roleKey,profile){
   const decisionLabel=!measurementComplete
     ?'غير مقاس بالكامل — لا قبول ولا رفض من هذه الجلسة: '+incompleteReasons.join('؛ ')+'. أكمل القياس الناقص أولاً، والقرار النهائي للمدير.'
     :baseDecision==='accept'&&needsFitTraining
-    ?'توصية فرز أولية بحد داخلي غير معاير: مناسب بشرط التدريب على قطاع/نظام الشركة، وقياس متابعة بعد التدريب شرط الاعتماد المستقل — اعتماد المدير ومقابلة وتحقق مطلوب'
-    :decision==='accept'?'توصية فرز أولية بحد داخلي غير معاير: يبدو مناسباً مبدئياً للدور المعلن — لا يثبت سنوات خبرة، واعتماد المدير ومقابلة وتحقق مستندات مطلوب'
+    ?'توصية فرز أولية بحد داخلي غير معاير: مناسب بشرط التدريب على قطاع/نظام الشركة، وقياس متابعة بعد التدريب شرط الاعتماد المستقل — اعتماد المدير وتحقق مستندات مطلوب'
+    :decision==='accept'?'توصية فرز أولية بحد داخلي غير معاير: يبدو مناسباً مبدئياً للدور المعلن — لا يثبت سنوات خبرة، واعتماد المدير وتحقق مستندات مطلوب'
     :decision==='conditional'?'توصية فرز أولية بحد داخلي غير معاير: مناسب بشرط التدريب والإشراف فقط، لا بالخبرة المعلنة وحدها، وقياس متابعة بعد تدريب محدد شرط للاعتماد المستقل'
     :decision==='insufficient'?'غير مقاس/غير محسوم — لا قبول ولا رفض من هذه الجلسة؛ أكمل القياس الناقص وأعد القياس، والقرار النهائي للمدير'
-    :'توصية فرز أولية بحد داخلي غير معاير: غير مناسب حالياً للدور المعلن بناءً على هذا القياس وحده — قرار المدير نهائي بعد مقابلة وتحقق';
+    :'توصية فرز أولية بحد داخلي غير معاير: غير مناسب حالياً للدور المعلن بناءً على هذا القياس وحده — قرار المدير بعد تحقق مستندات';
   if(!insufficient&&!unresolvedTimeout&&gapSteps>=2) flags.push(gapLabel);
   return {overall,experienceScore,measured:overall!==null&&!unresolvedTimeout,resolvedCount,minResolved,coreResolved:coreAnswers.length,coreCorrect,corePlanned:coreTotal,coreTimeouts,unresolvedTimeout,subCounts,verifyDetailed,minCore,fitScore,corePct:insufficient?null:corePct,sectorPct,criteriaPct,criteriaByItem,aiPct,aiCorrect:aiAnswers.filter(x=>x.correct).length,aiTotal:aiAnswers.length,aiByClaim,weights:fingerprint.weights,fingerprint,depth,depthA,depthB,consistency,practical,realism,scenario,flags,verify:[...new Set(verify)],verdict,timeouts:allAnswers.filter(x=>x.bucket!=='doc'&&x.timedOut).length,avgTime:resolvedCount?Math.round(resolved.filter(x=>x.bucket!=='doc').reduce((sum,x)=>sum+(x.timeUsed||0),0)/resolvedCount):0,docTask:doc,claimEvidence,incompleteReasons,measurementComplete,fitUnmeasuredReason:fitScore===null?(insufficient?'أدلة النواة غير كافية فلا ملاءمة شركة من هذه الجلسة':(allAnswers.filter(x=>(x.bucket==='sector'||x.bucket==='criteria')&&x.timedOut).length?'انتهى الوقت دون إجابة في أسئلة القطاع/المعايير فبقيت الملاءمة غير محسومة — لا ضعف':'لا إجابات محسومة كافية في أسئلة القطاع/المعايير في هذه الجلسة')):null,docUnmeasuredReason:!doc?'لا مهمة مستندات في هذه الجلسة':doc.pct===null?'حُسم '+doc.resolved+' من أصل '+doc.planned+' فروق وبقي '+doc.timeouts+' غير محسوم (انتهى الوقت) — لا درجة حتى تكتمل':null,aiTimeouts:allAnswers.filter(x=>x.bucket==='ai'&&x.timedOut).length,aiPlanned:allAnswers.filter(x=>x.bucket==='ai').length,bandPct,bandCount,bandCorrect,bandTimeouts,estimated,estimatedLabel,claimed,claimedLabel:exp.label,expectedOverall,expectedBand:exp.band,expectedDepth:exp.depth,meetsClaimed,gapSteps,gapLabel,decision,decisionLabel,companyFit};
 }
@@ -10756,7 +12293,7 @@ function buildManagerReport(result) {
   lines.push('');
   lines.push('توصية الفرز التشخيصي: ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || ''));
   if (result.gapLabel) lines.push(result.gapLabel);
-  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 10 حالات فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج مقابلة وتحققاً بشرياً ومستندات قبل أي اعتماد نهائي.');
+  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 10 حالات فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج تحقق مستندات وقرار مدير قبل أي اعتماد نهائي.');
   return lines.join('\n');
 }
 const EXPORT_SECRET_KEY = /code|pin|secret|password|passwd|api[-_]?key|authorization|auth|token|invite|join|session|credential|otp|dev/i;
@@ -11034,7 +12571,7 @@ async function shareReportPdf(html, title, fallbackText) {
 // Exit is recorded as an exit (not a cheating accusation): calls/crashes happen,
 // so the manager can void it by allowing a retest; the exited record stays for audit.
 const MANAGER_DECISION_LABEL = v => ({'قبول نهائي':'مناسب نهائياً','قبول مشروط':'مناسب بشرط التدريب','رفض نهائي':'غير مناسب نهائياً'}[v] || v);
-const TEST_LOCK_WARNING = ' تنبيه قبل البدء — قفل التقييم: أول ما تبدأ مش هتقدر تخرج ولا تتنقل لحد ما تخلص. لو خرجت من التطبيق أو بدّلت لتطبيق تاني أو قفلت الصفحة قبل الانتهاء، ستُسجل المحاولة منتهية بالخروج. إعادة التقييم بعدها باعتماد مسؤول التوظيف فقط. اقفل الإشعارات والمكالمات قبل ما تبدأ.';
+const TEST_LOCK_WARNING = 'قبل البدء بهدوء: الاختبار مقفل حتى الانتهاء، ولكل سؤال وقت محدد يظهر على الشاشة وعدد الأسئلة معلوم قبل البدء. أغلق الإشعارات والمكالمات. عند عطل أو طارئ أخبر المشرف فوراً وسجّل بلاغ حادثة إجرائياً بوقته وواقعته — البلاغ لا يستهلك حق مراجعة إجراء القياس. الخروج أو تبديل التطبيق قبل الانتهاء يُسجل محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.';
 function makeExitedExpResult(o){
   const answers=o.answers||[];
   const roleName=(EXP_ROLES.find(r=>r.key===o.role)||{}).name||o.role;
@@ -11052,7 +12589,7 @@ function makeExitedExpResult(o){
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا مقارنة بالخبرة المعلنة من هذه المحاولة.',
     fitUnmeasuredReason:'المحاولة انتهت بالخروج قبل الانتهاء',docUnmeasuredReason:'المحاولة انتهت بالخروج قبل الانتهاء',
     flags:['خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/'+exitInfo.total+' — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'],
-    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
+    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null,completedAt:exitInfo.at,incidentReports:o.incidentReports||[],reviewPhase:hgPhaseInitial('candidate',exitInfo.at,{id:'',candidateName:o.candidateName||'',completedAt:exitInfo.at})};
 }
 function makeExitedReadyResult(o){
   const answers=o.answers||[];
@@ -11060,7 +12597,7 @@ function makeExitedReadyResult(o){
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString()};
   return {track:'employee',humanCharterAck:hgSanitizeCharter(o.humanCharterAck, { purpose: 'team', who: 'employee' }),id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
-    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
+    exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null,incidentReports:o.incidentReports||[],reviewPhase:hgPhaseInitial('employee',exitInfo.at,{id:'',employeeName:o.employeeName||'',completedAt:exitInfo.at})};
 }
 
 // ---- استخراج نص عربي سليم من السيرة: تطبيع RTL وحروف العرض وترتيب bidi ----
@@ -11548,8 +13085,12 @@ function AppInner() {
   const [hgDraft, setHgDraft] = useState(null); // v93 human-plan form draft {key, values}
   const [hgOverrideDraft, setHgOverrideDraft] = useState(null);
   const [hgAppealDraft, setHgAppealDraft] = useState(null);
+  const [hgIncidentDraft, setHgIncidentDraft] = useState(null);
   const [hgMsg, setHgMsg] = useState(null);
-  const [hgCharterAck, setHgCharterAck] = useState({ candidate: false, employee: false }); // v93-fix charter gate before measurement
+  const [hgReturnCode, setHgReturnCode] = useState(''); // candidate return by receipt code (neutral card only)
+  const [hgReturnId, setHgReturnId] = useState(null);
+  const [hgReturnMsg, setHgReturnMsg] = useState('');
+  const [hgCharterAck, setHgCharterAck] = useState({ candidate: null, employee: null }); // per-person ack {name, at, noticeVersion}; resets between candidates/employees
   // سجل معايرة المدير (v67): تقييم مستقل قبل الاختبار ثم درجة البرنامج بعده — للمدير فقط برقمه السري.
   const [calibRegister, setCalibRegister] = useState([]);
   const [calibForm, setCalibForm] = useState({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' });
@@ -12807,7 +14348,7 @@ function AppInner() {
     }
   };
   const startReady = () => {
-    if (!hgCharterAck.employee) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس الموظف قبل قراءة ميثاق الغرض والإقرار به في أعلى الشاشة — الإقرار يُحفظ مع الجلسة والسجل.'); return; }
+    if (!hgCharterAck.employee || !hgSameName(hgCharterAck.employee.name, readyEmployeeName.trim())) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس الموظف قبل إقرار هذا الموظف باسمه في أعلى الشاشة — الإقرار يصفّر بين الأشخاص ويُحفظ بوقته ونسخة نصه.'); return; }
     if (serverRole === 'candidate') { Alert.alert('للموظفين الحاليين فقط', 'قياس كفاءة الموظفين غير متاح للمرشحين الجدد — مسارك هو اختبار التوظيف من رابط الشركة، ونتيجته عند المدير.'); return; }
     const employeeName = readyEmployeeName.trim();
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
@@ -12816,10 +14357,10 @@ function AppInner() {
     const blockedExit = latestByDate(readyHistory, h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
-    const humanCharterAck = { ack: true, purpose: 'team', who: 'employee', at: new Date().toISOString(), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    const humanCharterAck = { ack: true, purpose: 'team', who: 'employee', name: hgCharterAck.employee.name, at: hgCharterAck.employee.at, noticeVersion: hgCharterAck.employee.noticeVersion, reviewWindowDays: hgCharterAck.employee.reviewWindowDays, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
     const firstMeasurement = !readyHistory.some((h) => h && h.measured && normalizePersonName(h.employeeName) === normalizePersonName(employeeName));
     confirmTestLock(() => {
-      setHgCharterAck((p) => ({ ...p, employee: false }));
+      setHgCharterAck((p) => ({ ...p, employee: null }));
       if (handoverKind) lockHandover('employee'); else setCandidateCvMode(false);
       const englishRequired = englishRequiredEffective(companyProfile); // default off: english axis not asked, not scored
       const englishRequirementNote = englishRequired ? (companyProfile.englishRequirementNote || '') : ''; // v82 reason snapshot saved with the result
@@ -12843,7 +14384,7 @@ function AppInner() {
   const failReadyExit = (reason) => {
     if (!readyTest || readyTest.done || testExitLock.current) return;
     testExitLock.current = 'ready:' + Date.now();
-    const result = makeExitedReadyResult({ humanCharterAck: readyTest.humanCharterAck, employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, total: readyTest.order ? readyTest.order.length : 30, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '', reason });
+    const result = makeExitedReadyResult({ humanCharterAck: readyTest.humanCharterAck, employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, total: readyTest.order ? readyTest.order.length : 30, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '', incidentReports: readyTest.incidentReports || [], reason });
     const hist = readyHistory.concat([result]).slice(-100);
     setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
     recordTeamResult(result);
@@ -12874,6 +14415,7 @@ function AppInner() {
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !x.timedOut && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
       const result = { track: 'employee', humanCharterAck: hgSanitizeCharter(readyTest.humanCharterAck, { purpose: 'team', who: 'employee' }), firstMeasurement: readyTest.firstMeasurement === true, measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
+      result.reviewPhase = hgPhaseInitial('employee', result.completedAt, result); result.incidentReports = readyTest.incidentReports || [];
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
@@ -13017,16 +14559,24 @@ function AppInner() {
       const rec = expHistory.find((h, i) => candidateIdOf(h, i) === id) || (expTest && expTest.result && candidateIdOf(expTest.result, -1) === id ? expTest.result : null);
       if (rec && !candidateMeasurementComplete(rec)) { Alert.alert('قياس ناقص — لا قرار نهائي', 'القياس المطلوب غير مكتمل (' + (hgJoin(rec.incompleteReasons) || 'غير مقاس/غير محسوم') + ')، فلا يُحفظ قرار نهائي. المتاح الآن: انتظار وإكمال القياس.'); return; }
     }
-    const next = expHistory.map((h, i) => candidateIdOf(h, i) === id ? { ...h, id, ...patch } : h);
-    saveExpHistory(next);
-    if (expTest && expTest.result && candidateIdOf(expTest.result, -1) === id) setExpTest({ ...expTest, result: { ...expTest.result, id, ...patch } });
+    let matched = false;
+    const next = expHistory.map((h, i) => { if (candidateIdOf(h, i) === id) { matched = true; return { ...h, id, ...patch }; } return h; });
+    if (matched) saveExpHistory(next);
+    if (expTest && expTest.result && candidateIdOf(expTest.result, -1) === id) { matched = true; setExpTest({ ...expTest, result: { ...expTest.result, id, ...patch } }); }
+    return matched;
   };
   const employeeResultIdOfEarly = (h, i) => (h && h.id) || ('legacy-emp-' + i);
+  // QA: legacy no-id employee results resolve by real history index /
+  // unique name+date — employeeResultIdOf(result,-1) never matched the
+  // historical record and saves silently did nothing.
+  const resolveEmployeeResultId = (result) => hgEmployeeLegacyId(readyHistory, result);
   const updateEmployeeResult = (id, patch) => {
-    if (patch && patch.employeeManagerDecision !== undefined && !decisionAllowed('employee', patch.employeeManagerDecision)) { Alert.alert('قرار غير صالح للموظفين', 'قرارات التوظيف (قبول/رفض) لا تُحفظ على موظف حالي — اختر قرار تطوير/إشراف/إعادة قياس.'); return; }
-    const next = readyHistory.map((h, i) => employeeResultIdOfEarly(h, i) === id ? { ...h, track: 'employee', ...patch } : h);
-    setReadyHistory(next); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(next));
-    if (readyTest && readyTest.result && employeeResultIdOfEarly(readyTest.result, -1) === id) setReadyTest({ ...readyTest, result: { ...readyTest.result, track: 'employee', ...patch } });
+    if (patch && patch.employeeManagerDecision !== undefined && !decisionAllowed('employee', patch.employeeManagerDecision)) { Alert.alert('قرار غير صالح للموظفين', 'قرارات التوظيف (قبول/رفض) لا تُحفظ على موظف حالي — اختر قرار تطوير/إشراف/إعادة قياس.'); return false; }
+    const applied = hgApplyEmployeePatch(readyHistory, id, patch);
+    let matched = applied.ok;
+    if (matched) { setReadyHistory(applied.next); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(applied.next)); }
+    if (readyTest && readyTest.result && ((readyTest.result.id && readyTest.result.id === id) || (matched && hgEmployeeLegacyId(readyHistory, readyTest.result) === id))) { matched = true; setReadyTest({ ...readyTest, result: { ...readyTest.result, track: 'employee', ...patch } }); }
+    return matched;
   };
   const deleteCandidate = (id) => requireManagerPin(() => { const rec=expHistory.find((h,i)=>candidateIdOf(h,i)===id); if(rec&&rec.exited){ updateCandidate(id,{archived:true}); Alert.alert('سجل خروج','سجل الخروج ما بيتمسحش للمراجعة — اتأرشف بس.'); return; }
     const doDelete = () => { saveExpHistory(expHistory.filter((h, i) => candidateIdOf(h, i) !== id)); setCompareIds(compareIds.filter(x => x !== id)); if (selectedCandidateId === id) { setSelectedCandidateId(null); setTab('people'); } };
@@ -13047,21 +14597,21 @@ function AppInner() {
     }
     setCompareIds(compareIds.concat([id]));
   };
-  const resetCandidateForm = () => { setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole(''); setExpProfile({ country: '', years: '', size: '', erp: '', team: '', criteriaSystems: null, criteriaTopics: [], docTask: false }); setManagerNoteDraft(''); setManagerReportDraft(null); setSelectedCandidateId(null); setCompareIds([]); };
+  const resetCandidateForm = () => { setHgCharterAck((p) => ({ ...p, candidate: null })); setAiName(''); setCandidateName(''); setAiCv(''); setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFileMsg(''); setAiFlags(null); setAiQuestions(null); setAiSource(''); setCandidateCvMode(false); setExpTest(null); setExpRole(''); setExpProfile({ country: '', years: '', size: '', erp: '', team: '', criteriaSystems: null, criteriaTopics: [], docTask: false }); setManagerNoteDraft(''); setManagerReportDraft(null); setSelectedCandidateId(null); setCompareIds([]); };
   const expLocked = !!(expTest && !expTest.done);
   const readyLocked = !!(readyTest && !readyTest.done);
   const testLocked = expLocked || readyLocked;
   const requireCompany = (next) => { if (!user) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
-    if (!hgCharterAck.candidate) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس المرشح قبل قراءة ميثاق الغرض والإقرار به — الإقرار يُحفظ مع الجلسة والسجل.'); return; }
-    if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
-    if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
-    if (aiCv.trim().length >= 80 && !(Array.isArray(aiClaims) && aiClaims.length)) { if (isManager && !candidateCvMode) Alert.alert('ادعاءات السيرة غير مربوطة — توقفنا', 'السيرة موجودة لكن لم تُستخرج/تُربط ادعاءاتها بعد. حلل السيرة أولاً وراجع نقاط التحقق، فلن يبدأ اختبار مرشح بسيرة دون أسئلة تحقق ومهمة مستندات مربوطة بادعاءاته.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
+    if (!hgCharterAck.candidate || !hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())) { Alert.alert('قبل الاختبار أولاً', 'لا يبدأ اختبار المرشح قبل قراءة نص مرحلة التقييم والإقرار به باسمه — الإقرار يصفّر بين المرشحين ويُحفظ بوقته ونسخة نصه مع الجلسة والسجل.'); return; }
+    if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.'); return; }
+    if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.'); return; } }
+    if (aiCv.trim().length >= 80 && !(Array.isArray(aiClaims) && aiClaims.length)) { if (isManager && !candidateCvMode) Alert.alert('ادعاءات السيرة غير مربوطة — توقفنا', 'السيرة موجودة لكن لم تُستخرج/تُربط ادعاءاتها بعد. حلل السيرة أولاً وراجع نقاط التحقق، فلن يبدأ اختبار مرشح بسيرة دون أسئلة تحقق ومهمة مستندات مربوطة بادعاءاته.'); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.'); return; }
     const handoverKind = handoverKindFor('candidate'); // v82: manager device locks + PIN prepared even if PIN session closed; candidate mode set only when the test actually starts
     const nm = (candidateName || aiName || '').trim();
     const normName = hgNormName; // v93-fix2: same identity normalization as guards
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
-    if (blockedExit) { if (isManager && !candidateCvMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
+    if (blockedExit) { if (isManager && !candidateCvMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.'); return; }
     confirmTestLock(() => startExpLocked(handoverKind), handoverKind);
   };
   const startExpLocked = (handoverKind) => { if (handoverKind) lockHandover('candidate');
@@ -13078,8 +14628,8 @@ function AppInner() {
     const boundPlan = claimsBound ? bindClaimMcqs(aiClaims, Array.isArray(aiMcqs) ? aiMcqs : []) : { mcqs: [], unmeasured: [] };
     const aiBound = claimsBound && boundPlan.mcqs.length >= 2;
     const profileWithCompany = { ...expProfile, dummyCv: claimsBound && normalizeExtractedText(aiCv || '') === normalizeExtractedText(DUMMY_CV), cvBound: claimsBound, claims: claimsBound ? aiClaims : [], claimSources: claimsBound ? aiClaimSources : {}, claimPlan: { unmeasured: boundPlan.unmeasured }, aiMode: aiBound, aiMcqs: aiBound ? boundPlan.mcqs : [], docTask: claimsBound ? true : !!expProfile.docTask, focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
-    profileWithCompany.humanCharterAck = { ack: true, purpose: 'hiring', who: 'candidate', at: new Date().toISOString(), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
-    setHgCharterAck((p) => ({ ...p, candidate: false }));
+    profileWithCompany.humanCharterAck = { ack: true, purpose: 'hiring', who: 'candidate', name: hgCharterAck.candidate.name, at: hgCharterAck.candidate.at, noticeVersion: hgCharterAck.candidate.noticeVersion, reviewWindowDays: hgCharterAck.candidate.reviewWindowDays, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    setHgCharterAck((p) => ({ ...p, candidate: null }));
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     profileWithCompany.sessionSeed = 'form-' + hgFingerprintCode(profileWithCompany.fingerprint); // deterministic parallel form, never unique per candidate
     const qs = buildExpQuestions(expRole, profileWithCompany).concat(profileWithCompany.docTask ? buildDocTaskQuestions(profileWithCompany.country) : []);
@@ -13096,7 +14646,7 @@ function AppInner() {
   const failExpExit = (reason) => {
     if (!expTest || expTest.done || testExitLock.current) return;
     testExitLock.current = 'exp:' + expTest.startedAt;
-    const result = makeExitedExpResult({ candidateMode: expTest.candidateMode !== false, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, total: expTest.qs.length, reason });
+    const result = makeExitedExpResult({ candidateMode: expTest.candidateMode !== false, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, answers: expTest.answers, idx: expTest.idx, total: expTest.qs.length, incidentReports: expTest.incidentReports || [], reason });
     saveExpHistory(expHistory.concat([result]));
     AsyncStorage.removeItem('mohasabaActiveTest');
     if (handoverRef.current) updateHandover({ done: true, resultId: result.id });
@@ -13446,6 +14996,7 @@ function AppInner() {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
       const result = { track: 'candidate', humanCharterAck: hgSanitizeCharter(expTest.profile && expTest.profile.humanCharterAck, { purpose: 'hiring', who: 'candidate' }), appVersion: APP_VERSION, candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
+      result.completedAt = new Date().toISOString(); result.reviewPhase = hgPhaseInitial('candidate', result.completedAt, result); result.incidentReports = expTest.incidentReports || [];
       saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); if (handoverRef.current) updateHandover({ done: true, resultId: result.id }); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, pickedAt: null, timeLeft: 0, deadlineAt: null });
     } else {
@@ -13669,42 +15220,123 @@ function AppInner() {
   // ---- ضمانات القرار داخل الرحلات (v93): قرار أولاً، تفاصيل عند اللمس، زر أساسي واحد ----
   // v93-fix appeal actions: self-submit (no PIN, no result revealed),
   // manager assigns a truly independent reviewer, manager/reviewer resolves.
+  const hgAppealInFlightRef = useRef({});
   const hgAppealAction = (kind, record, id, draft, msgKey) => {
     const personName = kind === 'candidate' ? record.candidateName : record.employeeName;
-    const save = (patch) => { if (kind === 'candidate') updateCandidate(id, patch); else updateEmployeeResult(id, patch); };
-    const existingAppeal = hgSanitizeAppeal(record.humanAppeal, { personName });
-    if (draft.action === 'self' && existingAppeal && existingAppeal.status === 'open' && !existingAppeal.corruptStored) { setHgMsg({ key: msgKey, ok: false, text: 'طعنك مسجل بالفعل وسببه المكتوب محفوظ — لا إرسال مكرر ولا تبديل للشرح أو المراجع.' }); return; }
-    if (draft.action === 'self') {
-      const v = hgAppealState({ reason: draft.reason, reasonText: draft.reasonText, submittedBy: 'self' });
-      if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
-      const at = new Date().toISOString(); const prior = [...(existingAppeal && Array.isArray(existingAppeal.auditTrail) ? existingAppeal.auditTrail : []), ...(existingAppeal && existingAppeal.status !== 'open' ? [{ event: 'prior_appeal_closed_snapshot', reason: existingAppeal.reason, reasonText: existingAppeal.reasonText, submittedBy: existingAppeal.submittedBy, actor: existingAppeal.resolvedBy || '', at: existingAppeal.resolvedAt || existingAppeal.at || '' }] : [])]; const completing = !!(existingAppeal && existingAppeal.status === 'open' && existingAppeal.corruptStored); save({ humanAppeal: { reason: draft.reason, reasonText: hgStr(draft.reasonText).trim(), auditTrail: [...prior, { event: completing ? 'appeal_reason_completed_by_person' : 'appeal_submitted', reason: draft.reason, reasonText: hgStr(draft.reasonText).trim(), submittedBy: completing ? existingAppeal.submittedBy : 'self', actor: personName, at }], status: 'open', reviewer: completing ? existingAppeal.reviewer : '', decisionMakerName: completing ? existingAppeal.decisionMakerName : '', submittedBy: completing ? existingAppeal.submittedBy : 'self', at: completing && existingAppeal.at ? existingAppeal.at : at } });
-      setHgMsg({ key: msgKey, ok: true, text: v.label });
+    // QA action guard: two fast taps never double-submit/double-resolve.
+    const flightKey = msgKey + ':' + (draft.action || '');
+    const nowMs = Date.now();
+    if (hgAppealInFlightRef.current[flightKey] && nowMs - hgAppealInFlightRef.current[flightKey] < 2000) { setHgMsg({ key: msgKey, ok: false, text: 'الطلب قيد التنفيذ — لا إرسال مكرر بنقرتين سريعتين.' }); return; }
+    hgAppealInFlightRef.current[flightKey] = nowMs;
+    const fail = (text) => setHgMsg({ key: msgKey, ok: false, text });
+    const save = (patch) => {
+      // QA legacy employee id: a save that matches no historical record
+      // is an explicit failure, never a false success message.
+      const resolvedId = kind === 'employee' ? (id || resolveEmployeeResultId(record)) : id;
+      if (!resolvedId) { fail('لم يُحفظ — تعذر مطابقة سجل الموظف التاريخي (بلا معرف)؛ لم يُسجل أي طعن. افتح السجل من قائمة الموظفين وحاول مجدداً.'); return false; }
+      const ok = kind === 'candidate' ? updateCandidate(resolvedId, patch) : updateEmployeeResult(resolvedId, patch);
+      if (!ok) fail('لم يُحفظ — لم يطابق الحفظ أي سجل محفوظ؛ لم يُسجل أي تغيير.');
+      return ok;
+    };
+    const ctx = { personName, record, existing: record.humanAppeal, kind };
+    const done = (v, extraPatch) => { if (save({ humanAppeal: v.appeal, ...(extraPatch || {}) })) setHgMsg({ key: msgKey, ok: true, text: v.label }); };
+    if (draft.action === 'phase-receipt-self') {
+      // Candidate/employee optional in-app self path: ack by receipt code.
+      const v = hgPhaseReceiptState(record, { ...draft, selfAck: true, actor: personName, channel: 'داخل التطبيق' }, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      if (save({ reviewPhase: v.reviewPhase })) setHgMsg({ key: msgKey, ok: true, text: v.label });
+      return;
+    }
+    if (draft.action === 'phase-notify' || draft.action === 'phase-receipt' || draft.action === 'phase-delay') {
+      const v = draft.action === 'phase-notify' ? hgPhaseNotifyState(record, draft, ctx) : draft.action === 'phase-receipt' ? hgPhaseReceiptState(record, draft, ctx) : hgPhaseDelayState(record, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      requireManagerPin(() => { if (save({ reviewPhase: v.reviewPhase })) setHgMsg({ key: msgKey, ok: true, text: v.label }); });
+      return;
+    }
+    if (draft.action === 'incident') {
+      const v = hgIncidentReportState(record, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      if (save({ incidentReports: v.incidentReports })) setHgMsg({ key: msgKey, ok: true, text: v.label });
+      return;
+    }
+    if (draft.action === 'request' || draft.action === 'self' || draft.action === 'register') {
+      const v = hgAppealRequestState({ reason: draft.reason, reasonText: draft.reasonText, helpRequested: draft.helpRequested === true, submittedBy: draft.action === 'register' ? 'manager' : 'self', actor: draft.actor || draft.decisionMakerName, assistedBy: draft.assistedBy, incidentId: draft.incidentId, windowRecoveryReason: draft.windowRecoveryReason, windowRecoveryActor: draft.windowRecoveryActor }, ctx); // E/B1: actor is the actual writer; manager writing for the person is assisted
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      if (draft.action === 'register' && !v.requested && (draft.reviewer || draft.decisionMakerName)) {
+        requireManagerPin(() => {
+          const asg = hgAppealAssignState(v.appeal, draft, ctx);
+          if (!save({ humanAppeal: asg.ok ? asg.appeal : v.appeal })) return;
+          setHgMsg({ key: msgKey, ok: asg.ok, text: asg.ok ? v.label + ' ' + asg.label : v.label + ' لكن تسمية المراجع ناقصة: ' + asg.errors.join('، ') });
+        });
+        return;
+      }
+      if (draft.action === 'register') { requireManagerPin(() => done(v)); return; }
+      done(v);
+      return;
+    }
+    if (draft.action === 'complete') {
+      const v = hgAppealCompleteState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      if (draft.byManager) { requireManagerPin(() => done(v)); return; }
+      done(v);
+      return;
+    }
+    if (draft.action === 'assign') {
+      const v = hgAppealAssignState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail('ناقص: ' + v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
+      return;
+    }
+    if (draft.action === 'assisted') {
+      const v = hgAppealAssistedState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail('ناقص: ' + v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
+      return;
+    }
+    if (draft.action === 'close-incomplete') {
+      const v = hgAppealCloseIncompleteState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
+      return;
+    }
+    if (draft.action === 'escalate') {
+      const v = hgAppealEscalateState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
+      return;
+    }
+    if (draft.action === 'audit-recover') {
+      const v = hgAppealAuditRecoverState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
+      return;
+    }
+    if (draft.action === 'correct-submitted') {
+      const v = hgAppealCorrectSubmittedByState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail(v.errors.join('، ')); return; }
+      requireManagerPin(() => done(v));
       return;
     }
     if (draft.action === 'resolve') {
-      const v = hgAppealResolveState(record.humanAppeal, draft, { personName });
-      if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص لحسم الطعن: ' + v.errors.join('، ') }); return; }
+      const v = hgAppealResolveState(record.humanAppeal, draft, ctx);
+      if (!v.ok) { fail('ناقص لحسم الطعن: ' + v.errors.join('، ')); return; }
       requireManagerPin(() => {
         const patch = { humanAppeal: v.appeal };
         if (v.appeal.status === 'closed-accepted') {
-          if (kind === 'candidate' && MANAGER_DECISION_LABEL(record.managerDecision) === 'غير مناسب نهائياً') { patch.managerDecision = null; patch.retestAllowed = true; }
-          if (kind === 'employee' && record.employeeManagerDecision === 'لا توسيع مسؤوليات حالياً') patch.employeeManagerDecision = null;
+          // C: the accepted remedy is executed for candidate AND employee
+          // in every branch — prior manager decision cleared, equivalent
+          // retest allowed for both, and the gate stops any new final
+          // decision from this same measurement (cancel/correction/retest).
+          if (kind === 'candidate') { patch.managerDecision = null; patch.managerDecisionAt = null; }
+          if (kind === 'employee') { patch.employeeManagerDecision = null; patch.employeeManagerDecisionAt = null; }
+          patch.retestAllowed = v.appeal.remedy === 'equivalent_retest';
+          if (patch.retestAllowed) patch.retestAllowedAt = new Date().toISOString();
+          patch.measurementCancelled = v.appeal.remedy === 'measurement_cancelled';
         }
-        save(patch);
-        setHgMsg({ key: msgKey, ok: true, text: v.appeal.status === 'closed-accepted' ? 'حُسم الطعن بالقبول — القرار السلبي النهائي أُلغي ويلزم قرار جديد/إعادة مكافئة.' : 'حُسم الطعن بالرفض بسبب مكتوب — القرار السابق قائم.' });
+        if (save(patch)) setHgMsg({ key: msgKey, ok: true, text: v.label || (v.appeal.status === 'closed-accepted' ? 'حُسمت المراجعة لصالح سببها — الأثر المنفذ: ' + ((HG_APPEAL_REMEDIES.find((r) => r.key === v.appeal.remedy) || {}).label || '') + '، بلا رفع يدوي للدرجة ولا قرار نهائي جديد من هذا القياس نفسه.' : 'حُسمت المراجعة بعدم ثبوت سببها بفئة وسبب مكتوب — أثر مرحلة التقييم كما أُشعر به الشخص، ويصله فئة الحسم وأثره وسبب إجرائي مختصر محايد.') });
       });
       return;
     }
-    const existing = hgSanitizeAppeal(record.humanAppeal, { personName });
-    const existingValidReason = !!(existing && existing.status === 'open' && !existing.corruptStored && HG_APPEAL_REASONS.some((r) => r.key === existing.reason) && hgAppealReasonTextOk(existing.reasonText));
-    const appealReason = existingValidReason ? existing.reason : (draft.reason || '');
-    const appealReasonText = existingValidReason ? existing.reasonText : hgStr(draft.reasonText).trim();
-    const v = hgAppealState({ reason: appealReason, reasonText: appealReasonText, reviewer: draft.reviewer, decisionMakerName: draft.decisionMakerName }, { personName });
-    if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
-    requireManagerPin(() => {
-      const at = new Date().toISOString(); const priorAudit = [...(existing && Array.isArray(existing.auditTrail) ? existing.auditTrail : []), ...(existing && existing.status !== 'open' ? [{ event: 'prior_appeal_closed_snapshot', reason: existing.reason, reasonText: existing.reasonText, submittedBy: existing.submittedBy, actor: existing.resolvedBy || '', at: existing.resolvedAt || existing.at || '' }] : [])]; save({ humanAppeal: { reason: appealReason, reasonText: appealReasonText, auditTrail: [...priorAudit, { event: existing && existing.status === 'open' ? 'appeal_reason_confirmed_reviewer_assigned' : 'appeal_submitted', reason: appealReason, reasonText: appealReasonText, submittedBy: existing ? existing.submittedBy : 'manager', actor: hgStr(draft.decisionMakerName), at }], status: 'open', reviewer: hgStr(draft.reviewer), decisionMakerName: hgStr(draft.decisionMakerName), submittedBy: existing ? existing.submittedBy : 'manager', at: existing && existing.at ? existing.at : at } });
-      setHgMsg({ key: msgKey, ok: true, text: v.label });
-    });
   };
   // v93-fix: ONE validated decision-save path. Every candidate/employee
   // decision button (profile, result screen, employee report) goes through
@@ -13717,6 +15349,12 @@ function AppInner() {
   const hgDecisionDirection = (chosenRank, recRank, isWait, recIsWait) => isWait ? 'wait' : recIsWait ? (chosenRank === 0 ? 'lower' : 'higher') : chosenRank > recRank ? 'higher' : chosenRank < recRank ? 'lower' : 'agree';
   const hgSaveCandidateDecision = (h, id, v, notify, extraPatch) => {
     const plan = hgCandidatePlan(h);
+    const phaseInfoC = hgPhaseInfo(h);
+    // Re-attack 1: ANY save changing the frozen decision value during
+    // requested/open — including null -> انتظار — is refused; the one
+    // QA exception is a positive decision during an incomplete request.
+    if (plan && (plan.appealRequested || plan.appealOpen) && MANAGER_DECISION_LABEL(h.managerDecision || '') !== v && !(plan.appealRequested && !plan.appealOpen && HG_POSITIVE_DECISIONS.includes(v))) { notify('لم يُحفظ القرار — أثناء طلب مراجعة إجراء القياس لا يتغير قرار المدير المجمد في نسخة الطلب (ولو من فارغ إلى انتظار)؛ الأثر القائم هو الانتظار حتى الاستكمال/الحسم، والقرار الإيجابي وحده لا يمنعه الطلب الناقص.', false); return false; }
+    if ((phaseInfoC.windowOpen || phaseInfoC.corrupt) && MANAGER_DECISION_LABEL(h.managerDecision || '') !== v) { notify('لم يُحفظ القرار — نافذة مراجعة إجراء القياس مفتوحة والقرار مجمد عند إصدار الإشعار؛ تغييره يلزم قراراً جديداً وإشعاراً جديداً ونافذة جديدة، ولا قرار سلبي نهائي قبل انقضاء النافذة أو حسم مراجعة.', false); return false; }
     const gate = hgDecisionGate(plan, v); // v93-fix7: plan status/charter/measurement gate before any final/expansion save
     if (!gate.ok) { notify('لم يُحفظ القرار — ' + gate.errors.join('، ') + '. المتاح الآن: انتظار.', false); return false; }
     if (HG_EXPANSION_DECISIONS.includes(v)) { const cap = hgCapacityGate(h, candidateResults, employeeResults, 'candidate'); if (!cap.ok) { notify('لم يُحفظ القرار — ' + cap.errors.join('، '), false); return false; } }
@@ -13724,17 +15362,21 @@ function AppInner() {
     const rank = { 'غير مناسب نهائياً': 0, 'مناسب بشرط التدريب': 1, 'مناسب نهائياً': 2 };
     const direction = hgDecisionDirection(rank[v], rank[rec], v === 'انتظار', rec === 'انتظار');
     const draft = (hgOverrideDraft && hgOverrideDraft.key === 'cand-' + id) ? hgOverrideDraft.values : {};
-    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: h.candidateName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'مناسب نهائياً' || v === 'مناسب بشرط التدريب', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), finalNegative: v === 'غير مناسب نهائياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً' });
+    const waitUntilIso = hgParseUserDateTimeIso(draft.waitUntil, true) || '';
+    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: h.candidateName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'مناسب نهائياً' || v === 'مناسب بشرط التدريب', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), appealRequested: !!(plan && plan.appealRequested), appealRemedyBlock: !!(plan && plan.appealRemedyBlock), reviewWindowOpen: phaseInfoC.windowOpen, finalNegative: v === 'غير مناسب نهائياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً', requiresInternalReason: v === 'غير مناسب نهائياً' && (rec === 'مناسب نهائياً' || rec === 'مناسب بشرط التدريب'), requiresWaitUntil: v === 'انتظار', waitUntil: waitUntilIso });
     if (!check.ok) { notify('لم يُحفظ القرار — ناقص: ' + check.errors.join('، ') + '. أكمل خطة الإشراف/التوثيق أعلاه ثم اختر القرار.', false); return false; }
     const at = new Date().toISOString();
-    const doc = hgSanitizeOverride({ ...draft, direction, decision: v, at, sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً', nearThreshold: !!(plan && plan.nearThreshold.near) }, { personName: h.candidateName, nearThreshold: !!(plan && plan.nearThreshold.near), sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً' });
+    const doc = hgSanitizeOverride({ ...draft, direction, decision: v, at, waitUntil: waitUntilIso, sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً', nearThreshold: !!(plan && plan.nearThreshold.near) }, { personName: h.candidateName, nearThreshold: !!(plan && plan.nearThreshold.near), sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً' });
     const docRequired = direction === 'higher' || direction === 'lower' || !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً';
     if (docRequired && (!doc || doc.invalidStored)) { notify('لم يُحفظ القرار — التوثيق غير صالح أو ناقص (صاحب قرار مختلف عن الشخص، موافق ثانٍ، مدة صحيحة). أكمل التوثيق أعلاه ثم اختر القرار.', false); return false; }
-    requireManagerPin(() => { updateCandidate(id, { managerDecision: v, managerDecisionAt: at, humanOverride: doc && !doc.invalidStored ? doc : null, ...(extraPatch || {}) }); notify('اتحفظ قرارك: ' + v, true); });
+    requireManagerPin(() => { updateCandidate(id, { managerDecision: v, managerDecisionAt: at, waitUntil: v === 'انتظار' ? waitUntilIso : null, humanOverride: doc && !doc.invalidStored ? doc : null, ...(extraPatch || {}) }); notify('اتحفظ قرارك: ' + v, true); });
     return true;
   };
   const hgSaveEmployeeDecision = (result, v, notify) => {
     const plan = hgEmployeePlan(result, READY_AXES);
+    const phaseInfoE = hgPhaseInfo(result);
+    if (plan && (plan.appealRequested || plan.appealOpen) && (result.employeeManagerDecision || '') !== v && !(plan.appealRequested && !plan.appealOpen && HG_POSITIVE_DECISIONS.includes(v))) { notify('لم يُحفظ القرار — أثناء طلب مراجعة إجراء القياس لا يتغير قرار المدير المجمد في نسخة الطلب (ولو من فارغ إلى إعادة قياس)؛ الأثر القائم هو إعادة القياس حتى الاستكمال/الحسم، والقرار الإيجابي وحده لا يمنعه الطلب الناقص.', false); return false; }
+    if ((phaseInfoE.windowOpen || phaseInfoE.corrupt) && (result.employeeManagerDecision || '') !== v) { notify('لم يُحفظ القرار — نافذة مراجعة إجراء القياس مفتوحة والقرار مجمد عند إصدار الإشعار؛ تغييره يلزم إشعاراً جديداً ونافذة جديدة.', false); return false; }
     const gate = hgDecisionGate(plan, v); // v93-fix7: unmeasured/exited/no-charter/verification stops final+expansion
     if (!gate.ok) { notify('لم يُحفظ القرار — ' + gate.errors.join('، ') + '. المتاح الآن: إعادة قياس قبل التوسيع.', false); return false; }
     if (HG_EXPANSION_DECISIONS.includes(v)) { const cap = hgCapacityGate(result, candidateResults, employeeResults, 'employee'); if (!cap.ok) { notify('لم يُحفظ القرار — ' + cap.errors.join('، '), false); return false; } }
@@ -13743,29 +15385,34 @@ function AppInner() {
     const direction = hgDecisionDirection(rank[v], rank[rec], v === 'إعادة قياس قبل التوسيع', rec === 'إعادة قياس قبل التوسيع');
     const key = 'emp-' + (result.id || result.employeeName);
     const draft = (hgOverrideDraft && hgOverrideDraft.key === key) ? hgOverrideDraft.values : {};
-    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: result.employeeName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'اعتماد بإشراف محدد' || v === 'اعتماد خطة التطوير', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), finalNegative: v === 'لا توسيع مسؤوليات حالياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً' });
+    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: result.employeeName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'اعتماد بإشراف محدد' || v === 'اعتماد خطة التطوير', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), appealRequested: !!(plan && plan.appealRequested), appealRemedyBlock: !!(plan && plan.appealRemedyBlock), reviewWindowOpen: phaseInfoE.windowOpen, finalNegative: v === 'لا توسيع مسؤوليات حالياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً', requiresWaitUntil: v === 'إعادة قياس قبل التوسيع', waitUntil: hgParseUserDateTimeIso(draft.waitUntil, true) || '' });
     if (!check.ok) { notify('لم يُحفظ القرار — ناقص: ' + check.errors.join('، ') + '. أكمل خطة الإشراف/التوثيق أعلاه ثم اختر القرار.', false); return false; }
     const at = new Date().toISOString();
     const doc = hgSanitizeOverride({ ...draft, direction, decision: v, at, sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً', nearThreshold: !!(plan && plan.nearThreshold.near) }, { personName: result.employeeName, nearThreshold: !!(plan && plan.nearThreshold.near), sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً' });
     const docRequired = direction === 'higher' || direction === 'lower' || !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً';
     if (docRequired && (!doc || doc.invalidStored)) { notify('لم يُحفظ القرار — التوثيق غير صالح أو ناقص (صاحب قرار مختلف عن الشخص، موافق ثانٍ، مدة صحيحة). أكمل التوثيق أعلاه ثم اختر القرار.', false); return false; }
-    requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { employeeManagerDecision: v, employeeManagerDecisionAt: at, humanOverride: doc && !doc.invalidStored ? doc : null }); notify('اتحفظ قرارك: ' + v, true); });
+    requireManagerPin(() => { const eid = resolveEmployeeResultId(result); const okSave = eid ? updateEmployeeResult(eid, { employeeManagerDecision: v, employeeManagerDecisionAt: at, waitUntil: v === 'إعادة قياس قبل التوسيع' ? (hgParseUserDateTimeIso(draft.waitUntil, true) || null) : null, humanOverride: doc && !doc.invalidStored ? doc : null }) : false; notify(okSave ? 'اتحفظ قرارك: ' + v : 'لم يُحفظ القرار — تعذر مطابقة سجل الموظف التاريخي؛ لا نجاح كاذب.', okSave); });
     return true;
   };
-  const HumanCharterCard = ({ purpose, who }) => (
+  const HumanCharterCard = ({ purpose, who, personName }) => {
+    const ack = hgCharterAck[who];
+    const ackForThisPerson = !!(ack && personName && hgSameName(ack.name, personName));
+    return (
     <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
-      <Text style={styles.cardTitle}>{'ميثاق الغرض — ضمانات القرار'}</Text>
+      <Text style={styles.cardTitle}>{who === 'employee' ? 'ميثاق الغرض — ضمانات القرار' : 'قبل الاختبار — مرحلة تقييم ضمن مراحل الاختيار'}</Text>
+      <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
       <Text style={styles.body}>{'الغرض المعلن: ' + purpose + '. قياس مهام محددة، لا حكم على الإنسان ولا درجة شخصية ولا راتب من درجة.'}</Text>
       <Text style={styles.body}>{who === 'employee'
-        ? 'أول قياس تطويري: لا عقاب ولا ترتيب علني ولا أثر على الراتب من قياس واحد. ترى نتيجتك التطويرية وخطتك أنت فقط، ولك حق تصحيح البيانات والطعن وإعادة مكافئة عبر قناة سرية.'
-        : 'النتيجة توصية فرز في حدود الأدلة والقرار للمدير؛ لا رفض آلي بنقطة. للمرشح حق طلب مراجعة وطعن عند عطل أو بيانات خاطئة أو سؤال غامض، ويُستلم طعنه دون كشف نتيجة.'}</Text>
-      <Text style={styles.meta}>{'المعايير تُقفل قبل رؤية النتيجة، وغير المقاس ليس صفراً، وقريب الحد غير محسوم من جلسة واحدة. ' + HG_NO_GO_NOTE}</Text>
-      <TouchableOpacity style={[styles.chip, hgCharterAck[who] && styles.chipActive, { marginTop: 10, alignSelf: 'flex-start' }]} onPress={() => setHgCharterAck({ ...hgCharterAck, [who]: !hgCharterAck[who] })} accessibilityRole='checkbox' accessibilityState={{ checked: !!hgCharterAck[who] }}>
-        <Text style={[styles.chipTxt, hgCharterAck[who] && styles.chipTxtActive]}>{(hgCharterAck[who] ? '✓ ' : '') + 'قرأت ميثاق الغرض وأقر به قبل بدء القياس'}</Text>
+        ? 'أول قياس تطويري: لا عقاب ولا ترتيب علني ولا أثر على الراتب من قياس واحد. نتيجتك التطويرية خاصة بك وتظهر لك بعد مرحلة إشعار/مشاركة خاصة واستلام موثق، لا فوراً بعد القياس. لك اختيارياً طلب مراجعة إجراء القياس بعد الإشعار الموحد موثق الاستلام بزر داخل التطبيق بمسار ذاتي برمز الإيصال، وبعد الحسم ترى فئة الحسم وأثره وسبباً إجرائياً مختصراً محايداً بلا درجة وبلا اسم مراجع. ' + HG_RETENTION_PROPOSED_AR
+        : HG_CANDIDATE_PRE_TEST_NOTICE_AR}</Text>
+      <Text style={styles.meta}>{'المعايير تُقفل قبل الاختبار، وغير المقاس ليس صفراً، وقريب الحد غير محسوم من جلسة واحدة. نسخة النص: ' + HG_CANDIDATE_NOTICE_VERSION + ' • نافذة المراجعة المقفلة قبل الاختبار: ' + HG_REVIEW_WINDOW_DAYS + ' أيام تقويمية من الاستلام الموثق، موحدة للجميع.'}</Text>
+      <TouchableOpacity style={[styles.chip, ackForThisPerson && styles.chipActive, { marginTop: 10, alignSelf: 'flex-start' }]} onPress={() => setHgCharterAck({ ...hgCharterAck, [who]: ackForThisPerson ? null : { name: (personName || '').trim(), at: new Date().toISOString(), noticeVersion: HG_CANDIDATE_NOTICE_VERSION, reviewWindowDays: HG_REVIEW_WINDOW_DAYS } })} accessibilityRole='checkbox' accessibilityState={{ checked: ackForThisPerson }}>
+        <Text style={[styles.chipTxt, ackForThisPerson && styles.chipTxtActive]}>{(ackForThisPerson ? '✓ ' : '') + 'قرأت النص أعلاه وأقر به باسمي قبل بدء القياس' + (ackForThisPerson ? ' — ' + ack.name + ' • ' + hgAppealLocalTime(ack.at) : '')}</Text>
       </TouchableOpacity>
-      {!hgCharterAck[who] && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'لا يبدأ القياس قبل هذا الإقرار — يُحفظ مع الجلسة والسجل.'}</Text>}
+      {!ackForThisPerson && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'لا يبدأ القياس قبل إقرار هذا الشخص باسمه — الإقرار يصفّر بين الأشخاص ويُحفظ بوقته ونسخة نصه مع الجلسة والسجل.'}</Text>}
     </View>
-  );
+    );
+  };
   const HumanPlanCard = ({ plan, kind, recordKey, onSave }) => {
     if (!plan) return null;
     const draft = (hgDraft && hgDraft.key === recordKey) ? hgDraft.values : (plan.planInput || {});
@@ -13828,86 +15475,309 @@ function AppInner() {
       </View>
     );
   };
+  const IncidentReportBox = ({ recordKey, onSave, supervisor }) => {
+    const draft = (hgIncidentDraft && hgIncidentDraft.key === recordKey) ? hgIncidentDraft.values : {};
+    const set = (patch) => setHgIncidentDraft({ key: recordKey, values: { ...draft, ...patch } });
+    if (!draft.open) return (
+      <TouchableOpacity style={[styles.btnGhost, { marginTop: 10 }]} onPress={() => set({ open: true })} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{supervisor ? 'بلاغ حادثة إجرائي عند المشرف — وقت وواقعة فقط' : 'بلاغ حادثة إجرائي — عطل أو ظرف أثناء القياس'}</Text></TouchableOpacity>
+    );
+    return (
+      <View style={{ marginTop: 10 }}>
+        <Text style={styles.meta}>{'بلاغ الحادثة يوثق الوقت والواقعة فقط، ولا يجمّد قراراً ولا يمنعه ولا يستهلك حق مراجعة إجراء القياس؛ يتحول لمراجعة بعد الإشعار دون إعادة شرح.'}</Text>
+        <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'ماذا حدث ومتى؟ مثال: انقطع الاتصال عند السؤال 10 الساعة كذا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.fact || ''} onChangeText={(t) => set({ fact: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المبلّغ/المشرف الحقيقي (إلزامي — كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reporter || ''} onChangeText={(t) => set({ reporter: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'وقت وقوع الحادثة YYYY-MM-DD HH:mm (لا مستقبلي ولا قبل القياس بأكثر من 48 ساعة — فارغ يعني وقت التسجيل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.occurredAt || ''} onChangeText={(t) => set({ occurredAt: t, occurredAtError: '' })} />
+        {!!draft.occurredAtError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.occurredAtError}</Text>}
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const parsed = hgParseUserDateTimeIso(draft.occurredAt); if (parsed === null) { set({ occurredAtError: 'وقت وقوع الحادثة غير صالح — اكتبه YYYY-MM-DD HH:mm بتاريخ حقيقي، ولم يُسجل بلاغ.' }); return; } onSave({ action: 'incident', fact: draft.fact, reporter: draft.reporter, occurredAt: parsed }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل بلاغ الحادثة'}</Text></TouchableOpacity>
+      </View>
+    );
+  };
+  // Unified neutral receipt: same for every candidate/employee, no
+  // result, no reason, no appeal button, no manager button, no big
+  // green check — receipt number, notification deadline, channel only.
+  const NeutralReceiptCard = ({ record, kind, onIncident, onReceipt, onAppeal, hideReceiptCode }) => {
+    const info = hgPhaseInfo(record);
+    const storedPhase = record && record.reviewPhase && typeof record.reviewPhase === 'object' ? record.reviewPhase : null;
+    const showReceiptCode = !hideReceiptCode && !(storedPhase && (hgAppealCleanText(storedPhase.notifiedAt) || hgAppealCleanText(storedPhase.receiptAt))); // once at completion; hidden after notification incl. corrupt-after-notify and on return-by-code
+    const selfKey = 'self-receipt-' + (record && (record.id || record.candidateName || record.employeeName));
+    const draft = (hgAppealDraft && hgAppealDraft.key === selfKey) ? hgAppealDraft.values : {};
+    const set = (patch) => setHgAppealDraft({ key: selfKey, values: { ...draft, ...patch } });
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: '#6b7280' }]}>
+        <Text style={[styles.meta, { textAlign: 'center', color: '#b45309', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
+        <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم الاستلام — شكراً لوقتك'}</Text>
+        <Text style={[styles.body, { textAlign: 'center' }]}>{kind === 'employee' ? HG_EMPLOYEE_RECEIPT_AR : HG_CANDIDATE_RECEIPT_AR}</Text>
+        {!!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center', fontWeight: '900' }]}>{'رقم الإيصال (يظهر مرة واحدة الآن — احتفظ به): ' + info.receiptNumber}</Text>}
+        {!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center' }]}>{'رمز الإيصال سر إقرارك — لا يظهر هنا بعد الإشعار ولا لأي دور مديري؛ اكتبه من إيصال الإتمام الذي احتفظت به.'}</Text>}
+        <Text style={[styles.meta, { textAlign: 'center' }]}>{'موعد الإشعار الموحد: خلال 3 أيام عمل وبحد أقصى 5 أيام عمل' + (info.notificationMaxAt ? ' (' + hgAppealDeadlineText('الحد الأقصى', info.notificationMaxAt) + ')' : '') + ' — عبر ' + info.notificationChannel + '. إشعار موحد الشكل والزر للجميع، ولا تختلف الخطوة التالية إلا بعد قرار الشركة وبإشعار لاحق.'}</Text>
+        {!!info.corrupt && <Text style={[styles.meta, { textAlign: 'center', color: '#b91c1c', fontWeight: '900' }]}>{'مرحلة الإشعار مجمدة موسومة لخلل توثيق — لا زر مراجعة حتى إعادة إشعار موثقة؛ بلاغ الحادثة متاح ولا يستهلك حقك.'}</Text>}
+        {!!(info.notified && !info.receipted && onReceipt) && (
+          <View style={{ marginTop: 10 }}>
+            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{HG_NOTIFICATION_UNIFIED_AR}</Text>
+            <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رمز الإيصال كما وصلك'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.receiptCode || ''} onChangeText={(t) => set({ receiptCode: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onReceipt({ action: 'phase-receipt-self', receiptCode: (draft.receiptCode || '').trim() })} accessibilityRole='button'><Text style={styles.btnTxt}>{'أقر باستلام الإشعار الموحد برمز الإيصال'}</Text></TouchableOpacity>
+            <Text style={[styles.meta, { textAlign: 'center' }]}>{'إقرارك الاختياري داخل التطبيق يفتح نافذة مراجعة إجراء القياس 7 أيام ويظهر زرها الاختياري هنا — لا في تفاصيل المدير فقط.'}</Text>
+          </View>
+        )}
+        {!!(info.receipted && onAppeal) && <HumanAppealCard record={record} kind={kind} selfMode={true} recordKey={selfKey + '-appeal'} onSave={onAppeal} />}
+        {!!onIncident && <IncidentReportBox recordKey={'receipt-' + (record && record.id)} onSave={onIncident} />}
+      </View>
+    );
+  };
   const HumanAppealCard = ({ record, kind, recordKey, onSave, selfMode }) => {
     const appealPersonName = record ? (record.candidateName || record.employeeName || '') : '';
     const appeal = hgSanitizeAppeal(record && record.humanAppeal, { personName: appealPersonName });
-    const appealReviewerOk = hgAppealReviewerOk(appeal, appealPersonName);
     const draft = (hgAppealDraft && hgAppealDraft.key === recordKey) ? hgAppealDraft.values : {};
     const set = (patch) => setHgAppealDraft({ key: recordKey, values: { ...draft, ...patch } });
+    const check = hgAppealTextCheck(draft.reasonText || '');
     const reasonChips = (
       <View>
-        <Text style={[styles.body, { fontWeight: '900' }]}>{'أولاً: اختر سبب الطعن المحدد'}</Text>
+        <Text style={[styles.body, { fontWeight: '900' }]}>{'أولاً: اختر فئة سبب مراجعة إجراء القياس'}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-        {HG_APPEAL_REASONS.map((r) => (
-          <TouchableOpacity key={r.key} style={[styles.chip, draft.reason === r.key && styles.chipActive]} onPress={() => set({ reason: r.key })} accessibilityRole='button'>
-            <Text style={[styles.chipTxt, draft.reason === r.key && styles.chipTxtActive]}>{r.label}</Text>
-          </TouchableOpacity>
-        ))}
+          {HG_APPEAL_REASONS.map((r) => (
+            <TouchableOpacity key={r.key} style={[styles.chip, draft.reason === r.key && styles.chipActive]} onPress={() => set({ reason: r.key })} accessibilityRole='button' accessibilityState={{ selected: draft.reason === r.key }}>
+              <Text style={[styles.chipTxt, draft.reason === r.key && styles.chipTxtActive]}>{(draft.reason === r.key ? '✓ ' : '') + r.label}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
-        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثانياً: اكتب شرح سبب الطعن قبل أي حاجة'}</Text>
-        <Text style={styles.meta}>{'اشرح ما حدث تحديداً ومتى وأثره. لا يُرسل الطعن ولا يتجمد الحكم ولا تبدأ المراجعة بشرح فارغ أو عام جداً.'}</Text>
-        <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline placeholder={'مثال: انقطع الاتصال عند السؤال العاشر ولم تظهر بقية الأسئلة حتى انتهى الوقت'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثانياً: اكتب شرحاً قصيراً محدداً (حتى 600 حرف)'}</Text>
+        <Text style={styles.meta}>{'ماذا حدث ومتى وأثره — رقم سؤال أو وقت يفيد. حد أدنى للشرح فقط، لا حكم على صدقه. الشرح خاص: للمدير والمراجع فقط، لا يظهر في تقارير مشتركة.'}</Text>
+        <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'مثال: انقطع الاتصال عند السؤال 10 ولم تظهر بقية الأسئلة حتى انتهى الوقت'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
+        <Text style={[styles.meta, { color: check.ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{check.length + '/600 حرف — ' + (check.ok ? '✓ الشرح محدد بما يكفي لإرسال المراجعة' : 'ينقص: ' + check.missing.join('؛ '))}</Text>
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثالثاً: أو اطلب مساعدة موثقة لكتابة الشرح'}</Text>
+        <TouchableOpacity style={[styles.chip, draft.helpRequested === true && styles.chipActive, { marginTop: 6, alignSelf: 'flex-start' }]} onPress={() => set({ helpRequested: draft.helpRequested !== true })} accessibilityRole='checkbox' accessibilityState={{ checked: draft.helpRequested === true }}>
+          <Text style={[styles.chipTxt, draft.helpRequested === true && styles.chipTxtActive]}>{(draft.helpRequested === true ? '✓ ' : '') + 'أطلب مساعدة موثقة — يُملى الشرح ويُسجل قبل الحسم'}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+    const managerAudit = !selfMode && appeal && (
+      <View>
+        {!!appeal.reasonText && <Text style={styles.body}>{'سبب الطعن المكتوب (للمدير والمراجع فقط)' + (appeal.assistedExplanation ? ' [شرح مساعَد موثق]' : '') + ': ' + hgMaskNegativeText(record, appeal.reasonText)}</Text>}
+        {!!appeal.originalSnapshot && <Text style={styles.meta}>{'نسخة الأصل قبل الاستكمال محفوظة (حالة: ' + appeal.originalSnapshot.status + (appeal.originalSnapshot.resolvedBy ? '، حسمه: ' + hgSafePersonDisplay(appeal.originalSnapshot.resolvedBy) : '') + (appeal.originalSnapshot.resolutionReason ? '، سبب حسمه: ' + appeal.originalSnapshot.resolutionReason : '') + ') — لا تُستبدل ولا تُمحى.'}</Text>}
+        {Array.isArray(appeal.auditTrail) && appeal.auditTrail.length > 0 && <Text style={styles.meta}>{'سجل التدقيق (داخلي بأسماء مكتوبة، لا هوية خادم بعد): ' + hgAppealAuditLinesAr(appeal)}</Text>}
+        {!!appeal.auditCorrupt && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'سجل التدقيق موسوم فاسداً: ' + (appeal.auditCorruptReasons || []).join('؛ ') + ' — لا حسم/تصعيد/تسمية عليه قبل الاسترداد الصريح المسجل أدناه.'}</Text>}
+        {!!appeal.submittedByInvalid && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'مصدر التقديم فاسد موسوم — صحّحه بسبب مسجل قبل/بعد، لا تبييض.'}</Text>}
+        {!!appeal.submittedByInvalid && (appeal.status === 'requested' || appeal.status === 'open') && (
+          <View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+              {[['self', 'قدّمه الشخص بنفسه'], ['manager', 'سجّله المدير']].map(([k, label]) => (
+                <TouchableOpacity key={k} style={[styles.chip, draft.submittedBy === k && styles.chipActive]} onPress={() => set({ submittedBy: k })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.submittedBy === k && styles.chipTxtActive]}>{(draft.submittedBy === k ? '✓ ' : '') + label}</Text></TouchableOpacity>
+              ))}
+            </View>
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصحيح مصدر التقديم المكتوب غير العام (إلزامي)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.correctionReason || ''} onChangeText={(t) => set({ correctionReason: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصحح المصدر (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.correctionActor || ''} onChangeText={(t) => set({ correctionActor: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => onSave({ ...draft, action: 'correct-submitted', actor: draft.correctionActor })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تصحيح مصدر التقديم بسبب مسجل'}</Text></TouchableOpacity>
+          </View>
+        )}
+        {!!(appeal.auditCorrupt || (Array.isArray(appeal.auditTrail) && appeal.auditTrail.length >= 38)) && (appeal.status === 'requested' || appeal.status === 'open') && (
+          <View>
+            <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'استرداد سجل التدقيق الصريح — أرشفة محفوظة لا حذف ولا إضافة فوق السقف ولا جمود'}</Text>
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يسترد التدقيق (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد التدقيق المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.auditRecoveryReason || ''} onChangeText={(t) => set({ auditRecoveryReason: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'audit-recover', actor: draft.recoveryActor, reasonText: draft.auditRecoveryReason })} accessibilityRole='button'><Text style={styles.btnTxt}>{'استرداد التدقيق صراحة وأرشفته'}</Text></TouchableOpacity>
+          </View>
+        )}
+      </View>
+    );
+    const reviewerForm = (
+      <View>
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'رابعاً: المراجع المستقل وصاحب القرار (للمدير)'}</Text>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الكاتب الفعلي إن سجّلت عن الشخص (فاعل التدقيق هو الكاتب)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.actor || ''} onChangeText={(t) => set({ actor: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في كتابة الشرح عن الشخص (إلزامي عند الكتابة عنه — يُوسم مساعَداً)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
+        {!!appeal && appeal.status === 'open' && !!appeal.reviewer && (
+          <View>
+            <Text style={styles.meta}>{'المراجع الحالي: ' + hgSafePersonDisplay(appeal.reviewer) + ' — تبديله لتعارض/تعذر موثق فقط ويُسجل قبل/بعد.'}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+              {[['reviewer_conflict', 'تعارض مصالح'], ['reviewer_unavailable', 'تعذر المراجع']].map(([k, label]) => (
+                <TouchableOpacity key={k} style={[styles.chip, draft.swapCategory === k && styles.chipActive]} onPress={() => set({ swapCategory: k })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.swapCategory === k && styles.chipTxtActive]}>{(draft.swapCategory === k ? '✓ ' : '') + label}</Text></TouchableOpacity>
+              ))}
+              {[['self', 'قدّمه الشخص بنفسه'], ['manager', 'سجّله المدير']].map(([k, label]) => (
+                <TouchableOpacity key={k} style={[styles.chip, draft.submittedBy === k && styles.chipActive]} onPress={() => set({ submittedBy: k })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.submittedBy === k && styles.chipTxtActive]}>{(draft.submittedBy === k ? '✓ ' : '') + label}</Text></TouchableOpacity>
+              ))}
+            </View>
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تبديل المراجع/تصحيح صاحب القرار أو مصدر التقديم (مكتوب غير عام)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.swapReason || ''} onChangeText={(t) => set({ swapReason: t })} />
+          </View>
+        )}
+      </View>
+    );
+    const closed = appeal && ['closed-accepted', 'closed-rejected', 'closed-incomplete'].includes(appeal.status);
+    const appealNowIso = new Date().toISOString();
+    const incompleteOverdue = !!(appeal && appeal.status === 'requested' && appeal.completeDeadline && Date.now() > Date.parse(appeal.completeDeadline));
+    const appealChain = appeal ? hgAppealChain(appeal, appealPersonName) : null;
+    const escalationUsed = !!(appealChain && appealChain.escalatedEvents.length >= 1);
+    const escalationDue = !!(appealChain && appealChain.resolveDeadlineMs !== null && Date.now() > appealChain.resolveDeadlineMs && !escalationUsed);
+    const phaseInfo = hgPhaseInfo(record, appealNowIso);
+    const retention = hgRetentionInfo(record, appealNowIso);
+    const waitInfo = hgWaitExpiryInfo(record, appealNowIso);
+    const phasePanel = !selfMode && (
+      <View style={{ marginTop: 10, borderWidth: 1.5, borderColor: phaseInfo.notificationOverdue || phaseInfo.reminderDue || waitInfo.expired ? '#b91c1c' : '#6d28d9', borderRadius: 14, padding: 12 }}>
+        <Text style={[styles.body, { fontWeight: '900' }]}>{'مراحل الإشعار ومراجعة إجراء القياس (للمدير فقط)'}</Text>
+        <Text style={styles.meta}>{'المرحلة: ' + phaseInfo.phaseAr + ' • رمز الإيصال سر إقرار الشخص لا يظهر للمدير/المراجع • القناة: ' + phaseInfo.notificationChannel + (phaseInfo.notificationDueAt ? ' • ' + hgAppealDeadlineText('موعد الإشعار المستهدف', phaseInfo.notificationDueAt, appealNowIso) : '') + (phaseInfo.notificationMaxAt ? ' • ' + hgAppealDeadlineText('حد الإشعار الأقصى', phaseInfo.notificationMaxAt, appealNowIso) : '') + (phaseInfo.reviewWindowEndsAt ? ' • ' + hgAppealDeadlineText('نهاية نافذة المراجعة', phaseInfo.reviewWindowEndsAt, appealNowIso) : ' • نافذة المراجعة تبدأ من الاستلام الموثق لا من الإرسال') + '.'}</Text>
+        {!!phaseInfo.corrupt && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'مرحلة إشعار مخزنة فاسدة مجمدة: ' + phaseInfo.corruptReasons.join('؛ ') + ' — حذف لقطة لا يفك التجميد؛ إعادة إشعار موثقة بسبب تصفّر الاستلام والنافذة.'}</Text>}
+        {!!retention.retentionDue && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'تنبيه استحقاق احتفاظ داخلي: بلغ الاحتفاظ المقترح غير المعتمد موعده — مراجعة قانونية قبل أي حذف/تجهيل، ولم يُنفذ حذف.'}</Text>}
+        {!!phaseInfo.notificationOverdue && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'تجاوز حد الإشعار الأقصى (5 أيام عمل) — لا إشعار تأخير بعد الخرق يقننه رجعياً؛ أصدر الإشعار الموحد بتصعيد موثق للخرق (سبب تصعيد + مصعّد مختلف عن المُصدر أدناه) وإلا رُفض الإصدار، ولا قرار سلبي نهائي قبل الإشعار ونافذته.'}</Text>}
+        {!!phaseInfo.reminderDue && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'تذكير داخلي: نافذة مراجعة إجراء القياس تنتهي خلال 48 ساعة ولم يُطلب مراجعة بعد — ذكّر الشخص عبر القناة المسجلة بصيغة محايدة.'}</Text>}
+        {!!waitInfo.expired && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{waitInfo.label}</Text>}
+        <Text style={styles.meta}>{retention.label}</Text>
+        <Text style={styles.meta}>{HG_LEGAL_REVIEW_NOTE}</Text>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصدر الإشعار/يوثق الاستلام/التأخير (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseActor || ''} onChangeText={(t) => set({ phaseActor: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'قناة الإشعار/الاستلام المسجلة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseChannel || ''} onChangeText={(t) => set({ phaseChannel: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مرجع رسالة إقرار استلام الشخص الخارجية (إلزامي لفتح العدّاد — رمز الإيصال سر الشخص لا يكتبه مدير)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseAckRef || ''} onChangeText={(t) => set({ phaseAckRef: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصعيد إصدار متأخر بعد الحد (إلزامي عند تجاوز حد الإشعار/التأخير فقط)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseLateReason || ''} onChangeText={(t) => set({ phaseLateReason: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم مصعّد الإصدار المتأخر (مختلف عن المُصدر والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseLateBy || ''} onChangeText={(t) => set({ phaseLateBy: t })} />
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'phase-notify', actor: draft.phaseActor, channel: draft.phaseChannel, reasonText: draft.phaseReason, lateEscalationReason: draft.phaseLateReason, lateEscalatedBy: draft.phaseLateBy })} accessibilityRole='button'><Text style={styles.btnTxt}>{'إصدار الإشعار الموحد وتجميد النسخة'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => onSave({ ...draft, action: 'phase-receipt', actor: draft.phaseActor, channel: draft.phaseChannel, ackRef: draft.phaseAckRef })} accessibilityRole='button'><Text style={styles.btnTxt}>{'توثيق الاستلام وفتح النافذة'}</Text></TouchableOpacity>
+        </View>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تأخير الإشعار الداخلي/سبب إعادة إشعار بعد تغير قرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseReason || ''} onChangeText={(t) => set({ phaseReason: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موعد الإشعار الجديد عند التأخير YYYY-MM-DD (بعد حد الإشعار الأقصى وضمن سقف +5 أيام عمل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseNewDue || ''} onChangeText={(t) => set({ phaseNewDue: t, phaseNewDueError: '' })} />
+        {!!draft.phaseNewDueError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.phaseNewDueError}</Text>}
+        <TouchableOpacity style={[styles.btnGhost, { marginTop: 8 }]} onPress={() => { const parsedDue = hgParseUserDateTimeIso(draft.phaseNewDue, true); if (parsedDue === null) { set({ phaseNewDueError: 'موعد التأخير غير صالح — اكتبه YYYY-MM-DD بتاريخ حقيقي، ولم يُرسل تأخير.' }); return; } onSave({ ...draft, action: 'phase-delay', actor: draft.phaseActor, reasonText: draft.phaseReason, newDueAt: parsedDue }); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إشعار تأخير محايد واحد قبل خرق الحد — انتظار لا إغلاق، بموعد ضمن سقف +5 أيام عمل'}</Text></TouchableOpacity>
+        {!!(record && Array.isArray(record.incidentReports) && record.incidentReports.length) && <Text style={styles.meta}>{'بلاغات حادثة موثقة: ' + record.incidentReports.map((x) => x.id + ' — ' + hgAppealLocalTime(x.at)).join('؛ ') + ' — تتحول لمراجعة بعد الإشعار دون إعادة شرح ولا استهلاك سابق للحق.'}</Text>}
       </View>
     );
     return (
-      <View style={[styles.card, { borderWidth: 2, borderColor: appeal && appeal.status === 'open' ? '#d97706' : '#6d28d9' }]}>
-        <Text style={styles.cardTitle}>{kind === 'employee' ? 'أمان الموظف — تصحيح وطعن' : 'كرامة المرشح — حق المراجعة والطعن'}</Text>
-        <Text style={styles.body}>{kind === 'employee'
-          ? 'نتيجتك تطويرية أولاً: قوة وخطة 30 يوماً وإعادة قياس، ولا ترتيب علني ولا عقاب من أول قياس. من اطّلع: المدير صاحب القرار فقط على هذا الجهاز.'
-          : 'شكراً لوقتك. الخطوة التالية عند مسؤول التوظيف، ولا درجة أو وسم أو رفض آلي يصلك. عند عطل أو بيانات خاطئة أو سؤال غامض لك حق طلب مراجعة مستقلة.'}</Text>
-        {appeal && appeal.status !== 'open' && <Text style={[styles.body, { fontWeight: '900' }]}>{hgAppealLines(record).join(' ')}</Text>}
-        {!selfMode && appeal && appeal.status !== 'open' && !!appeal.reasonText && <Text style={styles.body}>{'سبب الطعن المكتوب (للمدير والمراجع فقط): ' + hgMaskNegativeText(record, appeal.reasonText)}</Text>}
-        {appeal && appeal.status === 'open' ? (
+      <View style={[styles.card, { borderWidth: incompleteOverdue ? 3 : 2, borderColor: incompleteOverdue ? '#b91c1c' : appeal && appeal.status === 'open' ? '#d97706' : '#6d28d9' }]}>
+        <Text style={styles.cardTitle}>{selfMode ? 'مراجعة إجراء القياس' : 'للمدير/المراجع — مراحل الإشعار ومراجعة إجراء القياس'}</Text>
+        <Text style={styles.body}>{selfMode
+          ? 'يمكنك اختيارياً طلب مراجعة إجراء القياس خلال نافذة الإشعار الموثق، ثم استكمال سبب مصنف وشرح قصير أو مساعدة موثقة خلال 72 ساعة من ضغط الزر.'
+          : 'مخاطبة المدير منفصلة عن الشخص: شرح المراجعة وسجل التدقيق وسبب القرار الداخلي هنا للمدير والمراجع فقط ولا تظهر للمرشح/الموظف على جهازه. السجل داخلي بأسماء مكتوبة — لا هوية خادم بعد، والحد الأدنى للشرح لا يحكم على صدقه.'}</Text>
+        {!!appeal && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{hgAppealLines(record, appealNowIso, selfMode ? 'person' : 'manager').join(' ')}</Text>}
+        {phasePanel}
+        {managerAudit}
+        {closed ? (
+          <Text style={styles.meta}>{selfMode ? hgAppealLines(record, appealNowIso, 'person').join(' ') : 'مراجعة واحدة فقط لكل قرار: لا طلب جديد على نفس القرار في هذا السجل.'}</Text>
+        ) : appeal && (appeal.status === 'requested' || appeal.corruptStored || appeal.invalidStored) ? (
           <View>
-            <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{hgAppealLines(record).join(' ') + ' الحسم: تأييد بسبب مكتوب أو إعادة مكافئة أو تصحيح بيانات.'}</Text>
-            {!selfMode && !!appeal.reasonText && <Text style={styles.body}>{'سبب الطعن المكتوب (للمدير والمراجع فقط): ' + hgMaskNegativeText(record, appeal.reasonText)}</Text>}
-            {!selfMode && Array.isArray(appeal.auditTrail) && appeal.auditTrail.length > 0 && <Text style={styles.meta}>{'سجل التدقيق: ' + appeal.auditTrail.map((e) => e.event + (e.at ? ' @ ' + e.at : '')).join('؛ ')}</Text>}
-            {selfMode && appeal.corruptStored && (
+            <Text style={[styles.body, { fontWeight: '900' }]}>{selfMode ? 'حقك محفوظ. أكمل مرة واحدة قبل انتهاء المهلة:' : 'الطلب ناقص: لا مراجعة موضوعية ولا حجز سعة مراجع ولا قرار نهائي جديد حتى الاستكمال/المساعدة. الاستكمال للشخص، أو بمساعدة موثقة موسومة:'}</Text>
+            {reasonChips}
+            {!selfMode && <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة إن كتبت عنه (إلزامي عند الكتابة عنه — يُوسم الشرح مساعَداً ويحفظ الأصل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />}
+            {!!(appeal.corruptStored || appeal.invalidStored || appeal.chainMissing) && (
               <View>
-                <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'طعنك محفوظ ومجمد، لكن سببه المكتوب ناقص. أكمله أولاً قبل أي مراجعة.'}</Text>
-                {reasonChips}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'self' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'استكمال سبب الطعن المكتوب'}</Text></TouchableOpacity>
+                <Text style={styles.meta}>{'أصل فاسد/بلا سلسلة موثقة: إن غاب وقت طلب موثق أو فاتت مهلته يلزم سبب استرداد وفاعل مسجلان قبل الاستكمال.'}</Text>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
               </View>
             )}
-            {!selfMode && appeal.corruptStored && (
+            <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview({ ...draft, helpRequested: draft.helpRequested === true || appeal.helpRequested === true }, 'complete')}</Text>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: !selfMode })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال الواحد وإرسال المراجعة'}</Text></TouchableOpacity>
+            {!selfMode && appeal.status === 'requested' && (
               <View>
-                <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'قبل المراجعة: صحّح سبب الطعن واكتب شرحه المحدد أولاً.'}</Text>
-                {reasonChips}
-              </View>
-            )}
-            {!selfMode && !appealReviewerOk && (
-              <View>
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'assign' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسمية المراجع المستقل'}</Text></TouchableOpacity>
-              </View>
-            )}
-            {!selfMode && appealReviewerOk && (
-              <View>
-                <Text style={[styles.body, { fontWeight: '900', marginTop: 8 }]}>{'حسم الطعن — للمراجع المستقل المسمى فقط: ' + appeal.reviewer}</Text>
-                <Text style={styles.meta}>{'صاحب القرار لا يحسم الطعن على قراره، ولا يحسمه شخص آخر غير المراجع المسمى. اكتب اسم الحاسم كما هو مسجل للتحقق.'}</Text>
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الحاسم — يجب أن يكون المراجع المستقل المسمى نفسه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolvedBy || ''} onChangeText={(t) => set({ resolvedBy: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب الحسم المكتوب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolutionReason || ''} onChangeText={(t) => set({ resolutionReason: t })} />
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#15803d' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'accepted' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'قبول الطعن'}</Text></TouchableOpacity>
-                  <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'rejected' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'رفض الطعن بسبب'}</Text></TouchableOpacity>
-                </View>
+                <Text style={[styles.body, { fontWeight: '900', marginTop: 12, color: incompleteOverdue ? '#b91c1c' : undefined }]}>{'إغلاق نقص صريح (بعد 72 ساعة فقط، لا تلقائي) — ' + hgAppealDeadlineText('آخر موعد للاستكمال', appeal.completeDeadline, appealNowIso)}</Text>
+                {!incompleteOverdue && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'إغلاق النقص معطل قبل انتهاء المهلة: حق الشخص في الاستكمال قائم حتى الموعد أعلاه، ولا يُغلق عند حد المهلة بالضبط بل بعدها فقط.'}</Text>}
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يغلق لنقص'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.closedBy || ''} onChangeText={(t) => set({ closedBy: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب إغلاق النقص المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.closeReason || ''} onChangeText={(t) => set({ closeReason: t })} />
+                <TouchableOpacity style={[styles.chip, draft.notificationAck === true && styles.chipActive, { marginTop: 8, alignSelf: 'flex-start' }]} onPress={() => set({ notificationAck: draft.notificationAck !== true })} accessibilityRole='checkbox' accessibilityState={{ checked: draft.notificationAck === true }}>
+                  <Text style={[styles.chipTxt, draft.notificationAck === true && styles.chipTxtActive]}>{(draft.notificationAck === true ? '✓ ' : '') + 'إقرار إبلاغ مسجل: أُبلغ الشخص بمهلة الاستكمال وبإغلاق النقص'}</Text>
+                </TouchableOpacity>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من أبلغ الشخص (افتراضياً من يغلق)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.notifiedBy || ''} onChangeText={(t) => set({ notifiedBy: t })} />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: incompleteOverdue ? '#b45309' : '#9ca3af', opacity: incompleteOverdue ? 1 : 0.55 }]} disabled={!incompleteOverdue} onPress={() => onSave({ ...draft, action: 'close-incomplete' })} accessibilityRole='button' accessibilityState={{ disabled: !incompleteOverdue }}><Text style={styles.btnTxt}>{incompleteOverdue ? 'إغلاق نقص صريح مسجل بإقرار إبلاغ' : 'إغلاق النقص معطل — المهلة لم تنتهِ بعد'}</Text></TouchableOpacity>
               </View>
             )}
           </View>
-        ) : selfMode ? (
+        ) : appeal && appeal.status === 'open' ? (
+          selfMode ? (
+            <View>
+              <Text style={styles.body}>{HG_PERSON_APPEAL_NEUTRAL_AR}</Text>
+              {!!(appeal.chainMissing || (appeal.chainReasons && appeal.chainReasons.length)) && (
+                <View>
+                  <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'سلسلة إرسال طعنك غير موثقة في التدقيق — أكّد سببك وشرحك مرة واحدة لبناء سلسلة حقيقية الآن قبل الحسم:'}</Text>
+                  {reasonChips}
+                  <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: false })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تأكيد الطعن وبناء سلسلة الإرسال'}</Text></TouchableOpacity>
+                </View>
+              )}
+            </View>
+          ) : (
+            <View>
+              {!!(appeal.chainMissing || (appeal.chainReasons && appeal.chainReasons.length)) && (
+                <View>
+                  <Text style={[styles.body, { fontWeight: '900' }]}>{'سلسلة إرسال غير موثقة — لا حسم قبل استكمال/تأكيد مسجل (الشخص، أو بمساعدة موثقة موسومة):'}</Text>
+                  {reasonChips}
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل إن غاب وقت طلب موثق'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد/المساعد في الكتابة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || draft.assistedBy || ''} onChangeText={(t) => set({ recoveryActor: t, assistedBy: t })} />
+                  <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: true })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال/التأكيد المسجل وبناء السلسلة'}</Text></TouchableOpacity>
+                </View>
+              )}
+              {reviewerForm}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'assign' })} accessibilityRole='button'><Text style={styles.btnTxt}>{appeal.reviewer ? 'حفظ المراجع/التصحيح المسجل' : 'تسمية المراجع المستقل'}</Text></TouchableOpacity>
+              {!!appeal.helpRequested && !appeal.assistedExplanation && (
+                <View>
+                  <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'تسجيل الشرح المُملَى/المساعَد قبل الحسم — كما قاله الشخص، لا إعادة صياغة من المدير'}</Text>
+                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'شرح الشخص المُملَى حرفياً قدر الإمكان'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedText || ''} onChangeText={(t) => set({ assistedText: t })} />
+                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.assistedText || '').ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{hgAppealTextCheck(draft.assistedText || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.assistedText || '').ok ? '✓ محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.assistedText || '').missing.join('؛ '))}</Text>
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onSave({ ...draft, action: 'assisted', reasonText: draft.assistedText })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل الشرح المساعَد موثقاً'}</Text></TouchableOpacity>
+                </View>
+              )}
+              {!!appeal.reviewer && !appeal.reviewerInvalid && (
+                <View>
+                  <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'حسم الطعن — للمراجع المستقل المسمى فقط: ' + hgSafePersonDisplay(appeal.reviewer)}</Text>
+                  <Text style={styles.meta}>{'اكتب فئة الحسم وسببه غير العام. الحسم لصالح سبب المراجعة أثره إعادة مكافئة أو تصحيح بيانات وإعادة حساب أو إلغاء قياس — لا رفع يدوي للدرجة إطلاقاً. الشخص يرى بعد الحسم فئة الحسم وأثره وسبباً إجرائياً مختصراً محايداً بلا درجة وبلا سبب توظيف وبلا اسمك.'}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    {HG_RESOLUTION_CATEGORIES.map((cat) => (
+                      <TouchableOpacity key={cat.key} style={[styles.chip, draft.resolutionCategory === cat.key && styles.chipActive]} onPress={() => set({ resolutionCategory: cat.key })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.resolutionCategory === cat.key && styles.chipTxtActive]}>{(draft.resolutionCategory === cat.key ? '✓ ' : '') + (cat.outcome === 'accepted' ? 'لصالح سبب المراجعة: ' : 'عدم ثبوت السبب: ') + cat.label}</Text></TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    {HG_APPEAL_REMEDIES.map((r) => (
+                      <TouchableOpacity key={r.key} style={[styles.chip, draft.remedy === r.key && styles.chipActive]} onPress={() => set({ remedy: draft.remedy === r.key ? '' : r.key })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.remedy === r.key && styles.chipTxtActive]}>{(draft.remedy === r.key ? '✓ ' : '') + 'أثر القبول: ' + r.label}</Text></TouchableOpacity>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === false && styles.chipActive]} onPress={() => set({ conflictDisclosure: false })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === false && styles.chipTxtActive]}>{(draft.conflictDisclosure === false ? '✓ ' : '') + 'إقرار المراجع: لا تعارض مصالح'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === true && styles.chipActive]} onPress={() => set({ conflictDisclosure: true })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === true && styles.chipTxtActive]}>{(draft.conflictDisclosure === true ? '✓ ' : '') + 'يوجد تعارض مُفصح — لا أحسم'}</Text></TouchableOpacity>
+                  </View>
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الحاسم — يجب أن يكون المراجع المستقل المسمى نفسه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolvedBy || ''} onChangeText={(t) => set({ resolvedBy: t })} />
+                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'سبب الحسم المكتوب غير العام (ماذا راجعت وماذا وجدت)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolutionReason || ''} onChangeText={(t) => set({ resolutionReason: t })} />
+                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.resolutionReason || '').ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{hgAppealTextCheck(draft.resolutionReason || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.resolutionReason || '').ok ? '✓ سبب محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.resolutionReason || '').missing.join('؛ '))}</Text>
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                    <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#15803d' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'accepted' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'حسم لصالح سبب المراجعة بالأثر المختار'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'rejected', remedy: '' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'حسم بعدم ثبوت السبب بفئة وسبب'}</Text></TouchableOpacity>
+                  </View>
+                </View>
+              )}
+              <View>
+                <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'تصعيد واحد صريح بعد تجاوز مهلة الحسم المعلنة (7 أيام) فقط — لا فك صامت ولا تمديد ثانٍ' + (appeal.resolveDeadline ? ' — ' + hgAppealDeadlineText('مهلة الحسم', appeal.resolveDeadline, appealNowIso) : '')}</Text>
+                {escalationUsed
+                  ? <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'استُخدم التصعيد الواحد بسبب يظهر للشخص: ' + (appeal.escalationReason || '') + ' — ' + hgAppealDeadlineText('الموعد الجديد للحسم', appeal.resolveDeadline, appealNowIso)}</Text>
+                  : !escalationDue && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'التصعيد معطل قبل تجاوز مهلة 7 أيام — احسم في المهلة، والتصعيد الواحد بعد تجاوزها فقط بفاعل ليس الشخص.'}</Text>}
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصعّد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.escalateActor || ''} onChangeText={(t) => set({ escalateActor: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب التصعيد المكتوب غير العام (يظهر للشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.escalateReason || ''} onChangeText={(t) => set({ escalateReason: t })} />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: escalationDue ? '#b45309' : '#9ca3af', opacity: escalationDue ? 1 : 0.55 }]} disabled={!escalationDue} onPress={() => onSave({ ...draft, action: 'escalate', actor: draft.escalateActor, reasonText: draft.escalateReason })} accessibilityRole='button' accessibilityState={{ disabled: !escalationDue }}><Text style={styles.btnTxt}>{escalationUsed ? 'التصعيد الواحد مستخدم — لا تمديد ثانٍ' : escalationDue ? 'تصعيد صريح مسجل وتمديد واحد' : 'التصعيد معطل — مهلة 7 أيام لم تتجاوز بعد'}</Text></TouchableOpacity>
+              </View>
+            </View>
+          )
+        ) : selfMode && !phaseInfo.windowOpen ? (
           <View>
-            <Text style={styles.body}>{'تقديم طعنك بنفسك: سبب الطعن وشرحه المحدد أولاً، ثم إقرار الاستلام — دون كشف أي نتيجة.'}</Text>
-            {reasonChips}
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'self' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تقديم الطعن واستلام إقرار'}</Text></TouchableOpacity>
+            <Text style={styles.body}>{phaseInfo.expired ? 'انتهت نافذة طلب مراجعة إجراء القياس. بلاغ الحادثة الإجرائي ما زال متاحاً لتوثيق واقعة، ولا يستهلك حقاً.' : 'لا زر مراجعة قبل الإشعار الموحد واستلامه الموثق. بلاغ الحادثة الإجرائي متاح لتوثيق عطل أو ظرف، ولا يستهلك حق مراجعة إجراء القياس.'}</Text>
+            <IncidentReportBox recordKey={recordKey + '-incident'} onSave={(d) => onSave(d)} />
           </View>
         ) : (
           <View>
-            <Text style={styles.body}>{'لا تسجيل ولا تجميد ولا مراجعة قبل اختيار سبب الطعن وكتابة شرحه المحدد.'}</Text>
+            <Text style={styles.body}>{selfMode ? 'اضغط طلب مراجعة إجراء القياس فيُحفظ حقك فوراً؛ أكمل سبباً مصنفاً وشرحاً قصيراً أو مساعدة موثقة خلال 72 ساعة. لا مراجعة موضوعية قبل ذلك.' : 'تسجيل طلب مراجعة إجراء القياس بعد إشعار موثق فقط يحفظ حق الشخص؛ التسجيل قبل الإشعار لا يستهلك المراجعة الواحدة ويرفض — بلاغ حادثة بدلاً منه. لا مراجعة موضوعية ولا حجز سعة مراجع قبل فئة وشرح محدد أو مساعدة موثقة.'}</Text>
+            {!!(record && Array.isArray(record.incidentReports) && record.incidentReports.length) && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                {record.incidentReports.map((x) => (
+                  <TouchableOpacity key={x.id} style={[styles.chip, draft.incidentId === x.id && styles.chipActive]} onPress={() => set({ incidentId: draft.incidentId === x.id ? '' : x.id })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.incidentId === x.id && styles.chipTxtActive]}>{(draft.incidentId === x.id ? '✓ ' : '') + 'تحويل بلاغ حادثة ' + hgAppealLocalTime(x.at) + ' دون إعادة شرح'}</Text></TouchableOpacity>
+                ))}
+              </View>
+            )}
+            {!!phaseInfo.expired && (
+              <View>
+                <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'نافذة المراجعة منتهية — الطلب بعدها باسترداد موثق فقط وبحد أقصى 7 أيام تقويمية بعد نهايتها لا بعدها.'}</Text>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد النافذة المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.windowRecoveryReason || ''} onChangeText={(t) => set({ windowRecoveryReason: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل استرداد النافذة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.windowRecoveryActor || ''} onChangeText={(t) => set({ windowRecoveryActor: t })} />
+              </View>
+            )}
+            {!!appeal && appeal.corruptStored && <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'الأصل المخزن فاسد ومجمّد موسوماً — نسخته تُحفظ قبل أي استكمال، ولا يُمحى.'}</Text>}
             {reasonChips}
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'register' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل الطعن وتجميد القرار السلبي النهائي'}</Text></TouchableOpacity>
+            {!selfMode && reviewerForm}
+            <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'request')}</Text>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: selfMode ? 'self' : 'register' })} accessibilityRole='button'><Text style={styles.btnTxt}>{selfMode ? HG_REVIEW_BUTTON_AR : 'تسجيل طلب مراجعة إجراء القياس'}</Text></TouchableOpacity>
           </View>
         )}
         {!!hgMsg && hgMsg.key === recordKey + '-appeal' && <Text style={[styles.body, { color: hgMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{hgMsg.text}</Text>}
@@ -13929,6 +15799,13 @@ function AppInner() {
             </TouchableOpacity>
           ))}
         </View>
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 8 }]}>{'سبب القرار الداخلي (فئات مغلقة — للمدير فقط، إلزامي عند عدم اختيار الموصى بملاءمته، ولا يصل المرشح)'}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+          {HG_INTERNAL_DECISION_REASONS.map((r) => (
+            <TouchableOpacity key={r} style={[styles.chip, draft.internalReasonCategory === r && styles.chipActive]} onPress={() => set({ internalReasonCategory: r })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.internalReasonCategory === r && styles.chipTxtActive]}>{(draft.internalReasonCategory === r ? '✓ ' : '') + r}</Text></TouchableOpacity>
+          ))}
+        </View>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'تاريخ انتهاء الانتظار/إعادة القياس YYYY-MM-DD (إلزامي عند الانتظار — بعده إغلاق مشعر أو قرار معلل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.waitUntil || ''} onChangeText={(t) => set({ waitUntil: t })} />
         <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'شرح السبب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
         <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'الدليل البديل'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.evidence || ''} onChangeText={(t) => set({ evidence: t })} />
         <View>
@@ -13952,6 +15829,7 @@ function AppInner() {
   // appeal path — no colleagues, no ranking, no manager decision tools.
   const EmployeeSelfView = ({ result }) => {
     if (!result) return null;
+    if (!hgPhaseInfo(result).receipted) return <NeutralReceiptCard record={result} kind='employee' onIncident={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onReceipt={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onAppeal={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />;
     const rep = buildEmployeeReport(result, READY_AXES, {});
     return (
       <View>
@@ -13972,7 +15850,7 @@ function AppInner() {
           {rep.plan.d30.length ? rep.plan.d30.map((l, i) => <Text key={i} style={styles.body}>{'• ' + l}</Text>) : <Text style={styles.body}>{'لا خطة من قياس غير مكتمل — إعادة قياس باعتماد المدير.'}</Text>}
           <Text style={styles.meta}>{'أول قياس تطويري: لا عقاب ولا أثر على الراتب ولا ترتيب علني من قياس واحد. قياس متابعة بعد 30 يوماً بنفس الأساس.'}</Text>
         </View>
-        <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-self-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, employeeResultIdOf(result, -1), draft, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />
+        <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-self-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />
       </View>
     );
   };
@@ -14004,8 +15882,8 @@ function AppInner() {
           <Text style={styles.body}>{rep.decisionFirst.line}</Text>
           <Text style={styles.meta}>{rep.honesty}</Text>
         </View>
-        {!!canPrintManagerReport && <HumanPlanCard plan={rep.humanPlan} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { humanPlan: draft }); setHgMsg({ key: 'emp-' + (result.id || result.employeeName), ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />}
-        <HumanAppealCard record={result} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, employeeResultIdOf(result, -1), draft, 'emp-' + (result.id || result.employeeName) + '-appeal')} />
+        {!!canPrintManagerReport && <HumanPlanCard plan={rep.humanPlan} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => requireManagerPin(() => { updateEmployeeResult(resolveEmployeeResultId(result), { humanPlan: draft }); setHgMsg({ key: 'emp-' + (result.id || result.employeeName), ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />}
+        <HumanAppealCard record={result} kind='employee' selfMode={!canPrintManagerReport} recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-' + (result.id || result.employeeName) + '-appeal')} />
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{rep.mastery.label}</Text>
           {rep.mastery.delta !== null && <Text style={styles.body}>{'المقارنة بالقياس السابق لنفس الموظف وبنفس أساس القياس (' + (rep.mastery.prevDate || '') + '): ' + pctText(rep.mastery.prevOverall) + ' ← ' + pctText(rep.mastery.overall) + ' (' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة) — فرق صغير قد يكون من اختلاف الأسئلة، فلا يُقرأ تحسناً مؤكداً'}</Text>}
@@ -14058,7 +15936,7 @@ function AppInner() {
             <HumanOverrideFields recordKey={'emp-' + (result.id || result.employeeName)} needed={true} />
             {hgOverrideLines(result).map((l, i) => <Text key={i} style={[styles.body, { fontWeight: '900' }]}>{l}</Text>)}
             <TextInput style={[styles.input, { marginTop: 10 }]} placeholder={'ملحوظة المدير (اختيارية)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={empNoteDraft} onChangeText={setEmpNoteDraft} />
-            <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { employeeManagerNote: empNoteDraft.trim(), employeeManagerDecisionAt: new Date().toISOString() }); setEmpDecisionMsg('اتحفظت الملحوظة'); })}>
+            <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => { updateEmployeeResult(resolveEmployeeResultId(result), { employeeManagerNote: empNoteDraft.trim(), employeeManagerDecisionAt: new Date().toISOString() }); setEmpDecisionMsg('اتحفظت الملحوظة'); })}>
               <Text style={styles.btnTxt}>{'حفظ ملحوظة المدير'}</Text>
             </TouchableOpacity>
             {!!empDecisionMsg && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{empDecisionMsg}</Text>}
@@ -14443,9 +16321,10 @@ function AppInner() {
                 <Text style={styles.cardTitle}>{pendingTotal ? pendingTotal + ' قرار معلق محتاج اعتمادك' : 'لا قرارات معلقة'}</Text>
                 <Text style={styles.body}>{'مرشحون جدد بلا قرار محفوظ: ' + pendingCandidateRows.length + ' • موظفون حاليون بلا قرار محفوظ: ' + pendingEmployeeRows.length}</Text>
               </View>
-              <View style={[styles.card, { borderWidth: 2, borderColor: hgQueue.total ? '#d97706' : '#0f766e' }]}>
+              <View style={[styles.card, { borderWidth: hgQueue.overdueIncomplete48 ? 3 : 2, borderColor: hgQueue.overdueIncomplete48 ? '#b91c1c' : hgQueue.total ? '#d97706' : '#0f766e' }]}>
                 <Text style={styles.cardTitle}>{'ضمانات القرار — قرارات تحتاج مراجعة بشرية'}</Text>
                 <Text style={styles.body}>{'تحقق مطلوب (تعارض أدلة): ' + hgQueue.verification + ' • موقوف/غير مقاس: ' + hgQueue.blocked + ' • إشراف غير مؤكد: ' + hgQueue.supervision + ' • طعن مفتوح: ' + hgQueue.appeals + ' • مشرف فوق سعته عبر الخطط: ' + hgQueue.overCapacity}</Text>
+                <Text style={[styles.body, { fontWeight: '900', color: hgQueue.overdueIncomplete48 ? '#b91c1c' : '#b45309' }]}>{'طلبات مراجعة ناقصة محفوظة الحق: ' + hgQueue.incompleteAppeals + ' (مساعدة تنقصها الفئة: ' + hgQueue.helpMissingCategory + ') • متجاوزة مهلة الاستكمال 72 ساعة: ' + hgQueue.overdueIncomplete48 + (hgQueue.overdueIncomplete48 ? ' — مبرزة: إغلاق نقص صريح بإقرار إبلاغ أو استكمال، لا إهمال صامت' : '') + ' • طعن مفتوح متجاوز مهلة الحسم 7 أيام بلا تصعيد: ' + hgQueue.overdueResolve}</Text>
                 {hgQueue.ledger.map((e, i) => <Text key={'ledger' + i} style={[styles.meta, e.overCapacity ? { color: '#b91c1c', fontWeight: '900' } : null]}>{'عبء المشرف/البديل الكلي — ' + e.personName + ' (' + e.roles.join('/') + '): مطلوب ' + e.requiredHours + ' ساعة أسبوعياً (إشراف ' + e.supervisorHours + ' + بدالة ' + e.backupHours + ') في ' + e.plans + ' خطة مقابل سعة معلنة ' + (e.capacityHours === null ? 'غير معلنة' : e.capacityHours + ' ساعة') + (e.overCapacity ? ' — فوق السعة بـ' + e.overBy + ' ساعة: لا اعتماد توسيع جديد قبل إعادة توزيع' : ' — داخل السعة') + (e.releasedPlans ? ' • خطط محررة معلنة لا تستهلك سعة: ' + e.releasedPlans + ' (' + (e.releaseReasons || []).join('، ') + ')' : '') + (e.appealHeldPlans ? ' • حمل محفوظ مشروط بطعن مفتوح لا يحرر للآخرين حتى حسم الطعن: ' + e.appealHeldPlans + ' خطة' : '')}</Text>)}
                 <Text style={styles.meta}>{HG_INTERNAL_LABEL + '. عدّ للمراجعة فقط — لا فرز ولا ترتيب بين الأشخاص، ولا رقم مخاطرة خطة يُعرض، ولا وسم قرب حد للنسبة المركبة قبل دراسة ربط. افتح ملف صاحب القرار لترى القسم المناسب والإشراف والممنوع والخطوة الجاية قبل الدرجة.'}</Text>
               </View>
@@ -15238,7 +17117,7 @@ function AppInner() {
       {tab === 'aiCandidate' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مرشح للتوظيف'}</Text>
-          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' />
+          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' personName={(candidateName || aiName || '').trim()} />
           {(() => { const showMgr = isManager && !candidateCvMode; return (<View>
           <Text style={[styles.meta, { fontSize: 16 }]}>{showMgr ? 'عرض المدير/المراجع: هتشوف المستخرج من السيرة ونقاط التحقق والأسئلة المخصصة. المرشح نفسه ما يشوفش أي تفاصيل تحليل.' : 'قدّم سيرتك الذاتية هنا، وبعدها هتبدأ الاختبار مباشرة.'}</Text>
           {showMgr ? (
@@ -15261,7 +17140,7 @@ function AppInner() {
             {aiDetected && aiDetected.domainGate && aiDetected.domainGate.status !== 'accounting' && (
               <View style={{ backgroundColor: dark ? '#450a0a' : '#fef2f2', borderWidth: 2, borderColor: '#dc2626', borderRadius: 12, padding: 12, marginTop: 10 }}>
                 <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{(isManager && !candidateCvMode) ? (aiDetected.domainGate.status === 'non_accounting' ? 'السيرة ليست محاسبية — توقفنا' : aiDetected.domainGate.status === 'unreadable' ? 'السيرة غير مقروءة — توقفنا' : 'السيرة تحتاج مراجعة مدير — توقفنا') : 'تم الاستلام'}</Text>
-                <Text style={styles.body}>{(isManager && !candidateCvMode) ? aiDetected.domainGate.message : 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'}</Text>
+                <Text style={styles.body}>{(isManager && !candidateCvMode) ? aiDetected.domainGate.message : 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار.'}</Text>
                 {(isManager && !candidateCvMode) && <Text style={styles.meta}>{'أدلة مكتوبة: محاسبة [' + (aiDetected.domainGate.facts.accountingEvidence.join('، ') || 'لا دليل كافٍ') + '] • مجال آخر [' + (aiDetected.domainGate.facts.otherEvidence.join('، ') || 'لا دليل') + '] • الاستنتاج منفصل: ' + aiDetected.domainGate.inference.reason}</Text>}
                 {(isManager && !candidateCvMode) && aiDetected.domainGate.status === 'needs_manager_review' && !aiDomainOverride && (
                   <TouchableOpacity style={[styles.btnGhost, { borderColor: '#b91c1c' }]} onPress={() => setAiDomainOverride(true)}><Text style={[styles.btnGhostTxt, { color: '#b91c1c' }]}>{'راجعت السيرة بنفسي وأؤكد أنها محاسبية'}</Text></TouchableOpacity>
@@ -15300,7 +17179,7 @@ function AppInner() {
               const managerConfirmed = gate.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode;
               if (gate.status !== 'accounting' && !managerConfirmed) {
                 setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource('');
-                if (isManager && !candidateCvMode) Alert.alert(gate.status === 'non_accounting' ? 'السيرة ليست محاسبية' : gate.status === 'unreadable' ? 'السيرة غير مقروءة' : 'مراجعة مدير مطلوبة', gate.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.');
+                if (isManager && !candidateCvMode) Alert.alert(gate.status === 'non_accounting' ? 'السيرة ليست محاسبية' : gate.status === 'unreadable' ? 'السيرة غير مقروءة' : 'مراجعة مدير مطلوبة', gate.message); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.');
                 return;
               }
               const factCv = stripNonFactClauses(cleanCv);
@@ -15334,10 +17213,10 @@ function AppInner() {
               } catch (e) {
                 if (e && (e.status === 422 || ['cv-non-accounting','cv-needs-manager-review','cv-domain-unconfirmed','cv-schema-rejected'].includes(e.code))) {
                   setAiClaims(null); setAiQuestions(null); setAiFlags(null); setAiMcqs(null); setAiSource('');
-                  if (isManager && !candidateCvMode) Alert.alert('توقفنا عند بوابة السيرة', 'رفض الخادم تصنيف هذه السيرة كمحاسبية مؤكدة، فلن نكمل بتحليل محلي بديل. راجع السيرة أو أكّدها كمدير بعد مراجعة حقيقية.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.');
+                  if (isManager && !candidateCvMode) Alert.alert('توقفنا عند بوابة السيرة', 'رفض الخادم تصنيف هذه السيرة كمحاسبية مؤكدة، فلن نكمل بتحليل محلي بديل. راجع السيرة أو أكّدها كمدير بعد مراجعة حقيقية.'); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.');
                   return;
                 }
-                if (!claims.length) { setAiClaims(null); setAiQuestions([]); setAiFlags([]); setAiMcqs([]); setAiSource(''); if (isManager && !candidateCvMode) Alert.alert('لا نقاط تحقق مثبتة', 'لم نجد ادعاءات محاسبية صريحة كافية في السيرة، فتوقفنا بدل اختراع نقاط عامة. راجع النص أو ارفع سيرة أوضح.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
+                if (!claims.length) { setAiClaims(null); setAiQuestions([]); setAiFlags([]); setAiMcqs([]); setAiSource(''); if (isManager && !candidateCvMode) Alert.alert('لا نقاط تحقق مثبتة', 'لم نجد ادعاءات محاسبية صريحة كافية في السيرة، فتوقفنا بدل اختراع نقاط عامة. راجع النص أو ارفع سيرة أوضح.'); else Alert.alert('توقف إجرائي', 'توقفت هذه المرحلة إجرائياً لعدم اكتمال البيانات المطلوبة لبدء التقييم. هذا ليس قراراً بشأن التوظيف ولا وعداً باستمرار؛ استكمل البيانات المطلوبة عبر مسؤول التوظيف إن طُلب ذلك.'); return; }
                 // Local algorithmic claim verification: a real CV (never
                 // sent to Gemini on the free tier) still generates
                 // 2 timed questions per measurable claim on-device.
@@ -15390,7 +17269,7 @@ function AppInner() {
         <FadeIn><View>
 {!readyTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'قياس كفاءة الفريق'}</Text>
-          <HumanCharterCard purpose='تطوير موظفين حاليين — إشراف وخطة 30/60/90 وقياس متابعة، منفصل تماماً عن المرشحين الجدد' who='employee' />
+          <HumanCharterCard purpose='تطوير موظفين حاليين — إشراف وخطة 30/60/90 وقياس متابعة، منفصل تماماً عن المرشحين الجدد' who='employee' personName={readyEmployeeName.trim()} />
           <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة تطوير فردية — 30 يوماً وقياس المتابعة، بلا أحكام توظيف.'}</Text></View>
           <Text style={styles.meta}>{'تشخيص أولي بمهارات محددة وحالات عملية — مؤشر اتجاه، لا حكم نهائي على الكفاءة'}</Text>
           </View>)}
@@ -15446,22 +17325,19 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerReady(false)}><Text style={styles.btnTxt}>{readyTest.idx === readyTest.order.length - 1 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
+              <IncidentReportBox recordKey='ready-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ employeeName: readyTest.employeeName, incidentReports: readyTest.incidentReports || [] }, d, { personName: readyTest.employeeName }); if (v.ok) { setReadyTest({ ...readyTest, incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
             </View>
           )}
           {readyTest && readyTest.done && readyTest.result && serverRole === 'candidate' && (
-            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
-              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
-              <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم تسجيل محاولتك — شكراً'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'المحاولة اتسلمت لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية. لا درجة ولا وسم ولا رفض آلي يصلك.'}</Text>
-            </View>
+            <NeutralReceiptCard record={readyTest.result} kind='candidate' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
           )}
           {readyTest && readyTest.done && readyTest.result && serverRole !== 'candidate' && (candidateCvMode || readyTest.result.candidateMode === true) && (
-            <View>
-              <EmployeeSelfView result={readyTest.result} />
-              <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض تقرير المدير برقم المدير'}</Text></TouchableOpacity>
-            </View>
+            <NeutralReceiptCard record={readyTest.result} kind='employee' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
           )}
-          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && (
+          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && !isManager && (
+            <NeutralReceiptCard record={readyTest.result} kind='employee' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
+          )}
+          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && isManager && (
             <View>
               <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
               <EmployeeReportView result={readyTest.result} />
@@ -15571,9 +17447,25 @@ function AppInner() {
 
       {tab === 'expVerify' && (
         <FadeIn><View>
+{!expTest && (
+            <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+              <Text style={styles.cardTitle}>{'عودة مرشح برقم الإيصال'}</Text>
+              <Text style={styles.meta}>{'أنهيت قياساً من قبل وأُغلقت الجلسة؟ اكتب رقم الإيصال كما ظهر مرة واحدة عند الإتمام لفتح بطاقة الإيصال المحايدة: إقرار استلام الإشعار وزر مراجعة إجراء القياس الاختياري وبلاغ الحادثة — بلا درجة وبلا قرار وبلا سبب.'}</Text>
+              <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رقم الإيصال كما وصلك عند الإتمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={hgReturnCode} onChangeText={(t) => { setHgReturnCode(t); setHgReturnMsg(''); }} />
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const found = hgFindCandidateByReceiptCode(expHistory, hgReturnCode); if (!found) { setHgReturnId(null); setHgReturnMsg('لم نجد سجلاً بهذا الرقم على هذا الجهاز — راجع رقم الإيصال كما ظهر عند الإتمام.'); return; } const idx = expHistory.indexOf(found); setHgReturnId(candidateIdOf(found, idx)); setHgReturnMsg(''); setHgReturnCode(''); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'فتح بطاقة الإيصال المحايدة'}</Text></TouchableOpacity>
+              {!!hgReturnMsg && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{hgReturnMsg}</Text>}
+              {!!hgReturnId && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === hgReturnId); const rec = idx >= 0 ? expHistory[idx] : null; if (!rec) return <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'السجل لم يعد موجوداً على هذا الجهاز.'}</Text>; return (
+                <View>
+                  <NeutralReceiptCard record={rec} kind='candidate' hideReceiptCode={true} onIncident={(d) => hgAppealAction('candidate', rec, hgReturnId, d, 'cand-return-appeal')} onReceipt={(d) => hgAppealAction('candidate', rec, hgReturnId, d, 'cand-return-appeal')} onAppeal={(d) => hgAppealAction('candidate', rec, hgReturnId, d, 'cand-return-appeal')} />
+                  {!!hgMsg && hgMsg.key === 'cand-return-appeal' && <Text style={[styles.body, { color: hgMsg.ok ? '#15803d' : '#b91c1c', fontWeight: '900' }]}>{hgMsg.text}</Text>}
+                  <TouchableOpacity style={styles.btnGhost} onPress={() => { setHgReturnId(null); setHgReturnCode(''); setHgReturnMsg(''); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إغلاق بطاقة العودة'}</Text></TouchableOpacity>
+                </View>
+              ); })()}
+            </View>
+          )}
 {!expTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مباشر لمرشح جديد'}</Text>
-          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' />
+          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' personName={(candidateName || aiName || '').trim()} />
           <Text style={[styles.meta, { fontSize: 16 }]}>{expQuestionCount(expRole) + ' سؤال بوقت' + (expQuestionCount(expRole) === 30 ? ' — رئيس حسابات فأعلى قياسه أعمق (30)' : '') + '. في الآخر توصية فرز واضحة: مناسب، مناسب بشرط التدريب، أو غير مناسب حالياً.'}</Text>
           </View>)}
           {!expTest && <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
@@ -15587,7 +17479,7 @@ function AppInner() {
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
-                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 10 حالات على نموذج آخر. القرار النهائي للمدير بعد مقابلة وتحقق.'}</Text>
+                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 10 حالات على نموذج آخر. القرار للمدير بعد تحقق مستندات.'}</Text>
               </View>
               <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
                 <Text style={styles.cardTitle}>{'الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
@@ -15768,18 +17660,11 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء الاختبار' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
+              <IncidentReportBox recordKey='exp-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ candidateName: expTest.candidateName, incidentReports: expTest.incidentReports || [] }, d, { personName: expTest.candidateName }); if (v.ok) { setExpTest({ ...expTest, incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
             </View>);
           })()}
           {expTest && expTest.done && expTest.result && (candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
-            <View>
-            <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
-              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
-              <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{expTest.result.exited ? 'تم تسجيل محاولتك' : 'شكراً — خلصت الاختبار'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'سيرتك ونتيجتك اتسلموا لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية. لا درجة ولا وسم ولا رفض آلي يصلك، ولك حق طلب مراجعة عند عطل أو بيانات خاطئة أو سؤال غامض عبر مسؤول التوظيف.'}</Text>
-              <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
-            </View>
-            <HumanAppealCard record={expTest.result} kind='candidate' selfMode={true} recordKey={'cand-self-' + expTest.result.id} onSave={(draft) => hgAppealAction('candidate', expTest.result, expTest.result.id, draft, 'cand-self-' + expTest.result.id + '-appeal')} />
-            </View>
+            <NeutralReceiptCard record={expTest.result} kind='candidate' onIncident={(d) => hgAppealAction('candidate', expTest.result, expTest.result.id, d, 'cand-receipt-appeal')} onReceipt={(d) => hgAppealAction('candidate', expTest.result, expTest.result.id, d, 'cand-receipt-appeal')} onAppeal={(d) => hgAppealAction('candidate', expTest.result, expTest.result.id, d, 'cand-receipt-appeal')} />
           )}
           {expTest && expTest.done && expTest.result && !(candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
             <View>
@@ -15877,7 +17762,7 @@ function AppInner() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'أسئلة تستحق السؤال عنها في المقابلة'}</Text>
                 {expTest.result.verify.length ? expTest.result.verify.map((v, i) => <Text key={i} style={styles.body}>{'• ' + v}</Text>) : <Text style={styles.body}>{'لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — لا يعني غياب المخاطر.'}</Text>}
-                <Text style={styles.meta}>{'التوصية فرز أولي بحد داخلي غير معاير؛ القرار النهائي للمدير بعد مقابلة وتحقق.'}</Text>
+                <Text style={styles.meta}>{'التوصية فرز أولي بحد داخلي غير معاير؛ القرار للمدير بعد تحقق مستندات.'}</Text>
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'مراجعة الإجابات'}</Text>
