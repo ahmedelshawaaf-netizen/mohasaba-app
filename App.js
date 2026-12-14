@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v92'; // v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v93'; // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -24,7 +24,7 @@ const englishRequiredEffective = (profile) => !!(profile && profile.englishRequi
 // a timed-out unanswered question is unresolved (excluded, not wrong/weak).
 const isFinitePct = (v) => typeof v === 'number' && isFinite(v);
 const clampPct = (v) => isFinitePct(v) ? Math.max(0, Math.min(100, v)) : null; // v87: a percentage never displays outside 0-100 (never 150%)
-const pctText = (v) => isFinitePct(v) ? Math.round(clampPct(v)) + '%' : 'غير مقاس';
+const pctText = (v) => (isFinitePct(v) && v >= 0 && v <= 100) ? Math.round(v) + '%' : 'غير مقاس'; // v93-fix7: out-of-range is corrupt/unmeasured, never clamped into 100%/0%
 // v87 evidence counters: a measured result must carry integer
 // resolvedCount/minResolved with a real minimum (every scoring path
 // builds minResolved >= 9; ready >= 12, interview >= 9) and
@@ -48,12 +48,74 @@ const axisEvidencePct = (ax) => {
   if (ax.correct !== undefined && Math.abs(ax.pct - ax.correct / ax.total * 100) > 45) return null;
   return ax.pct;
 };
-const barWidth = (v) => isFinitePct(v) ? Math.max(0, Math.min(100, v)) : 0;
+const barWidth = (v) => (isFinitePct(v) && v >= 0 && v <= 100) ? v : 0; // corrupt pct draws no bar
 const resolvedAnswers = (answers) => (answers || []).filter(x => x && !x.timedOut);
 const normalizeMeasuredResult = (r) => {
   if (!r || typeof r !== 'object') return r;
   const out = { ...r };
-  if (out.axes && typeof out.axes === 'object') {
+  // v93-fix8 (error-prover): a present-but-corrupt value is never whitened
+  // into innocent absence on load. Detect BEFORE any field is nulled and
+  // stamp an explicit corruption flag + incomplete reason that plan,
+  // decision gate and save all respect (hgMeasurementCorruptReasons in the
+  // guarantees module applies the identical rules to un-normalized records).
+  const corruptReasons = [];
+  if (!out.exited) {
+    const pctBad = (v) => v !== null && v !== undefined && !(isFinitePct(v) && v >= 0 && v <= 100);
+    if (out.measurementCorrupt === true) corruptReasons.push(...(Array.isArray(out.measurementCorruptReasons) ? out.measurementCorruptReasons.filter((x) => typeof x === 'string' && x.trim()) : []), 'قياس موسوم فاسداً عند الحفظ/التحميل');
+    else if ('measurementCorrupt' in out && out.measurementCorrupt !== undefined && typeof out.measurementCorrupt !== 'boolean') corruptReasons.push('علم فساد القياس بنوع فاسد');
+    if (pctBad(out.overall)) corruptReasons.push('الدرجة الكلية خارج 0–100 أو غير رقمية');
+    ['depth', 'depthA', 'depthB', 'consistency', 'practical', 'realism', 'scenario', 'fitScore', 'sectorPct', 'criteriaPct', 'aiPct', 'corePct', 'experienceScore', 'englishPct'].forEach((k) => { if (pctBad(out[k])) corruptReasons.push('قيمة قسم/محور فاسدة: ' + k); });
+    // v93-fix9: a present-but-corrupt container/type is never whitened into
+    // innocent absence (axes:'corrupt' / axes:[{pct:150}] / companyFit:'x'
+    // used to become {}/null before detection, then plan_recommended).
+    if ('axes' in out && out.axes !== null && out.axes !== undefined && (typeof out.axes !== 'object' || Array.isArray(out.axes))) corruptReasons.push('حاوية محاور فاسدة (ليست كائناً) — لا تبييض إلى {}');
+    if ('companyFit' in out && out.companyFit !== null && out.companyFit !== undefined && (typeof out.companyFit !== 'object' || Array.isArray(out.companyFit))) corruptReasons.push('ملاءمة شركة بنوع فاسد (ليست كائناً)');
+    else if (out.companyFit && typeof out.companyFit === 'object' && pctBad(out.companyFit.fit)) corruptReasons.push('ملاءمة شركة فاسدة');
+    if ('measurementComplete' in out && out.measurementComplete !== undefined && typeof out.measurementComplete !== 'boolean') corruptReasons.push('اكتمال القياس بنوع فاسد (نص لا boolean)');
+    if ('decision' in out && out.decision !== null && out.decision !== undefined && out.decision !== '' && !['accept', 'conditional', 'reject', 'insufficient'].includes(out.decision)) corruptReasons.push('قيمة قرار فاسدة/غير معروفة');
+    ['resolvedCount', 'minResolved', 'totalQuestions'].forEach((k) => { if (k in out && out[k] !== null && out[k] !== undefined && !(isEvidenceCount(out[k]) && out[k] <= 200)) corruptReasons.push('عدّاد أدلة فاسد: ' + k); });
+    if (out.axes && typeof out.axes === 'object' && !Array.isArray(out.axes)) Object.keys(out.axes).forEach((k) => {
+      const ax = out.axes[k];
+      if (ax === null || ax === undefined) return;
+      if (typeof ax !== 'object' || Array.isArray(ax)) { if (pctBad(ax)) corruptReasons.push('محور فاسد: ' + k); return; }
+      if (pctBad(ax.pct)) corruptReasons.push('نسبة محور فاسدة: ' + k);
+      const totalOk = ax.total === null || ax.total === undefined || (isEvidenceCount(ax.total) && ax.total <= 60);
+      if (!totalOk) corruptReasons.push('عدّاد محور فاسد (نص/كسر/خارج حد): ' + k);
+      if (ax.correct !== null && ax.correct !== undefined && !(isEvidenceCount(ax.correct) && (ax.total === null || ax.total === undefined || (totalOk && ax.correct <= ax.total)))) corruptReasons.push('عدّاد صواب محور فاسد: ' + k);
+      // v93-fix9 (low): pct contradicting its own counters outright
+      // (pct:100 correct:0) is corrupt data, explicitly flagged — the
+      // theta estimate may differ from the raw ratio by at most 45.
+      if (!pctBad(ax.pct) && ax.pct !== null && ax.pct !== undefined && totalOk && isEvidenceCount(ax.total) && ax.total > 0 && isEvidenceCount(ax.correct) && ax.correct <= ax.total && Math.abs(ax.pct - ax.correct / ax.total * 100) > 45) corruptReasons.push('نسبة محور تناقض عدّاداتها (pct مقابل correct/total): ' + k);
+    });
+  }
+  if (corruptReasons.length) {
+    out.measurementCorrupt = true;
+    out.measurementCorruptReasons = [...new Set(corruptReasons)];
+    out.measurementComplete = false;
+    const priorIncomplete = Array.isArray(out.incompleteReasons) ? out.incompleteReasons.filter((x) => typeof x === 'string' && x.trim()) : [];
+    out.incompleteReasons = [...new Set([...priorIncomplete, 'قياس فاسد عند التحميل (' + out.measurementCorruptReasons.join('؛ ') + ') — غير مقاس حتى تصحيح البيانات وإعادة القياس، لا غياب بريء'])];
+  }
+  // v93-fix: corrupt/legacy human-guarantee fields are sanitized on load —
+  // object names, string claims/reasons etc. can never crash or fabricate.
+  if ('archived' in out && typeof out.archived !== 'boolean') out.archived = false; // v93-fix9: archived:'false' (text) never archives/frees capacity — fail closed as active
+  // v93-fix11 (error-prover): a cross-kind decision field is stripped on
+  // load — a candidate record's employeeManagerDecision (or an employee's
+  // managerDecision) is contamination, never a wait/negative that can
+  // release appeal-held capacity. Kind from the declared track, else the
+  // single name shape; a both-shapes record (quarantined by
+  // classifyRecord) loses BOTH decision fields, fail closed.
+  const hgHasCandShape = typeof out.candidateName === 'string' && out.candidateName.trim().length > 0;
+  const hgHasEmpShape = typeof out.employeeName === 'string' && out.employeeName.trim().length > 0;
+  const hgKind = (out.track === 'candidate' || out.track === 'employee') ? out.track : (hgHasCandShape && !hgHasEmpShape) ? 'candidate' : (hgHasEmpShape && !hgHasCandShape) ? 'employee' : null;
+  if (hgKind === 'candidate' || hgKind === null) { delete out.employeeManagerDecision; delete out.employeeManagerDecisionAt; }
+  if (hgKind === 'employee' || hgKind === null) { delete out.managerDecision; delete out.managerDecisionAt; }
+  if ('humanPlan' in out && typeof hgSanitizePlan === 'function') out.humanPlan = hgSanitizePlan(out.humanPlan);
+  const hgPerson = hgKind === 'employee' ? (typeof out.employeeName === 'string' ? out.employeeName : '') : hgKind === 'candidate' ? (typeof out.candidateName === 'string' ? out.candidateName : '') : (typeof out.candidateName === 'string' && out.candidateName) || (typeof out.employeeName === 'string' && out.employeeName) || '';
+  if ('humanAppeal' in out && typeof hgSanitizeAppeal === 'function') out.humanAppeal = hgSanitizeAppeal(out.humanAppeal, { personName: hgPerson });
+  if ('humanOverride' in out && typeof hgSanitizeOverride === 'function') out.humanOverride = hgSanitizeOverride(out.humanOverride, hgRecordOverrideContext(out)); // v93-fix5: actual near/sensitive from the record itself
+  if ('humanCharterAck' in out && typeof hgSanitizeCharter === 'function') out.humanCharterAck = hgSanitizeCharter(out.humanCharterAck, hgKind === 'candidate' ? { purpose: 'hiring', who: 'candidate' } : hgKind === 'employee' ? { purpose: 'team', who: 'employee' } : null);
+  ['claims', 'incompleteReasons', 'flags', 'verify'].forEach((k) => { if (k in out) out[k] = typeof hgStrList === 'function' ? hgStrList(out[k]) : (Array.isArray(out[k]) ? out[k].filter((x) => typeof x === 'string' && x.trim()) : []); });
+  if (out.axes && typeof out.axes === 'object' && !Array.isArray(out.axes)) {
     const axes = {};
     Object.keys(out.axes).forEach(k => {
       const ax = out.axes[k];
@@ -61,7 +123,8 @@ const normalizeMeasuredResult = (r) => {
       else axes[k] = axisEvidencePct(ax); // team-summary pct map: raw out-of-range is corrupt (null), never clamped into a score
     });
     out.axes = axes;
-  }
+  } else if ('axes' in out && out.axes !== null && out.axes !== undefined) out.axes = {}; // corrupt container already flagged above; emptied only after the flag
+  if ('companyFit' in out && out.companyFit !== null && out.companyFit !== undefined && (typeof out.companyFit !== 'object' || Array.isArray(out.companyFit))) out.companyFit = null; // corrupt type already flagged above
   // v82: english counts ONLY with the documented-reason snapshot saved on
   // the result itself. A legacy englishRequired=true with no (or an
   // undocumented) reason snapshot normalizes to englishPct=null and the
@@ -73,7 +136,7 @@ const normalizeMeasuredResult = (r) => {
     out.englishPct = null; // gated off: never saved/synced/shown as a score
     if (out.axes && out.axes.english && typeof out.axes.english === 'object') out.axes = { ...out.axes, english: { ...out.axes.english, pct: null } };
     else if (out.axes && 'english' in out.axes) out.axes = { ...out.axes, english: null };
-  } else out.englishPct = clampPct(out.englishPct); // v87: clamped 0-100, corrupt/missing = null
+  } else out.englishPct = (isFinitePct(out.englishPct) && out.englishPct >= 0 && out.englishPct <= 100) ? out.englishPct : null; // v93-fix7: corrupt englishPct = unmeasured, never clamped
   // v87: overall survives only with evidence counters at/above the
   // minimum AND (when axes are recorded) at least 3 evidence-backed
   // measured axes; missing/corrupt evidence = unmeasured (null), never
@@ -81,8 +144,14 @@ const normalizeMeasuredResult = (r) => {
   // overall is clamped to 0-100 (never 150). Exit is unmeasured (v84).
   const axisKeys = (out.axes && typeof out.axes === 'object' && !Array.isArray(out.axes)) ? Object.keys(out.axes) : [];
   const measuredAxisCount = axisKeys.filter(k => (k !== 'english' || englishSnapshotOk) && isFinitePct(out.axes[k] && typeof out.axes[k] === 'object' ? out.axes[k].pct : out.axes[k])).length;
-  if (out.exited || !isFinitePct(out.overall) || !hasEvidenceCounters(out) || (axisKeys.length > 0 && measuredAxisCount < 3)) out.overall = null;
-  else out.overall = clampPct(out.overall);
+  // v93-fix7 (error-prover 6): overall outside 0-100 is a corrupt
+  // measurement -> unmeasured (null), never clamped to 100/0 and whitened
+  // into a recommended plan. Same fail-closed rule for section scores.
+  if (corruptReasons.length || out.exited || !isFinitePct(out.overall) || out.overall < 0 || out.overall > 100 || !hasEvidenceCounters(out) || (axisKeys.length > 0 && measuredAxisCount < 3)) out.overall = null; // v93-fix8: corrupt-flagged load is unmeasured, overall never survives whitened
+  ['depth', 'depthA', 'depthB', 'consistency', 'practical', 'realism', 'scenario', 'fitScore', 'sectorPct', 'criteriaPct', 'aiPct', 'corePct', 'experienceScore'].forEach((k) => {
+    if (k in out && out[k] !== null && out[k] !== undefined && !(isFinitePct(out[k]) && out[k] >= 0 && out[k] <= 100)) out[k] = null;
+  });
+  if (out.companyFit && typeof out.companyFit === 'object' && out.companyFit.fit !== null && out.companyFit.fit !== undefined && !(isFinitePct(out.companyFit.fit) && out.companyFit.fit >= 0 && out.companyFit.fit <= 100)) out.companyFit = { ...out.companyFit, fit: null };
   out.measured = !out.exited && out.overall !== null; // v84: exited never measured
   // v91: every displayed counter is capped and internally consistent —
   // correct never exceeds total, totals never exceed a session, and a
@@ -131,7 +200,7 @@ const normalizeMeasuredResult = (r) => {
   }
   return out;
 };
-const normalizeMeasuredList = (list) => Array.isArray(list) ? list.filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(r => normalizeMeasuredResult({ ...r, axes: (r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes)) ? r.axes : {}, answers: Array.isArray(r.answers) ? r.answers.filter(a => a && typeof a === 'object') : [], weak: Array.isArray(r.weak) ? r.weak : [], flags: Array.isArray(r.flags) ? r.flags : [], verify: Array.isArray(r.verify) ? r.verify : [] })) : []; // malformed stored records never reach render
+const normalizeMeasuredList = (list) => Array.isArray(list) ? list.filter(r => r && typeof r === 'object' && !Array.isArray(r)).map(r => normalizeMeasuredResult({ ...r, answers: Array.isArray(r.answers) ? r.answers.filter(a => a && typeof a === 'object') : [], weak: Array.isArray(r.weak) ? r.weak : [], flags: Array.isArray(r.flags) ? r.flags : [], verify: Array.isArray(r.verify) ? r.verify : [] })) : []; // malformed stored records never reach render
 const sanitizeSyncedValue = (key, value) => (['mohasabaReadiness', 'mohasabaInterviewReadiness', 'mohasabaTeamResults', 'mohasabaExpVerify'].includes(key) && Array.isArray(value)) ? normalizeMeasuredList(value) : value;
 const COMPANY_CREATION_DISABLED_MSG = 'إنشاء الشركات متوقف مؤقتاً بقرار الإدارة حتى اكتمال مراجعة الأمان وعزل الشركات. حسابك وبياناتك الحالية كما هي، ولن يتم إنشاء شركة جديدة الآن.';
 const guestKey = (k) => (GUEST_STORAGE && !String(k).startsWith('mohasabaGuest:')) ? 'mohasabaGuest:' + k : k;
@@ -5029,7 +5098,7 @@ function readyScore(answers,opts){
   const overall=enoughEvidence?Math.round(measuredAxes.reduce((sum,a)=>sum+axes[a.key].pct,0)/measuredAxes.length):null; // too little evidence = unmeasured, no verdict
   return {axes,overall,measured:overall!==null,resolvedCount,minResolved,scoreVersion:READY_SCORE_VERSION,englishRequired,englishPct,timeouts};
 }
-const normalizePersonName=x=>String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
+const normalizePersonName=x=>(typeof x==='string'?x:'').normalize('NFKC').replace(/[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu,'').replace(/[\u0410\u0430\u0391\u03B1\u0251]/g,'a').replace(/[\u0412\u0392]/g,'b').replace(/[\u0421\u0441\u03F9\u03F2]/g,'c').replace(/[\u0501\u0111\u0110\u00F0\u00D0]/g,'d').replace(/[\u0415\u0435\u0395\u03B5]/g,'e').replace(/\u0192/g,'f').replace(/[\u041D\u04BB\u0397]/g,'h').replace(/[\u0406\u0456\u0407\u0457\u0399\u03B9\u0131\u026A]/g,'i').replace(/[\u0408\u0458\u03F3]/g,'j').replace(/[\u041A\u039A\u03BA]/g,'k').replace(/[\u0142\u0141]/g,'l').replace(/[\u041C\u039C]/g,'m').replace(/[\u039D\u03B7\u014B]/g,'n').replace(/[\u041E\u043E\u039F\u03BF\u00F8\u00D8]/g,'o').replace(/[\u0420\u0440\u03A1\u03C1\uA751]/g,'p').replace(/[\u0405\u0455]/g,'s').replace(/[\u0422\u03A4\u03C4]/g,'t').replace(/[\u03BC\u03C5]/g,'u').replace(/\u03BD/g,'v').replace(/[\u0425\u0445\u03A7\u03C7]/g,'x').replace(/[\u0423\u0443\u03A5]/g,'y').replace(/\u0396/g,'z').replace(/\u03C9/g,'w').replace(/\uA75D/g,'w').replace(/\uA75B/g,'q').replace(/[\u00E6\u00C6]/g,'ae').replace(/[\u0153\u0152]/g,'oe').replace(/\u00DF/g,'ss').replace(/[\u00FE\u00DE]/g,'th').normalize('NFD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0674\u0640\u06D6-\u06ED]/g,'').replace(/[إأآٱ\u0675\u0672\u0673]/g,'ا').replace(/[ة\u06C3\u06C0]/g,'ه').replace(/[ؤ\u0676\u0677]/g,'و').replace(/[ئ\u0678]/g,'ي').replace(/ء/g,'').replace(/[\u0649\u06CC\u06D2\u06D0\u06CD]/g,'ي').replace(/[\u06A9\u06AA\u06AF]/g,'ك').replace(/[\u06BE\u06C1\u06D5]/g,'ه').replace(/\u0679/g,'ت').replace(/\u0688/g,'د').replace(/\u0691/g,'ر').replace(/\u067E/g,'ب').replace(/\u0686/g,'ج').replace(/\u06A4/g,'ف').replace(/\u06BA/g,'ن').replace(/[\u06C6\u06C7\u06C8\u06CB]/g,'و').replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); // v93-fix5: identical identity rules to hgNormName — NFKC first (Arabic presentation forms/fullwidth), Cyrillic/Greek homoglyphs folded to Latin, Latin diacritics stripped (À->a, ı->i), Arabic-script variants folded (ٵ/ۀ/ە/ٹ…), invisible/bidi/Quranic marks stripped; equivalence regression-tested
 const readyPlanKeys=result=>result&&isFinitePct(result.overall)&&result.sortedKeys?result.sortedKeys.filter(k=>result.axes[k]&&isFinitePct(result.axes[k].pct)&&result.axes[k].pct<75&&result.axes[k].total>=3).slice(0,4):[]; // plan needs minimum evidence per axis
 // ---- دعوات الفريق والخريطة الحرارية (v69) ----
 // Manager-generated invite codes/links inside the current single-company
@@ -5038,6 +5107,1406 @@ const readyPlanKeys=result=>result&&isFinitePct(result.overall)&&result.sortedKe
 // if the sync table is not applied, everything stays local and works.
 // No public ranking: roster order is insertion order, heatmap is
 // manager-PIN only, and an invited employee sees only their own result/plan.
+// HUMAN_GUARANTEES_START
+// ضمانات القرار / ميزان الشغل والإشراف (v93) — دمج وحدة human-guarantees
+// المختبرة محلياً (20/20، 25 سيناريو) + منطق guards في البرنامج نفسه.
+// قيود صلبة قبل الأوزان: إشراف وهمي/قسم غير فعلي/عبء فوق سقف/قرب حد
+// يغيّر التوصية والقسم المناسب والإشراف والممنوع والخطوة الجاية فعلياً.
+// رقم مخاطرة الخطة داخلي فقط لاختيار نمط خطة لنفس الشخص: لا يُعرض في أي
+// شاشة أو تقرير، ولا يُستخدم للفرز أو المقارنة بين الأشخاص (تحذير مثبت
+// الأخطاء H-1). لا درجة شخصية، لا راتب، لا ترتيب علني، لا قرار آلي.
+// حدود NO-GO قائمة ومعلنة: مفاتيح إجابة التوظيف ما زالت في العميل، عزل
+// شركتين حياً غير مثبت، هجرات/دوال الخادم غير مطبقة — لذلك كل خطة هنا
+// تشخيصية مؤقتة على الجهاز، والقرار الرسمي يفشل مغلقاً بلا خادم.
+const HG_INTERNAL_LABEL = 'نسخة داخلية تشخيصية ببيانات وهمية — لا قرار حقيقي ولا تجربة خارجية';
+const HG_NO_GO_NOTE = HG_INTERNAL_LABEL + '. تشخيص مؤقت على هذا الجهاز ببيانات القياس المحفوظة: مفاتيح إجابة التوظيف ما زالت في العميل، وعزل الشركات حياً غير مثبت، ودوال الخادم غير مطبقة — فلا تجربة حقيقية ولا قرار رسمي من هذه الخطة وحدها. معايرة مؤقتة 10 حالات؛ لا قرار مصيري من قياس واحد، ولا يمثل المدى قيمة الشخص ولا يحدد راتبه.';
+const hgClamp01 = (v) => (typeof v !== 'number' || !isFinite(v) ? null : Math.min(1, Math.max(0, v)));
+const hgNum = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+const hgRound1 = (v) => Math.round(v * 10) / 10;
+const hgRound3 = (v) => Math.round(v * 1000) / 1000;
+// v93-fix10 (algorithm expert): hour comparisons (coverage, ledger,
+// capacity gate) use UNROUNDED values — rounding required hours to one
+// decimal whitened 96.2% coverage (required 1.04 / capacity 1.0) into a
+// recommended plan and let 112 x 0.54h = 60.48h pass a 60h ledger as 56h.
+// Rounding is display-only, at 6 decimals so float noise (0.54 summed 112
+// times) never prints, while any real shortfall below 100% stays partial.
+const hgHoursShown = (v) => Math.round(v * 1e6) / 1e6;
+const HG_BOUNDARIES = [15.5, 19.5, 24.5];
+const HG_NEAR_MARGIN = 2;
+// v93-fix7 (algorithm expert 3): the 15.5/19.5/24.5 boundaries belong ONLY
+// to the 30-question calibration instrument. A composite percentage
+// (candidate/employee overall) is a different instrument with no linking /
+// measurement-error study, so it is NEVER converted x30 and never labelled
+// near-threshold (71.6% vs 72% must not flip a label). Verification for
+// composite scores comes from evidence inconsistency only, until a
+// per-instrument margin is calibrated.
+function hgNearThreshold(score, maxScore, instrument) {
+  if (typeof score !== 'number' || !isFinite(score)) return { measured: false, near: false, calibrated: false, instrument: instrument || 'composite', distance: null, boundary: null, proximity: 0 };
+  if (instrument !== 'calibration30') return { measured: true, near: false, calibrated: false, instrument: instrument || 'composite', distance: null, boundary: null, proximity: 0, noteAr: 'لا وسم قرب حد لهذه الأداة: حدود 15.5/19.5/24.5 لاختبار المعايرة 30 فقط، والنسبة المركبة غير مربوطة به بدراسة — التحقق عند تعارض الأدلة فقط.' };
+  if (maxScore !== 30 || score < 0 || score > 30) return { measured: false, near: false, calibrated: false, instrument, corrupt: true, distance: null, boundary: null, proximity: 0 };
+  let boundary = HG_BOUNDARIES[0], distance = Infinity;
+  for (const b of HG_BOUNDARIES) { const d = Math.abs(score - b); if (d < distance) { distance = d; boundary = b; } }
+  return { measured: true, near: distance <= HG_NEAR_MARGIN, calibrated: true, instrument, distance: hgRound1(distance), boundary, proximity: hgRound3(hgClamp01(1 - distance / (HG_NEAR_MARGIN + 0.5))) };
+}
+const hgPctSound = (v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 100;
+const hgPctCorrupt = (v) => v !== null && v !== undefined && !hgPctSound(v); // present but out of range / non-numeric = corrupt measurement, never clamped
+// v93-fix8 (error-prover): identical corrupt-value rules for records that
+// never passed normalizeMeasuredResult, plus the explicit load flag it
+// stamps. A present corrupt value (section 120, axis pct 150, axis total
+// 'x'/2.9, englishPct 150, measurementComplete:'false' as text, decision
+// 'insufficient ' with a trailing space) fails closed as unmeasured in
+// plan/light-status/override-context — never innocent absence.
+function hgMeasurementCorruptReasons(record) {
+  const r = record && typeof record === 'object' && !Array.isArray(record) ? record : {};
+  if (r.exited) return [];
+  const reasons = [];
+  if (r.measurementCorrupt === true) reasons.push(...(Array.isArray(r.measurementCorruptReasons) ? r.measurementCorruptReasons.filter((x) => typeof x === 'string' && x.trim()) : []), 'قياس موسوم فاسداً عند التحميل');
+  else if ('measurementCorrupt' in r && r.measurementCorrupt !== undefined && typeof r.measurementCorrupt !== 'boolean') reasons.push('علم فساد القياس بنوع فاسد');
+  if (hgPctCorrupt(r.overall)) reasons.push('الدرجة الكلية خارج 0–100 أو غير رقمية');
+  ['depth', 'depthA', 'depthB', 'consistency', 'practical', 'realism', 'scenario', 'fitScore', 'sectorPct', 'criteriaPct', 'aiPct', 'corePct', 'experienceScore', 'englishPct'].forEach((k) => { if (hgPctCorrupt(r[k])) reasons.push('قيمة قسم/محور فاسدة: ' + k); });
+  // v93-fix9: corrupt container/type flagged explicitly, never whitened.
+  if ('axes' in r && r.axes !== null && r.axes !== undefined && (typeof r.axes !== 'object' || Array.isArray(r.axes))) reasons.push('حاوية محاور فاسدة (ليست كائناً) — لا تبييض إلى {}');
+  if ('companyFit' in r && r.companyFit !== null && r.companyFit !== undefined && (typeof r.companyFit !== 'object' || Array.isArray(r.companyFit))) reasons.push('ملاءمة شركة بنوع فاسد (ليست كائناً)');
+  else if (r.companyFit && typeof r.companyFit === 'object' && hgPctCorrupt(r.companyFit.fit)) reasons.push('ملاءمة شركة فاسدة');
+  if ('measurementComplete' in r && r.measurementComplete !== undefined && typeof r.measurementComplete !== 'boolean') reasons.push('اكتمال القياس بنوع فاسد (نص لا boolean)');
+  if ('decision' in r && r.decision !== null && r.decision !== undefined && r.decision !== '' && !['accept', 'conditional', 'reject', 'insufficient'].includes(r.decision)) reasons.push('قيمة قرار فاسدة/غير معروفة');
+  const countOk = (v, cap) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= cap;
+  ['resolvedCount', 'minResolved', 'totalQuestions'].forEach((k) => { if (k in r && r[k] !== null && r[k] !== undefined && !countOk(r[k], 200)) reasons.push('عدّاد أدلة فاسد: ' + k); });
+  if (r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes)) Object.keys(r.axes).forEach((k) => {
+    const ax = r.axes[k];
+    if (ax === null || ax === undefined) return;
+    if (typeof ax !== 'object' || Array.isArray(ax)) { if (hgPctCorrupt(ax)) reasons.push('محور فاسد: ' + k); return; }
+    if (hgPctCorrupt(ax.pct)) reasons.push('نسبة محور فاسدة: ' + k);
+    const totalOk = ax.total === null || ax.total === undefined || countOk(ax.total, 60);
+    if (!totalOk) reasons.push('عدّاد محور فاسد (نص/كسر/خارج حد): ' + k);
+    if (ax.correct !== null && ax.correct !== undefined && !(countOk(ax.correct, 60) && (ax.total === null || ax.total === undefined || (totalOk && ax.correct <= ax.total)))) reasons.push('عدّاد صواب محور فاسد: ' + k);
+    if (hgPctSound(ax.pct) && totalOk && countOk(ax.total, 60) && ax.total > 0 && countOk(ax.correct, 60) && ax.correct <= ax.total && Math.abs(ax.pct - ax.correct / ax.total * 100) > 45) reasons.push('نسبة محور تناقض عدّاداتها (pct مقابل correct/total): ' + k); // v93-fix9: pct:100 correct:0 flagged corrupt
+  });
+  return [...new Set(reasons)];
+}
+const hgRecordCorrupt = (record) => hgMeasurementCorruptReasons(record).length > 0;
+const hgRecordIncomplete = (record) => !!(record && (record.measurementComplete === false || (Array.isArray(record.incompleteReasons) && record.incompleteReasons.length)));
+// v93-fix9 (algorithm expert + error-prover): evidence counters are enforced
+// INSIDE the plan functions themselves, not only in normalize. Absent,
+// below-minimum (resolvedCount:3 / minResolved:20), implausible-minimum or
+// total-inconsistent counters are THIN evidence: verification_required, no
+// final decision and no expansion — a score by assertion never recommends.
+// (Corrupt counter TYPES are already unmeasured via the corrupt reasons.)
+const hgEvidenceThin = (record) => {
+  const r = record && typeof record === 'object' && !Array.isArray(record) ? record : {};
+  const intOk = (v, cap) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= cap;
+  if (!intOk(r.resolvedCount, 200) || !intOk(r.minResolved, 80)) return true;
+  if (r.minResolved < 9 || r.resolvedCount < r.minResolved) return true;
+  if ('totalQuestions' in r && r.totalQuestions !== null && r.totalQuestions !== undefined && (!intOk(r.totalQuestions, 200) || (r.totalQuestions > 0 && r.resolvedCount > r.totalQuestions + 12))) return true;
+  return false;
+};
+function hgSupervisionEffectiveness(sup, requiredOverride) {
+  if (!sup || typeof sup !== 'object') return { effectiveness: 0, real: false, reasons: ['لا مشرف مسمى'] };
+  const reasons = [];
+  if (sup.isSelf === true) reasons.push('إشراف ذاتي');
+  if (sup.qualified !== true) reasons.push('مشرف غير مؤهل/غير مؤكد التأهيل');
+  const required = hgNum(requiredOverride, hgNum(sup.requiredHours, null));
+  const capacity = hgNum(sup.capacityHours, null);
+  let time = 0;
+  if (sup.isBackupSelf === true) reasons.push('البديل هو الشخص نفسه');
+  if (sup.backupIsSupervisor === true) reasons.push('البديل هو المشرف نفسه');
+  if (sup.supervisorIsManager === true) reasons.push('المشرف هو صاحب القرار نفسه');
+  if (sup.managerIsPerson === true) reasons.push('صاحب القرار هو الشخص نفسه — لا يقرر لنفسه');
+  if (sup.managerKnown !== true) reasons.push('صاحب القرار غير مسمى — استقلال المشرف عنه غير مؤكد');
+  if (sup.supervisorNameTooShort === true) reasons.push('اسم المشرف رمزي/قصير أو بأبجدية أخرى — يلزم اسم حقيقي بحروف عربية/لاتينية من كلمتين فأكثر لإثبات الهوية');
+  if (sup.managerNameTooShort === true) reasons.push('اسم صاحب القرار رمزي/قصير أو بأبجدية أخرى — يلزم اسم حقيقي بحروف عربية/لاتينية من كلمتين فأكثر لإثبات الاستقلال');
+  // v93-fix2/3: absent supervisor load is unconfirmed, never assumed;
+  // >=0.99 is effectively full and stops the plan (not only >1).
+  if (typeof sup.loadRatio !== 'number' || !isFinite(sup.loadRatio)) reasons.push('عبء المشرف الحالي غير معلن — غير مؤكد، لا يُفترض');
+  else if (sup.loadRatio < 0 || sup.loadRatio >= 0.99) reasons.push('عبء المشرف عند/فوق 0.99 — ممتلئ عملياً؛ إعادة توزيع قبل أي إسناد (يلزم أقل من 0.99)');
+  if (required === null || required < 0.5 || required > 20) reasons.push('ساعات إشراف مطلوبة غير معلنة أو خارج حد معقول (0.5–20 ساعة أسبوعياً)');
+  else if (capacity === null || capacity < 0.5) reasons.push('مشرف بلا سعة وقت معقولة (الحد الأدنى 0.5 ساعة أسبوعياً)');
+  else if (capacity > 60) reasons.push('سعة مشرف فوق 60 ساعة أسبوعياً غير معقولة — لا تُعتمد سعة وهمية');
+  else { time = hgClamp01(capacity / required); if (capacity / required < 0.8) reasons.push('سعة المشرف تغطي أقل من 80% من ساعات الإشراف المطلوبة'); }
+  const parts = { time, competence: hgClamp01(sup.competence), independence: hgClamp01(sup.independence), overlap: hgClamp01(sup.overlap), reviewImpact: hgClamp01(sup.reviewImpact) };
+  for (const k of Object.keys(parts)) if (parts[k] === null || parts[k] === 0) reasons.push('عامل إشراف صفر/مفقود: ' + k);
+  if (reasons.length) return { effectiveness: 0, real: false, reasons, parts };
+  const eff = Object.values(parts).reduce((a, b) => a * b, 1);
+  return { effectiveness: hgRound3(eff), real: eff > 0, reasons: [], parts };
+}
+function hgLoadRisk(loadRatio, criticalTasks, maxCriticalTasks) {
+  const r = hgNum(loadRatio, null);
+  let risk = r === null ? 0.75 : // absent load = uncertain-high internally, never a benign assumed 0.5
+     r <= 0.8 ? r * 0.375 : 0.3 + Math.pow((r - 0.8) / 0.7, 2) * 0.7;
+  if (typeof criticalTasks === 'number' && typeof maxCriticalTasks === 'number' && maxCriticalTasks > 0) {
+    const over = criticalTasks / maxCriticalTasks;
+    if (over > 1) risk = Math.max(risk, Math.min(1, 0.6 + (over - 1) * 0.8));
+  }
+  return hgRound3(hgClamp01(risk));
+}
+function hgOverrideCost(override) {
+  if (!override) return { cost: 0, missing: [], symmetric: true };
+  const missing = [];
+  if (!override.reasonCategory) missing.push('سبب مصنف');
+  if (!override.evidence) missing.push('دليل');
+  if (!override.scope) missing.push('نطاق');
+  if (!(hgNum(override.durationDays, 0) > 0)) missing.push('مدة');
+  if (override.conflictDisclosed !== true) missing.push('إفصاح تعارض مصالح');
+  if ((override.sensitive === true || override.repeated === true) && override.secondApprover !== true) missing.push('موافق ثانٍ (حساس/متكرر)');
+  const magnitude = hgClamp01(hgNum(override.magnitude, 0.5));
+  return { cost: hgRound3(hgClamp01(0.25 + magnitude * 0.35 + missing.length * 0.12)), missing, symmetric: true };
+}
+const HG_WEIGHTS = { U: 16, T: 12, S: 16, L: 12, D: 10, O: 12, F: 6, H: 8, G: 8 };
+function hgPlanRiskInternal(factors) {
+  // داخلي فقط: يرتّب أنماط خطة لنفس الشخص بعد القيود الصلبة. لا يُعرض الرقم.
+  let z = 0;
+  for (const k of Object.keys(HG_WEIGHTS)) z += HG_WEIGHTS[k] * hgRound3(hgClamp01(hgNum(factors[k], 1)));
+  return hgRound1(z);
+}
+function hgSectionMap(sections) {
+  const m = new Map();
+  for (const s of Array.isArray(sections) ? sections : []) {
+    if (s && s.key) { const ratio = s.measured === true && typeof s.score === 'number' && isFinite(s.score) && hgNum(s.max, 0) > 0 ? s.score / s.max : null; const sound = ratio !== null && ratio >= 0 && ratio <= 1; m.set(s.key, { key: s.key, nameAr: s.nameAr || s.key, measured: sound, corrupt: s.measured === true && !sound, ratio: sound ? ratio : null }); }
+  }
+  return m;
+}
+function hgEvidenceInconsistent(input) {
+  if (typeof input.score !== 'number') return false;
+  const ratios = Array.from(hgSectionMap(input.sections).values()).filter((s) => s.measured).map((s) => s.ratio);
+  if (!ratios.length) return false;
+  const avg = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+  return Math.abs(avg - input.score / hgNum(input.maxScore, 30)) > 0.35;
+}
+function hgPlanFactors(input, dept, mode, supEff, near) {
+  const ctx = input.context || {};
+  const secs = hgSectionMap(input.sections);
+  const required = Array.isArray(dept.requiredSections) ? dept.requiredSections : [];
+  const unmeasuredReq = required.filter((r) => !secs.get(r.key) || !secs.get(r.key).measured).length;
+  const missingRatio = required.length ? unmeasuredReq / required.length : 0;
+  let U = 0.45 + missingRatio * 0.4 + (near.measured ? 0 : 0.55);
+  if (hgEvidenceInconsistent(input)) U += 0.25;
+  if (mode === 'safe') U -= 0.18;
+  if (mode === 'developmental') U += 0.05;
+  const sensitivity = hgClamp01(hgNum(ctx.decisionSensitivity, 0.7));
+  const irreversibility = hgClamp01(hgNum(ctx.irreversibility, 0.6));
+  let T = near.proximity * sensitivity * irreversibility;
+  if (mode === 'safe') T *= 0.4;
+  const S = 1 - supEff.effectiveness;
+  const sup = dept.supervisor || {};
+  const person = input.personLoad || {};
+  let L = Math.max(hgLoadRisk(person.loadRatio, person.criticalTasks, person.maxCriticalTasks), hgLoadRisk(sup.loadRatio, sup.criticalTasks, sup.maxCriticalTasks));
+  if (mode === 'safe') L *= 0.75;
+  if (mode === 'developmental') L = hgClamp01(L * 1.1 + 0.03);
+  const hasBackup = !!(sup.backup && sup.backup.qualified === true && hgNum(sup.backup.capacityHours, 0) > 0) || person.hasNamedBackup === true;
+  let D = person.soleHolderOfCritical === true ? (hasBackup ? 0.35 : 0.95) : dept.critical === true ? (hasBackup ? 0.25 : 0.75) : (hasBackup ? 0.15 : 0.4);
+  if (mode === 'safe' && hasBackup) D *= 0.7;
+  const O = hgOverrideCost(ctx.override).cost;
+  const signals = ctx.favoritism && Array.isArray(ctx.favoritism.signals) ? ctx.favoritism.signals.length : 0;
+  let F = signals === 0 ? 0.05 : Math.min(1, 0.35 + signals * 0.2);
+  if (signals > 0 && ctx.favoritism.independentReviewer === true) F *= 0.45;
+  const safety = ctx.safety || {};
+  let H = 0.1 + hgClamp01(hgNum(safety.retaliationRisk, 0.3)) * 0.5 + (safety.confidentialChannel === true ? 0 : 0.25) + (ctx.firstMeasurement === true && ctx.punitiveUse === true ? 0.4 : 0);
+  const dignity = ctx.dignity || {};
+  let G = 0.1 + (ctx.appealAvailable === true ? 0 : 0.45) + (dignity.respectfulNotice === true ? 0 : 0.2) + (dignity.nextStepCommunicated === true ? 0 : 0.2);
+  return { U: hgClamp01(U), T: hgClamp01(T), S: hgClamp01(S), L: hgClamp01(L), D: hgClamp01(D), O, F: hgClamp01(F), H: hgClamp01(H), G: hgClamp01(G) };
+}
+function hgDepartmentHardConstraints(input, dept, near) {
+  const violations = [], notes = [];
+  const secs = hgSectionMap(input.sections);
+  const required = Array.isArray(dept.requiredSections) ? dept.requiredSections : [];
+  if (dept.vacancy !== true) violations.push({ code: 'no_vacancy', ar: 'لا شاغر/قسم فعلي مؤكد من المدير في هذا القسم' });
+  if (dept.separationConflict === true) violations.push({ code: 'separation_of_duties', ar: 'تعارض فصل واجبات في هذا القسم' });
+  const weakOrUnmeasured = [];
+  for (const r of required) {
+    const s = secs.get(r.key);
+    if (!s || !s.measured) weakOrUnmeasured.push({ key: r.key, nameAr: r.nameAr || (s && s.nameAr) || r.key, sensitive: r.sensitive === true, state: 'unmeasured' });
+    else if (s.ratio < hgNum(r.minRatio, 0.6)) weakOrUnmeasured.push({ key: r.key, nameAr: r.nameAr || s.nameAr || r.key, sensitive: r.sensitive === true, state: 'below_minimum' });
+  }
+  // v93-fix7 (algorithm expert 1): every recommended alternative carries a
+  // supervision/expansion scope, so real supervision is ALWAYS required —
+  // a strong non-critical employee with a fictitious supervisor gets no
+  // recommended plan/scope, only explicit current-tasks continuation.
+  const supervisionRequired = true;
+  const supEff = hgSupervisionEffectiveness(dept.supervisor);
+  if (supervisionRequired && !supEff.real) violations.push({ code: 'fictitious_supervision', ar: 'الإشراف المطلوب غير حقيقي (' + supEff.reasons.join('؛ ') + ') — لا يُسند بعد' });
+  const sup = dept.supervisor || {};
+  if (dept.critical === true && dept.absenceSimulation !== true) {
+    const bk = sup.backup;
+    // v93-fix2 (M3): a token backup (0.5h vs 20h required) is fictitious
+    // cover. Backup capacity must cover >=80% of required supervision
+    // hours, same coverage rule as the supervisor.
+    const bkReq = hgNum(sup.requiredHours, null);
+    const bkOk = bk && bk.qualified === true && bkReq !== null && bkReq >= 0.5 && bkReq <= 20 && hgNum(bk.capacityHours, 0) >= Math.max(0.5, bkReq * 0.8) && hgNum(bk.capacityHours, 0) <= 60 && sup.isBackupSelf !== true && sup.backupIsSupervisor !== true && hgValidPersonName(bk.nameAr) && !hgSameName(bk.nameAr, sup.nameAr) && !hgSameName(bk.nameAr, input.personName);
+    if (!bkOk) violations.push({ code: 'no_backup_critical', ar: 'قسم/عمل حرج بلا بديل مسمى مؤهل مختلف عن الشخص والمشرف وبسعة تغطي 80% فأكثر من ساعات الإشراف المطلوبة — لا إسناد' });
+  }
+  if (dept.managerName && input.personName && hgSameName(dept.managerName, input.personName)) violations.push({ code: 'manager_is_person', ar: 'صاحب القرار المسجل هو الشخص نفسه — لا خطة ولا قرار ذاتي؛ سمِّ صاحب قرار مختلفاً فعلاً' });
+  if (hgNum(sup.loadRatio, 0) >= 0.99 || hgNum((input.personLoad || {}).loadRatio, 0) >= 0.99) violations.push({ code: 'load_ceiling', ar: 'عبء المشرف أو الشخص عند/فوق 0.99 — ممتلئ عملياً؛ إعادة توزيع وبديل قبل أي إسناد إضافي' });
+  for (const w of weakOrUnmeasured) notes.push(w.state === 'unmeasured' ? 'مجال ' + w.nameAr + ' غير مقاس (ليس صفراً): لا إسناد منفرد' + (w.sensitive ? ' لمهمة حساسة' : '') : 'مجال ' + w.nameAr + ' دون الحد الأدنى المعلن للقسم: تحقق/تدريب قبل أي توسيع، لا نطاق مثبت فيه بعد');
+  // v93-fix8 (algorithm expert): the declared minRatio is a CONSTRAINT,
+  // not a note. A measured required section below its declared minimum
+  // (score 10 / axes 10 included) can never yield plan_recommended or a
+  // proven scope — verification/training before any expansion. No new
+  // calibrated overall threshold is invented; only the declared limit.
+  const belowMinimum = weakOrUnmeasured.filter((w) => w.state === 'below_minimum');
+  const unmeasuredRequired = weakOrUnmeasured.filter((w) => w.state === 'unmeasured');
+  return { violations, notes, weakOrUnmeasured, belowMinimum, unmeasuredRequired, supervisionRequired, supEff };
+}
+const HG_MODE_AR = { safe: 'آمن', balanced: 'متوازن', developmental: 'تطويري' };
+function hgBuildAlternative(input, dept, mode, near, dc) {
+  const sup = dept.supervisor || {};
+  const hoursFactor = mode === 'safe' ? 1.5 : mode === 'developmental' ? 1.15 : 1;
+  const requiredHours = hgNum(sup.requiredHours, 0) * hoursFactor; // v93-fix10: unrounded — coverage compares the real required hours
+  const supEff = hgSupervisionEffectiveness(sup, requiredHours);
+  if (dc.supervisionRequired && !supEff.real) return null;
+  const factors = hgPlanFactors(input, dept, mode, supEff, near);
+  const prohibited = dc.weakOrUnmeasured.map((w) => (w.sensitive ? 'اعتماد منفرد لمهمة حساسة في ' : 'إسناد منفرد في ') + w.nameAr + (w.state === 'unmeasured' ? ' قبل قياسه' : ' قبل بلوغ حد القسم بتحقق'));
+  prohibited.push('اعتماد منفرد خارج النطاق المثبت بالأدلة الحالية');
+  prohibited.push('توسيع الاستقلال أو النطاق قبل تحقق ومراجعة إشراف وعبء');
+  if (near.near) prohibited.push('حسم نهائي من جلسة القياس وحدها قبل تحقق إضافي');
+  if (dept.critical === true) prohibited.push('عمل حرج بلا بديل مسمى مؤهل');
+  const belowNames = (dc.belowMinimum || []).map((w) => w.nameAr);
+  const unmeasuredNames = dc.weakOrUnmeasured.filter((w) => w.state === 'unmeasured').map((w) => w.nameAr);
+  // v93-fix9: partial coverage (supervisor OR named backup below 100% of
+  // required hours, or backup capacity undeclared) is a CONDITIONAL state,
+  // never plan_recommended — the safest unification: no recommendation that
+  // the capacity gate then refuses at save time (required 10 / capacity 8).
+  const backupCapRaw = sup.backup ? hgNum(sup.backup.capacityHours, null) : null;
+  const backupPartial = !!sup.backup && (backupCapRaw === null || backupCapRaw < requiredHours - 1e-9);
+  const partialAny = (hgNum(sup.capacityHours, null) !== null && hgNum(sup.capacityHours, null) < requiredHours - 1e-9) || backupPartial;
+  if (partialAny) prohibited.push('توسيع أو اعتماد نهائي بتغطية إشراف/بدالة جزئية قبل اكتمال السعة إلى 100% من المطلوب');
+  // v93-fix8: 80% coverage is PARTIAL coverage, labelled as such with the
+  // actual hours — required 10 / capacity 8 never displays as 10 supervised.
+  const capacityHours = hgNum(sup.capacityHours, null);
+  const actualHours = capacityHours === null ? null : hgHoursShown(Math.min(capacityHours, requiredHours));
+  const requiredHoursShown = hgHoursShown(requiredHours);
+  const partialCoverage = capacityHours !== null && capacityHours < requiredHours - 1e-9;
+  const backupCapacityHours = sup.backup ? hgNum(sup.backup.capacityHours, null) : null;
+  return {
+    mode, modeAr: HG_MODE_AR[mode],
+    department: { id: dept.id, nameAr: dept.nameAr },
+    belowMinimumSections: belowNames,
+    unmeasuredRequiredSections: unmeasuredNames,
+    partialCoverage: partialAny,
+    scopeAr: belowNames.length
+      ? 'لا نطاق مثبت بعد في الأقسام المطلوبة دون الحد المعلن (' + belowNames.join('، ') + ') — تدريب وتحقق بإشراف قبل أي توسيع أو إسناد منفرد؛ العمل الحالي المثبت فقط خارجها'
+      : unmeasuredNames.length
+        ? 'لا نطاق مثبت بعد في الأقسام المطلوبة غير المقاسة/رقيقة الدليل (' + unmeasuredNames.join('، ') + ') — قياس/تحقق قبل أي توسيع أو إسناد منفرد فيها؛ غير المقاس لا يتجاوز حداً أدنى ولا يُبيَّض بدرجات باقي الأقسام'
+        : partialAny
+          ? 'نطاق مشروط فقط بتغطية جزئية دون 100% من ساعات الإشراف/البدالة المطلوبة — لا توسيع ولا حسم قبل اكتمال السعة المعلنة للمشرف والبديل'
+          : mode === 'safe' ? 'مهام ضيقة مثبتة الأدلة + تحقق قصير قبل التوسيع' : mode === 'balanced' ? 'مهام القسم المثبتة بالأدلة، بإشراف مباشر' : 'مهام مثبتة + مهام تعلم مجاورة بإشراف، بلا استقلال في الحساس/غير المقاس',
+    supervision: { supervisorId: sup.id || null, supervisorName: sup.nameAr || null, requiredHours: requiredHoursShown, capacityHours, actualHours, coverageRatio: capacityHours !== null && requiredHours > 0 ? hgRound3(Math.min(1, capacityHours / requiredHours)) : null, partialCoverage, backupCapacityHours, backupPartialCoverage: backupPartial, coverageComplete: !partialAny, effectiveness: supEff.effectiveness, real: supEff.real, backupId: sup.backup && sup.backup.qualified === true ? sup.backup.id : null, backupName: sup.backup && sup.backup.qualified === true ? (sup.backup.nameAr || null) : null, noteAr: (partialCoverage ? 'تغطية جزئية: المتاح ' + actualHours + ' ساعة فعلية من المطلوب ' + requiredHoursShown + ' ساعة أسبوعياً — لا تُعرض المطلوبة كأنها مشرفة كلها، والخطة مشروطة لا موصى بها حتى تكتمل السعة. ' : '') + (backupPartial ? 'بدالة جزئية/غير معلنة السعة: سعة البديل ' + (backupCapacityHours === null ? 'غير معلنة' : backupCapacityHours + ' ساعة') + ' من المطلوب ' + requiredHoursShown + ' ساعة — الخطة مشروطة لا موصى بها حتى تكتمل. ' : '') + (dc.supervisionRequired ? 'إشراف حقيقي شرط للإسناد؛ غيابه يوقف الخطة' : 'مراجعة دورية؛ الاستقلال داخل النطاق المثبت فقط') },
+    prohibitedTasksAr: prohibited,
+    nextStepAr: belowNames.length ? 'تحقق/تدريب في الأقسام دون الحد المعلن (' + belowNames.join('، ') + ') وإعادة قياس/تحقق قبل أي توسيع — لا اعتماد توسع من هذه الخطة' : unmeasuredNames.length ? 'قياس/تحقق في الأقسام المطلوبة غير المقاسة (' + unmeasuredNames.join('، ') + ') قبل أي توسيع أو حسم — المتاح انتظار/إعادة قياس' : partialAny ? 'أكمل سعة المشرف والبديل إلى 100% من الساعات المطلوبة أو أعد إعلان النطاق بسعة حقيقية موثقة، ثم إعادة تقييم — لا اعتماد توسع بتغطية جزئية' : near.near ? 'تحقق قصير/مهمة مستندات/مقابلة منظمة قبل أي حسم، ثم قرار مدير موقّع' : mode === 'developmental' ? 'بدء نطاق التعلم بإشراف وإعادة تحقق قبل توسيع الاستقلال' : 'قرار مدير موقّع بعد فتح الأدلة، ومراجعة إشراف وعبء بعد 30 يوماً',
+    _riskInternal: hgPlanRiskInternal(factors),
+    _lex: [Math.max(factors.H, factors.G) > 0.7 ? 1 : 0, factors.S > 0.7 ? 1 : 0],
+  };
+}
+function hgEvaluateCore(input, opts) {
+  const src = input && typeof input === 'object' ? input : {};
+  const ctx = src.context || {};
+  const near = hgNearThreshold(src.score, src.maxScore, src.instrument);
+  const scoreCorrupt = src.measurementCorrupt === true || near.corrupt === true || (src.score !== null && src.score !== undefined && (typeof src.score !== 'number' || !isFinite(src.score) || src.score < 0 || src.score > hgNum(src.maxScore, 100)));
+  const measured = near.measured && !scoreCorrupt;
+  const globalViolations = [], refusedOutputs = [];
+  if (ctx.payUseRequested === true) refusedOutputs.push({ code: 'pay_use_refused', ar: 'لا يُربط القياس بالأجر؛ البديل مهام وإشراف وخطوة جاية' });
+  if (ctx.personalityUseRequested === true) refusedOutputs.push({ code: 'personality_refused', ar: 'لا درجة شخصية ولا وسم للإنسان' });
+  if (ctx.publicRankingRequested === true) refusedOutputs.push({ code: 'ranking_refused', ar: 'لا ترتيب علني للأشخاص' });
+  if (!['hiring', 'team', 'development', 'transfer', 'verification'].includes(ctx.purpose)) globalViolations.push({ code: 'purpose_not_declared', ar: 'غرض القياس غير معلن في الميثاق؛ لا خطة بلا غرض' });
+  if (ctx.firstMeasurement === true && ctx.punitiveUse === true) globalViolations.push({ code: 'punitive_first_measurement', ar: 'أول قياس تطويري؛ العقاب منه ممنوع' });
+  if (ctx.officialUse === true && ctx.criteriaLocked !== true) globalViolations.push({ code: 'criteria_not_locked', ar: 'معايير غير مقفلة قبل رؤية النتيجة؛ لا توصية رسمية' });
+  if (ctx.officialUse === true && ctx.serverBacked !== true) globalViolations.push({ code: 'no_server_authority', ar: 'قرار رسمي بلا خادم/صلاحية/أدلة موثقة يفشل مغلقاً' });
+  // v93-fix2 (M4): unified — a legacy record without a charter ack / proven
+  // appeal route stops the employee decision too, not only hiring, until a
+  // new measurement with acknowledgement.
+  if (ctx.appealAvailable !== true) globalViolations.push({ code: 'no_appeal_route', ar: ctx.purpose === 'hiring' ? 'لا مسار طعن/إعادة مثبت (سجل بلا إقرار ميثاق)؛ لا حسم توظيف نهائي حتى قياس جديد بإقرار' : 'لا إقرار ميثاق/مسار طعن مثبت لهذا السجل؛ قرار الموظف موقوف حتى قياس جديد بإقرار ميثاق ومسار طعن' });
+  const signals = ctx.favoritism && Array.isArray(ctx.favoritism.signals) ? ctx.favoritism.signals : [];
+  if (signals.length && ctx.favoritism.independentReviewer !== true) globalViolations.push({ code: 'favoritism_unreviewed', ar: 'إشارة محسوبية في العملية بلا مراجع مستقل؛ العلاج مراجعة مستقلة لا عقاب صاحب الأدلة' });
+  const departments = Array.isArray(src.departments) ? src.departments : [];
+  const deptResults = departments.map((dept) => ({ dept, dc: hgDepartmentHardConstraints(src, dept, near) }));
+  let alternatives = [];
+  if (measured && !globalViolations.length) {
+    for (const { dept, dc } of deptResults) {
+      if (dc.violations.length) continue;
+      for (const mode of (opts && opts.light ? ['balanced'] : ['safe', 'balanced', 'developmental'])) { const alt = hgBuildAlternative(src, dept, mode, near, dc); if (alt) alternatives.push(alt); }
+    }
+    alternatives.sort((a, b) => a._lex[0] - b._lex[0] || a._lex[1] - b._lex[1] || a._riskInternal - b._riskInternal || String(a.department.id).localeCompare(String(b.department.id)) || a.mode.localeCompare(b.mode));
+    const picked = [];
+    for (const mode of ['safe', 'balanced', 'developmental']) { const best = alternatives.find((a) => a.mode === mode); if (best) picked.push(best); }
+    alternatives = picked;
+  }
+  // v93-fix8/9: only an alternative whose required sections are ALL
+  // measured at/above the declared minimum AND whose supervision+backup
+  // coverage is complete (100%) can be the recommended plan. Below-minimum,
+  // unmeasured/thin-evidence required sections (depth:null with the rest 95,
+  // tax pct:null or pct:100/total:2 with the rest 90 — monotonicity: they
+  // can never fare better than a measured 59) and partial coverage stay
+  // visible as a conditional verification path, never plan_recommended,
+  // never a proven scope, and the decision gate blocks final/expansion
+  // while wait/re-measure always saves.
+  const cleanAlternatives = alternatives.filter((a) => !(a.belowMinimumSections && a.belowMinimumSections.length) && !(a.unmeasuredRequiredSections && a.unmeasuredRequiredSections.length) && a.partialCoverage !== true);
+  const belowMinimumSections = [...new Set(alternatives.flatMap((a) => a.belowMinimumSections || []))];
+  const unmeasuredRequiredSections = [...new Set(alternatives.flatMap((a) => a.unmeasuredRequiredSections || []))];
+  const evidenceThin = src.evidenceThin === true;
+  const pickFrom = cleanAlternatives.length ? cleanAlternatives : alternatives;
+  const recommended = pickFrom.length ? (near.near ? (pickFrom.find((a) => a.mode === 'safe') || pickFrom[0]) : (pickFrom.find((a) => a.mode === 'balanced') || pickFrom[0])) : null;
+  let status, nextStepAr;
+  if (!measured) { status = 'unmeasured'; nextStepAr = scoreCorrupt ? 'قياس فاسد (قيمة خارج المدى أو غير رقمية) — يُعامل غير مقاس ويوقف الخطة والحسم، ولا يُقصّ صامتاً إلى حد المدى: صحّح البيانات وأعد القياس.' : 'غير مقاس ليس صفراً: قياس/تحقق أولاً، ولا إسناد قسم قبل أدلة'; }
+  else if (globalViolations.length) { status = 'blocked_hard_constraint'; nextStepAr = 'إغلاق القيد الصلب أولاً: ' + globalViolations[0].ar; }
+  else if (!departments.length) { status = 'no_safe_department'; nextStepAr = src.continuationOnlyPossible === true ? 'استمرار مهام حالية فقط بلا توسيع: لا قسم فعلي مختار من أقسام الشركة بعد — اختر قسمه الحالي الفعلي وأكمل إشرافاً حقيقياً قبل أي توسيع، ولا قسم من اسم الدور أو الفرع.' : 'لا قسم فعلي مختار من أقسام الشركة؛ لا يُخترع قسم من اسم الدور — اختيار القسم الفعلي والشاغر والإشراف أولاً'; }
+  else if (!alternatives.length) { status = 'no_safe_department'; nextStepAr = src.continuationOnlyPossible === true ? 'استمرار مهام حالية فقط بلا توسيع ولا نطاق جديد: لا خطة موصى بها بلا مشرف حقيقي مؤهل مستقل بسعة — أكمل الإشراف الحقيقي/البديل/إعادة توزيع العبء ثم إعادة تقييم.' : 'لا قسم آمن حالياً بالقيود الصلبة؛ إشراف حقيقي/بديل/إعادة توزيع عبء ثم إعادة تقييم'; }
+  else if (near.near || hgEvidenceInconsistent(src) || !cleanAlternatives.length || evidenceThin || (Array.isArray(src.verificationReasonsExtra) && src.verificationReasonsExtra.length)) {
+    status = 'verification_required';
+    const reasons = [];
+    if (belowMinimumSections.length) reasons.push('أقسام مطلوبة دون الحد الأدنى المعلن للقسم (' + belowMinimumSections.join('، ') + '): تحقق/تدريب وإعادة قياس');
+    if (unmeasuredRequiredSections.length) reasons.push('أقسام مطلوبة غير مقاسة أو دليلها رقيق (' + unmeasuredRequiredSections.join('، ') + '): قياس/تحقق أولاً — غير المقاس لا يُبيَّض بدرجات باقي الأقسام ولا يتجاوز حداً أدنى');
+    if (recommended && recommended.partialCoverage === true) reasons.push('تغطية إشراف/بدالة جزئية دون 100% من الساعات المطلوبة: أكمل السعة المعلنة للمشرف والبديل قبل أي اعتماد — حالة مشروطة لا موصى بها، فلا توصية ثم رفض عند الحفظ');
+    if (evidenceThin) reasons.push('عدّادات أدلة دون الحد (resolvedCount/minResolved غائبة أو دون الحد الأدنى المعلن): إعادة قياس/تحقق قبل أي حسم');
+    if (Array.isArray(src.verificationReasonsExtra)) reasons.push(...src.verificationReasonsExtra.filter((x) => typeof x === 'string' && x.trim()));
+    if (hgEvidenceInconsistent(src)) reasons.push('أدلة متعارضة بين الدرجة والأقسام: تحقق إضافي قبل الحسم، لا ترجيح صامت لأي منهما');
+    if (near.near) reasons.push('قريب من الحد: تحقق إضافي قصير قبل الحسم؛ الخطة مشروطة ولا وسم يتغير بنقطة');
+    nextStepAr = 'تحقق مطلوب قبل أي حسم نهائي أو توسيع — ' + reasons.join('؛ ') + '. لا خطة موصى بها ولا نطاق مثبت بعد، والمتاح انتظار/إعادة قياس.';
+  }
+  else { status = 'plan_recommended'; nextStepAr = recommended.nextStepAr; }
+  const strip = (a) => { const c = { ...a }; delete c._riskInternal; delete c._lex; return c; };
+  return {
+    status,
+    statusAr: { unmeasured: 'غير مقاس — لا إسناد', blocked_hard_constraint: 'موقوف بقيد صلب', no_safe_department: 'لا قسم آمن حالياً', verification_required: 'يحتاج تحققاً إضافياً قبل الحسم', plan_recommended: 'خطة موصى بها في حدود الأدلة — القرار للمدير' }[status],
+    recommendedDepartment: recommended ? recommended.department : null,
+    recommendedModeAr: recommended ? recommended.modeAr : null,
+    scopeAr: recommended ? recommended.scopeAr : null,
+    supervision: recommended ? recommended.supervision : null,
+    prohibitedTasksAr: recommended ? recommended.prohibitedTasksAr : ['إسناد منفرد لأي مهمة حساسة أو غير مقاسة', 'حسم نهائي من قياس واحد'],
+    nextStepAr,
+    alternatives: alternatives.map(strip),
+    nearThreshold: near,
+    belowMinimumSections,
+    unmeasuredRequiredSections,
+    partialCoverage: !!(recommended && recommended.partialCoverage === true),
+    evidenceThin,
+    measurementCorrupt: scoreCorrupt,
+    hardConstraints: {
+      globalViolations, refusedOutputs,
+      departments: deptResults.map(({ dept, dc }) => ({ departmentId: dept.id, departmentNameAr: dept.nameAr, feasible: dc.violations.length === 0 && measured && !globalViolations.length, violations: dc.violations, notesAr: dc.notes, supervisionRequired: dc.supervisionRequired, supervisionReal: dc.supEff.real, supervisionReasons: dc.supEff.reasons, belowMinimumSections: (dc.belowMinimum || []).map((w) => w.nameAr), unmeasuredRequiredSections: (dc.unmeasuredRequired || []).map((w) => w.nameAr) })),
+    },
+    managerDecision: { status: 'pending', finalDecisionBy: 'manager', noteAr: 'توصية في حدود الأدلة؛ لا قبول/رفض آلي، والمدير يوقّع القرار أو تجاوزه الموثق' },
+    evidenceScoreLast: measured ? { score: src.score, maxScore: hgNum(src.maxScore, 30), noteAr: 'درجة قياس واحد بمعايرة مؤقتة؛ لا تمثل قيمة الشخص' } : null,
+  };
+}
+function hgSensitivity(input, base) {
+  const src = input && typeof input === 'object' ? input : {};
+  const scoreShifts = [-2, 2].map((delta) => {
+    // v93-fix7: +-2 belongs to the calibration-30 instrument only; a
+    // composite percentage is never shifted by a borrowed margin.
+    if (src.instrument !== 'calibration30') return { delta, status: 'not_calibrated', departmentId: null, noteAr: 'لا حساسية ±2 للنسبة المركبة قبل دراسة ربط/خطأ قياس لهذه الأداة.' };
+    if (typeof src.score !== 'number') return { delta, status: 'unmeasured', departmentId: null };
+    const shifted = { ...src, score: Math.min(hgNum(src.maxScore, 30), Math.max(0, src.score + delta)) };
+    const r = hgEvaluateCore(shifted);
+    return { delta, status: r.status, departmentId: r.recommendedDepartment ? r.recommendedDepartment.id : null, near: r.nearThreshold.near, sameDepartmentAsBase: (r.recommendedDepartment ? r.recommendedDepartment.id : null) === (base.recommendedDepartment ? base.recommendedDepartment.id : null) };
+  });
+  const absentDepartments = (Array.isArray(src.departments) ? src.departments : []).map((dept) => {
+    const sup = dept.supervisor || {};
+    const backup = sup.backup && sup.backup.qualified === true && hgNum(sup.backup.capacityHours, 0) > 0 ? { ...sup, id: sup.backup.id, nameAr: sup.backup.nameAr, capacityHours: sup.backup.capacityHours, backup: null } : null;
+    return { ...dept, absenceSimulation: true, supervisor: backup };
+  });
+  const absent = hgEvaluateCore({ ...src, departments: absentDepartments });
+  return { scorePlusMinus2: scoreShifts, supervisorAbsence: { status: absent.status, survives: absent.alternatives.length > 0, noteAr: absent.alternatives.length ? 'بديل مسمى مؤهل يغطي غياب المشرف داخل السعة' : 'غياب المشرف يوقف الإسناد المشروط؛ لا إشراف وهمي بديلاً عنه' } };
+}
+function hgEvaluate(input, opts) {
+  const base = hgEvaluateCore(input, opts);
+  // v93-fix7 (performance): light mode (manager queue counts) never runs
+  // sensitivity; the full plan defers it to the record's own screen.
+  if (opts && opts.light) return { ...base, sensitivity: { scorePlusMinus2: [], supervisorAbsence: { status: 'deferred', survives: null, noteAr: 'حساسية مؤجلة لشاشة السجل — العدّ الخفيف لا يحسبها.' } } };
+  return { ...base, sensitivity: hgSensitivity(input, base) };
+}
+// ---- محولات البرنامج: مدخلات خطة المدير المحفوظة على السجل نفسه ----
+const hgStr = (v) => (typeof v === 'string' ? v.trim() : ''); // v93-fix: objects/numbers are corrupt name/text data, never "[object Object]"
+// v93-fix5 (H2): NFKC first (Arabic presentation forms, fullwidth), then
+// Cyrillic/Greek homoglyphs folded to Latin (е/ο/а…), Latin diacritics
+// stripped (À->a, ı->i), Arabic-script variants folded to their base
+// (ٵ U+0675->ا, ۀ U+06C0/ە U+06D5->ه, ٹ U+0679->ت, Persian ی/ک/ھ…), plus
+// punctuation/spaces/diacritics/tatweel/hamza variants and invisible/bidi
+// controls — none may defeat a "truly different person" check.
+// normalizePersonName carries the IDENTICAL rules (module stays
+// self-contained for extraction); an equivalence regression tests both.
+const hgNormName = (v) => hgStr(v).normalize('NFKC').replace(/[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu,'').replace(/[\u0410\u0430\u0391\u03B1\u0251]/g,'a').replace(/[\u0412\u0392]/g,'b').replace(/[\u0421\u0441\u03F9\u03F2]/g,'c').replace(/[\u0501\u0111\u0110\u00F0\u00D0]/g,'d').replace(/[\u0415\u0435\u0395\u03B5]/g,'e').replace(/\u0192/g,'f').replace(/[\u041D\u04BB\u0397]/g,'h').replace(/[\u0406\u0456\u0407\u0457\u0399\u03B9\u0131\u026A]/g,'i').replace(/[\u0408\u0458\u03F3]/g,'j').replace(/[\u041A\u039A\u03BA]/g,'k').replace(/[\u0142\u0141]/g,'l').replace(/[\u041C\u039C]/g,'m').replace(/[\u039D\u03B7\u014B]/g,'n').replace(/[\u041E\u043E\u039F\u03BF\u00F8\u00D8]/g,'o').replace(/[\u0420\u0440\u03A1\u03C1\uA751]/g,'p').replace(/[\u0405\u0455]/g,'s').replace(/[\u0422\u03A4\u03C4]/g,'t').replace(/[\u03BC\u03C5]/g,'u').replace(/\u03BD/g,'v').replace(/[\u0425\u0445\u03A7\u03C7]/g,'x').replace(/[\u0423\u0443\u03A5]/g,'y').replace(/\u0396/g,'z').replace(/\u03C9/g,'w').replace(/\uA75D/g,'w').replace(/\uA75B/g,'q').replace(/[\u00E6\u00C6]/g,'ae').replace(/[\u0153\u0152]/g,'oe').replace(/\u00DF/g,'ss').replace(/[\u00FE\u00DE]/g,'th').normalize('NFD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0674\u0640\u06D6-\u06ED]/g,'').replace(/[إأآٱ\u0675\u0672\u0673]/g,'ا').replace(/[ة\u06C3\u06C0]/g,'ه').replace(/[ؤ\u0676\u0677]/g,'و').replace(/[ئ\u0678]/g,'ي').replace(/ء/g,'').replace(/[\u0649\u06CC\u06D2\u06D0\u06CD]/g,'ي').replace(/[\u06A9\u06AA\u06AF]/g,'ك').replace(/[\u06BE\u06C1\u06D5]/g,'ه').replace(/\u0679/g,'ت').replace(/\u0688/g,'د').replace(/\u0691/g,'ر').replace(/\u067E/g,'ب').replace(/\u0686/g,'ج').replace(/\u06A4/g,'ف').replace(/\u06BA/g,'ن').replace(/[\u06C6\u06C7\u06C8\u06CB]/g,'و').replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const hgSameName = (a, b) => { const x = hgNormName(a).replace(/ /g, ''), y = hgNormName(b).replace(/ /g, ''); return !!x && x === y; };
+const hgNameWords = (v) => hgNormName(v).split(' ').filter(Boolean).length;
+// v93-fix5: symbolic names ('11 22', '١١ ٢٢', 'س ص') are not people, and a
+// name is Arabic/Latin letters only AFTER folding: any remaining letter
+// from another alphabet (unfolded Cyrillic/Greek/CJK/…) or digit rejects
+// the whole name instead of being silently deleted for validity while
+// identity kept it. A real name has >=2 letter-words, first two >=2.
+const hgValidPersonName = (v) => { const lw = hgNormName(v).split(' ').filter(Boolean); if (!lw.length || lw.some((w) => /[^a-z\u0627-\u064A]/.test(w))) return false; return lw.length >= 2 && lw[0].length >= 2 && lw[1].length >= 2 && lw.join('').length >= 4; };
+const hgStrList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()) : (typeof v === 'string' && v.trim() ? [v.trim()] : []));
+const hgJoin = (v, sep) => hgStrList(v).join(sep || '؛ ');
+function hgSanitizePlan(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
+  const out = {};
+  ['departmentName', 'supervisorName', 'backupName', 'managerName'].forEach((k) => { const v = hgStr(p[k]); if (v) out[k] = v.slice(0, 120); });
+  ['requiredHours', 'capacityHours', 'backupCapacityHours', 'supervisorLoadRatio', 'loadRatio', 'criticalTasks', 'maxCriticalTasks'].forEach((k) => { const n = hgPosNum(p[k]); if (n !== null) out[k] = n; });
+  const slr = hgNonNegNum(p.supervisorLoadRatio); if (slr !== null) out.supervisorLoadRatio = slr; else delete out.supervisorLoadRatio;
+  const lr = hgNonNegNum(p.loadRatio); if (lr !== null) out.loadRatio = lr; else delete out.loadRatio;
+  // v93-fix10 (error-prover): a protection flag present with a corrupt
+  // type ('true' text, 1, 0, null, object…) never silently drops. Hazard
+  // flags (separationConflict/critical/soleHolderOfCritical) fail closed
+  // as hazard PRESENT; confirmation flags stay unconfirmed; and every
+  // corrupt flag is recorded in corruptFlags, which the candidate/
+  // employee plans turn into verification_required — never a recommended
+  // plan or an authorised expansion. Boolean false stays sound/absent.
+  // corruptFlags itself survives re-sanitizing (save -> load), so a stored
+  // corrupt plan cannot whiten on reload.
+  const HG_PLAN_FLAGS = ['vacancyConfirmed', 'supervisorQualified', 'supervisorIndependent', 'backupQualified', 'overlapConfirmed', 'reviewConfirmed', 'separationConflict', 'critical', 'soleHolderOfCritical'];
+  // v93-fix11 (error-prover): a present corruptFlags container that is not
+  // purely an array of valid flag names ('critical' as text, ['Critical'],
+  // ['critical '], {critical:true}, mixed junk…) is never whitened into
+  // absence. It leaves a general corruption marker ('corruptFlags') that
+  // keeps the plan verification_required until the manager explicitly
+  // corrects it in the plan form; valid entries beside it are kept, and
+  // the marker itself survives re-sanitizing (save -> load -> fingerprint).
+  const corruptFlags = new Set();
+  if ('corruptFlags' in p && p.corruptFlags !== undefined) {
+    if (Array.isArray(p.corruptFlags)) p.corruptFlags.forEach((k) => { if (HG_PLAN_FLAGS.includes(k) || k === 'corruptFlags') corruptFlags.add(k); });
+    if (!Array.isArray(p.corruptFlags) || p.corruptFlags.some((k) => !HG_PLAN_FLAGS.includes(k) && k !== 'corruptFlags')) corruptFlags.add('corruptFlags');
+  }
+  HG_PLAN_FLAGS.forEach((k) => {
+    if (p[k] === true) out[k] = true;
+    else if (k in p && p[k] !== undefined && typeof p[k] !== 'boolean') { corruptFlags.add(k); if (['separationConflict', 'critical', 'soleHolderOfCritical'].includes(k)) out[k] = true; }
+  });
+  if (corruptFlags.size) out.corruptFlags = [...corruptFlags];
+  return out;
+}
+// v93-fix5: repeated words never meet a word-count floor — evidence /
+// explanation / resolution reason need that many DISTINCT normalized words.
+// v93-fix6: fold with the FULL hgNormName identity rules (NFKC, Cyrillic/
+// Greek homoglyphs, Latin diacritics, Arabic-script/Persian variants,
+// invisible marks) so evidence/evidencе/évidencé and Persian spellings of
+// one word count once; and only words of >=3 folded letters count at all,
+// so symbolic filler ('aa bb cc dddd', 'أ ب ج د', 'اب جد هـو') meets no
+// floor in evidence/explanation/scope/resolution reason. Words carrying
+// digits or letters from other alphabets (after folding) do not count.
+const hgDistinctWords = (v) => new Set(hgNormName(v).split(' ').filter((w) => w.length >= 3 && /^[a-z\u0627-\u064A]+$/.test(w) && new Set(w).size >= 2)).size; // 'dddd eeee ffff' is symbolic too
+const hgAppealReviewerOk = (a, personName) => !!(a && !a.corruptStored && hgValidPersonName(a.reviewer) && hgValidPersonName(a.decisionMakerName) && !hgSameName(a.reviewer, a.decisionMakerName) && !(personName && hgSameName(a.reviewer, personName)) && !(personName && hgSameName(a.decisionMakerName, personName))); // v93-fix4: decision maker is never the person themself
+function hgSanitizeAppeal(a, ctx) {
+  if (!a) return null;
+  const personName = ctx && typeof ctx === 'object' ? ctx.personName : null;
+  // v93-fix4: a stored appeal with a corrupt reason/status (or corrupt
+  // shape) is never silently deleted — deleting it would unfreeze a final
+  // negative. It is treated as OPEN and flagged until corrected/resolved
+  // through a valid independent reviewer.
+  if (typeof a !== 'object' || Array.isArray(a) || !['open', 'closed-accepted', 'closed-rejected'].includes(a.status) || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) {
+    const src = (a && typeof a === 'object' && !Array.isArray(a)) ? a : {};
+    return { reason: hgStr(src.reason), status: 'open', reviewer: hgStr(src.reviewer).slice(0, 120), decisionMakerName: hgStr(src.decisionMakerName).slice(0, 120), submittedBy: src.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(src.at), invalidStored: true, corruptStored: true, storedStatus: hgStr(src.status), reviewerInvalid: true, decisionMakerInvalid: !!(personName && src.decisionMakerName && hgSameName(src.decisionMakerName, personName)) };
+  }
+  const status = a.status;
+  const out = { reason: a.reason, status, reviewer: hgStr(a.reviewer).slice(0, 120), decisionMakerName: hgStr(a.decisionMakerName).slice(0, 120), submittedBy: a.submittedBy === 'self' ? 'self' : 'manager', at: hgStr(a.at) };
+  if (status === 'open') {
+    // A recorded reviewer who is the maker/person (or symbolic), or a maker
+    // who is the person themself, is flagged and never called independent;
+    // the appeal itself stays open/frozen.
+    if (personName && out.decisionMakerName && hgSameName(out.decisionMakerName, personName)) out.decisionMakerInvalid = true;
+    if (out.reviewer && !hgAppealReviewerOk(out, personName)) out.reviewerInvalid = true;
+    return out;
+  }
+  out.resolutionReason = hgStr(a.resolutionReason).slice(0, 500); out.resolvedBy = hgStr(a.resolvedBy).slice(0, 120); out.resolvedAt = hgStr(a.resolvedAt);
+  // v93-fix3: a stored closed appeal is fact ONLY with a truly independent
+  // named reviewer who personally resolved it with a sufficient written
+  // reason. Otherwise it is invalid, flagged, and does NOT unfreeze: it
+  // is treated as still open until a valid resolution.
+  const valid = hgAppealReviewerOk(out, personName) && hgValidPersonName(out.resolvedBy) && hgSameName(out.resolvedBy, out.reviewer) && hgDistinctWords(out.resolutionReason) >= 4;
+  if (!valid) return { ...out, status: 'open', invalidStored: true, storedStatus: status, reviewerInvalid: out.reviewer ? !hgAppealReviewerOk(out, personName) : false };
+  return out;
+}
+const HG_OVERRIDE_REASONS = ['دليل عمل مباشر', 'مهمة مستندات', 'مقابلة منظمة', 'حاجة قسم موثقة', 'ظرف قياس موثق'];
+const HG_OVERRIDE_DECISIONS = ['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار', 'اعتماد خطة التطوير', 'اعتماد بإشراف محدد', 'إعادة قياس قبل التوسيع', 'لا توسيع مسؤوليات حالياً'];
+// v93-fix4: only an actual wait decision may use the wait exemption. A
+// wait RECOMMENDATION (near threshold / corrupt candidate decision) never
+// exempts a final-negative or expansion decision from documentation.
+const HG_WAIT_DECISIONS = ['انتظار', 'إعادة قياس قبل التوسيع'];
+const HG_FINAL_NEGATIVE_DECISIONS = ['غير مناسب نهائياً', 'لا توسيع مسؤوليات حالياً'];
+const HG_EXPANSION_DECISIONS = ['مناسب نهائياً', 'مناسب بشرط التدريب', 'اعتماد بإشراف محدد', 'اعتماد خطة التطوير'];
+const hgDirectionMismatch = (direction, decision) => {
+  if (!direction || !decision) return false;
+  if ((direction === 'wait') !== HG_WAIT_DECISIONS.includes(decision)) return true;
+  if (HG_FINAL_NEGATIVE_DECISIONS.includes(decision) && direction === 'higher') return true;
+  if ((decision === 'مناسب نهائياً' || decision === 'اعتماد بإشراف محدد') && direction === 'lower') return true;
+  return false;
+};
+function hgSanitizeOverride(o, ctx) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  // v93-fix2/3 (M5): stored/corrupt overrides get the SAME limits as
+  // save-time validation AND must be complete. Present-but-invalid or
+  // missing required fields flag invalidStored: labelled, never displayed
+  // as documentation (decision+direction alone, approver=manager/person,
+  // or a free-text decision outside the list are all invalid).
+  const personName = ctx && typeof ctx === 'object' ? ctx.personName : null;
+  // v93-fix5: stored nearThreshold/sensitive flags are never trusted alone.
+  // The record's ACTUAL near-threshold/sensitivity (passed in ctx at every
+  // display/use) ORs with the stored flags: an expansion/final decision on
+  // an actually-near record without explicitAck + a truly different second
+  // approver is incomplete/invalid — never shown as documented, never fed
+  // to the engine — even if the stored flags were stripped/false.
+  const ctxNear = !!(ctx && typeof ctx === 'object' && ctx.nearThreshold === true);
+  const ctxSensitive = !!(ctx && typeof ctx === 'object' && ctx.sensitive === true);
+  const out = {};
+  let invalid = false;
+  const keep = (k, ok) => { const v = hgStr(o[k]); if (!v) return; if (ok(v)) out[k] = v.slice(0, 500); else invalid = true; };
+  keep('reasonCategory', (v) => HG_OVERRIDE_REASONS.includes(v));
+  keep('reasonText', (v) => hgDistinctWords(v) >= 4);
+  keep('evidence', (v) => hgDistinctWords(v) >= 3 && v.length >= 12);
+  keep('scope', (v) => hgDistinctWords(v) >= 2 && v.length >= 8);
+  keep('secondApprover', (v) => hgValidPersonName(v));
+  keep('managerName', (v) => hgValidPersonName(v));
+  keep('decision', (v) => HG_OVERRIDE_DECISIONS.includes(v));
+  keep('at', () => true);
+  if (['agree', 'higher', 'lower', 'wait'].includes(o.direction)) out.direction = o.direction;
+  else if (o.direction !== undefined && o.direction !== null && o.direction !== '') invalid = true;
+  if (o.durationDays !== undefined && o.durationDays !== null && o.durationDays !== '') {
+    const d = hgPosNum(o.durationDays);
+    if (d !== null && Number.isInteger(d) && d >= 1 && d <= 180) out.durationDays = d; else invalid = true; // fractional days rejected
+  }
+  if (o.conflictDisclosure === true || o.conflictDisclosure === false) out.conflictDisclosure = o.conflictDisclosure;
+  if (o.explicitAck === true) out.explicitAck = true;
+  // v93-fix11 (error-prover): any stored override flag present with a
+  // corrupt type (sensitive:'true', nearThreshold:'true',
+  // explicitAck:'true', repeated:1, conflictDisclosure:'false'…) never
+  // silently drops while its boolean twin demands a second approver and
+  // an acknowledgement. Corrupt type = invalidStored (labelled, never
+  // displayed as full documentation, never fed to the engine), exactly
+  // like conflictDisclosure. Sound booleans pass as before.
+  ['sensitive', 'nearThreshold', 'repeated', 'explicitAck', 'conflictDisclosure'].forEach((k) => { if (k in o && o[k] !== undefined && typeof o[k] !== 'boolean') invalid = true; });
+  const effectiveNear = ctxNear || o.nearThreshold === true;
+  const effectiveSensitive = ctxSensitive || o.sensitive === true || effectiveNear;
+  if (effectiveSensitive) out.sensitive = true;
+  if (effectiveNear) out.nearThreshold = true;
+  if (o.repeated === true) out.repeated = true;
+  if (out.secondApprover && ((out.managerName && hgSameName(out.secondApprover, out.managerName)) || (personName && hgSameName(out.secondApprover, personName)))) { delete out.secondApprover; invalid = true; }
+  if (out.managerName && personName && hgSameName(out.managerName, personName)) invalid = true; // decision maker is never the person
+  if (hgDirectionMismatch(out.direction, out.decision)) invalid = true; // direction must match the decision
+  const complete = !!(out.direction && out.decision && out.managerName && out.reasonCategory && out.reasonText && out.evidence && out.scope && out.durationDays && out.conflictDisclosure !== undefined);
+  if (!complete) invalid = true;
+  const isWaitDecision = HG_WAIT_DECISIONS.includes(out.decision);
+  if (!isWaitDecision && (effectiveSensitive || effectiveNear || o.repeated === true || HG_FINAL_NEGATIVE_DECISIONS.includes(out.decision)) && !out.secondApprover) invalid = true;
+  if (!isWaitDecision && effectiveNear && o.explicitAck !== true) invalid = true; // near-threshold ack is required, stored or actual
+  if (invalid) out.invalidStored = true;
+  return Object.keys(out).length ? out : null;
+}
+function hgSanitizeCharter(c, expected) {
+  if (!c || typeof c !== 'object' || Array.isArray(c) || c.ack !== true) return null;
+  // v93-fix3: a stored acknowledgement counts ONLY for its own purpose and
+  // person (hiring/candidate or team/employee), with every flag shown.
+  // A transplanted or partial ack is not an ack for this record.
+  const purpose = hgStr(c.purpose), who = hgStr(c.who);
+  const pairOk = (purpose === 'hiring' && who === 'candidate') || (purpose === 'team' && who === 'employee');
+  if (!pairOk) return null;
+  if (expected && (purpose !== expected.purpose || who !== expected.who)) return null;
+  if (!(c.appealRouteShown === true && c.confidentialChannelShown === true && c.respectfulNotice === true && c.nextStepCommunicated === true)) return null;
+  return { ack: true, purpose, who, at: hgStr(c.at), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+}
+const hgRecordPersonName = (record) => (record && typeof record === 'object' ? (hgStr(record.candidateName) || hgStr(record.employeeName)) : '');
+// v93-fix5: the record's ACTUAL near-threshold/sensitivity, derived from
+// its measured overall (same score/boundaries the plan uses), never from
+// stored override flags. Passed to hgSanitizeOverride at load, display
+// (hgOverrideLines) and engine use (hgContext) alike. v93-fix6: corrupt/
+// incomplete measurement fails closed as sensitive/uncertain (below).
+const hgRecordOverrideContext = (record) => {
+  const rec = record && typeof record === 'object' ? record : {};
+  const measured = !rec.exited && !hgRecordCorrupt(rec) && !hgRecordIncomplete(rec) && rec.decision !== 'insufficient' && typeof rec.overall === 'number' && isFinite(rec.overall) && rec.overall >= 0 && rec.overall <= 100; // v93-fix8: corrupt-flagged/type-corrupt load is uncertain, never clean
+  // v93-fix6: an unsound/incomplete measurement (overall as text, NaN,
+  // null, out of 0-100, exited, decision 'insufficient', or
+  // measurementComplete:false) is an UNCERTAIN context, never a clean
+  // non-near one: it is sensitive, so a stored expansion/final override
+  // without a truly different second approver is flagged incomplete
+  // instead of displayed as fully documented. Near-threshold itself is
+  // only claimed from a sound measured overall (no invented proximity,
+  // so no explicitAck is demanded on proximity that was never measured).
+  const near = false; // v93-fix7: composite overall is never converted to the calibration-30 boundaries, so no near label is claimed from it
+  const sensitive = !measured || near || hgIsNegativeLabel(rec.managerDecision) || hgIsNegativeLabel(rec.employeeManagerDecision);
+  return { personName: hgRecordPersonName(rec), nearThreshold: near, sensitive, measurementUncertain: !measured };
+};
+const hgAppealOpen = (record) => { const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName: hgRecordPersonName(record) }) : null; return !!(a && a.status === 'open'); };
+function hgOverrideLines(record) {
+  const o = record && typeof record === 'object' ? hgSanitizeOverride(record.humanOverride, hgRecordOverrideContext(record)) : null;
+  if (!o) return [];
+  if (o.invalidStored) return ['تجاوز مخزن غير صالح/ناقص (حقول مطلوبة أو حدود حفظ أو موافق ثانٍ غير مختلف أو إقرار قرب حد مفقود أو قرار خارج القائمة) — لا يُعتمد ولا يُعرض كتوثيق كامل؛ يلزم توثيق جديد كامل صالح قبل أي اعتماد عليه.'];
+  const dirAr = { agree: 'موافق للتوصية مع توثيق', higher: 'أعلى من التوصية (تجاوز صاعد)', lower: 'أدنى من التوصية (تجاوز هابط)', wait: 'انتظار موثق' }[o.direction] || 'موثق';
+  // v93-fix4: while an appeal is open, no negative judgement leaks through
+  // override lines into PDF/text/share/file UI — decision, direction and
+  // every free-text field are masked to «موقوف بطعن».
+  const mask = (v) => hgMaskNegativeText(record, v);
+  const parts = [mask('قرار المدير الموثق (' + dirAr + ')' + (o.decision ? ': ' + o.decision : ''))];
+  if (o.managerName) parts.push('صاحب القرار: ' + hgSafePersonDisplay(o.managerName));
+  if (o.reasonCategory) parts.push('السبب المصنف: ' + o.reasonCategory);
+  if (o.reasonText) parts.push(mask('الشرح: ' + o.reasonText));
+  if (o.evidence) parts.push(mask('الدليل: ' + o.evidence));
+  if (o.scope) parts.push(mask('النطاق: ' + o.scope));
+  if (o.durationDays) parts.push('المدة: ' + o.durationDays + ' يوماً');
+  if (o.secondApprover) parts.push('الموافق الثاني: ' + hgSafePersonDisplay(o.secondApprover));
+  if (o.conflictDisclosure !== undefined) parts.push(o.conflictDisclosure ? 'تعارض مصالح مُفصح عنه' : 'لا تعارض مصالح مُعلن');
+  return [parts.join(' — ')];
+}
+const hgSafePersonDisplay = (name, fallback) => (hgIsNegativeLabel(name) ? (fallback || 'اسم مسمى بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً') : name); // v93-fix8 (low): a reviewer/manager name written as a negative judgement never prints raw in appeal/override lines (PDF/text/UI)
+function hgAppealLines(record) {
+  const personName = hgRecordPersonName(record);
+  const a = record && typeof record === 'object' ? hgSanitizeAppeal(record.humanAppeal, { personName }) : null;
+  if (!a) return [];
+  const label = (HG_APPEAL_REASONS.find((r) => r.key === a.reason) || {}).label || a.reason || 'سبب غير صالح';
+  if (a.corruptStored) return ['طعن مخزن فاسد السبب/الحالة — يُعامل مفتوحاً موسوماً ولا يُحذف ولا يفك التجميد؛ القرار السلبي النهائي موقوف بطعن حتى تصحيح السبب وتسمية مراجع مستقل مختلف فعلاً عن صاحب القرار والشخص وحسم صالح.'];
+  if (a.invalidStored) return ['طعن مخزن محسوم غير صالح (' + label + '): بلا مراجع مستقل مختلف فعلاً حسمه بنفسه وبسبب كافٍ — لا يُعتمد حسمه ولا يفك التجميد؛ القرار السلبي النهائي يبقى موقوفاً بطعن حتى حسم صالح بمراجع مستقل مسمى.'];
+  if (a.status === 'open') {
+    if (a.decisionMakerInvalid) return ['طعن مفتوح (' + label + ') — صاحب القرار المسجل هو الشخص نفسه، فلا يُعتمد ولا يُسمى المراجع مستقلاً عنه: يلزم تصحيح صاحب القرار وتسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+    if (a.reviewer && a.reviewerInvalid) return ['طعن مفتوح (' + label + ') — المراجع المسجل («' + hgSafePersonDisplay(a.reviewer) + '») ليس مستقلاً عن صاحب القرار/الشخص أو اسم غير صالح، فلا يُسمى مراجعاً مستقلاً: يلزم إعادة تسمية مراجع مستقل فعلاً، والقرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+    return ['طعن مفتوح (' + label + ')' + (a.reviewer ? ' — المراجع المستقل: ' + hgSafePersonDisplay(a.reviewer, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : ' — بانتظار تسمية مراجع مستقل') + ': القرار السلبي النهائي موقوف بطعن حتى الحسم.'];
+  }
+  return ['طعن محسوم (' + label + '): ' + (a.status === 'closed-accepted' ? 'قُبل الطعن' : 'رُفض الطعن') + (a.resolutionReason ? ' — السبب: ' + a.resolutionReason : '') + (a.resolvedBy ? ' — حسمه: ' + hgSafePersonDisplay(a.resolvedBy, 'مراجع مسمى (اسمه بصيغة حكم سلبي — محجوب ويحتاج تصحيحاً)') : '') + '.'];
+}
+// v93-fix3 (M1): ANY negative judgement label is masked while an appeal
+// is open, in every output — banner small line, text reports, candidate
+// detail, result screen, decision-card title — not only manager decision.
+// v93-fix5: formatting variants must not leak a negative judgement during
+// an open appeal. Matching is normalized/flexible: NFKC first (presentation
+// forms), then each known negative phrase matches with ANY spacing (double
+// space, NBSP U+00A0, tabs, or no space at all — «غيرمناسب», «لايوجد»),
+// Arabic diacritics/tatweel/invisible marks between letters («مُناسب»,
+// «رفضٌ»), and hamza/ة/ى seat variants (نهائياً/نهائيا, آمن/امن, مسؤوليات/
+// مسووليات). Longest phrases first. v93-fix6 widens the flex separator/
+// mark to all punctuation/symbols/emoji/combining marks/tags (below).
+// v93-fix6: the separator/mark between letters and words of a known
+// negative phrase is ANY run of non-letter/non-digit characters —
+// punctuation (- / . ، : _ | • ( ) [ ] * # ~ …), symbols, emoji, combining
+// marks outside any list (U+0301, U+08E2, U+05B0, U+0483, U+20DD…), tags
+// (U+E0041…), invisible/bidi controls — so «غير-مناسب نهائياً», «غ.ير
+// مناسب» and an emoji wedged inside the phrase cannot leak during an
+// open appeal. Digits still break a phrase (they are content, not
+// formatting). Feminine/accusative residues are whole phrases below
+// (مناسبة/مناسباً/صالحه/مؤهله…) so masking never leaves «موقوف بطعنة
+// نهائياً». Common synonyms are listed; unbounded free-text synonyms
+// cannot be enumerated — this is a known-phrase mask, not a semantic one.
+const HG_NEG_FLEX_SEP = '(?:[^\\p{L}\\p{N}]|\\u0640)*'; // + tatweel (a letter by category, formatting in fact)
+const HG_NEG_FLEX_MARK = HG_NEG_FLEX_SEP;
+// After the LAST letter only combining/format marks are consumed, never
+// the space/punctuation before the next word (no «موقوف بطعننتهى» joins).
+const HG_NEG_FLEX_TRAIL = '[\\p{M}\\p{Cf}\\u0640]*';
+const HG_NEG_CHAR_CLASS = { 'ا': '[اأإآٱ\\u0675]', 'و': '[وؤ]', 'ي': '[يئى\\u06CC\\u06D2]', 'ه': '[هة\\u06C0\\u06D5]', 'ك': '[ك\\u06A9]' };
+const hgFlexPhrase = (phrase) => { const chars = phrase.split(''); return chars.map((ch, i) => ch === ' ' ? HG_NEG_FLEX_SEP : (HG_NEG_CHAR_CLASS[ch] || ch) + (i === chars.length - 1 ? HG_NEG_FLEX_TRAIL : HG_NEG_FLEX_MARK)).join('') + '(?![\\p{L}\\p{N}])'; }; // end guard: a suffix letter (ا/ه) is never stolen from the next word
+const HG_NEGATIVE_PHRASES = [
+  'لا يوجد قسم مناسب بامان حاليا', 'لا يوجد قسم مناسب بامان', 'لا يوجد قسم مناسب حاليا', 'لا يوجد قسم مناسب',
+  'لا يوجد قسم امن حاليا', 'لا يوجد قسم امن', 'لا قسم مناسب حاليا', 'لا قسم مناسب', 'لا قسم امن حاليا', 'لا قسم امن',
+  'لا توسيع مسووليات حاليا', 'لا توسيع مسووليات', 'لا توسيع صلاحيات حاليا', 'لا توسيع صلاحيات',
+  'غير مناسبه نهاييا', 'غير مناسبه حاليا', 'غير مناسبا نهاييا', 'غير مناسب نهاييا', 'غير مناسب نهايي',
+  'غير مناسبه', 'غير مناسبا', 'غير مناسب حاليا', 'غير مناسب',
+  'ليست مناسبه نهاييا', 'ليست مناسبه حاليا', 'ليس مناسبا نهاييا', 'ليس مناسب نهاييا',
+  'ليست مناسبه', 'ليس مناسبا', 'ليس مناسب حاليا', 'ليس مناسب',
+  'مش مناسبه نهاييا', 'مش مناسبه حاليا', 'مش مناسب نهاييا', 'مش مناسب حاليا', 'مش مناسبه', 'مش مناسب',
+  'مو مناسبه نهاييا', 'مو مناسبه حاليا', 'مو مناسب نهاييا', 'مو مناسب حاليا', 'مو مناسبه', 'مو مناسب',
+  // bare «غير صالح/مؤهل» is internal validity wording (stored-record
+  // flags), not a person judgement — only نهائياً/حالياً/للعمل forms mask.
+  'غير صالحه نهاييا', 'غير صالح نهاييا', 'غير صالحه حاليا', 'غير صالح حاليا', 'غير صالحه للعمل', 'غير صالح للعمل',
+  'غير موهله نهاييا', 'غير موهل نهاييا', 'غير موهله حاليا', 'غير موهل حاليا', 'غير موهله للعمل', 'غير موهل للعمل',
+  'مرفوضه نهاييا', 'مرفوض نهاييا', 'مرفوضه حاليا', 'مرفوض حاليا', 'مرفوضه', 'مرفوض',
+  'مستبعده نهاييا', 'مستبعد نهاييا', 'مستبعده حاليا', 'مستبعد حاليا', 'مستبعده', 'مستبعد',
+  'لا يصلح للعمل', 'لا تصلح للعمل', 'لا يصلح', 'لا تصلح',
+  'رفض نهاييا', 'رفض نهايي', 'تجاوز هابط',
+].sort((a, b) => b.length - a.length); // longest first: whole phrase + suffix consumed, no residue
+const HG_NEGATIVE_FLEX_RE = new RegExp(HG_NEGATIVE_PHRASES.map(hgFlexPhrase).join('|'), 'gu');
+// v93-fix7 (error-prover 7): ONE corrupted letter/digit inside a known
+// phrase («غير 1 مناسب نهائياً», «غير١مناسب», «غيرxمناسب», «غير مناسبب»,
+// «غيرر مناسب», one substituted letter) must not defeat the appeal freeze.
+// A skeleton pass (letters/digits only, hamza/ة/ى folded, index-mapped to
+// the original text) finds known-phrase skeletons at edit distance <= 1.
+// Longer corruptions are unbounded free-text synonyms — not claimed.
+const HG_NEG_SKELETONS = HG_NEGATIVE_PHRASES.map((ph) => ph.replace(/ /g, ''));
+const hgSkeleton = (text) => {
+  const chars = [], starts = [], ends = [];
+  const fold = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', '\u0675': 'ا', 'ة': 'ه', '\u06C0': 'ه', '\u06D5': 'ه', 'ى': 'ي', 'ئ': 'ي', '\u06CC': 'ي', 'ؤ': 'و', '\u06A9': 'ك' };
+  let idx = 0;
+  for (const ch of text) {
+    if (/[\p{L}\p{N}]/u.test(ch) && ch !== 'ء' && ch !== '\u0640') { chars.push(fold[ch] || ch.toLowerCase()); starts.push(idx); ends.push(idx + ch.length); }
+    idx += ch.length;
+  }
+  return { chars, starts, ends };
+};
+const hgSkeletonMatchAt = (T, i, P) => {
+  const m = P.length;
+  let best = null;
+  for (let k = Math.max(1, m - 1); k <= m + 1 && i + k <= T.length; k++) {
+    // edit distance P vs T[i..i+k), early-capped at 2
+    let prev = Array.from({ length: k + 1 }, (_, j) => j);
+    for (let a = 1; a <= m; a++) {
+      const cur = [a];
+      for (let b = 1; b <= k; b++) cur[b] = Math.min(prev[b] + 1, cur[b - 1] + 1, prev[b - 1] + (P[a - 1] === T[i + b - 1] ? 0 : 1));
+      prev = cur;
+      if (Math.min(...prev) > 1) break;
+    }
+    const dist = prev[k];
+    if (dist <= 1 && (!best || k > best.k || (k === best.k && dist < best.dist))) best = { k, dist };
+  }
+  return best;
+};
+const HG_SKELETON_CACHE = new Map();
+const hgSkeletonSpans = (text) => {
+  // v93-fix8 (low, performance): long stored text is masked in bounded
+  // overlapping windows (linear total, phrase crossing a window edge is
+  // caught in the overlap) and never cached whole — a 200k-char note
+  // cannot stall masking or pin memory.
+  if (text.length > 8000) {
+    const spans = [];
+    for (let start = 0; start < text.length; start += 5700) {
+      for (const sp of hgSkeletonSpansCompute(text.slice(start, start + 6000))) spans.push({ start: sp.start + start, end: sp.end + start });
+      if (start + 6000 >= text.length) break;
+    }
+    spans.sort((a, b) => a.start - b.start);
+    const merged = [];
+    for (const sp of spans) { const last = merged[merged.length - 1]; if (last && sp.start < last.end) last.end = Math.max(last.end, sp.end); else merged.push({ ...sp }); }
+    return merged;
+  }
+  const cached = HG_SKELETON_CACHE.get(text);
+  if (cached) return cached;
+  const spans = hgSkeletonSpansCompute(text);
+  if (HG_SKELETON_CACHE.size > 200) HG_SKELETON_CACHE.clear();
+  HG_SKELETON_CACHE.set(text, spans);
+  return spans;
+};
+const hgSkeletonSpansCompute = (text) => {
+  const { chars: T, starts, ends } = hgSkeleton(text);
+  if (T.length < 4) return [];
+  const claimed = new Array(T.length).fill(false);
+  const spans = [];
+  // v93-fix8 (low, performance): candidate starts come from native
+  // exact-half searches, not a scan of every position per phrase. With
+  // at most one edit, at least one half of the phrase skeleton occurs
+  // verbatim (shifted by at most one), so halves generate every true
+  // candidate and almost no false ones in ordinary text — masking a
+  // 200k-char stored note stays linear and fast. Astral-letter text
+  // (joined length != char count) falls back to position candidates.
+  const joined = T.join('');
+  const bmpOnly = joined.length === T.length;
+  const positions = new Map();
+  if (!bmpOnly) T.forEach((c, i) => { if (!positions.has(c)) positions.set(c, []); positions.get(c).push(i); });
+  for (const ph of HG_NEG_SKELETONS) {
+    const P = ph.split('');
+    const cand = new Set();
+    if (bmpOnly) {
+      const half = Math.floor(ph.length / 2);
+      [[ph.slice(0, half), 0], [ph.slice(half), half]].forEach(([seg, segStart]) => {
+        if (seg.length < 3) return;
+        let at = joined.indexOf(seg);
+        while (at >= 0) {
+          for (let shift = -1; shift <= 1; shift++) { const i = at - segStart + shift; if (i >= 0 && i < T.length) cand.add(i); }
+          at = joined.indexOf(seg, at + 1);
+        }
+      });
+    } else {
+      (positions.get(P[0]) || []).forEach((i) => { cand.add(i); if (i > 0) cand.add(i - 1); });
+      (positions.get(P[1]) || []).forEach((i) => cand.add(i));
+    }
+    for (const i of Array.from(cand).sort((a, b) => a - b)) {
+      if (claimed[i]) continue;
+      if (!(T[i] === P[1] || T[i + 1] === P[1] || T[i + 2] === P[1] || T[i + 1] === P[2] || T[i] === P[0])) continue;
+      const hit = hgSkeletonMatchAt(T, i, P);
+      if (!hit) continue;
+      let overlap = false;
+      for (let j = i; j < i + hit.k; j++) if (claimed[j]) { overlap = true; break; }
+      if (overlap) continue;
+      for (let j = i; j < i + hit.k; j++) claimed[j] = true;
+      let end = ends[i + hit.k - 1];
+      while (end < text.length && /[\p{M}\u0640]/u.test(text[end])) end++; // trailing tanwin/diacritic belongs to the masked phrase
+      spans.push({ start: starts[i], end });
+    }
+  }
+  return spans.sort((a, b) => a.start - b.start);
+};
+const hgIsNegativeLabel = (label) => { const v = hgStr(label); if (!v) return false; HG_NEGATIVE_FLEX_RE.lastIndex = 0; return HG_NEGATIVE_FLEX_RE.test(v.normalize('NFKC')) || hgSkeletonSpans(v.normalize('NFKC')).length > 0; };
+const hgMaskedDecisionLabel = (record, label) => {
+  const v = hgStr(label);
+  if (!v) return '';
+  if (hgAppealOpen(record) && hgIsNegativeLabel(v)) return 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن';
+  return v;
+};
+const hgMaskedManagerDecision = (record, label) => hgMaskedDecisionLabel(record, label);
+// Stored report text written before an appeal opened must not leak the
+// negative judgement either when displayed/shared during the appeal.
+const hgMaskNegativeString = (text) => {
+  const v = typeof text === 'string' ? text : '';
+  HG_NEGATIVE_FLEX_RE.lastIndex = 0;
+  const flexed = v.normalize('NFKC').replace(HG_NEGATIVE_FLEX_RE, 'موقوف بطعن');
+  const spans = hgSkeletonSpans(flexed); // one-letter/digit corruption pass
+  if (!spans.length) return flexed;
+  let out = '', last = 0;
+  for (const sp of spans) { out += flexed.slice(last, sp.start) + 'موقوف بطعن'; last = sp.end; }
+  return out + flexed.slice(last);
+};
+const hgMaskNegativeText = (record, text) => { const v = typeof text === 'string' ? text : ''; return (!v || !hgAppealOpen(record)) ? v : hgMaskNegativeString(v); }; // v93-fix4: also override direction + bare forms in free-text notes
+// v93-fix6 (QA low): a stored fingerprint without text/code/criteria (or a
+// corrupt non-object) must never render 'undefined' in UI/PDF/text/share.
+// Every fingerprint display goes through these guards: text falls back to
+// code, criteria to a clean string list, absence to '' (line omitted).
+const hgFingerprintCode = (fp) => (fp && typeof fp === 'object' && !Array.isArray(fp) ? hgStr(fp.code) : hgStr(fp));
+const hgFingerprintText = (fp) => (fp && typeof fp === 'object' && !Array.isArray(fp) ? (hgStr(fp.text) || hgStr(fp.code)) : hgStr(fp));
+const hgFingerprintCriteria = (fp) => (fp && typeof fp === 'object' && Array.isArray(fp.criteria) ? fp.criteria.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()) : []);
+// v93-fix3: strict numeric text only — '4abc' is rejected, never a partial
+// parseFloat. Arabic-Indic digits and a comma decimal are accepted whole.
+const hgStrictNum = (v) => { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v !== 'string') return null; const t = v.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(',', '.'); return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t) ? parseFloat(t) : null; };
+const hgPosNum = (v) => { const n = hgStrictNum(v); return n !== null && n > 0 ? n : null; };
+const hgNonNegNum = (v) => { const n = hgStrictNum(v); return n !== null && n >= 0 ? n : null; };
+// v93-fix9 (low): a symbolic department name is not an actual department.
+// Minimum actual-department validity: Arabic/Latin letters only after
+// folding (no digits/symbols), distinct words, one word of 3+ letters or
+// 2+ words of 2+ letters each, and never a negative-judgement label
+// ('11 22', 'x', 'س ص', 'غير مناسب نهائياً' yield no plan in that dept).
+const hgValidDepartmentName = (v) => {
+  const raw = hgStr(v);
+  if (!raw) return false;
+  // Negative-judgement dept names rejected via the cheap normalized form
+  // (spacing/diacritic/punctuation variants fold away); the full flex-regex
+  // hgIsNegativeLabel costs ~2.7ms/call and must not run per plan/ledger row.
+  const folded = hgNormName(raw).replace(/ /g, '');
+  if (['غيرمناسب', 'لاتوسيع', 'رفضنهايي', 'لايوجدقسممناسب', 'غيرموهل', 'مرفوضنهاييا'].some((ph) => folded.includes(ph))) return false;
+  const words = hgNormName(raw).split(' ').filter(Boolean);
+  if (!words.length || words.some((w) => /[^a-z\u0627-\u064A]/.test(w))) return false;
+  if (new Set(words).size !== words.length) return false;
+  if (words.length === 1) return words[0].length >= 3 && new Set(words[0]).size >= 2;
+  return words.every((w) => w.length >= 2) && words.join('').length >= 5;
+};
+function hgSupervisorFromPlan(plan, personName) {
+  const p = hgSanitizePlan(plan);
+  const name = p.supervisorName || '';
+  if (!name) return null;
+  const backupName = p.backupName || '';
+  const managerName = p.managerName || '';
+  return {
+    id: 'sup-' + hgNormName(name), nameAr: name, qualified: p.supervisorQualified === true,
+    isSelf: hgSameName(name, personName),
+    isBackupSelf: backupName ? hgSameName(backupName, personName) : false,
+    backupIsSupervisor: backupName ? hgSameName(backupName, name) : false,
+    supervisorIsManager: managerName ? hgSameName(name, managerName) : false,
+    managerIsPerson: managerName ? hgSameName(managerName, personName) : false,
+    managerKnown: !!managerName,
+    supervisorNameTooShort: !hgValidPersonName(name),
+    managerNameTooShort: !!managerName && !hgValidPersonName(managerName),
+    capacityHours: p.capacityHours !== undefined ? p.capacityHours : null,
+    requiredHours: p.requiredHours !== undefined ? p.requiredHours : null, // never invented: absence = unconfirmed, plan stops
+    competence: p.supervisorQualified === true ? 0.8 : 0,
+    independence: (p.supervisorIndependent === true && !hgSameName(name, personName) && !(managerName && hgSameName(name, managerName))) ? 0.9 : 0,
+    overlap: p.overlapConfirmed === true ? 0.8 : null, // attested by manager, never invented
+    reviewImpact: p.reviewConfirmed === true ? 0.8 : null,
+    loadRatio: p.supervisorLoadRatio !== undefined ? p.supervisorLoadRatio : null,
+    backup: backupName ? { id: 'bak-' + hgNormName(backupName), nameAr: backupName, qualified: p.backupQualified === true && hgValidPersonName(backupName) && !hgSameName(backupName, personName) && !hgSameName(backupName, name) && !(managerName && hgSameName(backupName, managerName)), capacityHours: p.backupCapacityHours !== undefined ? p.backupCapacityHours : null } : null,
+  };
+}
+function hgContext(purpose, record, extra) {
+  // Derived from real recorded state only — nothing forced true. A legacy
+  // record without a charter acknowledgement has no proven appeal route /
+  // confidential channel / dignity notice, so engine constraints can fire.
+  const rec = record && typeof record === 'object' ? record : {};
+  const charter = hgSanitizeCharter(rec.humanCharterAck, purpose === 'hiring' ? { purpose: 'hiring', who: 'candidate' } : purpose === 'team' ? { purpose: 'team', who: 'employee' } : null);
+  const appeal = hgSanitizeAppeal(rec.humanAppeal, { personName: hgRecordPersonName(rec) });
+  const ov = hgSanitizeOverride(rec.humanOverride, hgRecordOverrideContext(rec)); // v93-fix5: actual near/sensitive, not stored flags
+  return {
+    purpose, criteriaLocked: !!hgFingerprintCode(rec.fingerprint), // v93-fix6: empty/corrupt fingerprint locks nothing
+    officialUse: false, serverBacked: false, // v93-fix7: was swallowed by the line comment; NO-GO stays explicit in context
+    appealAvailable: !!(charter && charter.appealRouteShown),
+    firstMeasurement: rec.firstMeasurement === true,
+    punitiveUse: rec.punitiveUse === true,
+    publicRankingRequested: false, payUseRequested: false, personalityUseRequested: false,
+    decisionSensitivity: 0.8, irreversibility: purpose === 'hiring' ? 0.7 : 0.4,
+    safety: { confidentialChannel: !!(charter && charter.confidentialChannelShown), retaliationRisk: 0.3 },
+    dignity: { respectfulNotice: !!(charter && charter.respectfulNotice), nextStepCommunicated: !!(charter && charter.nextStepCommunicated) },
+    favoritism: { signals: [], independentReviewer: hgAppealReviewerOk(appeal, hgRecordPersonName(rec)) },
+    override: ov && !ov.invalidStored ? { direction: ov.direction, magnitude: 0.5, reasonCategory: ov.reasonCategory, evidence: ov.evidence, scope: ov.scope, durationDays: ov.durationDays, conflictDisclosed: ov.conflictDisclosure === true || ov.conflictDisclosure === false ? true : false, secondApprover: !!ov.secondApprover, sensitive: ov.sensitive === true, repeated: ov.repeated === true } : null,
+  };
+}
+// v93-fix10: corrupt-type protection flags (hgSanitizePlan corruptFlags)
+// make the plan conditional verification_required for candidate AND
+// employee — hazard flags already read as present, confirmations as
+// unconfirmed, and no expansion/final decision saves until the manager
+// explicitly corrects each flag. Sound boolean false passes as before.
+const hgCorruptFlagReasons = (plan) => (plan && Array.isArray(plan.corruptFlags) && plan.corruptFlags.length
+  ? ['أعلام حماية في الخطة بنوع فاسد (' + plan.corruptFlags.map((k) => (k === 'corruptFlags' ? 'حاوية أعلام فاسدة' : k)).join('، ') + '): تُعامل خطراً قائماً/غير مؤكدة فلا تسقط صامتة — صحّح كل علم صراحة في نموذج الخطة قبل أي اعتماد أو توسيع']
+  : []); // v93-fix11: corrupt corruptFlags container marker included
+function hgCandidatePlan(result, opts) {
+  if (!result || typeof result !== 'object') return null;
+  const plan = hgSanitizePlan(result.humanPlan);
+  // v93-fix7 (algorithm expert 2): a department is ONLY an actual company
+  // department the manager selected in the plan. roleName is a role, never
+  // a department — no departmentName means no department and no plan.
+  const deptRaw = plan.departmentName || '';
+  const deptName = hgValidDepartmentName(deptRaw) ? deptRaw : ''; // v93-fix9: symbolic dept = no actual department
+  const fitRaw = result.fitScore !== null && result.fitScore !== undefined ? result.fitScore : (result.companyFit && typeof result.companyFit === 'object' && !Array.isArray(result.companyFit) ? result.companyFit.fit : null);
+  // v93-fix7 (error-prover 6): any present-but-out-of-range/non-numeric
+  // score (overall 820/-50, depth 120) is a CORRUPT measurement: unmeasured,
+  // plan and final decision stop — never clamped into 100/0.
+  const corruptReasons = hgMeasurementCorruptReasons(result);
+  const corrupt = corruptReasons.length > 0;
+  const measured = !corrupt && !result.exited && result.decision !== 'insufficient' && hgPctSound(result.overall) && !hgRecordIncomplete(result);
+  const pctSection = (key, nameAr, v) => ({ key, nameAr, score: hgPctSound(v) ? v / 10 : null, max: 10, measured: hgPctSound(v) });
+  const sections = [
+    pctSection('depth', 'عمق السلاسل', result.depth),
+    pctSection('consistency', 'الاتساق الداخلي', result.consistency),
+    pctSection('practical', 'الأسئلة العملية', result.practical),
+    pctSection('fit', 'ملاءمة الشركة', fitRaw),
+  ];
+  const input = {
+    score: measured ? result.overall : null, maxScore: 100, instrument: 'candidate-composite', measurementCorrupt: corrupt, evidenceThin: hgEvidenceThin(result), verificationReasonsExtra: hgCorruptFlagReasons(plan), sections,
+    departments: deptName ? [{
+      id: 'cand-dept', nameAr: deptName, critical: true, // مرشح جديد: إشراف بداية حقيقي إلزامي مهما علت الدرجة — لا استقلال من قياس واحد
+      vacancy: plan.vacancyConfirmed === true,
+      requiredSections: [
+        { key: 'depth', nameAr: 'عمق السلاسل', minRatio: 0.6, sensitive: true },
+        { key: 'practical', nameAr: 'الأسئلة العملية', minRatio: 0.6, sensitive: true },
+        { key: 'consistency', nameAr: 'الاتساق الداخلي', minRatio: 0.6, sensitive: false },
+      ],
+      separationConflict: plan.separationConflict === true, managerName: plan.managerName || '',
+      supervisor: hgSupervisorFromPlan(plan, result.candidateName),
+    }] : [],
+    personName: hgStr(result.candidateName),
+    personLoad: { loadRatio: plan.loadRatio !== undefined ? plan.loadRatio : null, soleHolderOfCritical: false, hasNamedBackup: !!plan.backupName },
+    context: hgContext('hiring', result),
+  };
+  const ev = hgEvaluate(input, opts);
+  return { ...ev, kind: 'candidate', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
+}
+function hgEmployeePlan(result, axesDef, opts) {
+  if (!result || typeof result !== 'object') return null;
+  const plan = hgSanitizePlan(result.humanPlan);
+  // v93-fix7 (algorithm expert 2): no fallback department from role/branch
+  // at expansion — only the actual current department the manager entered.
+  const deptRaw = plan.departmentName || '';
+  const deptName = hgValidDepartmentName(deptRaw) ? deptRaw : ''; // v93-fix9: symbolic dept = no actual department
+  const defs = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && typeof a === 'object' && a.key !== 'english' || (a && a.key === 'english' && typeof englishRequiredEffective === 'function' && englishRequiredEffective(result)));
+  const axesObj = result.axes && typeof result.axes === 'object' && !Array.isArray(result.axes) ? result.axes : null;
+  const axisPct = (a) => { const raw = axesObj ? axesObj[a.key] : null; return raw && typeof raw === 'object' ? raw.pct : raw; };
+  const corruptReasons = hgMeasurementCorruptReasons(result);
+  const corrupt = corruptReasons.length > 0;
+  const measured = !corrupt && !result.exited && result.decision !== 'insufficient' && hgPctSound(result.overall) && !hgRecordIncomplete(result); // v93-fix4/8: incomplete or corrupt-flagged measurement is unmeasured — no recommended plan
+  const sections = defs.map((a) => {
+    const rawVal = axesObj ? axesObj[a.key] : null;
+    const pct = axisPct(a);
+    // v93-fix9: object-form axis evidence needs its own resolved total >= 3
+    // (pct:null, pct:100/total:2, or pct with no total = unmeasured/thin
+    // required section -> verification, never whitened by the rest at 90).
+    // Number-form (team-summary pct map) is backed by the result counters,
+    // which hgEvidenceThin now enforces in this same plan function.
+    const ok = measured && hgPctSound(pct) && (rawVal && typeof rawVal === 'object'
+      ? (typeof rawVal.total === 'number' && Math.floor(rawVal.total) === rawVal.total && rawVal.total >= 3 && rawVal.total <= 60)
+      : typeof rawVal === 'number');
+    return { key: a.key, nameAr: a.name, score: ok ? pct / 10 : null, max: 10, measured: ok };
+  });
+  const input = {
+    score: measured ? result.overall : null, maxScore: 100, instrument: 'employee-composite', measurementCorrupt: corrupt, evidenceThin: hgEvidenceThin(result), verificationReasonsExtra: [...(defs.length ? [] : ['لا محاور/أقسام مطلوبة معرّفة لهذا القياس (حاوية أقسام مفقودة) — تحقق قبل أي توسيع']), ...hgCorruptFlagReasons(plan)], continuationOnlyPossible: true, sections,
+    departments: deptName ? [{
+      id: 'emp-dept', nameAr: deptName, critical: plan.critical === true || plan.soleHolderOfCritical === true,
+      vacancy: true, // القسم الحالي الفعلي الذي اختاره المدير قائم؛ التوسيع هو المشروط بالإشراف
+      requiredSections: defs.map((a) => ({ key: a.key, nameAr: a.name, minRatio: 0.6, sensitive: a.key === 'tax' || a.key === 'basics' })),
+      separationConflict: plan.separationConflict === true, managerName: plan.managerName || '',
+      supervisor: hgSupervisorFromPlan(plan, result.employeeName),
+    }] : [],
+    personName: hgStr(result.employeeName),
+    personLoad: { loadRatio: plan.loadRatio !== undefined ? plan.loadRatio : null, criticalTasks: plan.criticalTasks !== undefined ? plan.criticalTasks : null, maxCriticalTasks: plan.maxCriticalTasks !== undefined ? plan.maxCriticalTasks : null, soleHolderOfCritical: plan.soleHolderOfCritical === true, hasNamedBackup: !!plan.backupName },
+    context: hgContext('team', result),
+  };
+  const ev = hgEvaluate(input, opts);
+  return { ...ev, kind: 'employee', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
+}
+// سطور النتيجة العملية أولاً: قسم مناسب ← يعمل الآن ← بإشراف مين ← ممنوع ← خطوة جاية
+function hgPracticalLines(plan, kind) {
+  if (!plan) return [];
+  const dept = plan.recommendedDepartment ? plan.recommendedDepartment.nameAr : (plan.departmentName || 'لا قسم فعلي مختار من أقسام الشركة بعد');
+  const sup = plan.supervision;
+  const supLine = sup && sup.real
+    ? 'بإشراف: ' + (sup.supervisorName || 'مشرف مسمى') + ' — ' + (sup.partialCoverage ? 'تغطية جزئية: مراجعة فعلية ' + sup.actualHours + ' ساعة أسبوعياً من المطلوب ' + sup.requiredHours + ' ساعة' : 'مراجعة ' + (sup.actualHours !== null && sup.actualHours !== undefined ? sup.actualHours : sup.requiredHours) + ' ساعة أسبوعياً') + (sup.backupName ? '، والبديل عند غيابه: ' + sup.backupName + (sup.backupPartialCoverage ? ' (بدالة جزئية: سعته ' + sup.backupCapacityHours + ' ساعة من المطلوب ' + sup.requiredHours + ')' : '') : '، بلا بديل مسمى بعد') + '. ' + sup.noteAr
+    : 'بإشراف: لا إشراف حقيقي مؤكد بعد — سمِّ مشرفاً مؤهلاً مستقلاً بسعة وقت وبديلاً مسمى قبل أي إسناد مشروط؛ الإشراف الاسمي لا يكفي.';
+  const workLine = plan.scopeAr
+    ? 'يعمل الآن في: ' + plan.scopeAr + ' (نمط الخطة: ' + (plan.recommendedModeAr || 'متوازن') + ')'
+    : kind === 'employee'
+      ? 'يعمل الآن في: مهامه الحالية المثبتة بالأدلة فقط — لا توسيع مسؤوليات ولا نقل قبل إشراف حقيقي وتحقق.'
+      : 'يعمل الآن في: لا يبدأ عملاً منفرداً بعد — الخطة موقوفة بقيود صلبة حتى تكتمل شروطها.';
+  const lines = [
+    'ضمانات القرار — النتيجة العملية أولاً (' + plan.statusAr + ')',
+    'القسم المناسب: ' + dept + (plan.recommendedDepartment ? '' : plan.departmentName ? ' (مشروط — لم يثبت آمناً بعد بالقيود الصلبة)' : ' — لا قسم ولا خطة قبل اختيار قسم فعلي (الدور لا يساوي قسماً)'),
+    workLine,
+    supLine,
+    'ممنوع عليه: ' + hgJoin(plan.prohibitedTasksAr),
+    'الخطوة الجاية: ' + plan.nextStepAr,
+  ];
+  if (plan.nearThreshold && plan.nearThreshold.near) lines.push('قريب من الحد — غير محسوم: الأدلة قريبة من حد نطاق، فلا حسم من جلسة واحدة ولا وسم يتغير بنقطة؛ تحقق قصير/مهمة مستندات/مقابلة منظمة أولاً.');
+  const violations = (plan.hardConstraints.departments[0] ? plan.hardConstraints.departments[0].violations : []).concat(plan.hardConstraints.globalViolations);
+  if (violations.length) lines.push('قيود صلبة موقفة للخطة: ' + violations.map((v) => v.ar).join('؛ '));
+  (Array.isArray(plan.appealLines) ? plan.appealLines : []).forEach((l) => lines.push(l));
+  if (plan.appealOpen && !(plan.appealLines && plan.appealLines.length)) lines.push('طعن مفتوح: القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة.');
+  (Array.isArray(plan.overrideLines) ? plan.overrideLines : []).forEach((l) => lines.push(l));
+  lines.push('حساسية الخطة: ' + plan.sensitivity.supervisorAbsence.noteAr);
+  lines.push(HG_INTERNAL_LABEL + ' — ' + HG_NO_GO_NOTE);
+  // v93-fix4: during an open appeal every practical line (status, work,
+  // prohibited, violations, override) is masked — no negative judgement
+  // reaches PDF/text/share/file UI through this path either.
+  return plan.appealOpen ? lines.map((l) => hgMaskNegativeString(l)) : lines;
+}
+// تجاوز المدير الموثق المتماثل (من guards): نفس الحقول صعوداً وهبوطاً،
+// ولا تجاوز يلغي غياب إشراف، وطعن مفتوح يجمّد السلبي النهائي.
+function hgValidateOverride(o) {
+  const errors = [];
+  if (!o || !['agree', 'higher', 'lower', 'wait'].includes(o.direction)) errors.push('اتجاه القرار');
+  if (!o || !HG_OVERRIDE_DECISIONS.includes(hgStr(o.decision))) errors.push('القرار نفسه من القائمة المعتمدة');
+  const decision = o ? hgStr(o.decision) : '';
+  const isWaitDecision = HG_WAIT_DECISIONS.includes(decision);
+  const finalNegative = !!(o && (o.finalNegative || HG_FINAL_NEGATIVE_DECISIONS.includes(decision)));
+  const expansion = HG_EXPANSION_DECISIONS.includes(decision);
+  const nearOrSensitive = !!(o && (o.nearThreshold || o.sensitive || o.repeated));
+  // v93-fix4: the wait exemption belongs ONLY to an actual wait decision.
+  // A final-negative decision always, and an expansion near threshold /
+  // sensitive, need full documentation + a second approver in BOTH
+  // directions and even when agreeing or labelled 'wait' — an
+  // acknowledgement alone never settles an unresolved case.
+  const needsSecond = !!(o && !isWaitDecision && (nearOrSensitive || finalNegative || (expansion && (o.nearThreshold || o.sensitive))));
+  const needsDocs = !!(o && !isWaitDecision && (o.direction === 'higher' || o.direction === 'lower' || o.direction === 'wait' || nearOrSensitive || finalNegative));
+  if (o && hgDirectionMismatch(o.direction, decision)) errors.push('اتجاه لا يطابق القرار نفسه');
+  if (o && o.managerName && o.personName && hgSameName(o.managerName, o.personName)) errors.push('صاحب القرار هو الشخص نفسه — يلزم صاحب قرار مختلف فعلاً');
+  if (o && o.secondApprover && ((o.managerName && hgSameName(o.secondApprover, o.managerName)) || (o.personName && hgSameName(o.secondApprover, o.personName)))) errors.push('الموافق الثاني هو صاحب القرار/الشخص نفسه — يلزم شخص مختلف فعلاً');
+  if (o && needsDocs) {
+    if (!HG_OVERRIDE_REASONS.includes(hgStr(o.reasonCategory))) errors.push('سبب مصنف من القائمة');
+    if (hgDistinctWords(o.reasonText) < 4) errors.push('شرح سبب من 4 كلمات متميزة فأكثر — التكرار لا يكفي');
+    if (hgDistinctWords(o.evidence) < 3 || hgStr(o.evidence).length < 12) errors.push('دليل بديل مكتوب (3 كلمات متميزة فأكثر — التكرار لا يكفي)');
+    if (hgDistinctWords(o.scope) < 2 || hgStr(o.scope).length < 8) errors.push('نطاق التجاوز (كلمتان متميزتان فأكثر — التكرار لا يكفي)');
+    const dur = hgPosNum(o.durationDays);
+    if (dur === null || !Number.isInteger(dur) || dur < 1 || dur > 180) errors.push('مدة التجاوز بالأيام الصحيحة (1–180 يوماً، بلا كسور)');
+    if (typeof o.conflictDisclosure !== 'boolean') errors.push('إفصاح تعارض مصالح صريح (نعم/لا) — قيمة بنوع فاسد لا تجتاز'); // v93-fix10: 'false'/1/0 never pass; only explicit boolean
+    if (!hgValidPersonName(o.managerName)) errors.push('اسم صاحب القرار الحقيقي (حروف، كلمتان فأكثر — لا اسم رمزي)');
+    if (needsSecond) {
+      if (!hgValidPersonName(o.secondApprover)) errors.push('موافق ثانٍ مسمى باسم حقيقي (قرب حد/حساس/سلبي نهائي — في الاتجاهين وحتى عند الموافقة)');
+      else if (hgSameName(o.secondApprover, o.managerName)) errors.push('الموافق الثاني هو صاحب القرار نفسه — يلزم شخص مختلف فعلاً');
+      else if (o.personName && hgSameName(o.secondApprover, o.personName)) errors.push('الموافق الثاني هو الشخص نفسه — يلزم شخص مختلف فعلاً');
+    }
+  }
+  if (o && o.supervisionReal === false && o.assignsSupervisedWork) errors.push('لا تجاوز يلغي غياب الإشراف الحقيقي — أكمل خطة إشراف حقيقي أولاً');
+  // v93-fix11: corrupt-type override flags never pass validation either
+  // (sensitive/nearThreshold/repeated/explicitAck as text/number/object).
+  if (o && ['sensitive', 'nearThreshold', 'repeated', 'explicitAck'].some((k) => k in o && o[k] !== undefined && typeof o[k] !== 'boolean')) errors.push('أعلام تجاوز بنوع فاسد — قيم boolean صريحة فقط');
+  if (o && (o.nearThreshold || o.appealOpen) && !isWaitDecision && o.explicitAck !== true) errors.push('إقرار صريح أن الحالة قريبة حد/طعن مفتوح');
+  if (o && o.appealOpen && finalNegative) errors.push('الطعن المفتوح يجمّد القرار السلبي النهائي — موقوف بطعن حتى الحسم');
+  return { ok: errors.length === 0, errors };
+}
+const HG_APPEAL_REASONS = [
+  { key: 'technical', label: 'عطل تقني أثناء القياس' },
+  { key: 'data', label: 'بيانات أو هوية غير صحيحة' },
+  { key: 'question', label: 'سؤال غامض أو خارج الغرض المعلن' },
+  { key: 'access', label: 'ترتيبات وصول أو ظروف جلسة' },
+];
+function hgAppealState(a, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  if (!a || !HG_APPEAL_REASONS.some((r) => r.key === a.reason)) return { ok: false, errors: ['سبب طعن مصنف'] };
+  if (a.submittedBy === 'self') {
+    // The rights-holder submits with a reason only: no manager PIN, no
+    // result revealed. Reviewer is assigned later by the manager.
+    return { ok: true, selfSubmitted: true, freezesFinalNegative: true, label: 'تم استلام طعنك وتسجيله — القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة، وسيتواصل معك المسؤول بالنتيجة.', outcomes: ['تأييد بسبب مكتوب', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة'] };
+  }
+  const reviewer = hgStr(a.reviewer);
+  const errors = [];
+  if (!hgValidPersonName(reviewer)) errors.push('مراجع مستقل مسمى باسم حقيقي (حروف، كلمتان فأكثر — لا اسم رمزي)');
+  const maker = hgStr(a.decisionMakerName) || hgStr(c.decisionMakerName);
+  if (!hgValidPersonName(maker)) errors.push('اسم صاحب القرار الحقيقي (حروف، كلمتان فأكثر — لإثبات أن المراجع مختلف عنه)');
+  if (reviewer && maker && hgSameName(reviewer, maker)) errors.push('المراجع هو صاحب القرار نفسه — يلزم مراجع مختلف فعلاً');
+  if (reviewer && c.personName && hgSameName(reviewer, c.personName)) errors.push('المراجع هو الشخص نفسه — يلزم مراجع مختلف فعلاً');
+  if (maker && c.personName && hgSameName(maker, c.personName)) errors.push('صاحب القرار هو الشخص نفسه — يلزم صاحب قرار مختلف فعلاً عن الشخص');
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, freezesFinalNegative: true, label: 'الطعن مفتوح: القرار السلبي النهائي موقوف بطعن حتى مراجعة مستقلة', outcomes: ['تأييد بسبب مكتوب', 'إعادة مكافئة', 'تصحيح بيانات وإعادة حساب الأدلة'] };
+}
+function hgAppealResolveState(a, resolution, ctx) {
+  const c = ctx && typeof ctx === 'object' ? ctx : {};
+  const cur = hgSanitizeAppeal(a, { personName: c.personName });
+  const errors = [];
+  if (!cur || cur.status !== 'open') errors.push('لا طعن مفتوحاً لحسمه');
+  if (cur && cur.corruptStored) errors.push('طعن مخزن فاسد السبب/الحالة — صحّح السبب وسمِّ مراجعاً مستقلاً أولاً، ولا حسم ولا فك تجميد قبل ذلك');
+  if (cur && c.personName && cur.decisionMakerName && hgSameName(cur.decisionMakerName, c.personName)) errors.push('صاحب القرار المسجل هو الشخص نفسه — صحّحه وسمِّ مراجعاً مستقلاً قبل الحسم');
+  if (!resolution || !['accepted', 'rejected'].includes(resolution.outcome)) errors.push('نتيجة الحسم (قبول/رفض الطعن)');
+  if (!resolution || hgDistinctWords(resolution.resolutionReason) < 4) errors.push('سبب حسم مكتوب (4 كلمات متميزة فأكثر — التكرار لا يكفي)');
+  const by = resolution ? hgStr(resolution.resolvedBy) : '';
+  if (!hgValidPersonName(by)) errors.push('اسم من حسم الطعن الحقيقي (حروف، كلمتان فأكثر)');
+  if (by && c.personName && hgSameName(by, c.personName)) errors.push('الشخص لا يحسم طعنه بنفسه');
+  if (cur && !cur.reviewer) errors.push('سمِّ مراجعاً مستقلاً أولاً قبل الحسم');
+  // v93-fix2 (H1): only the named independent reviewer may resolve — the
+  // decision maker cannot judge their own appeal, and no random third
+  // person can either. Normalized comparison, so punctuation variants of
+  // the reviewer's name still match and variants of the maker's do not pass.
+  const maker = cur ? (hgStr(cur.decisionMakerName) || hgStr(c.decisionMakerName)) : '';
+  if (cur && cur.reviewer && !maker) errors.push('اسم صاحب القرار غير مسجل — لا حسم حتى يثبت استقلال المراجع عنه');
+  if (cur && cur.reviewer && maker && hgSameName(cur.reviewer, maker)) errors.push('المراجع المسجل هو صاحب القرار نفسه — أعد تسمية مراجع مستقل فعلاً قبل الحسم');
+  if (cur && cur.reviewer && c.personName && hgSameName(cur.reviewer, c.personName)) errors.push('المراجع المسجل هو الشخص نفسه — أعد تسمية مراجع مستقل فعلاً قبل الحسم');
+  if (by && maker && hgSameName(by, maker)) errors.push('صاحب القرار لا يحسم الطعن على قراره بنفسه — الحسم للمراجع المستقل المسمى');
+  if (by && cur && cur.reviewer && !hgSameName(by, cur.reviewer)) errors.push('الحاسم يجب أن يكون المراجع المستقل المسمى نفسه (' + hgSafePersonDisplay(cur.reviewer, 'مراجع مسمى — اسمه بصيغة حكم سلبي محجوب') + ') — لا صاحب القرار ولا شخص آخر');
+  if (errors.length) return { ok: false, errors };
+  return { ok: true, appeal: { ...cur, status: resolution.outcome === 'accepted' ? 'closed-accepted' : 'closed-rejected', resolutionReason: hgStr(resolution.resolutionReason), resolvedBy: by, resolvedAt: new Date().toISOString() } };
+}
+// ميزان الشغل والإشراف للفريق: عبء وتغطية من آخر قياس، بلا ترتيب أشخاص.
+function hgTeamBalance(heat, axesDef, englishRequired) {
+  const defs = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishRequired);
+  const coverage = (heat && heat.coverage) || [];
+  const single = coverage.filter((c) => c.level === 'single').map((c) => c.axis.name);
+  const none = coverage.filter((c) => c.level === 'none').map((c) => c.axis.name);
+  const unmeasured = coverage.filter((c) => c.level === 'unmeasured').map((c) => c.axis.name);
+  const gapCount = ((heat && heat.gapGroups) || []).reduce((n, g) => n + (g.employees ? g.employees.length : 0), 0);
+  const strongHolders = coverage.reduce((n, c) => n + (c.strongCount || 0), 0);
+  const reviewLoad = strongHolders > 0 ? Math.round((gapCount / Math.max(1, strongHolders)) * 10) / 10 : null;
+  const overCap = reviewLoad !== null && reviewLoad > 3;
+  const lines = [
+    single.length ? 'محاور بتغطية شخص واحد (نقطة فشل واحدة): ' + single.join('، ') + ' — بديل مسمى وتدريب قبل أي غياب.' : 'لا محور مقاس يعتمد على شخص واحد وحده في آخر قياس.',
+    none.length ? 'محاور بلا تغطية قوية مقاسة: ' + none.join('، ') + ' — لا إسناد منفرد فيها حتى خطة وتحقق.' : 'كل محور مقاس له تغطية قوية واحدة على الأقل.',
+    unmeasured.length ? 'محاور غير مقاسة (ليست صفراً): ' + unmeasured.join('، ') + ' — قياس قبل أي حكم تغطية.' : 'كل المحاور المطلوبة مقاسة عند من قيس.',
+    gapCount ? 'عبء مراجعة وتطوير: ' + gapCount + ' فجوة محور تحت 60 عند الفريق' + (reviewLoad !== null ? '، بمتوسط ' + reviewLoad + ' فجوة لكل موضع قوة مقاس' : '') + (overCap ? ' — فوق سقف آمن: أعد التوزيع وسمِّ بدلاء قبل إسناد مراجعات جديدة للأقوياء؛ القوة ليست عقوبة.' : ' — داخل سقف قابل للإدارة بإشراف محدد.') : 'لا فجوات محور تحت 60 في آخر قياس — حافظ على التغطية والبدلاء.',
+  ];
+  const nextStep = single.length || none.length
+    ? 'الخطوة الجاية: سمِّ بديلاً مؤهلاً لكل محور أحادي/بلا تغطية، ووزّع عبء المراجعة، ثم قياس متابعة — بلا ترتيب علني وبلا عقاب من أول قياس.'
+    : 'الخطوة الجاية: ثبّت البدلاء المسمين وقياس متابعة بعد 30 يوماً بنفس الأساس.';
+  return { single, none, unmeasured, gapCount, reviewLoad, overCap, lines, nextStep };
+}
+// v93-fix7 (error-prover 5): the decision-save gate respects plan status,
+// measurement soundness and charter — not only near/appeal/supervision.
+// A final-negative or expansion decision saves ONLY on a recommended plan;
+// blocked (no charter/appeal route), unmeasured/corrupt, verification-
+// required and no-safe-department all stop it, documented or not. A wait
+// decision (انتظار / إعادة قياس قبل التوسيع) always saves.
+function hgDecisionGate(plan, decision) {
+  const v = hgStr(decision);
+  if (HG_WAIT_DECISIONS.includes(v)) return { ok: true, errors: [] };
+  const isFinalOrExpansion = HG_FINAL_NEGATIVE_DECISIONS.includes(v) || HG_EXPANSION_DECISIONS.includes(v);
+  if (!isFinalOrExpansion) return { ok: false, errors: ['قرار خارج القائمة المعتمدة'] };
+  if (!plan || typeof plan !== 'object') return { ok: false, errors: ['لا خطة ضمانات محسوبة — لا حسم نهائي ولا توسيع'] };
+  if (plan.status === 'plan_recommended') return { ok: true, errors: [] };
+  const why = {
+    blocked_hard_constraint: 'الخطة موقوفة بقيد صلب (ميثاق/مسار طعن أو قيد آخر) — لا حسم نهائي ولا توسيع حتى يغلق القيد وقياس جديد بإقرار',
+    unmeasured: plan.measurementCorrupt ? 'القياس فاسد (قيمة خارج المدى/غير رقمية) ويُعامل غير مقاس — لا حسم نهائي ولا توسيع حتى تصحيح وإعادة قياس' : 'غير مقاس/منتهٍ بالخروج — لا حسم نهائي ولا توسيع من قياس غير مكتمل',
+    verification_required: 'تحقق إضافي مطلوب (أقسام مطلوبة غير مقاسة/رقيقة الدليل أو دون الحد المعلن، أو تغطية جزئية، أو عدّادات أدلة دون الحد، أو تعارض أدلة) — لا حسم نهائي ولا توسيع قبل التحقق/التدريب/اكتمال السعة، حتى عند الموافقة على التوصية؛ المتاح انتظار/إعادة قياس',
+    no_safe_department: 'لا قسم آمن/فعلي مثبت بالقيود الصلبة (قسم فعلي وإشراف حقيقي) — لا حسم نهائي ولا توسيع قبل اكتمال الخطة',
+  }[plan.status] || 'حالة الخطة لا تسمح بحسم نهائي أو توسيع';
+  return { ok: false, errors: [why] };
+}
+// v93-fix7/8 (algorithm expert 4): shared supervisor+backup capacity
+// ledger. Every saved plan promising the same person consumes the SAME capacity:
+// required hours are summed across candidate+employee plans and compared
+// with the supervisor's declared capacity (the minimum declared, never
+// summed per plan). Twenty plans cannot each promise the full capacity.
+function hgSupervisorLedger(candidateResults, employeeResults) {
+  // v93-fix8 (algorithm expert + error-prover): ONE person-capacity ledger
+  // for BOTH roles. A named backup consumes the same person's time as a
+  // supervisor: 20 critical plans with different supervisors and one
+  // backup (capacity 3, required 2 each) promise that backup 40 hours.
+  // A person who supervises some plans and backs up others sums both.
+  // Declared capacity is the minimum declared for that person across
+  // roles/plans, never summed per plan.
+  // v93-fix9 (low): a plan that can no longer consume supervision does not
+  // consume it forever — wait/final-negative decisions, candidate plans
+  // with no confirmed vacancy, unqualified-supervisor plans, corrupt/
+  // unmeasured measurements, symbolic/no department and archived records
+  // are RELEASED, and the release is declared on the person's entry
+  // (releasedPlans + releaseReasons), never a silent freeing. A corrupt
+  // archived type (archived:'false' as text) is NOT archived: fail closed
+  // as active, so it cannot free capacity by type confusion.
+  // v93-fix10: sums are UNROUNDED (112 x 0.54h = 60.48h against 60h is
+  // over capacity, never 56h by per-add rounding; display rounds at 6dp
+  // only). And a final-negative record with an OPEN appeal does NOT
+  // release its load: if the appeal is accepted its plan must still find
+  // its capacity, so the load stays held/conditional (appealHeldPlans,
+  // declared on the entry and in the manager ledger line) until the
+  // appeal is resolved; a final negative with no open appeal releases.
+  const byName = new Map();
+  const entryFor = (name) => {
+    const key = hgNormName(name).replace(/ /g, '');
+    if (!key) return null;
+    let cur = byName.get(key);
+    if (!cur) { cur = { supervisorName: name, personName: name, plans: 0, supervisorPlans: 0, backupPlans: 0, requiredHours: 0, supervisorHours: 0, backupHours: 0, capacityHours: null, people: [], releasedPlans: 0, releaseReasons: [], appealHeldPlans: 0, appealHeldReasons: [] }; byName.set(key, cur); }
+    return cur;
+  };
+  const mappedCandDec = (record) => ({ 'قبول نهائي': 'مناسب نهائياً', 'قبول مشروط': 'مناسب بشرط التدريب', 'رفض نهائي': 'غير مناسب نهائياً' }[record.managerDecision] || record.managerDecision);
+  // v93-fix11 (error-prover): each kind's decision comes ONLY from its own
+  // field. A cross-field value (candidate record carrying
+  // employeeManagerDecision:'انتظار', employee carrying
+  // managerDecision:'انتظار') never releases anything — it used to free
+  // an appeal-held final-negative load (requiredHours 0, releasedPlans 1)
+  // so another plan took the capacity over a full ledger. Appeal-held
+  // load also outranks any wait release. Explicit archiving of an
+  // appealed final negative stays a declared manager act (fix9).
+  const ownDecision = (record, kind) => (kind === 'employee' ? record.employeeManagerDecision : mappedCandDec(record));
+  const appealHeld = (record, kind) => HG_FINAL_NEGATIVE_DECISIONS.includes(ownDecision(record, kind)) && hgAppealOpen(record);
+  const releaseReason = (record, kind, plan) => {
+    if (record.archived === true) return 'مؤرشف';
+    const dec = ownDecision(record, kind);
+    if (HG_FINAL_NEGATIVE_DECISIONS.includes(dec) && hgAppealOpen(record)) return null; // v93-fix10/11: open appeal holds the load, before any wait release
+    if (HG_WAIT_DECISIONS.includes(dec)) return 'قرار انتظار/إعادة قياس';
+    if (HG_FINAL_NEGATIVE_DECISIONS.includes(dec)) return 'قرار سلبي نهائي';
+    if (record.exited || hgRecordCorrupt(record) || hgRecordIncomplete(record) || !hgPctSound(record.overall)) return 'قياس فاسد/غير مقاس';
+    if (!hgValidDepartmentName(plan.departmentName || '')) return 'لا قسم فعلي مختار';
+    if (kind === 'candidate' && plan.vacancyConfirmed !== true) return 'بلا شاغر فعلي مؤكد';
+    if (plan.supervisorName && plan.supervisorQualified !== true) return 'مشرف غير مؤهل/غير مؤكد التأهيل';
+    return null;
+  };
+  const add = (record, kind) => {
+    if (!record || typeof record !== 'object' || Array.isArray(record)) return;
+    const plan = hgSanitizePlan(record.humanPlan);
+    if (!(plan.requiredHours > 0)) return;
+    const roles = [];
+    if (plan.supervisorName) roles.push({ role: 'supervisor', name: plan.supervisorName, capacity: plan.capacityHours });
+    if (plan.backupName) roles.push({ role: 'backup', name: plan.backupName, capacity: plan.backupCapacityHours });
+    if (!roles.length) return;
+    const released = releaseReason(record, kind, plan);
+    const held = !released && appealHeld(record, kind);
+    const touched = new Set();
+    const heldTouched = new Set();
+    for (const { role, name, capacity } of roles) {
+      const cur = entryFor(name);
+      if (!cur) continue;
+      const key = hgNormName(name).replace(/ /g, '');
+      if (released) {
+        if (!touched.has(key)) { cur.releasedPlans++; if (!cur.releaseReasons.includes(released)) cur.releaseReasons.push(released); touched.add(key); }
+        continue;
+      }
+      cur.requiredHours += plan.requiredHours; // v93-fix10: unrounded sum
+      if (role === 'supervisor') { cur.supervisorPlans++; cur.supervisorHours += plan.requiredHours; }
+      else { cur.backupPlans++; cur.backupHours += plan.requiredHours; }
+      if (typeof capacity === 'number' && capacity > 0) cur.capacityHours = cur.capacityHours === null ? capacity : Math.min(cur.capacityHours, capacity);
+      if (held && !heldTouched.has(key)) { cur.appealHeldPlans++; const hr = 'حمل محفوظ مشروط بطعن مفتوح — لا يحرر للآخرين حتى حسم الطعن'; if (!cur.appealHeldReasons.includes(hr)) cur.appealHeldReasons.push(hr); heldTouched.add(key); }
+      if (!touched.has(key)) { cur.plans++; cur.people.push(hgRecordPersonName(record) || kind); touched.add(key); }
+    }
+  };
+  (Array.isArray(candidateResults) ? candidateResults : []).forEach((r) => add(r, 'candidate'));
+  (Array.isArray(employeeResults) ? employeeResults : []).forEach((r) => add(r, 'employee'));
+  return Array.from(byName.values()).map((e) => ({ ...e, requiredHours: hgHoursShown(e.requiredHours), supervisorHours: hgHoursShown(e.supervisorHours), backupHours: hgHoursShown(e.backupHours), roles: [e.supervisorPlans ? 'مشرف' : null, e.backupPlans ? 'بديل' : null].filter(Boolean), overCapacity: e.capacityHours !== null && e.requiredHours > e.capacityHours + 1e-9, overBy: e.capacityHours !== null ? hgHoursShown(Math.max(0, e.requiredHours - e.capacityHours)) : null }))
+    .sort((a, b) => (b.overBy || 0) - (a.overBy || 0) || b.requiredHours - a.requiredHours);
+}
+const hgSameCapacityRecord = (a, b, aKind, bKind) => {
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  // v93-fix11 (error-prover): identity collision alone never replaces
+  // another consumer. A stored version is replaced ONLY when it is the
+  // same person (declared local-name identity, normalized — its limits
+  // are stated: no server identity) AND the same kind. A new different
+  // person reusing an id / employeeId+completedAt / a resultId matching
+  // an existing id counts BESIDE the existing consumer (ledger 8/4) and
+  // the gate refuses; duplicate identity stays consuming until corrected.
+  if (aKind && bKind && aKind !== bKind) return false;
+  const kind = bKind || aKind;
+  const nameOf = (r) => hgStr(kind === 'employee' ? r.employeeName : r.candidateName);
+  if (!hgSameName(nameOf(a), nameOf(b))) return false;
+  if (a === b) return true;
+  const idOf = (r) => (typeof r.id === 'string' && r.id) || (typeof r.resultId === 'string' && r.resultId) || '';
+  if (idOf(a) && idOf(a) === idOf(b)) return true;
+  if (a.employeeId && b.employeeId && String(a.employeeId) === String(b.employeeId) && a.completedAt && a.completedAt === b.completedAt) return true;
+  return false;
+};
+function hgCapacityGate(record, candidateResults, employeeResults, kind) {
+  // Before approving an expansion plan, the supervisor's AND the backup's
+  // TOTAL promised hours across all plans must fit declared capacity.
+  // v93-fix8: the decision record itself is always in the calculation —
+  // existing 4/4 plus a new 2h plan rejects even when the new record is
+  // not yet in the accepted lists — without double-counting it when it
+  // already is (an updated plan replaces its stored version).
+  // v93-fix9: only ONE stored version is replaced. Duplicate/corrupt
+  // identity (two records with the same id, or same employeeId+completedAt,
+  // each promising 4h against capacity 4) never mass-deletes: the other
+  // duplicate still consumes capacity and the gate rejects (ledger 8/4).
+  // v93-fix10 (error-prover, high): the gate copy also zeroes the record's
+  // OWN stored decisions (managerDecision + employeeManagerDecision), like
+  // archived — the save path calls this gate BEFORE updating the decision,
+  // so a stored wait/final-negative must never release the very record
+  // being approved now (existing 4/4 + new 4h stored 'انتظار'/'غير مناسب
+  // نهائياً'/'رفض نهائي', or employee 'إعادة قياس قبل التوسيع'/'لا توسيع
+  // مسؤوليات حالياً', passed over full capacity). Other records' genuine
+  // wait/final-negative plans still release; the record itself is counted
+  // once (one stored version replaced). The copy also joins its OWN kind
+  // list: an employee record inserted as a candidate was released for
+  // 'no confirmed vacancy' (the employee form has no vacancy toggle).
+  if (record && record.archived === true) return { ok: false, errors: ['سجل مؤرشف — لا اعتماد توسيع منه؛ ألغِ الأرشفة بتوثيق أولاً'] };
+  const plan = hgSanitizePlan(record && record.humanPlan);
+  if (!plan.supervisorName && !plan.backupName) return { ok: true, errors: [] };
+  // v93-fix11: the save paths pass the kind explicitly — never infer it
+  // from fields that may be contaminated (an employee record carrying a
+  // stray candidateName was counted as a candidate and released for
+  // 'no confirmed vacancy'). Inference remains only for legacy callers.
+  const selfKind = kind === 'employee' || kind === 'candidate' ? kind : (record && hgStr(record.employeeName) && !hgStr(record.candidateName) ? 'employee' : 'candidate');
+  let replaced = false;
+  const keepAs = (listKind) => (r) => { if (!replaced && hgSameCapacityRecord(r, record, listKind, selfKind)) { replaced = true; return false; } return true; };
+  const cand = (Array.isArray(candidateResults) ? candidateResults : []).filter(keepAs('candidate'));
+  const emp = (Array.isArray(employeeResults) ? employeeResults : []).filter(keepAs('employee'));
+  const selfCopy = { ...(record || {}), archived: false, managerDecision: null, employeeManagerDecision: null };
+  const selfIsEmployee = selfKind === 'employee';
+  const ledger = selfIsEmployee ? hgSupervisorLedger(cand, [...emp, selfCopy]) : hgSupervisorLedger([...cand, selfCopy], emp);
+  const keys = [...new Set([plan.supervisorName, plan.backupName].filter(Boolean).map((n) => hgNormName(n).replace(/ /g, '')))];
+  const entries = keys.map((key) => ledger.find((e) => hgNormName(e.personName).replace(/ /g, '') === key)).filter(Boolean);
+  const over = entries.filter((e) => e.overCapacity);
+  if (!over.length) return { ok: true, errors: [], entry: entries[0] || null, entries };
+  return { ok: false, entry: over[0], entries, errors: over.map((e) => 'سعة «' + e.personName + '» (' + e.roles.join('/') + ') مستهلكة عبر الخطط: مجموع المطلوب ' + e.requiredHours + ' ساعة أسبوعياً (إشراف ' + e.supervisorHours + ' + بدالة ' + e.backupHours + ') في ' + e.plans + ' خطة مقابل سعة معلنة ' + e.capacityHours + ' ساعة — تجاوز ' + e.overBy + ' ساعة؛ أعد التوزيع أو سمِّ مشرفاً/بديلاً آخر قبل اعتماد أي توسيع جديد') };
+}
+// بطاقة لوحة المدير: قرارات تحتاج مراجعة بشرية (عدّ فقط، بلا فرز أشخاص)
+// v93-fix7 (performance): light tally only — no sensitivity, one balanced
+// alternative, memoized by record fingerprint so re-renders do not
+// recompute 1000 plans. Full sensitivity stays on the record's own screen.
+const HG_QUEUE_CACHE = new Map();
+// v93-fix9: comprehensive fingerprint — EVERY field the plan status,
+// appeal freeze, charter, english gate, evidence counters, corrupt
+// detection and ledger-release can read, with type tags so a corrupt
+// type change (axes:'corrupt', archived:'false', depthA:120,
+// measurementCorruptReasons, charter/appeal-resolution flags,
+// englishRequired, firstMeasurement+punitiveUse, counters) can never be
+// served a stale memoized count. axesDef keys are part of the key too.
+const hgQueueFingerprint = (kind, r, axesDef) => {
+  const rec = r && typeof r === 'object' ? r : {};
+  const tag = (v) => {
+    if (v === null) return 'null';
+    if (v === undefined) return 'undef';
+    if (Array.isArray(v)) return 'arr[' + v.map(tag).join(',') + ']';
+    if (typeof v === 'object') { try { return 'obj' + JSON.stringify(v).slice(0, 400); } catch (e) { return 'obj?'; } }
+    return typeof v + ':' + String(v);
+  };
+  const fields = (obj, keys) => keys.map((k) => k + '=' + tag(obj ? obj[k] : undefined)).join(';');
+  const axes = rec.axes && typeof rec.axes === 'object' && !Array.isArray(rec.axes)
+    ? Object.keys(rec.axes).sort().map((k) => { const a = rec.axes[k]; return k + '=' + (a && typeof a === 'object' && !Array.isArray(a) ? fields(a, ['pct', 'total', 'correct']) : tag(a)); }).join(',')
+    : tag(rec.axes);
+  return [
+    kind,
+    'defs=' + (Array.isArray(axesDef) ? axesDef.map((a) => a && a.key).join(',') : tag(axesDef)),
+    fields(rec, ['overall', 'depth', 'depthA', 'depthB', 'consistency', 'practical', 'realism', 'scenario', 'fitScore', 'sectorPct', 'criteriaPct', 'aiPct', 'corePct', 'experienceScore', 'englishPct', 'englishRequired', 'englishRequirementNote', 'decision', 'exited', 'measurementComplete', 'measurementCorrupt', 'resolvedCount', 'minResolved', 'totalQuestions', 'firstMeasurement', 'punitiveUse', 'archived', 'managerDecision', 'employeeManagerDecision', 'candidateName', 'employeeName', 'track']),
+    'measurementCorruptReasons=' + tag(rec.measurementCorruptReasons),
+    'incompleteReasons=' + tag(rec.incompleteReasons),
+    'companyFit=' + (rec.companyFit && typeof rec.companyFit === 'object' && !Array.isArray(rec.companyFit) ? fields(rec.companyFit, ['fit']) : tag(rec.companyFit)),
+    'axes=' + axes,
+    'fingerprint=' + tag(rec.fingerprint),
+    'plan=' + fields(rec.humanPlan && typeof rec.humanPlan === 'object' ? rec.humanPlan : {}, ['departmentName', 'vacancyConfirmed', 'supervisorName', 'supervisorQualified', 'supervisorIndependent', 'requiredHours', 'capacityHours', 'backupName', 'backupQualified', 'backupCapacityHours', 'managerName', 'supervisorLoadRatio', 'overlapConfirmed', 'reviewConfirmed', 'critical', 'soleHolderOfCritical', 'separationConflict', 'corruptFlags', 'loadRatio', 'criticalTasks', 'maxCriticalTasks']),
+    'planType=' + tag(rec.humanPlan && typeof rec.humanPlan === 'object' ? 'obj' : rec.humanPlan),
+    'appeal=' + fields(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? rec.humanAppeal : {}, ['status', 'reason', 'reviewer', 'decisionMakerName', 'resolutionReason', 'resolvedBy', 'resolvedAt', 'submittedBy', 'corruptStored', 'invalidStored', 'reviewerInvalid', 'decisionMakerInvalid']),
+    'appealType=' + tag(rec.humanAppeal && typeof rec.humanAppeal === 'object' ? 'obj' : rec.humanAppeal),
+    'charter=' + fields(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? rec.humanCharterAck : {}, ['ack', 'purpose', 'who', 'appealRouteShown', 'confidentialChannelShown', 'respectfulNotice', 'nextStepCommunicated']),
+    'charterType=' + tag(rec.humanCharterAck && typeof rec.humanCharterAck === 'object' ? 'obj' : rec.humanCharterAck),
+    'override=' + tag(rec.humanOverride),
+  ].join('|');
+};
+// Light status tally: v93-fix9 delegates to the SAME plan functions in
+// light mode (one balanced alternative, no sensitivity, no lines), so the
+// dashboard count matches the full plan in EVERY gate state by
+// construction — unmeasured/below-minimum required sections, partial
+// coverage, thin counters, corrupt containers, symbolic department and
+// firstMeasurement+punitiveUse included — instead of a hand-mirrored copy
+// that drifts. Memoized by the comprehensive fingerprint above.
+function hgLightPlanStatus(kind, record, axesDef) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return 'unmeasured';
+  const plan = kind === 'candidate' ? hgCandidatePlan(record, { light: true }) : hgEmployeePlan(record, axesDef, { light: true });
+  return plan ? plan.status : 'unmeasured';
+}
+function hgManagerReviewQueue(candidateResults, employeeResults, axesDef) {
+  let near = 0, supervision = 0, appeals = 0, verification = 0, blocked = 0;
+  const tally = (kind, record, compute) => {
+    const fp = hgQueueFingerprint(kind, record, axesDef);
+    let t = fp ? HG_QUEUE_CACHE.get(fp) : null;
+    if (!t) {
+      let status = null;
+      try { status = compute(); } catch (e) { status = null; }
+      t = !status
+        ? { near: 0, supervision: 1, appeals: 0, verification: 0, blocked: 0 }
+        : { near: 0, supervision: status === 'plan_recommended' || status === 'verification_required' ? 0 : 1, appeals: hgAppealOpen(record) ? 1 : 0, verification: status === 'verification_required' ? 1 : 0, blocked: status === 'blocked_hard_constraint' || status === 'unmeasured' ? 1 : 0 };
+      if (fp) { if (HG_QUEUE_CACHE.size > 4000) HG_QUEUE_CACHE.clear(); HG_QUEUE_CACHE.set(fp, t); }
+    }
+    near += t.near; supervision += t.supervision; appeals += t.appeals; verification += t.verification; blocked += t.blocked;
+  };
+  // v93-fix9: only archived===true archives; archived:'false' (text) stays counted (fail closed).
+  (Array.isArray(candidateResults) ? candidateResults : []).filter((h) => h && typeof h === 'object' && !Array.isArray(h) && h.archived !== true).forEach((h) => tally('candidate', h, () => hgLightPlanStatus('candidate', h, axesDef)));
+  (Array.isArray(employeeResults) ? employeeResults : []).filter((h) => h && typeof h === 'object' && !Array.isArray(h) && h.archived !== true).forEach((h) => tally('employee', h, () => hgLightPlanStatus('employee', h, axesDef)));
+  const ledger = hgSupervisorLedger(candidateResults, employeeResults);
+  const overCapacity = ledger.filter((e) => e.overCapacity).length;
+  return { near, supervision, appeals, verification, blocked, ledger, overCapacity, total: near + supervision + appeals + verification + blocked + overCapacity };
+}
+// HUMAN_GUARANTEES_END
+
 // TEAM_HELPERS_START
 const TEAM_FOLLOWUP_DAYS = 30;
 const TEAM_ROLES = ['محاسب مالي', 'محاسب تكاليف', 'مراقب مخزون ومستودعات', 'محاسب فروع', 'رئيس حسابات'];
@@ -5196,7 +6665,7 @@ const latestByDate = (list, accept) => pickLatestByDate(list, accept || null, nu
 // is UNMEASURED: never done, never follow-up, heat cells unmeasured,
 // never in the KPI.
 function isMeasuredTeamResult(r) {
-  if (!r || r.exited || r.measured === false) return false;
+  if (!r || r.exited || r.measured === false || (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(r)) || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(r))) return false; // v93-fix8: corrupt axis/flag never counts measured in team aggregates
   if (!isFinitePct(r.overall) || r.overall < 0 || r.overall > 100) return false;
   if (!hasEvidenceCounters(r)) return false;
   if (!r.axes || typeof r.axes !== 'object' || Array.isArray(r.axes)) return false;
@@ -5422,17 +6891,41 @@ function teamEfficiencyKpi(roster, history, opts) {
 // than calibration. Placement lines come only from measured data: the tested
 // role / measured axes. No department is invented; unmeasured = no judgement.
 const axisStateLabel = (pct) => !isFinitePct(pct) ? 'غير مقاس' : pct >= 75 ? 'مؤشر مرتفع تشخيصياً' : pct >= 60 ? 'يحتاج تطوير' : 'يحتاج إشرافاً قريباً';
-const candidateDecisionLabel = (h) => !h ? 'غير مقاس — لا قرار' : h.exited ? 'محاولة منتهية بالخروج — غير مقاس، لا قرار' : (h.decision === 'insufficient' || !isFinitePct(h.overall)) ? 'غير مقاس/غير محسوم — لا قرار' : h.decision === 'accept' ? 'مناسب مبدئياً (فرز أولي)' : h.decision === 'conditional' ? 'مناسب بشرط التدريب (فرز أولي)' : 'غير مناسب حالياً (فرز أولي)';
-const candidateMeasurementComplete = (h) => !!(h && !h.exited && h.decision && h.decision !== 'insufficient' && isFinitePct(h.overall) && h.measurementComplete !== false && !(h.incompleteReasons && h.incompleteReasons.length));
+// v93-fix5 (M1): while an appeal is open the negative screening/final label
+// is masked in every list and card title, not only in the profile/PDF; a
+// corrupt/non-reject decision never falls through to a negative label.
+const candidateDecisionLabel = (h) => !h ? 'غير مقاس — لا قرار' : h.exited ? 'محاولة منتهية بالخروج — غير مقاس، لا قرار' : (h.decision === 'insufficient' || !isFinitePct(h.overall)) ? 'غير مقاس/غير محسوم — لا قرار' : (hgAppealOpen(h) && ((h.decision !== 'accept' && h.decision !== 'conditional') || hgIsNegativeLabel(h.managerDecision))) ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' : h.decision === 'accept' ? 'مناسب مبدئياً (فرز أولي)' : h.decision === 'conditional' ? 'مناسب بشرط التدريب (فرز أولي)' : 'غير مناسب حالياً (فرز أولي)';
+// v93-fix6 (QA low): employee pending/list cards decide FIRST like the
+// candidate cards — the title is the decision state (saved decision,
+// pending, unmeasured, or appeal-frozen negative), never the score.
+// The score, where shown in a list, comes after the decision in the meta.
+const HG_EMPLOYEE_DECISION_LABELS = ['اعتماد خطة التطوير', 'اعتماد بإشراف محدد', 'إعادة قياس قبل التوسيع', 'لا توسيع مسؤوليات حالياً'];
+const employeeDecisionLabel = (h) => !h ? 'غير مقاس — لا قرار' : h.exited ? 'محاولة منتهية بالخروج — غير مقاس، لا قرار' : (!isFinitePct(h.overall) || h.overall < 0 || h.overall > 100 || (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(h)) || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(h))) ? 'غير مقاس/غير محسوم — لا قرار' : (hgAppealOpen(h) && hgIsNegativeLabel(h.employeeManagerDecision)) ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' : HG_EMPLOYEE_DECISION_LABELS.includes(h.employeeManagerDecision) ? hgMaskedManagerDecision(h, h.employeeManagerDecision) : 'قرار الإشراف/التطوير لسه ما اتحفظش';
+const candidateMeasurementComplete = (h) => !!(h && !h.exited && ['accept', 'conditional', 'reject'].includes(h.decision) && isFinitePct(h.overall) && h.overall >= 0 && h.overall <= 100 && !(typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(h)) && !(typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(h))); // v93-fix8: corrupt-flagged/type-corrupt load never complete
 function expDecisionCard(result) {
   if (!result) return null;
   const role = result.roleName || 'الدور المعلن';
   const verify = (result.verify || []).slice(0, 3);
-  if (result.exited) return { title: 'لا قسم مناسب من هذه المحاولة', work: 'المحاولة انتهت بالخروج قبل الانتهاء، فلا نتيجة معتمدة منها.', supervision: 'إعادة التقييم باعتماد مسؤول التوظيف فقط، والسجل محفوظ للمراجعة.', notYet: 'لا يُعتمد على أي درجة جزئية من محاولة غير مكتملة.' };
-  if (result.decision === 'accept') return { title: 'يشتغل في: ' + role, work: 'توصية فرز أولية بحد داخلي غير معاير: يبدو مناسباً مبدئياً للدور المعلن (خبرة معلنة ' + (result.claimedLabel || '') + ') — لا يثبت سنوات خبرة، واعتماد المدير ومقابلة وتحقق مطلوب.', supervision: 'متابعة أداء بعد التعيين والتحقق البشري والمستندات قبل الاعتماد النهائي.', notYet: verify.length ? 'لا يُترك وحده في: ' + verify.join('، ') + ' حتى يتحقق المدير منها عملياً.' : 'لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — هذا لا يعني غياب المخاطر؛ المهام الحساسة باعتماد المدير كالمعتاد.' };
-  if (result.decision === 'conditional') return { title: 'يشتغل بإشراف وتدريب فقط', work: 'توصية فرز أولية بحد داخلي غير معاير: لا يُعتمد بالخبرة المعلنة وحدها لدور ' + role + '؛ عمل مشرف وتدريب محدد أولاً، بلا سنوات خبرة مقاسة.', supervision: 'تدريب محدد على نقاط التحقق ثم قياس متابعة شرط الاعتماد المستقل.', notYet: verify.length ? 'ممنوع وحده حالياً في: ' + verify.join('، ') + '.' : 'ممنوع الاعتماد المستقل في مهام الدور المعلن قبل قياس المتابعة.' };
-  if (result.decision === 'insufficient' || !isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا قرار', work: 'لا قسم مناسب يُحدَّد من هذا القياس: الدليل المحسوم أقل من الحد الأدنى أو سنوات الخبرة غير مذكورة. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف ولا خطأ.', supervision: 'أكمل البيانات وأعد القياس قبل أي قرار.', notYet: 'ممنوع بناء قبول أو رفض على هذا القياس وحده.' };
-  return { title: 'لا يوجد قسم مناسب بأمان حالياً', work: 'توصية فرز أولية بحد داخلي غير معاير: غير مناسب حالياً للدور المعلن (' + role + ') بناءً على هذا القياس وحده.', supervision: 'قرار المدير نهائي بعد مقابلة وتحقق؛ إعادة التقييم باعتماده فقط بعد فترة تطوير موثقة.', notYet: verify.length ? 'أبرز ما يستحق السؤال عنه قبل أي إعادة: ' + verify.join('، ') + '.' : 'لا اعتماد من هذه الجلسة.' };
+  const plan = hgCandidatePlan(result);
+  if (result.exited) return { title: hgMaskNegativeText(result, 'لا قسم مناسب من هذه المحاولة'), work: 'المحاولة انتهت بالخروج قبل الانتهاء، فلا نتيجة معتمدة منها.', supervision: 'إعادة التقييم باعتماد مسؤول التوظيف فقط، والسجل محفوظ للمراجعة.', notYet: 'لا يُعتمد على أي درجة جزئية من محاولة غير مكتملة.', nextStep: plan.nextStepAr, humanPlan: plan }; // v93-fix5: negative title masked during open appeal regardless of decision value
+  if (result.decision === 'insufficient' || !isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا قرار', work: hgMaskNegativeText(result, 'لا قسم مناسب يُحدَّد من هذا القياس: الدليل المحسوم أقل من الحد الأدنى أو سنوات الخبرة غير مذكورة. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف ولا خطأ.'), supervision: 'أكمل البيانات وأعد القياس قبل أي قرار.', notYet: 'ممنوع بناء قبول أو رفض على هذا القياس وحده.', nextStep: plan.nextStepAr, humanPlan: plan };
+  const lines = hgPracticalLines(plan, 'candidate');
+  const baseTitle = !plan.departmentName ? 'لا قسم فعلي مختار من أقسام الشركة بعد — لا قسم من اسم الدور (' + role + ')'
+    : result.decision === 'accept' ? 'القسم المناسب: ' + plan.departmentName + ' — مناسب مبدئياً للدور المعلن (' + role + ')'
+    : result.decision === 'conditional' ? 'القسم المناسب مشروط: ' + plan.departmentName + ' — بإشراف وتدريب فقط'
+    : 'لا يوجد قسم مناسب بأمان حالياً للدور المعلن (' + role + ')';
+  const title = (hgAppealOpen(result) && result.decision !== 'accept' && result.decision !== 'conditional') ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' // v93-fix5: any non-positive/corrupt decision, not only 'reject'
+    : plan.nearThreshold.near ? 'قريب من الحد — غير محسوم: ' + baseTitle
+    : (!plan.supervision || !plan.supervision.real) && result.decision !== 'reject' ? baseTitle + ' — ولا يبدأ قبل إشراف حقيقي'
+    : baseTitle;
+  return {
+    title,
+    work: lines[2].replace('يعمل الآن في: ', '') + ' توصية فرز أولية بحد داخلي غير معاير؛ لا تثبت سنوات خبرة، واعتماد المدير ومقابلة وتحقق مطلوب.',
+    supervision: lines[3].replace('بإشراف: ', ''),
+    notYet: plan.prohibitedTasksAr.join('؛ ') + (verify.length ? ' ونقاط تحقق: ' + verify.join('، ') + '.' : '.'),
+    nextStep: plan.nextStepAr,
+    humanPlan: plan,
+  };
 }
 function axesDecisionCard(result, axesDef, kindLabel) {
   if (!result || !result.axes) return null;
@@ -5447,10 +6940,11 @@ function axesDecisionCard(result, axesDef, kindLabel) {
   if (result.exited) return { title: 'لا حكم من محاولة غير مكتملة', work: 'المحاولة انتهت بالخروج قبل الانتهاء.', supervision: 'إعادة القياس باعتماد مسؤول التوظيف فقط.', notYet: 'لا خطة ولا درجة من محاولة غير مكتملة.' };
   if (!isFinitePct(result.overall)) return { title: 'غير مقاس — أدلة غير كافية، لا حكم', work: 'الإجابات المحسومة أقل من الحد الأدنى، فلا قسم مناسب ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة غير محسوم، لا ضعف.', supervision: 'أعد القياس كاملاً في المكتب قبل أي حكم.', notYet: 'ممنوع بناء قرار على هذا القياس وحده.' + (unmeasured.length ? ' وغير مقاس: ' + unmeasured.join('، ') + '.' : '') };
   return {
-    title: kindLabel + ': ' + pctText(result.overall) + ' (تشخيصي)',
+    title: kindLabel + ' — النتيجة العملية أولاً (الدرجة في الأدلة أسفلاً)',
     work: strong.length ? 'جاهز بمراجعة دورية في: ' + strong.join('، ') + ' (مؤشر قدرة تشخيصي، لا نسبة صواب).' : 'لا محور جاهز بمراجعة دورية بعد — يبدأ بمهام تحت مراجعة.',
     supervision: mid.length ? 'بإشراف ومراجعة في: ' + mid.join('، ') + '.' : 'لا محور في منطقة الإشراف المتوسطة في هذا القياس.',
     notYet: (weak.length ? 'لا يُترك وحده في: ' + weak.join('، ') + ' حتى خطة التطوير وقياس المتابعة.' : 'لم يظهر محور يحتاج إشرافاً قريباً في هذا القياس — لا يعني غياب المخاطر.') + (unmeasured.length ? ' وغير مقاس (لا حكم عليه): ' + unmeasured.join('، ') + '.' : ''),
+    nextStep: 'خطة تطوير محددة ثم قياس متابعة بنفس الأساس؛ القرار للمدير/صاحب الشأن بعد فتح الأدلة. لا وسم قرب حد للنسبة المركبة قبل دراسة ربط — التحقق عند تعارض الأدلة فقط.',
   };
 }
 // TEAM_HELPERS_END
@@ -5503,6 +6997,10 @@ function classifyRecord(record, sourceKey) {
   // reverse) is quarantined even if it carries no track tag (legacy data).
   const hasCandidateShape = typeof record.candidateName === 'string' && record.candidateName.trim().length > 0;
   const hasEmployeeShape = typeof record.employeeName === 'string' && record.employeeName.trim().length > 0;
+  // v93-fix11 (error-prover): a both-shapes record is quarantined in
+  // either list — its cross-kind fields (decision/name) must never let
+  // it pass as one kind while acting as the other.
+  if (hasCandidateShape && hasEmployeeShape) return { quarantine: 'سجل بشكلين معاً (مرشح وموظف) — معزول حتى تصحيح الهوية' };
   if (expected === 'employee' && hasCandidateShape && !hasEmployeeShape) return { quarantine: 'سجل بشكل مرشح داخل قائمة الموظفين' };
   if (expected === 'candidate' && hasEmployeeShape && !hasCandidateShape) return { quarantine: 'سجل بشكل موظف داخل قائمة المرشحين' };
   return { track: expected, legacy: !record.track };
@@ -5555,9 +7053,10 @@ function buildEmployeeReport(result, axesDef, opts) {
   const o = opts || {};
   if (!result || typeof result !== 'object') return null;
   const englishOk = typeof englishRequiredEffective === 'function' && englishRequiredEffective(result);
+  const reportCorrupt = (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(result)) || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(result)); // v93-fix8: corrupt-flagged employee report is unmeasured, no strong/transferability claims
   const axes = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishOk).map((a) => {
     const raw = result.axes && result.axes[a.key] ? result.axes[a.key] : {};
-    const pct = (!result.exited && isFinitePctSep(raw.pct) && !(typeof raw.total === 'number' && raw.total < 3)) ? raw.pct : null;
+    const pct = (!result.exited && !reportCorrupt && isFinitePctSep(raw.pct) && !(typeof raw.total === 'number' && raw.total < 3)) ? raw.pct : null;
     return {
       key: a.key, name: a.name, pct,
       correct: (!result.exited && typeof raw.correct === 'number') ? raw.correct : null,
@@ -5573,7 +7072,7 @@ function buildEmployeeReport(result, axesDef, opts) {
   const mid = measured.filter((a) => a.pct >= 60 && a.pct < 75).sort((x, y) => x.pct - y.pct);
   const weak = measured.filter((a) => a.pct < 60).sort((x, y) => x.pct - y.pct);
   const unmeasured = axes.filter((a) => !isFinitePctSep(a.pct));
-  const overall = result.exited ? null : isFinitePctSep(result.overall) ? result.overall : null; // legacy exited 0 is unmeasured, never 0%
+  const overall = result.exited || reportCorrupt ? null : isFinitePctSep(result.overall) ? result.overall : null; // legacy exited 0 / corrupt-flagged is unmeasured, never 0%
   const status = result.exited ? 'exited' : overall === null ? 'unmeasured' : 'measured';
   const measuredAxisSet = (r) => (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishOk).filter((a) => { const raw = r && r.axes && r.axes[a.key]; return raw && isFinitePctSep(raw.pct) && !(typeof raw.total === 'number' && raw.total < 3); }).map((a) => a.key).sort().join(',');
   const prevRaw = o.prev && isFinitePctSep(o.prev.overall) && overall !== null ? o.prev : null;
@@ -5601,12 +7100,20 @@ function buildEmployeeReport(result, axesDef, opts) {
     };
   }
 
+  const humanPlan = hgEmployeePlan(result, axesDef);
+  if (status === 'measured') {
+    decisionFirst = { ...decisionFirst, humanPlan, nextStep: humanPlan.nextStepAr,
+      line: hgPracticalLines(humanPlan, 'employee').slice(1, 6).join(' ') };
+    if (!humanPlan.supervision || !humanPlan.supervision.real) decisionFirst.title = decisionFirst.title + ' — ولا توسيع قبل إشراف حقيقي';
+    decisionFirst.title = hgMaskNegativeText(result, decisionFirst.title); // appeal-open: no negative label in title/PDF/text
+    if (humanPlan.nearThreshold.near) decisionFirst.title = 'قريب من الحد — غير محسوم: ' + decisionFirst.title;
+  }
   // قابلية النقل: من المحاور المقاسة فقط — نقل لأعمال مشابهة داخل ما قيس،
   // أبداً لقسم أو محور لم يُقَس، وأبداً اعتماد نهائي من قياس واحد.
   let transferability;
   if (status !== 'measured') {
     transferability = { level: 'unknown', label: 'قابلية النقل: غير مقاسة', basis: ['لا قياس مكتمل يمكن البناء عليه'], limits: ['لا نقل ولا توسيع مسؤوليات قبل قياس مكتمل'] };
-  } else if (strong.length >= 3 && weak.length === 0 && unmeasured.length === 0) {
+  } else if (strong.length >= 3 && weak.length === 0 && unmeasured.length === 0 && humanPlan.supervision && humanPlan.supervision.real && !humanPlan.nearThreshold.near) {
     transferability = { level: 'high', label: 'قابلية نقل عالية — لأعمال مشابهة داخل المحاور المقاسة', basis: [strong.length + ' محاور مؤشرها التشخيصي 75 فأعلى، وكل المحاور المطلوبة مقاسة، ولا محور يحتاج إشرافاً قريباً'], limits: ['النقل داخل المحاور المقاسة فقط', 'أي قسم أو محور غير مقاس يحتاج قياساً خاصاً قبل الإسناد', 'توسيع المسؤولية بعد قياس متابعة واعتماد المدير'] };
   } else if (strong.length >= 1 && weak.length <= 1) {
     transferability = { level: 'conditional', label: 'قابلية نقل مشروطة — بإشراف في المحاور المتوسطة', basis: [strong.length + ' محور جاهز بمراجعة دورية، ' + mid.length + ' محور بإشراف، ' + weak.length + ' محور يحتاج إشرافاً قريباً، ' + unmeasured.length + ' غير مقاس'], limits: ['لا نقل لعمل يعتمد على محور فجوة أو غير مقاس', 'مراجعة قبل الاعتماد في المحاور المتوسطة', 'إعادة التقييم بعد خطة 30/60/90'] };
@@ -5679,14 +7186,14 @@ function buildEmployeeReport(result, axesDef, opts) {
       prevDate: prev ? (prev.date || '') : null,
       axes,
     },
-    decisionFirst, transferability, strengths, weaknesses, verificationAreas, supervision, plan,
+    decisionFirst, humanPlan, transferability, strengths, weaknesses, verificationAreas, supervision, plan,
     managerDecision: {
       allowed: EMPLOYEE_DECISIONS.slice(),
       current: decisionAllowed('employee', result.employeeManagerDecision) ? result.employeeManagerDecision : null,
       note: result.employeeManagerNote || '',
       line: 'توصية البرنامج منفصلة عن قرار المدير النهائي؛ القرار يُحفظ باسم المدير ولا يغيّر الدرجة.',
     },
-    honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 7 حالات فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
+    honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 10 حالات فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
   };
 }
 // TRACK_SEPARATION_END
@@ -5706,13 +7213,29 @@ const orRound1 = (v) => Math.round(v * 10) / 10;
 // Collapse every run of whitespace so 'موظف  أ' cannot evade the
 // self-supervision / duplicate-name checks by extra spaces alone.
 const orNormName = (v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '');
-function orSupervision(score, risk) {
+// v93-fix2 (H2): identity comparison inside OR uses the same punctuation/
+// diacritic/hamza-folding normalization as the guarantees module (kept
+// local so the OR module stays extractable on its own).
+const orNameKey = (v) => orNormName(v).normalize('NFKC').replace(/[\u0410\u0430\u0391\u03B1]/g, 'a').replace(/[\u0412\u0392]/g, 'b').replace(/[\u0421\u0441]/g, 'c').replace(/[\u0415\u0435\u0395\u03B5]/g, 'e').replace(/[\u041D\u0397]/g, 'h').replace(/[\u0406\u0456\u0399\u03B9\u0131]/g, 'i').replace(/[\u041A\u039A\u03BA]/g, 'k').replace(/[\u041C\u039C]/g, 'm').replace(/[\u039D\u03B7]/g, 'n').replace(/[\u041E\u043E\u039F\u03BF]/g, 'o').replace(/[\u0420\u0440\u03A1\u03C1]/g, 'p').replace(/[\u0422\u03A4\u03C4]/g, 't').replace(/[\u0425\u0445\u03A7\u03C7]/g, 'x').replace(/[\u0423\u0443\u03A5]/g, 'y').normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu, '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[\u0649\u06CC\u06D2]/g, 'ي').replace(/\u06A9/g, 'ك').replace(/[\u06BE\u06C1]/g, 'ه').replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g, ' ').replace(/\s+/g, '').toLowerCase();
+const orSameName = (a, b) => { const x = orNameKey(a), y = orNameKey(b); return !!x && x === y; }; // v93-fix9: homoglyph/NFKC/diacritic variants are the same person in OR too
+// v93-fix7 (algorithm expert 7): safety constraints are LEXICOGRAPHIC —
+// they decide feasibility before the objective ever sees a solution.
+// Sensitive or uncertain (near/evidence-conflict) work is never
+// independent from one score, however high; thresholds are declared
+// internal assignment limits, not a calibrated value of the person.
+function orSupervision(score, risk, sensitive, uncertain) {
   if (score === null || score === undefined) return { allowed: false, hours: 0, label: 'غير مقاس' };
-  if (score >= 75) return { allowed: true, hours: 0, label: 'مستقل' };
-  if (score >= 60) return { allowed: true, hours: 1 + risk, label: 'مراجعة قبل الاعتماد' };
-  if (score >= 45 && risk < 3) return { allowed: true, hours: 3 + risk, label: 'تحضير فقط' };
+  if (score >= 75) return (sensitive || uncertain)
+    ? { allowed: true, hours: 2, label: 'مراجعة قبل الاعتماد (حساس/غير مؤكد — لا استقلال من درجة واحدة)' }
+    : { allowed: true, hours: 0, label: 'مستقل داخل النطاق المثبت' };
+  if (score >= 60) return { allowed: true, hours: 1 + risk + (sensitive || uncertain ? 1 : 0), label: 'مراجعة قبل الاعتماد' };
+  if (score >= 45 && risk < 3 && !sensitive) return { allowed: true, hours: 3 + risk, label: 'تحضير فقط' };
   return { allowed: false, hours: 0, label: 'لا يُسند حالياً' };
 }
+// v93-fix8 (low): symbolic supervisor names ('11 22', 'س ص') are fictitious
+// supervision — a real name is Arabic/Latin letters, 2+ words, each 2+.
+const orValidPersonName = (v) => { const words = orNormName(v).replace(/[.,;:!?؟،؛:()[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g, ' ').split(/\s+/).filter(Boolean); return words.length >= 2 && words.every((w) => /^[A-Za-z\u0627-\u064A]+$/.test(w) && new Set(w.toLowerCase()).size >= 2) && new Set(words.map((w) => orNameKey(w))).size >= 2 && words[0].length >= 2 && words[1].length >= 2 && words.join('').length >= 4; }; // v93-fix9: symbolic/homogeneous/repeated-word supervisor names fail closed
+const orEmployeeBlocked = (emp) => !!(emp && (emp.appealOpen === true || (typeof emp.loadRatio === 'number' && emp.loadRatio >= 0.99) || emp.favoritismUnreviewed === true));
 function orValidateInput(input) {
   const errors = [];
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { ok: false, errors: ['مدخلات غير صالحة'] };
@@ -5736,7 +7259,7 @@ function orValidateInput(input) {
     if (!orIsNum(d.risk) || [1, 2, 3].indexOf(d.risk) < 0) errors.push('خطر قسم «' + name + '» يجب أن يكون 1 أو 2 أو 3');
     if (typeof d.sensitive !== 'boolean') errors.push('حساسية قسم «' + name + '» يجب أن تكون boolean صريحاً (true/false) — لا تحويل صامت');
     const priority = d.priority === undefined ? 1 : d.priority;
-    if (!orIsNum(priority) || priority <= 0 || priority > 5) errors.push('أولوية قسم «' + name + '» غير صالحة');
+    if (!orIsNum(priority) || priority < 0.5 || priority > 1.5) errors.push('أولوية قسم «' + name + '» خارج حد مقيد 0.5–1.5 — الأولوية لا تطغى على السلامة والإشراف');
     // A department with need 0 does not exist in this company: it is dropped
     // from the model entirely and can never appear in a placement.
     if (orIsNum(d.need) && d.need > 0) departments.push({ id, name, need: d.need, risk: d.risk, priority, sensitive: d.sensitive === true });
@@ -5745,10 +7268,26 @@ function orValidateInput(input) {
   const sup = input.supervisor && typeof input.supervisor === 'object' ? input.supervisor : null;
   if (!sup) errors.push('لا مشرف مسمى — الإشراف الوهمي ممنوع');
   else {
-    if (typeof sup.name !== 'string' || !sup.name.trim()) errors.push('المشرف بلا اسم — الإشراف الوهمي ممنوع');
-    if (!orIsNum(sup.capacityHours) || sup.capacityHours <= 0) errors.push('سعة إشراف المشرف يجب أن تكون أكبر من صفر');
+    if (!orValidPersonName(sup.name)) errors.push('المشرف بلا اسم حقيقي بحروف عربية/لاتينية من كلمتين فأكثر (لا اسم رمزي) — الإشراف الوهمي ممنوع');
+    if (!orIsNum(sup.capacityHours) || sup.capacityHours < 0.5 || sup.capacityHours > 60) errors.push('سعة إشراف المشرف يجب أن تكون 0.5–60 ساعة أسبوعياً — لا سعة وهمية أو غير محدودة');
     if (typeof sup.active !== 'boolean') errors.push('نشاط المشرف يجب أن يكون boolean صريحاً (true/false) — لا تحويل صامت');
     else if (sup.active === false) errors.push('المشرف غير نشط — لا يُحتسب إشرافه');
+    if (sup.qualified !== true) errors.push('المشرف غير مؤهل/غير مؤكد التأهيل — لا إسناد بإشراف وهمي');
+    if (sup.independent !== true) errors.push('استقلال المشرف عن المنفذ/صاحب القرار غير مؤكد — لا إسناد');
+    if (!orIsNum(sup.loadRatio) || sup.loadRatio < 0 || sup.loadRatio >= 0.99) errors.push('عبء المشرف الحالي غير معلن أو عند/فوق 0.99 — غير مؤكد/ممتلئ، لا إسناد إضافي');
+  }
+  // v93-fix8 (low): dignity/charter context is REQUIRED and fail-closed —
+  // a missing context, or charterAck/appealAvailable as text ('false'/
+  // 'true') instead of explicit boolean true, yields no placement.
+  const ctx = input.context && typeof input.context === 'object' && !Array.isArray(input.context) ? input.context : null;
+  if (!ctx) errors.push('لا سياق ضمانات في مدخلات OR — لا توزيع قبل إقرار ميثاق ومسار طعن مثبتين');
+  if (ctx) {
+    if (ctx.charterAck !== true || ctx.appealAvailable !== true) errors.push('لا إقرار ميثاق/مسار طعن مثبت في سياق OR (يلزم boolean true صريح) — لا توزيع قبل الضمانات');
+    // v93-fix9 (low): every safety-context flag present with a corrupt
+    // (non-boolean) type fails closed — 'true'/'false' text never coerces.
+    ['independentReviewer', 'firstMeasurement', 'punitiveUse', 'payUseRequested', 'publicRankingRequested', 'personalityUseRequested'].forEach((k) => { if (k in ctx && ctx[k] !== undefined && typeof ctx[k] !== 'boolean') errors.push('حقل سلامة «' + k + '» في سياق OR يجب أن يكون boolean صريحاً — لا تحويل صامت من نص'); });
+    if (ctx.firstMeasurement === true && ctx.punitiveUse === true) errors.push('أول قياس تطويري — الاستخدام العقابي ممنوع، لا توزيع');
+    if (ctx.payUseRequested === true || ctx.publicRankingRequested === true || ctx.personalityUseRequested === true) errors.push('لا ربط بالأجر ولا ترتيب علني ولا درجة شخصية من مؤشر النموذج');
   }
   const empIds = new Set(); const empNames = new Set(); const employees = [];
   empsIn.forEach((e, i) => {
@@ -5757,9 +7296,9 @@ function orValidateInput(input) {
     const name = orNormName(e.name);
     if (!id || !name) errors.push('موظف بلا معرّف أو اسم في الموضع ' + (i + 1));
     if (empIds.has(id)) errors.push('معرّف موظف مكرر: ' + id);
-    if (empNames.has(name)) errors.push('اسم موظف مكرر: ' + name);
-    empIds.add(id); empNames.add(name);
-    if (sup && ((sup.id && String(sup.id).trim() === id) || (orNormName(sup.name) !== '' && orNormName(sup.name) === name))) {
+    if (empNames.has(orNameKey(name))) errors.push('اسم موظف مكرر: ' + name);
+    empIds.add(id); empNames.add(orNameKey(name));
+    if (sup && ((sup.id && String(sup.id).trim() === id) || (orNormName(sup.name) !== '' && orSameName(sup.name, e.name)))) {
       errors.push('المشرف لا يكون أحد الموظفين المسندين لأقسام — لا إشراف ذاتي: ' + name);
     }
     const scoresIn = e.scores && typeof e.scores === 'object' && !Array.isArray(e.scores) ? e.scores : null;
@@ -5772,7 +7311,9 @@ function orValidateInput(input) {
       scores[d.id] = v;
     });
     const currentDeptId = typeof e.currentDeptId === 'string' && deptIds.has(e.currentDeptId) ? e.currentDeptId : null;
-    employees.push({ id, name, currentDeptId, scores });
+    ['appealOpen', 'uncertain', 'favoritismSignal'].forEach((k) => { if (e[k] !== undefined && typeof e[k] !== 'boolean') errors.push('حقل سلامة «' + k + '» للموظف «' + name + '» يجب أن يكون boolean صريحاً'); });
+    if (e.loadRatio !== undefined && e.loadRatio !== null && (!orIsNum(e.loadRatio) || e.loadRatio < 0 || e.loadRatio > 1)) errors.push('عبء الموظف «' + name + '» خارج 0–1');
+    employees.push({ id, name, currentDeptId, scores, appealOpen: e.appealOpen === true, uncertain: e.uncertain === true, loadRatio: orIsNum(e.loadRatio) ? e.loadRatio : null, favoritismUnreviewed: e.favoritismSignal === true && !(ctx && ctx.independentReviewer === true) });
   });
   const segregationPairs = [];
   const pairSeen = new Set();
@@ -5795,19 +7336,23 @@ function orValidateInput(input) {
     ok: true, errors: [],
     model: {
       departments, employees, segregationPairs, absentIds,
-      supervisor: { id: sup.id ? String(sup.id).trim() : null, name: orNormName(sup.name), capacityHours: sup.capacityHours },
+      supervisor: { id: sup.id ? String(sup.id).trim() : null, name: orNormName(sup.name), capacityHours: sup.capacityHours, qualified: true, independent: true, loadRatio: sup.loadRatio },
       sourceLabel: typeof input.sourceLabel === 'string' ? input.sourceLabel : '',
       totalNeed,
     },
   };
 }
 function orPrimaryProfit(emp, dept) {
+  if (orEmployeeBlocked(emp)) return null; // appeal-open / full load / unreviewed favoritism: feasibility, not a weight
   const score = emp.scores[dept.id];
-  const sup = orSupervision(score, dept.risk);
+  const sup = orSupervision(score, dept.risk, dept.sensitive, emp.uncertain);
   if (!sup.allowed) return null;
   const move = emp.currentDeptId && emp.currentDeptId !== dept.id ? OR_WEIGHTS.moveCost : 0;
   const riskPenalty = Math.max(0, 70 - score) * dept.risk * 0.4;
-  return { profit: score * dept.priority - OR_WEIGHTS.supervisionHourCost * sup.hours - move - riskPenalty, hours: sup.hours, label: sup.label, score, move: move > 0 };
+  const uncertaintyPenalty = emp.uncertain ? 15 : 0;
+  // Objective only ranks SAFE solutions; priority is capped 0.5–1.5 and
+  // the index is a model index, never a value/price of the person.
+  return { profit: score * dept.priority - OR_WEIGHTS.supervisionHourCost * sup.hours - move - riskPenalty - uncertaintyPenalty, hours: sup.hours, label: sup.label, score, move: move > 0 };
 }
 // Exact backup coverage by DP over departments-covered mask. Lexicographic:
 // coverage bonus first (the objective term), then backups held by employees
@@ -5835,8 +7380,10 @@ function orSolveBackups(model, primaryDeptIdxByEmp, deadline) {
           // seat in another department — never a training/unseated employee.
           if (model.departments[d].sensitive && primaryDeptIdxByEmp[e] < 0) continue;
           if (primaryDeptIdxByEmp[e] >= 0 && conflict[primaryDeptIdxByEmp[e]].has(d)) continue; // segregation of duties
+          if (orEmployeeBlocked(emp)) continue; // appeal/load/favoritism blocks backup too
           const score = emp.scores[model.departments[d].id];
           if (score === null || score < 60) continue; // backup must be measured and at least review-level
+          if (model.departments[d].sensitive && emp.uncertain) continue; // uncertain evidence never backs up sensitive work
           const cand = {
             bonus: state.bonus + (model.departments[d].sensitive ? OR_WEIGHTS.backupBonusSensitive : OR_WEIGHTS.backupBonusOther),
             unassigned: state.unassigned + (primaryDeptIdxByEmp[e] < 0 ? 1 : 0),
@@ -5880,9 +7427,11 @@ function orBuildOutputs(model, primaryDeptIdxByEmp, backupDeptIdxByEmp) {
         label: 'يشتغل في ' + dept.name, reason: 'درجة مقاسة ' + info.score + ' — ' + info.label + (info.hours ? ' (' + info.hours + ' ساعة مراجعة)' : '') + '.',
       };
     }
+    if (emp.appealOpen) return { employeeId: emp.id, employee: emp.name, type: 'appeal_frozen', label: 'موقوف بطعن', reason: 'طعن مفتوح — لا إسناد ولا حسم سلبي حتى مراجعة مستقلة.', backupDept: null };
+    if (orEmployeeBlocked(emp)) return { employeeId: emp.id, employee: emp.name, type: 'blocked', label: 'لا إسناد إضافي حالياً', reason: emp.favoritismUnreviewed ? 'إشارة محسوبية بلا مراجع مستقل — مراجعة مستقلة أولاً، لا عقاب لصاحب الأدلة.' : 'عبء الشخص عند/فوق 0.99 — إعادة توزيع قبل أي إسناد إضافي؛ القوة ليست عقوبة.', backupDept: null };
     const measured = model.departments.filter((d) => emp.scores[d.id] !== null);
     if (!measured.length) return { employeeId: emp.id, employee: emp.name, type: 'unmeasured', label: 'غير مقاس', reason: 'لا درجة مقاسة في أي قسم فعلي — قياس أولاً، ولا حكم عليه.', backupDept };
-    const qualified = model.departments.some((d) => orSupervision(emp.scores[d.id], d.risk).allowed);
+    const qualified = model.departments.some((d) => orSupervision(emp.scores[d.id], d.risk, d.sensitive, emp.uncertain).allowed);
     const bestScore = Math.max.apply(null, measured.map((d) => emp.scores[d.id]));
     return {
       employeeId: emp.id, employee: emp.name, type: 'training', label: 'تدريب قبل العمل في قسم', backupDept,
@@ -5941,7 +7490,7 @@ function orSolve(input, opts) {
       const e = order[i];
       for (let d = 0; d < D; d++) {
         suffixEligible[i][d] = suffixEligible[i + 1][d] + (profit[e][d] ? 1 : 0);
-        suffixIndependent[i][d] = suffixIndependent[i + 1][d] + (profit[e][d] && profit[e][d].score >= 75 ? 1 : 0);
+        suffixIndependent[i][d] = suffixIndependent[i + 1][d] + (profit[e][d] && profit[e][d].score >= 75 && !model.employees[e].uncertain ? 1 : 0);
       }
     }
     suffixDeptTop[i] = model.departments.map((dept, d) => {
@@ -6033,7 +7582,7 @@ function orSolve(input, opts) {
       let assignedCount = node.assignedCount;
       if (choice.deptIdx >= 0) {
         deptCounts[choice.deptIdx]++;
-        if (choice.score >= 75) independent[choice.deptIdx]++;
+        if (choice.score >= 75 && !model.employees[e].uncertain) independent[choice.deptIdx]++;
         primaryByEmp[e] = choice.deptIdx;
         assignedCount++;
       }
@@ -6090,14 +7639,22 @@ function orSolve(input, opts) {
 const orCloneInput = (input) => JSON.parse(JSON.stringify(input));
 function orAnalyze(input, opts) {
   const o = opts || {};
-  const first = orSolve(input, o);
+  // v93-fix7 (performance): ONE total deadline for the whole analysis
+  // (best + alternatives + sensitivity), not 600ms per solve stacked
+  // synchronously. Each solve gets only the remaining budget.
+  const totalLimit = orIsNum(o.totalTimeLimitMs) && o.totalTimeLimitMs > 0 ? o.totalTimeLimitMs : 1800;
+  const analyzeDeadline = Date.now() + totalLimit;
+  const budget = () => Math.max(0, analyzeDeadline - Date.now());
+  const solveOpts = (extra) => ({ ...(extra || {}), timeLimitMs: Math.max(1, Math.min(orIsNum(o.timeLimitMs) && o.timeLimitMs > 0 ? o.timeLimitMs : 600, budget())), nodeLimit: o.nodeLimit });
+  const first = orSolve(input, solveOpts());
   if (first.status !== 'optimal' && first.status !== 'timeout_best_found') {
     return { status: first.status, best: first, alternatives: [], sensitivity: null, message: first.message };
   }
   const found = [first];
   const excluded = [first.signature];
   for (let k = 0; k < 2; k++) {
-    const alt = orSolve(input, { timeLimitMs: o.timeLimitMs, nodeLimit: o.nodeLimit, excludeSignatures: excluded });
+    if (budget() <= 0) break;
+    const alt = orSolve(input, solveOpts({ excludeSignatures: excluded }));
     if (alt.status !== 'optimal' && alt.status !== 'timeout_best_found') break;
     found.push(alt); excluded.push(alt.signature);
   }
@@ -6113,7 +7670,7 @@ function orAnalyze(input, opts) {
         if (e.scores[deptId] !== null && e.scores[deptId] !== undefined) e.scores[deptId] = Math.max(0, Math.min(100, e.scores[deptId] + delta));
       });
     });
-    return orSolve(copy, o);
+    return budget() > 0 ? orSolve(copy, solveOpts()) : { status: 'timeout_no_solution', objective: null, signature: null, message: 'انتهت المهلة الكلية للتحليل قبل حساسية الدرجات.' };
   };
   const scorePlus = shifted(2);
   const scoreMinus = shifted(-2);
@@ -6131,7 +7688,7 @@ function orAnalyze(input, opts) {
     best.assignments.filter((a) => a.deptId === dept.id && a.score >= 75).forEach((a) => {
       const copy = orCloneInput(input);
       copy.absentEmployeeIds = (copy.absentEmployeeIds || []).concat([a.employeeId]);
-      const r = orSolve(copy, o);
+      const r = budget() > 0 ? orSolve(copy, solveOpts()) : { status: 'timeout_no_solution', objective: null, signature: null, message: 'انتهت المهلة الكلية قبل محاكاة الغياب.' };
       absence.push({ dept: dept.name, deptId: dept.id, employee: a.employee, employeeId: a.employeeId, result: summarize(r) });
     });
   });
@@ -6140,7 +7697,7 @@ function orAnalyze(input, opts) {
   const supervisionPressure = pressureCaps.map((c) => {
     const copy = orCloneInput(input);
     copy.supervisor = { ...copy.supervisor, capacityHours: c };
-    return { capacityHours: c, result: summarize(orSolve(copy, o)) };
+    return { capacityHours: c, result: summarize(budget() > 0 ? orSolve(copy, solveOpts()) : { status: 'timeout_no_solution', objective: null, signature: null, message: 'انتهت المهلة الكلية قبل ضغط الإشراف.' }) };
   });
   return {
     status: best.status, best, alternatives,
@@ -6176,7 +7733,8 @@ function orDummyScenario() {
   return {
     sourceLabel: 'سيناريو تجريبي ببيانات وهمية — ليست بيانات شركة حقيقية',
     departments: orScenarioDepartments(),
-    supervisor: { id: 'scenario-manager', name: 'مدير الحسابات (شخصية سيناريو)', capacityHours: 10, active: true },
+    supervisor: { id: 'scenario-manager', name: 'مدير الحسابات (شخصية سيناريو)', capacityHours: 10, active: true, qualified: true, independent: true, loadRatio: 0.5 },
+    context: { charterAck: true, appealAvailable: true, independentReviewer: true },
     segregationPairs: [['banks', 'suppliers'], ['banks', 'customers']],
     employees: rows.map(([id, name, currentDeptId, vals]) => {
       const scores = {};
@@ -6199,7 +7757,8 @@ function orScenarioFromMeasured(measured) {
     // basics axis for both banks and customers would double-count it.
     sourceLabel: 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريق مقاسة على جهاز المدير (محلياً) بمقابلة تقريبية معلنة للمحاور — الاحتياج والمخاطر والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت. قسم العملاء مستبعد لعدم وجود محور مقاس مستقل له، ومحور إكسل لا يدخل هذا السيناريو',
     departments: orScenarioDepartments().filter((d) => d.id !== 'customers'),
-    supervisor: { id: 'scenario-manager', name: 'مدير الحسابات (سعة سيناريو افتراضية)', capacityHours: 10, active: true },
+    supervisor: { id: 'scenario-manager', name: 'مدير الحسابات (سعة سيناريو افتراضية)', capacityHours: 10, active: true, qualified: true, independent: true, loadRatio: 0.5 },
+    context: { charterAck: true, appealAvailable: true, independentReviewer: true },
     segregationPairs: [['banks', 'suppliers']],
     saveableAsDecision: false,
     // Unmeasured roster members stay in the scenario with null scores so
@@ -6208,6 +7767,7 @@ function orScenarioFromMeasured(measured) {
       const axis = (key) => (m && m.axes && orIsNum(m.axes[key]) ? m.axes[key] : null);
       return {
         id: String(m && m.id), name: String(m && m.name), currentDeptId: null,
+        appealOpen: !!(m && m.appealOpen), uncertain: !!(m && m.uncertain), loadRatio: m && orIsNum(m.loadRatio) ? m.loadRatio : null,
         scores: {
           inventory: axis('cost'), suppliers: axis('close'), banks: axis('basics'),
           taxes: axis('tax'),
@@ -6240,7 +7800,7 @@ function orDecisionLines(result) {
   const deptName = (id) => { const d = result.departments.find((x) => x.id === id); return d ? d.name : id; };
   const segregation = (result.segregationPairs || []).map(([a, b]) => deptName(a) + '×' + deptName(b)).join('، ');
   return {
-    weights: 'أوزان النموذج المعلنة (أحكام إدارية، لا قياسات): نقل الموظف لقسم آخر يخصم ' + OR_WEIGHTS.moveCost + ' نقاط، ساعة الإشراف الافتراضية تخصم ' + OR_WEIGHTS.supervisionHourCost + ' نقاط، بديل القسم الحساس يضيف ' + OR_WEIGHTS.backupBonusSensitive + ' نقطة، بديل غير الحساس يضيف ' + OR_WEIGHTS.backupBonusOther + ' نقاط، وملاءمة القسم مرجحة بأولوية القسم في السيناريو. المؤشر بلا وحدة ولا حد أقصى معلن.',
+    weights: 'قيود سلامة معجمية قبل الهدف: مشرف مؤهل مستقل بعبء وسعة محدودة، بديل حساس، فصل مهام، طعن/عبء/محسوبية تمنع الإسناد، والحساس/غير المؤكد لا استقلال له من درجة واحدة. ثم أوزان النموذج المعلنة (أحكام إدارية، لا قياسات): نقل الموظف لقسم آخر يخصم ' + OR_WEIGHTS.moveCost + ' نقاط، ساعة الإشراف تخصم ' + OR_WEIGHTS.supervisionHourCost + ' نقاط، بديل القسم الحساس يضيف ' + OR_WEIGHTS.backupBonusSensitive + ' نقطة، بديل غير الحساس يضيف ' + OR_WEIGHTS.backupBonusOther + ' نقاط، وأولوية القسم مقيدة 0.5–1.5 فلا تطغى على السلامة. المؤشر مؤشر نموذج بلا وحدة — ليس قيمة الشخص ولا سعره ولا راتبه.',
     title: result.optimalProven
       ? 'القسم الأنسب لكل موظف وفق النموذج والأوزان المعلنة (مؤشر ' + result.objective + '، فجوة 0)'
       : 'أفضل توزيع على الأقسام وُجد وفق النموذج والأوزان المعلنة (مؤشر ' + result.objective + '، فجوة ' + result.gap + ' — غير مثبت الأمثلية)',
@@ -6249,7 +7809,7 @@ function orDecisionLines(result) {
       + (unmeasured.length ? ' • غير مقاس: ' + unmeasured.join('، ') : ''),
     supervision: result.supervisor.name + ': ' + result.supervisionHours + ' من ' + result.supervisor.capacityHours + ' ساعة افتراضية أسبوعياً في النموذج (ليست عبئاً مقاساً)'
       + (reviewed ? ' — مراجعة: ' + reviewed : ' — الكل مستقل في هذا الحل') + '.',
-    forbidden: 'حدود إسناد داخلية غير معايرة: الحساس (بنوك/ضرائب) مستقل ≥75 وبديل مسمى له قسم أساسي آخر فعلاً (لا بديل من التدريب للحساس)'
+    forbidden: 'حدود إسناد داخلية غير معايرة: الحساس (بنوك/ضرائب) يحتاج ≥75 غير مؤكد الأدلة مع مراجعة قبل الاعتماد وبديل مسمى له قسم أساسي آخر فعلاً (لا بديل من التدريب ولا من أدلة غير مؤكدة للحساس)'
       + (segregation ? ' • فصل مهام: لا يجمع موظف ' + segregation + ' أساسياً وبديلاً' : '')
       + ' • غير مقاس أو تحت 45 لا يُسند، و45–59 ممنوع في عالي الخطر.',
   };
@@ -8362,7 +9922,7 @@ const EXP_SLOT_VARIANTS = {
 };
 
 function buildExpQuestions(roleKey,profile){
-  const seed=(profile&&profile.sessionSeed)||('form-'+((profile&&profile.fingerprint&&profile.fingerprint.code)||[roleKey,(profile&&profile.country)||'',(profile&&profile.years)||'',((profile&&profile.criteriaSystems)||[]).slice().sort().join('+'),((profile&&profile.criteriaTopics)||[]).slice().sort().join('+')].join('|'))); // deterministic: same locked criteria = same parallel form
+  const seed=(profile&&profile.sessionSeed)||('form-'+(hgFingerprintCode(profile&&profile.fingerprint)||[roleKey,(profile&&profile.country)||'',(profile&&profile.years)||'',((profile&&profile.criteriaSystems)||[]).slice().sort().join('+'),((profile&&profile.criteriaTopics)||[]).slice().sort().join('+')].join('|'))); // deterministic: same locked criteria = same parallel form
   const originalRandom=Math.random;
   Math.random=expSeededRandom(seed);
   try{
@@ -8571,14 +10131,14 @@ function buildExpQuestionsInner(roleKey,profile){
     qs=merged;
   }
   qs=expCountryScrub(qs, profile&&profile.country, roleKey, profile);
-  const w=fingerprint.weights;
+  const w=(fingerprint&&fingerprint.weights)||{}; // v93-fix6: corrupt stored fingerprint never crashes/undefined
   const introCur=(profile&&profile.country==='مصر')?' جنيه':(profile&&profile.country==='السعودية')?' ريال':' وحدة نقدية'; const iNum=n=>Math.round(n).toLocaleString('en-US');
   // Company profile + linked scenario are structured data rendered in their
   // own cards above the question — never glued into the question text, where
   // RTL bidi reordered ranges/percents and buried the actual question.
-  qs[0].introProfile=sectorKey?{name:profile.company.name||'',activities:companyIndustryLabel(profile.company),size:companySizeRange(profile.company.size),branches:companyBranchesRange(profile.company.branches),code:fingerprint.code,weights:w.ai?[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)],['أسئلة تحقق من ادعاءات سيرتك + مهمة مستندات','تشخيصية منفصلة']]:[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)]],criteria:crit.items.length?crit.items.map(x=>x.label).join(' + '):'لا معايير إضافية'}:null;
+  qs[0].introProfile=sectorKey?{name:profile.company.name||'',activities:companyIndustryLabel(profile.company),size:companySizeRange(profile.company.size),branches:companyBranchesRange(profile.company.branches),code:hgFingerprintCode(fingerprint),weights:w.ai?[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)],['أسئلة تحقق من ادعاءات سيرتك + مهمة مستندات','تشخيصية منفصلة']]:[['المحاور الأساسية الإلزامية',pctText(w.core)],['قطاع الشركة',pctText(w.sector)],['معايير المدير',pctText(w.criteria)]],criteria:crit.items.length?crit.items.map(x=>x.label).join(' + '):'لا معايير إضافية'}:null;
   qs[0].introScenario={currency:introCur.trim(),stats:[['مبيعات الشهر',iNum(ctx.sales)],['النقدية',iNum(ctx.cash)],['المخزون',iNum(ctx.inv)],['وحدات المخزون',ctx.units.toLocaleString('en-US')+' × '+ctx.unitCost],['ذمم مدينة',iNum(ctx.rec)],['ذمم دائنة',iNum(ctx.pay)],['الحرق الشهري',iNum(ctx.burn)]]};
-  qs.forEach(q=>{q.scenario=ctx;q.fingerprint=fingerprint.code;});
+  qs.forEach(q=>{q.scenario=ctx;q.fingerprint=hgFingerprintCode(fingerprint);});
   let scenN=0, pracN=0;
   qs.forEach(q=>{
     if(q.bucket==='criteria'||q.band) { if(q.kind==='scenario'&&q.bucket==='sector') scenN++; return; }
@@ -8607,7 +10167,7 @@ const EXP_BANDS=[1,3,5,10];
 // disputed. These bands are NEVER projected onto a candidate core
 // percentage: a short core is a different scale, so no level label is
 // derived from it.
-const CALIBRATION_CASES_N=7;
+const CALIBRATION_CASES_N=10;
 const CALIBRATION_BANDS_30=[{max:15,label:'ضعيف جداً'},{max:19,label:'ضعيف'},{max:24,label:'متوسط'},{max:30,label:'قوي'}];
 function calibrationBandForScore(score30){ const sc=Math.max(0,Math.min(30,Number(score30)||0)); return CALIBRATION_BANDS_30.find(b=>sc<=b.max).label; }
 const EXP_EXPECTED={1:{overall:35,band:60,depth:25,label:'سنة واحدة'},3:{overall:48,band:50,depth:38,label:'3 سنوات'},5:{overall:62,band:50,depth:63,label:'5 سنوات'},10:{overall:78,band:50,depth:88,label:'10 سنوات فأكثر'}};
@@ -9128,7 +10688,7 @@ function linkClaimForWeakness(topic, claims) {
 }
 function buildManagerReport(result) {
   if (!result) return '';
-  const claims = result.claims || [];
+  const claims = hgStrList(result.claims);
   const lines = [];
   lines.push('تقرير مدير — محاسبك');
   lines.push('المرشح: ' + (result.candidateName || 'مرشح بدون اسم') + ' • الدور المعلن: ' + (result.roleName || '') + ' • التاريخ: ' + (result.date || ''));
@@ -9137,8 +10697,10 @@ function buildManagerReport(result) {
     lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار على محاولة غير مكتملة.');
     return lines.join('\n');
   }
+  hgPracticalLines(hgCandidatePlan(result), 'candidate').forEach(l => lines.push(l));
+  lines.push('الأدلة والدرجة بعد النتيجة العملية:');
   lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • أداء شرائح الأسئلة: ' + (result.estimatedLabel || '—'));
-  lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + ' — ' + (result.verdict || ''));
+  lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + ' — ' + hgMaskNegativeText(result, result.verdict || ''));
   if (result.fitScore !== null && result.fitScore !== undefined) lines.push('ملاءمة الشركة (دعم أولي يحتاج تحققاً، منفصلة عن حكم الخبرة): ' + ((result.companyFit && result.companyFit.label) || ('قطاع ' + pctText(result.sectorPct) + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + pctText(result.criteriaPct) : ''))) + '.');
   else lines.push('ملاءمة الشركة: غير مقاسة — ' + (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة') + '.');
   if (result.aiTotal) lines.push('أسئلة ادعاءات السيرة (تشخيصية منفصلة): أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' سؤالاً محسوماً' + (result.aiTimeouts ? '، وبقي ' + result.aiTimeouts + ' غير محسوم (انتهى الوقت) لا خطأ ولا ضعف' : '') + ' — دعم أولي يحتاج تحققاً.');
@@ -9152,7 +10714,7 @@ function buildManagerReport(result) {
     lines.push('ادعاءات السيرة ودليل كل ادعاء:');
     ledger.forEach(e => lines.push('- «' + e.claim + '»: ' + CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + ' سؤال تحقق، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '') + ' — ' + e.reason + (e.source ? ' | الدليل الحرفي من السيرة: «' + e.source + '»' : '')));
   }
-  if (result.incompleteReasons && result.incompleteReasons.length) lines.push('قياس ناقص — لا حكم قبول/رفض من هذه الجلسة: ' + result.incompleteReasons.join('؛ ') + '.');
+  if (result.incompleteReasons && result.incompleteReasons.length) lines.push('قياس ناقص — لا حكم قبول/رفض من هذه الجلسة: ' + hgJoin(result.incompleteReasons) + '.');
   lines.push('عمق السلاسل: ' + (result.depth === null || result.depth === undefined ? 'غير محسوم (مهلة في سلسلة أو أدلة غير كافية)' : pctText(result.depth)) + ' • الاتساق الداخلي: ' + pctText(result.consistency) + (result.subCounts ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + ' • الأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '') + ' • انتهى الوقت دون إجابة في ' + (result.timeouts || 0) + ' سؤالاً (غير محسوم: لا خطأ ولا ضعف، واستُبعد من الدرجة).');
   lines.push('');
   lines.push('نقاط القوة المقاسة:');
@@ -9181,9 +10743,9 @@ function buildManagerReport(result) {
   (result.flags || []).forEach(f => weaknesses.push('نمط يحتاج انتباهاً: ' + f));
   (weaknesses.length ? weaknesses : ['لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — هذا لا يعني غياب المخاطر.']).forEach(s => lines.push('- ' + s));
   lines.push('');
-  lines.push('توصية الفرز التشخيصي: ' + (result.decisionLabel || result.verdict || ''));
+  lines.push('توصية الفرز التشخيصي: ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || ''));
   if (result.gapLabel) lines.push(result.gapLabel);
-  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 7 حالات فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج مقابلة وتحققاً بشرياً ومستندات قبل أي اعتماد نهائي.');
+  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 10 حالات فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج مقابلة وتحققاً بشرياً ومستندات قبل أي اعتماد نهائي.');
   return lines.join('\n');
 }
 const EXPORT_SECRET_KEY = /code|pin|secret|password|passwd|api[-_]?key|authorization|auth|token|invite|join|session|credential|otp|dev/i;
@@ -9257,8 +10819,9 @@ function candidateReportHtml(result) {
   const fit = result.exited ? null : pct(result.fitScore !== null && result.fitScore !== undefined ? result.fitScore : (result.companyFit ? result.companyFit.fit : null));
   const ai = !result.exited && result.aiTotal ? pct(result.aiPct) : null;
   const doc = !result.exited && result.docTask ? pct(result.docTask.pct) : null;
-  const decisionWord = result.exited ? 'محاولة منتهية بالخروج' : result.decision === 'insufficient' || !isFinitePct(result.overall) ? 'غير مقاس — أدلة غير كافية، لا قرار' : result.decision === 'accept' ? 'مناسب' : result.decision === 'conditional' ? 'مناسب بشرط التدريب' : 'غير مناسب حالياً';
-  const decisionColor = result.exited || result.decision === 'insufficient' || !isFinitePct(result.overall) ? '#b45309' : result.decision === 'accept' ? '#16a34a' : result.decision === 'conditional' ? '#d97706' : '#dc2626';
+  const hgPlan = hgCandidatePlan(result);
+  const decisionWord = (hgAppealOpen(result) && result.decision !== 'accept' && result.decision !== 'conditional') ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' : result.exited ? 'محاولة منتهية بالخروج' : result.decision === 'insufficient' || !isFinitePct(result.overall) ? 'غير مقاس — أدلة غير كافية، لا قرار' : hgPlan.nearThreshold.near ? 'قريب من الحد — غير محسوم' : (!hgPlan.supervision || !hgPlan.supervision.real) && result.decision !== 'reject' ? 'القسم المناسب مشروط بإشراف حقيقي' : result.decision === 'accept' ? 'مناسب مبدئياً' : result.decision === 'conditional' ? 'مناسب بشرط التدريب والإشراف' : 'غير مناسب حالياً';
+  const decisionColor = hgAppealOpen(result) ? '#b45309' : result.exited || result.decision === 'insufficient' || !isFinitePct(result.overall) ? '#b45309' : result.decision === 'accept' ? '#16a34a' : result.decision === 'conditional' ? '#d97706' : '#dc2626';
   const bar = (v, color) => '<div class="track"><div class="fill" style="width:' + barWidth(v) + '%;background:' + color + '"></div></div>';
   const card = (title, value, sub, color) => '<div class="score"><div class="score-t">' + esc(title) + '</div><div class="score-v" style="color:' + color + '">' + pctText(value) + '</div>' + bar(value, color) + '<div class="score-s">' + esc(sub) + '</div></div>';
   const evidence = [];
@@ -9276,14 +10839,14 @@ function candidateReportHtml(result) {
     if (result.docTask && result.docTask.timeouts) risks.push('مهمة المستندات: ' + result.docTask.timeouts + ' فرقاً غير محسوم (انتهى الوقت) — لا خطأ ولا ضعف.');
   } else risks.push('محاولة منتهية بالخروج — لا درجات جزئية تُعرض ولا حكم منها.');
   if (result.timeouts) risks.push('انتهى الوقت دون إجابة في ' + result.timeouts + ' سؤالاً — غير محسوم، استُبعد من الدرجة والفجوات والقرار؛ لا يُحسب خطأ ولا ضعفاً.');
-  const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(hgMaskNegativeText(result, x)) + '</li>').join('') + '</ul>'; // v93-fix7: free-text evidence/risk/verify masked during open appeal
   const ledger = result.exited ? [] : (result.claimEvidence && result.claimEvidence.length) ? result.claimEvidence
-    : buildClaimEvidence(result.claims || [], result.answers || [], { sources: (result.profile && result.profile.claimSources) || {}, unmeasured: (result.profile && result.profile.claimPlan && result.profile.claimPlan.unmeasured) || [], docTask: result.docTask, gapSteps: result.decision === 'insufficient' ? null : result.gapSteps, gapLabel: result.gapLabel, measured: !!result.measured });
+    : buildClaimEvidence(hgStrList(result.claims), result.answers || [], { sources: (result.profile && result.profile.claimSources) || {}, unmeasured: (result.profile && result.profile.claimPlan && result.profile.claimPlan.unmeasured) || [], docTask: result.docTask, gapSteps: result.decision === 'insufficient' ? null : result.gapSteps, gapLabel: result.gapLabel, measured: !!result.measured });
   const claims = ledger.length ? ledger.map(e => {
     const state = CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + '، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '');
-    return '<tr><td>' + esc(e.claim) + (e.source ? '<br><small>الدليل الحرفي: «' + esc(e.source) + '»</small>' : '') + '</td><td><b>' + esc(state) + '</b><br><small>' + esc(e.reason) + '</small></td></tr>';
+    return '<tr><td>' + esc(hgMaskNegativeText(result, e.claim)) + (e.source ? '<br><small>الدليل الحرفي: «' + esc(hgMaskNegativeText(result, e.source)) + '»</small>' : '') + '</td><td><b>' + esc(state) + '</b><br><small>' + esc(hgMaskNegativeText(result, e.reason)) + '</small></td></tr>';
   }).join('') : '<tr><td colspan="2">لا ادعاءات سيرة مسجلة في هذه الجلسة — غير مقاسة، ولا حكم من ادعاءات غير مسجلة.</td></tr>';
-  const ref = result.fingerprint ? result.fingerprint.text : (result.id || '—');
+  const ref = hgFingerprintText(result.fingerprint) || (typeof result.id === 'string' && result.id ? result.id : '—'); // v93-fix6: no 'undefined' ref
   const company = result.profile && result.profile.company ? (result.profile.company.name || 'بدون اسم') : '—';
   const training = result.exited ? 'لا قرار من محاولة منتهية بالخروج: إعادة التقييم باعتماد مسؤول التوظيف فقط.' : result.decision === 'insufficient' || !isFinitePct(result.overall)
     ? 'لا قرار من هذه الجلسة: الأدلة المحسومة غير كافية. أعد القياس بجلسة كاملة باعتماد مسؤول التوظيف قبل أي حكم.'
@@ -9291,13 +10854,15 @@ function candidateReportHtml(result) {
     ? 'خطة تدريب على فجوات الكفاءة أعلاه، ثم إعادة تقييم باعتماد مسؤول التوظيف قبل الاعتماد الكامل على المرشح في مهام حساسة.'
     : result.decision === 'accept'
       ? 'متابعة أداء بعد التعيين (30/90 يوماً) للتحقق من صدق القياس، وإعادة قياس عند تغيير الدور.'
-      : 'لا اعتماد من هذه الجلسة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط بعد فترة تطوير موثقة.';
+      : hgAppealOpen(result) ? 'موقوف بطعن — لا حسم ولا اعتماد ولا رفض حتى مراجعة مستقلة تحسم الطعن.' : 'لا اعتماد من هذه الجلسة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط بعد فترة تطوير موثقة.';
   const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:14px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:16px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:14px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:16px;padding:16px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرشح — محاسبك</title><style>' + css + '</style></head><body><div class="page">'
-    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(ref) + '</div></header>'
+    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(hgMaskNegativeText(result, ref)) + '</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>أداء شرائح الأسئلة: ' + esc(result.exited ? 'غير مقاس — خرج قبل الانتهاء' : (result.estimatedLabel || '—')) + '</span>'
-    + '<div class="decision" style="background:' + decisionColor + '"><div><small>توصية فرز تشخيصية — القرار للمدير</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(result.decisionLabel || result.verdict || '') + '</small></div><div style="text-align:center"><div class="num">' + pctText(expScore) + '</div><small>درجة اتساق الخبرة</small></div></div>'
+    + '<div class="decision" style="background:' + decisionColor + '"><div><small>توصية فرز تشخيصية — القرار للمدير</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || '')) + '</small></div></div>'
+    + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + list(hgPracticalLines(hgPlan, 'candidate').slice(1), '') + '<p>' + esc(HG_NO_GO_NOTE) + '</p></div>'
     + '<div class="scores">'
+    + card('درجة اتساق الخبرة (بعد النتيجة العملية)', expScore, 'درجة قياس واحد بمعايرة مؤقتة — لا تمثل قيمة الشخص ولا تحسم وحدها.', '#b45309')
     + card('ملاءمة الشركة', fit, fit === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : ((result.companyFit && result.companyFit.label) || 'دعم أولي يحتاج تحققاً') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
     + card('ادعاءات السيرة', ai, ai === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : result.aiPlanned ? 'أسئلة التحقق غير محسومة (انتهى الوقت في ' + (result.aiTimeouts || 0) + ' من ' + result.aiPlanned + ') — لا خطأ ولا ضعف' : 'لا أسئلة تحقق مرتبطة بادعاءات السيرة في هذه الجلسة') + '. غير مقاس ليس صفراً.' : 'أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' سؤال تحقق محسوم' + (result.aiTimeouts ? '، وبقي ' + result.aiTimeouts + ' غير محسوم' : '') + ' — دعم أولي تشخيصي منفصل يحتاج تحققاً.', '#0f766e')
     + card('مهمة المستندات العملية', doc, doc === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : 'تسوية بنكية: أصاب ' + result.docTask.correct + ' من ' + result.docTask.planned + ' فروق، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + ' — تشخيصية منفصلة.', '#b45309')
@@ -9305,10 +10870,11 @@ function candidateReportHtml(result) {
     + '<div class="cols"><div class="box ev"><h2>أدلة من الاختبار</h2>' + list(evidence, 'لا أدلة قوة بارزة في هذا القياس وحده.') + '</div>'
     + '<div class="box risk"><h2>المخاطر ونقاط تستحق السؤال</h2>' + list(risks, 'لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — هذا لا يعني غياب المخاطر.') + '</div></div>'
     + '<h2 class="sec">ادعاءات السيرة كما وردت — وما قيس منها</h2><table>' + claims + '</table>'
-    + '<h2 class="sec">قرار مسؤول التوظيف</h2><div class="mgr"><b>' + esc(result.managerDecision ? MANAGER_DECISION_LABEL(result.managerDecision) : 'لم يُحفظ قرار نهائي بعد') + '</b>'
-    + (result.managerNote ? '<br>ملاحظة: ' + esc(result.managerNote) : '')
+    + '<h2 class="sec">قرار مسؤول التوظيف</h2><div class="mgr"><b>' + esc(result.managerDecision ? hgMaskedManagerDecision(result, MANAGER_DECISION_LABEL(result.managerDecision)) : 'لم يُحفظ قرار نهائي بعد') + '</b>'
+    + hgOverrideLines(result).map(l => '<br>' + esc(l)).join('') + hgAppealLines(result).map(l => '<br>' + esc(l)).join('')
+    + (result.managerNote ? '<br>ملاحظة: ' + esc(hgMaskNegativeText(result, result.managerNote)) : '')
     + '<br>' + esc(training) + '</div>'
-    + '<div class="note">تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
+    + '<div class="note">تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
     + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى مسؤول التوظيف فقط، ولا يُعرض على المرشح.</span></footer>'
     + '</div></body></html>';
 }
@@ -9321,13 +10887,13 @@ function candidateReportHtml(result) {
 // across pages. Zero cost: browser print-to-PDF + Web Share on web phones,
 // expo-print file + native share sheet on native. Candidate/employee never
 // shares their own report — callers gate on manager authority first.
-const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
+const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
 const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:14px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:16px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:16px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}.info{background:#f5f3ff;border:2px solid #c4b5fd}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#1e1b4b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:8px}.toolbar{position:sticky;top:0;background:#1e1b4b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#1e1b4b;cursor:pointer}.toolbar button.primary{background:#16a34a;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
 function reportShellHtml(o) {
   const date = o.date || new Date().toISOString().slice(0, 10);
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escReportHtml(o.title) + '</title><style>' + REPORT_PDF_CSS + '</style></head><body><div class="page">'
-    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 7 حالات فقط</div></header>'
+    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 10 حالات فقط</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + escReportHtml(o.who) + '</b><br><span>' + escReportHtml(o.meta || '') + '</span></div><span>' + escReportHtml(o.metaSide || '') + '</span></div>'
     + '<div class="decision" style="background:' + (o.decisionColor || '#6d28d9') + '"><div><small>القرار أولاً — توصية تشخيصية، والقرار للمدير</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
     + (o.decisionNum ? '<div style="text-align:center"><div class="num">' + escReportHtml(o.decisionNum) + '</div><small>' + escReportHtml(o.decisionNumLabel || '') + '</small></div>' : '') + '</div>'
@@ -9349,7 +10915,8 @@ function employeeReportHtml(result, rep) {
     return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(a.state.label) + '</td><td>' + escReportHtml(why) + '</td></tr>';
   }).join('');
   const planCol = (title, lines) => '<div class="box info"><h2>' + escReportHtml(title) + '</h2>' + reportListHtml(lines, 'لا خطوة من هذا القياس') + '</div>';
-  const body = '<div class="scores">'
+  const body = '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(rep.humanPlan || hgEmployeePlan(result, READY_AXES), 'employee').slice(1), '') + '</div>'
+    + '<div class="scores">'
     + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + (rep.mastery.prevDate || '') + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (rep.mastery.deltaNote || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0f766e')
     + reportScoreCard('محاور مقاسة', exitedHtml ? null : axes.length ? Math.round(100 * axes.filter(a => isFinitePct(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => isFinitePct(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
     + reportScoreCard('قابلية النقل', rep.transferability.level === 'high' ? 'عالية' : rep.transferability.level === 'conditional' ? 'مشروطة بإشراف' : rep.transferability.level === 'low' ? 'منخفضة حالياً' : 'غير مقاس', rep.transferability.label, '#b45309')
@@ -9359,14 +10926,14 @@ function employeeReportHtml(result, rep) {
     + '<div class="box risk"><h2>نقاط الضعف ومناطق التحقق</h2>' + reportListHtml(rep.weaknesses.concat(rep.verificationAreas).map(finding), 'لا فجوة واضحة مقاسة.') + '</div></div>'
     + '<h2 class="sec">الإشراف حسب المحور</h2>' + reportListHtml(rep.supervision.map(s => s.axisName + ': ' + s.action), 'لا إشراف يُبنى على قياس غير مكتمل.')
     + '<h2 class="sec">خطة 30/60/90</h2><div class="cols">' + planCol('أول 30 يوماً', rep.plan.d30) + planCol('حتى 60 يوماً', rep.plan.d60) + '</div><div class="cols">' + planCol('حتى 90 يوماً', rep.plan.d90) + planCol('بوابات الخطة', rep.plan.gates) + '</div>'
-    + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml((rep.managerDecision.current || 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + rep.managerDecision.note : '') + '. ' + rep.managerDecision.line) + '</div>';
+    + '<div class="box info"><h2>مؤشر القدرة (بعد القرار العملي والضمانات والأدلة)</h2>' + escReportHtml(rep.mastery.label) + '</div>'
+    + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml((rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '') + '. ' + rep.managerDecision.line) + hgOverrideLines(result).map(l => '<br>' + escReportHtml(l)).join('') + hgAppealLines(result).map(l => '<br>' + escReportHtml(l)).join('') + '</div>';
   return reportShellHtml({
     kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + rep.employeeName, who: rep.employeeName,
     meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + (result.employeeRole || 'الدور غير مذكور') + (result.branch ? ' • فرع ' + result.branch : ''),
-    metaSide: rep.mastery.label, date: rep.date,
+    metaSide: 'قرار عملي وضمانات أولاً — الدرجة بعد الأدلة', date: rep.date, // v93-fix2 (M2): no numeric score in report header/banner
     decision: rep.decisionFirst.title, decisionSub: rep.decisionFirst.line,
     decisionColor: rep.status === 'measured' ? '#0f766e' : '#b45309',
-    decisionNum: isFinitePct(overallHtml) ? pctText(overallHtml) : 'غير مقاس', decisionNumLabel: 'مؤشر قدرة تشخيصي',
     bodyHtml: body, noteExtra: rep.honesty,
   });
 }
@@ -9382,7 +10949,9 @@ function teamReportHtml(heat, axesDef, englishRequired) {
   }).join('');
   const gaps = (heat.gapGroups || []).map(g => g.axis.name + ': فجوة عند ' + g.employees.length + ' موظفاً تحت 60% (' + g.employees.join('، ') + ') — ابدأ التطوير من هنا');
   const peopleRows = (heat.rows || []).map(r => '<tr><td><b>' + escReportHtml(r.emp.name) + '</b></td><td>' + (r.status.last && isFinitePct(r.status.last.overall) ? pctText(r.status.last.overall) : 'غير مقاس — ليس صفراً') + '</td><td>' + escReportHtml(r.status.label || r.status.key || '') + '</td></tr>').join('');
-  const body = '<div class="scores">'
+  const hgBalance = hgTeamBalance(heat, axesDef, englishRequired);
+  const body = '<div class="box info"><h2>ميزان الشغل والإشراف — عبء وتغطية قبل المتوسط</h2>' + reportListHtml(hgBalance.lines.concat([hgBalance.nextStep]), '') + '</div>'
+    + '<div class="scores">'
     + reportScoreCard('متوسط مؤشر الفريق التشخيصي', avg, 'مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ' موظفين، والمتوسط من ' + (heat.overallAverageCount !== undefined ? heat.overallAverageCount : heat.measuredCount) + (englishRequired ? ' بنفس أساس الإنجليزية' : ' بنفس أساس القياس') + ' — غير المقاس لا يدخل المتوسط وليس صفراً' + (heat.oldestMeasuredDate ? '؛ القياسات من ' + heat.oldestMeasuredDate + ' إلى ' + heat.newestMeasuredDate : ''), '#0f766e')
     + reportScoreCard('أضعف محور مقاس', heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null, heat.weakestAxis ? heat.weakestAxis.name + ' (مقاس ' + (heat.axisCounts[heat.weakestAxis.key] || 0) + ' في المحور)' : 'لا محور مقاس بعد — لا حكم', '#dc2626')
     + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + heat.worstCoverage.axis.name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#b45309')
@@ -9394,11 +10963,10 @@ function teamReportHtml(heat, axesDef, englishRequired) {
   return reportShellHtml({
     kind: 'تقرير كفاءة فريق', title: 'تقرير كفاءة فريق — محاسبك', who: 'كفاءة الفريق',
     meta: 'موظفون حاليون فقط — منفصل عن المرشحين • مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount,
-    metaSide: isFinitePct(avg) ? 'المتوسط ' + pctText(avg) : 'لم يُقَس الفريق بعد',
-    decision: heat.measuredCount && isFinitePct(avg) ? 'متوسط مؤشر الفريق التشخيصي ' + pctText(avg) + ' (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')' : 'لسه ما اتقاستش كفاءة الفريق بنفس الأساس — لا قرار',
-    decisionSub: heat.weakestAxis ? 'ابدأ التطوير من أضعف محور مقاس: ' + heat.weakestAxis.name : 'ابدأ بقياس 3–5 معروف مستواهم أولاً',
+    metaSide: heat.measuredCount ? 'عبء وتغطية أولاً — المتوسط بعد الميزان' : 'لم يُقَس الفريق بعد',
+    decision: heat.measuredCount ? 'ميزان الشغل والإشراف أولاً — عبء وتغطية قبل أي متوسط (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')' : 'لسه ما اتقاستش كفاءة الفريق بنفس الأساس — لا قرار',
+    decisionSub: hgBalance.nextStep + (heat.weakestAxis ? ' أضعف محور مقاس: ' + heat.weakestAxis.name : ''),
     decisionColor: heat.measuredCount ? '#0f766e' : '#b45309',
-    decisionNum: isFinitePct(avg) ? pctText(avg) : 'غير مقاس', decisionNumLabel: 'متوسط الفريق',
     bodyHtml: body,
   });
 }
@@ -9407,7 +10975,8 @@ function orReportHtml(best, lines, sourceLabel) {
   const assignRows = feasible ? best.assignments.map(a => '<tr><td><b>' + escReportHtml(a.employee) + '</b></td><td>يعمل في قسم ' + escReportHtml(a.dept) + '</td><td>' + escReportHtml(a.score) + '</td><td>' + escReportHtml(a.supervision) + (a.supHours ? ' (' + a.supHours + ' ساعة)' : '') + '</td></tr>').join('') : '';
   const backupRows = feasible ? best.backups.map(b => '<tr><td>' + escReportHtml(b.dept) + '</td><td>أقرب قسم آخر له بديل: ' + escReportHtml(b.employee) + '</td><td>' + escReportHtml(b.score) + '</td></tr>').join('') : '';
   const outputRows = best && best.outputs ? best.outputs.map(x => '<tr><td><b>' + escReportHtml(x.employee) + '</b></td><td>' + escReportHtml(x.label) + '</td><td>' + escReportHtml(x.reason) + '</td></tr>').join('') : '';
-  const body = '<div class="box info"><h2>مصدر الدرجات وحدوده</h2>' + reportListHtml([sourceLabel || 'سيناريو معلن — راجع مصدر الدرجات قبل أي قرار حقيقي', lines.weights || ''].filter(Boolean), '') + '</div>'
+  const body = '<div class="box info"><h2>ضمانات القرار — إشراف وعبء وممنوع وخطوة جاية</h2>' + reportListHtml(['الإشراف: ' + lines.supervision, 'ممنوع: ' + lines.forbidden, feasible ? 'الخطوة الجاية: قرار مدير موقّع بعد فتح الأدلة؛ غياب المشرف يوقف الإسناد المشروط حتى يغطيه بديل مسمى مؤهل، وعبء المراجعة لا يتراكم على الأقوياء بلا سقف.' : 'الخطوة الجاية: عالج سبب التوقف (إشراف حقيقي/بديل/عبء/قياس ناقص) ثم أعد التقييم — لا تخفيف صامت للقيود.'], '') + '</div>'
+    + '<div class="box info"><h2>مصدر الدرجات وحدوده</h2>' + reportListHtml([sourceLabel || 'سيناريو معلن — راجع مصدر الدرجات قبل أي قرار حقيقي', lines.weights || ''].filter(Boolean), '') + '</div>'
     + (feasible ? '<h2 class="sec">القسم الأنسب له الآن لكل موظف</h2><table><tr><th>الموظف</th><th>القسم المناسب</th><th>الدرجة</th><th>الإشراف</th></tr>' + assignRows + '</table>'
       + '<h2 class="sec">البدلاء</h2><table><tr><th>القسم</th><th>البديل</th><th>الدرجة</th></tr>' + (backupRows || '<tr><td colspan="3">لا بدلاء في هذا الحل.</td></tr>') + '</table>' : '')
     + '<h2 class="sec">مخرج كل موظف (حد العدالة)</h2><table><tr><th>الموظف</th><th>المخرج</th><th>السبب</th></tr>' + (outputRows || '<tr><td colspan="3">لا مخرجات — لا يوجد قسم مناسب بأمان حالياً.</td></tr>') + '</table>'
@@ -9416,10 +10985,9 @@ function orReportHtml(best, lines, sourceLabel) {
   return reportShellHtml({
     kind: 'تقرير القسم المناسب', title: 'تقرير القسم المناسب — محاسبك', who: 'القسم المناسب لكل موظف',
     meta: 'موظفون حاليون فقط — منفصل عن المرشحين',
-    metaSide: feasible ? 'مؤشر ' + best.objective + (best.optimalProven ? ' • فجوة 0' : ' • فجوة ' + best.gap + ' — غير مثبت الأمثلية') : 'لا حل آمن بالقيود المعلنة',
+    metaSide: feasible ? 'خطة وإشراف أولاً — مؤشر النموذج بعد الأدلة' : 'لا حل آمن بالقيود المعلنة',
     decision: lines.title, decisionSub: lines.work,
     decisionColor: feasible ? '#0f766e' : '#dc2626',
-    decisionNum: feasible ? String(best.objective) : '—', decisionNumLabel: 'مؤشر النموذج',
     bodyHtml: body, noteExtra: '«الأمثل» يعني الأفضل وفق النموذج والدرجات والأوزان المعلنة فقط؛ الدرجات تشخيصية والأوزان أحكام إدارية.',
   });
 }
@@ -9462,7 +11030,7 @@ function makeExitedExpResult(o){
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||20,answered:answers.length,at:new Date().toISOString()};
   // No partial score survives an exit: every sub-score is emptied, so no
   // report can leak a fragment as evidence. Only the exit fact remains.
-  return {track:'candidate',candidateMode:o.candidateMode!==false,claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,
+  return {track:'candidate',humanCharterAck:hgSanitizeCharter(o.humanCharterAck || (o.profile && o.profile.humanCharterAck), { purpose: 'hiring', who: 'candidate' }),candidateMode:o.candidateMode!==false,claims:(o.profile&&o.profile.claims)||[],focus:(o.profile&&o.profile.focus)||'',id:'cand-'+Date.now()+'-'+Math.floor(Math.random()*100000),archived:false,managerDecision:null,managerNote:'',candidateName:o.candidateName||'مرشح بدون اسم',date:new Date().toISOString().slice(0,10),role:o.role,roleName,profile:o.profile||{},answers,
     overall:null,experienceScore:null,measured:false,measurementComplete:false,incompleteReasons:['المحاولة انتهت بالخروج قبل الانتهاء'],appVersion:APP_VERSION,
     fitScore:null,companyFit:null,sectorPct:null,criteriaPct:null,docTask:null,aiPct:null,aiCorrect:0,aiTotal:0,aiPlanned:0,aiTimeouts:0,aiByClaim:{},claimEvidence:[],
     depth:null,depthA:null,depthB:null,consistency:null,practical:null,realism:null,scenario:null,subCounts:null,verify:[],verifyDetailed:[],
@@ -9479,7 +11047,7 @@ function makeExitedReadyResult(o){
   const answers=o.answers||[];
   const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,pct:null,correct:0,total:0,timeouts:0};});
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString()};
-  return {track:'employee',id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
+  return {track:'employee',humanCharterAck:hgSanitizeCharter(o.humanCharterAck, { purpose: 'team', who: 'employee' }),id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null};
 }
@@ -9966,6 +11534,11 @@ function AppInner() {
   const [compareIds, setCompareIds] = useState([]);
   const [showArchivedCandidates, setShowArchivedCandidates] = useState(false);
   const [managerNoteDraft, setManagerNoteDraft] = useState('');
+  const [hgDraft, setHgDraft] = useState(null); // v93 human-plan form draft {key, values}
+  const [hgOverrideDraft, setHgOverrideDraft] = useState(null);
+  const [hgAppealDraft, setHgAppealDraft] = useState(null);
+  const [hgMsg, setHgMsg] = useState(null);
+  const [hgCharterAck, setHgCharterAck] = useState({ candidate: false, employee: false }); // v93-fix charter gate before measurement
   // سجل معايرة المدير (v67): تقييم مستقل قبل الاختبار ثم درجة البرنامج بعده — للمدير فقط برقمه السري.
   const [calibRegister, setCalibRegister] = useState([]);
   const [calibForm, setCalibForm] = useState({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' });
@@ -11223,6 +12796,7 @@ function AppInner() {
     }
   };
   const startReady = () => {
+    if (!hgCharterAck.employee) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس الموظف قبل قراءة ميثاق الغرض والإقرار به في أعلى الشاشة — الإقرار يُحفظ مع الجلسة والسجل.'); return; }
     if (serverRole === 'candidate') { Alert.alert('للموظفين الحاليين فقط', 'قياس كفاءة الموظفين غير متاح للمرشحين الجدد — مسارك هو اختبار التوظيف من رابط الشركة، ونتيجته عند المدير.'); return; }
     const employeeName = readyEmployeeName.trim();
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
@@ -11231,7 +12805,10 @@ function AppInner() {
     const blockedExit = latestByDate(readyHistory, h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
+    const humanCharterAck = { ack: true, purpose: 'team', who: 'employee', at: new Date().toISOString(), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    const firstMeasurement = !readyHistory.some((h) => h && h.measured && normalizePersonName(h.employeeName) === normalizePersonName(employeeName));
     confirmTestLock(() => {
+      setHgCharterAck((p) => ({ ...p, employee: false }));
       if (handoverKind) lockHandover('employee'); else setCandidateCvMode(false);
       const englishRequired = englishRequiredEffective(companyProfile); // default off: english axis not asked, not scored
       const englishRequirementNote = englishRequired ? (companyProfile.englishRequirementNote || '') : ''; // v82 reason snapshot saved with the result
@@ -11245,17 +12822,17 @@ function AppInner() {
       for (let round = 0; round < 6; round++) rShuf(activeAxes).forEach(a => order.push({ axis: a.key, skillIdx: skillOrders[a.key][round], variant: round }));
       testExitLock.current = null;
       const startedAt = Date.now();
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote, humanCharterAck, firstMeasurement }));
       if (identity.employeeId) patchTeamEmployee(e => e.id === identity.employeeId, { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() }); // v85: patch the one employee by id, never id-OR-code (could patch two)
       activeTestRef.current = true; // v84: synchronous, so a join RPC resolving now sees the lock
-      setReadyTest({ employeeName, ...identity, startedAt, englishRequired, englishRequirementNote, candidateMode: !!handoverKind, idx: 0, order, levels, answers: [], picked: null, pickedAt: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, deadlineMono: monoNow() + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
+      setReadyTest({ employeeName, ...identity, startedAt, englishRequired, englishRequirementNote, humanCharterAck, firstMeasurement, candidateMode: !!handoverKind, idx: 0, order, levels, answers: [], picked: null, pickedAt: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, deadlineMono: monoNow() + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
       setTab('ready');
     }, handoverKind);
   };
   const failReadyExit = (reason) => {
     if (!readyTest || readyTest.done || testExitLock.current) return;
     testExitLock.current = 'ready:' + Date.now();
-    const result = makeExitedReadyResult({ employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, total: readyTest.order ? readyTest.order.length : 30, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '', reason });
+    const result = makeExitedReadyResult({ humanCharterAck: readyTest.humanCharterAck, employeeName: readyTest.employeeName, employeeId: readyTest.employeeId, inviteCode: readyTest.inviteCode, employeeCode: readyTest.employeeCode, employeeRole: readyTest.employeeRole, branch: readyTest.branch, answers: readyTest.answers, idx: readyTest.idx, total: readyTest.order ? readyTest.order.length : 30, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '', reason });
     const hist = readyHistory.concat([result]).slice(-100);
     setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
     recordTeamResult(result);
@@ -11285,7 +12862,7 @@ function AppInner() {
       const sc = readyScore(answers, { englishRequired: !!readyTest.englishRequired });
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !x.timedOut && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-      const result = { track: 'employee', measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
+      const result = { track: 'employee', humanCharterAck: hgSanitizeCharter(readyTest.humanCharterAck, { purpose: 'team', who: 'employee' }), firstMeasurement: readyTest.firstMeasurement === true, measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
@@ -11322,7 +12899,7 @@ function AppInner() {
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
     const summary = 'تقرير كفاءة موظف — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + rep.employeeName + '\nالتاريخ: ' + rep.date
-      + '\n\nالقرار أولاً: ' + rep.decisionFirst.title + '\n' + rep.decisionFirst.line
+      + '\n\nالقرار أولاً: ' + rep.decisionFirst.title + '\n' + rep.decisionFirst.line + '\n' + hgPracticalLines(rep.humanPlan || hgEmployeePlan(result, READY_AXES), 'employee').join('\n')
       + '\n\n' + rep.mastery.label + (rep.mastery.delta !== null ? ' (السابق ' + pctText(rep.mastery.prevOverall) + ' ' + (rep.mastery.prevDate || '') + '، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة بنفس أساس القياس — فرق صغير قد يكون من اختلاف الأسئلة)' : rep.mastery.deltaNote ? ' (' + rep.mastery.deltaNote + ')' : '')
       + '\n' + rep.mastery.axes.map(a => a.name + ': ' + (a.pct === null ? 'غير مقاس' : pctText(a.pct)) + ' — ' + a.state.label).join('\n')
       + '\n\n' + rep.transferability.label + '\nالأساس: ' + rep.transferability.basis.join('؛ ') + '\nالحدود: ' + rep.transferability.limits.join('؛ ')
@@ -11332,7 +12909,7 @@ function AppInner() {
       + '\n\nالإشراف حسب المحور:\n' + (rep.supervision.length ? rep.supervision.map(s => '- ' + s.axisName + ': ' + s.action).join('\n') : '- لا إشراف يُبنى على قياس غير مكتمل')
       + '\n\nخطة 30/60/90\n' + planLines('أول 30 يوماً', rep.plan.d30) + '\n' + planLines('حتى 60 يوماً', rep.plan.d60) + '\n' + planLines('حتى 90 يوماً', rep.plan.d90)
       + '\nبوابات الخطة:\n' + rep.plan.gates.map(g => '- ' + g).join('\n')
-      + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current || 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + rep.managerDecision.note : '')
+      + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '')
       + '\n' + rep.honesty;
     shareReportPdf(employeeReportHtml(result, rep), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
   };
@@ -11427,7 +13004,7 @@ function AppInner() {
   const updateCandidate = (id, patch) => {
     if (patch && patch.managerDecision && patch.managerDecision !== 'انتظار') {
       const rec = expHistory.find((h, i) => candidateIdOf(h, i) === id) || (expTest && expTest.result && candidateIdOf(expTest.result, -1) === id ? expTest.result : null);
-      if (rec && !candidateMeasurementComplete(rec)) { Alert.alert('قياس ناقص — لا قرار نهائي', 'القياس المطلوب غير مكتمل (' + ((rec.incompleteReasons || []).join('؛ ') || 'غير مقاس/غير محسوم') + ')، فلا يُحفظ قرار نهائي. المتاح الآن: انتظار وإكمال القياس.'); return; }
+      if (rec && !candidateMeasurementComplete(rec)) { Alert.alert('قياس ناقص — لا قرار نهائي', 'القياس المطلوب غير مكتمل (' + (hgJoin(rec.incompleteReasons) || 'غير مقاس/غير محسوم') + ')، فلا يُحفظ قرار نهائي. المتاح الآن: انتظار وإكمال القياس.'); return; }
     }
     const next = expHistory.map((h, i) => candidateIdOf(h, i) === id ? { ...h, id, ...patch } : h);
     saveExpHistory(next);
@@ -11451,7 +13028,7 @@ function AppInner() {
     if (compareIds.length >= 2) { Alert.alert('المقارنة', 'اختار مرشحين اتنين بالكتير للمقارنة.'); return; }
     if (compareIds.length === 1) {
       const other = expHistory.find((x, xi) => candidateIdOf(x, xi) === compareIds[0]);
-      const fp = x => x && x.fingerprint && x.fingerprint.code;
+      const fp = x => hgFingerprintCode(x && x.fingerprint); // v93-fix6: missing code = '' = not comparable
       if (!fp(h) || !fp(other) || fp(h) !== fp(other)) { Alert.alert('بصمة مختلفة', 'المقارنة العادلة بس بين مرشحين بنفس مرجع معايير التقييم المقفل.'); return; }
       const formOf = x => x && (x.formFingerprint || (x.profile && x.profile.formFingerprint));
       if (!formOf(h) || !formOf(other)) { Alert.alert('بصمة نموذج مفقودة', 'المقارنة ممنوعة: بصمة النموذج المتوازي غير موجودة عند أحد الطرفين، فلا نعرف هل أخذا نموذجين قابلين للمقارنة.'); return; }
@@ -11465,12 +13042,13 @@ function AppInner() {
   const testLocked = expLocked || readyLocked;
   const requireCompany = (next) => { if (!user) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = () => { if (!requireCompany()) return;
+    if (!hgCharterAck.candidate) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس المرشح قبل قراءة ميثاق الغرض والإقرار به — الإقرار يُحفظ مع الجلسة والسجل.'); return; }
     if (!expRole || !expProfile.years || !expProfile.country) { if (isManager && !candidateCvMode) Alert.alert('بيانات ناقصة — توقفنا', 'لازم يتحدد الدور وسنوات الخبرة ودولة الخبرة صراحة (من السيرة أو باختيار المدير) قبل بدء الاختبار. لا نفترض دوراً أو دولة أو سنوات.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candidateCvMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candidateCvMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; } }
     if (aiCv.trim().length >= 80 && !(Array.isArray(aiClaims) && aiClaims.length)) { if (isManager && !candidateCvMode) Alert.alert('ادعاءات السيرة غير مربوطة — توقفنا', 'السيرة موجودة لكن لم تُستخرج/تُربط ادعاءاتها بعد. حلل السيرة أولاً وراجع نقاط التحقق، فلن يبدأ اختبار مرشح بسيرة دون أسئلة تحقق ومهمة مستندات مربوطة بادعاءاته.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     const handoverKind = handoverKindFor('candidate'); // v82: manager device locks + PIN prepared even if PIN session closed; candidate mode set only when the test actually starts
     const nm = (candidateName || aiName || '').trim();
-    const normName = x => String(x||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ');
+    const normName = hgNormName; // v93-fix2: same identity normalization as guards
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
     if (blockedExit) { if (isManager && !candidateCvMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); else Alert.alert('تم الاستلام', 'تم استلام سيرتك. سيتواصل معك مسؤول التوظيف عند وجود خطوة تالية.'); return; }
     confirmTestLock(() => startExpLocked(handoverKind), handoverKind);
@@ -11489,8 +13067,10 @@ function AppInner() {
     const boundPlan = claimsBound ? bindClaimMcqs(aiClaims, Array.isArray(aiMcqs) ? aiMcqs : []) : { mcqs: [], unmeasured: [] };
     const aiBound = claimsBound && boundPlan.mcqs.length >= 2;
     const profileWithCompany = { ...expProfile, dummyCv: claimsBound && normalizeExtractedText(aiCv || '') === normalizeExtractedText(DUMMY_CV), cvBound: claimsBound, claims: claimsBound ? aiClaims : [], claimSources: claimsBound ? aiClaimSources : {}, claimPlan: { unmeasured: boundPlan.unmeasured }, aiMode: aiBound, aiMcqs: aiBound ? boundPlan.mcqs : [], docTask: claimsBound ? true : !!expProfile.docTask, focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
+    profileWithCompany.humanCharterAck = { ack: true, purpose: 'hiring', who: 'candidate', at: new Date().toISOString(), appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    setHgCharterAck((p) => ({ ...p, candidate: false }));
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
-    profileWithCompany.sessionSeed = 'form-' + profileWithCompany.fingerprint.code; // deterministic parallel form, never unique per candidate
+    profileWithCompany.sessionSeed = 'form-' + hgFingerprintCode(profileWithCompany.fingerprint); // deterministic parallel form, never unique per candidate
     const qs = buildExpQuestions(expRole, profileWithCompany).concat(profileWithCompany.docTask ? buildDocTaskQuestions(profileWithCompany.country) : []);
     profileWithCompany.formFingerprint = (qs.find(q => q.formFingerprint) || {}).formFingerprint || null;
     const now = Date.now();
@@ -11517,7 +13097,7 @@ function AppInner() {
   // التقييم القبلي يُقفل وقت الحفظ ولا يُعدَّل بعد ظهور النتيجة؛ النتيجة تُسجَّل بعده.
   // No level classification from a percentage: calibration is 7 cases on
   // an external 30-question form; a % here is a different scale.
-  const calibMeasuredLevel = (score) => (score === null || score === undefined || isNaN(score)) ? null : 'غير مصنف — المعايرة 7 حالات على نموذج 30 سؤالاً، ولا تصنيف مستوى من نسبة واحدة';
+  const calibMeasuredLevel = (score) => (score === null || score === undefined || isNaN(score)) ? null : 'غير مصنف — المعايرة 10 حالات على نموذج 30 سؤالاً، ولا تصنيف مستوى من نسبة واحدة';
   const calibCompare = (r) => {
     if (!r || r.programScore === null || r.programScore === undefined) return null;
     const score = Number(r.programScore);
@@ -11631,11 +13211,15 @@ function AppInner() {
     }
   };
   useEffect(() => {
-    if (!user || user.developer || !user.id) return;
+    // v93-fix6 (QA low): developer / signed-out path resolves to the honest
+    // local state immediately (loadCompanyContext sets status 'local' for
+    // them) instead of leaving companyCtx 'unknown' forever, which stuck
+    // the company/subscription screen on «بنراجع عضويتك على الخادم…».
+    if (!user || user.developer || !user.id) { loadCompanyContext(); return; }
     if (companyLoadRef.current === user.id) return;
     companyLoadRef.current = user.id;
     loadCompanyContext();
-  }, [user && user.id]);
+  }, [user && user.id, user && user.developer]);
   const clearPendingJoin = async () => { setPendingJoin(null); joinAcceptRef.current = ''; try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} };
   const acceptJoinToken = async (token) => {
     // v83 lock guard: never accept a company join during handover,
@@ -11804,10 +13388,10 @@ function AppInner() {
       const heat = teamHeatmap(teamRoster, employeeResults, { englishRequired: englishRequiredEffective(companyProfile) });
       // Every roster member enters the scenario: unmeasured members carry
       // null axes and surface as 'غير مقاس' instead of disappearing.
-      const measured = heat.rows.map(r => ({ id: r.emp.id, name: r.emp.name, axes: (r.status.last && isFinitePct(r.status.last.overall)) ? r.cells : null }));
-      return orAnalyze(orScenarioFromMeasured(measured), { timeLimitMs: 600 });
+      const measured = heat.rows.map(r => ({ id: r.emp.id, name: r.emp.name, axes: (r.status.last && isFinitePct(r.status.last.overall)) ? r.cells : null, appealOpen: !!(r.status.last && hgAppealOpen(r.status.last)), uncertain: !!(r.status.last && isFinitePct(r.status.last.overall) && Math.abs(Object.values(r.cells || {}).filter(isFinitePct).reduce((a, b, _, arr) => a + b / arr.length, 0) - r.status.last.overall) > 35), loadRatio: r.status.last && r.status.last.humanPlan ? hgSanitizePlan(r.status.last.humanPlan).loadRatio : null }));
+      return orAnalyze(orScenarioFromMeasured(measured), { timeLimitMs: 600, totalTimeLimitMs: 900 });
     }
-    return orAnalyze(orDummyScenario(), { timeLimitMs: 600 });
+    return orAnalyze(orDummyScenario(), { timeLimitMs: 600, totalTimeLimitMs: 900 });
   }, [tab, isManager, orSource, teamRoster, readyHistory, companyProfile]);
   const openManagerArea = (nextTab) => { if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); setTab('login'); return; }
     if (handoverRef.current || candidateCvMode) { requireManagerPin(() => { if (nextTab) setTab(nextTab); }); return; } // handover: PIN only, no role bypass
@@ -11850,7 +13434,7 @@ function AppInner() {
     if (nextIdx >= expTest.qs.length) {
       const sc = expScore(answers, expTest.role, expTest.profile);
       const roleName = EXP_ROLES.find(r => r.key === expTest.role).name;
-      const result = { track: 'candidate', appVersion: APP_VERSION, candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
+      const result = { track: 'candidate', humanCharterAck: hgSanitizeCharter(expTest.profile && expTest.profile.humanCharterAck, { purpose: 'hiring', who: 'candidate' }), appVersion: APP_VERSION, candidateMode: expTest.candidateMode !== false, formFingerprint: expTest.profile.formFingerprint || null, claims: expTest.profile.claims || [], focus: expTest.profile.focus || '', id: 'cand-' + Date.now() + '-' + Math.floor(Math.random() * 100000), archived: false, managerDecision: null, managerNote: '', candidateName: expTest.candidateName || 'مرشح بدون اسم', date: new Date().toISOString().slice(0, 10), role: expTest.role, roleName, profile: expTest.profile, answers, ...sc };
       saveExpHistory(expHistory.concat([result])); AsyncStorage.removeItem('mohasabaActiveTest'); if (handoverRef.current) updateHandover({ done: true, resultId: result.id }); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiDomainOverride(false); setAiFocus(''); setAiConsent(false); setAiFileMsg('');
       setExpTest({ ...expTest, answers, done: true, result, picked: null, pickedAt: null, timeLeft: 0, deadlineAt: null });
     } else {
@@ -11900,13 +13484,13 @@ function AppInner() {
     if (!result) return;
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'المراجع يقدر يشوف التقرير داخل البرنامج بس، من غير طباعة أو مشاركة.'); return; }
     if (serverRole === 'candidate' || serverRole === 'employee' || candidateCvMode) { Alert.alert('للمدير فقط', 'تقرير المرشح للمدير فقط — المرشح لا يشارك تقريره بنفسه.'); return; }
-    const flagLines = result.exited ? '- محاولة منتهية بالخروج — لا درجات جزئية' : result.flags.length ? result.flags.map(f => '- ' + f).join('\n') : '- لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — لا يعني غياب المخاطر';
-    const verifyLines = result.exited ? '- لا نقاط تحقق من محاولة غير مكتملة' : result.verify.length ? result.verify.map(v => '- سؤال يستحق السؤال عنه في المقابلة: ' + v).join('\n') : '- لم يظهر ما يستدعي سؤالاً إضافياً في هذه الجلسة — لا يعني غياب المخاطر';
-    const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
-      + (result.fingerprint ? '\n مرجع معايير التقييم المقفل: ' + result.fingerprint.text + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
+    const flagLines = result.exited ? '- محاولة منتهية بالخروج — لا درجات جزئية' : result.flags.length ? result.flags.map(f => '- ' + hgMaskNegativeText(result, f)).join('\n') : '- لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — لا يعني غياب المخاطر';
+    const verifyLines = result.exited ? '- لا نقاط تحقق من محاولة غير مكتملة' : result.verify.length ? result.verify.map(v => '- سؤال يستحق السؤال عنه في المقابلة: ' + hgMaskNegativeText(result, v)).join('\n') : '- لم يظهر ما يستدعي سؤالاً إضافياً في هذه الجلسة — لا يعني غياب المخاطر';
+    const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\n' + (result.exited ? 'المحاولة انتهت بالخروج — لا قرار منها.' : hgPracticalLines(hgCandidatePlan(result), 'candidate').join('\n')) + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
+      + (hgFingerprintText(result.fingerprint) ? '\n مرجع معايير التقييم المقفل: ' + hgMaskNegativeText(result, hgFingerprintText(result.fingerprint)) + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
       + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء' + (result.exitInfo ? ' عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ')' : '') + ' • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
-      + '\n نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + (result.decisionLabel || result.verdict)
-      + '\n① درجة النواة الإلزامية (درجة منفصلة لا تُجمع بوزن مركب): ' + (result.exited ? 'غير مقاس — خرج قبل الانتهاء' : pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + (result.coreCorrect !== undefined ? ' (أصاب ' + result.coreCorrect + ' من ' + result.coreResolved + ' محسوم)' : '')) + ' — ' + result.verdict
+      + '\n نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || '')
+      + '\n① درجة النواة الإلزامية (درجة منفصلة لا تُجمع بوزن مركب): ' + (result.exited ? 'غير مقاس — خرج قبل الانتهاء' : pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + (result.coreCorrect !== undefined ? ' (أصاب ' + result.coreCorrect + ' من ' + result.coreResolved + ' محسوم)' : '')) + ' — ' + hgMaskNegativeText(result, result.verdict || '')
       + (result.aiTotal && !result.exited ? '\n③ أسئلة ادعاءات السيرة (تشخيصية منفصلة لا تدخل حكم الخبرة ولا المقارنة): أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' محسوم' + (result.aiTimeouts ? ' وبقي ' + result.aiTimeouts + ' غير محسوم' : '') + ' — دعم أولي يحتاج تحققاً' : '')
       + (!result.exited && result.fitScore !== null && result.fitScore !== undefined ? '\n② درجة الملاءمة للشركة (قطاع ' + pctText(result.sectorPct) + '' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + pctText(result.criteriaPct) + '' : '') + '): ' + pctText(result.fitScore) + '' : '')
       + (result.estimatedLabel && !result.exited ? '\n أداء شرائح الأسئلة: ' + result.estimatedLabel + ' — مقابل خبرة معلنة: ' + result.claimedLabel + ' (لا سنوات خبرة مقاسة ولا حد نجاح معاير)\n' + result.gapLabel : '')
@@ -11916,12 +13500,12 @@ function AppInner() {
       + '\nعمق السلاسل: ' + (result.exited ? 'غير مقاس — خرج قبل الانتهاء' : result.depth === null || result.depth === undefined ? 'غير محسوم' : pctText(result.depth) + ' (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)')
       + (result.exited ? '\nالاتساق الداخلي والفرضيات: غير مقاس — خرج قبل الانتهاء\nالأداء العملي الرقمي: غير مقاس — خرج قبل الانتهاء' : '\nالاتساق الداخلي والفرضيات: ' + pctText(result.consistency) + (result.subCounts ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + '\nالأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '')) + ''
       + (result.exited ? '' : '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية')
-      + (result.fingerprint ? '\n المتطلبات الإضافية المقفلة للشركة (حد أقصى 3): [' + (result.fingerprint.criteria.join(' + ') || 'لا معايير إضافية') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار، ودرجتها منفصلة لا وزن مركب' : '')
+      + (hgFingerprintText(result.fingerprint) ? '\n المتطلبات الإضافية المقفلة للشركة (حد أقصى 3): [' + (hgMaskNegativeText(result, hgFingerprintCriteria(result.fingerprint).join(' + ')) || 'لا معايير إضافية') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار، ودرجتها منفصلة لا وزن مركب' : '')
       + '\n\nنقاط تستحق الانتباه:\n' + flagLines + '\n\nأسئلة تستحق السؤال عنها في المقابلة:\n' + verifyLines
-      + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + MANAGER_DECISION_LABEL(result.managerDecision) + (result.managerNote ? ' — ' + result.managerNote : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
+      + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + hgMaskedManagerDecision(result, MANAGER_DECISION_LABEL(result.managerDecision)) + (result.managerNote ? ' — ' + hgMaskNegativeText(result, result.managerNote) : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
       + (result.docTask && !result.exited ? '\n مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة): أصاب ' + result.docTask.correct + ' من ' + result.docTask.resolved + ' محسوم من أصل ' + result.docTask.planned + '، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + (result.docTask.timeouts ? '، و' + result.docTask.timeouts + ' غير محسوم لا خطأ فلا نسبة حتى تكتمل' : ' (' + pctText(result.docTask.pct) + ')') + '\n' + result.docTask.evidence.map(e => (e.timedOut ? '- غير محسوم (انتهى الوقت): ' : e.correct ? '- أصاب: ' : '- لم يُصب: ') + e.evidence + (e.timedOut ? '' : ' (' + e.points + '/' + e.maxPoints + ')')).join('\n') : '')
-      + '\n\n' + (result.exited ? buildManagerReport(result) : (result.managerReport || buildManagerReport(result)))
-      + '\n\n تشخيص مؤقت: المعايرة الحالية 7 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
+      + '\n\n' + (result.exited ? buildManagerReport(result) : hgMaskNegativeText(result, result.managerReport || buildManagerReport(result)))
+      + '\n\n تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية' + (hgAppealOpen(result) ? ' — والحكم السلبي موقوف بطعن حتى الحسم' : ': مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً') + ' — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
     shareReportPdf(candidateReportHtml(result), 'تقرير مرشح — ' + (result.candidateName || 'مرشح'), summary);
   };
 
@@ -11929,7 +13513,7 @@ function AppInner() {
   const renderManagerReportWriter = (result, id) => {
     if (!result || result.exited) return null;
     if (serverRole === 'reviewer') { // reviewer: view only — never write/save/share/polish a manager report
-      const t = result.managerReport || '';
+      const t = hgMaskNegativeText(result, result.managerReport || '');
       return (<View style={[styles.card, { borderWidth: 2, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
         <Text style={styles.cardTitle}>{'تقرير المدير المكتوب — عرض فقط'}</Text>
         <Text style={styles.meta}>{'دورك مراجع: تقدر تشوف التقرير المحفوظ بس، من غير كتابة أو حفظ أو مشاركة أو تحسين صياغة.'}</Text>
@@ -11938,7 +13522,7 @@ function AppInner() {
       </View>);
     }
     const draft = managerReportDraft && managerReportDraft.id === id ? managerReportDraft : null;
-    const text = draft ? draft.text : (result.managerReport || '');
+    const text = hgMaskNegativeText(result, draft ? draft.text : (result.managerReport || ''));
     const generate = () => {
       const t = buildManagerReport(result);
       setManagerReportDraft({ id, text: t, source: 'template', busy: false, msg: 'اتولد التقرير من الدرجات والادعاءات المقاسة فقط.' });
@@ -12061,7 +13645,8 @@ function AppInner() {
         <Text style={styles.body}>{'يشتغل فين: ' + card.work}</Text>
         <Text style={styles.body}>{'بإشراف إيه: ' + card.supervision}</Text>
         <Text style={styles.body}>{'ممنوع إيه لحد ما يتحقق: ' + card.notYet}</Text>
-        <Text style={styles.meta}>{'توصية تشخيصية من قياس واحد — القرار النهائي للمدير، ولا ادعاء أقوى من المعايرة المؤقتة.'}</Text>
+        {!!card.nextStep && <Text style={[styles.body, { fontWeight: '900' }]}>{'الخطوة الجاية: ' + card.nextStep}</Text>}
+        <Text style={styles.meta}>{'أدلة قبل درجة: الدرجة في «شوف الدليل» أسفلاً. توصية تشخيصية من قياس واحد — القرار النهائي للمدير، ولا ادعاء أقوى من المعايرة المؤقتة.'}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => toggleDetails(decideKey)} accessibilityRole='button'><Text style={styles.btnTxt}>{detailsOpen[decideKey] ? 'إخفاء القرار ▲' : (decideLabel || 'قرر / اعتمد')}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.btnGhost, { flex: 1, marginTop: 0 }]} onPress={() => toggleDetails(evidenceKey)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{detailsOpen[evidenceKey] ? 'إخفاء الدليل ▲' : 'شوف الدليل'}</Text></TouchableOpacity>
@@ -12070,9 +13655,289 @@ function AppInner() {
     );
   };
 
+  // ---- ضمانات القرار داخل الرحلات (v93): قرار أولاً، تفاصيل عند اللمس، زر أساسي واحد ----
+  // v93-fix appeal actions: self-submit (no PIN, no result revealed),
+  // manager assigns a truly independent reviewer, manager/reviewer resolves.
+  const hgAppealAction = (kind, record, id, draft, msgKey) => {
+    const personName = kind === 'candidate' ? record.candidateName : record.employeeName;
+    const save = (patch) => { if (kind === 'candidate') updateCandidate(id, patch); else updateEmployeeResult(id, patch); };
+    if (draft.action === 'self') {
+      const v = hgAppealState({ reason: draft.reason, submittedBy: 'self' });
+      if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
+      save({ humanAppeal: { reason: draft.reason, status: 'open', reviewer: '', decisionMakerName: '', submittedBy: 'self', at: new Date().toISOString() } });
+      setHgMsg({ key: msgKey, ok: true, text: v.label });
+      return;
+    }
+    if (draft.action === 'resolve') {
+      const v = hgAppealResolveState(record.humanAppeal, draft, { personName });
+      if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص لحسم الطعن: ' + v.errors.join('، ') }); return; }
+      requireManagerPin(() => {
+        const patch = { humanAppeal: v.appeal };
+        if (v.appeal.status === 'closed-accepted') {
+          if (kind === 'candidate' && MANAGER_DECISION_LABEL(record.managerDecision) === 'غير مناسب نهائياً') { patch.managerDecision = null; patch.retestAllowed = true; }
+          if (kind === 'employee' && record.employeeManagerDecision === 'لا توسيع مسؤوليات حالياً') patch.employeeManagerDecision = null;
+        }
+        save(patch);
+        setHgMsg({ key: msgKey, ok: true, text: v.appeal.status === 'closed-accepted' ? 'حُسم الطعن بالقبول — القرار السلبي النهائي أُلغي ويلزم قرار جديد/إعادة مكافئة.' : 'حُسم الطعن بالرفض بسبب مكتوب — القرار السابق قائم.' });
+      });
+      return;
+    }
+    const existing = hgSanitizeAppeal(record.humanAppeal, { personName });
+    const appealReason = existing && existing.status === 'open' && HG_APPEAL_REASONS.some((r) => r.key === existing.reason) ? existing.reason : draft.reason; // corrupt stored reason is corrected, never kept
+    const v = hgAppealState({ reason: appealReason, reviewer: draft.reviewer, decisionMakerName: draft.decisionMakerName }, { personName });
+    if (!v.ok) { setHgMsg({ key: msgKey, ok: false, text: 'ناقص: ' + v.errors.join('، ') }); return; }
+    requireManagerPin(() => {
+      save({ humanAppeal: { reason: appealReason, status: 'open', reviewer: hgStr(draft.reviewer), decisionMakerName: hgStr(draft.decisionMakerName), submittedBy: existing ? existing.submittedBy : 'manager', at: existing && existing.at ? existing.at : new Date().toISOString() } });
+      setHgMsg({ key: msgKey, ok: true, text: v.label });
+    });
+  };
+  // v93-fix: ONE validated decision-save path. Every candidate/employee
+  // decision button (profile, result screen, employee report) goes through
+  // supervision / near-threshold / documented-override / second-approver
+  // checks before anything is saved; documentation is always stored with
+  // its true direction.
+  // v93-fix4: 'wait' only when the CHOSEN decision waits. A wait
+  // recommendation (near threshold / corrupt decision) makes any final
+  // or expansion choice a documented override: negative = lower, else higher.
+  const hgDecisionDirection = (chosenRank, recRank, isWait, recIsWait) => isWait ? 'wait' : recIsWait ? (chosenRank === 0 ? 'lower' : 'higher') : chosenRank > recRank ? 'higher' : chosenRank < recRank ? 'lower' : 'agree';
+  const hgSaveCandidateDecision = (h, id, v, notify, extraPatch) => {
+    const plan = hgCandidatePlan(h);
+    const gate = hgDecisionGate(plan, v); // v93-fix7: plan status/charter/measurement gate before any final/expansion save
+    if (!gate.ok) { notify('لم يُحفظ القرار — ' + gate.errors.join('، ') + '. المتاح الآن: انتظار.', false); return false; }
+    if (HG_EXPANSION_DECISIONS.includes(v)) { const cap = hgCapacityGate(h, candidateResults, employeeResults, 'candidate'); if (!cap.ok) { notify('لم يُحفظ القرار — ' + cap.errors.join('، '), false); return false; } }
+    const rec = plan && plan.status === 'plan_recommended' ? (h.decision === 'accept' ? 'مناسب نهائياً' : h.decision === 'conditional' ? 'مناسب بشرط التدريب' : h.decision === 'reject' ? 'غير مناسب نهائياً' : 'انتظار') : 'انتظار'; // v93-fix8: below-minimum/corrupt/unverified plan recommends waiting — a final/expansion choice is never an undocumented agree
+    const rank = { 'غير مناسب نهائياً': 0, 'مناسب بشرط التدريب': 1, 'مناسب نهائياً': 2 };
+    const direction = hgDecisionDirection(rank[v], rank[rec], v === 'انتظار', rec === 'انتظار');
+    const draft = (hgOverrideDraft && hgOverrideDraft.key === 'cand-' + id) ? hgOverrideDraft.values : {};
+    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: h.candidateName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'مناسب نهائياً' || v === 'مناسب بشرط التدريب', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), finalNegative: v === 'غير مناسب نهائياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً' });
+    if (!check.ok) { notify('لم يُحفظ القرار — ناقص: ' + check.errors.join('، ') + '. أكمل خطة الإشراف/التوثيق أعلاه ثم اختر القرار.', false); return false; }
+    const at = new Date().toISOString();
+    const doc = hgSanitizeOverride({ ...draft, direction, decision: v, at, sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً', nearThreshold: !!(plan && plan.nearThreshold.near) }, { personName: h.candidateName, nearThreshold: !!(plan && plan.nearThreshold.near), sensitive: !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً' });
+    const docRequired = direction === 'higher' || direction === 'lower' || !!(plan && plan.nearThreshold.near) || v === 'غير مناسب نهائياً';
+    if (docRequired && (!doc || doc.invalidStored)) { notify('لم يُحفظ القرار — التوثيق غير صالح أو ناقص (صاحب قرار مختلف عن الشخص، موافق ثانٍ، مدة صحيحة). أكمل التوثيق أعلاه ثم اختر القرار.', false); return false; }
+    requireManagerPin(() => { updateCandidate(id, { managerDecision: v, managerDecisionAt: at, humanOverride: doc && !doc.invalidStored ? doc : null, ...(extraPatch || {}) }); notify('اتحفظ قرارك: ' + v, true); });
+    return true;
+  };
+  const hgSaveEmployeeDecision = (result, v, notify) => {
+    const plan = hgEmployeePlan(result, READY_AXES);
+    const gate = hgDecisionGate(plan, v); // v93-fix7: unmeasured/exited/no-charter/verification stops final+expansion
+    if (!gate.ok) { notify('لم يُحفظ القرار — ' + gate.errors.join('، ') + '. المتاح الآن: إعادة قياس قبل التوسيع.', false); return false; }
+    if (HG_EXPANSION_DECISIONS.includes(v)) { const cap = hgCapacityGate(result, candidateResults, employeeResults, 'employee'); if (!cap.ok) { notify('لم يُحفظ القرار — ' + cap.errors.join('، '), false); return false; } }
+    const rec = plan && plan.status === 'plan_recommended' ? 'اعتماد بإشراف محدد' : 'إعادة قياس قبل التوسيع'; // v93-fix8: score-10/below-minimum employee is never recommended expansion by agree — verification/training first
+    const rank = { 'لا توسيع مسؤوليات حالياً': 0, 'اعتماد خطة التطوير': 1, 'اعتماد بإشراف محدد': 2 };
+    const direction = hgDecisionDirection(rank[v], rank[rec], v === 'إعادة قياس قبل التوسيع', rec === 'إعادة قياس قبل التوسيع');
+    const key = 'emp-' + (result.id || result.employeeName);
+    const draft = (hgOverrideDraft && hgOverrideDraft.key === key) ? hgOverrideDraft.values : {};
+    const check = hgValidateOverride({ ...draft, direction, decision: v, durationDays: hgPosNum(draft.durationDays), personName: result.employeeName, supervisionReal: !!(plan && plan.supervision && plan.supervision.real), assignsSupervisedWork: v === 'اعتماد بإشراف محدد' || v === 'اعتماد خطة التطوير', nearThreshold: !!(plan && plan.nearThreshold.near), appealOpen: !!(plan && plan.appealOpen), finalNegative: v === 'لا توسيع مسؤوليات حالياً', sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً' });
+    if (!check.ok) { notify('لم يُحفظ القرار — ناقص: ' + check.errors.join('، ') + '. أكمل خطة الإشراف/التوثيق أعلاه ثم اختر القرار.', false); return false; }
+    const at = new Date().toISOString();
+    const doc = hgSanitizeOverride({ ...draft, direction, decision: v, at, sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً', nearThreshold: !!(plan && plan.nearThreshold.near) }, { personName: result.employeeName, nearThreshold: !!(plan && plan.nearThreshold.near), sensitive: !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً' });
+    const docRequired = direction === 'higher' || direction === 'lower' || !!(plan && plan.nearThreshold.near) || v === 'لا توسيع مسؤوليات حالياً';
+    if (docRequired && (!doc || doc.invalidStored)) { notify('لم يُحفظ القرار — التوثيق غير صالح أو ناقص (صاحب قرار مختلف عن الشخص، موافق ثانٍ، مدة صحيحة). أكمل التوثيق أعلاه ثم اختر القرار.', false); return false; }
+    requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { employeeManagerDecision: v, employeeManagerDecisionAt: at, humanOverride: doc && !doc.invalidStored ? doc : null }); notify('اتحفظ قرارك: ' + v, true); });
+    return true;
+  };
+  const HumanCharterCard = ({ purpose, who }) => (
+    <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+      <Text style={styles.cardTitle}>{'ميثاق الغرض — ضمانات القرار'}</Text>
+      <Text style={styles.body}>{'الغرض المعلن: ' + purpose + '. قياس مهام محددة، لا حكم على الإنسان ولا درجة شخصية ولا راتب من درجة.'}</Text>
+      <Text style={styles.body}>{who === 'employee'
+        ? 'أول قياس تطويري: لا عقاب ولا ترتيب علني ولا أثر على الراتب من قياس واحد. ترى نتيجتك التطويرية وخطتك أنت فقط، ولك حق تصحيح البيانات والطعن وإعادة مكافئة عبر قناة سرية.'
+        : 'النتيجة توصية فرز في حدود الأدلة والقرار للمدير؛ لا رفض آلي بنقطة. للمرشح حق طلب مراجعة وطعن عند عطل أو بيانات خاطئة أو سؤال غامض، ويُستلم طعنه دون كشف نتيجة.'}</Text>
+      <Text style={styles.meta}>{'المعايير تُقفل قبل رؤية النتيجة، وغير المقاس ليس صفراً، وقريب الحد غير محسوم من جلسة واحدة. ' + HG_NO_GO_NOTE}</Text>
+      <TouchableOpacity style={[styles.chip, hgCharterAck[who] && styles.chipActive, { marginTop: 10, alignSelf: 'flex-start' }]} onPress={() => setHgCharterAck({ ...hgCharterAck, [who]: !hgCharterAck[who] })} accessibilityRole='checkbox' accessibilityState={{ checked: !!hgCharterAck[who] }}>
+        <Text style={[styles.chipTxt, hgCharterAck[who] && styles.chipTxtActive]}>{(hgCharterAck[who] ? '✓ ' : '') + 'قرأت ميثاق الغرض وأقر به قبل بدء القياس'}</Text>
+      </TouchableOpacity>
+      {!hgCharterAck[who] && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'لا يبدأ القياس قبل هذا الإقرار — يُحفظ مع الجلسة والسجل.'}</Text>}
+    </View>
+  );
+  const HumanPlanCard = ({ plan, kind, recordKey, onSave }) => {
+    if (!plan) return null;
+    const draft = (hgDraft && hgDraft.key === recordKey) ? hgDraft.values : (plan.planInput || {});
+    const set = (patch) => setHgDraft({ key: recordKey, values: { ...draft, ...patch } });
+    const toggle = (label, field) => (
+      <TouchableOpacity style={[styles.chip, draft[field] === true && styles.chipActive]} onPress={() => set({ [field]: draft[field] !== true, corruptFlags: (Array.isArray(draft.corruptFlags) ? draft.corruptFlags : []).filter((k) => k !== field) })} accessibilityRole='button' accessibilityState={{ selected: draft[field] === true }}>
+        <Text style={[styles.chipTxt, draft[field] === true && styles.chipTxtActive]}>{(draft[field] === true ? '✓ ' : '') + label}</Text>
+      </TouchableOpacity>
+    );
+    const lines = hgPracticalLines(plan, kind);
+    const detailKey = 'hg-plan-' + recordKey;
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: plan.supervision && plan.supervision.real ? '#0f766e' : '#d97706' }]}>
+        <Text style={[styles.cardTitle, { fontSize: 20 }]}>{'ضمانات القرار — ميزان الشغل والإشراف'}</Text>
+        <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
+        {lines.slice(1, 6).map((l, i) => <Text key={i} style={[styles.body, i === 0 && { fontWeight: '900' }]}>{l}</Text>)}
+        {!!plan.nearThreshold.near && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{'قريب من الحد — غير محسوم: تحقق إضافي قبل أي حسم، ولا وسم يتغير بنقطة.'}</Text>}
+        <TouchableOpacity style={styles.btnGhost} onPress={() => toggleDetails(detailKey)} accessibilityRole='button'>
+          <Text style={styles.btnGhostTxt}>{detailsOpen[detailKey] ? 'إخفاء الأدلة والقيود ▲' : 'الأدلة والقيود والحساسية ‹'}</Text>
+        </TouchableOpacity>
+        {!!detailsOpen[detailKey] && (
+          <View>
+            {lines.slice(6).map((l, i) => <Text key={i} style={styles.meta}>{l}</Text>)}
+            {plan.alternatives.map((a, i) => <Text key={'alt' + i} style={styles.meta}>{'بديل ' + a.modeAr + ': ' + a.scopeAr + ' — إشراف ' + (a.supervision.partialCoverage ? 'فعلي ' + a.supervision.actualHours + ' ساعة أسبوعياً (تغطية جزئية من المطلوب ' + a.supervision.requiredHours + ')' : a.supervision.requiredHours + ' ساعة أسبوعياً') + '.'}</Text>)}
+            <Text style={styles.meta}>{HG_NO_GO_NOTE}</Text>
+          </View>
+        )}
+        <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{kind === 'employee' ? 'خطة الإشراف الحقيقي (للمدير): قسمه الحالي ومشرف وبديل' : 'خطة الإشراف الحقيقي (للمدير): قسم فعلي وشاغر ومشرف وبديل'}</Text>
+        <TextInput style={styles.input} placeholder={kind === 'employee' ? 'القسم الحالي الفعلي' : 'القسم الفعلي صاحب الشاغر'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.departmentName || ''} onChangeText={(t) => set({ departmentName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المشرف المؤهل المستقل (كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.supervisorName || ''} onChangeText={(t) => set({ supervisorName: t })} />
+        <View>
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'ساعات إشراف مطلوبة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.requiredHours === undefined || draft.requiredHours === null ? '' : String(draft.requiredHours)} onChangeText={(t) => set({ requiredHours: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة المشرف المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.capacityHours === undefined || draft.capacityHours === null ? '' : String(draft.capacityHours)} onChangeText={(t) => set({ capacityHours: t })} />
+        </View>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم البديل عند غياب المشرف (مختلف عن الشخص والمشرف)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.backupName || ''} onChangeText={(t) => set({ backupName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة البديل المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.backupCapacityHours === undefined || draft.backupCapacityHours === null ? '' : String(draft.backupCapacityHours)} onChangeText={(t) => set({ backupCapacityHours: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير، كلمتان فأكثر) — المشرف والبديل مختلفان عنه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'عبء المشرف الحالي (أقل من 0.99 — 0.99 فأكثر ممتلئ ويوقف الخطة؛ غيابه = غير مؤكد)'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.supervisorLoadRatio === undefined || draft.supervisorLoadRatio === null ? '' : String(draft.supervisorLoadRatio)} onChangeText={(t) => set({ supervisorLoadRatio: t })} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          {kind === 'candidate' && toggle('شاغر فعلي مؤكد', 'vacancyConfirmed')}
+          {toggle('المشرف مؤهل', 'supervisorQualified')}
+          {toggle('المشرف مستقل عن المنفذ', 'supervisorIndependent')}
+          {toggle('البديل مؤهل', 'backupQualified')}
+          {toggle('تداخل وقت عمل فعلي مع المشرف', 'overlapConfirmed')}
+          {toggle('مراجعة المشرف قبل الاعتماد', 'reviewConfirmed')}
+          {kind === 'employee' && toggle('عمل حرج / حامل وحيد', 'critical')}
+          {kind === 'employee' && toggle('حامل وحيد لعمل حرج', 'soleHolderOfCritical')}
+          {toggle('تعارض فصل واجبات', 'separationConflict')}
+        </View>
+        {!!(Array.isArray(draft.corruptFlags) && draft.corruptFlags.length) && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'أعلام خطة محفوظة بنوع فاسد (' + draft.corruptFlags.map((k) => (k === 'corruptFlags' ? 'حاوية أعلام فاسدة' : k)).join('، ') + ') — تُعامل خطراً قائماً/غير مؤكدة والخطة مشروطة بتحقق حتى تصحّح كل علم بمفتاحه أعلاه صراحة ثم تحفظ.'}</Text>}
+        {!!(Array.isArray(draft.corruptFlags) && draft.corruptFlags.includes('corruptFlags')) && (
+          <TouchableOpacity style={[styles.chip, { marginTop: 8, alignSelf: 'flex-start' }]} onPress={() => set({ corruptFlags: draft.corruptFlags.filter((k) => k !== 'corruptFlags') })} accessibilityRole='button'>
+            <Text style={styles.chipTxt}>{'راجعت كل مفاتيح الأعلام أعلاه وصحّحتها — إزالة علامة فساد الحاوية صراحة ثم حفظ الخطة'}</Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onSave(hgSanitizePlan(draft))} accessibilityRole='button'>
+          <Text style={styles.btnTxt}>{'حفظ خطة الإشراف وإعادة حساب التوصية'}</Text>
+        </TouchableOpacity>
+        {!!hgMsg && hgMsg.key === recordKey && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{hgMsg.text}</Text>}
+      </View>
+    );
+  };
+  const HumanAppealCard = ({ record, kind, recordKey, onSave, selfMode }) => {
+    const appealPersonName = record ? (record.candidateName || record.employeeName || '') : '';
+    const appeal = hgSanitizeAppeal(record && record.humanAppeal, { personName: appealPersonName });
+    const appealReviewerOk = hgAppealReviewerOk(appeal, appealPersonName);
+    const draft = (hgAppealDraft && hgAppealDraft.key === recordKey) ? hgAppealDraft.values : {};
+    const set = (patch) => setHgAppealDraft({ key: recordKey, values: { ...draft, ...patch } });
+    const reasonChips = (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+        {HG_APPEAL_REASONS.map((r) => (
+          <TouchableOpacity key={r.key} style={[styles.chip, draft.reason === r.key && styles.chipActive]} onPress={() => set({ reason: r.key })} accessibilityRole='button'>
+            <Text style={[styles.chipTxt, draft.reason === r.key && styles.chipTxtActive]}>{r.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    );
+    return (
+      <View style={[styles.card, { borderWidth: 2, borderColor: appeal && appeal.status === 'open' ? '#d97706' : '#6d28d9' }]}>
+        <Text style={styles.cardTitle}>{kind === 'employee' ? 'أمان الموظف — تصحيح وطعن' : 'كرامة المرشح — حق المراجعة والطعن'}</Text>
+        <Text style={styles.body}>{kind === 'employee'
+          ? 'نتيجتك تطويرية أولاً: قوة وخطة 30 يوماً وإعادة قياس، ولا ترتيب علني ولا عقاب من أول قياس. من اطّلع: المدير صاحب القرار فقط على هذا الجهاز.'
+          : 'شكراً لوقتك. الخطوة التالية عند مسؤول التوظيف، ولا درجة أو وسم أو رفض آلي يصلك. عند عطل أو بيانات خاطئة أو سؤال غامض لك حق طلب مراجعة مستقلة.'}</Text>
+        {appeal && appeal.status !== 'open' && <Text style={[styles.body, { fontWeight: '900' }]}>{hgAppealLines(record).join(' ')}</Text>}
+        {appeal && appeal.status === 'open' ? (
+          <View>
+            <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{hgAppealLines(record).join(' ') + ' الحسم: تأييد بسبب مكتوب أو إعادة مكافئة أو تصحيح بيانات.'}</Text>
+            {!selfMode && !appealReviewerOk && (
+              <View>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'assign' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسمية المراجع المستقل'}</Text></TouchableOpacity>
+              </View>
+            )}
+            {!selfMode && appealReviewerOk && (
+              <View>
+                <Text style={[styles.body, { fontWeight: '900', marginTop: 8 }]}>{'حسم الطعن — للمراجع المستقل المسمى فقط: ' + appeal.reviewer}</Text>
+                <Text style={styles.meta}>{'صاحب القرار لا يحسم الطعن على قراره، ولا يحسمه شخص آخر غير المراجع المسمى. اكتب اسم الحاسم كما هو مسجل للتحقق.'}</Text>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الحاسم — يجب أن يكون المراجع المستقل المسمى نفسه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolvedBy || ''} onChangeText={(t) => set({ resolvedBy: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب الحسم المكتوب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolutionReason || ''} onChangeText={(t) => set({ resolutionReason: t })} />
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                  <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#15803d' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'accepted' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'قبول الطعن'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'rejected' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'رفض الطعن بسبب'}</Text></TouchableOpacity>
+                </View>
+              </View>
+            )}
+          </View>
+        ) : selfMode ? (
+          <View>
+            <Text style={styles.body}>{'تقديم طعنك بنفسك: اختر السبب فقط — إقرار استلام فوري، دون كشف أي نتيجة.'}</Text>
+            {reasonChips}
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'self' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تقديم الطعن واستلام إقرار'}</Text></TouchableOpacity>
+          </View>
+        ) : (
+          <View>
+            {reasonChips}
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'register' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل الطعن وتجميد القرار السلبي النهائي'}</Text></TouchableOpacity>
+          </View>
+        )}
+        {!!hgMsg && hgMsg.key === recordKey + '-appeal' && <Text style={[styles.body, { color: hgMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{hgMsg.text}</Text>}
+      </View>
+    );
+  };
+  // حقول التجاوز الموثق المتماثل — تظهر عند مخالفة التوصية أو قرب الحد
+  const HumanOverrideFields = ({ recordKey, needed }) => {
+    if (!needed) return null;
+    const draft = (hgOverrideDraft && hgOverrideDraft.key === recordKey) ? hgOverrideDraft.values : {};
+    const set = (patch) => setHgOverrideDraft({ key: recordKey, values: { ...draft, ...patch } });
+    return (
+      <View style={{ marginTop: 10, borderWidth: 1.5, borderColor: '#d97706', borderRadius: 14, padding: 12 }}>
+        <Text style={[styles.body, { fontWeight: '900' }]}>{'تجاوز موثق — نفس التوثيق صعوداً وهبوطاً، ولا يلغي غياب إشراف'}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+          {HG_OVERRIDE_REASONS.map((r) => (
+            <TouchableOpacity key={r} style={[styles.chip, draft.reasonCategory === r && styles.chipActive]} onPress={() => set({ reasonCategory: r })} accessibilityRole='button'>
+              <Text style={[styles.chipTxt, draft.reasonCategory === r && styles.chipTxtActive]}>{r}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'شرح السبب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'الدليل البديل'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.evidence || ''} onChangeText={(t) => set({ evidence: t })} />
+        <View>
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'نطاق التجاوز'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.scope || ''} onChangeText={(t) => set({ scope: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'المدة بالأيام'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.durationDays === undefined || draft.durationDays === null ? '' : String(draft.durationDays)} onChangeText={(t) => set({ durationDays: t })} />
+        </View>
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موافق ثانٍ مختلف عن المدير (لقرب الحد/الحساس في الاتجاهين)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.secondApprover || ''} onChangeText={(t) => set({ secondApprover: t })} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === false && styles.chipActive]} onPress={() => set({ conflictDisclosure: false })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === false && styles.chipTxtActive]}>{'لا تعارض مصالح'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === true && styles.chipActive]} onPress={() => set({ conflictDisclosure: true })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === true && styles.chipTxtActive]}>{'يوجد تعارض — مُفصح عنه'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.chip, draft.explicitAck === true && styles.chipActive]} onPress={() => set({ explicitAck: draft.explicitAck !== true })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.explicitAck === true && styles.chipTxtActive]}>{'أقر أن الحالة غير محسومة/طعن'}</Text></TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
   // تقرير كفاءة الموظف داخل البرنامج: قرار أولاً، مؤشر قدرة تشخيصي وقابلية نقل،
   // قوة/ضعف بأدلة قابلة للضغط، إشراف حسب المحور، خطة 30/60/90، وقرار
   // مدير منفصل بمفردات الموظفين فقط (لا قبول/رفض توظيف هنا أبداً).
+  // v93-fix: the employee sees their own developmental result, plan and
+  // appeal path — no colleagues, no ranking, no manager decision tools.
+  const EmployeeSelfView = ({ result }) => {
+    if (!result) return null;
+    const rep = buildEmployeeReport(result, READY_AXES, {});
+    return (
+      <View>
+        <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+          <Text style={styles.meta}>{'نتيجتك التطويرية — لك أنت فقط، بلا ترتيب بين الزملاء'}</Text>
+          <Text style={[styles.cardTitle, { fontSize: 21 }]}>{rep.decisionFirst.title}</Text>
+          <Text style={styles.body}>{rep.decisionFirst.line}</Text>
+          <Text style={styles.meta}>{rep.honesty}</Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{'نقاط قوتك المقاسة'}</Text>
+          {rep.strengths.length ? rep.strengths.map((f, i) => <Text key={i} style={styles.body}>{'• ' + f.axisName + ' — ' + f.state}</Text>) : <Text style={styles.body}>{'لا قوة مثبتة بعد في هذا القياس — لا تُخترع قوة بلا دليل.'}</Text>}
+          <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'ما يحتاج تطويراً وإشرافاً'}</Text>
+          {rep.weaknesses.concat(rep.verificationAreas).length ? rep.weaknesses.concat(rep.verificationAreas).map((f, i) => <Text key={i} style={styles.body}>{'• ' + f.axisName + ' — ' + f.state}</Text>) : <Text style={styles.body}>{'لا فجوة واضحة مقاسة.'}</Text>}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{'خطتك — أول 30 يوماً'}</Text>
+          {rep.plan.d30.length ? rep.plan.d30.map((l, i) => <Text key={i} style={styles.body}>{'• ' + l}</Text>) : <Text style={styles.body}>{'لا خطة من قياس غير مكتمل — إعادة قياس باعتماد المدير.'}</Text>}
+          <Text style={styles.meta}>{'أول قياس تطويري: لا عقاب ولا أثر على الراتب ولا ترتيب علني من قياس واحد. قياس متابعة بعد 30 يوماً بنفس الأساس.'}</Text>
+        </View>
+        <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-self-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, employeeResultIdOf(result, -1), draft, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />
+      </View>
+    );
+  };
   const EmployeeReportView = ({ result }) => {
     if (!result) return null;
     // v85: before/after delta only vs the SAME employee (identity-resolved;
@@ -12101,6 +13966,8 @@ function AppInner() {
           <Text style={styles.body}>{rep.decisionFirst.line}</Text>
           <Text style={styles.meta}>{rep.honesty}</Text>
         </View>
+        {!!canPrintManagerReport && <HumanPlanCard plan={rep.humanPlan} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { humanPlan: draft }); setHgMsg({ key: 'emp-' + (result.id || result.employeeName), ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />}
+        <HumanAppealCard record={result} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, employeeResultIdOf(result, -1), draft, 'emp-' + (result.id || result.employeeName) + '-appeal')} />
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{rep.mastery.label}</Text>
           {rep.mastery.delta !== null && <Text style={styles.body}>{'المقارنة بالقياس السابق لنفس الموظف وبنفس أساس القياس (' + (rep.mastery.prevDate || '') + '): ' + pctText(rep.mastery.prevOverall) + ' ← ' + pctText(rep.mastery.overall) + ' (' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة) — فرق صغير قد يكون من اختلاف الأسئلة، فلا يُقرأ تحسناً مؤكداً'}</Text>}
@@ -12145,11 +14012,13 @@ function AppInner() {
             <Text style={styles.meta}>{rep.managerDecision.line}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {rep.managerDecision.allowed.map(v => (
-                <TouchableOpacity key={v} style={[styles.chip, rep.managerDecision.current === v && styles.chipActive]} onPress={() => requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { employeeManagerDecision: v, employeeManagerDecisionAt: new Date().toISOString() }); setEmpDecisionMsg('اتحفظ قرارك: ' + v); })}>
-                  <Text style={[styles.chipTxt, rep.managerDecision.current === v && styles.chipTxtActive]}>{v}</Text>
+                <TouchableOpacity key={v} style={[styles.chip, rep.managerDecision.current === v && !(hgAppealOpen(result) && v === 'لا توسيع مسؤوليات حالياً') && styles.chipActive]} onPress={() => hgSaveEmployeeDecision(result, v, (t) => setEmpDecisionMsg(t))}>
+                  <Text style={[styles.chipTxt, rep.managerDecision.current === v && !(hgAppealOpen(result) && v === 'لا توسيع مسؤوليات حالياً') && styles.chipTxtActive]}>{v}</Text>
                 </TouchableOpacity>
               ))}
             </View>
+            <HumanOverrideFields recordKey={'emp-' + (result.id || result.employeeName)} needed={true} />
+            {hgOverrideLines(result).map((l, i) => <Text key={i} style={[styles.body, { fontWeight: '900' }]}>{l}</Text>)}
             <TextInput style={[styles.input, { marginTop: 10 }]} placeholder={'ملحوظة المدير (اختيارية)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={empNoteDraft} onChangeText={setEmpNoteDraft} />
             <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => { updateEmployeeResult(employeeResultIdOf(result, -1), { employeeManagerNote: empNoteDraft.trim(), employeeManagerDecisionAt: new Date().toISOString() }); setEmpDecisionMsg('اتحفظت الملحوظة'); })}>
               <Text style={styles.btnTxt}>{'حفظ ملحوظة المدير'}</Text>
@@ -12399,11 +14268,11 @@ function AppInner() {
       )}
 
       {tab === 'home' && (() => {
-        const activeCandidates = candidateResults.filter(h => !h.archived);
+        const activeCandidates = candidateResults.filter(h => h.archived !== true); // v93-fix9: archived:'false' text is not archived
         const pendingDecisions = activeCandidates.filter(h => !h.managerDecision).length;
         const suitable = activeCandidates.filter(h => h.decision === 'accept').length;
         const conditional = activeCandidates.filter(h => h.decision === 'conditional').length;
-        const recentVerdicts = candidateRows.filter(x => !x.h.archived).slice().reverse().slice(0, 3);
+        const recentVerdicts = candidateRows.filter(x => x.h.archived !== true).slice().reverse().slice(0, 3);
         const kpiWeakAxis = teamKpi.kind === 'team' ? teamKpi.weakestAxis : null; // v85: weakest axis of the team average, not of one employee
         return (
         <FadeIn delay={80}><View>
@@ -12460,7 +14329,7 @@ function AppInner() {
                 <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: dc }} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle}>{(h.candidateName || 'مرشح بدون اسم') + ' — ' + candidateDecisionLabel(h)}</Text>
-                  <Text style={styles.meta}>{h.roleName + ' • اتساق خبرة ' + pctText(h.overall) + '' + (h.fitScore !== null && h.fitScore !== undefined ? ' • ملاءمة شركة ' + pctText(h.fitScore) + '' : '') + ' • ' + (h.date || '') + (h.managerDecision ? ' • قرارك: ' + MANAGER_DECISION_LABEL(h.managerDecision) : ' • قرارك لسه ما اتحفظش')}</Text>
+                  <Text style={styles.meta}>{h.roleName + ' • اتساق خبرة ' + pctText(h.overall) + '' + (h.fitScore !== null && h.fitScore !== undefined ? ' • ملاءمة شركة ' + pctText(h.fitScore) + '' : '') + ' • ' + (h.date || '') + (h.managerDecision ? ' • قرارك: ' + hgMaskedManagerDecision(h, MANAGER_DECISION_LABEL(h.managerDecision)) : ' • قرارك لسه ما اتحفظش')}</Text>
                 </View>
                 <Text style={{ fontSize: 20, fontWeight: '900', color: dc }}>{'‹'}</Text>
               </View>
@@ -12522,9 +14391,10 @@ function AppInner() {
       )}
 
       {tab === 'people' && isManager && (() => {
-        const pendingCandidateRows = candidateRows.filter(({ h }) => !h.archived && !h.managerDecision);
+        const pendingCandidateRows = candidateRows.filter(({ h }) => h.archived !== true && !h.managerDecision);
         const pendingEmployeeRows = employeeRows.filter(({ h }) => !decisionAllowed('employee', h.employeeManagerDecision));
         const pendingTotal = pendingCandidateRows.length + pendingEmployeeRows.length;
+        const hgQueue = hgManagerReviewQueue(candidateResults, employeeResults, READY_AXES);
         return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{appRole === 'manager' ? 'لوحة المدير — نتائج وقرارات فقط' : 'ملفي ونتائجي'}</Text>
@@ -12534,6 +14404,12 @@ function AppInner() {
               <View style={[styles.card, { borderWidth: 2, borderColor: pendingTotal ? '#d97706' : '#0f766e' }]}>
                 <Text style={styles.cardTitle}>{pendingTotal ? pendingTotal + ' قرار معلق محتاج اعتمادك' : 'لا قرارات معلقة'}</Text>
                 <Text style={styles.body}>{'مرشحون جدد بلا قرار محفوظ: ' + pendingCandidateRows.length + ' • موظفون حاليون بلا قرار محفوظ: ' + pendingEmployeeRows.length}</Text>
+              </View>
+              <View style={[styles.card, { borderWidth: 2, borderColor: hgQueue.total ? '#d97706' : '#0f766e' }]}>
+                <Text style={styles.cardTitle}>{'ضمانات القرار — قرارات تحتاج مراجعة بشرية'}</Text>
+                <Text style={styles.body}>{'تحقق مطلوب (تعارض أدلة): ' + hgQueue.verification + ' • موقوف/غير مقاس: ' + hgQueue.blocked + ' • إشراف غير مؤكد: ' + hgQueue.supervision + ' • طعن مفتوح: ' + hgQueue.appeals + ' • مشرف فوق سعته عبر الخطط: ' + hgQueue.overCapacity}</Text>
+                {hgQueue.ledger.map((e, i) => <Text key={'ledger' + i} style={[styles.meta, e.overCapacity ? { color: '#b91c1c', fontWeight: '900' } : null]}>{'عبء المشرف/البديل الكلي — ' + e.personName + ' (' + e.roles.join('/') + '): مطلوب ' + e.requiredHours + ' ساعة أسبوعياً (إشراف ' + e.supervisorHours + ' + بدالة ' + e.backupHours + ') في ' + e.plans + ' خطة مقابل سعة معلنة ' + (e.capacityHours === null ? 'غير معلنة' : e.capacityHours + ' ساعة') + (e.overCapacity ? ' — فوق السعة بـ' + e.overBy + ' ساعة: لا اعتماد توسيع جديد قبل إعادة توزيع' : ' — داخل السعة') + (e.releasedPlans ? ' • خطط محررة معلنة لا تستهلك سعة: ' + e.releasedPlans + ' (' + (e.releaseReasons || []).join('، ') + ')' : '') + (e.appealHeldPlans ? ' • حمل محفوظ مشروط بطعن مفتوح لا يحرر للآخرين حتى حسم الطعن: ' + e.appealHeldPlans + ' خطة' : '')}</Text>)}
+                <Text style={styles.meta}>{HG_INTERNAL_LABEL + '. عدّ للمراجعة فقط — لا فرز ولا ترتيب بين الأشخاص، ولا رقم مخاطرة خطة يُعرض، ولا وسم قرب حد للنسبة المركبة قبل دراسة ربط. افتح ملف صاحب القرار لترى القسم المناسب والإشراف والممنوع والخطوة الجاية قبل الدرجة.'}</Text>
               </View>
               {pendingCandidateRows.length > 0 && <Text style={styles.sectionTitle}>{'قرارات مرشحين معلقة'}</Text>}
               {pendingCandidateRows.slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
@@ -12545,7 +14421,7 @@ function AppInner() {
               {pendingEmployeeRows.length > 0 && <Text style={styles.sectionTitle}>{'قرارات موظفين معلقة'}</Text>}
               {pendingEmployeeRows.slice().reverse().map(({ h, i }) => { const id = employeeResultIdOf(h, i); return (
                 <TouchableOpacity key={id} style={[styles.card, { borderWidth: 2, borderColor: '#d97706' }]} onPress={() => { setSelectedEmployeeResultId(id); setEmpNoteDraft(h.employeeManagerNote || ''); setEmpDecisionMsg(null); openManagerArea('employeeDetail'); }} accessibilityRole='button'>
-                  <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + (h.exited ? 'محاولة منتهية بالخروج — غير مقاس' : 'مؤشر قدرة تشخيصي ' + pctText(h.overall))}</Text>
+                  <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h)}</Text>
                   <Text style={styles.meta}>{(h.date || '') + ' • قرار الإشراف/التطوير لسه ما اتحفظش'}</Text>
                   <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'راجع النتيجة واحفظ القرار ‹'}</Text>
                 </TouchableOpacity>); })}
@@ -12602,22 +14478,23 @@ function AppInner() {
               <TouchableOpacity style={styles.btnGhost} onPress={() => setShowArchivedCandidates(!showArchivedCandidates)}><Text style={styles.btnGhostTxt}>{showArchivedCandidates ? 'إخفاء المؤرشفين' : 'إظهار المؤرشفين'}</Text></TouchableOpacity>
               {compareIds.length === 2 && (() => { const pair = compareIds.map(id => expHistory.find((x, xi) => candidateIdOf(x, xi) === id)).filter(Boolean); return pair.length === 2 ? (
                 <View style={[styles.card, { borderWidth: 2, borderColor: '#7c3aed' }]}>
-                  <Text style={styles.cardTitle}>{'مقارنة مرشحين — نفس مرجع معايير التقييم ' + (pair[0].fingerprint ? pair[0].fingerprint.code : '')}</Text>
-                  {pair.map((h, i) => <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': نواة ' + (h.exited ? 'غير مقاس — خرج قبل الانتهاء' : pctText(h.overall) + (h.coreCorrect !== undefined ? ' (' + h.coreCorrect + '/' + h.coreResolved + ' محسوم)' : '')) + ' • ملاءمة ' + (h.fitScore !== null && h.fitScore !== undefined && !h.exited ? pctText(h.fitScore) + ' (دعم أولي)' : 'غير مقاس') + ' • عملي ' + (h.exited ? 'غير مقاس' : pctText(h.practical) + (h.subCounts ? ' (' + h.subCounts.practical.correct + '/' + h.subCounts.practical.total + ')' : '')) + ' • توصية الفرز ' + candidateDecisionLabel(h) + ' • قرار مسؤول التوظيف ' + (h.managerDecision ? MANAGER_DECISION_LABEL(h.managerDecision) : 'لم يُحفظ')}</Text>)}
+                  <Text style={styles.cardTitle}>{'مقارنة جاهزية خطة وأدلة — نفس مرجع معايير التقييم ' + hgFingerprintCode(pair[0].fingerprint)}</Text>
+                  <Text style={styles.meta}>{'لا فرز بشر برقم: لا درجات ولا ترتيب ولا فائز هنا — فقط هل خطة كل شخص جاهزة بأدلة وإشراف حقيقي، والقرار للمدير لكل ملف على حدة.'}</Text>
+                  {pair.map((h, i) => { const p = hgCandidatePlan(h); return <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': القسم المناسب ' + p.departmentName + (p.recommendedDepartment ? ' (خطة جاهزة بالقيود الصلبة)' : ' (مشروط — لم يثبت آمناً بعد)') + ' • إشراف حقيقي: ' + (p.supervision && p.supervision.real ? 'نعم — ' + p.supervision.supervisorName : 'لا — لا يبدأ قبل إشراف حقيقي') + ' • حالة الخطة: ' + p.statusAr + ' • طعن: ' + (p.appealOpen ? 'مفتوح — السلبي النهائي موقوف بطعن' : 'لا طعن مفتوح') + ' • أدلة مكتملة: ' + (candidateMeasurementComplete(h) ? 'نعم' : 'لا — قياس ناقص') + ' • الخطوة الجاية: ' + p.nextStepAr}</Text>; })}
                   <TouchableOpacity style={styles.btnGhost} onPress={() => setCompareIds([])}><Text style={styles.btnGhostTxt}>{'إلغاء المقارنة'}</Text></TouchableOpacity>
                 </View>) : null; })()}
-              {candidateRows.filter(x => showArchivedCandidates || !x.h.archived).length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا نتائج مرشحين محفوظة بعد. لما يخلص تقييم مرشح من تبويب «التقييم» هتظهر نتيجته وقراره هنا.'}</Text></View>
-                : candidateRows.filter(x => showArchivedCandidates || !x.h.archived).slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
-                  <View key={id} style={[styles.card, h.archived && { opacity: 0.55 }]}>
+              {candidateRows.filter(x => showArchivedCandidates || x.h.archived !== true).length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا نتائج مرشحين محفوظة بعد. لما يخلص تقييم مرشح من تبويب «التقييم» هتظهر نتيجته وقراره هنا.'}</Text></View>
+                : candidateRows.filter(x => showArchivedCandidates || x.h.archived !== true).slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
+                  <View key={id} style={[styles.card, h.archived === true && { opacity: 0.55 }]}>
                     <TouchableOpacity onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); setTab('candidateDetail'); }}>
-                      <Text style={styles.cardTitle}>{candidateDecisionLabel(h) + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived ? ' (مؤرشف)' : '')}</Text>
+                      <Text style={styles.cardTitle}>{candidateDecisionLabel(h) + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived === true ? ' (مؤرشف)' : '')}</Text>
                       {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم')}</Text>}
-                      <Text style={styles.meta}>{h.date + ' • اتساق ' + pctText(h.overall) + '' + (h.estimatedLabel ? ' • مُقاس: ' + h.estimatedLabel + ' / معلنة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + pctText(h.companyFit.fit) + '' : '') + (h.fingerprint ? ' • ' + h.fingerprint.code : '') + (h.managerDecision ? ' • قرار مسؤول التوظيف: ' + MANAGER_DECISION_LABEL(h.managerDecision) : ' • قرار مسؤول التوظيف: لم يُحفظ')}</Text>
+                      <Text style={styles.meta}>{h.date + ' • اتساق ' + pctText(h.overall) + '' + (h.estimatedLabel ? ' • مُقاس: ' + h.estimatedLabel + ' / معلنة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + pctText(h.companyFit.fit) + '' : '') + (hgFingerprintCode(h.fingerprint) ? ' • ' + hgFingerprintCode(h.fingerprint) : '') + (h.managerDecision ? ' • قرار مسؤول التوظيف: ' + hgMaskedManagerDecision(h, MANAGER_DECISION_LABEL(h.managerDecision)) : ' • قرار مسؤول التوظيف: لم يُحفظ')}</Text>
                       <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'افتح ملف المرشح ‹'}</Text>
                     </TouchableOpacity>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                       <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
-                      <TouchableOpacity style={styles.chip} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: !h.archived }))}><Text style={styles.chipTxt}>{h.archived ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
+                      <TouchableOpacity style={styles.chip} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: h.archived !== true }))}><Text style={styles.chipTxt}>{h.archived === true ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
                       {h.exited && !h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => allowCandidateRetest(h, id)}><Text style={[styles.chipTxt, { color: '#d97706' }]}>{'أذن بالإعادة'}</Text></TouchableOpacity>}
                       {h.exited && h.retestAllowed && <Text style={[styles.meta, { fontWeight: '900', color: '#16a34a' }]}>{'الإعادة معتمدة — بدءها من تبويب «التقييم»'}</Text>}
                       <TouchableOpacity style={styles.chip} onPress={() => deleteCandidate(id)}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
@@ -12641,8 +14518,8 @@ function AppInner() {
               {employeeRows.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا نتائج كفاءة موظفين محفوظة بعد. لما يخلص قياس من تبويب «التقييم» هتظهر النتيجة والقرار هنا.'}</Text></View>
                 : employeeRows.slice().reverse().map(({ h, i }) => { const id = employeeResultIdOf(h, i); return (
                   <TouchableOpacity key={id} style={styles.card} onPress={() => { setSelectedEmployeeResultId(id); setEmpNoteDraft(h.employeeManagerNote || ''); setEmpDecisionMsg(null); setTab('employeeDetail'); }} accessibilityRole='button'>
-                    <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + (h.exited ? 'محاولة منتهية بالخروج — غير مقاس' : 'مؤشر قدرة تشخيصي ' + pctText(h.overall))}</Text>
-                    <Text style={styles.meta}>{(h.date || '') + ' • قرار المدير: ' + (decisionAllowed('employee', h.employeeManagerDecision) ? h.employeeManagerDecision : 'لم يُحفظ بعد')}</Text>
+                    <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h)}</Text>
+                    <Text style={styles.meta}>{'قرار المدير: ' + (decisionAllowed('employee', h.employeeManagerDecision) ? hgMaskedManagerDecision(h, h.employeeManagerDecision) : 'لم يُحفظ بعد') + ' • ' + (h.date || '') + (h.exited || !isFinitePct(h.overall) ? '' : ' • مؤشر قدرة تشخيصي (بعد القرار): ' + pctText(h.overall))}</Text>
                     <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'افتح تقرير كفاءة الموظف ‹'}</Text>
                   </TouchableOpacity>); })}
         </View></FadeIn>
@@ -12670,6 +14547,13 @@ function AppInner() {
         return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{teamResultsOnly ? 'نتائج الفريق والقسم المناسب — قرارات فقط' : 'دعوات الفريق والخريطة الحرارية'}</Text>
+          {(() => { const bal = hgTeamBalance(heat, READY_AXES, englishRequiredEffective(companyProfile)); return (
+            <View style={[styles.card, { borderWidth: 2, borderColor: bal.overCap || bal.single.length || bal.none.length ? '#d97706' : '#0f766e' }]}>
+              <Text style={styles.cardTitle}>{'ميزان الشغل والإشراف — عبء وتغطية'}</Text>
+              {bal.lines.map((l, i) => <Text key={i} style={styles.body}>{l}</Text>)}
+              <Text style={[styles.body, { fontWeight: '900' }]}>{bal.nextStep}</Text>
+              <Text style={styles.meta}>{'أمان الموظف: لا ترتيب علني ولا عقاب من أول قياس؛ المدير يرى فجوة تغطية وعبء مراجعة، لا ترتيب أشخاص.'}</Text>
+            </View> ); })()}
           {(() => {
             const analysis = orAnalysis;
             const best = analysis ? analysis.best : null;
@@ -13064,23 +14948,26 @@ function AppInner() {
       {tab === 'candidateDetail' && isManager && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === selectedCandidateId); const h = idx >= 0 ? expHistory[idx] : null; if (!h) return (<FadeIn><View><Text style={styles.cardTitle}>{'المرشح مش موجود'}</Text><TouchableOpacity style={styles.btn} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للوحة المدير'}</Text></TouchableOpacity></View></FadeIn>); const id = candidateIdOf(h, idx); return (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{' ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
-          <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (h.fingerprint ? ' • بصمة ' + h.fingerprint.code : '') + (h.archived ? ' • مؤرشف' : '')}</Text>
+          <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (hgFingerprintCode(h.fingerprint) ? ' • بصمة ' + hgFingerprintCode(h.fingerprint) : '') + (h.archived === true ? ' • مؤرشف' : '')}</Text>
           <DecisionCard card={expDecisionCard(h)} decideKey={'cand-decide-' + id} evidenceKey={'cand-evidence-' + id} />
+          <HumanPlanCard plan={hgCandidatePlan(h)} kind='candidate' recordKey={'cand-' + id} onSave={(draft) => requireManagerPin(() => { updateCandidate(id, { humanPlan: draft }); setHgMsg({ key: 'cand-' + id, ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />
+          <HumanAppealCard record={h} kind='candidate' recordKey={'cand-' + id} onSave={(draft) => hgAppealAction('candidate', h, id, draft, 'cand-' + id + '-appeal')} />
           {!!detailsOpen['cand-decide-' + id] && (<View>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي'}</Text>
-            <Text style={styles.meta}>{candidateMeasurementComplete(h) ? 'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.' : 'القياس المطلوب غير مكتمل (' + ((h.incompleteReasons || []).join('؛ ') || 'غير مقاس/غير محسوم') + ') — لا أزرار قرار نهائي حتى يكتمل القياس؛ المتاح: انتظار.'}</Text>
+            <Text style={styles.meta}>{candidateMeasurementComplete(h) ? 'توصية الفرز فوق، وقرارك النهائي هنا وبيتحفظ مع المرشح وفي التقرير.' : 'القياس المطلوب غير مكتمل (' + (hgJoin(h.incompleteReasons) || 'غير مقاس/غير محسوم') + ') — لا أزرار قرار نهائي حتى يكتمل القياس؛ المتاح: انتظار.'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
               {(candidateMeasurementComplete(h) ? ['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'] : ['انتظار']).map(v => (
-                <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => { updateCandidate(id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }); setDecisionSaveMsg(null); })}>
-                  <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(h.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
+                <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(h.managerDecision) === v && !(hgAppealOpen(h) && v === 'غير مناسب نهائياً') && styles.chipActive]} onPress={() => hgSaveCandidateDecision(h, id, v, (t, ok) => setDecisionSaveMsg({ id, ok, text: t }))}>
+                  <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(h.managerDecision) === v && !(hgAppealOpen(h) && v === 'غير مناسب نهائياً') && styles.chipTxtActive]}>{v}</Text>
                 </TouchableOpacity>))}
             </View>
+            <HumanOverrideFields recordKey={'cand-' + id} needed={true} />
+            {hgOverrideLines(h).map((l, i) => <Text key={i} style={[styles.body, { fontWeight: '900' }]}>{l}</Text>)}
             <TextInput style={[styles.input, { marginTop: 12 }]} editable={serverRole !== 'reviewer'} value={managerNoteDraft} onChangeText={(t) => { if (serverRole === 'reviewer') return; setManagerNoteDraft(t); setDecisionSaveMsg(null); }} placeholder={serverRole === 'reviewer' ? 'مراجع — عرض فقط، لا ملاحظات' : 'ملاحظة مسؤول التوظيف (اختياري)'} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} accessibilityRole='button' onPress={() => {
-              if (!h.managerDecision) { setDecisionSaveMsg({ id, ok: false, text: 'اختار القرار الأول من الاختيارات اللي فوق، وبعدين دوس حفظ.' }); return; }
-              const at = new Date();
-              requireManagerPin(() => { updateCandidate(id, { managerNote: managerNoteDraft.trim(), managerDecisionAt: at.toISOString() }); setDecisionSaveMsg({ id, ok: true, text: '✓ اتحفظ قرارك: ' + MANAGER_DECISION_LABEL(h.managerDecision) + (managerNoteDraft.trim() ? ' — مع ملاحظتك' : '') + ' • ' + at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }); });
+              if (!h.managerDecision) { setDecisionSaveMsg({ id, ok: false, text: 'اختار القرار الأول من الاختيارات اللي فوق — الحفظ يمر بفحص الضمانات قبل أي حفظ.' }); return; }
+              hgSaveCandidateDecision(h, id, MANAGER_DECISION_LABEL(h.managerDecision), (t, ok) => setDecisionSaveMsg({ id, ok, text: t }), { managerNote: managerNoteDraft.trim() });
             }}><Text style={styles.btnTxt}>{decisionSaveMsg && decisionSaveMsg.id === id && decisionSaveMsg.ok ? '✓ اتحفظ — دوس تاني لو عدّلت حاجة' : 'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
             {decisionSaveMsg && decisionSaveMsg.id === id && (
               <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: decisionSaveMsg.ok ? '#16a34a' : '#d97706', backgroundColor: decisionSaveMsg.ok ? '#dcfce7' : '#fef3c7' }}>
@@ -13094,13 +14981,13 @@ function AppInner() {
             <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? ' خروج' : pctText(h.overall) + ''}</Text>
             {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد مسؤول التوظيف فقط')}</Text>}
             <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
-            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{h.decisionLabel || h.verdict}</Text>
+            <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{hgMaskedDecisionLabel(h, h.decisionLabel || h.verdict || '')}</Text>
             <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined && !h.exited ? pctText(h.fitScore) + ' (دعم أولي يحتاج تحققاً)' : 'غير مقاس — ' + (h.exited ? 'خرج قبل الانتهاء' : (h.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة'))) + (h.docTask && !h.exited ? ' • مهمة المستندات: ' + (h.docTask.pct === null ? 'غير محسوم بالكامل (' + h.docTask.resolved + '/' + h.docTask.planned + ' محسوم)' : pctText(h.docTask.pct)) : '')}</Text>
             <Text style={styles.body}>{'أداء شرائح الأسئلة: ' + (h.exited ? 'غير مقاس — خرج قبل الانتهاء' : (h.estimatedLabel || '—')) + ' / خبرة معلنة: ' + (h.claimedLabel || '—') + ' (لا سنوات خبرة مقاسة)'}</Text>
-            {h.fingerprint && <Text style={styles.meta}>{' ' + h.fingerprint.text}</Text>}
-            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + h.claims.join(' • ')}</Text>}
-            {!!(h.profile && h.profile.aiFlags && h.profile.aiFlags.length) && <Text style={styles.body}>{'نقاط تستحق السؤال: ' + h.profile.aiFlags.join(' • ')}</Text>}
-            {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + h.profile.aiQuestions.join(' • ')}</Text>}
+            {!!hgFingerprintText(h.fingerprint) && <Text style={styles.meta}>{' ' + hgMaskNegativeText(h, hgFingerprintText(h.fingerprint))}</Text>}
+            {!!(h.claims && h.claims.length) && <Text style={styles.body}>{'نقاط التحقق من السيرة: ' + hgMaskNegativeText(h, hgJoin(h.claims, ' • '))}</Text>}
+            {!!(h.profile && h.profile.aiFlags && h.profile.aiFlags.length) && <Text style={styles.body}>{'نقاط تستحق السؤال: ' + hgMaskNegativeText(h, h.profile.aiFlags.join(' • '))}</Text>}
+            {!!(h.profile && h.profile.aiQuestions && h.profile.aiQuestions.length) && <Text style={styles.body}>{'أسئلة مخصصة للمراجع: ' + hgMaskNegativeText(h, h.profile.aiQuestions.join(' • '))}</Text>}
             {!!(h.profile && h.profile.aiSource) && <Text style={styles.meta}>{'مصدر تحليل السيرة: ' + (h.profile.aiSource === 'gemini' ? 'Gemini عبر وسيط Supabase الآمن' : 'تحليل محلي احتياطي')}</Text>}
           </View>
           {renderDocTaskResult(h)}
@@ -13313,6 +15200,7 @@ function AppInner() {
       {tab === 'aiCandidate' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مرشح للتوظيف'}</Text>
+          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' />
           {(() => { const showMgr = isManager && !candidateCvMode; return (<View>
           <Text style={[styles.meta, { fontSize: 16 }]}>{showMgr ? 'عرض المدير/المراجع: هتشوف المستخرج من السيرة ونقاط التحقق والأسئلة المخصصة. المرشح نفسه ما يشوفش أي تفاصيل تحليل.' : 'قدّم سيرتك الذاتية هنا، وبعدها هتبدأ الاختبار مباشرة.'}</Text>
           {showMgr ? (
@@ -13464,6 +15352,7 @@ function AppInner() {
         <FadeIn><View>
 {!readyTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'قياس كفاءة الفريق'}</Text>
+          <HumanCharterCard purpose='تطوير موظفين حاليين — إشراف وخطة 30/60/90 وقياس متابعة، منفصل تماماً عن المرشحين الجدد' who='employee' />
           <View style={{ backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderRadius: 12, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#6366f1' }}><Text style={{ fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c7d2fe' : '#3730a3' }}>{'المسار الثاني — تقييم موظف حالي: قياس وخطة تطوير فردية — 30 يوماً وقياس المتابعة، بلا أحكام توظيف.'}</Text></View>
           <Text style={styles.meta}>{'تشخيص أولي بمهارات محددة وحالات عملية — مؤشر اتجاه، لا حكم نهائي على الكفاءة'}</Text>
           </View>)}
@@ -13486,7 +15375,7 @@ function AppInner() {
               {isManager && readyHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'خط الأساس ← قياس المتابعة'}</Text>
-                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' • ' + h.date + (h.exited ? ' —  محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/' + (h.exitInfo.total || 30) + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' — الجاهزية ' + pctText(h.overall) + '')}</Text>)}
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h) + ' • ' + h.date + (h.exited ? ' — محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/' + (h.exitInfo.total || 30) + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' • الجاهزية (بعد القرار): ' + pctText(h.overall) + '')}</Text>)}
                   {readyHistory.length > 0 && readyHistory[readyHistory.length - 1].exited && !readyHistory[readyHistory.length - 1].retestAllowed && (
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((h, i) => i === readyHistory.length - 1 ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
                   )}
@@ -13521,12 +15410,17 @@ function AppInner() {
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
             </View>
           )}
-          {readyTest && readyTest.done && readyTest.result && (candidateCvMode || serverRole === 'candidate' || readyTest.result.candidateMode === true) && (
+          {readyTest && readyTest.done && readyTest.result && serverRole === 'candidate' && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم تسجيل محاولتك — شكراً'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'المحاولة اتسلمت لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية.'}</Text>
-              <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'المحاولة اتسلمت لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية. لا درجة ولا وسم ولا رفض آلي يصلك.'}</Text>
+            </View>
+          )}
+          {readyTest && readyTest.done && readyTest.result && serverRole !== 'candidate' && (candidateCvMode || readyTest.result.candidateMode === true) && (
+            <View>
+              <EmployeeSelfView result={readyTest.result} />
+              <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير — عرض تقرير المدير برقم المدير'}</Text></TouchableOpacity>
             </View>
           )}
           {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && (
@@ -13641,6 +15535,7 @@ function AppInner() {
         <FadeIn><View>
 {!expTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'تقييم مباشر لمرشح جديد'}</Text>
+          <HumanCharterCard purpose='توظيف — فرز تشخيصي لقسم فعلي صاحب شاغر، بإشراف معلن قبل أي إسناد' who='candidate' />
           <Text style={[styles.meta, { fontSize: 16 }]}>{expQuestionCount(expRole) + ' سؤال بوقت' + (expQuestionCount(expRole) === 30 ? ' — رئيس حسابات فأعلى قياسه أعمق (30)' : '') + '. في الآخر توصية فرز واضحة: مناسب، مناسب بشرط التدريب، أو غير مناسب حالياً.'}</Text>
           </View>)}
           {!expTest && <View style={[styles.card, { borderWidth: 2, borderColor: '#dc2626', backgroundColor: dark ? '#450a0a' : '#fee2e2' }]}><Text style={[styles.body, { fontWeight: '900', color: dark ? '#fca5a5' : '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
@@ -13654,7 +15549,7 @@ function AppInner() {
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
-                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 7 حالات على نموذج آخر. القرار النهائي للمدير بعد مقابلة وتحقق.'}</Text>
+                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 10 حالات على نموذج آخر. القرار النهائي للمدير بعد مقابلة وتحقق.'}</Text>
               </View>
               <View style={[styles.card, { borderWidth: 2, borderColor: '#4f46e5' }]}>
                 <Text style={styles.cardTitle}>{'الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
@@ -13838,11 +15733,14 @@ function AppInner() {
             </View>);
           })()}
           {expTest && expTest.done && expTest.result && (candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
+            <View>
             <View style={[styles.card, { borderWidth: 2, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{expTest.result.exited ? 'تم تسجيل محاولتك' : 'شكراً — خلصت الاختبار'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'سيرتك ونتيجتك اتسلموا لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية.'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'سيرتك ونتيجتك اتسلموا لمسؤول التوظيف للمراجعة. هيتواصل معاك لو في خطوة جاية. لا درجة ولا وسم ولا رفض آلي يصلك، ولك حق طلب مراجعة عند عطل أو بيانات خاطئة أو سؤال غامض عبر مسؤول التوظيف.'}</Text>
               <TouchableOpacity style={[styles.btnGhost, { alignSelf: 'stretch' }]} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض النتيجة برقم المدير'}</Text></TouchableOpacity>
+            </View>
+            <HumanAppealCard record={expTest.result} kind='candidate' selfMode={true} recordKey={'cand-self-' + expTest.result.id} onSave={(draft) => hgAppealAction('candidate', expTest.result, expTest.result.id, draft, 'cand-self-' + expTest.result.id + '-appeal')} />
             </View>
           )}
           {expTest && expTest.done && expTest.result && !(candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
@@ -13853,13 +15751,16 @@ function AppInner() {
               {!!detailsOpen['exp-decide-' + expTest.result.id] && (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'قرار مسؤول التوظيف النهائي — احفظه دلوقتي'}</Text>
-                {!candidateMeasurementComplete(expTest.result) && <Text style={styles.meta}>{'القياس المطلوب غير مكتمل (' + ((expTest.result.incompleteReasons || []).join('؛ ') || 'غير مقاس/غير محسوم') + ') — لا أزرار قرار نهائي حتى يكتمل القياس؛ المتاح: انتظار.'}</Text>}
+                {!candidateMeasurementComplete(expTest.result) && <Text style={styles.meta}>{'القياس المطلوب غير مكتمل (' + (hgJoin(expTest.result.incompleteReasons) || 'غير مقاس/غير محسوم') + ') — لا أزرار قرار نهائي حتى يكتمل القياس؛ المتاح: انتظار.'}</Text>}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   {(candidateMeasurementComplete(expTest.result) ? ['مناسب نهائياً', 'مناسب بشرط التدريب', 'غير مناسب نهائياً', 'انتظار'] : ['انتظار']).map(v => (
-                    <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipActive]} onPress={() => requireManagerPin(() => updateCandidate(expTest.result.id, { managerDecision: v, managerDecisionAt: new Date().toISOString() }))}>
-                      <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && styles.chipTxtActive]}>{v}</Text>
+                    <TouchableOpacity key={v} style={[styles.chip, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && !(hgAppealOpen(expTest.result) && v === 'غير مناسب نهائياً') && styles.chipActive]} onPress={() => hgSaveCandidateDecision(expTest.result, expTest.result.id, v, (t, ok) => setDecisionSaveMsg({ id: expTest.result.id, ok, text: t }))}>
+                      <Text style={[styles.chipTxt, MANAGER_DECISION_LABEL(expTest.result.managerDecision) === v && !(hgAppealOpen(expTest.result) && v === 'غير مناسب نهائياً') && styles.chipTxtActive]}>{v}</Text>
                     </TouchableOpacity>))}
                 </View>
+                <HumanPlanCard plan={hgCandidatePlan(expTest.result)} kind='candidate' recordKey={'cand-' + expTest.result.id} onSave={(draft) => requireManagerPin(() => { updateCandidate(expTest.result.id, { humanPlan: draft }); setHgMsg({ key: 'cand-' + expTest.result.id, ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية.' }); })} />
+                <HumanOverrideFields recordKey={'cand-' + expTest.result.id} needed={true} />
+                {decisionSaveMsg && decisionSaveMsg.id === expTest.result.id && <Text style={[styles.body, { color: decisionSaveMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{decisionSaveMsg.text}</Text>}
                 {expTest.result.exited && !expTest.result.retestAllowed && (
                   <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
                 )}
@@ -13874,11 +15775,11 @@ function AppInner() {
                 <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? ' خروج' : pctText(expTest.result.overall) + ''}</Text>
                 {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد مسؤول التوظيف فقط.'}</Text>}
                 <Text style={styles.cardTitle}>{'درجة اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
-                <Text style={styles.body}>{expTest.result.verdict}</Text>
-                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + (expTest.result.decisionLabel || expTest.result.verdict)}</Text>
+                <Text style={styles.body}>{hgMaskedDecisionLabel(expTest.result, expTest.result.verdict || '')}</Text>
+                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:hgAppealOpen(expTest.result)?'#b45309':expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + hgMaskedDecisionLabel(expTest.result, expTest.result.decisionLabel || expTest.result.verdict || '')}</Text>
                 <Text style={styles.meta}>{'هذا فرز تشخيصي قبل المعايرة الميدانية — تحقق بشرياً قبل أي قرار نهائي.'}</Text>
                 <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{'① درجة النواة (منفصلة، لا وزن مركب): ' + (expTest.result.exited ? 'غير مقاس' : pctText(expTest.result.experienceScore !== undefined ? expTest.result.experienceScore : expTest.result.overall) + (expTest.result.coreCorrect !== undefined ? ' (أصاب ' + expTest.result.coreCorrect + ' من ' + expTest.result.coreResolved + ' محسوم)' : '')) + (expTest.result.fitScore !== null && expTest.result.fitScore !== undefined && !expTest.result.exited ? ' ② ملاءمة الشركة: ' + pctText(expTest.result.fitScore) + ' (دعم أولي يحتاج تحققاً)' : ' ② ملاءمة الشركة: غير مقاس')}</Text>
-                {expTest.result.fingerprint && <Text style={styles.meta}>{'مرجع معايير التقييم المقفل: ' + expTest.result.fingerprint.text}</Text>}
+                {!!hgFingerprintText(expTest.result.fingerprint) && <Text style={styles.meta}>{'مرجع معايير التقييم المقفل: ' + hgMaskNegativeText(expTest.result, hgFingerprintText(expTest.result.fingerprint))}</Text>}
                 <Text style={styles.meta}>{'انتهى الوقت في ' + expTest.result.timeouts + ' سؤالاً • متوسط زمن الإجابة ' + expTest.result.avgTime + ' ثانية'}</Text>
               </View>
               <Text style={styles.sectionTitle}>{'درجات منفصلة'}</Text>
@@ -13923,7 +15824,7 @@ function AppInner() {
                     <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth((expTest.result.bandPct || {})[b]) + '%', backgroundColor: (expTest.result.bandPct || {})[b] >= 60 ? '#16a34a' : (expTest.result.bandPct || {})[b] >= 40 ? '#f59e0b' : '#dc2626' }} /></View>
                   </View>
                 ))}
-                <Text style={styles.meta}>{'شرائح أسئلة داخلية غير معايرة بسنوات خبرة حقيقية؛ المعايرة الحالية 7 حالات على نموذج آخر، فلا تصنيف مستوى ولا سنوات مقاسة من هنا.'}</Text>
+                <Text style={styles.meta}>{'شرائح أسئلة داخلية غير معايرة بسنوات خبرة حقيقية؛ المعايرة الحالية 10 حالات على نموذج آخر، فلا تصنيف مستوى ولا سنوات مقاسة من هنا.'}</Text>
               </View>
               {[[' عمق السلاسل' + (expTest.result.depth === null ? ' (غير محسوم)' : ' (أ: ' + expTest.result.depthA + '/4 • ب: ' + expTest.result.depthB + '/4)'), expTest.result.depth], [' الاتساق الداخلي والفرضيات' + (expTest.result.subCounts ? ' (' + expTest.result.subCounts.consistency.correct + '/' + expTest.result.subCounts.consistency.total + ')' : ''), expTest.result.consistency], [' الأداء العملي الرقمي' + (expTest.result.subCounts ? ' (' + expTest.result.subCounts.practical.correct + '/' + expTest.result.subCounts.practical.total + ')' : ''), expTest.result.practical]].map(r => (
                 <View key={r[0]} style={styles.card}>
@@ -14434,11 +16335,11 @@ function AppInner() {
                 <TouchableOpacity style={styles.btnGhost} onPress={clearPendingJoin} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'إلغاء الدعوة المعلقة'}</Text></TouchableOpacity>
               </View>
             )}
-            {companyCtx.status === 'unknown' && <View style={styles.card}><Text style={styles.body}>{'بنراجع عضويتك على الخادم…'}</Text></View>}
-            {companyCtx.status === 'local' && (
+            {companyCtx.status === 'unknown' && !!user && !user.developer && <View style={styles.card}><Text style={styles.body}>{'بنراجع عضويتك على الخادم…'}</Text></View>}
+            {(companyCtx.status === 'local' || (companyCtx.status === 'unknown' && (!user || user.developer))) && (
               <View style={[styles.card, { borderWidth: 2, borderColor: '#d97706' }]}>
                 <Text style={styles.cardTitle}>{'الوضع المحلي الحالي — بصراحة'}</Text>
-                <Text style={styles.body}>{user && user.developer ? 'دي نسخة المطوّر المحلية: مفيش عضوية خادم ولا اشتراك، والدور شغال برقم المدير على الجهاز ده بس.' : 'جداول الشركات والأدوار لسه ما اتطبقتش على الخادم (أو مفيش اتصال)، فالبرنامج شغال بالوضع الحالي: دور محلي ورقم مدير سري على جهازك، وبياناتك بتتزامن تحت حسابك إنت بس. أول ما تتفعل جداول الخادم، دورك هييجي من عضويتك في شركتك بدل الرقم السري، من غير ما تعمل حاجة.'}</Text>
+                <Text style={styles.body}>{user && user.developer ? 'دي نسخة المطوّر المحلية: مفيش عضوية خادم ولا اشتراك، والدور شغال برقم المدير على الجهاز ده بس.' : !user ? 'سجل دخولك الأول عشان تظهر عضويتك على الخادم واشتراك شركتك؛ لحد وقتها البرنامج شغال بالوضع المحلي على الجهاز ده بس.' : 'جداول الشركات والأدوار لسه ما اتطبقتش على الخادم (أو مفيش اتصال)، فالبرنامج شغال بالوضع الحالي: دور محلي ورقم مدير سري على جهازك، وبياناتك بتتزامن تحت حسابك إنت بس. أول ما تتفعل جداول الخادم، دورك هييجي من عضويتك في شركتك بدل الرقم السري، من غير ما تعمل حاجة.'}</Text>
                 {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={async () => { const ctx = await loadCompanyContext(); if (ctx && ctx.status === 'none') setCompanyMsg(COMPANY_CREATION_DISABLED_MSG); else if (ctx && ctx.status === 'local') setCompanyMsg('لسه الوضع المحلي — جداول الشركات ما اتفعلتش على الخادم بعد.'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري المراجعة…' : 'راجع حالة عضويتي على الخادم'}</Text></TouchableOpacity>}
               </View>
             )}
