@@ -14854,7 +14854,7 @@ function AppInner() {
     const nm = (candidateName || aiName || '').trim();
     const normName = hgNormName; // v93-fix2: same identity normalization as guards
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
-    if (blockedExit) { if (isManager && !candMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.'); else Alert.alert('إعادة التقييم تحتاج اعتماداً أولاً', 'فيه محاولة سابقة لنفس الاسم انتهت بالخروج قبل الإكمال. مسؤول التوظيف لازم يعتمد إعادة التقييم من ملف المرشح أولاً، وبعدها يبدأ الاختبار.', [{ text: 'رجوع لشاشة التقييم', onPress: exitPreTest }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
+    if (blockedExit) { if (isManager && !candMode) Alert.alert('اعتماد إعادة التقييم', 'المرشح ده آخر محاولة له سُجلت محاولة منتهية بالخروج. افتح ملفه في التقارير واعتمد إعادة التقييم أولاً برقم المدير السري.', [{ text: 'رجوع لشاشة التقييم', onPress: exitPreTest }, { text: 'البقاء هنا', style: 'cancel' }]); else Alert.alert('إعادة التقييم تحتاج اعتماداً أولاً', 'فيه محاولة سابقة لنفس الاسم انتهت بالخروج قبل الإكمال. مسؤول التوظيف لازم يعتمد إعادة التقييم من ملف المرشح أولاً، وبعدها يبدأ الاختبار.', [{ text: 'رجوع لشاشة التقييم', onPress: exitPreTest }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
     confirmTestLock(() => startExpLocked(handoverKind), handoverKind);
   };
   const startExpLocked = (handoverKind) => { if (handoverKind) lockHandover('candidate');
