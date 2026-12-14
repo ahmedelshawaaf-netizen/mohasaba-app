@@ -17991,7 +17991,7 @@ function AppInner() {
                 </View> ); })()}
               <HumanCharterCard who='candidate' personName={(candidateName || aiName || '').trim()} />
               {(() => { const ackOk = !!(hgCharterAck.candidate && hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())); return (
-              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { if (!activeTestRef.current && Date.now() - __t0 >= 2900) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — ' + expQuestionCount(expRole) + ' سؤالاً' + (expProfile.docTask ? ' + مهمة مستندات' : '')}</Text></TouchableOpacity> ); })()}
+              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { const __bt = (typeof document !== 'undefined' && document.body) ? document.body.innerText : ''; if (!activeTestRef.current && Date.now() - __t0 >= 2900 && !__bt.includes('إعادة التقييم محظورة') && !__bt.includes('اعتماد إعادة التقييم')) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — ' + expQuestionCount(expRole) + ' سؤالاً' + (expProfile.docTask ? ' + مهمة مستندات' : '')}</Text></TouchableOpacity> ); })()}
               <PreTestExitButton />
             </View>
           )}
