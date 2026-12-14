@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v97'; // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v98'; // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 // English enters readiness/interview scores ONLY with a documented company
 // requirement the manager enables in the company profile (default off).
 // A toggle without a written documented reason does not count as documented.
@@ -498,7 +498,7 @@ const DATA_OWNER_KEY = 'mohasabaDataOwner';
 // Every local key holding account/company/candidate data. On owner mismatch
 // these are wiped before load/sync/export — previous account data can never
 // appear in, or sync to, a different account on the same device.
-const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaOrDecision','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts'];
+const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaOrDecision','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts','mohasabaHandoverLock','mohasabaPendingInvite','mohasabaPendingJoin','mohasabaPendingEmailCode']; // v98: handover/pending keys are account data too — never orphaned across owner wipe/account deletion
 const GUEST_LEARNING_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaMistakes','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSeenExamQs'];
 const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaMistakes' /* personal learning only: candidate/employee/team/calibration/company records never sync to a personal account */];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
@@ -512,6 +512,14 @@ const pinMatches = (saved, pin) => { if (!saved) return false; if (String(saved)
 async function currentSession() {
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; return (sess && sess.access_token) ? sess : null; } catch (e) { return null; }
 }
+// v98: every network call gets a hard timeout so a hung connection can
+// never wedge sync/login/exam forever; callers already fail soft.
+async function fetchWithTimeout(url, opts, ms) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), ms || 15000) : null;
+  try { return await fetch(url, { ...(opts || {}), ...(controller ? { signal: controller.signal } : {}) }); }
+  finally { if (timer) clearTimeout(timer); }
+}
 async function supabaseRest(table, opts) {
   const o = opts || {};
   const method = o.method || 'GET';
@@ -524,7 +532,7 @@ async function supabaseRest(table, opts) {
   const path = isRpc ? '/' + table : buildRestPath(table, o.query);
   const sess = await currentSession();
   if (!sess) { const err = new Error('no-session'); err.status = 401; throw err; }
-  const res = await fetch(SUPABASE_URL + '/rest/v1' + path, {
+  const res = await fetchWithTimeout(SUPABASE_URL + '/rest/v1' + path, {
     method,
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + sess.access_token, 'Content-Type': 'application/json', ...(o.prefer ? { Prefer: o.prefer } : {}) },
     ...(o.body !== undefined ? { body: JSON.stringify(o.body) } : {}),
@@ -652,7 +660,7 @@ async function serverExam(action, payload) {
   let token = '';
   try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; token = (sess && sess.access_token) || ''; } catch (e) {}
   if (!token) throw new Error('server-exam-needs-login');
-  const res = await fetch(EXAM_PROXY_URL, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...cleanPayload }) });
+  const res = await fetchWithTimeout(EXAM_PROXY_URL, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...cleanPayload }) }, 15000);
   let data = null; try { data = await res.json(); } catch (e) {}
   if (!res.ok || !data) throw new Error('server-exam-' + res.status);
   return data;
@@ -2692,7 +2700,7 @@ function lessonPdf(l) {
     .concat(['', 'اتعمل من برنامج محاسبك ']);
   const summaryText = textLines.join('\n');
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const li = (arr) => arr.map(x => '<li>' + esc(x) + '</li>').join('');
     const paras = (arr) => arr.map(x => '<p>' + esc(x) + '</p>').join('');
     const qHtml = qs.map((q, i) => '<div class="q"><b>' + (i + 1) + ') ' + esc(q.q) + '</b><ol type="A">'
@@ -7774,12 +7782,12 @@ function hgAppealResolveState(a, resolution, ctx) {
 }
 // ميزان الشغل والإشراف للفريق: عبء وتغطية من آخر قياس، بلا ترتيب أشخاص.
 function hgTeamBalance(heat, axesDef, englishRequired) {
-  const defs = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishRequired);
-  const coverage = (heat && heat.coverage) || [];
-  const single = coverage.filter((c) => c.level === 'single').map((c) => c.axis.name);
-  const none = coverage.filter((c) => c.level === 'none').map((c) => c.axis.name);
-  const unmeasured = coverage.filter((c) => c.level === 'unmeasured').map((c) => c.axis.name);
-  const gapCount = ((heat && heat.gapGroups) || []).reduce((n, g) => n + (g.employees ? g.employees.length : 0), 0);
+  const defs = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && typeof a === 'object' && (a.key !== 'english' || englishRequired));
+  const coverage = (heat && Array.isArray(heat.coverage) ? heat.coverage : []).filter((c) => c && typeof c === 'object').map((c) => ({ ...c, axis: (c.axis && typeof c.axis === 'object') ? c.axis : {} }));
+  const single = coverage.filter((c) => c.level === 'single').map((c) => c.axis.name || '');
+  const none = coverage.filter((c) => c.level === 'none').map((c) => c.axis.name || '');
+  const unmeasured = coverage.filter((c) => c.level === 'unmeasured').map((c) => c.axis.name || '');
+  const gapCount = (heat && Array.isArray(heat.gapGroups) ? heat.gapGroups : []).reduce((n, g) => n + (g && Array.isArray(g.employees) ? g.employees.length : 0), 0);
   const strongHolders = coverage.reduce((n, c) => n + (c.strongCount || 0), 0);
   const reviewLoad = strongHolders > 0 ? Math.round((gapCount / Math.max(1, strongHolders)) * 10) / 10 : null;
   const overCap = reviewLoad !== null && reviewLoad > 3;
@@ -8056,6 +8064,44 @@ function hgManagerReviewQueue(candidateResults, employeeResults, axesDef) {
 // HUMAN_GUARANTEES_END
 
 // TEAM_HELPERS_START
+// v98 corrupt-data guards (defined early: team KPI + report builders share them)
+const reportSafeObj = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+const reportSafeArr = (v) => Array.isArray(v) ? v : [];
+const reportSafeColor = (v) => /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? v : '#6d28d9';
+// v98 QA blocker: stored/legacy/tampered records may carry STRING (or
+// otherwise corrupt) containers — subCounts/docTask/companyFit/profile/
+// flags/... as text crashed buildManagerReport/expReport. Normalize every
+// container the report builders touch BEFORE any field access: a corrupt
+// container becomes null/[]/{} (unmeasured), never a crash and never a
+// fabricated score.
+const reportSafeStrArr = (v) => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.slice(0, 600)) : [];
+const reportSafeCountPair = (v) => { const o = reportSafeObj(v); const c = Number(o.correct); const t = Number(o.total); return (isFinite(c) && isFinite(t) && t > 0 && c >= 0 && c <= t) ? { correct: Math.floor(c), total: Math.floor(t) } : null; };
+function normalizeReportContainers(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return null;
+  const r = { ...result };
+  const sc = reportSafeObj(r.subCounts);
+  const cons = reportSafeCountPair(sc.consistency); const prac = reportSafeCountPair(sc.practical);
+  r.subCounts = (cons || prac) ? { consistency: cons, practical: prac } : null;
+  const dt = reportSafeObj(r.docTask);
+  r.docTask = Object.keys(dt).length ? { ...dt, evidence: reportSafeArr(dt.evidence).map(reportSafeObj) } : null;
+  const cf = reportSafeObj(r.companyFit);
+  r.companyFit = Object.keys(cf).length ? { ...cf, label: typeof cf.label === 'string' ? cf.label : '', reasons: reportSafeStrArr(cf.reasons), gaps: reportSafeStrArr(cf.gaps), perActivity: reportSafeArr(cf.perActivity).map(reportSafeObj) } : null;
+  const prof = reportSafeObj(r.profile);
+  const comp = reportSafeObj(prof.company);
+  r.profile = { ...prof, company: Object.keys(comp).length ? { ...comp, systems: reportSafeStrArr(comp.systems), activities: reportSafeArr(comp.activities) } : null, claimSources: reportSafeObj(prof.claimSources), claimPlan: reportSafeObj(prof.claimPlan) };
+  if (!Array.isArray(r.profile.claimPlan.unmeasured)) r.profile.claimPlan = { ...r.profile.claimPlan, unmeasured: [] };
+  r.flags = reportSafeStrArr(r.flags); r.verify = reportSafeStrArr(r.verify);
+  r.verifyDetailed = reportSafeArr(r.verifyDetailed).map(reportSafeObj);
+  r.incompleteReasons = reportSafeStrArr(r.incompleteReasons);
+  r.claimEvidence = reportSafeArr(r.claimEvidence).map(reportSafeObj);
+  r.answers = reportSafeArr(r.answers);
+  const byClaim = reportSafeObj(r.aiByClaim); const cleanByClaim = {};
+  Object.keys(byClaim).forEach(k => { cleanByClaim[k] = reportSafeObj(byClaim[k]); });
+  r.aiByClaim = cleanByClaim;
+  r.exitInfo = reportSafeObj(r.exitInfo);
+  return r;
+}
+const safeReportText = (build, fallbackTitle) => { try { const t = build(); return typeof t === 'string' && t.trim() ? t : (fallbackTitle || 'تقرير — محاسبك') + '\nتعذّر بناء التقرير من هذا السجل (بيانات تالفة أو ناقصة)، فلا درجة ولا قرار منه.'; } catch (e) { return (fallbackTitle || 'تقرير — محاسبك') + '\nتعذّر بناء التقرير من هذا السجل (بيانات تالفة أو ناقصة)، فلا درجة ولا قرار منه.'; } };
 const TEAM_FOLLOWUP_DAYS = 30;
 const TEAM_ROLES = ['محاسب مالي', 'محاسب تكاليف', 'مراقب مخزون ومستودعات', 'محاسب فروع', 'رئيس حسابات'];
 function makeInviteCode(existing) {
@@ -8074,10 +8120,35 @@ function makeInviteCode(existing) {
 // id-only, or name-only never matches. A forged/unknown/partial hash
 // invite never starts, never writes an active test, and its identity is
 // never used.
+// v98 local invite lifecycle: a local invite expires 7 days after issue
+// and is consumed by one measured finish. Used/expired invites never
+// match again; the manager reissues (new code) for follow-up. Legacy
+// rows without an expiry stamp derive it from invited/created date.
+const LOCAL_INVITE_DAYS = 7;
+function localInviteExpiresAt(emp) {
+  if (!emp) return 0;
+  const stamped = Date.parse(emp.inviteExpiresAt || '');
+  if (!isNaN(stamped)) return stamped;
+  const base = Date.parse(emp.invitedAt || emp.createdAt || '');
+  return isNaN(base) ? 0 : base + LOCAL_INVITE_DAYS * 86400000;
+}
+function localInviteState(emp, nowMs) {
+  if (!emp || !emp.inviteCode) return 'missing';
+  if (emp.inviteUsedAt) return 'used';
+  const exp = localInviteExpiresAt(emp);
+  if (exp && (nowMs || Date.now()) > exp) return 'expired';
+  return 'active';
+}
+function ensureInviteExpiry(emp) {
+  if (!emp || emp.inviteExpiresAt) return emp;
+  const exp = localInviteExpiresAt(emp) || (Date.now() + LOCAL_INVITE_DAYS * 86400000);
+  return { ...emp, inviteExpiresAt: new Date(exp).toISOString(), inviteUsedAt: emp.inviteUsedAt || null };
+}
 function inviteMatchesRoster(invite, roster) {
   if (!invite || !invite.employeeId || !invite.inviteCode || !invite.name || !Array.isArray(roster)) return false;
   return roster.some(e => e && e.id === invite.employeeId
     && e.inviteCode === invite.inviteCode
+    && localInviteState(e) === 'active'
     && normalizePersonName(e.name) === normalizePersonName(invite.name));
 }
 // v83: an EXISTING roster identity is granted only by (a) a matching
@@ -8419,7 +8490,7 @@ function teamEfficiencyKpi(roster, history, opts) {
     heat.rows.forEach(r => { if (r.status.last && (!lastRow || teamResultTime(r.status.last) > teamResultTime(lastRow.status.last) || (teamResultTime(r.status.last) === teamResultTime(lastRow.status.last) && hist.indexOf(r.status.last) > hist.indexOf(lastRow.status.last)))) lastRow = r; });
     const last = lastRow ? lastRow.status.last : null;
     const prevSame = prevSameFor(last);
-    return { kind: 'team', value: heat.overallAverage, measuredCount: heat.measuredCount, rosterCount: employees.length, last, lastEmployeeName: lastRow ? lastRow.emp.name : (last && last.employeeName) || '', prevSame, delta: prevSame && last ? last.overall - prevSame.overall : null, weakestAxis: heat.weakestAxis, weakestPct: heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null };
+    return { kind: 'team', value: heat.overallAverage, measuredCount: heat.measuredCount, rosterCount: employees.length, last, lastEmployeeName: lastRow ? lastRow.emp.name : (last && last.employeeName) || '', prevSame, delta: prevSame && last ? last.overall - prevSame.overall : null, weakestAxis: heat.weakestAxis, weakestPct: heat.weakestAxis ? reportSafeObj(heat.axisAverages)[reportSafeObj(heat.weakestAxis).key] : null };
   }
   // v87 fallback: ONLY an attributed measured result may show, latest
   // by date. An unattributed, mixed-identity or name-only result is
@@ -11897,16 +11968,27 @@ function buildDocTaskQuestions(country) {
   const feeBase = rnd(200, 600, 50);                       // bank fee before VAT
   const feeVat = Math.round(feeBase * vatRate / 100);
   const feeTotal = feeBase + feeVat;                       // debited in statement, absent from books
-  const receipt = rnd(12000, 28000, 10) + rnd(1, 8, 1) * 10 + rnd(1, 9, 1); // e.g. 18,453
-  const recStr = String(receipt);
-  // Transposition: swap the middle two digits in the books (diff divisible by 9).
-  let swapped = receipt, guard = 0;
-  while ((swapped === receipt || Math.abs(swapped - receipt) < 180) && guard++ < 20) {
-    const i = 1 + Math.floor(Math.random() * (recStr.length - 2));
-    const arr = recStr.split(''); const t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
-    swapped = parseInt(arr.join(''), 10);
+  let receipt = rnd(12000, 28000, 10) + rnd(1, 8, 1) * 10 + rnd(1, 9, 1); // e.g. 18,453
+  // Transposition must be a REAL adjacent-digit swap (diff divisible by
+  // 9). v98: never fake it with receipt+180 and still call it a digit
+  // transposition — pick an adjacent swap with |diff| >= 180, adjusting
+  // the receipt digits deterministically when none qualifies.
+  const adjacentSwap = (n) => {
+    const str = String(n); let best = null;
+    for (let i = 1; i < str.length - 1; i++) {
+      const arr = str.split(''); const t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
+      const v = parseInt(arr.join(''), 10);
+      if (Math.abs(v - n) >= 180 && (!best || Math.abs(v - n) > Math.abs(best - n))) best = v;
+    }
+    return best;
+  };
+  let swapped = adjacentSwap(receipt);
+  if (swapped === null) {
+    const arr = String(receipt).split('');
+    arr[1] = String((Number(arr[2]) + 5) % 10); // force a wide adjacent gap
+    receipt = parseInt(arr.join(''), 10);
+    swapped = adjacentSwap(receipt);
   }
-  if (Math.abs(swapped - receipt) < 180) swapped = receipt + 180;
   const transpDiff = swapped - receipt;                    // books overstated if positive
   let outstanding = rnd(4000, 9000, 250);                // cheque in books, not yet in statement
   let deposit = rnd(6000, 14000, 250);                   // deposit in books, not yet in statement
@@ -12235,7 +12317,8 @@ function linkClaimForWeakness(topic, claims) {
   return list.find(c => words.some(w => String(c).includes(w))) || null;
 }
 function buildManagerReport(result) {
-  if (!result) return '';
+  result = normalizeReportContainers(result);
+  if (!result) return 'تقرير مدير — محاسبك\nلا سجل صالح لهذا التقرير (بيانات تالفة أو مفقودة)، فلا درجة ولا قرار منه.';
   const claims = hgStrList(result.claims);
   const lines = [];
   lines.push('تقرير مدير — محاسبك');
@@ -12263,15 +12346,15 @@ function buildManagerReport(result) {
     ledger.forEach(e => lines.push('- «' + e.claim + '»: ' + CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + ' سؤال تحقق، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '') + ' — ' + e.reason + (e.source ? ' | الدليل الحرفي من السيرة: «' + e.source + '»' : '')));
   }
   if (result.incompleteReasons && result.incompleteReasons.length) lines.push('قياس ناقص — لا حكم قبول/رفض من هذه الجلسة: ' + hgJoin(result.incompleteReasons) + '.');
-  lines.push('عمق السلاسل: ' + (result.depth === null || result.depth === undefined ? 'غير محسوم (مهلة في سلسلة أو أدلة غير كافية)' : pctText(result.depth)) + ' • الاتساق الداخلي: ' + pctText(result.consistency) + (result.subCounts ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + ' • الأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '') + ' • انتهى الوقت دون إجابة في ' + (result.timeouts || 0) + ' سؤالاً (غير محسوم: لا خطأ ولا ضعف، واستُبعد من الدرجة).');
+  lines.push('عمق السلاسل: ' + (result.depth === null || result.depth === undefined ? 'غير محسوم (مهلة في سلسلة أو أدلة غير كافية)' : pctText(result.depth)) + ' • الاتساق الداخلي: ' + pctText(result.consistency) + (result.subCounts && result.subCounts.consistency ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + ' • الأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts && result.subCounts.practical ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '') + ' • انتهى الوقت دون إجابة في ' + (result.timeouts || 0) + ' سؤالاً (غير محسوم: لا خطأ ولا ضعف، واستُبعد من الدرجة).');
   lines.push('');
   lines.push('نقاط القوة المقاسة:');
   const strengths = [];
   if (result.depth >= 75) strengths.push('عمق السلاسل المحسوم وصل لمستوى متقدم في هذه الجلسة (' + pctText(result.depth) + ') — دليل أولي يحتاج تحققاً عملياً.');
-  if (result.consistency >= 75 && result.subCounts) strengths.push('أسئلة الاتساق/الفرضيات: أصاب ' + result.subCounts.consistency.correct + ' من ' + result.subCounts.consistency.total + ' — عدد صغير، دعم أولي فقط.');
-  if (result.practical >= 75 && result.subCounts) strengths.push('الأسئلة العملية الرقمية: أصاب ' + result.subCounts.practical.correct + ' من ' + result.subCounts.practical.total + ' — عدد صغير، دعم أولي فقط.');
+  if (result.consistency >= 75 && result.subCounts && result.subCounts.consistency) strengths.push('أسئلة الاتساق/الفرضيات: أصاب ' + result.subCounts.consistency.correct + ' من ' + result.subCounts.consistency.total + ' — عدد صغير، دعم أولي فقط.');
+  if (result.practical >= 75 && result.subCounts && result.subCounts.practical) strengths.push('الأسئلة العملية الرقمية: أصاب ' + result.subCounts.practical.correct + ' من ' + result.subCounts.practical.total + ' — عدد صغير، دعم أولي فقط.');
   if (result.docTask && result.docTask.pct >= 75) strengths.push('مهمة المستندات: أصاب ' + result.docTask.correct + ' من ' + result.docTask.planned + ' فروق تسوية بنكية — دليل أولي يحتاج تحققاً.');
-  Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct >= 75) strengths.push('ادعاء سيرة له دعم أولي من سؤالين يحتاج تحققاً: «' + k + '» (' + result.aiByClaim[k].correct + '/' + result.aiByClaim[k].total + ').'); });
+  Object.keys(reportSafeObj(result.aiByClaim)).forEach(k => { const ac = reportSafeObj(result.aiByClaim[k]); if (ac.total >= 2 && result.aiByClaim[k].pct >= 75) strengths.push('ادعاء سيرة له دعم أولي من سؤالين يحتاج تحققاً: «' + k + '» (' + result.aiByClaim[k].correct + '/' + result.aiByClaim[k].total + ').'); });
   (strengths.length ? strengths : ['لا نقاط قوة بارزة في هذا القياس وحده.']).forEach(s => lines.push('- ' + s));
   lines.push('');
   lines.push('نقاط الضعف وارتباطها بادعاءات السيرة:');
@@ -12360,8 +12443,12 @@ async function polishManagerReport(template, opts) {
 // Approved mockup 2026-12-13: navy/purple header + logo, decisive decision bar,
 // three score cards, evidence vs risks, verified claims, manager decision,
 // confidential footer. Print/share only; candidate never sees this report.
+// v98 corrupt-data guards for every report builder: stored records can
+// be legacy/tampered, so builders normalize instead of crashing, and
+// every interpolated field is HTML-escaped (incl. single quotes).
 function candidateReportHtml(result) {
-  const esc = t => String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  result = normalizeReportContainers(result) || {};
+  const esc = t => String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const pct = v => (v === null || v === undefined || isNaN(v)) ? null : Math.max(0, Math.min(100, Math.round(v)));
   const expScore = result.exited ? null : pct(result.experienceScore !== undefined ? result.experienceScore : result.overall);
   const fit = result.exited ? null : pct(result.fitScore !== null && result.fitScore !== undefined ? result.fitScore : (result.companyFit ? result.companyFit.fit : null));
@@ -12374,28 +12461,28 @@ function candidateReportHtml(result) {
   const card = (title, value, sub, color) => '<div class="score"><div class="score-t">' + esc(title) + '</div><div class="score-v" style="color:' + color + '">' + pctText(value) + '</div>' + bar(value, color) + '<div class="score-s">' + esc(sub) + '</div></div>';
   const evidence = [];
   if (!result.exited && result.depth >= 75) evidence.push('عمق السلاسل المحسوم وصل لمستوى متقدم (' + pctText(result.depth) + ') — دليل أولي يحتاج تحققاً.');
-  if (!result.exited && result.consistency >= 75 && result.subCounts) evidence.push('أسئلة الاتساق/الفرضيات: أصاب ' + result.subCounts.consistency.correct + ' من ' + result.subCounts.consistency.total + ' — عدد صغير، دعم أولي فقط.');
-  if (!result.exited && result.practical >= 75 && result.subCounts) evidence.push('الأسئلة العملية الرقمية: أصاب ' + result.subCounts.practical.correct + ' من ' + result.subCounts.practical.total + ' — عدد صغير، دعم أولي فقط.');
+  if (!result.exited && result.consistency >= 75 && result.subCounts && result.subCounts.consistency) evidence.push('أسئلة الاتساق/الفرضيات: أصاب ' + result.subCounts.consistency.correct + ' من ' + result.subCounts.consistency.total + ' — عدد صغير، دعم أولي فقط.');
+  if (!result.exited && result.practical >= 75 && result.subCounts && result.subCounts.practical) evidence.push('الأسئلة العملية الرقمية: أصاب ' + result.subCounts.practical.correct + ' من ' + result.subCounts.practical.total + ' — عدد صغير، دعم أولي فقط.');
   if (!result.exited && result.docTask && result.docTask.pct >= 75) evidence.push('مهمة المستندات: أصاب ' + result.docTask.correct + ' من ' + (result.docTask.planned || result.docTask.total) + ' فروق تسوية بنكية — دليل أولي يحتاج تحققاً.');
-  if (!result.exited) Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && result.aiByClaim[k].pct >= 75) evidence.push('ادعاء سيرة له دعم أولي من سؤالين يحتاج تحققاً: «' + k + '» (' + result.aiByClaim[k].correct + '/' + result.aiByClaim[k].total + ').'); });
+  if (!result.exited) Object.keys(reportSafeObj(result.aiByClaim)).forEach(k => { const ac = reportSafeObj(result.aiByClaim[k]); if (ac.total >= 2 && result.aiByClaim[k].pct >= 75) evidence.push('ادعاء سيرة له دعم أولي من سؤالين يحتاج تحققاً: «' + k + '» (' + ac.correct + '/' + ac.total + ').'); });
   const risks = [];
   if (!result.exited) {
-    (result.flags || []).forEach(f => risks.push(String(f).trim()));
-    (result.verifyDetailed && result.verifyDetailed.length ? result.verifyDetailed : (result.verify || []).map(v => ({ topic: v, wrong: null, total: null }))).forEach(v => risks.push('سؤال يستحق السؤال عنه في المقابلة: ' + v.topic + (v.total ? ' (أخطأ ' + v.wrong + ' من ' + v.total + ' في الموضوع)' : '')));
-    Object.keys(result.aiByClaim || {}).forEach(k => { if (result.aiByClaim[k].total >= 2 && isFinitePct(result.aiByClaim[k].pct) && result.aiByClaim[k].pct < 50) risks.push('ادعاء سيرة بلا دعم كافٍ بعد يحتاج سؤالاً مباشراً: «' + k + '» (أصاب ' + result.aiByClaim[k].correct + ' من ' + result.aiByClaim[k].total + ').'); });
-    if (result.docTask) result.docTask.evidence.filter(e => !e.correct && !e.timedOut).forEach(e => risks.push('مهمة المستندات: لم يُصب في «' + e.evidence + '».'));
+    reportSafeArr(result.flags).forEach(f => { if (f !== null && f !== undefined) risks.push(String(f).trim()); });
+    (reportSafeArr(result.verifyDetailed).length ? reportSafeArr(result.verifyDetailed) : reportSafeArr(result.verify).map(v => ({ topic: v, wrong: null, total: null }))).forEach(v0 => { const v = reportSafeObj(v0); risks.push('سؤال يستحق السؤال عنه في المقابلة: ' + (v.topic || '') + (v.total ? ' (أخطأ ' + v.wrong + ' من ' + v.total + ' في الموضوع)' : '')); });
+    Object.keys(reportSafeObj(result.aiByClaim)).forEach(k => { const ac = reportSafeObj(result.aiByClaim[k]); if (ac.total >= 2 && isFinitePct(result.aiByClaim[k].pct) && result.aiByClaim[k].pct < 50) risks.push('ادعاء سيرة بلا دعم كافٍ بعد يحتاج سؤالاً مباشراً: «' + k + '» (أصاب ' + result.aiByClaim[k].correct + ' من ' + result.aiByClaim[k].total + ').'); });
+    if (result.docTask) reportSafeArr(reportSafeObj(result.docTask).evidence).filter(e0 => { const e = reportSafeObj(e0); return !e.correct && !e.timedOut; }).forEach(e0 => risks.push('مهمة المستندات: لم يُصب في «' + (reportSafeObj(e0).evidence || '') + '».'));
     if (result.docTask && result.docTask.timeouts) risks.push('مهمة المستندات: ' + result.docTask.timeouts + ' فرقاً غير محسوم (انتهى الوقت) — لا خطأ ولا ضعف.');
   } else risks.push('محاولة منتهية بالخروج — لا درجات جزئية تُعرض ولا حكم منها.');
   if (result.timeouts) risks.push('انتهى الوقت دون إجابة في ' + result.timeouts + ' سؤالاً — غير محسوم، استُبعد من الدرجة والفجوات والقرار؛ لا يُحسب خطأ ولا ضعفاً.');
   const list = (items, empty) => '<ul>' + (items.length ? items : [empty]).map(x => '<li>' + esc(hgMaskNegativeText(result, x)) + '</li>').join('') + '</ul>'; // v93-fix7: free-text evidence/risk/verify masked during open appeal
-  const ledger = result.exited ? [] : (result.claimEvidence && result.claimEvidence.length) ? result.claimEvidence
+  const ledger = result.exited ? [] : reportSafeArr(result.claimEvidence).length ? reportSafeArr(result.claimEvidence).map(reportSafeObj)
     : buildClaimEvidence(hgStrList(result.claims), result.answers || [], { sources: (result.profile && result.profile.claimSources) || {}, unmeasured: (result.profile && result.profile.claimPlan && result.profile.claimPlan.unmeasured) || [], docTask: result.docTask, gapSteps: result.decision === 'insufficient' ? null : result.gapSteps, gapLabel: result.gapLabel, measured: !!result.measured });
   const claims = ledger.length ? ledger.map(e => {
     const state = CLAIM_STATUS_LABEL[e.status] + (e.total ? ' (' + e.correct + '/' + e.total + '، ' + pctText(e.pct) + ')' : '') + (e.docPct !== null && e.docPct !== undefined ? ' + مهمة مستندات ' + pctText(e.docPct) : '');
     return '<tr><td>' + esc(hgMaskNegativeText(result, e.claim)) + (e.source ? '<br><small>الدليل الحرفي: «' + esc(hgMaskNegativeText(result, e.source)) + '»</small>' : '') + '</td><td><b>' + esc(state) + '</b><br><small>' + esc(hgMaskNegativeText(result, e.reason)) + '</small></td></tr>';
   }).join('') : '<tr><td colspan="2">لا ادعاءات سيرة مسجلة في هذه الجلسة — غير مقاسة، ولا حكم من ادعاءات غير مسجلة.</td></tr>';
   const ref = hgFingerprintText(result.fingerprint) || (typeof result.id === 'string' && result.id ? result.id : '—'); // v93-fix6: no 'undefined' ref
-  const company = result.profile && result.profile.company ? (result.profile.company.name || 'بدون اسم') : '—';
+  const company = reportSafeObj(reportSafeObj(result.profile).company).name || '—';
   const training = result.exited ? 'لا قرار من محاولة منتهية بالخروج: إعادة التقييم باعتماد مسؤول التوظيف فقط.' : result.decision === 'insufficient' || !isFinitePct(result.overall)
     ? 'لا قرار من هذه الجلسة: الأدلة المحسومة غير كافية. أعد القياس بجلسة كاملة باعتماد مسؤول التوظيف قبل أي حكم.'
     : result.decision === 'conditional'
@@ -12436,31 +12523,38 @@ function candidateReportHtml(result) {
 // expo-print file + native share sheet on native. Candidate/employee never
 // shares their own report — callers gate on manager authority first.
 const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
-const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:14px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:16px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:16px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:16px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}.info{background:#f5f3ff;border:2px solid #c4b5fd}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#1e1b4b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top}.note{background:#fef3c7;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:8px}.toolbar{position:sticky;top:0;background:#1e1b4b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#1e1b4b;cursor:pointer}.toolbar button.primary{background:#16a34a;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
 function reportShellHtml(o) {
+  o = reportSafeObj(o);
   const date = o.date || new Date().toISOString().slice(0, 10);
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escReportHtml(o.title) + '</title><style>' + REPORT_PDF_CSS + '</style></head><body><div class="page">'
     + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 10 حالات فقط</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + escReportHtml(o.who) + '</b><br><span>' + escReportHtml(o.meta || '') + '</span></div><span>' + escReportHtml(o.metaSide || '') + '</span></div>'
-    + '<div class="decision" style="background:' + (o.decisionColor || '#6d28d9') + '"><div><small>القرار أولاً — توصية تشخيصية، والقرار للمدير</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
+    + '<div class="decision" style="background:' + reportSafeColor(o.decisionColor) + '"><div><small>القرار أولاً — توصية تشخيصية، والقرار للمدير</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
     + (o.decisionNum ? '<div style="text-align:center"><div class="num">' + escReportHtml(o.decisionNum) + '</div><small>' + escReportHtml(o.decisionNumLabel || '') + '</small></div>' : '') + '</div>'
     + (o.bodyHtml || '')
     + '<div class="note">' + escReportHtml(REPORT_CALIBRATION_NOTE) + (o.noteExtra ? ' ' + escReportHtml(o.noteExtra) : '') + '</div>'
     + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على المرشح أو الموظف صاحب التقرير.</span></footer>'
     + '</div></body></html>';
 }
-const reportListHtml = (items, empty) => '<ul>' + ((items && items.length) ? items : [empty]).map(x => '<li>' + escReportHtml(x) + '</li>').join('') + '</ul>';
-const reportScoreCard = (title, pct, sub, color) => '<div class="score"><div class="score-t">' + escReportHtml(title) + '</div><div class="score-v" style="color:' + color + (typeof pct === 'string' ? ';font-size:20px;line-height:1.6' : '') + '">' + (typeof pct === 'string' ? escReportHtml(pct) : isFinitePct(pct) ? pctText(pct) : 'غير مقاس') + '</div>' + (typeof pct === 'string' ? '' : '<div class="track"><div class="fill" style="width:' + barWidth(pct) + '%;background:' + color + '"></div></div>') + '<div class="score-s">' + escReportHtml(sub) + '</div></div>';
+const reportListHtml = (items, empty) => '<ul>' + (reportSafeArr(items).length ? reportSafeArr(items) : [empty]).map(x => '<li>' + escReportHtml(x) + '</li>').join('') + '</ul>';
+const reportScoreCard = (title, pct, sub, color0) => { const color = reportSafeColor(color0); return '<div class="score"><div class="score-t">' + escReportHtml(title) + '</div><div class="score-v" style="color:' + color + (typeof pct === 'string' ? ';font-size:20px;line-height:1.6' : '') + '">' + (typeof pct === 'string' ? escReportHtml(pct) : isFinitePct(pct) ? pctText(pct) : 'غير مقاس') + '</div>' + (typeof pct === 'string' ? '' : '<div class="track"><div class="fill" style="width:' + barWidth(pct) + '%;background:' + color + '"></div></div>') + '<div class="score-s">' + escReportHtml(sub) + '</div></div>' };
 function employeeReportHtml(result, rep) {
+  result = reportSafeObj(result); rep = reportSafeObj(rep);
+  rep = { ...rep, mastery: { axes: [], ...reportSafeObj(rep.mastery) }, transferability: reportSafeObj(rep.transferability),
+    strengths: reportSafeArr(rep.strengths).map(reportSafeObj), weaknesses: reportSafeArr(rep.weaknesses).map(reportSafeObj),
+    verificationAreas: reportSafeArr(rep.verificationAreas).map(reportSafeObj), supervision: reportSafeArr(rep.supervision).map(reportSafeObj),
+    plan: { d30: [], d60: [], d90: [], gates: [], ...reportSafeObj(rep.plan) },
+    managerDecision: reportSafeObj(rep.managerDecision), decisionFirst: reportSafeObj(rep.decisionFirst) };
   const exitedHtml = !!(result && result.exited); // legacy exited: no 0%, no partial axis, even from a stale rep
   const overallHtml = exitedHtml ? null : rep.mastery.overall;
-  const axes = (rep.mastery.axes || []).map(a => exitedHtml ? { ...a, pct: null } : a);
-  const finding = (f) => f.axisName + ' (' + (!exitedHtml && isFinitePct(f.pct) ? pctText(f.pct) : 'غير مقاس — ليس صفراً') + ') — ' + f.evidenceLine + (f.evidence && f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '');
+  const axes = reportSafeArr(rep.mastery.axes).map(a0 => { const a = { state: {}, ...reportSafeObj(a0) }; return exitedHtml ? { ...a, pct: null } : a; });
+  const finding = (f0) => { const f = reportSafeObj(f0); const ev = reportSafeArr(f.evidence).map(reportSafeObj); return (f.axisName || '') + ' (' + (!exitedHtml && isFinitePct(f.pct) ? pctText(f.pct) : 'غير مقاس — ليس صفراً') + ') — ' + (f.evidenceLine || '') + (ev.length ? ' | ' + ev.map(e => (e.skill || '') + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : ''); };
   const axisRows = axes.map(a => {
-    const denom = a.total ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة' : (a.evidence && a.evidence.length ? a.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : 'لا تفاصيل إجابات محفوظة');
+    const denom = a.total ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة' : (reportSafeArr(a.evidence).length ? reportSafeArr(a.evidence).map(e0 => { const e = reportSafeObj(e0); return (e.skill || '') + ' ' + e.correct + '/' + e.total; }).join('، ') : 'لا تفاصيل إجابات محفوظة');
     const why = isFinitePct(a.pct) ? denom + ' — الرقم مؤشر قدرة تشخيصي لا نسبة صواب' : 'غير مقاس — ليس صفراً: أدلة محسومة غير كافية في هذا المحور، فلا حكم عليه';
-    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(a.state.label) + '</td><td>' + escReportHtml(why) + '</td></tr>';
+    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(reportSafeObj(a.state).label || '') + '</td><td>' + escReportHtml(why) + '</td></tr>';
   }).join('');
   const planCol = (title, lines) => '<div class="box info"><h2>' + escReportHtml(title) + '</h2>' + reportListHtml(lines, 'لا خطوة من هذا القياس') + '</div>';
   const body = '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(rep.humanPlan || hgEmployeePlan(result, READY_AXES), 'employee').slice(1), '') + '</div>'
@@ -12486,23 +12580,24 @@ function employeeReportHtml(result, rep) {
   });
 }
 function teamReportHtml(heat, axesDef, englishRequired) {
+  heat = { axisAverages: {}, axisCounts: {}, axisDistributions: {}, coverage: [], gapGroups: [], rows: [], measuredCount: 0, rosterCount: 0, ...reportSafeObj(heat) };
   const avg = heat.overallAverage;
-  const axisRows = axesDef.filter(a => a.key !== 'english' || englishRequired).map(a => {
-    const v = heat.axisAverages[a.key]; const n = heat.axisCounts[a.key] || 0;
-    const cov = (heat.coverage || []).find(c => c.axis.key === a.key);
+  const axisRows = reportSafeArr(axesDef).map(reportSafeObj).filter(a => a.key !== 'english' || englishRequired).map(a => {
+    const v = reportSafeObj(heat.axisAverages)[a.key]; const n = reportSafeObj(heat.axisCounts)[a.key] || 0;
+    const cov = reportSafeArr(heat.coverage).map(reportSafeObj).find(c => reportSafeObj(c.axis).key === a.key);
     const covText = !cov || cov.level === 'unmeasured' ? 'غير مقاس — لا حكم على التغطية' : cov.level === 'none' ? 'لا تغطية قوية مقاسة (مقاس ' + cov.measuredAxis + ' من قائمة ' + cov.rosterCount + ')' : cov.level === 'single' ? 'تغطية بشخص واحد فقط (' + cov.strongNames[0] + ') — مقاس ' + cov.measuredAxis + ' من قائمة ' + cov.rosterCount : cov.level === 'fragile' ? 'تغطية هشة بشخصين أقوياء — مقاس ' + cov.measuredAxis + ' من قائمة ' + cov.rosterCount : cov.level === 'partial' ? 'تغطية جزئية: ' + cov.strongCount + ' أقوياء من مقاس ' + cov.measuredAxis + ' من قائمة ' + cov.rosterCount + '، و' + cov.unmeasuredCount + ' غير مقاس — لا تُسمى آمنة' : 'تغطية آمنة: ' + cov.strongCount + ' أقوياء وكل القائمة مقاسة في المحور (' + cov.rosterCount + ')';
-    const dist = heat.axisDistributions && heat.axisDistributions[a.key];
-    const why = isFinitePct(v) ? 'متوسط آخر قياس مقاس لكل موظف (مقاس ' + n + ' من قائمة ' + heat.rosterCount + (dist ? '؛ أدنى ' + dist.min + '، وسيط ' + dist.median + '، تحت 60: ' + dist.below60 : '') + ')' : 'غير مقاس — ليس صفراً: لا قياس مكتمل في هذا المحور بعد';
+    const dist = reportSafeObj(reportSafeObj(heat.axisDistributions)[a.key]); const hasDist = dist.min !== undefined;
+    const why = isFinitePct(v) ? 'متوسط آخر قياس مقاس لكل موظف (مقاس ' + n + ' من قائمة ' + heat.rosterCount + (hasDist ? '؛ أدنى ' + dist.min + '، وسيط ' + dist.median + '، تحت 60: ' + dist.below60 : '') + ')' : 'غير مقاس — ليس صفراً: لا قياس مكتمل في هذا المحور بعد';
     return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(v) ? pctText(v) : 'غير مقاس') + '</b></td><td>' + escReportHtml(why) + '</td><td>' + escReportHtml(covText) + '</td></tr>';
   }).join('');
-  const gaps = (heat.gapGroups || []).map(g => g.axis.name + ': فجوة عند ' + g.employees.length + ' موظفاً تحت 60% (' + g.employees.join('، ') + ') — ابدأ التطوير من هنا');
-  const peopleRows = (heat.rows || []).map(r => '<tr><td><b>' + escReportHtml(r.emp.name) + '</b></td><td>' + (r.status.last && isFinitePct(r.status.last.overall) ? pctText(r.status.last.overall) : 'غير مقاس — ليس صفراً') + '</td><td>' + escReportHtml(r.status.label || r.status.key || '') + '</td></tr>').join('');
+  const gaps = reportSafeArr(heat.gapGroups).map(g0 => { const g = reportSafeObj(g0); return (reportSafeObj(g.axis).name || '') + ': فجوة عند ' + reportSafeArr(g.employees).length + ' موظفاً تحت 60% (' + reportSafeArr(g.employees).join('، ') + ') — ابدأ التطوير من هنا'; });
+  const peopleRows = reportSafeArr(heat.rows).map(r0 => { const r = reportSafeObj(r0); const st = reportSafeObj(r.status); const last = reportSafeObj(st.last); return '<tr><td><b>' + escReportHtml(reportSafeObj(r.emp).name || '') + '</b></td><td>' + (st.last && isFinitePct(last.overall) ? pctText(last.overall) : 'غير مقاس — ليس صفراً') + '</td><td>' + escReportHtml(st.label || st.key || '') + '</td></tr>'; }).join('');
   const hgBalance = hgTeamBalance(heat, axesDef, englishRequired);
   const body = '<div class="box info"><h2>ميزان الشغل والإشراف — عبء وتغطية قبل المتوسط</h2>' + reportListHtml(hgBalance.lines.concat([hgBalance.nextStep]), '') + '</div>'
     + '<div class="scores">'
     + reportScoreCard('متوسط مؤشر الفريق التشخيصي', avg, 'مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ' موظفين، والمتوسط من ' + (heat.overallAverageCount !== undefined ? heat.overallAverageCount : heat.measuredCount) + (englishRequired ? ' بنفس أساس الإنجليزية' : ' بنفس أساس القياس') + ' — غير المقاس لا يدخل المتوسط وليس صفراً' + (heat.oldestMeasuredDate ? '؛ القياسات من ' + heat.oldestMeasuredDate + ' إلى ' + heat.newestMeasuredDate : ''), '#0f766e')
-    + reportScoreCard('أضعف محور مقاس', heat.weakestAxis ? heat.axisAverages[heat.weakestAxis.key] : null, heat.weakestAxis ? heat.weakestAxis.name + ' (مقاس ' + (heat.axisCounts[heat.weakestAxis.key] || 0) + ' في المحور)' : 'لا محور مقاس بعد — لا حكم', '#dc2626')
-    + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + heat.worstCoverage.axis.name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#b45309')
+    + reportScoreCard('أضعف محور مقاس', heat.weakestAxis ? reportSafeObj(heat.axisAverages)[reportSafeObj(heat.weakestAxis).key] : null, heat.weakestAxis ? reportSafeObj(heat.weakestAxis).name + ' (مقاس ' + (reportSafeObj(heat.axisCounts)[reportSafeObj(heat.weakestAxis).key] || 0) + ' في المحور)' : 'لا محور مقاس بعد — لا حكم', '#dc2626')
+    + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + reportSafeObj(reportSafeObj(heat.worstCoverage).axis).name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#b45309')
     + '</div>'
     + '<h2 class="sec">المحاور بالمقامات والتغطية</h2><table><tr><th>المحور</th><th>المتوسط</th><th>الأساس</th><th>التغطية</th></tr>' + axisRows + '</table>'
     + '<div class="cols"><div class="box risk"><h2>فجوات مشتركة</h2>' + reportListHtml(gaps, 'لا فجوة مشتركة واضحة تحت 60% في آخر قياس.') + '</div>'
@@ -12513,16 +12608,17 @@ function teamReportHtml(heat, axesDef, englishRequired) {
     meta: 'موظفون حاليون فقط — منفصل عن المرشحين • مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount,
     metaSide: heat.measuredCount ? 'عبء وتغطية أولاً — المتوسط بعد الميزان' : 'لم يُقَس الفريق بعد',
     decision: heat.measuredCount ? 'ميزان الشغل والإشراف أولاً — عبء وتغطية قبل أي متوسط (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')' : 'لسه ما اتقاستش كفاءة الفريق بنفس الأساس — لا قرار',
-    decisionSub: hgBalance.nextStep + (heat.weakestAxis ? ' أضعف محور مقاس: ' + heat.weakestAxis.name : ''),
+    decisionSub: hgBalance.nextStep + (heat.weakestAxis ? ' أضعف محور مقاس: ' + reportSafeObj(heat.weakestAxis).name : ''),
     decisionColor: heat.measuredCount ? '#0f766e' : '#b45309',
     bodyHtml: body,
   });
 }
 function orReportHtml(best, lines, sourceLabel) {
+  best = reportSafeObj(best); lines = reportSafeObj(lines);
   const feasible = best && (best.status === 'optimal' || best.status === 'timeout_best_found');
-  const assignRows = feasible ? best.assignments.map(a => '<tr><td><b>' + escReportHtml(a.employee) + '</b></td><td>يعمل في قسم ' + escReportHtml(a.dept) + '</td><td>' + escReportHtml(a.score) + '</td><td>' + escReportHtml(a.supervision) + (a.supHours ? ' (' + a.supHours + ' ساعة)' : '') + '</td></tr>').join('') : '';
-  const backupRows = feasible ? best.backups.map(b => '<tr><td>' + escReportHtml(b.dept) + '</td><td>أقرب قسم آخر له بديل: ' + escReportHtml(b.employee) + '</td><td>' + escReportHtml(b.score) + '</td></tr>').join('') : '';
-  const outputRows = best && best.outputs ? best.outputs.map(x => '<tr><td><b>' + escReportHtml(x.employee) + '</b></td><td>' + escReportHtml(x.label) + '</td><td>' + escReportHtml(x.reason) + '</td></tr>').join('') : '';
+  const assignRows = feasible ? reportSafeArr(best.assignments).map(reportSafeObj).map(a => '<tr><td><b>' + escReportHtml(a.employee) + '</b></td><td>يعمل في قسم ' + escReportHtml(a.dept) + '</td><td>' + escReportHtml(a.score) + '</td><td>' + escReportHtml(a.supervision) + (a.supHours ? ' (' + a.supHours + ' ساعة)' : '') + '</td></tr>').join('') : '';
+  const backupRows = feasible ? reportSafeArr(best.backups).map(reportSafeObj).map(b => '<tr><td>' + escReportHtml(b.dept) + '</td><td>أقرب قسم آخر له بديل: ' + escReportHtml(b.employee) + '</td><td>' + escReportHtml(b.score) + '</td></tr>').join('') : '';
+  const outputRows = reportSafeArr(best.outputs).length ? reportSafeArr(best.outputs).map(reportSafeObj).map(x => '<tr><td><b>' + escReportHtml(x.employee) + '</b></td><td>' + escReportHtml(x.label) + '</td><td>' + escReportHtml(x.reason) + '</td></tr>').join('') : '';
   const body = '<div class="box info"><h2>ضمانات القرار — إشراف وعبء وممنوع وخطوة جاية</h2>' + reportListHtml(['الإشراف: ' + lines.supervision, 'ممنوع: ' + lines.forbidden, feasible ? 'الخطوة الجاية: قرار مدير موقّع بعد فتح الأدلة؛ غياب المشرف يوقف الإسناد المشروط حتى يغطيه بديل مسمى مؤهل، وعبء المراجعة لا يتراكم على الأقوياء بلا سقف.' : 'الخطوة الجاية: عالج سبب التوقف (إشراف حقيقي/بديل/عبء/قياس ناقص) ثم أعد التقييم — لا تخفيف صامت للقيود.'], '') + '</div>'
     + '<div class="box info"><h2>مصدر الدرجات وحدوده</h2>' + reportListHtml([sourceLabel || 'سيناريو معلن — راجع مصدر الدرجات قبل أي قرار حقيقي', lines.weights || ''].filter(Boolean), '') + '</div>'
     + (feasible ? '<h2 class="sec">القسم الأنسب له الآن لكل موظف</h2><table><tr><th>الموظف</th><th>القسم المناسب</th><th>الدرجة</th><th>الإشراف</th></tr>' + assignRows + '</table>'
@@ -12542,6 +12638,14 @@ function orReportHtml(best, lines, sourceLabel) {
 // Manager-only PDF share: native = real PDF file via expo-print + share
 // sheet; web phone = designed page with حفظ PDF (print) + مشاركة buttons
 // (Web Share), popup-blocked fallback downloads the report file.
+// v98: a corrupt record must never crash report generation — builders
+// run inside try/catch and fall back to an honest plain summary page.
+function safeReportHtml(build, title) {
+  try { const html = build(); if (typeof html === 'string' && html) return html; throw new Error('empty-report'); }
+  catch (e) {
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + escReportHtml(title || 'تقرير محاسبك') + '</title></head><body style="font-family:Tahoma,Arial,sans-serif;padding:24px;line-height:1.8"><h1>' + escReportHtml(title || 'تقرير محاسبك') + '</h1><p>تعذر تجهيز التقرير المصمم من هذا السجل (بيانات تالفة أو ناقصة)، فلا درجة ولا قرار منه. راجع السجل الأصلي داخل البرنامج أو أعد القياس بجلسة كاملة.</p></body></html>';
+  }
+}
 async function shareReportPdf(html, title, fallbackText) {
   try {
     if (Platform.OS !== 'web') {
@@ -12595,7 +12699,7 @@ function makeExitedReadyResult(o){
   const answers=o.answers||[];
   const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,pct:null,correct:0,total:0,timeouts:0};});
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString()};
-  return {track:'employee',humanCharterAck:hgSanitizeCharter(o.humanCharterAck, { purpose: 'team', who: 'employee' }),id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
+  return {track:'employee',firstMeasurement:o.firstMeasurement===true,humanCharterAck:hgSanitizeCharter(o.humanCharterAck, { purpose: 'team', who: 'employee' }),id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
     confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد مسؤول التوظيف فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null,incidentReports:o.incidentReports||[],reviewPhase:hgPhaseInitial('employee',exitInfo.at,{id:'',employeeName:o.employeeName||'',completedAt:exitInfo.at})};
 }
@@ -12929,6 +13033,22 @@ function AppInner() {
   const scrollPos = useRef({});
   const screenRef = useRef('welcome');
   const scrollLock = useRef(0);
+  // v98 focus-loss root fix: inner components (ExpDrop, TextField, cards
+  // holding TextInputs) were redefined on every AppInner render, so React
+  // remounted them and typing lost focus after each character. stableComp
+  // keeps ONE component identity per name for the life of AppInner while
+  // always invoking the LATEST closure (no stale state/handlers).
+  const stableImplsRef = useRef({});
+  const stableCompsRef = useRef({});
+  const stableComp = (name, impl) => {
+    stableImplsRef.current[name] = impl;
+    if (!stableCompsRef.current[name]) {
+      const Stable = (props) => stableImplsRef.current[name](props);
+      Stable.displayName = name;
+      stableCompsRef.current[name] = Stable;
+    }
+    return stableCompsRef.current[name];
+  };
   const jumpTo = (y) => { const go = () => { if (scrollRef.current) scrollRef.current.scrollTo({ y, animated: false }); }; go(); requestAnimationFrame(go); setTimeout(go, 50); setTimeout(go, 150); };
   // List/home screens restore their saved scroll position on return.
   // Every detail/content screen opens at the top (y=0).
@@ -12985,6 +13105,7 @@ function AppInner() {
   const [aiFileMsg, setAiFileMsg] = useState('');
   const [aiFileBusy, setAiFileBusy] = useState(false);
   const aiCvFileRef = useRef(null);
+  const aiCvDetectTimerRef = useRef(null); // v98 debounce CV extraction while typing
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const guestMode = false; const setGuestMode = () => {}; // guest closed
@@ -13208,6 +13329,22 @@ function AppInner() {
   // Stamp match -> keep. Legacy unstamped -> keep only if stored local user
   // is the same account (or developer entry); otherwise wipe before any
   // load/sync/export. Returns true when data may be used by uid.
+  const exportLocalBackupBeforeWipe = async () => {
+    try {
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaPendingEmailCode', 'mohasabaPendingJoin'];
+      const pairs = await AsyncStorage.multiGet(USER_DATA_KEYS.filter(k => !skip.includes(k)));
+      const data = { app: 'Mohasabak', kind: 'local-backup-before-owner-wipe', exportedAt: new Date().toISOString(), localData: {} };
+      pairs.forEach(([k, v]) => { try { data.localData[k] = scrubExportValue(JSON.parse(v)); } catch (e) { data.localData[k] = '[قيمة غير JSON لم تُصدَّر]'; } });
+      const text = JSON.stringify(data, null, 2);
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([text], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'mohasabak-local-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } else { const shared = await Share.share({ title: 'نسخة محلية قبل المسح — محاسبك', message: text }); if (shared && shared.action === Share.dismissedAction) return false; }
+      return true;
+    } catch (e) { return false; }
+  };
+  const ownerWipeConfirmedRef = useRef('');
   const ensureDataOwner = async (uid, localUser) => {
     if (!uid) return false;
     try {
@@ -13215,6 +13352,27 @@ function AppInner() {
       if (stamp === uid) return true;
       const legacySame = !stamp && (uid === 'developer-ahmed' || (localUser && (localUser.id === uid || (localUser.email && uid && String(localUser.email).toLowerCase() === String(uid).toLowerCase()))));
       if (legacySame) { await AsyncStorage.setItem(DATA_OWNER_KEY, uid); return true; }
+      // v98: never silently wipe team/company data for a different
+      // owner, and never destroy anything under an invite/handover.
+      // Block entry; the person present may export a local backup and
+      // explicitly confirm the wipe, or cancel and sign in as the owner.
+      const sensitiveKeys = ['mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaExpVerify', 'mohasabaReadiness', 'mohasabaCompanyProfile', 'mohasabaCalibration'];
+      const pairs = await AsyncStorage.multiGet(sensitiveKeys.concat(['mohasabaPendingInvite', 'mohasabaHandoverLock', 'mohasabaActiveTest']));
+      const hasSensitive = pairs.slice(0, sensitiveKeys.length).some(([k, v]) => { if (!v || v === '[]' || v === '{}' || v === 'null') return false; try { const d = JSON.parse(v); if (Array.isArray(d)) return d.length > 0; if (d && typeof d === 'object') return Object.keys(d).some(key => { const val = d[key]; return Array.isArray(val) ? val.length > 0 : !!(val && val !== false); }); return !!d; } catch (e) { return true; } }); // v98 QA: any real content in a sensitive key blocks silent wipe, not only name/onboarded/activities
+      const underInvite = pairs.slice(sensitiveKeys.length).some(([, v]) => !!v) || !!handoverRef.current;
+      if ((hasSensitive || underInvite) && ownerWipeConfirmedRef.current !== uid) {
+        Alert.alert('بيانات شركة على الجهاز ده', underInvite
+          ? 'فيه دعوة/تسليم أو اختبار قائم على الجهاز، فمش هنمسح أي بيانات ولا هنبدّل الحساب دلوقتي. كمّل أو ألغِ الدعوة من المشرف الأول، وبعدين سجّل دخولك.'
+          : 'على الجهاز بيانات فريق/شركة تخص حساباً آخر. الدخول بحساب مختلف من غير مسحها هيخلط البيانات، ومسحها نهائي. اختر: إلغاء والدخول بحساب صاحب البيانات، أو تصدير نسخة محلية ثم تأكيد المسح بنفسك.', [
+          { text: 'إلغاء — ما تمسحش حاجة', style: 'cancel' },
+          ...(underInvite ? [] : [
+            { text: 'تصدير نسخة ثم تأكيد المسح', onPress: async () => { const exported = await exportLocalBackupBeforeWipe(); if (!exported) { Alert.alert('التصدير ما تمش', 'ما قدرناش نصدّر النسخة المحلية، فما اتسجلش أي تأكيد مسح والبيانات زي ما هي. جرّب التصدير تاني، أو اختر تأكيد المسح من غير تصدير بنفسك لو ده قرارك.'); return; } ownerWipeConfirmedRef.current = uid; Alert.alert('اتصدّرت النسخة', 'دلوقتي سجّل دخولك تاني بنفس الحساب، وهيتمسح بيانات الحساب السابق بعد تأكيدك ده بس.'); } },
+            { text: 'تأكيد المسح من غير تصدير', style: 'destructive', onPress: () => { ownerWipeConfirmedRef.current = uid; Alert.alert('اتسجل تأكيدك', 'سجّل دخولك تاني بنفس الحساب لإتمام المسح اللي أكدته بنفسك.'); } },
+          ]),
+        ]);
+        return false;
+      }
+      ownerWipeConfirmedRef.current = '';
       await AsyncStorage.multiRemove(USER_DATA_KEYS.concat([SYNC_META_KEY]));
       setDone({}); setFavs({}); setMistakes([]); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
       setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null); setTeamRoster([]); setTeamResults([]); setOrDecision(null); setOrSource('dummy');
@@ -13234,7 +13392,7 @@ function AppInner() {
     setEngSaved(v.mohasabaEnglishProgress && v.mohasabaEnglishProgress.qs ? v.mohasabaEnglishProgress : null);
     setEngLast(v.mohasabaEnglishLevel || null);
     setExpHistory(normalizeMeasuredList(arr(v.mohasabaExpVerify))); setReadyHistory(normalizeMeasuredList(arr(v.mohasabaReadiness))); setIntHistory(normalizeMeasuredList(arr(v.mohasabaInterviewReadiness)));
-    setTeamRoster(arr(v.mohasabaTeamRoster).filter(e => e && e.id && e.name && e.inviteCode));
+    { const rosterRaw = arr(v.mohasabaTeamRoster).filter(e => e && e.id && e.name && e.inviteCode); const rosterLoaded = rosterRaw.map(ensureInviteExpiry); setTeamRoster(rosterLoaded); if (rosterLoaded.some((e, i) => e.inviteExpiresAt !== (rosterRaw[i] || {}).inviteExpiresAt)) AsyncStorage.setItem('mohasabaTeamRoster', JSON.stringify(rosterLoaded)).catch(() => {}); } // v98 QA: persist derived legacy invite expiry so it cannot drift/refresh on every load
     setTeamResults(normalizeMeasuredList(arr(v.mohasabaTeamResults).filter(r => r && r.resultId)));
     setOrDecision(v.mohasabaOrDecision && typeof v.mohasabaOrDecision === 'object' && v.mohasabaOrDecision.choice ? v.mohasabaOrDecision : null);
     setCalibRegister(arr(v.mohasabaCalibration).filter(r => r && r.code));
@@ -13259,7 +13417,7 @@ function AppInner() {
         if (devToken) stripDevTokenFromUrl();
         if (devOk) {
           const devUser = { id: 'developer-ahmed', name: 'أحمد — نسخة المطوّر', email: 'ahmedelshawaaf@gmail.com', phone: '', emailVerified: true, phoneVerified: false, developer: true };
-          await ensureDataOwner('developer-ahmed', null);
+          if (!(await ensureDataOwner('developer-ahmed', null))) { setAuthReady(true); setTab('login'); return; }
           await AsyncStorage.multiSet([['user', JSON.stringify(devUser)]]); await AsyncStorage.removeItem(DEV_ACCESS_KEY);
           try {
             const cv = await AsyncStorage.getItem('mohasabaCompanyProfile');
@@ -13306,7 +13464,7 @@ function AppInner() {
           }
           if (su && (su.email || su.phone)) {
             const u = userFromSupabase(su, local);
-            await ensureDataOwner(u.id, local); await loadAccountState();
+            if (!(await ensureDataOwner(u.id, local))) { setAuthReady(true); setTab('login'); return; } await loadAccountState();
             await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
             setUser(u); setTab('home');
           } else if (!authInvalid && local && local.id && session.refresh_token) {
@@ -13353,14 +13511,14 @@ function AppInner() {
       if (handover && handover.kind) { handoverRef.current = handover; setHandoverLock(handover); setCandidateCvMode(true); setManagerUnlocked(false); setSearchOpen(false); if (handover.kind === 'preview') setTab('aiCandidate'); }
       if (active && active.kind === 'exp') {
         const restoredCandidateMode = active.candidateMode !== false; // missing flag = candidate, fail-closed
-        const result = makeExitedExpResult({ candidateMode: restoredCandidateMode, candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, total: active.total || 30, englishRequired: !!active.englishRequired, reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        const result = makeExitedExpResult({ candidateMode: restoredCandidateMode, candidateName: active.candidateName, role: active.role, profile: active.profile, answers: active.answers || [], idx: active.idx || 0, total: active.total || 30, englishRequired: !!active.englishRequired, incidentReports: Array.isArray(active.incidentReports) ? active.incidentReports : [], reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         expHist = expHist.concat([result]).slice(-50);
         AsyncStorage.setItem('mohasabaExpVerify', JSON.stringify(expHist));
         setCandidateCvMode(restoredCandidateMode); candidateModeRef.current = restoredCandidateMode; setManagerUnlocked(false); if (restoredCandidateMode && active.handover !== false && !handoverRef.current) lockHandover('candidate', { done: true }); else if (handoverRef.current) updateHandover({ done: true }); // v82 lock first: refresh shows thank-you/lock, never the exit result or navigation until PIN
         setExpTest({ candidateMode: restoredCandidateMode, candidateName: result.candidateName, role: result.role, profile: result.profile, qs: [], idx: active.idx || 0, answers: result.answers, picked: null, timeLeft: 0, done: true, result });
         setTab('expVerify');
       } else if (active && active.kind === 'ready') {
-        const result = makeExitedReadyResult({ employeeName: active.employeeName, employeeId: active.employeeId, inviteCode: active.inviteCode, employeeCode: active.employeeCode, employeeRole: active.employeeRole, branch: active.branch, answers: active.answers || [], idx: active.idx || 0, englishRequired: !!active.englishRequired, englishRequirementNote: active.englishRequirementNote || '', reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
+        const result = makeExitedReadyResult({ humanCharterAck: active.humanCharterAck || null, firstMeasurement: active.firstMeasurement === true, employeeName: active.employeeName, employeeId: active.employeeId, inviteCode: active.inviteCode, employeeCode: active.employeeCode, employeeRole: active.employeeRole, branch: active.branch, answers: active.answers || [], idx: active.idx || 0, total: active.total || 30, englishRequired: !!active.englishRequired, englishRequirementNote: active.englishRequirementNote || '', incidentReports: Array.isArray(active.incidentReports) ? active.incidentReports : [], reason: 'أُغلق التطبيق/الصفحة أو حُدّثت قبل الانتهاء' });
         readyHist = readyHist.concat([result]).slice(-100);
         AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(readyHist));
         setReadyTest({ idx: active.idx || 0, order: [], levels: {}, answers: result.weak ? (active.answers || []) : [], picked: null, current: null, done: true, result });
@@ -13383,7 +13541,7 @@ function AppInner() {
     }).catch(() => {});
     AsyncStorage.getItem('mohasabaExpenses').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setExpenses(d.filter(e => e && typeof e.amount === 'number' && e.date)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaCalibration').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setCalibRegister(d.filter(r => r && r.code)); } catch (e) {} } });
-    AsyncStorage.getItem('mohasabaTeamRoster').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamRoster(d.filter(e => e && e.id && e.name && e.inviteCode)); } catch (e) {} } });
+    AsyncStorage.getItem('mohasabaTeamRoster').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamRoster(d.filter(e => e && e.id && e.name && e.inviteCode).map(ensureInviteExpiry)); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaTeamResults').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setTeamResults(normalizeMeasuredList(d.filter(r => r && r.resultId))); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaOrDecision').then(v => { if (v) { try { const d = JSON.parse(v); if (d && d.choice) setOrDecision(d); } catch (e) {} } });
     AsyncStorage.getItem('mohasabaMistakes').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setMistakes(d.filter(m => m && m.id && m.q)); } catch (e) {} } });
@@ -13454,11 +13612,12 @@ function AppInner() {
   const savePendingEmailCode = async (patch) => { try { const prevRaw = await RawAsyncStorage.getItem(PENDING_EMAIL_CODE_KEY); const prev = prevRaw ? JSON.parse(prevRaw) : {}; await RawAsyncStorage.setItem(PENDING_EMAIL_CODE_KEY, JSON.stringify({ ...prev, ...patch })); } catch (e) {} };
   const clearPendingEmailCode = async () => { try { await RawAsyncStorage.removeItem(PENDING_EMAIL_CODE_KEY); } catch (e) {} };
   const sendEmailCode = async (isResend) => {
+    if (otpBusy) return false; // v98 QA: re-entry guard in the function itself, not only disabled buttons
     const email = loginEmail.trim().toLowerCase();
     if (authMode === 'register' && loginName.trim().length < 2) { setOtpMsg('اكتب اسمك الأول، وبعدين هنبعت كود التفعيل على إيميلك.'); return false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setOtpMsg('راجع الإيميل: لازم يكون مكتوب صح، زي name@email.com'); return false; }
     const waitSec = Math.ceil((otpSentAt + 60000 - Date.now()) / 1000);
-    if (isResend && waitSec > 0) { setOtpMsg('استنى ' + waitSec + ' ثانية قبل طلب كود جديد. الكود اللي وصلك لسه شغال.'); return false; }
+    if (otpSentAt && waitSec > 0) { setOtpMsg('استنى ' + waitSec + ' ثانية قبل طلب كود جديد — تغيير الإيميل ما بيلغيش مهلة الإرسال. الكود اللي وصلك لسه شغال.'); return false; } // v98 cooldown is per-device, not per-email-field
     setOtpBusy(true); setOtpMsg('');
     try {
       await sendSupabaseOtp('email', email, { name: loginName.trim(), createUser: authMode === 'register' });
@@ -13478,6 +13637,7 @@ function AppInner() {
     } finally { setOtpBusy(false); }
   };
   const verifyEmailCode = async (codeOverride) => {
+    if (otpBusy) return; // v98 QA: double-tap/auto-submit cannot double-verify
     const email = loginEmail.trim().toLowerCase();
     const code = String(codeOverride || otpCode || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '').slice(0, 6);
     if (code.length !== 6) { setOtpMsg('الكود ناقص: اكتب الستة أرقام كاملة زي ما وصلتك في الإيميل.'); return; }
@@ -13499,7 +13659,7 @@ function AppInner() {
       u.email = email; u.emailVerified = true;
       let prevLocal = null; try { const pv = await AsyncStorage.getItem('user'); prevLocal = pv ? JSON.parse(pv) : null; } catch (e) {}
       const ownerOk = await ensureDataOwner(u.id, prevLocal);
-      if (!ownerOk) throw new Error('data-owner-clear-failed');
+      if (!ownerOk) { const e = new Error('data-owner-blocked'); e.code = 'data-owner-blocked'; throw e; }
       await purgeLegacyGuestData();
       await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
       await clearPendingEmailCode();
@@ -13510,6 +13670,14 @@ function AppInner() {
       if (inviteHashBlocked()) { try { const sv = await AsyncStorage.getItem('user'); const stored = sv ? JSON.parse(sv) : null; if (stored && stored.id === u.id) await AsyncStorage.multiRemove([SUPABASE_SESSION_KEY, 'user']); } catch (e2) {} setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e2) {} setOtpMsg('الجهاز اتقفل أثناء إكمال تسجيل الدخول، فما اتطبقش الدخول على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل سجّل دخولك من جديد.'); return; }
       setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setOtpAttempts(0); setOtpMsg(''); setTab('home');
     } catch (e) {
+      // v98: only a server rejection of the code itself burns an
+      // attempt. Network/abort/5xx/rate-limit/owner-block errors keep
+      // the attempts intact so a flaky connection cannot lock the user.
+      const codeRejected = e && [400, 401, 403, 422].includes(e.status) && e.code !== 'data-owner-blocked';
+      if (!codeRejected) {
+        setOtpMsg(e && e.code === 'data-owner-blocked' ? 'الدخول متوقف لحماية بيانات الشركة على الجهاز — راجع التنبيه اللي ظهر واختر إلغاء أو تصدير/تأكيد بنفسك. محاولات الكود ما اتحسبتش.' : 'ما قدرناش نتحقق من الكود دلوقتي بسبب النت أو الخادم — محاولتك ما اتحسبتش. اتأكد من النت ودوس تأكيد تاني بنفس الكود.');
+        return;
+      }
       const nextAttempts = otpAttempts + 1; setOtpAttempts(nextAttempts); savePendingEmailCode({ attempts: nextAttempts });
       setOtpMsg(nextAttempts >= 5 ? 'الكود ما اتقبلش 5 مرات. اطلب كوداً جديداً واستخدم أحدث كود بس.' : 'الكود غلط أو انتهت صلاحيته أو فيه كود أحدث منه. راجع أحدث إيميل، أو اطلب كوداً جديداً. فاضل ' + (5 - nextAttempts) + ' محاولات على الكود ده.');
     } finally { setOtpBusy(false); }
@@ -13529,7 +13697,7 @@ function AppInner() {
       else if (key === 'mohasabaCompanyProfile' && value) setCompanyProfile(prev => ({ ...prev, ...value, activities: companyActivities(value) }));
       else if (key === 'mohasabaExpenses' && Array.isArray(value)) setExpenses(value);
       else if (key === 'mohasabaCalibration' && Array.isArray(value)) setCalibRegister(value.filter(r => r && r.code));
-      else if (key === 'mohasabaTeamRoster' && Array.isArray(value)) setTeamRoster(value.filter(e => e && e.id && e.name && e.inviteCode));
+      else if (key === 'mohasabaTeamRoster' && Array.isArray(value)) setTeamRoster(value.filter(e => e && e.id && e.name && e.inviteCode).map(ensureInviteExpiry));
       else if (key === 'mohasabaTeamResults' && Array.isArray(value)) setTeamResults(normalizeMeasuredList(value.filter(r => r && r.resultId)));
       else if (key === 'mohasabaMistakes' && Array.isArray(value)) setMistakes(value.filter(m => m && m.id && m.q));
     } catch (e) {}
@@ -13557,10 +13725,12 @@ function AppInner() {
         if (!(key in server)) continue;
         const serverStr = JSON.stringify(server[key]);
         const localStr = local[key];
-        const unchangedSinceSync = localStr != null && meta[key] && meta[key].hash === hashStr(localStr);
+        let localCleanHash = null; try { localCleanHash = localStr != null ? hashStr(JSON.stringify(sanitizeSyncedValue(key, JSON.parse(localStr)))) : null; } catch (e) {}
+        const unchangedSinceSync = localStr != null && meta[key] && (meta[key].hash === hashStr(localStr) || meta[key].hash === localCleanHash);
         if (localStr == null || (unchangedSinceSync && hashStr(serverStr) !== meta[key].hash)) {
           const clean = sanitizeSyncedValue(key, server[key]); const cleanStr = JSON.stringify(clean);
           await AsyncStorage.setItem(key, cleanStr); local[key] = cleanStr; applySyncedKey(key, clean);
+          meta[key] = { hash: hashStr(cleanStr), at: new Date().toISOString() }; // pulled = already synced, never echo-pushed
         }
       }
       const now = new Date().toISOString();
@@ -13568,8 +13738,12 @@ function AppInner() {
       for (const key of SYNC_KEYS) {
         if (local[key] == null) continue;
         let value; try { value = sanitizeSyncedValue(key, JSON.parse(local[key])); } catch (e) { continue; }
+        // v98 changed-only push: skip keys whose sanitized content is
+        // unchanged since last sync and already present on the server.
+        const cleanHash = hashStr(JSON.stringify(value));
+        if ((key in server) && meta[key] && meta[key].hash === cleanHash) continue;
         upserts.push({ user_id: user.id, key, value, updated_at: now });
-        meta[key] = { hash: hashStr(local[key]), at: now };
+        meta[key] = { hash: cleanHash, at: now };
       }
       if (upserts.length) await supabaseRest('user_data', { method: 'POST', query: { onConflict: ['user_id', 'key'] }, prefer: 'resolution=merge-duplicates,return=minimal', body: upserts });
       meta._lastSync = now;
@@ -13610,7 +13784,7 @@ function AppInner() {
       const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
       if (!user || stamp !== user.id) { setDataMsg('التصدير متوقف: بيانات الجهاز ليست مختومة لحسابك الحالي. أعد تسجيل الدخول أولاً.'); return; }
       const keys = USER_DATA_KEYS.concat(['user']);
-      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaExpVerify', 'mohasabaTeamResults', 'mohasabaTeamRoster', 'mohasabaOrDecision', 'mohasabaReadiness', 'mohasabaCalibration', 'mohasabaCompanyProfile', 'mohasabaSmartCompany']; // candidate/employee/team/calibration/company records are company records, never in a personal export
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode', 'mohasabaExpVerify', 'mohasabaTeamResults', 'mohasabaTeamRoster', 'mohasabaOrDecision', 'mohasabaReadiness', 'mohasabaCalibration', 'mohasabaCompanyProfile', 'mohasabaSmartCompany']; // candidate/employee/team/calibration/company records are company records, never in a personal export
       const pairs = await AsyncStorage.multiGet(keys.filter(k => !skip.includes(k) && !EXPORT_SECRET_KEY.test(k)));
       const scrubSecrets = scrubExportValue;
       const data = { app: 'Mohasabak', exportedAt: new Date().toISOString(), account: user ? { name: user.name, email: user.email, phone: user.phone } : null, localData: {} };
@@ -13649,7 +13823,7 @@ function AppInner() {
             }
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
-        try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin'])); } catch (e) {}
+        try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode'])); clearHandover(); setPendingInvite(null); setPendingJoin(null); setCandidateCvMode(false); } catch (e) {}
         setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
         setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
@@ -13979,36 +14153,59 @@ function AppInner() {
 
 
   // ---- مرشح الذكاء الاصطناعي: إدراج ملف السيرة (PDF/DOCX/TXT) واستخراج نصه على الجهاز ----
+  // v98 CDN loader: hard 15s timeout + retryable message. No SRI hash
+  // is invented here — hashes must be verified against the exact CDN
+  // bytes before pinning (see v98 report); CSP in docs/index.html
+  // restricts script origins to self + jsDelivr meanwhile.
   const loadCdnScript = (src) => new Promise((resolve, reject) => {
     const sc = document.createElement('script');
-    sc.src = src; sc.onload = resolve; sc.onerror = () => reject(new Error('تعذر تحميل أداة قراءة الملف، اتأكد من النت وحاول تاني'));
+    let settled = false;
+    const fail = () => { if (settled) return; settled = true; try { sc.remove(); } catch (e) {} reject(new Error('تعذر تحميل أداة قراءة الملف من الشبكة (مهلة أو انقطاع) — اتأكد من النت ودوس اختيار الملف تاني للمحاولة من جديد، أو الصق النص يدوياً.')); };
+    const timer = setTimeout(fail, 15000);
+    sc.src = src;
+    sc.onload = () => { if (settled) return; settled = true; clearTimeout(timer); resolve(); };
+    sc.onerror = () => { clearTimeout(timer); fail(); };
     document.head.appendChild(sc);
   });
+  const CV_TEXT_MAX = 60000; const PDF_PAGES_MAX = 30; const DOCX_UNCOMPRESSED_MAX = 20 * 1024 * 1024;
   const extractPdfText = async (file) => {
     if (!window.pdfjsLib) await loadCdnScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
     const data = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
-    const pages = [];
+    if (!pdf.numPages || pdf.numPages > PDF_PAGES_MAX) throw new Error('pdf-pages-over-limit');
+    const pages = []; let totalChars = 0;
     for (let p = 1; p <= pdf.numPages; p++) {
       setAiFileMsg('بنقرأ صفحة ' + p + ' من ' + pdf.numPages + '…');
       const page = await pdf.getPage(p);
       const tc = await page.getTextContent();
-      pages.push(pdfItemsToText(tc.items));
+      const pageText = pdfItemsToText(tc.items);
+      totalChars += pageText.length;
+      if (totalChars > CV_TEXT_MAX) throw new Error('pdf-text-over-limit');
+      pages.push(pageText);
     }
-    return { text: pages.join('\n\n').trim(), info: pdf.numPages + ' صفحة' };
+    return { text: pages.join('\n\n').trim().slice(0, CV_TEXT_MAX), info: pdf.numPages + ' صفحة' };
   };
   const extractDocxText = async (file) => {
     if (!window.JSZip) await loadCdnScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
     const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+    // v98 zip-bomb guard: bound entry count + total uncompressed size
+    // BEFORE inflating document.xml.
+    const entries = Object.values(zip.files || {});
+    if (entries.length > 200) throw new Error('docx-too-many-entries');
+    let uncompressed = 0;
+    for (const entry of entries) { const sz = entry && entry._data && entry._data.uncompressedSize; if (typeof sz === 'number') uncompressed += sz; if (uncompressed > DOCX_UNCOMPRESSED_MAX) throw new Error('docx-uncompressed-over-limit'); }
     const docFile = zip.file('word/document.xml');
     if (!docFile) throw new Error('الملف مش DOCX سليم');
     const xml = await docFile.async('string');
+    if (xml.length > DOCX_UNCOMPRESSED_MAX) throw new Error('docx-uncompressed-over-limit');
     const dom = new window.DOMParser().parseFromString(xml, 'text/xml');
     const paras = Array.from(dom.getElementsByTagName('w:p')).map(p =>
       Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('')
     ).filter(s => s.trim());
-    return { text: paras.join('\n').trim(), info: paras.length + ' فقرة' };
+    const docxText = paras.join('\n').trim();
+    if (docxText.length > CV_TEXT_MAX) throw new Error('docx-text-over-limit');
+    return { text: docxText, info: paras.length + ' فقرة' };
   };
   // Any CV change (typed/pasted >=80 or a new file) wipes the previous
   // candidate entirely first: focus, consent, claims, identity and profile
@@ -14045,7 +14242,7 @@ function AppInner() {
     setAiFileMsg('بنقرأ «' + name + '» على جهازك…');
     try {
       let result;
-      if (ext === 'txt') result = { text: (await file.text()).trim(), info: 'ملف نصي' };
+      if (ext === 'txt') { const rawTxt = await file.text(); if (rawTxt.length > CV_TEXT_MAX) throw new Error('txt-over-limit'); result = { text: rawTxt.trim(), info: 'ملف نصي' }; }
       else if (ext === 'pdf') result = await extractPdfText(file);
       else result = await extractDocxText(file);
       if (!result.text || result.text.length < 40) {
@@ -14057,7 +14254,8 @@ function AppInner() {
       applyDetectedCv(cleanText);
       setAiFileMsg('✓ اتقرأ «' + name + '» (' + result.info + '، ' + cleanText.length + ' حرف) واتظبط النص العربي. راجعه تحت وعدّله لو محتاج، وبعدين حلّل السيرة.');
     } catch (e) {
-      setAiFileMsg(' ما قدرناش نقرأ «' + name + '» — جرّب صيغة تانية أو الصق النص يدوياً.');
+      const m = String((e && e.message) || '');
+      setAiFileMsg(m.includes('over-limit') || m.includes('too-many') ? ' الملف أكبر من حد القراءة الآمن (PDF حتى ' + PDF_PAGES_MAX + ' صفحة، ونص السيرة حتى ' + CV_TEXT_MAX + ' حرف) — اختر نسخة مختصرة أو الصق النص يدوياً.' : m.includes('أداة قراءة الملف') ? ' ' + m : ' ما قدرناش نقرأ «' + name + '» — جرّب صيغة تانية أو الصق النص يدوياً.');
     } finally { setAiFileBusy(false); }
   };
   const pickAiCvFile = () => {
@@ -14124,13 +14322,17 @@ function AppInner() {
   const buildScanHtml = async () => {
     const maxDim = scanQuality === 'high' ? 2480 : scanQuality === 'medium' ? 1754 : 1240;
     const pages = [];
+    const escScan = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     for (const im of scanImages) {
-      const uri = await downscaleDataUrl(im.uri, maxDim);
-      const rot = im.rotation || 0;
+      const rawUri = await downscaleDataUrl(im.uri, maxDim);
+      const uri = /^(data:image\/|blob:|https?:\/\/)/.test(String(rawUri || '')) ? String(rawUri) : '';
+      if (!uri) continue;
+      const rot = [0, 90, 180, 270].includes(im.rotation) ? im.rotation : 0;
       const sideways = rot === 90 || rot === 270;
-      pages.push('<div class="page"><img src="' + uri + '" style="filter:' + scanFilterCss(im.filter) + ';transform:rotate(' + rot + 'deg);' + (sideways ? 'max-width:100vh;max-height:100vw;' : 'max-width:100%;max-height:100%;') + '"/></div>');
+      pages.push('<div class="page"><img src="' + escScan(uri) + '" style="filter:' + scanFilterCss(im.filter) + ';transform:rotate(' + rot + 'deg);' + (sideways ? 'max-width:100vh;max-height:100vw;' : 'max-width:100%;max-height:100%;') + '"/></div>');
     }
-    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + String(scanName).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title><style>@page{size:' + scanPageSize + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;overflow:hidden;background:#fff}.page:last-child{page-break-after:auto}img{object-fit:contain}</style></head><body>' + pages.join('') + '</body></html>';
+    const pageSize = ['A4', 'A5', 'Letter'].includes(scanPageSize) ? scanPageSize : 'A4';
+    return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + escScan(scanName) + '</title><style>@page{size:' + pageSize + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;overflow:hidden;background:#fff}.page:last-child{page-break-after:auto}img{object-fit:contain}</style></head><body>' + pages.join('') + '</body></html>';
   };
   const exportScanPdf = async () => {
     if (!scanImages.length) { Alert.alert('مفيش صفحات', 'صور أو اختر صورة الأول'); return; }
@@ -14155,15 +14357,20 @@ function AppInner() {
     if (Platform.OS !== 'web') { Alert.alert('OCR على الويب', 'استخراج النص شغال في نسخة الويب حالياً'); return; }
     setScanBusy('بنقرأ النص OCR… ممكن ياخد وقت');
     try {
-      if (!window.Tesseract) await new Promise((resolve, reject) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = resolve; sc.onerror = reject; document.head.appendChild(sc); });
+      if (!window.Tesseract) await loadCdnScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
       const texts = [];
       for (let i = 0; i < scanImages.length; i++) {
         setScanBusy('بنقرأ صفحة ' + (i + 1) + ' من ' + scanImages.length + '…');
-        const { data } = await window.Tesseract.recognize(scanImages[i].uri, 'ara+eng');
+        // v98 QA/CSP: langPath is explicit in OUR code (tesseract.js
+        // 5.1.1 language-data host), so docs CSP connect-src can allow
+        // exactly https://tessdata.projectnaptha.com — no guessed
+        // library default, no wildcard. Worker/core stay on jsDelivr,
+        // already allowed in script-src/worker-src/connect-src.
+        const { data } = await window.Tesseract.recognize(scanImages[i].uri, 'ara+eng', { langPath: 'https://tessdata.projectnaptha.com/4.0.0' });
         texts.push('--- صفحة ' + (i + 1) + ' ---\n' + (data.text || '').trim());
       }
       setScanOcr(texts.join('\n\n'));
-    } catch (e) { Alert.alert('OCR ما اشتغلش', 'اتأكد من النت وحاول تاني.'); }
+    } catch (e) { Alert.alert('OCR ما اشتغلش', String((e && e.message) || '').includes('أداة قراءة الملف') ? e.message : 'اتأكد من النت وحاول تاني.'); }
     setScanBusy('');
   };
   const copyScanOcr = async () => {
@@ -14215,11 +14422,11 @@ function AppInner() {
     const lines = monthEntries.map(e => e.date + ' | ' + (e.type === 'income' ? 'دخل' : e.category) + ' | ' + (e.note || '-') + ' | ' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount));
     const summary = 'تقرير مصاريفي — شهر ' + expMonth + '\nإجمالي الدخل: ' + fmtMoney(totalIncome) + '\nإجمالي المصاريف: ' + fmtMoney(totalExpenses) + '\nالمتبقي: ' + fmtMoney(remaining) + '\n\nأكبر البنود:\n' + catTotals.map(c => c.name + ': ' + fmtMoney(c.total) + ' (' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%)').join('\n') + '\n\nنصايح التوفير:\n' + savingTips.join('\n') + '\n\nالحركات:\n' + lines.join('\n');
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       const rows = monthEntries.map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.type === 'income' ? 'دخل' : e.category) + '</td><td>' + esc(e.note || '-') + '</td><td style="color:' + (e.type === 'income' ? '#16a34a' : '#dc2626') + '">' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount) + '</td></tr>').join('');
       const cats = catTotals.map(c => '<tr><td>' + esc(c.name) + '</td><td>' + fmtMoney(c.total) + '</td><td>' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%</td></tr>').join('');
-      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مصاريفي ' + expMonth + '</title><style>body{font-family:sans-serif;padding:24px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#ede9fe}.sum{display:flex;gap:16px}.box{flex:1;background:#f5f3ff;border-radius:12px;padding:16px;text-align:center}.box b{font-size:22px}</style></head><body>'
-        + '<h1> تقرير مصاريفي — شهر ' + expMonth + '</h1>'
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مصاريفي ' + esc(expMonth) + '</title><style>body{font-family:sans-serif;padding:24px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#ede9fe}.sum{display:flex;gap:16px}.box{flex:1;background:#f5f3ff;border-radius:12px;padding:16px;text-align:center}.box b{font-size:22px}</style></head><body>'
+        + '<h1> تقرير مصاريفي — شهر ' + esc(expMonth) + '</h1>'
         + '<div class="sum"><div class="box">إجمالي الدخل<br><b style="color:#16a34a">' + fmtMoney(totalIncome) + '</b></div><div class="box">إجمالي المصاريف<br><b style="color:#dc2626">' + fmtMoney(totalExpenses) + '</b></div><div class="box">المتبقي<br><b>' + fmtMoney(remaining) + '</b></div></div>'
         + '<h2>المصاريف حسب البند</h2><table><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr>' + cats + '</table>'
         + '<h2>نصايح التوفير</h2><ul>' + savingTips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
@@ -14271,10 +14478,10 @@ function AppInner() {
     const code = teamForm.code.trim();
     const dup = teamRoster.find(e => normalizePersonName(e.name) === normalizePersonName(name) || (code && e.code && e.code === code));
     if (dup) { setTeamMsg('الموظف ده موجود أصلاً في القائمة (' + dup.name + ') — دعوته جاهزة تحت، ما تكرروش.'); return; }
-    const emp = { id: 'emp-' + Date.now() + '-' + Math.floor(Math.random() * 100000), name, code, role: teamForm.role.trim() || 'محاسب مالي', branch: teamForm.branch.trim(), inviteCode: makeInviteCode(teamRoster), createdAt: new Date().toISOString(), invitedAt: null, inviteOpenedAt: null, startedAt: null, completedAt: null, followUpDueAt: null, lastResultId: null };
+    const emp = { id: 'emp-' + Date.now() + '-' + Math.floor(Math.random() * 100000), name, code, role: teamForm.role.trim() || 'محاسب مالي', branch: teamForm.branch.trim(), inviteCode: makeInviteCode(teamRoster), createdAt: new Date().toISOString(), inviteExpiresAt: new Date(Date.now() + LOCAL_INVITE_DAYS * 86400000).toISOString(), inviteUsedAt: null, invitedAt: null, inviteOpenedAt: null, startedAt: null, completedAt: null, followUpDueAt: null, lastResultId: null };
     saveTeamRoster(teamRoster.concat([emp]));
     setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' });
-    setTeamMsg('اتضاف ' + name + ' وكود دعوته ' + emp.inviteCode + ' — انسخ الرابط أو شاركه معاه، والقياس في المكتب فقط.');
+    setTeamMsg('اتضاف ' + name + ' ودعوته جاهزة (تنتهي خلال ' + LOCAL_INVITE_DAYS + ' أيام وتُستهلك بعد قياس مقاس واحد) — انسخ الرابط أو شاركه معاه، والقياس في المكتب فقط.');
   };
   const removeTeamEmployee = (emp) => {
     Alert.alert('حذف من قائمة الفريق؟', 'هيتشال ' + emp.name + ' ودعوته من القائمة. نتائج قياساته السابقة هتفضل محفوظة في سجل القياسات.', [
@@ -14282,8 +14489,21 @@ function AppInner() {
       { text: 'احذف من القائمة', style: 'destructive', onPress: () => { saveTeamRoster(teamRoster.filter(e => e.id !== emp.id)); setTeamMsg('اتشال ' + emp.name + ' من القائمة.'); } },
     ]);
   };
-  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nتمت دعوتك لقياس كفاءة فردي (' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + '، 45 ثانية للسؤال) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده على جهاز المكتب اللي عليه قائمة الفريق، وهيفتح القياس باسمك مباشرة. الرابط الحالي لا يعمل من جهاز جديد ولا يرسل النتيجة لحساب آخر:\n' + buildInviteLink(emp) + '\nكود الدعوة: ' + emp.inviteCode + '\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
+  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nتمت دعوتك لقياس كفاءة فردي (' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + '، 45 ثانية للسؤال) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده على جهاز المكتب اللي عليه قائمة الفريق، وهيفتح القياس باسمك مباشرة. الرابط الحالي لا يعمل من جهاز جديد ولا يرسل النتيجة لحساب آخر:\n' + buildInviteLink(emp) + '\nالدعوة تنتهي خلال ' + LOCAL_INVITE_DAYS + ' أيام وتُستهلك بعد قياس مقاس واحد.\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
+  const reissueInvite = (emp) => {
+    if (!provenManager()) { setTeamMsg('إعادة إصدار الدعوة للمدير الفعلي فقط.'); return; }
+    const fresh = { inviteCode: makeInviteCode(teamRoster), inviteExpiresAt: new Date(Date.now() + LOCAL_INVITE_DAYS * 86400000).toISOString(), inviteUsedAt: null, invitedAt: null, inviteOpenedAt: null, startedAt: null };
+    patchTeamEmployee(e => e.id === emp.id, fresh);
+    setTeamMsg('اتجددت دعوة ' + emp.name + ' — الرابط القديم ما بقاش شغال، والجديدة تنتهي خلال ' + LOCAL_INVITE_DAYS + ' أيام.');
+  };
+  const inviteUsableOrMsg = (emp) => {
+    const st = localInviteState(emp);
+    if (st === 'active') return true;
+    setTeamMsg(st === 'used' ? 'دعوة ' + emp.name + ' استُهلكت بعد قياس مقاس — جدّد الدعوة لقياس متابعة.' : 'دعوة ' + emp.name + ' انتهت صلاحيتها — جدّد الدعوة الأول.');
+    return false;
+  };
   const copyInvite = async (emp) => {
+    if (!inviteUsableOrMsg(emp)) return;
     patchTeamEmployee(e => e.id === emp.id, { invitedAt: new Date().toISOString() });
     const link = buildInviteLink(emp);
     try {
@@ -14292,10 +14512,15 @@ function AppInner() {
     } catch (e) { Share.share({ title: 'دعوة قياس — ' + emp.name, message: inviteMessage(emp) }); }
   };
   const shareInvite = (emp) => {
+    if (!inviteUsableOrMsg(emp)) return;
     patchTeamEmployee(e => e.id === emp.id, { invitedAt: new Date().toISOString() });
     Share.share({ title: 'دعوة قياس — ' + emp.name, message: inviteMessage(emp) });
   };
   const startInviteHere = (emp) => {
+    if (!inviteUsableOrMsg(emp)) return;
+    // v98: handing the device over locks the open manager session AND
+    // the local role immediately — cancelling later must not reopen it.
+    setManagerUnlocked(false); saveSettings({ role: 'accountant' }); setSearchOpen(false); setDetailsOpen({});
     managerDeviceInviteRef.current = true; pendingInviteSourceRef.current = 'manager';
     // Pilot on the manager's office device: same identity, same lock rules.
     const invite = { inviteCode: emp.inviteCode, employeeId: emp.id, name: emp.name, code: emp.code || '', role: emp.role || '', branch: emp.branch || '', openedAt: new Date().toISOString() };
@@ -14312,6 +14537,7 @@ function AppInner() {
     // the same name afterwards is still name-alone (no roster identity,
     // no own-device evidence).
     const cancelledName = pendingInvite && pendingInvite.name;
+    setManagerUnlocked(false); saveSettings({ role: 'accountant' }); // v98: cancel never reopens a manager session/role
     managerDeviceInviteRef.current = false; pendingInviteSourceRef.current = '';
     setPendingInvite(null); inviteRoutedRef.current = '';
     AsyncStorage.removeItem('mohasabaPendingInvite');
@@ -14355,7 +14581,7 @@ function AppInner() {
     if (serverRole === 'candidate') { Alert.alert('للموظفين الحاليين فقط', 'قياس كفاءة الموظفين غير متاح للمرشحين الجدد — مسارك هو اختبار التوظيف من رابط الشركة، ونتيجته عند مسؤول التوظيف.'); return; }
     const employeeName = readyEmployeeName.trim();
     if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
-    if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { Alert.alert('دعوة غير موجودة في قائمة الفريق', 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب دعوة صحيحة من مسؤول الشركة من قائمة الفريق.'); return; } // v82: no start, no active-test write
+    if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { const empRow = teamRoster.find(e => e && e.id === pendingInvite.employeeId); const st = empRow ? localInviteState(empRow) : 'missing'; Alert.alert(st === 'used' ? 'الدعوة مستهلكة' : st === 'expired' ? 'الدعوة منتهية' : 'دعوة غير موجودة في قائمة الفريق', st === 'used' ? 'الدعوة دي استُهلكت بعد قياس مقاس، فالقياس مش هيبدأ بيها. اطلب دعوة جديدة من مسؤول الشركة.' : st === 'expired' ? 'الدعوة دي انتهت صلاحيتها، فالقياس مش هيبدأ بيها. اطلب دعوة جديدة من مسؤول الشركة.' : 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب دعوة صحيحة من مسؤول الشركة من قائمة الفريق.'); return; } // v82: no start, no active-test write
     const identity = readyIdentity(employeeName);
     const blockedExit = latestByDate(readyHistory, h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.'); return; }
@@ -14377,12 +14603,17 @@ function AppInner() {
       for (let round = 0; round < 6; round++) rShuf(activeAxes).forEach(a => order.push({ axis: a.key, skillIdx: skillOrders[a.key][round], variant: round }));
       testExitLock.current = null;
       const startedAt = Date.now();
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote, humanCharterAck, firstMeasurement }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: !!handoverKind, handover: !!handoverKind, employeeName, ...identity, startedAt, idx: 0, answers: [], total: order.length, englishRequired, englishRequirementNote, humanCharterAck, firstMeasurement, incidentReports: [] }));
       if (identity.employeeId) patchTeamEmployee(e => e.id === identity.employeeId, { startedAt: new Date(startedAt).toISOString(), inviteOpenedAt: new Date(startedAt).toISOString() }); // v85: patch the one employee by id, never id-OR-code (could patch two)
       activeTestRef.current = true; // v84: synchronous, so a join RPC resolving now sees the lock
       setReadyTest({ employeeName, ...identity, startedAt, englishRequired, englishRequirementNote, humanCharterAck, firstMeasurement, candidateMode: !!handoverKind, idx: 0, order, levels, answers: [], picked: null, pickedAt: null, current: genReadyQ(order[0].axis, order[0].skillIdx, 2, 0, []), questionStartedAt: startedAt, deadlineAt: startedAt + STANDARD_QUESTION_SECONDS * 1000, deadlineMono: monoNow() + STANDARD_QUESTION_SECONDS * 1000, timeLeft: STANDARD_QUESTION_SECONDS, done: false, result: null });
       setTab('ready');
     }, handoverKind);
+  };
+  // v98: incident reports + charter ack live in the active-test record
+  // too, so a refresh/exit restore keeps them on the exited result.
+  const persistActiveTestPatch = async (patch) => {
+    try { const v = await AsyncStorage.getItem('mohasabaActiveTest'); const cur = v ? JSON.parse(v) : null; if (cur) await AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ ...cur, ...patch })); } catch (e) {}
   };
   const failReadyExit = (reason) => {
     if (!readyTest || readyTest.done || testExitLock.current) return;
@@ -14423,6 +14654,9 @@ function AppInner() {
       setReadyHistory(hist);
       AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist));
       recordTeamResult(result);
+      // v98: one measured finish consumes the local invite.
+      if (sc.measured && readyTest.employeeId) patchTeamEmployee(e => e.id === readyTest.employeeId && e.inviteCode === readyTest.inviteCode, { inviteUsedAt: new Date().toISOString() });
+      if (sc.measured && pendingInvite) clearPendingInvite();
       AsyncStorage.removeItem('mohasabaActiveTest');
       if (handoverRef.current) updateHandover({ done: true, resultId: result.id });
       setReadyTest({ ...readyTest, answers, levels, done: true, result, picked: null, pickedAt: null, deadlineAt: null, timeLeft: 0 });
@@ -14430,7 +14664,7 @@ function AppInner() {
       const nx = readyTest.order[nextIdx];
       const nextStart = isTimeout ? (readyTest.deadlineAt || now) : now; // wall-clock: absence cascades, never pauses
       const deadlineAt = nextStart + STANDARD_QUESTION_SECONDS * 1000;
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: readyTest.candidateMode !== false, handover: readyTest.candidateMode !== false, employeeName: readyTest.employeeName, employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers, total: readyTest.order.length, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '' }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'ready', candidateMode: readyTest.candidateMode !== false, handover: readyTest.candidateMode !== false, employeeName: readyTest.employeeName, employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', startedAt: readyTest.startedAt || Date.now(), idx: nextIdx, answers, total: readyTest.order.length, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequirementNote || '', humanCharterAck: readyTest.humanCharterAck || null, firstMeasurement: readyTest.firstMeasurement === true, incidentReports: readyTest.incidentReports || [] }));
       setReadyTest({ ...readyTest, idx: nextIdx, answers, levels, picked: null, pickedAt: null, current: genReadyQ(nx.axis, nx.skillIdx, levels[nx.axis], nx.variant, answers.map(x => x.q)), questionStartedAt: nextStart, deadlineAt, deadlineMono: isTimeout && readyTest.deadlineMono ? readyTest.deadlineMono + STANDARD_QUESTION_SECONDS * 1000 : monoNow() + STANDARD_QUESTION_SECONDS * 1000, timeLeft: Math.max(0, Math.ceil((deadlineAt - now) / 1000)) });
     }
   };
@@ -14467,7 +14701,7 @@ function AppInner() {
       + '\nبوابات الخطة:\n' + rep.plan.gates.map(g => '- ' + g).join('\n')
       + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '')
       + '\n' + rep.honesty;
-    shareReportPdf(employeeReportHtml(result, rep), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
+    shareReportPdf(safeReportHtml(() => employeeReportHtml(result, rep), 'تقرير كفاءة موظف'), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
   };
 
 
@@ -14537,18 +14771,22 @@ function AppInner() {
     return () => clearInterval(iv);
   }, [intTest && intTest.idx, intTest && intTest.deadlineAt, intTest && intTest.done, intTest && intTest.feedback, intTest && intTest.picked]);
   const intReport=(result)=>{
-    if(!result)return;
-    const axisLines=INT_AXES.map(a=>a.name+': '+(result.axes[a.key].pct===null?'غير مقاس':pctText(result.axes[a.key].pct))).join('\n');
-    const weakLines=!isFinitePct(result.overall)?'- غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم':result.weak.length?result.weak.map(w=>'- '+w.skill+': '+w.model).join('\n'):'- لا فجوات كفاءة ظاهرة';
-    const plan=!isFinitePct(result.overall)?'غير مقاس — أدلة غير كافية، لا خطة ولا حكم من هذه الجلسة؛ أعد المحاكاة كاملة.':result.sortedKeys.filter(k=>isFinitePct(result.axes[k].pct)).map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+pctText(result.axes[k].pct)+')').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
+    if(!result || typeof result!=='object' || Array.isArray(result)){ Alert.alert('تقرير جاهزية المقابلة','لا سجل صالح لهذا التقرير (بيانات تالفة أو مفقودة)، فلا درجة ولا حكم منه.'); return; }
+    const safeAxes=(result.axes && typeof result.axes==='object' && !Array.isArray(result.axes))?result.axes:{};
+    const axisPct=(k)=>{ const a=safeAxes[k]; return (a && typeof a==='object' && isFinitePct(a.pct))?a.pct:null; };
+    const axisLines=INT_AXES.map(a=>a.name+': '+(axisPct(a.key)===null?'غير مقاس':pctText(axisPct(a.key)))).join('\n');
+    const weakArr=Array.isArray(result.weak)?result.weak.filter(w=>w && typeof w==='object'):[];
+    const weakLines=!isFinitePct(result.overall)?'- غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم':weakArr.length?weakArr.map(w=>'- '+(w.skill||'')+': '+(w.model||'')).join('\n'):'- لا فجوات كفاءة ظاهرة';
+    const sortedArr=Array.isArray(result.sortedKeys)?result.sortedKeys:[];
+    const plan=!isFinitePct(result.overall)?'غير مقاس — أدلة غير كافية، لا خطة ولا حكم من هذه الجلسة؛ أعد المحاكاة كاملة.':sortedArr.filter(k=>axisPct(k)!==null && INT_AXES.find(a=>a.key===k)).map((k,i)=>'الأيام '+(i*3+1)+'–'+(i*3+3)+': '+INT_AXES.find(a=>a.key===k).name+' ('+pctText(axisPct(k))+')').join('\n')+'\nاليومان 13–14: محاكاة كاملة بصوت عالٍ ومراجعة الإجابات النموذجية';
     const prev=isFinitePct(result.overall)?pickLatestByDate(intHistory,h=>h!==result&&isFinitePct(h.overall)&&(h.scoreVersion||1)===(result.scoreVersion||1)&&englishRequiredEffective(h)===englishRequiredEffective(result)&&measuredAxisSetKey(h)===measuredAxisSetKey(result),{time:teamResultTime(result),index:intHistory.indexOf(result)}):null; // v91: delta only on same score version + same documented-English basis + same measured axis set
     const delta=prev?'\nالمقارنة بالقياس السابق: '+pctText(prev.overall)+' ← '+pctText(result.overall):'';
     const summary=' تقرير جاهزية المقابلة — محاسبك\nالتاريخ: '+result.date+'\nالجاهزية: '+pctText(result.overall)+' — '+result.verdict+'\nالإنجليزية: '+(result.englishRequired?'داخل الدرجة بطلب شركة موثق':'خارج الدرجة — غير مقاس، ليس صفراً')+(result.timeouts?'\nانتهى الوقت في '+result.timeouts+' سؤالاً: غير محسوم ولم يدخل الدرجة':'')+'\nطبيعة القياس: تشخيص أولي من محاكاة واحدة، وليس مقياساً كاملاً'+delta+'\n\nمجالات الكفاءة:\n'+axisLines+'\n\nفجوات تحتاج تجهيزاً:\n'+weakLines+'\n\nخطة 14 يوماً:\n'+plan;
     if(Platform.OS==='web'&&typeof window!=='undefined'){
-      const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-      const rows=INT_AXES.map(a=>'<tr><td>'+a.icon+' '+esc(a.name)+'</td><td><b>'+(result.axes[a.key].pct===null?'غير مقاس':pctText(result.axes[a.key].pct))+'</b></td></tr>').join('');
+      const esc=t=>String(t===null||t===undefined?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const rows=INT_AXES.map(a=>'<tr><td>'+esc(a.icon||'')+' '+esc(a.name)+'</td><td><b>'+(axisPct(a.key)===null?'غير مقاس':pctText(axisPct(a.key)))+'</b></td></tr>').join('');
       const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
-       +'<h1> تقرير جاهزية المقابلة — محاسبك</h1><p>'+result.date+' • '+esc(result.verdict)+'</p><div class="big">'+pctText(result.overall)+'</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
+       +'<h1> تقرير جاهزية المقابلة — محاسبك</h1><p>'+esc(result.date||'')+' • '+esc(result.verdict||'')+'</p><div class="big">'+pctText(result.overall)+'</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
        +'<table>'+rows+'</table><h2>فجوات تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
       const w=window.open('','_blank'); if(w){w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);} else Alert.alert('تقرير جاهزية المقابلة',summary);
     } else Share.share({title:'تقرير جاهزية المقابلة',message:summary});
@@ -14641,7 +14879,7 @@ function AppInner() {
     const now = Date.now();
     expAnswerLock.current = null; testExitLock.current = null;
     // Handover is always candidate mode from the first saved moment; never read the not-yet-updated state.
-    AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: true, handover: !!handoverKind, startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [] }));
+    AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: true, handover: !!handoverKind, startedAt: now, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, idx: 0, answers: [], incidentReports: [] }));
     setCandidateCvMode(true);
     activeTestRef.current = true; // v84 synchronous active-test flag
     setExpTest({ candidateMode: true, handover: !!handoverKind, candidateName: (candidateName || aiName || '').trim(), role: expRole, profile: profileWithCompany, qs, idx: 0, answers: [], picked: null, pickedAt: null, timeLeft: qs[0].timeLimit, questionStartedAt: now, deadlineAt: now + qs[0].timeLimit * 1000, deadlineMono: monoNow() + qs[0].timeLimit * 1000, startedAt: now, done: false, result: null });
@@ -14675,7 +14913,12 @@ function AppInner() {
       levelLabel: 'المقارنة بالنطاق المتوقع الذي قفله المدير فقط — لا تصنيف مستوى من هذه النسبة' };
   };
   const saveCalibRegister = (next) => { setCalibRegister(next); AsyncStorage.setItem('mohasabaCalibration', JSON.stringify(next)); };
+  // v98: reviewer is view-only everywhere, calibration included — only
+  // the actual manager (developer/server manager/PIN-proven local) may
+  // add, save results, delete or export the calibration register.
+  const calibEditGuard = () => { if (provenManager()) return true; setCalibMsg('المراجع عرض فقط — إضافة وحفظ وتصدير سجل المعايرة للمدير الفعلي فقط.'); return false; };
   const addCalibRecord = () => {
+    if (!calibEditGuard()) return;
     const code = calibForm.code.trim();
     const years = Number(calibForm.years);
     const low = Number(calibForm.bandLow); const high = Number(calibForm.bandHigh);
@@ -14691,18 +14934,19 @@ function AppInner() {
     setCalibMsg('اتحفظ التقييم القبلي للرمز ' + code + ' واتقفل — ما يتعدلش بعد نتيجة الاختبار. الخطوة الجاية: شغّل الاختبار في المكتب، وبعدين سجّل الدرجة هنا.');
   };
   const saveCalibResult = (r) => {
+    if (!calibEditGuard()) return;
     const d = calibResultDraft[r.id] || {};
     const score = Number(d.score);
     if (d.score === undefined || String(d.score).trim() === '' || isNaN(score) || score < 0 || score > 100) { setCalibMsg('اكتب درجة البرنامج للرمز ' + r.code + ' نسبة من 0 إلى 100.'); return; }
     saveCalibRegister(calibRegister.map(x => x.id === r.id ? { ...x, programScore: score, programAxes: (d.axes !== undefined ? d.axes : (r.programAxes || '')).trim(), resultNote: (d.note !== undefined ? d.note : (r.resultNote || '')).trim(), resultAt: new Date().toISOString() } : x));
     setCalibMsg('اتسجلت نتيجة الرمز ' + r.code + ' — المقارنة مع تقييمك القبلي ظاهرة في بطاقته.');
   };
-  const deleteCalibRecord = (r) => requireManagerPin(() => {
+  const deleteCalibRecord = (r) => { if (!calibEditGuard()) return; requireManagerPin(() => {
     Alert.alert('حذف سجل المعايرة؟', 'هيتمسح سجل الرمز ' + r.code + ' نهائياً من هذا الجهاز (سجل المعايرة لا يتزامن لحساب شخصي). الحذف للتكرار أو الخطأ في الإدخال فقط، لا لحذف نتيجة غير مرغوبة.', [
       { text: 'إلغاء', style: 'cancel' },
       { text: 'احذف', style: 'destructive', onPress: () => { saveCalibRegister(calibRegister.filter(x => x.id !== r.id)); setCalibMsg('اتمسح سجل الرمز ' + r.code + '.'); } },
     ]);
-  });
+  }); };
   const calibExportText = () => {
     const done = calibRegister.filter(r => r.programScore !== null && r.programScore !== undefined);
     const lines = ['سجل معايرة محاسبك — تصدير ' + new Date().toISOString().slice(0, 10),
@@ -14713,7 +14957,7 @@ function AppInner() {
       lines.push('الرمز: ' + r.code + ' • الدور: ' + r.role + ' • خبرة معلنة: ' + r.years + ' سنة • الدولة: ' + r.country);
       lines.push('تقييم المدير قبل الاختبار (' + String(r.preAt || '').slice(0, 10) + '): ' + r.preLevel + '، نطاق متوقع ' + pctText(r.bandLow) + '-' + pctText(r.bandHigh)); // v91: free-text notes stripped from text export too (may contain names), same as JSON
       if (c) {
-        lines.push('درجة البرنامج: ' + pctText(c.score) + ' (' + String(r.resultAt || '').slice(0, 10) + ')' + (r.programAxes ? ' • المحاور: ' + r.programAxes : ''));
+        lines.push('درجة البرنامج: ' + pctText(c.score) + ' (' + String(r.resultAt || '').slice(0, 10) + ')');
         lines.push('المقارنة: ' + c.bandLabel + ' • الفرق عن منتصف النطاق: ' + (c.gap > 0 ? '+' : '') + c.gap + ' نقطة • تصنيف المستوى: ' + c.measured + ' • ' + c.levelLabel);
       } else lines.push('درجة البرنامج: لسه ما اتسجلتش');
       lines.push('');
@@ -14721,9 +14965,10 @@ function AppInner() {
     return lines.join('\n');
   };
   const exportCalibRegister = async (asJson) => {
+    if (!calibEditGuard()) return;
     if (!calibRegister.length) { setCalibMsg('السجل فاضي — ضيف أول محاسب قبل التصدير.'); return; }
     try {
-      const text = asJson ? JSON.stringify({ app: 'Mohasabak', kind: 'calibration-register', exportedAt: new Date().toISOString(), note: 'Calibration: 7 cases on an external 30-question form; no level classification from a percentage. Free-text notes stripped (may contain names).', records: calibRegister.map(r => ({ ...r, preNote: '', resultNote: '' })) }, null, 2) : calibExportText();
+      const text = asJson ? JSON.stringify({ app: 'Mohasabak', kind: 'calibration-register', exportedAt: new Date().toISOString(), note: 'Calibration: 7 cases on an external 30-question form; no level classification from a percentage. Free-text notes stripped (may contain names).', records: calibRegister.map(r => ({ code: r.code, years: r.years, role: r.role, country: r.country, preLevel: r.preLevel, bandLow: r.bandLow, bandHigh: r.bandHigh, preAt: r.preAt, programScore: r.programScore, resultAt: r.resultAt })) /* v98 whitelist: no notes/axes/ids/free text */ }, null, 2) : calibExportText();
       if (Platform.OS === 'web' && typeof document !== 'undefined') {
         const blob = new Blob([text], { type: asJson ? 'application/json' : 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -14891,7 +15136,7 @@ function AppInner() {
     } catch (e) { setCompanyMsg('تسجيل طلب الترقية ما كملش — جرّب تاني.'); }
     finally { setCompanyBusy(false); }
   };
-  const requireManagerPin = (action) => { if (!user) { Alert.alert('للمدير فقط', 'تقارير المدير تحتاج تسجيلاً.'); return; }
+  const requireManagerPin = (action, opts) => { const neutral = !!(opts && opts.neutral); if (!user) { Alert.alert(neutral ? 'للمشرف فقط' : 'للمدير فقط', neutral ? 'هذا المخرج يحتاج تسجيلاً.' : 'تقارير المدير تحتاج تسجيلاً.'); return; }
     // v81 handover: candidate/employee on the manager's device (or candidate
     // preview) — NO role/developer bypass; only the manager PIN reopens.
     const handover = !!handoverRef.current || candidateCvMode;
@@ -14900,17 +15145,17 @@ function AppInner() {
     if (!handover && (serverRole === 'employee' || serverRole === 'candidate')) { Alert.alert('للمدير فقط', 'دورك على الخادم «' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + '» — تقارير الشركة وقراراتها للمدير والمراجع فقط.'); return; }
     const hash = makePinHash;
     AsyncStorage.getItem('mohasabaManagerPin').then(saved => {
-      const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt('رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
-      if (!saved) { Alert.alert('رقم المدير غير مُعدّ', 'النتيجة والتقارير تفضل مخفية. تعيين رقم المدير لأول مرة متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر) من حسابي ← الخصوصية وبياناتي — الحساب المسجل العادي لا يعيّنه، ومش من شاشة نتيجة أو تسليم مرشح.'); return; }
+      const ask = (msg, cb) => { if (Platform.OS==='web' && typeof window!=='undefined' && window.prompt) { cb(window.prompt(msg)); return; } if (Alert.prompt) { Alert.prompt(neutral ? 'رمز المشرف' : 'رقم المدير', msg, t => cb(t), 'secure-text'); return; } cb(null); };
+      if (!saved) { if (neutral) Alert.alert('رمز المشرف غير مُعدّ', 'الشاشة تفضل مقفولة. سلّم الجهاز للمشرف ليكمل من حسابه.'); else Alert.alert('رقم المدير غير مُعدّ', 'النتيجة والتقارير تفضل مخفية. تعيين رقم المدير لأول مرة متاح فقط لمدير أو مالك مثبت بعضوية شركة على الخادم (أو نسخة المطوّر) من حسابي ← الخصوصية وبياناتي — الحساب المسجل العادي لا يعيّنه، ومش من شاشة نتيجة أو تسليم مرشح.'); return; }
       else {
         AsyncStorage.getItem('mohasabaPinAttempts').then(av => {
           let att = { n: 0, until: 0 }; try { att = JSON.parse(av) || att; } catch (e) {}
-          if (att.until && Date.now() < att.until) { Alert.alert('رقم المدير', 'محاولات كثيرة غلط — التقارير مقفولة مؤقتاً. حاول بعد دقائق.'); return; }
-          ask('رقم المدير السري — التقارير للمدير فقط', pin => {
+          if (att.until && Date.now() < att.until) { Alert.alert(neutral ? 'رمز المشرف' : 'رقم المدير', neutral ? 'محاولات كثيرة غلط — الشاشة مقفولة مؤقتاً. حاول بعد دقائق.' : 'محاولات كثيرة غلط — التقارير مقفولة مؤقتاً. حاول بعد دقائق.'); return; }
+          ask(neutral ? 'رمز المشرف السري — لإنهاء التسليم والرجوع للوحة' : 'رقم المدير السري — التقارير للمدير فقط', pin => {
             if (!pin || !pinMatches(saved, pin)) {
               const n = (att.n || 0) + 1;
               AsyncStorage.setItem('mohasabaPinAttempts', JSON.stringify({ n, until: n >= 5 ? Date.now() + 5 * 60 * 1000 : 0 }));
-              Alert.alert('رقم المدير', n >= 5 ? 'خمس محاولات غلط — اتقفلت التقارير 5 دقائق.' : 'الرقم غلط أو اتلغى — التقارير فضلت مقفولة.');
+              Alert.alert(neutral ? 'رمز المشرف' : 'رقم المدير', n >= 5 ? (neutral ? 'خمس محاولات غلط — اتقفل المخرج 5 دقائق.' : 'خمس محاولات غلط — اتقفلت التقارير 5 دقائق.') : (neutral ? 'الرمز غلط أو اتلغى — الشاشة فضلت مقفولة.' : 'الرقم غلط أو اتلغى — التقارير فضلت مقفولة.'));
               return;
             }
             AsyncStorage.removeItem('mohasabaPinAttempts');
@@ -14918,9 +15163,9 @@ function AppInner() {
             clearHandover(); setManagerUnlocked(true); saveSettings({ role: 'manager' });
             action();
           });
-        }).catch(() => Alert.alert('رقم المدير', 'تعذر التحقق — التقارير فضلت مقفولة.'));
+        }).catch(() => Alert.alert(neutral ? 'رمز المشرف' : 'رقم المدير', neutral ? 'تعذر التحقق — الشاشة فضلت مقفولة.' : 'تعذر التحقق — التقارير فضلت مقفولة.'));
       }
-    }).catch(()=>Alert.alert('رقم المدير','تعذر قراءة الإعدادات.'));
+    }).catch(()=>Alert.alert(neutral ? 'رمز المشرف' : 'رقم المدير', neutral ? 'تعذر التحقق — الشاشة فضلت مقفولة.' : 'تعذر قراءة الإعدادات.'));
   };
   // Proven manager/owner only: server membership role 'manager', the
   // company owner_id matching this account, or the developer entry. A
@@ -14969,6 +15214,10 @@ function AppInner() {
       // manager area must never auto-create a company.
     });
   };
+  // v98 neutral supervisor exit: receipt/preview screens always offer a
+  // way back that names only the supervisor (never the manager word),
+  // asks the PIN, and only then returns to the panel.
+  const supervisorExit = () => requireManagerPin(() => { setTab('people'); }, { neutral: true });
   const allowCandidateRetest = (h, id) => requireManagerPin(() => {
     updateCandidate(id, { retestAllowed: true, retestAllowedAt: new Date().toISOString(), managerDecision: 'انتظار', managerDecisionAt: new Date().toISOString() });
     Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة اختبار ' + (h.candidateName || 'المرشح') + '. محاولة الخروج فضلت مسجلة للمراجعة، والإعادة اختبار جديد كامل.');
@@ -15009,7 +15258,7 @@ function AppInner() {
       // cascades through questions instead of pausing the test.
       const nextStart = isTimeout ? (expTest.deadlineAt || now) : now;
       const deadlineAt = nextStart + expTest.qs[nextIdx].timeLimit * 1000;
-      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: expTest.candidateMode !== false, handover: expTest.handover !== false, startedAt: expTest.startedAt, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, idx: nextIdx, answers }));
+      AsyncStorage.setItem('mohasabaActiveTest', JSON.stringify({ kind: 'exp', candidateMode: expTest.candidateMode !== false, handover: expTest.handover !== false, startedAt: expTest.startedAt, candidateName: expTest.candidateName, role: expTest.role, profile: expTest.profile, idx: nextIdx, answers, incidentReports: expTest.incidentReports || [] }));
       setExpTest({ ...expTest, idx: nextIdx, answers, picked: null, pickedAt: null, questionStartedAt: nextStart, deadlineAt, deadlineMono: isTimeout && expTest.deadlineMono ? expTest.deadlineMono + expTest.qs[nextIdx].timeLimit * 1000 : monoNow() + expTest.qs[nextIdx].timeLimit * 1000, timeLeft: Math.max(0, Math.ceil((deadlineAt - now) / 1000)) });
     }
   };
@@ -15046,13 +15295,14 @@ function AppInner() {
     if (Platform.OS === 'web' && typeof document !== 'undefined') { document.addEventListener('visibilitychange', onVis); if (typeof window !== 'undefined') window.addEventListener('pagehide', onHide); }
     return () => { if (appSub && appSub.remove) appSub.remove(); if (Platform.OS === 'web' && typeof document !== 'undefined') { document.removeEventListener('visibilitychange', onVis); if (typeof window !== 'undefined') window.removeEventListener('pagehide', onHide); } };
   }, [testLocked, expLocked, readyLocked, expTest && expTest.idx, readyTest && readyTest.idx]);
-  const expReport = (result) => {
-    if (!result) return;
+  const expReport = (rawResult) => {
+    const result = normalizeReportContainers(rawResult);
+    if (!result) { Alert.alert('تقرير غير متاح', 'السجل ده تالف أو ناقص، فمش هنبني تقرير ولا درجة ولا قرار منه.'); return; }
     if (serverRole === 'reviewer') { Alert.alert('مراجع — عرض فقط', 'المراجع يقدر يشوف التقرير داخل البرنامج بس، من غير طباعة أو مشاركة.'); return; }
     if (serverRole === 'candidate' || serverRole === 'employee' || candidateCvMode) { Alert.alert('للمدير فقط', 'تقرير المرشح للمدير فقط — المرشح لا يشارك تقريره بنفسه.'); return; }
     const flagLines = result.exited ? '- محاولة منتهية بالخروج — لا درجات جزئية' : result.flags.length ? result.flags.map(f => '- ' + hgMaskNegativeText(result, f)).join('\n') : '- لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — لا يعني غياب المخاطر';
     const verifyLines = result.exited ? '- لا نقاط تحقق من محاولة غير مكتملة' : result.verify.length ? result.verify.map(v => '- سؤال يستحق السؤال عنه في المقابلة: ' + hgMaskNegativeText(result, v)).join('\n') : '- لم يظهر ما يستدعي سؤالاً إضافياً في هذه الجلسة — لا يعني غياب المخاطر';
-    const summary = ' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\n' + (result.exited ? 'المحاولة انتهت بالخروج — لا قرار منها.' : hgPracticalLines(hgCandidatePlan(result), 'candidate').join('\n')) + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
+    const summary = safeReportText(() => (' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\n' + (result.exited ? 'المحاولة انتهت بالخروج — لا قرار منها.' : hgPracticalLines(hgCandidatePlan(result), 'candidate').join('\n')) + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
       + (hgFingerprintText(result.fingerprint) ? '\n مرجع معايير التقييم المقفل: ' + hgMaskNegativeText(result, hgFingerprintText(result.fingerprint)) + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
       + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء' + (result.exitInfo ? ' عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ')' : '') + ' • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
       + '\n نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || '')
@@ -15064,15 +15314,15 @@ function AppInner() {
       + (!result.exited && result.companyFit && result.companyFit.perActivity && result.companyFit.perActivity.length ? '\n الملاءمة حسب النشاط: ' + result.companyFit.perActivity.map(a => a.industry + ': ' + (a.pct === null ? 'لم يُقَس' : pctText(a.pct) + ' (' + a.correct + '/' + a.total + ')')).join(' • ') : '')
       + (result.companyFit && !result.exited ? '\n ② ملاءمة الشركة: ' + result.companyFit.label + (result.companyFit.reasons.length ? '\nأدلة أولية: ' + result.companyFit.reasons.join('؛ ') : '') + (result.companyFit.gaps.length ? '\nنقاط تحقق: ' + result.companyFit.gaps.join('؛ ') : '') : '')
       + '\nعمق السلاسل: ' + (result.exited ? 'غير مقاس — خرج قبل الانتهاء' : result.depth === null || result.depth === undefined ? 'غير محسوم' : pctText(result.depth) + ' (سلسلة أ: مستوى ' + result.depthA + '/4، سلسلة ب: مستوى ' + result.depthB + '/4)')
-      + (result.exited ? '\nالاتساق الداخلي والفرضيات: غير مقاس — خرج قبل الانتهاء\nالأداء العملي الرقمي: غير مقاس — خرج قبل الانتهاء' : '\nالاتساق الداخلي والفرضيات: ' + pctText(result.consistency) + (result.subCounts ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + '\nالأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '')) + ''
+      + (result.exited ? '\nالاتساق الداخلي والفرضيات: غير مقاس — خرج قبل الانتهاء\nالأداء العملي الرقمي: غير مقاس — خرج قبل الانتهاء' : '\nالاتساق الداخلي والفرضيات: ' + pctText(result.consistency) + (result.subCounts && result.subCounts.consistency ? ' (' + result.subCounts.consistency.correct + '/' + result.subCounts.consistency.total + ')' : '') + '\nالأداء العملي الرقمي: ' + pctText(result.practical) + (result.subCounts && result.subCounts.practical ? ' (' + result.subCounts.practical.correct + '/' + result.subCounts.practical.total + ')' : '')) + ''
       + (result.exited ? '' : '\nانتهى الوقت: ' + result.timeouts + ' سؤالاً • متوسط زمن الإجابة: ' + result.avgTime + ' ثانية')
       + (hgFingerprintText(result.fingerprint) ? '\n المتطلبات الإضافية المقفلة للشركة (حد أقصى 3): [' + (hgMaskNegativeText(result, hgFingerprintCriteria(result.fingerprint).join(' + ')) || 'لا معايير إضافية') + '] — غير المختار لم يُسأل عنه ولم يُسمَّ في الاختبار، ودرجتها منفصلة لا وزن مركب' : '')
       + '\n\nنقاط تستحق الانتباه:\n' + flagLines + '\n\nأسئلة تستحق السؤال عنها في المقابلة:\n' + verifyLines
       + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + hgMaskedManagerDecision(result, MANAGER_DECISION_LABEL(result.managerDecision)) + (result.managerNote ? ' — ' + hgMaskNegativeText(result, result.managerNote) : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
       + (result.docTask && !result.exited ? '\n مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة): أصاب ' + result.docTask.correct + ' من ' + result.docTask.resolved + ' محسوم من أصل ' + result.docTask.planned + '، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + (result.docTask.timeouts ? '، و' + result.docTask.timeouts + ' غير محسوم لا خطأ فلا نسبة حتى تكتمل' : ' (' + pctText(result.docTask.pct) + ')') + '\n' + result.docTask.evidence.map(e => (e.timedOut ? '- غير محسوم (انتهى الوقت): ' : e.correct ? '- أصاب: ' : '- لم يُصب: ') + e.evidence + (e.timedOut ? '' : ' (' + e.points + '/' + e.maxPoints + ')')).join('\n') : '')
       + '\n\n' + (result.exited ? buildManagerReport(result) : hgMaskNegativeText(result, result.managerReport || buildManagerReport(result)))
-      + '\n\n تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية' + (hgAppealOpen(result) ? ' — والحكم السلبي موقوف بطعن حتى الحسم' : ': مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً') + ' — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.';
-    shareReportPdf(candidateReportHtml(result), 'تقرير مرشح — ' + (result.candidateName || 'مرشح'), summary);
+      + '\n\n تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية' + (hgAppealOpen(result) ? ' — والحكم السلبي موقوف بطعن حتى الحسم' : ': مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً') + ' — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.'), 'تقرير التحقق من خبرة الدور — محاسبك');
+    shareReportPdf(safeReportHtml(() => candidateReportHtml(result), 'تقرير مرشح'), 'تقرير مرشح — ' + (result.candidateName || 'مرشح'), summary);
   };
 
   // ---- كاتب تقرير المدير (v68): قالب من الدرجات والادعاءات، وتحسين صياغة اختياري ----
@@ -15156,15 +15406,15 @@ function AppInner() {
   const teamMeasuredLabel = teamKpi.kind === 'team' ? 'مقاس ' + teamKpi.measuredCount + ' من ' + teamKpi.rosterCount : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + (teamKpi.lastEmployeeName || 'موظف') : 'مقاس 0 من ' + teamKpi.rosterCount;
   const lastInt = latestByDate(intHistory); // v87: latest by date
   const nextLesson = L.find(l => !done[l.id]) || L[0];
-  const Ring = ({ value, label }) => (
+  const Ring = stableComp('Ring', ({ value, label }) => (
     <View style={{ alignItems: 'center' }}>
       <View style={{ width: 132, height: 132, borderRadius: 66, borderWidth: 12, borderColor: value === null ? (dark ? '#312e81' : '#e5e7eb') : value >= 70 ? '#16a34a' : value >= 45 ? '#d97706' : '#dc2626', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#151038' : '#fff' }}>
         <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{pctText(value)}</Text>
       </View>
       <Text style={[styles.meta, { marginTop: 8, fontWeight: '800' }]}>{label}</Text>
     </View>
-  );
-  const HubCard = ({ icon, title, sub, onPress, accent }) => (
+  ));
+  const HubCard = stableComp('HubCard', ({ icon, title, sub, onPress, accent }) => (
     <TouchableOpacity style={[styles.card, { borderWidth: 2, borderColor: accent || '#7c3aed', shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 }]} onPress={onPress} accessibilityRole='button'>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <LineIcon name={icon} color={accent || '#7c3aed'} />
@@ -15175,9 +15425,9 @@ function AppInner() {
         <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{'دوس هنا ‹'}</Text>
       </View>
     </TouchableOpacity>
-  );
+  ));
   // تبسيط: اختيار كبير واحد = فعل واحد، بلا مصطلحات
-  const ChoiceCard = ({ num, icon, title, sub, onPress, color }) => (
+  const ChoiceCard = stableComp('ChoiceCard', ({ num, icon, title, sub, onPress, color }) => (
     <TouchableOpacity style={[styles.card, { borderWidth: 0, backgroundColor: color, paddingVertical: 22, shadowOpacity: 0.28, shadowRadius: 14, elevation: 6 }]} onPress={onPress} accessibilityRole='button'>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
@@ -15195,15 +15445,15 @@ function AppInner() {
         </View>
       </View>
     </TouchableOpacity>
-  );
-  const MoreToggle = ({ open, onPress }) => (
+  ));
+  const MoreToggle = stableComp('MoreToggle', ({ open, onPress }) => (
     <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', paddingVertical: 16 }]} onPress={onPress} accessibilityRole='button'>
       <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'إخفاء الخيارات الإضافية ▲' : 'خيارات إضافية ▼'}</Text>
     </TouchableOpacity>
-  );
+  ));
 
   // بطاقة قرار المدير أولاً (قاعدة بسيطة معتمدة): قرار + زرّان، والدليل مطوي.
-  const DecisionCard = ({ card, decideKey, evidenceKey, decideLabel }) => {
+  const DecisionCard = stableComp('DecisionCard', ({ card, decideKey, evidenceKey, decideLabel }) => {
     if (!card) return null;
     return (
       <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
@@ -15219,7 +15469,7 @@ function AppInner() {
         </View>
       </View>
     );
-  };
+  });
 
   // ---- ضمانات القرار داخل الرحلات (v93): قرار أولاً، تفاصيل عند اللمس، زر أساسي واحد ----
   // v93-fix appeal actions: self-submit (no PIN, no result revealed),
@@ -15398,7 +15648,7 @@ function AppInner() {
     requireManagerPin(() => { const eid = resolveEmployeeResultId(result); const okSave = eid ? updateEmployeeResult(eid, { employeeManagerDecision: v, employeeManagerDecisionAt: at, waitUntil: v === 'إعادة قياس قبل التوسيع' ? (hgParseUserDateTimeIso(draft.waitUntil, true) || null) : null, humanOverride: doc && !doc.invalidStored ? doc : null }) : false; notify(okSave ? 'اتحفظ قرارك: ' + v : 'لم يُحفظ القرار — تعذر مطابقة سجل الموظف التاريخي؛ لا نجاح كاذب.', okSave); });
     return true;
   };
-  const HumanCharterCard = ({ purpose, who, personName }) => {
+  const HumanCharterCard = stableComp('HumanCharterCard', ({ purpose, who, personName }) => {
     const ack = hgCharterAck[who];
     const ackForThisPerson = !!(ack && personName && hgSameName(ack.name, personName));
     return (
@@ -15416,8 +15666,8 @@ function AppInner() {
       {!ackForThisPerson && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'لا يبدأ القياس قبل إقرار هذا الشخص باسمه — الإقرار يصفّر بين الأشخاص ويُحفظ بوقته ونسخة نصه مع الجلسة والسجل.'}</Text>}
     </View>
     );
-  };
-  const HumanPlanCard = ({ plan, kind, recordKey, onSave }) => {
+  });
+  const HumanPlanCard = stableComp('HumanPlanCard', ({ plan, kind, recordKey, onSave }) => {
     if (!plan) return null;
     const draft = (hgDraft && hgDraft.key === recordKey) ? hgDraft.values : (plan.planInput || {});
     const set = (patch) => setHgDraft({ key: recordKey, values: { ...draft, ...patch } });
@@ -15478,8 +15728,8 @@ function AppInner() {
         {!!hgMsg && hgMsg.key === recordKey && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{hgMsg.text}</Text>}
       </View>
     );
-  };
-  const IncidentReportBox = ({ recordKey, onSave, supervisor }) => {
+  });
+  const IncidentReportBox = stableComp('IncidentReportBox', ({ recordKey, onSave, supervisor }) => {
     const draft = (hgIncidentDraft && hgIncidentDraft.key === recordKey) ? hgIncidentDraft.values : {};
     const set = (patch) => setHgIncidentDraft({ key: recordKey, values: { ...draft, ...patch } });
     if (!draft.open) return (
@@ -15495,11 +15745,11 @@ function AppInner() {
         <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const parsed = hgParseUserDateTimeIso(draft.occurredAt); if (parsed === null) { set({ occurredAtError: 'وقت وقوع الحادثة غير صالح — اكتبه YYYY-MM-DD HH:mm بتاريخ حقيقي، ولم يُسجل بلاغ.' }); return; } onSave({ action: 'incident', fact: draft.fact, reporter: draft.reporter, occurredAt: parsed }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل بلاغ الحادثة'}</Text></TouchableOpacity>
       </View>
     );
-  };
+  });
   // Unified neutral receipt: same for every candidate/employee, no
   // result, no reason, no appeal button, no manager button, no big
   // green check — receipt number, notification deadline, channel only.
-  const NeutralReceiptCard = ({ record, kind, onIncident, onReceipt, onAppeal, hideReceiptCode }) => {
+  const NeutralReceiptCard = stableComp('NeutralReceiptCard', ({ record, kind, onIncident, onReceipt, onAppeal, hideReceiptCode }) => {
     const info = hgPhaseInfo(record);
     const storedPhase = record && record.reviewPhase && typeof record.reviewPhase === 'object' ? record.reviewPhase : null;
     const showReceiptCode = !hideReceiptCode && !(storedPhase && (hgAppealCleanText(storedPhase.notifiedAt) || hgAppealCleanText(storedPhase.receiptAt))); // once at completion; hidden after notification incl. corrupt-after-notify and on return-by-code
@@ -15512,7 +15762,7 @@ function AppInner() {
         <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم الاستلام — شكراً لوقتك'}</Text>
         <Text style={[styles.body, { textAlign: 'center' }]}>{kind === 'employee' ? HG_EMPLOYEE_RECEIPT_AR : HG_CANDIDATE_RECEIPT_AR}</Text>
         {!!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center', fontWeight: '900' }]}>{'رقم الإيصال (يظهر مرة واحدة الآن — احتفظ به): ' + info.receiptNumber}</Text>}
-        {!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center' }]}>{'رمز الإيصال سر إقرارك — لا يظهر هنا بعد الإشعار ولا لأي دور مديري؛ اكتبه من إيصال الإتمام الذي احتفظت به.'}</Text>}
+        {!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center' }]}>{'رمز الإيصال سر إقرارك — لا يظهر هنا بعد الإشعار ولا لأي دور آخر؛ اكتبه من إيصال الإتمام الذي احتفظت به.'}</Text>}
         <Text style={[styles.meta, { textAlign: 'center' }]}>{'موعد الإشعار الموحد: خلال 3 أيام عمل وبحد أقصى 5 أيام عمل' + (info.notificationMaxAt ? ' (' + hgAppealDeadlineText('الحد الأقصى', info.notificationMaxAt) + ')' : '') + ' — عبر ' + info.notificationChannel + '. إشعار موحد الشكل والزر للجميع، ولا تختلف الخطوة التالية إلا بعد قرار الشركة وبإشعار لاحق.'}</Text>
         {!!info.corrupt && <Text style={[styles.meta, { textAlign: 'center', color: '#b91c1c', fontWeight: '900' }]}>{'مرحلة الإشعار مجمدة موسومة لخلل توثيق — لا زر مراجعة حتى إعادة إشعار موثقة؛ بلاغ الحادثة متاح ولا يستهلك حقك.'}</Text>}
         {!!(info.notified && !info.receipted && onReceipt) && (
@@ -15520,15 +15770,16 @@ function AppInner() {
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{HG_NOTIFICATION_UNIFIED_AR}</Text>
             <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رمز الإيصال كما وصلك'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.receiptCode || ''} onChangeText={(t) => set({ receiptCode: t })} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onReceipt({ action: 'phase-receipt-self', receiptCode: (draft.receiptCode || '').trim() })} accessibilityRole='button'><Text style={styles.btnTxt}>{'أقر باستلام الإشعار الموحد برمز الإيصال'}</Text></TouchableOpacity>
-            <Text style={[styles.meta, { textAlign: 'center' }]}>{'إقرارك الاختياري داخل التطبيق يفتح نافذة مراجعة إجراء القياس 7 أيام ويظهر زرها الاختياري هنا — لا في تفاصيل المدير فقط.'}</Text>
+            <Text style={[styles.meta, { textAlign: 'center' }]}>{'إقرارك الاختياري داخل التطبيق يفتح نافذة مراجعة إجراء القياس 7 أيام ويظهر زرها الاختياري هنا — لا في التفاصيل الداخلية فقط.'}</Text>
           </View>
         )}
         {!!(info.receipted && onAppeal) && <HumanAppealCard record={record} kind={kind} selfMode={true} recordKey={selfKey + '-appeal'} onSave={onAppeal} />}
         {!!onIncident && <IncidentReportBox recordKey={'receipt-' + (record && record.id)} onSave={onIncident} />}
+        {!!(handoverLock || candidateCvMode) && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12 }]} onPress={supervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
       </View>
     );
-  };
-  const HumanAppealCard = ({ record, kind, recordKey, onSave, selfMode }) => {
+  });
+  const HumanAppealCard = stableComp('HumanAppealCard', ({ record, kind, recordKey, onSave, selfMode }) => {
     const appealPersonName = record ? (record.candidateName || record.employeeName || '') : '';
     const appeal = hgSanitizeAppeal(record && record.humanAppeal, { personName: appealPersonName });
     const draft = (hgAppealDraft && hgAppealDraft.key === recordKey) ? hgAppealDraft.values : {};
@@ -15787,9 +16038,9 @@ function AppInner() {
         {!!hgMsg && hgMsg.key === recordKey + '-appeal' && <Text style={[styles.body, { color: hgMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{hgMsg.text}</Text>}
       </View>
     );
-  };
+  });
   // حقول التجاوز الموثق المتماثل — تظهر عند مخالفة التوصية أو قرب الحد
-  const HumanOverrideFields = ({ recordKey, needed }) => {
+  const HumanOverrideFields = stableComp('HumanOverrideFields', ({ recordKey, needed }) => {
     if (!needed) return null;
     const draft = (hgOverrideDraft && hgOverrideDraft.key === recordKey) ? hgOverrideDraft.values : {};
     const set = (patch) => setHgOverrideDraft({ key: recordKey, values: { ...draft, ...patch } });
@@ -15825,13 +16076,13 @@ function AppInner() {
         </View>
       </View>
     );
-  };
+  });
   // تقرير كفاءة الموظف داخل البرنامج: قرار أولاً، مؤشر قدرة تشخيصي وقابلية نقل،
   // قوة/ضعف بأدلة قابلة للضغط، إشراف حسب المحور، خطة 30/60/90، وقرار
   // مدير منفصل بمفردات الموظفين فقط (لا قبول/رفض توظيف هنا أبداً).
   // v93-fix: the employee sees their own developmental result, plan and
   // appeal path — no colleagues, no ranking, no manager decision tools.
-  const EmployeeSelfView = ({ result }) => {
+  const EmployeeSelfView = stableComp('EmployeeSelfView', ({ result }) => {
     if (!result) return null;
     if (!hgPhaseInfo(result).receipted) return <NeutralReceiptCard record={result} kind='employee' onIncident={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onReceipt={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onAppeal={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />;
     const rep = buildEmployeeReport(result, READY_AXES, {});
@@ -15857,14 +16108,14 @@ function AppInner() {
         <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-self-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />
       </View>
     );
-  };
-  const EmployeeReportView = ({ result }) => {
+  });
+  const EmployeeReportView = stableComp('EmployeeReportView', ({ result }) => {
     if (!result) return null;
     // v85: before/after delta only vs the SAME employee (identity-resolved;
     // mixed identity or name alone never links two people).
     const prev = isMeasuredTeamResult(result) ? pickLatestByDate(employeeResults, h => isMeasuredTeamResult(h) && h !== result && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster), { time: teamResultTime(result), index: employeeResults.indexOf(result) }) : null; // v87: prev by date
     const rep = buildEmployeeReport(result, READY_AXES, { prev });
-    const Finding = ({ f }) => (
+    const Finding = stableComp('Finding', ({ f }) => (
       <View style={{ marginBottom: 6 }}>
         <TouchableOpacity onPress={() => toggleDetails(f.evidenceId)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={[styles.body, { fontWeight: '900', color: f.kind === 'strength' ? '#15803d' : f.kind === 'weakness' ? '#dc2626' : '#b45309' }]}>{f.axisName + ' — ' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ' • ' + f.state + (detailsOpen[f.evidenceId] ? ' ▲' : ' ‹ شوف الدليل')}</Text>
@@ -15877,7 +16128,7 @@ function AppInner() {
           </View>
         )}
       </View>
-    );
+    ));
     return (
       <View>
         <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
@@ -15951,21 +16202,21 @@ function AppInner() {
         )}
       </View>
     );
-  };
+  });
 
   // ---- مكتبة مكونات محاسبك (12 مكوّناً، RTL أولاً) — معتمدة 2026-12-12 ----
   // قاعدة واضحة لأحمد: اللي عليه سهم ‹ يتداس، وكارت الأرقام للقراءة فقط بلا سهم.
-  const Chevron = ({ warn }) => (
+  const Chevron = stableComp('Chevron', ({ warn }) => (
     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: warn ? (dark ? '#451a03' : '#fef3c7') : (dark ? '#3b2a7a' : '#f1efff'), alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontSize: 24, fontWeight: '900', color: warn ? '#b45309' : (dark ? '#c4b5fd' : '#6d28d9'), lineHeight: 26 }}>{'‹'}</Text>
     </View>
-  );
-  const Tag = ({ children }) => (
+  ));
+  const Tag = stableComp('Tag', ({ children }) => (
     <View style={{ alignSelf: 'flex-start', backgroundColor: dark ? '#3b2a7a' : '#efeaff', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 11 }}>
       <Text style={{ fontSize: 12, fontWeight: '900', color: dark ? '#ddd6fe' : '#5b21b6' }}>{children}</Text>
     </View>
-  );
-  const SectionTitle = ({ title, actionLabel, onAction }) => (
+  ));
+  const SectionTitle = stableComp('SectionTitle', ({ title, actionLabel, onAction }) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 9 }}>
       <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
       {!!actionLabel && (
@@ -15974,15 +16225,15 @@ function AppInner() {
         </TouchableOpacity>
       )}
     </View>
-  );
-  const SettingsGroup = ({ title, sub, children }) => (
+  ));
+  const SettingsGroup = stableComp('SettingsGroup', ({ title, sub, children }) => (
     <View style={{ marginTop: 22 }}>
       <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', marginBottom: 4 }}>{title}</Text>
       {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#8b8fc7' : '#8a8aa3', textAlign: 'right', writingDirection: 'rtl', marginBottom: 9 }}>{sub}</Text>}
       <View style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, overflow: 'hidden' }}>{children}</View>
     </View>
-  );
-  const SettingsRow = ({ icon, title, sub, value, onPress, last, children }) => {
+  ));
+  const SettingsRow = stableComp('SettingsRow', ({ icon, title, sub, value, onPress, last, children }) => {
     const inner = (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, paddingHorizontal: 16, minHeight: 68, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#26215c' : '#eeeef6' }}>
         <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: dark ? '#241b52' : '#f1efff', alignItems: 'center', justifyContent: 'center' }}><LineIcon name={icon} color={dark ? '#c4b5fd' : '#6d28d9'} size={21} /></View>
@@ -15994,28 +16245,28 @@ function AppInner() {
       </View>
     );
     return onPress ? <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>{inner}</TouchableOpacity> : inner;
-  };
-  const TogglePill = ({ on, onPress, label }) => (
+  });
+  const TogglePill = stableComp('TogglePill', ({ on, onPress, label }) => (
     <TouchableOpacity onPress={onPress} accessibilityRole='switch' accessibilityLabel={label} accessibilityState={{ checked: !!on }} style={{ width: 54, height: 32, borderRadius: 16, padding: 3, backgroundColor: on ? '#6d28d9' : (dark ? '#312e81' : '#d9d9e8'), alignItems: on ? 'flex-start' : 'flex-end', justifyContent: 'center' }}>
       <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' }} />
     </TouchableOpacity>
-  );
-  const CalcMini = ({ title, sub, calcKey }) => (
+  ));
+  const CalcMini = stableComp('CalcMini', ({ title, sub, calcKey }) => (
     <TouchableOpacity onPress={() => { setCalc(calcKey); setTab('calc'); }} accessibilityRole='button' accessibilityLabel={title} style={{ width: '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, padding: 14, minHeight: 104 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><LineIcon name={'calc'} color={dark ? '#c4b5fd' : '#6d28d9'} size={21} /><Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{'‹'}</Text></View>
       <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', marginTop: 10 }}>{title}</Text>
       <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 }}>{sub}</Text>
     </TouchableOpacity>
-  );
-  const KpiCard = ({ label, value, sub, wide, children }) => (
+  ));
+  const KpiCard = stableComp('KpiCard', ({ label, value, sub, wide, children }) => (
     <View style={{ width: wide ? '100%' : '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 20, padding: 14, minHeight: wide ? undefined : 104 }}>
       <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
       <Text style={{ fontSize: wide ? 25 : 29, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', marginTop: 3 }}>{value}</Text>
       {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 19 }}>{sub}</Text>}
       {children}
     </View>
-  );
-  const ActionCard = ({ title, sub, onPress, tag }) => (
+  ));
+  const ActionCard = stableComp('ActionCard', ({ title, sub, onPress, tag }) => (
     <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1.5, borderColor: dark ? '#4c1d95' : '#ddd3ff', borderRadius: 22, padding: 16, marginTop: 11, minHeight: 76, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>
         {!!tag && <View style={{ marginBottom: 8 }}><Tag>{tag}</Tag></View>}
@@ -16024,8 +16275,8 @@ function AppInner() {
       </View>
       <Chevron />
     </TouchableOpacity>
-  );
-  const AlertBanner = ({ title, sub, onPress }) => (
+  ));
+  const AlertBanner = stableComp('AlertBanner', ({ title, sub, onPress }) => (
     <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#2a1a05' : '#fffbeb', borderWidth: 1.5, borderColor: '#f59e0b', borderRadius: 20, padding: 15, minHeight: 72, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#fde68a' : '#92400e', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
@@ -16033,47 +16284,47 @@ function AppInner() {
       </View>
       <Chevron warn />
     </TouchableOpacity>
-  );
-  const ProgressBar = ({ value, color }) => (
+  ));
+  const ProgressBar = stableComp('ProgressBar', ({ value, color }) => (
     <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e8e5ff', borderRadius: 999, overflow: 'hidden', marginTop: 10 }}>
       <View style={{ height: 10, width: barWidth(value) + '%', backgroundColor: color || '#7c3aed', borderRadius: 999 }} />
     </View>
-  );
-  const PrimaryButton = ({ title, onPress, disabled, color }) => (
+  ));
+  const PrimaryButton = stableComp('PrimaryButton', ({ title, onPress, disabled, color }) => (
     <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btn, !!color && { backgroundColor: color }, !!disabled && { opacity: 0.45 }]}>
       <Text style={styles.btnTxt}>{title}</Text>
     </TouchableOpacity>
-  );
-  const GhostButton = ({ title, onPress, disabled }) => (
+  ));
+  const GhostButton = stableComp('GhostButton', ({ title, onPress, disabled }) => (
     <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btnGhost, !!disabled && { opacity: 0.45 }]}>
       <Text style={styles.btnGhostTxt}>{title}</Text>
     </TouchableOpacity>
-  );
-  const DangerButton = ({ title, onPress, disabled }) => (
+  ));
+  const DangerButton = stableComp('DangerButton', ({ title, onPress, disabled }) => (
     <TouchableOpacity disabled={!!disabled} onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ disabled: !!disabled }} style={[styles.btn, { backgroundColor: '#dc2626' }, !!disabled && { opacity: 0.45 }]}>
       <Text style={styles.btnTxt}>{title}</Text>
     </TouchableOpacity>
-  );
-  const Chip = ({ title, on, onPress }) => (
+  ));
+  const Chip = stableComp('Chip', ({ title, on, onPress }) => (
     <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ selected: !!on }} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, borderWidth: 2, borderColor: '#7c3aed', backgroundColor: on ? '#1e1b4b' : (dark ? '#1e1b4b' : '#fff') }}>
       <Text style={{ fontWeight: on ? '900' : '600', color: on ? '#fff' : (dark ? '#cbd5e1' : '#374151') }}>{(on ? '✓ ' : '') + title}</Text>
     </TouchableOpacity>
-  );
-  const TextField = ({ label, value, onChangeText, placeholder, error, secureTextEntry, keyboardType }) => (
+  ));
+  const TextField = stableComp('TextField', ({ label, value, onChangeText, placeholder, error, secureTextEntry, keyboardType }) => (
     <View>
       {!!label && <Text style={[styles.body, { fontWeight: '900' }]}>{label}</Text>}
       <TextInput style={[styles.input, !!error && { borderColor: '#dc2626', borderStyle: 'solid' }]} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} secureTextEntry={!!secureTextEntry} keyboardType={keyboardType} accessibilityLabel={label || placeholder} />
       {!!error && <Text style={{ color: '#dc2626', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{error}</Text>}
     </View>
-  );
-  const EmptyState = ({ title, sub, actionLabel, onAction }) => (
+  ));
+  const EmptyState = stableComp('EmptyState', ({ title, sub, actionLabel, onAction }) => (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>{title}</Text>
       {!!sub && <Text style={styles.meta}>{sub}</Text>}
       {!!actionLabel && <PrimaryButton title={actionLabel} onPress={onAction} />}
     </View>
-  );
-  const AppHeader = ({ onToggleDark }) => (
+  ));
+  const AppHeader = stableComp('AppHeader', ({ onToggleDark }) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
         <View accessibilityLabel='شعار محاسبك المؤقت' style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: '#4c1d95', alignItems: 'center', justifyContent: 'center' }}>
@@ -16088,9 +16339,9 @@ function AppInner() {
         <Text style={{ fontSize: 19, color: dark ? '#fde68a' : '#5b21b6' }}>{dark ? '' : ''}</Text>
       </TouchableOpacity>
     </View>
-  );
+  ));
   // اختيار أنشطة الشركة: ممكن كذا نشاط سوا (لوجستيات + غذائية + مقاولات)
-  const ActivityPicker = ({ dropKey, markOnboarded }) => {
+  const ActivityPicker = stableComp('ActivityPicker', ({ dropKey, markOnboarded }) => {
     const acts = companyActivities(companyProfile);
     const open = companyDrop === dropKey;
     const toggle = (x) => {
@@ -16131,10 +16382,10 @@ function AppInner() {
         )}
       </View>
     );
-  };
+  });
 
   // قائمة منسدلة بسهم (دولة/وظيفة/خبرة) — بحث اختياري، واختيار واحد يقفل القائمة.
-  const ExpDrop = ({ dropKey, value, options, onPick, searchable }) => {
+  const ExpDrop = stableComp('ExpDrop', ({ dropKey, value, options, onPick, searchable }) => {
     const open = expDrop === dropKey;
     const q = searchable ? expCountrySearch.trim() : '';
     const shown = q ? options.filter(o => o.label.indexOf(q) >= 0) : options;
@@ -16159,7 +16410,7 @@ function AppInner() {
         )}
       </View>
     );
-  };
+  });
 
   // Auth gate (fail-closed): render nothing but a loading screen until the
   // saved-session check finishes, so no account screen can flash before we
@@ -16561,7 +16812,7 @@ function AppInner() {
                 </TouchableOpacity>
               </View>
               {!orReviewerOnly && (
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', marginTop: 8 }]} onPress={() => shareReportPdf(orReportHtml(best, lines, orSource === 'measured' ? 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريق مقاسة على جهاز المدير محلياً بمقابلة تقريبية معلنة للمحاور (العملاء مستبعد لعدم وجود محور مستقل، وإكسل لا يدخل) — الاحتياج والمخاطر والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت.' : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك.'), 'تقرير القسم المناسب — محاسبك', lines.title + '\n' + lines.work + '\n' + (lines.weights || ''))} accessibilityRole='button'>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', marginTop: 8 }]} onPress={() => shareReportPdf(safeReportHtml(() => orReportHtml(best, lines, orSource === 'measured' ? 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريق مقاسة على جهاز المدير محلياً بمقابلة تقريبية معلنة للمحاور (العملاء مستبعد لعدم وجود محور مستقل، وإكسل لا يدخل) — الاحتياج والمخاطر والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت.' : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك.'), 'تقرير القسم المناسب'), 'تقرير القسم المناسب — محاسبك', lines.title + '\n' + lines.work + '\n' + (lines.weights || ''))} accessibilityRole='button'>
                 <Text style={styles.btnTxt}>{'مشاركة تقرير القسم المناسب PDF'}</Text>
               </TouchableOpacity>)}
               {!orReviewerOnly && orSource !== 'measured' && !!detailsOpen[orKey + '-decide'] && (
@@ -16629,7 +16880,7 @@ function AppInner() {
           </View>)}
 
           {serverRole !== 'reviewer' && (
-          <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b' }]} onPress={() => shareReportPdf(teamReportHtml(heat, READY_AXES, englishRequiredEffective(companyProfile)), 'تقرير كفاءة فريق — محاسبك', 'تقرير كفاءة فريق — مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount)} accessibilityRole='button'>
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b' }]} onPress={() => shareReportPdf(safeReportHtml(() => teamReportHtml(heat, READY_AXES, englishRequiredEffective(companyProfile)), 'تقرير كفاءة فريق'), 'تقرير كفاءة فريق — محاسبك', 'تقرير كفاءة فريق — مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount)} accessibilityRole='button'>
             <Text style={styles.btnTxt}>{'مشاركة تقرير كفاءة الفريق PDF'}</Text>
           </TouchableOpacity>)}
           <Text style={styles.sectionTitle}>{'خريطة الفريق المبسطة'}</Text>
@@ -16637,15 +16888,15 @@ function AppInner() {
             <Text style={styles.cardTitle}>{heat.measuredCount === 0 ? 'لسه مفيش قياس مكتمل' : 'حالة الفريق في سطور (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')'}</Text>
             {heat.worstCoverage && heat.measuredCount > 0 && (
               <Text style={[styles.body, { fontWeight: '900', color: heat.worstCoverage.level === 'safe' ? '#0f766e' : '#dc2626' }]}>
-                {'مؤشر خطر التغطية: أخطر محور ' + heat.worstCoverage.axis.name + ' — ' + (heat.worstCoverage.level === 'none' ? 'لا تغطية قوية مقاسة' : heat.worstCoverage.level === 'single' ? 'تغطية بشخص واحد فقط (' + heat.worstCoverage.strongNames[0] + ')، لو غاب يقف الشغل' : heat.worstCoverage.level === 'fragile' ? 'تغطية هشة بشخصين أقوياء' : heat.worstCoverage.level === 'partial' ? 'تغطية جزئية: ' + heat.worstCoverage.strongCount + ' أقوياء و' + heat.worstCoverage.unmeasuredCount + ' غير مقاس — لا تُسمى آمنة' : 'تغطية آمنة وكل القائمة مقاسة في المحور') + ' (مقاس ' + heat.worstCoverage.measuredAxis + ' من قائمة ' + heat.worstCoverage.rosterCount + ' في المحور). الإجراء: درّب بديلاً وقِس غير المقاسين وأعد القياس.'}
+                {'مؤشر خطر التغطية: أخطر محور ' + reportSafeObj(reportSafeObj(heat.worstCoverage).axis).name + ' — ' + (heat.worstCoverage.level === 'none' ? 'لا تغطية قوية مقاسة' : heat.worstCoverage.level === 'single' ? 'تغطية بشخص واحد فقط (' + heat.worstCoverage.strongNames[0] + ')، لو غاب يقف الشغل' : heat.worstCoverage.level === 'fragile' ? 'تغطية هشة بشخصين أقوياء' : heat.worstCoverage.level === 'partial' ? 'تغطية جزئية: ' + heat.worstCoverage.strongCount + ' أقوياء و' + heat.worstCoverage.unmeasuredCount + ' غير مقاس — لا تُسمى آمنة' : 'تغطية آمنة وكل القائمة مقاسة في المحور') + ' (مقاس ' + heat.worstCoverage.measuredAxis + ' من قائمة ' + heat.worstCoverage.rosterCount + ' في المحور). الإجراء: درّب بديلاً وقِس غير المقاسين وأعد القياس.'}
               </Text>
             )}
             {READY_AXES.filter(a => a.key !== 'english' || englishRequiredEffective(companyProfile)).map(a => {
               const avg = heat.axisAverages[a.key];
               const gap = heat.gapGroups.find(g => g.axis.key === a.key);
-              const dist = heat.axisDistributions && heat.axisDistributions[a.key];
+              const dist = reportSafeObj(reportSafeObj(heat.axisDistributions)[a.key]); const hasDist = dist.min !== undefined;
               const gapLine = avg === null ? 'غير مقاس بعد — لا حكم عليه، وليس صفراً'
-                : 'متوسط مؤشر تشخيصي ' + pctText(avg) + ' (مقاس ' + (heat.axisCounts[a.key] || 0) + ' من قائمة ' + heat.rosterCount + (dist ? '؛ أدنى ' + dist.min + '، وسيط ' + dist.median + '، تحت 60: ' + dist.below60 : '') + ')' + (gap ? ' — فجوة عند ' + gap.employees.length + ' موظفاً تحت 60%، ابدأ التطوير من هنا' : ' — لا محور تحت 60% عند المقاسين، ولا يعني غياب المخاطر عند غير المقاسين');
+                : 'متوسط مؤشر تشخيصي ' + pctText(avg) + ' (مقاس ' + (heat.axisCounts[a.key] || 0) + ' من قائمة ' + heat.rosterCount + (hasDist ? '؛ أدنى ' + dist.min + '، وسيط ' + dist.median + '، تحت 60: ' + dist.below60 : '') + ')' + (gap ? ' — فجوة عند ' + gap.employees.length + ' موظفاً تحت 60%، ابدأ التطوير من هنا' : ' — لا محور تحت 60% عند المقاسين، ولا يعني غياب المخاطر عند غير المقاسين');
               return <Text key={a.key} style={styles.body}>{a.name + ': ' + axisStateLabel(avg) + ' — ' + gapLine}</Text>;
             })}
             <Text style={styles.meta}>{'حالة واحدة لكل محور وفجوة في سطر. «غير مقاس» ليس صفراً ولا ضعفاً، ومفيش ترتيب علني بين الزملاء. حدود الدرجات تشخيصية وغير معايرة ميدانياً بعد.'}</Text>
@@ -16766,7 +17017,7 @@ function AppInner() {
                 </View>
               </View>
               <Text style={styles.meta}>{[emp.role, emp.branch, emp.code ? 'كود: ' + emp.code : ''].filter(Boolean).join(' • ')}</Text>
-              <Text style={styles.body}>{'كود الدعوة: ' + emp.inviteCode + (emp.invitedAt ? ' • اتبعتت الدعوة: ' + String(emp.invitedAt).slice(0, 10) : ' • الدعوة لسه ما اتبعتتش')}</Text>
+              <Text style={styles.body}>{localInviteState(emp) === 'used' ? 'الدعوة مستهلكة بعد قياس مقاس — جدّدها لقياس متابعة' : localInviteState(emp) === 'expired' ? 'الدعوة دي انتهت صلاحيتها ومش هتشتغل — جدّدها (رابط جديد) قبل الإرسال' : 'دعوة سارية حتى ' + new Date(localInviteExpiresAt(emp)).toISOString().slice(0, 10) + (emp.invitedAt ? ' • اتبعتت: ' + String(emp.invitedAt).slice(0, 10) : ' • لسه ما اتبعتتش')}</Text>
               {status.last
                 ? <Text style={styles.body}>{'آخر قياس: ' + pctText(status.last.overall) + ' • ' + status.last.date + ' • قياسات مكتملة: ' + status.measurements + (status.followUpDueAt ? ' • قياس المتابعة: ' + status.followUpDueAt : '')}</Text>
                 : <Text style={styles.body}>{status.key === 'unmeasured' ? 'غير مقاس — أدلة غير كافية، فلا درجة ولا خطة ولا متابعة من الجلسة دي؛ أعد القياس بجلسة كاملة في المكتب.' : status.key === 'in_progress' ? 'بدأ القياس ولم يكمله — الإعادة باعتمادك لو سُجل خروج.' : 'لسه ما اتقاسش على الحساب/الجهاز ده.'}</Text>}
@@ -16774,6 +17025,7 @@ function AppInner() {
                 <TouchableOpacity style={styles.chip} onPress={() => copyInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'انسخ رابط الدعوة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={styles.chip} onPress={() => shareInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'شارك الدعوة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={styles.chip} onPress={() => startInviteHere(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#0f766e', fontWeight: '900' }]}>{'قيسه هنا في المكتب'}</Text></TouchableOpacity>
+                {localInviteState(emp) !== 'active' && <TouchableOpacity style={styles.chip} onPress={() => reissueInvite(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#b45309', fontWeight: '900' }]}>{'جدّد الدعوة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={styles.chip} onPress={() => removeTeamEmployee(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف من القائمة'}</Text></TouchableOpacity>
               </View>
             </View>
@@ -16805,17 +17057,17 @@ function AppInner() {
             <Text style={styles.body}>{'مسجلون: ' + calibRegister.length + ' • اكتملت نتائجهم: ' + doneRecs.length + ' • بانتظار الاختبار: ' + (calibRegister.length - doneRecs.length)}</Text>
             <Text style={styles.body}>{doneRecs.length ? 'داخل النطاق المتوقع: ' + inBandCount + ' من ' + doneRecs.length + ' • متوسط الفرق عن منتصف النطاق: ' + (avgGap > 0 ? '+' : '') + avgGap + ' نقطة' : 'لسه مفيش نتائج مسجلة — المقارنة هتظهر بعد أول اختبار.'}</Text>
             <Text style={styles.meta}>{'الهدف الكلي: 10-15 محاسباً معروف المستوى (ضعيف ومتوسط وقوي) قبل تعديل أي حدود. التجربة الأولى: 3-5 فقط.'}</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            {isActualManager ? (<View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0 }]} onPress={() => exportCalibRegister(false)} accessibilityRole='button'><Text style={styles.btnTxt}>{'تصدير نص'}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.btnGhost, { flex: 1, marginTop: 0 }]} onPress={() => exportCalibRegister(true)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تصدير JSON'}</Text></TouchableOpacity>
-            </View>
+            </View>) : <Text style={styles.meta}>{'مراجع — عرض فقط: الإضافة والحفظ والتصدير للمدير الفعلي فقط.'}</Text>}
           </View>
           {!!calibMsg && (
             <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#ccfbf1' }}>
               <Text style={{ fontSize: 15, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#5eead4' : '#134e4a' }}>{calibMsg}</Text>
             </View>
           )}
-          <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
+          {isActualManager && (<View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e' }]}>
             <Text style={styles.cardTitle}>{'١ — قبل الاختبار: ضيف محاسب وقيّمه باستقلال'}</Text>
             <Text style={styles.meta}>{'من عمله الفعلي لا من انطباع عام، وقبل ما تشوف أي درجة. بعد الحفظ التقييم ده بيتقفل ومش بيتعدل.'}</Text>
             <TextInput style={styles.input} value={calibForm.code} onChangeText={(t) => setCalibForm({ ...calibForm, code: t })} placeholder={'رمز المحاسب — مثال A01 (الاسم مش مطلوب)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
@@ -16833,7 +17085,7 @@ function AppInner() {
             </View>
             <TextInput style={styles.input} value={calibForm.preNote} onChangeText={(t) => setCalibForm({ ...calibForm, preNote: t })} placeholder={'دليل من عمله الفعلي (اختياري) — أقوى وأضعف نقطة تتوقعها'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addCalibRecord} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ التقييم القبلي وقفله'}</Text></TouchableOpacity>
-          </View>
+          </View>)}
           <Text style={styles.sectionTitle}>{'٢ — بعد الاختبار: سجّل درجة البرنامج وقارن'}</Text>
           {calibRegister.length === 0 ? (
             <View style={styles.card}><Text style={styles.body}>{'لسه مفيش حد في السجل. ابدأ بـ 3-5 محاسبين تعرف مستواهم: واحد ضعيف، وواحد أو اتنين متوسط، وواحد قوي.'}</Text></View>
@@ -16855,13 +17107,13 @@ function AppInner() {
                   <Text style={styles.meta}>{'اتسجلت ' + String(r.resultAt || '').slice(0, 10) + ' — لتعديل الدرجة أو المحاور اكتب القيم الجديدة واحفظ تاني؛ التقييم القبلي ثابت.'}</Text>
                 </View>
               ) : <Text style={[styles.body, { fontWeight: '900', color: '#d97706' }]}>{'بانتظار الاختبار في المكتب ثم تسجيل الدرجة.'}</Text>}
-              <TextInput style={styles.input} value={d.score !== undefined ? d.score : (c ? String(c.score) : '')} onChangeText={(t) => setDraft({ score: t })} placeholder={'درجة البرنامج ٪ — مثال 68'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
-              <TextInput style={styles.input} value={d.axes !== undefined ? d.axes : (r.programAxes || '')} onChangeText={(t) => setDraft({ axes: t })} placeholder={'المحاور (اختياري) — مثال: قيود 80٪، تكاليف 55٪، ضرائب 70٪'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-              <TextInput style={styles.input} value={d.note !== undefined ? d.note : (r.resultNote || '')} onChangeText={(t) => setDraft({ note: t })} placeholder={'ظروف الاختبار أو ملاحظة (اختياري)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+              <TextInput editable={isActualManager} style={styles.input} value={d.score !== undefined ? d.score : (c ? String(c.score) : '')} onChangeText={(t) => setDraft({ score: t })} placeholder={'درجة البرنامج ٪ — مثال 68'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+              <TextInput editable={isActualManager} style={styles.input} value={d.axes !== undefined ? d.axes : (r.programAxes || '')} onChangeText={(t) => setDraft({ axes: t })} placeholder={'المحاور (اختياري) — مثال: قيود 80٪، تكاليف 55٪، ضرائب 70٪'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+              <TextInput editable={isActualManager} style={styles.input} value={d.note !== undefined ? d.note : (r.resultNote || '')} onChangeText={(t) => setDraft({ note: t })} placeholder={'ظروف الاختبار أو ملاحظة (اختياري)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+              {isActualManager && (<View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                 <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => saveCalibResult({ ...r, programAxes: d.axes !== undefined ? d.axes : r.programAxes, resultNote: d.note !== undefined ? d.note : r.resultNote })} accessibilityRole='button'><Text style={styles.btnTxt}>{c ? 'حفظ تعديل النتيجة' : 'حفظ النتيجة والمقارنة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.btnGhost, { marginTop: 0 }]} onPress={() => deleteCalibRecord(r)} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
-              </View>
+              </View>)}
             </View>); })}
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setTab('people')}><Text style={styles.btnTxt}>{'رجوع للوحة المدير'}</Text></TouchableOpacity>
         </View></FadeIn>); })()}
@@ -17126,9 +17378,11 @@ function AppInner() {
           <Text style={[styles.meta, { fontSize: 16 }]}>{showMgr ? 'عرض المدير/المراجع: هتشوف المستخرج من السيرة ونقاط التحقق والأسئلة المخصصة. المرشح نفسه ما يشوفش أي تفاصيل تحليل.' : 'قدّم سيرتك الذاتية هنا، وبعدها هتبدأ الاختبار مباشرة.'}</Text>
           {showMgr ? (
             <TouchableOpacity style={styles.btnGhost} onPress={() => { AsyncStorage.getItem('mohasabaManagerPin').then(saved => { if (!saved) { Alert.alert('عيّن رقم المدير أولاً', 'معاينة المرشح تقفل جلسة المدير ولا تُفتح إلا برقم المدير. عيّنه أولاً من حسابي ← الخصوصية وبياناتي.'); return; } lockHandover('preview'); }); }}><Text style={styles.btnGhostTxt}>{'معاينة ما يراه المرشح ‹'}</Text></TouchableOpacity>
-           ) : (!testEntrant && !candidateCvMode ? (
+           ) : (handoverLock || candidateCvMode ? (
+            <TouchableOpacity style={styles.btnGhost} onPress={supervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>
+           ) : (!testEntrant ? (
             <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { setManagerUnlocked(true); saveSettings({ role: 'manager' }); setCandidateCvMode(false); })}><Text style={styles.btnGhostTxt}>{'أنا المدير/المراجع — عرض تفاصيل التحليل برقم المدير'}</Text></TouchableOpacity>
-          ) : null)}
+          ) : null))}
           </View>); })()}
           <View style={[styles.card, !(isManager && !candidateCvMode) && Array.isArray(aiClaims) && { display: 'none' }]}>
             <Text style={styles.meta}>{'مش محتاج تكتب حاجة — اختر ملف السيرة بس.'}</Text>
@@ -17164,7 +17418,7 @@ function AppInner() {
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
             <Text style={[styles.meta, { marginTop: 8 }]}>{'الكلام اللي في الملف هيظهر هنا، وتقدر تعدّله.'}</Text>
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} onChangeText={(t) => { if (t !== aiCv) clearPreviousCandidateForNewCv(); setAiCv(t); if (t.trim().length >= 80) applyDetectedCv(t); }} onBlur={() => { const c = normalizeExtractedText(aiCv); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} maxLength={60000} onChangeText={(t0) => { const t = String(t0 || '').slice(0, 60000); if (t !== aiCv) clearPreviousCandidateForNewCv(); setAiCv(t); if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); if (t.trim().length >= 80) aiCvDetectTimerRef.current = setTimeout(() => applyDetectedCv(t), 350); }} onBlur={() => { if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); const c = normalizeExtractedText(aiCv).slice(0, 60000); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             {(isManager && !candidateCvMode) && (<View><Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري — للمدير فقط، لا يظهر للمرشح، اختيار من قائمة ثابتة بلا نص حر)'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               <TouchableOpacity style={[styles.chip, aiFocus === '' && styles.chipActive]} onPress={() => setAiFocus('')}><Text style={[styles.chipTxt, aiFocus === '' && styles.chipTxtActive]}>{'بدون تركيز'}</Text></TouchableOpacity>
@@ -17280,7 +17534,7 @@ function AppInner() {
           {!!pendingInvite && !readyTest && (
             <View style={[styles.card, { borderWidth: 2, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#f0fdfa' }]}>
               <Text style={styles.cardTitle}>{'دعوة قياس باسمك: ' + pendingInvite.name}</Text>
-              <Text style={styles.body}>{[pendingInvite.role, pendingInvite.branch, pendingInvite.code ? 'كود: ' + pendingInvite.code : '', 'كود الدعوة: ' + pendingInvite.inviteCode].filter(Boolean).join(' • ')}</Text>
+              <Text style={styles.body}>{[pendingInvite.role, pendingInvite.branch, pendingInvite.code ? 'كود: ' + pendingInvite.code : '', 'دعوة قياس واحدة سارية'].filter(Boolean).join(' • ')}</Text>
               <Text style={styles.body}>{'الدورة الأولى للتطوير فقط. هتشوف نتيجتك وخطتك إنت بس، ومفيش ترتيب علني بين الزملاء. القياس في المكتب فقط وبحضور المشرف.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={clearPendingInvite} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'مش أنا — إلغاء الدعوة دي'}</Text></TouchableOpacity>
             </View>
@@ -17329,7 +17583,7 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerReady(false)}><Text style={styles.btnTxt}>{readyTest.idx === readyTest.order.length - 1 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
-              <IncidentReportBox recordKey='ready-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ employeeName: readyTest.employeeName, incidentReports: readyTest.incidentReports || [] }, d, { personName: readyTest.employeeName }); if (v.ok) { setReadyTest({ ...readyTest, incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
+              <IncidentReportBox recordKey='ready-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ employeeName: readyTest.employeeName, incidentReports: readyTest.incidentReports || [] }, d, { personName: readyTest.employeeName }); if (v.ok) { setReadyTest({ ...readyTest, incidentReports: v.incidentReports }); persistActiveTestPatch({ incidentReports: v.incidentReports, humanCharterAck: readyTest.humanCharterAck || null }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
             </View>
           )}
           {readyTest && readyTest.done && readyTest.result && serverRole === 'candidate' && (
@@ -17670,7 +17924,7 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء الاختبار' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
-              <IncidentReportBox recordKey='exp-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ candidateName: expTest.candidateName, incidentReports: expTest.incidentReports || [] }, d, { personName: expTest.candidateName }); if (v.ok) { setExpTest({ ...expTest, incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
+              <IncidentReportBox recordKey='exp-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ candidateName: expTest.candidateName, incidentReports: expTest.incidentReports || [] }, d, { personName: expTest.candidateName }); if (v.ok) { setExpTest({ ...expTest, incidentReports: v.incidentReports }); persistActiveTestPatch({ incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
             </View>);
           })()}
           {expTest && expTest.done && expTest.result && (candidateCvMode || (expTest.result.candidateMode && !isManager)) && (
