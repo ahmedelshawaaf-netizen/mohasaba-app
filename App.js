@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v106'; // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v108'; // v107 (Ahmed-approved employee report v2): simple employee-efficiency report — core solve-rate with denominator (diagnostic, calibration 10), question types separated (core/specialty/CV-claims/document-task/extra verification never in core-30), strongest/weakest names only, biggest-benefit departments from actual company departments only, not-fit-now with reason, fits-with-specific-training, evidence on tap only, big purple recommendation last + manager final decision; developmental employee version (no colleague ranking/coverage risk/manager decision); manager PDF same structure; mixed-total display fixed everywhere (30 core + separated extras, never one 39). NO-GO unchanged, internal dummy only. // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 
 // ---- Sentry (v102: enabled, frontend errors only) ----
 // Ahmed: frontend errors only, release = app version, screen + device
@@ -233,6 +233,45 @@ const normalizeMeasuredResult = (r) => {
     d.pct = (earnedOk && planned !== null && resolved === planned && correct !== null) ? Math.round(d.earned / d.max * 100) : null; // pct recomputed from points, only when fully resolved
     out.docTask = d;
   }
+  // v107-fix: stored questionParts/specialty/extraVerify/ai counters are
+  // cleaned on load — corrupt counts (correct>resolved>planned, inflated
+  // denominators past the part cap, non-integer types) are dropped, never
+  // displayed; answers remain the actual record over any stored summary.
+  const partCaps = { core: 30, specialty: 30, claims: 30, doc: 30, extra: 30, english: 12, unknown: 60 };
+  const cleanPartCounts = (key, obj) => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    const c = obj.correct; const r = obj.resolved !== undefined ? obj.resolved : obj.total;
+    const pl = obj.planned !== undefined && obj.planned !== null ? obj.planned : (isEvidenceCount(r) && isEvidenceCount(obj.timeouts) ? r + obj.timeouts : r);
+    const denom = isEvidenceCount(pl) && pl > 0 ? pl : (isEvidenceCount(r) && r > 0 ? r : null);
+    if (!isEvidenceCount(c) || denom === null || denom > (partCaps[key] || 30) || c > denom) return null;
+    if (r !== null && r !== undefined && (!isEvidenceCount(r) || r > denom || c > r)) return null;
+    return { correct: c, resolved: isEvidenceCount(r) ? r : null, planned: isEvidenceCount(pl) ? pl : null, denominator: denom };
+  };
+  if ('questionParts' in out) {
+    const qpIn = out.questionParts && typeof out.questionParts === 'object' && !Array.isArray(out.questionParts) ? out.questionParts : null;
+    const qpOut = {};
+    if (qpIn) Object.keys(partCaps).forEach((k) => { const v = cleanPartCounts(k, qpIn[k]); if (v) qpOut[k] = v; });
+    if (Object.keys(qpOut).length) out.questionParts = qpOut; else delete out.questionParts;
+  }
+  if ('specialty' in out) { const v = cleanPartCounts('specialty', out.specialty); if (v) out.specialty = v; else delete out.specialty; }
+  if ('extraVerify' in out) { const v = cleanPartCounts('extra', out.extraVerify); if (v) out.extraVerify = v; else delete out.extraVerify; }
+  [['specialtyCorrect', 'specialtyTotal', 'specialtyPlanned', 'specialty'], ['extraCorrect', 'extraTotal', 'extraPlanned', 'extra']].forEach(([ck, tk, pk, key]) => {
+    if (ck in out || tk in out || pk in out) {
+      const v = cleanPartCounts(key, { correct: out[ck], resolved: out[tk], planned: out[pk] });
+      if (!v) { delete out[ck]; delete out[tk]; delete out[pk]; }
+    }
+  });
+  if ('aiCorrect' in out || 'aiTotal' in out || 'aiPlanned' in out || 'aiTimeouts' in out) {
+    const aiPlannedRaw = isEvidenceCount(out.aiPlanned) && out.aiPlanned > 0 ? out.aiPlanned
+      : (isEvidenceCount(out.aiTotal) ? out.aiTotal + (isEvidenceCount(out.aiTimeouts) ? out.aiTimeouts : 0) : null);
+    const aiValid = cleanPartCounts('claims', { correct: out.aiCorrect, resolved: out.aiTotal, planned: aiPlannedRaw });
+    if (!aiValid) { out.aiCorrect = 0; out.aiTotal = 0; out.aiPlanned = 0; out.aiTimeouts = 0; out.aiPct = null; }
+    else {
+      out.aiPlanned = aiValid.denominator;
+      out.aiTimeouts = aiValid.resolved !== null ? aiValid.denominator - aiValid.resolved : (isEvidenceCount(out.aiTimeouts) ? out.aiTimeouts : 0);
+      out.aiPct = Math.round(aiValid.correct / aiValid.denominator * 100); // planned denominator incl. unresolved, same basis as core
+    }
+  }
   // Legacy exited record (saved before exit-emptying): normalize must
   // empty every partial score exactly like a fresh exit, so share/print
   // text and every report can never leak a fragment as evidence.
@@ -250,6 +289,7 @@ const normalizeMeasuredResult = (r) => {
     if ('verdict' in out) out.verdict = 'محاولة منتهية بالخروج من التقييم قبل الانتهاء — غير مقاس، ليس صفراً';
     if ('estimatedLabel' in out) out.estimatedLabel = 'لم تُقَس — خرج قبل الانتهاء';
     if ('gapLabel' in out) out.gapLabel = 'لم يكتمل القياس بسبب الخروج، فلا مقارنة بالخبرة المعلنة من هذه المحاولة.';
+    delete out.questionParts; delete out.specialty; delete out.extraVerify;
     out.managerReport = ''; // a stored pre-fix manager text may embed partial scores; rebuild from the emptied record
   }
   return out;
@@ -552,7 +592,7 @@ const DATA_OWNER_KEY = 'mohasabaDataOwner';
 // Every local key holding account/company/candidate data. On owner mismatch
 // these are wiped before load/sync/export — previous account data can never
 // appear in, or sync to, a different account on the same device.
-const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaOrDecision','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts','mohasabaHandoverLock','mohasabaPendingInvite','mohasabaPendingJoin','mohasabaPendingEmailCode','mohasabaJobLinks']; // v98: handover/pending keys are account data too — never orphaned across owner wipe/account deletion
+const USER_DATA_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaSettings','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSmartCompany','mohasabaInterviewReadiness','mohasabaCompanyProfile','mohasabaExpVerify','mohasabaReadiness','mohasabaActiveTest','mohasabaExpenses','mohasabaCalibration','mohasabaTeamRoster','mohasabaTeamResults','mohasabaOrDecision','mohasabaMistakes','mohasabaSeenExamQs','mohasabaManagerPin','mohasabaPinAttempts','mohasabaHandoverLock','mohasabaPendingInvite','mohasabaPendingJoin','mohasabaPendingEmailCode','mohasabaJobLinks','mohasabaJobReviewQueue']; // v98: handover/pending keys are account data too — never orphaned across owner wipe/account deletion
 const GUEST_LEARNING_KEYS = ['mohasabaDone','mohasabaFavs','mohasabaMistakes','mohasabaEnglishProgress','mohasabaEnglishLevel','mohasabaSeenExamQs'];
 const SYNC_KEYS = ['mohasabaDone', 'mohasabaFavs', 'mohasabaSettings', 'mohasabaEnglishLevel', 'mohasabaEnglishProgress', 'mohasabaInterviewReadiness', 'mohasabaSeenExamQs', 'mohasabaExpenses', 'mohasabaMistakes' /* personal learning only: candidate/employee/team/calibration/company records never sync to a personal account */];
 const SYNC_META_KEY = 'mohasabaSyncMeta';
@@ -5427,17 +5467,36 @@ function hgBuildAlternative(input, dept, mode, near, dc) {
   // required hours, or backup capacity undeclared) is a CONDITIONAL state,
   // never plan_recommended — the safest unification: no recommendation that
   // the capacity gate then refuses at save time (required 10 / capacity 8).
+  // v107-fix3: NO backup at all, or a named backup who is unqualified / not
+  // independent (the supervisor, the person, or the decision-maker), is
+  // likewise incomplete coverage — never coverageComplete, never a
+  // recommended plan. (Absence simulation is exempt: the backup IS the
+  // acting supervisor there; requiring a second backup is recursive.)
   const backupCapRaw = sup.backup ? hgNum(sup.backup.capacityHours, null) : null;
-  const backupPartial = !!sup.backup && (backupCapRaw === null || backupCapRaw < requiredHours - 1e-9);
+  const backupQualifiedIndependent = !!(sup.backup && sup.backup.qualified === true
+    && hgValidPersonName(sup.backup.nameAr)
+    && !hgSameName(sup.backup.nameAr, sup.nameAr)
+    && !hgSameName(sup.backup.nameAr, input.personName)
+    && !(dept.managerName && hgSameName(sup.backup.nameAr, dept.managerName))
+    && sup.isBackupSelf !== true && sup.backupIsSupervisor !== true);
+  const backupMissingOrUnqualified = dept.absenceSimulation !== true && !backupQualifiedIndependent;
+  // v107-fix4: backup capacity has the same plausibility cap as the
+  // supervisor (60h/week). 61/999 is fictitious cover: never accepted as
+  // complete, never printed as truth — incomplete coverage instead.
+  const backupCapImplausible = backupCapRaw !== null && backupCapRaw > 60;
+  const backupPartial = backupMissingOrUnqualified
+    || (!!sup.backup && (backupCapRaw === null || backupCapImplausible || backupCapRaw < requiredHours - 1e-9));
   const partialAny = (hgNum(sup.capacityHours, null) !== null && hgNum(sup.capacityHours, null) < requiredHours - 1e-9) || backupPartial;
-  if (partialAny) prohibited.push('توسيع أو اعتماد نهائي بتغطية إشراف/بدالة جزئية قبل اكتمال السعة إلى 100% من المطلوب');
+  if (partialAny) prohibited.push(backupMissingOrUnqualified
+    ? 'توسيع أو اعتماد نهائي بلا بديل مسمى مؤهل مستقل — التغطية غير مكتملة حتى يُسمى بديل مؤهل مستقل بسعة تغطي المطلوب'
+    : 'توسيع أو اعتماد نهائي بتغطية إشراف/بدالة جزئية قبل اكتمال السعة إلى 100% من المطلوب');
   // v93-fix8: 80% coverage is PARTIAL coverage, labelled as such with the
   // actual hours — required 10 / capacity 8 never displays as 10 supervised.
   const capacityHours = hgNum(sup.capacityHours, null);
   const actualHours = capacityHours === null ? null : hgHoursShown(Math.min(capacityHours, requiredHours));
   const requiredHoursShown = hgHoursShown(requiredHours);
   const partialCoverage = capacityHours !== null && capacityHours < requiredHours - 1e-9;
-  const backupCapacityHours = sup.backup ? hgNum(sup.backup.capacityHours, null) : null;
+  const backupCapacityHours = backupCapImplausible ? null : backupCapRaw; // implausible declared capacity is never carried/printed as a number
   return {
     mode, modeAr: HG_MODE_AR[mode],
     department: { id: dept.id, nameAr: dept.nameAr },
@@ -5449,11 +5508,13 @@ function hgBuildAlternative(input, dept, mode, near, dc) {
       : unmeasuredNames.length
         ? 'لا نطاق مثبت بعد في الأقسام المطلوبة غير المقاسة/رقيقة الدليل (' + unmeasuredNames.join('، ') + ') — قياس/تحقق قبل أي توسيع أو إسناد منفرد فيها؛ غير المقاس لا يتجاوز حداً أدنى ولا يُبيَّض بدرجات باقي الأقسام'
         : partialAny
-          ? 'نطاق مشروط فقط بتغطية جزئية دون 100% من ساعات الإشراف/البدالة المطلوبة — لا توسيع ولا حسم قبل اكتمال السعة المعلنة للمشرف والبديل'
+          ? backupMissingOrUnqualified
+            ? 'نطاق مشروط فقط — تغطية غير مكتملة: ' + (sup.backup && sup.backup.nameAr ? 'البديل المسمى غير مؤهل/غير مستقل بعد' : 'بلا بديل مسمى بعد') + '، فلا توسيع ولا حسم قبل تسمية بديل مؤهل مستقل بسعة تغطي المطلوب واكتمال سعة المشرف'
+            : 'نطاق مشروط فقط بتغطية جزئية دون 100% من ساعات الإشراف/البدالة المطلوبة — لا توسيع ولا حسم قبل اكتمال السعة المعلنة للمشرف والبديل'
           : mode === 'safe' ? 'مهام ضيقة مثبتة الأدلة + تحقق قصير قبل التوسيع' : mode === 'balanced' ? 'مهام القسم المثبتة بالأدلة، بإشراف مباشر' : 'مهام مثبتة + مهام تعلم مجاورة بإشراف، بلا استقلال في الحساس/غير المقاس',
-    supervision: { supervisorId: sup.id || null, supervisorName: sup.nameAr || null, requiredHours: requiredHoursShown, capacityHours, actualHours, coverageRatio: capacityHours !== null && requiredHours > 0 ? hgRound3(Math.min(1, capacityHours / requiredHours)) : null, partialCoverage, backupCapacityHours, backupPartialCoverage: backupPartial, coverageComplete: !partialAny, effectiveness: supEff.effectiveness, real: supEff.real, backupId: sup.backup && sup.backup.qualified === true ? sup.backup.id : null, backupName: sup.backup && sup.backup.qualified === true ? (sup.backup.nameAr || null) : null, noteAr: (partialCoverage ? 'تغطية جزئية: المتاح ' + actualHours + ' ساعة فعلية من المطلوب ' + requiredHoursShown + ' ساعة أسبوعياً — لا تُعرض المطلوبة كأنها مشرفة كلها، والخطة مشروطة لا موصى بها حتى تكتمل السعة. ' : '') + (backupPartial ? 'بدالة جزئية/غير معلنة السعة: سعة البديل ' + (backupCapacityHours === null ? 'غير معلنة' : backupCapacityHours + ' ساعة') + ' من المطلوب ' + requiredHoursShown + ' ساعة — الخطة مشروطة لا موصى بها حتى تكتمل. ' : '') + (dc.supervisionRequired ? 'إشراف حقيقي شرط للإسناد؛ غيابه يوقف الخطة' : 'مراجعة دورية؛ الاستقلال داخل النطاق المثبت فقط') },
+    supervision: { supervisorId: sup.id || null, supervisorName: sup.nameAr || null, requiredHours: requiredHoursShown, capacityHours, actualHours, coverageRatio: capacityHours !== null && requiredHours > 0 ? hgRound3(Math.min(1, capacityHours / requiredHours)) : null, partialCoverage, backupCapacityHours, backupPartialCoverage: backupPartial, coverageComplete: !partialAny, effectiveness: supEff.effectiveness, real: supEff.real, backupId: backupQualifiedIndependent ? sup.backup.id : null, backupName: backupQualifiedIndependent ? (sup.backup.nameAr || null) : null, backupDeclaredName: sup.backup && sup.backup.nameAr ? sup.backup.nameAr : null, backupQualified: backupQualifiedIndependent, backupComplete: supEff.real && !partialCoverage && capacityHours !== null && capacityHours <= 60 && capacityHours >= requiredHours - 1e-9 && backupQualifiedIndependent && backupCapacityHours !== null && backupCapacityHours <= 60 && backupCapacityHours >= requiredHours - 1e-9, noteAr: (partialCoverage ? 'تغطية جزئية: المتاح ' + actualHours + ' ساعة فعلية من المطلوب ' + requiredHoursShown + ' ساعة أسبوعياً — لا تُعرض المطلوبة كأنها مشرفة كلها، والخطة مشروطة لا موصى بها حتى تكتمل السعة. ' : '') + (backupMissingOrUnqualified ? 'تغطية غير مكتملة: ' + (sup.backup && sup.backup.nameAr ? 'البديل المسمى (' + sup.backup.nameAr + ') غير مؤهل/غير مستقل بعد' : 'بلا بديل مسمى بعد') + ' — لا بديل مسمى مؤهل مستقل بسعة تغطي المطلوب، فالخطة مشروطة لا موصى بها حتى يُسمى. ' : backupCapImplausible ? 'تغطية غير مكتملة: سعة البديل المعلنة غير معقولة (فوق 60 ساعة أسبوعياً) وغير معتمدة — لا تُعتمد سعة وهمية، والخطة مشروطة لا موصى بها حتى تُعلن سعة حقيقية تغطي المطلوب. ' : backupPartial ? 'بدالة جزئية/غير معلنة السعة: سعة البديل ' + (backupCapacityHours === null ? 'غير معلنة' : backupCapacityHours + ' ساعة') + ' من المطلوب ' + requiredHoursShown + ' ساعة — الخطة مشروطة لا موصى بها حتى تكتمل. ' : '') + (dc.supervisionRequired ? 'إشراف حقيقي شرط للإسناد؛ غيابه يوقف الخطة' : 'مراجعة دورية؛ الاستقلال داخل النطاق المثبت فقط') },
     prohibitedTasksAr: prohibited,
-    nextStepAr: belowNames.length ? 'تحقق/تدريب في الأقسام دون الحد المعلن (' + belowNames.join('، ') + ') وإعادة قياس/تحقق قبل أي توسيع — لا اعتماد توسع من هذه الخطة' : unmeasuredNames.length ? 'قياس/تحقق في الأقسام المطلوبة غير المقاسة (' + unmeasuredNames.join('، ') + ') قبل أي توسيع أو حسم — المتاح انتظار/إعادة قياس' : partialAny ? 'أكمل سعة المشرف والبديل إلى 100% من الساعات المطلوبة أو أعد إعلان النطاق بسعة حقيقية موثقة، ثم إعادة تقييم — لا اعتماد توسع بتغطية جزئية' : near.near ? 'تحقق قصير/مهمة مستندات/تحقق مستندات منظم قبل أي حسم، ثم قرار مدير موقّع' : mode === 'developmental' ? 'بدء نطاق التعلم بإشراف وإعادة تحقق قبل توسيع الاستقلال' : 'قرار مدير موقّع بعد فتح الأدلة، ومراجعة إشراف وعبء بعد 30 يوماً',
+    nextStepAr: belowNames.length ? 'تحقق/تدريب في الأقسام دون الحد المعلن (' + belowNames.join('، ') + ') وإعادة قياس/تحقق قبل أي توسيع — لا اعتماد توسع من هذه الخطة' : unmeasuredNames.length ? 'قياس/تحقق في الأقسام المطلوبة غير المقاسة (' + unmeasuredNames.join('، ') + ') قبل أي توسيع أو حسم — المتاح انتظار/إعادة قياس' : partialAny ? (backupMissingOrUnqualified ? 'سمِّ بديلاً مؤهلاً مستقلاً عن الشخص والمشرف بسعة تغطي 100% من الساعات المطلوبة وأكمل سعة المشرف، ثم إعادة تقييم — لا اعتماد توسع بتغطية غير مكتملة' : 'أكمل سعة المشرف والبديل إلى 100% من الساعات المطلوبة أو أعد إعلان النطاق بسعة حقيقية موثقة، ثم إعادة تقييم — لا اعتماد توسع بتغطية جزئية') : near.near ? 'تحقق قصير/مهمة مستندات/تحقق مستندات منظم قبل أي حسم، ثم قرار مدير موقّع' : mode === 'developmental' ? 'بدء نطاق التعلم بإشراف وإعادة تحقق قبل توسيع الاستقلال' : 'قرار مدير موقّع بعد فتح الأدلة، ومراجعة إشراف وعبء بعد 30 يوماً',
     _riskInternal: hgPlanRiskInternal(factors),
     _lex: [Math.max(factors.H, factors.G) > 0.7 ? 1 : 0, factors.S > 0.7 ? 1 : 0],
   };
@@ -5516,7 +5577,7 @@ function hgEvaluateCore(input, opts) {
     const reasons = [];
     if (belowMinimumSections.length) reasons.push('أقسام مطلوبة دون الحد الأدنى المعلن للقسم (' + belowMinimumSections.join('، ') + '): تحقق/تدريب وإعادة قياس');
     if (unmeasuredRequiredSections.length) reasons.push('أقسام مطلوبة غير مقاسة أو دليلها رقيق (' + unmeasuredRequiredSections.join('، ') + '): قياس/تحقق أولاً — غير المقاس لا يُبيَّض بدرجات باقي الأقسام ولا يتجاوز حداً أدنى');
-    if (recommended && recommended.partialCoverage === true) reasons.push('تغطية إشراف/بدالة جزئية دون 100% من الساعات المطلوبة: أكمل السعة المعلنة للمشرف والبديل قبل أي اعتماد — حالة مشروطة لا موصى بها، فلا توصية ثم رفض عند الحفظ');
+    if (recommended && recommended.partialCoverage === true) reasons.push('تغطية إشراف/بديل غير مكتملة (جزئية دون 100% من الساعات المطلوبة، أو بلا بديل مسمى مؤهل مستقل أصلاً/بديل مسمى غير مؤهل): سمِّ بديلاً مؤهلاً مستقلاً وأكمل السعة المعلنة للمشرف والبديل قبل أي اعتماد — حالة مشروطة لا موصى بها، فلا توصية ثم رفض عند الحفظ');
     if (evidenceThin) reasons.push('عدّادات أدلة دون الحد (resolvedCount/minResolved غائبة أو دون الحد الأدنى المعلن): إعادة قياس/تحقق قبل أي حسم');
     if (Array.isArray(src.verificationReasonsExtra)) reasons.push(...src.verificationReasonsExtra.filter((x) => typeof x === 'string' && x.trim()));
     if (hgEvidenceInconsistent(src)) reasons.push('أدلة متعارضة بين الدرجة والأقسام: تحقق إضافي قبل الحسم، لا ترجيح صامت لأي منهما');
@@ -5585,8 +5646,61 @@ const hgStr = (v) => (typeof v === 'string' ? v.trim() : ''); // v93-fix: object
 // controls — none may defeat a "truly different person" check.
 // normalizePersonName carries the IDENTICAL rules (module stays
 // self-contained for extraction); an equivalence regression tests both.
-const hgNormName = (v) => hgStr(v).normalize('NFKC').replace(/[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu,'').replace(/[\u0410\u0430\u0391\u03B1\u0251]/g,'a').replace(/[\u0412\u0392]/g,'b').replace(/[\u0421\u0441\u03F9\u03F2]/g,'c').replace(/[\u0501\u0111\u0110\u00F0\u00D0]/g,'d').replace(/[\u0415\u0435\u0395\u03B5]/g,'e').replace(/\u0192/g,'f').replace(/[\u041D\u04BB\u0397]/g,'h').replace(/[\u0406\u0456\u0407\u0457\u0399\u03B9\u0131\u026A]/g,'i').replace(/[\u0408\u0458\u03F3]/g,'j').replace(/[\u041A\u039A\u03BA]/g,'k').replace(/[\u0142\u0141]/g,'l').replace(/[\u041C\u039C]/g,'m').replace(/[\u039D\u03B7\u014B]/g,'n').replace(/[\u041E\u043E\u039F\u03BF\u00F8\u00D8]/g,'o').replace(/[\u0420\u0440\u03A1\u03C1\uA751]/g,'p').replace(/[\u0405\u0455]/g,'s').replace(/[\u0422\u03A4\u03C4]/g,'t').replace(/[\u03BC\u03C5]/g,'u').replace(/\u03BD/g,'v').replace(/[\u0425\u0445\u03A7\u03C7]/g,'x').replace(/[\u0423\u0443\u03A5]/g,'y').replace(/\u0396/g,'z').replace(/\u03C9/g,'w').replace(/\uA75D/g,'w').replace(/\uA75B/g,'q').replace(/[\u00E6\u00C6]/g,'ae').replace(/[\u0153\u0152]/g,'oe').replace(/\u00DF/g,'ss').replace(/[\u00FE\u00DE]/g,'th').normalize('NFD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0674\u0640\u06D6-\u06ED]/g,'').replace(/[إأآٱ\u0675\u0672\u0673]/g,'ا').replace(/[ة\u06C3\u06C0]/g,'ه').replace(/[ؤ\u0676\u0677]/g,'و').replace(/[ئ\u0678]/g,'ي').replace(/ء/g,'').replace(/[\u0649\u06CC\u06D2\u06D0\u06CD]/g,'ي').replace(/[\u06A9\u06AA\u06AF]/g,'ك').replace(/[\u06BE\u06C1\u06D5]/g,'ه').replace(/\u0679/g,'ت').replace(/\u0688/g,'د').replace(/\u0691/g,'ر').replace(/\u067E/g,'ب').replace(/\u0686/g,'ج').replace(/\u06A4/g,'ف').replace(/\u06BA/g,'ن').replace(/[\u06C6\u06C7\u06C8\u06CB]/g,'و').replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
-const hgSameName = (a, b) => { const x = hgNormName(a).replace(/ /g, ''), y = hgNormName(b).replace(/ /g, ''); return !!x && x === y; };
+const hgNormName = (() => { const cache23 = new Map(); const inner23 = (v) => hgStr(v).normalize('NFKC').replace(/[\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u00AD\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu,'').replace(/[\u0410\u0430\u0391\u03B1\u0251]/g,'a').replace(/[\u0412\u0392]/g,'b').replace(/[\u0421\u0441\u03F9\u03F2]/g,'c').replace(/[\u0501\u0111\u0110\u00F0\u00D0]/g,'d').replace(/[\u0415\u0435\u0395\u03B5]/g,'e').replace(/\u0192/g,'f').replace(/[\u041D\u04BB\u0397]/g,'h').replace(/[\u0406\u0456\u0407\u0457\u0399\u03B9\u0131\u026A]/g,'i').replace(/[\u0408\u0458\u03F3]/g,'j').replace(/[\u041A\u039A\u03BA]/g,'k').replace(/[\u0142\u0141]/g,'l').replace(/[\u041C\u039C]/g,'m').replace(/[\u039D\u03B7\u014B]/g,'n').replace(/[\u041E\u043E\u039F\u03BF\u00F8\u00D8]/g,'o').replace(/[\u0420\u0440\u03A1\u03C1\uA751]/g,'p').replace(/[\u0405\u0455]/g,'s').replace(/[\u0422\u03A4\u03C4]/g,'t').replace(/[\u03BC\u03C5]/g,'u').replace(/\u03BD/g,'v').replace(/[\u0425\u0445\u03A7\u03C7]/g,'x').replace(/[\u0423\u0443\u03A5]/g,'y').replace(/\u0396/g,'z').replace(/\u03C9/g,'w').replace(/\uA75D/g,'w').replace(/\uA75B/g,'q').replace(/[\u00E6\u00C6]/g,'ae').replace(/[\u0153\u0152]/g,'oe').replace(/\u00DF/g,'ss').replace(/[\u00FE\u00DE]/g,'th').normalize('NFD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0674\u0640\u06D6-\u06ED]/g,'').replace(/[إأآٱ\u0675\u0672\u0673]/g,'ا').replace(/[ة\u06C3\u06C0]/g,'ه').replace(/[ؤ\u0676\u0677]/g,'و').replace(/[ئ\u0678]/g,'ي').replace(/ء/g,'').replace(/[\u0649\u06CC\u06D2\u06D0\u06CD]/g,'ي').replace(/[\u06A9\u06AA\u06AF]/g,'ك').replace(/[\u06BE\u06C1\u06D5]/g,'ه').replace(/\u0679/g,'ت').replace(/\u0688/g,'د').replace(/\u0691/g,'ر').replace(/\u067E/g,'ب').replace(/\u0686/g,'ج').replace(/\u06A4/g,'ف').replace(/\u06BA/g,'ن').replace(/[\u06C6\u06C7\u06C8\u06CB]/g,'و').replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); return (v) => { if (typeof v !== 'string' || v.length > 2000) return inner23(v); if (cache23.has(v)) return cache23.get(v); const r23 = inner23(v); if (cache23.size < 30000) cache23.set(v, r23); return r23; }; })(); // v107-fix23: pure fold memoized (same result, no recompute)
+// v107-fix23 (5): equivalent person spellings are the SAME person on
+// every surface — honorific title (السيد/الأستاذ), a leading initial
+// (أ. / a.), a repeated word, reversed word order, definite ال /
+// Franco al-/el- prefix, Franco transliteration (incl. a digit
+// initial, which proves no independence) — while a genuinely
+// different backup (different initial included) stays independent.
+const hgCanonPersonWords23 = (v) => {
+  let words23 = hgNormName(v).split(' ').filter(Boolean);
+  const honor23 = new Set(['السيد', 'السيده', 'سيد', 'سيده', 'الاستاذ', 'استاذ', 'الاستاذه', 'استاذه', 'الدكتور', 'دكتور', 'الدكتوره', 'دكتوره', 'المهندس', 'مهندس', 'mr', 'mrs', 'ms', 'miss', 'dr', 'eng', 'professor', 'sir', 'madam']);
+  while (words23.length > 2 && honor23.has(words23[0])) words23 = words23.slice(1);
+  if (words23.length > 3 && words23[0].length === 1) words23 = words23.slice(1); // leading initial only
+  words23 = words23.filter((w23, i23) => i23 === 0 || w23 !== words23[i23 - 1]); // repeated word
+  return words23.map((w23) => {
+    if (/^[\u0627-\u064A]+$/.test(w23) && w23.startsWith('ال') && w23.length >= 5) return w23.slice(2);
+    if (/^[a-z]+$/.test(w23) && /^(al|el)/.test(w23) && w23.length >= 8) return w23.slice(2);
+    return w23;
+  });
+};
+const hgFrancoSkeletonWords23 = (v) => {
+  const mapAr23 = { 'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'g', 'ح': 'h', 'خ': 'x', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'C', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '3', 'غ': 'G', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w' };
+  return hgCanonPersonWords23(v).map((w23) => {
+    if (/^[0-9]$/.test(w23)) return '?'; // digit initial proves no independence
+    let sk23;
+    if (/^[\u0627-\u064A]+$/.test(w23)) sk23 = [...w23.replace(/ه$/, '')].map((ch23) => mapAr23[ch23] || '').join('');
+    else if (/^[a-z0-9]+$/.test(w23)) sk23 = w23.replace(/h$/, '')
+      .replace(/sh/g, 'C').replace(/kh/g, 'x').replace(/gh/g, 'G').replace(/th/g, 's').replace(/ch/g, 'C').replace(/ph/g, 'f')
+      .replace(/5/g, 'x').replace(/7/g, 'h').replace(/8/g, 'G').replace(/2/g, '')
+      .replace(/[aeiouy]/g, '').replace(/j/g, 'g').replace(/q/g, 'k').replace(/c/g, 'k').replace(/p/g, 'b').replace(/v/g, 'f')
+      .replace(/[^a-z0-9C]/g, '');
+    else sk23 = w23;
+    return [...sk23].sort().join(''); // transposed Franco letters are the same name
+  }).filter(Boolean);
+};
+const hgSameName = (a, b) => {
+  const wa23 = hgCanonPersonWords23(a), wb23 = hgCanonPersonWords23(b);
+  if (!wa23.length || !wb23.length) return false;
+  if (wa23.join('') === wb23.join('')) return true;
+  if (wa23.slice().sort().join('|') === wb23.slice().sort().join('|')) return true; // reversed word order
+  const sa23 = hgFrancoSkeletonWords23(a), sb23 = hgFrancoSkeletonWords23(b);
+  if (!sa23.length || sa23.length !== sb23.length) return false;
+  const ja23 = wa23.join(''), jb23 = wb23.join('');
+  const cross23 = ((/[\u0627-\u064A]/.test(ja23) && /[a-z]/.test(jb23)) || (/[a-z]/.test(ja23) && /[\u0627-\u064A]/.test(jb23))
+    || sa23.includes('?') || sb23.includes('?'));
+  if (!cross23) return false; // same-script names never merge on vowels alone
+  const rest23 = sb23.slice();
+  return sa23.every((x23) => {
+    let idx23 = rest23.indexOf(x23);
+    if (idx23 < 0 && x23 === '?') idx23 = rest23.findIndex((y23) => y23.length === 1);
+    if (idx23 < 0) idx23 = rest23.indexOf('?');
+    if (idx23 < 0) return false;
+    rest23.splice(idx23, 1);
+    return true;
+  });
+};
 const hgNameWords = (v) => hgNormName(v).split(' ').filter(Boolean).length;
 // v93-fix5: symbolic names ('11 22', '١١ ٢٢', 'س ص') are not people, and a
 // name is Arabic/Latin letters only AFTER folding: any remaining letter
@@ -7143,7 +7257,15 @@ const hgNonNegNum = (v) => { const n = hgStrictNum(v); return n !== null && n >=
 // folding (no digits/symbols), distinct words, one word of 3+ letters or
 // 2+ words of 2+ letters each, and never a negative-judgement label
 // ('11 22', 'x', 'س ص', 'غير مناسب نهائياً' yield no plan in that dept).
+const hgDeptNameCache20 = new Map();
 const hgValidDepartmentName = (v) => {
+  const cacheKey20 = typeof v === 'string' ? v : null;
+  if (cacheKey20 !== null && hgDeptNameCache20.has(cacheKey20)) return hgDeptNameCache20.get(cacheKey20);
+  const result20 = hgValidDepartmentNameInner20(v);
+  if (cacheKey20 !== null && hgDeptNameCache20.size < 5000) hgDeptNameCache20.set(cacheKey20, result20);
+  return result20;
+};
+const hgValidDepartmentNameInner20 = (v) => {
   const raw = hgStr(v);
   if (!raw) return false;
   // Negative-judgement dept names rejected via the cheap normalized form
@@ -7151,11 +7273,357 @@ const hgValidDepartmentName = (v) => {
   // hgIsNegativeLabel costs ~2.7ms/call and must not run per plan/ledger row.
   const folded = hgNormName(raw).replace(/ /g, '');
   if (['غيرمناسب', 'لاتوسيع', 'رفضنهايي', 'لايوجدقسممناسب', 'غيرموهل', 'مرفوضنهاييا'].some((ph) => folded.includes(ph))) return false;
-  const words = hgNormName(raw).split(' ').filter(Boolean);
+  const words = hgNormName(raw.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')).split(' ').filter(Boolean)
+    .flatMap((w) => w.split(/[0-9\u0660-\u0669\u06F0-\u06F9]+/).filter(Boolean)); // v107-fix10: camel-joined filler splits (LoremIpsum/DummyDepartment); v107-fix12: digit tokens split out for the numeric rule below
+  const hasDigitDept = /[0-9\u0660-\u0669\u06F0-\u06F9]/.test(raw);
   if (!words.length || words.some((w) => /[^a-z\u0627-\u064A]/.test(w))) return false;
   if (new Set(words).size !== words.length) return false;
+  // v107-fix7 (note): symbolic sequence filler ('aaa bbb ccc',
+  // 'abc def ghi') is not an actual department either — every word a
+  // repeated letter or a consecutive-alphabet run rejects the name.
+  const symbolicWord = (w) => {
+    if (new Set(w).size === 1) return true;
+    const alphabets = ['abcdefghijklmnopqrstuvwxyz', 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'];
+    return alphabets.some((alpha) => {
+      const idx = [...w].map((ch) => alpha.indexOf(ch));
+      return idx.every((v) => v >= 0) && idx.every((v, i) => i === 0 || v === idx[i - 1] + 1 || v === idx[i - 1] - 1)
+        && (idx.every((v, i) => i === 0 || v === idx[i - 1] + 1) || idx.every((v, i) => i === 0 || v === idx[i - 1] - 1));
+    });
+  };
+  if (words.every(symbolicWord)) return false;
+  // v107-fix8 (5) + v107-fix9 (3) + v107-fix10 (3) + v107-fix11 (3): placeholder/
+  // filler names are not actual departments — alone, with a generic
+  // department word, and in joined/camel/plural/definite forms
+  // ('LoremIpsum Department', 'DummyDepartment', 'قسموهمي',
+  // 'لوريمإيبسوم', 'Samples', 'Dummies', 'Examples Department',
+  // 'القسم الوهمي', 'أقسام وهمية', 'إدارات وهمية', 'قسم اللوريم',
+  // 'My Department'). DOCUMENTED DECISIONS (explicit, never a
+  // silent rejection): Fake/Mock/Random/ABC/XYZ/افتراضي/مثال/
+  // نموذجي alone or +generic REJECT (placeholder labels, like
+  // Dummy/Sample); Test/قسم تجريبي and New/Temp/Demo/جديد alone
+  // or +generic stay VALID (a testing/new/temporary/demo
+  // department can be a real company department; the explicit
+  // company list is the source); STRONG filler (Lorem/Ipsum/Foo/
+  // Dummy/Placeholder/Fake/Mock/keyboard-smash/وهمي/لوريم/
+  // إيبسوم/افتراضي) rejects even with a topical word (a
+  // dummy-data name), while WEAK filler (Sample/Example/Random/
+  // ABC/XYZ/مثال/نموذجي…) with a real topical word stays valid.
+  const STRONG_FILLER = new Set(['lorem', 'ipsum', 'foo', 'dummy', 'placeholder', 'fake', 'mock', 'asdf', 'qwer', 'qwerty', 'zxcv', 'asdfgh', 'hjkl', 'qwertyuiop', 'وهمي', 'وهميه', 'وهمية', 'لوريم', 'ايبسوم', 'إيبسوم', 'افتراضي', 'افتراضيه', 'افتراضية', 'zxcvbn', 'unknown', 'unnamed', 'null', 'undefined', 'tbd', 'na', 'no', 'none', 'enter', 'insert', 'وهم', 'اوهام', 'مجهول', 'مجهوله', 'qazwsx', 'qazwsxedc', 'wsxedc', 'qaz', 'wsx', 'ادخل', 'اكتب', 'ضع', 'unspecified', 'unassigned', 'undetermined', 'unregistered', 'undecided', 'nameless', 'unavailable', 'inapplicable', 'فارغ', 'فارغه', 'فارغة', 'untitled', 'blank', 'pending', 'unready', 'unprepared', 'tba', 'tbc']); // v107-fix17 (3): unprepared/not-prepared is strong missing-value filler // v107-fix13 (3) + v107-fix14 (2) + v107-fix15 (2/3): unspecified/unassigned/nameless/unavailable/فارغ/untitled/blank/pending are strong missing-value filler. DOCUMENTED DECISION (fix15): Pending/Awaiting Assignment/بانتظار التعيين/قيد الإنشاء/غير جاهز/بدون هوية REJECT — not yet assigned/created/ready/identified, unlike New/Test (existing new/testing unit, valid); operational فارغة/غير مكتملة describing handled objects (العبوات/الأوعية/الطلبات) stays valid
+  const WEAK_FILLER = new Set(['dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit', 'bar', 'baz', 'qux', 'quux', 'corge', 'grault', 'garply', 'waldo', 'fred', 'plugh', 'xyzzy', 'thud', 'sample', 'example', 'your', 'my', 'name', 'random', 'abc', 'xyz', 'مثال', 'امثله', 'أمثلة', 'نموذجي', 'نموذجيه', 'نموذجية', 'our', 'the', 'this', 'نموذج', 'نماذج', 'مثالي', 'نماذجيه', 'مثاليات', 'مثاليه', 'نماذجيات', 'title', 'عنوان', 'بدون', 'يوجد', 'توجد', 'لا', 'محدد', 'place', 'holder', 'اسم', 'not', 'to', 'be', 'specified', 'assigned', 'determined', 'registered', 'decided', 'named', 'known', 'defined', 'selected', 'chosen', 'without', 'missing', 'here', 'empty', 'incomplete', 'applicable', 'لم', 'يتم', 'سيتم', 'قيد', 'متاح', 'متاحه', 'متاحة', 'ينطبق', 'تنطبق', 'ناقص', 'ناقصه', 'مكتمل', 'مكتمله', 'عديم', 'عديمه', 'شيء', 'شي', 'awaiting', 'yet', 'assignment', 'naming', 'متوفر', 'متوفره', 'تسميه', 'تسميته', 'تسميتها', 'يسم', 'يسمي', 'تتم', 'بانتظار', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'prepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'un', 'in', 'في', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'under', 'being', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'اسمها', 'pre', 'process', 'of', 'undergoing', 'readied', 'awaited', 'come', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'سوف', 'لاحقا', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متهييه', 'متجهز', 'متجهزه', 'يتجهز', 'تتجهز', 'منتظرو', 'منتظري', 'يختر', 'تختر', 'مقترح', 'مقترحه', 'مخطط', 'مخططه', 'مستقبلي', 'مستقبليه', 'قايم', 'جار', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'سينشا', 'سينشي', 'سيسمي', 'له', 'لها', 'announced', 'will', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'shall', 'later', 'منشا', 'منشاه', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'معتمده', 'يفتتح', 'تفتتح', 'مفتتح', 'مفتتحه']); // v107-fix20 (1): undergoing/in-process-of/pre-/being + formation/naming/readied, awaited suffix, name/title to come, coming-soon/future/proposed/planned/forming/provisionally/interim/generic/default + department, and سيتم/سوف/سيسمى/سينشأ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/متجهز/متهيئ + منتظرو/منتظري + مقترح/مخطط له/مستقبلي are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء), topical formation/phase (التكوين المهني/مرحلة الإنتاج), planning/studies (قسم التخطيط/الدراسات) and Under Review stay valid // v107-fix19 (1): to-be/being/under/awaiting/in-progress/non-/ill- and في انتظار/منتظر/قيد/في طور/تحت/بصدد/في مرحلة + التسمية/الإنشاء/التكوين/التأسيس/التهيئة, ليس/ليست/لم + مهيأ/يتكون, التسمية/الاسم + معلق are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء) and topical formation/phase (التكوين المهني/مرحلة الإنتاج) stay valid // v107-fix18 (1): separated un-/in-formation/في انتظار forms are weak alone/+generic, strong in the phrases below // v107-fix17 (3): prepared/waiting/formation/created are weak alone/+generic (Prepared Foods/Waiting Room stay valid), strong in not-prepared/waiting-for-name/under-formation/to-be-created phrases below // v107-fix13 (3) + v107-fix14 (2): without/missing/here and يتم/سيتم/قيد/متاح/ناقص/عديم/شيء are weak alone/+generic, strong as a missing-value phrase below
+  const GENERIC_DEPT = new Set(['department', 'dept', 'division', 'section', 'unit', 'branch', 'office', 'center', 'centre', 'group', 'team', 'company', 'اداره', 'إدارة', 'قسم', 'شعبه', 'شعبة', 'وحده', 'وحدة', 'فرع', 'مكتب', 'مركز', 'مجموعه', 'مجموعة', 'شركه', 'شركة', 'لجنه', 'لجنة', 'قطاع', 'اقسام', 'أقسام', 'ادارات', 'إدارات', 'وحدات', 'فروع', 'مكاتب', 'مراكز', 'مجموعات', 'شركات', 'لجان', 'قطاعات', 'شعب']);
+  const VALID_DECISION_DEPT = new Set(['test', 'testing', 'pilot', 'new', 'temp', 'temporary', 'demo', 'تجريبي', 'تجريبيه', 'تجريبية', 'جديد', 'جديده', 'جديدة', 'مؤقت', 'موقت', 'مؤقته', 'موقته']);
+  const canonFillerWord = (w0) => {
+    let w = w0;
+    // v107-fix12 (3): compound attached prefixes strip by a
+    // recursive grammar — [وف]?س?[بلك]+ال / [وف]?س?ال /
+    // [وف]س[بلك] / [وف][بلك]{2} / وب/فب/لل — the same rule in
+    // hg, the builder and the PDF, never a list of surface
+    // forms (وسكال/فبكال/للكال… all strip). A single و/ف/ب/ل/ك/س
+    // never strips here, so وهمي/لوريم stay strong filler.
+    for (let k = 0; k < 6; k++) {
+      const pre12 = w.match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل)/);
+      if (pre12 && w.length - pre12[0].length >= 3) { w = w.slice(pre12[0].length); continue; }
+      break;
+    }
+    if (/^[a-z]+$/.test(w)) {
+      if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+      else if (w.length > 4 && /(ses|xes|zes|ches|shes)$/.test(w)) w = w.slice(0, -2);
+      else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') && w !== 'this') w = w.slice(0, -1); // v107-fix11: 'this' is weak filler, never stemmed to 'thi'
+    }
+    return w;
+  };
+  const fillerDict = (() => {
+    const dict = new Map();
+    [...STRONG_FILLER, ...WEAK_FILLER, ...GENERIC_DEPT, ...VALID_DECISION_DEPT, 'غير', 'بلا', 'اسم', 'مسمي', 'معروف', 'data', 'بدون', 'لا', 'يوجد', 'توجد', 'محدد', 'محدده', 'عنوان', 'ادخل', 'اكتب', 'ضع', 'place', 'holder', 'title', 'مسجل', 'معين', 'معرف', 'موجود', 'من', 'دون', 'لم', 'لن', 'يحدد', 'لاحقا', 'لاحق', 'سيحدد', 'تحدد', 'مذكور', 'مفقود', 'اي', 'not', 'specified', 'assigned', 'determined', 'to', 'be', 'yet', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set', 'registered', 'without', 'missing', 'here', 'nameless', 'unavailable', 'empty', 'incomplete', 'applicable', 'يتم', 'سيتم', 'قيد', 'تحديد', 'تعيين', 'تسجيل', 'متاح', 'ينطبق', 'تنطبق', 'فارغ', 'بيانات', 'ناقص', 'مكتمل', 'عديم', 'شيء', 'شي', 'حسابات', 'untitled', 'blank', 'pending', 'awaiting', 'yet', 'assignment', 'يسم', 'يسمي', 'تتم', 'تسميه', 'تسميته', 'تسميتها', 'بانتظار', 'متوفر', 'متوفره', 'هويه', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'عبوات', 'اوعيه', 'طلبات', 'unready', 'titled', 'under', 'being', 'created', 'creation', 'ready', 'identity', 'account', 'accounts', 'استمارات', 'جار', 'جاري', 'ينشا', 'تنشا', 'prepared', 'unprepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'accounting', 'ledger', 'finance', 'cheque', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'شيكات', 'ملفات', 'فواتير', 'بطاقات', 'مستندات', 'سندات', 'قوالب', 'مطالبات', 'مدفوعات', 'مستعد', 'مستعده', 'يجهز', 'تجهز', 'تاسيس', 'بصدد', 'تحت', 'يكتمل', 'تكتمل', 'انتظار', 'un', 'in', 'في', 'منتظر', 'منتظره', 'مهيا', 'مهياه', 'يهيا', 'تهيا', 'يستعد', 'تستعد', 'return', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'being', 'منتظرون', 'منتظرات', 'منتظر', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'يتكون', 'يتهيا', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'undergoing', 'readied', 'awaited', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'process', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متجهز', 'منتظرو', 'منتظري', 'يختر', 'اختيار', 'مقترح', 'مخطط', 'مستقبلي', 'قايم', 'قيام', 'دراسه', 'سوف', 'سينشا', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'للتجربه', 'تجريبي', 'موقت', 'لاحقا', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'depreciation', 'income', 'قيود', 'ارصده', 'ضرايب', 'اقرارات', 'عقود', 'مسودات', 'تقارير', 'جرد', 'مطابقات', 'تحويلات', 'رواتب', 'شحنات', 'underway', 'suggested', 'tentative', 'provisional', 'upcoming', 'consideration', 'making', 'existent', 'existing', 'ينتظر', 'تنتظر', 'متشكل', 'يتشكل', 'نهايي', 'لقب', 'لقبه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'credit', 'debit', 'note', 'شهادات', 'اوامر', 'شراء', 'اشعارات', 'خصم', 'مصروفات', 'announced', 'will', 'tba', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'بدلات', 'مكافات', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات', 'shall', 'later', 'tbc', 'منشا', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'يفتتح', 'تفتتح', 'مفتتح'] // v107-fix21 (1/2): joined underway/suggested/tentative/provisional/upcoming/consideration/ينتظرالتسمية and Pending/Blank requests/certificates/payroll/credit-notes/أوامرالشراء forms segment too // v107-fix20 (1/2): joined undergoing-formation/قيدالتشكيل/سيتمإنشاؤه and Pending/Blank operational-object forms segment too // v107-fix19 (1/2): joined to-be-titled/being-named/under-preparation/قيدالتكوين/التسميةالمعلقة and Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases/التسويات segment too // v107-fix18 (1/3): joined un-prepared/in-formation/غير مهيأ/منتظر التسمية and Returns/القسائم/المرتجعات segment too // v107-fix17 (3/4): joined not-prepared/waiting-for-name/under-formation and Blank/Pending+operational forms segment too // v107-fix13 (3) + v107-fix14 (2): joined missing-value phrases segment too (غيرمسجل/لميتمالتحديد/قيدالتحديد/بدونبيانات/withoutname/departmentnamehere)
+      .filter((piece) => !['pre', 'of', 'come'].includes(piece)).forEach((piece) => { dict.set(piece, piece); /* v107-fix20 (1/2): pre/of/come weak phrase words, never segmentation pieces (prepayment/income stay topical) */ if (/^[\u0627-\u064A]+$/.test(piece)) dict.set('ال' + piece, piece); });
+    return [...dict.entries()].sort((a, b) => b[0].length - a[0].length);
+  })();
+  const expandFillerWords = (list) => {
+    const out = [];
+    list.forEach((w0) => {
+      const w = canonFillerWord(w0);
+      const memo = new Map();
+      const segment = (pos) => {
+        if (pos === w.length) return [];
+        if (memo.has(pos)) return memo.get(pos);
+        let found = null;
+        for (const [form, piece] of fillerDict) {
+          if (pos === 0 && form.length >= w.length) continue;
+          if (w.startsWith(form, pos)) {
+            const rest = segment(pos + form.length);
+            if (rest) { found = [piece].concat(rest); break; }
+          }
+        }
+        memo.set(pos, found);
+        return found;
+      };
+      const seg = w.length >= 4 ? segment(0) : null;
+      if (seg && seg.length >= 2) out.push(...seg.map(canonFillerWord));
+      else out.push(w);
+    });
+    return out;
+  };
+  const fillerRejects = (list) => {
+    const exRaw15 = expandFillerWords(list);
+    // v107-fix15 (3): فارغة/غير مكتملة (empty/incomplete) describing
+    // handled operational objects (العبوات/الأوعية/الطلبات/containers/
+    // orders) is a real department, not missing-value filler.
+    const operationalNouns15 = ['عبوات', 'اوعيه', 'طلبات', 'حاويات', 'زجاجات', 'علب', 'صناديق', 'نماذج', 'استمارات', 'شيكات', 'شيك', 'ملفات', 'ملف', 'فواتير', 'فاتوره', 'بطاقات', 'بطاقه', 'مستندات', 'مستند', 'سندات', 'سند', 'قوالب', 'قالب', 'مطالبات', 'مطالبه', 'مدفوعات', 'دفعات', 'ايصالات', 'ايصال', 'كشوف', 'كشف', 'سجلات', 'سجل', 'خطابات', 'تذاكر', 'تصاريح', 'container', 'bottle', 'order', 'package', 'form', 'box', 'cheque', 'check', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'letter', 'envelope', 'label', 'ticket', 'permit', 'return', 'coupon', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'قسيمة', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licence', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'amortisation', 'depreciation', 'income', 'قيود', 'ارصده', 'رصيد', 'ضرايب', 'ضريبه', 'اقرارات', 'اقرار', 'عقود', 'عقد', 'مسودات', 'مسوده', 'تقارير', 'تقرير', 'جرد', 'مطابقات', 'مطابقه', 'تحويلات', 'تحويل', 'رواتب', 'راتب', 'شحنات', 'شحنه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'expens', 'credit', 'debit', 'note', 'شهادات', 'شهاده', 'اوامر', 'امر', 'شراء', 'اشعارات', 'اشعار', 'خصم', 'اجازات', 'اجازه', 'مصروفات', 'مصروف', 'حضور', 'انصراف', 'بدلات', 'بدل', 'مكافات', 'مكافاه', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات']; // v107-fix23 (2): Pending/Blank incentives/commissions/compensations/penalties/letters of credit/guarantees and قسم الحوافز/العمولات/الأجور/الخصومات/القروض/العروض/الضمانات/خطابات الاعتماد فارغة/غير مكتملة/معلقة operational by the same rule // v107-fix21 (2): Pending/Blank requests/certificates/payroll/timesheets/leave requests/expenses/credit notes/debit notes and قسم أوامر الشراء/إشعارات الخصم/الشهادات فارغة/معلقة operational by the same rule // v107-fix20 (2): Pending/Blank/Incomplete/Empty (معلقة/فارغة/غير مكتملة) describing handled accounting/operational objects (reconciliations/journals/entries/balances/transfers/deposits/loans/taxes/contracts/shipments/drafts/budgets/reports/audits/collections/receivables/payables/stock counts/assets/provisions/accruals… and القيود/الأرصدة/الضرائب/الإقرارات/العقود/المسودات/التقارير/الجرد/المطابقات/التحويلات/الرواتب/الشحنات) is a real department by the same rule; naming/creation filler stays rejected // v107-fix19 (2): Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases and قسم التسويات غير المكتملة/المعلقة operational by the same rule; Pending Name/التسمية معلقة stay filler // v107-fix18 (3): Blank/Pending Returns + قسم القسائم/المرتجعات الفارغة operational by the same rule // v107-fix17 (4): Blank/Pending+handled operational objects (cheques/invoices/payments/templates/claims/cards/files/الشيكات/الملفات…) stay valid by the same rule // v107-fix16 (5): Blank Forms/قسم الاستمارات الفارغة/Pending Orders operational
+      const operational15 = exRaw15.some((w) => operationalNouns15.includes(w.replace(/^ال/, '')))
+        && exRaw15.some((w) => /^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, '')));
+    const ex = operational15 ? exRaw15.filter((w) => !/^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, ''))) : exRaw15;
+    if (!ex.length) return false;
+    if (ex.some((w) => STRONG_FILLER.has(w))) return true;
+    // v107-fix11 (3): strong filler joined inside a topical word
+    // ('قسموهميللحسابات'/'قسموهميالحسابات') rejects too; short latin
+    // pieces (na/no/tbd) and enter/insert (inside 'center') never
+    // substring-match. Missing-value placeholders (unknown/null/
+    // tbd/وهم/أوهام/مجهول) are STRONG; نموذج/نماذج/مثالي and
+    // our/the/this are WEAK (alone/+generic reject, topical valid);
+    // TestData/SampleData dataset names and غير مسمى/بلا اسم/
+    // غير معروف phrases reject; symbolic filler +generic
+    // ('aaa Department'/'abcdef Department') rejects.
+    if (ex.some((w) => [...STRONG_FILLER].some((piece) => w.length > piece.length && w.includes(piece)
+      && (/^[\u0627-\u064A]+$/.test(piece) ? piece.length >= 3 : piece.length >= 4 && piece !== 'enter' && piece !== 'insert')))) return true;
+    if (ex.some((w, i) => (w === 'test' || w === 'sample' || w === 'dummy') && ex[i + 1] === 'data')) return true;
+    if (ex.some((w, i) => (w === 'غير' && (ex[i + 1] === 'مسمي' || ex[i + 1] === 'معروف')) || (w === 'بلا' && ex[i + 1] === 'اسم'))) return true;
+    // v107-fix12 (3): missing-value/instruction phrases are STRONG
+    // filler (reject even topical): بدون اسم, غير محدد (all
+    // forms), لا يوجد/لا توجد, PlaceHolder joined/spaced;
+    // أدخل/اكتب/ضع are strong instruction words and
+    // نماذجية/مثاليات/title/عنوان weak (alone/+generic reject,
+    // topical valid) — same decisions in hg/builder/PDF.
+    if (ex.some((w, i) => (w === 'بدون' && ex[i + 1] === 'اسم') || (w === 'اسم' && ex[i + 1] === 'بدون')
+      || (w === 'غير' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('محدد'))
+      || (w === 'لا' && (ex[i + 1] === 'يوجد' || ex[i + 1] === 'توجد'))
+      || (w === 'place' && ex[i + 1] === 'holder'))) return true;
+      // v107-fix13 (3): unspecified/unnamed phrases are STRONG filler
+      // in every adjacent form — Arabic negation/missing
+      // constructions (بلا/بدون/من غير/غير + اسم/مسمى/عنوان/مسجل/
+      // معين/معرف/موجود/معروف/محدد, لم يحدد, يحدد لاحقاً, اسم غير
+      // موجود) and Latin unspecified/unassigned/not specified/to
+      // be determined (joined, spaced, +Department) reject even
+      // topical, in hg/builder/PDF. Real names with غير/اسم/عنوان
+      // + a topical word (قسم غير الربحي/إدارة الاسم التجاري/قسم
+      // العنوان الوطني) and New/Test decisions stay valid.
+      const missing13 = (w) => typeof w === 'string'
+        && ['اسم', 'مسمي', 'عنوان', 'مسجل', 'معين', 'معرف', 'موجود', 'معروف', 'محدد', 'مذكور', 'مفقود', 'متاح', 'مكتمل', 'بيانات'].some((mm) => w.startsWith(mm)); // v107-fix14 (2): غير متاح/غير مكتمل/بدون بيانات too
+      if (ex.some((w, i) => (((w === 'غير' || w === 'بلا' || w === 'بدون' || w === 'دون' || w === 'لا') && missing13(ex[i + 1])) || ((w === 'غير' || w === 'بلا' || w === 'بدون') && ex[i + 1] === 'اي' && missing13(ex[i + 2])) || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('مفقود')))
+        || (w === 'من' && (ex[i + 1] === 'غير' || ex[i + 1] === 'دون') && missing13(ex[i + 2]))
+        || ((w === 'اسم' || w === 'عنوان') && ex[i + 1] === 'غير' && missing13(ex[i + 2]))
+        || ((w === 'لم' || w === 'لن') && typeof ex[i + 1] === 'string' && /^(يحدد|تحدد|يسجل|يعين|يعرف|يذكر)/.test(ex[i + 1]))
+        || (/^(يحدد|سيحدد|تحدد|ستحدد)/.test(w) && typeof ex[i + 1] === 'string' && (ex[i + 1].startsWith('لاحق') || ex[i + 1] === 'فيما'))
+        || (w === 'not' && ['specified', 'assigned', 'determined', 'registered', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set'].includes(ex[i + 1]))
+        || (w === 'to' && ex[i + 1] === 'be' && ['determined', 'assigned', 'specified', 'named', 'decided', 'confirmed', 'registered'].includes(ex[i + 2]))
+        || (w === 'yet' && ex[i + 1] === 'to' && ex[i + 2] === 'be'))) return true;
+        // v107-fix14 (2): adjacent unspecified/nameless phrases are
+        // STRONG filler in hg/builder/PDF — without/missing + name,
+        // لم يتم/سيتم/قيد + التحديد (والتعيين/التسجيل), لا ينطبق/لا
+        // شيء, اسم/عنوان ناقص, عديم الاسم, and joined forms
+        // (غيرمحددللحسابات/غيرمعينللحسابات/لاشيء) reject even
+        // topical; New/Test and real names (قسم البيانات/قسم تحديد
+        // الأسعار) stay valid.
+        if (ex.some((w, i) => ((w === 'without' || w === 'missing') && ['name', 'title', 'department', 'dept'].includes(ex[i + 1]))
+          || (w === 'name' && ex[i + 1] === 'missing')
+          || (((w === 'لم' && ex[i + 1] === 'يتم') || w === 'سيتم' || w === 'قيد')
+            && typeof ex[i + 1 + (w === 'لم' ? 1 : 0)] === 'string'
+            && /^(تحديد|تعيين|تسجيل|اختيار|اعتماد)/.test(ex[i + 1 + (w === 'لم' ? 1 : 0)].replace(/^ال/, '')))
+          || (w === 'لا' && (ex[i + 1] === 'ينطبق' || ex[i + 1] === 'تنطبق' || ex[i + 1] === 'شيء' || ex[i + 1] === 'شي'))
+          || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('ناقص'))
+          || ((w === 'عديم' || w === 'عديمه' || w === 'عديمة') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'مسمي' || ex[i + 1] === 'عنوان')))) return true;
+        // v107-fix15 (2/3): untitled/blank/awaiting-name and the
+        // documented Pending/Awaiting-Assignment/بانتظار التعيين/
+        // قيد الإنشاء/غير جاهز/بدون هوية decisions are STRONG
+        // missing-value phrases in hg/builder/PDF alike.
+        if (ex.some((w, i) => (w === 'not' && ex[i + 1] === 'yet')
+          || (w === 'awaiting' && ['name', 'title', 'assignment', 'department', 'dept', 'naming', 'designation'].includes(ex[i + 1]))
+          || (w === 'لم' && (ex[i + 1] === 'يسم' || ex[i + 1] === 'يسمي' || ex[i + 1] === 'تتم'))
+          || (w === 'تتم' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+          || ((w === 'بدون' || w === 'بلا') && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('تسمي') || ex[i + 1].replace(/^ال/, '') === 'هويه'))
+          || (w === 'بانتظار' && typeof ex[i + 1] === 'string' && /^(تسميه|تعيين|تحديد|تسجيل)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'غير' && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('متوفر') || ex[i + 1].replace(/^ال/, '').startsWith('جاهز')))
+          || (w === 'قيد' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا')))) return true;
+        // v107-fix16 (4/5): Un-titled/Un titled/جارٍ التسمية/Under
+        // Creation/Being Created/Not Ready/Unready/Without Identity/
+        // قسم لم ينشأ بعد/Empty|Incomplete Accounts/Awaiting a Name
+        // are missing-value filler in hg/builder/PDF alike, while
+        // Blank Forms/Pending Orders/قسم الهوية stay operational.
+        if (ex.some((w, i) => (w === 'un' && (ex[i + 1] === 'titled' || ex[i + 1] === 'title'))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد') && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+          || (w === 'under' && ['creation', 'construction'].includes(ex[i + 1]))
+          || (w === 'being' && ['created', 'built', 'formed'].includes(ex[i + 1]))
+          || (w === 'not' && ex[i + 1] === 'ready')
+          || (w === 'without' && (ex[i + 1] === 'identity' || (['a', 'an', 'the'].includes(ex[i + 1]) && ex[i + 2] === 'identity')))
+          || (w === 'تحت' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا'))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(ينشا|تنشا|ينشئ|تنشئ)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'empty' || w === 'incomplete') && ex[i + 1] === 'account')
+          || (w === 'awaiting' && (['name', 'title'].includes(ex[i + 1])
+            || (['a', 'an', 'the'].includes(ex[i + 1]) && ['name', 'title'].includes(ex[i + 2])))))) return true;
+        // v107-fix17 (3): not-prepared/unprepared, empty/incomplete
+        // describing the department or an abstract accounting
+        // subject (Empty Accounting/Ledger/Finance — operational
+        // handled objects were filtered above and stay valid),
+        // waiting-for-name, under-formation, to-be-created, and
+        // the Arabic creation/readiness/naming grammar (جارٍ إنشاء
+        // القسم/تحت التأسيس/بصدد التسمية/غير مستعد/لم يجهز بعد/قسم
+        // لم يكتمل إنشاؤه/لم يتم إنشاؤه بعد) are missing-value
+        // filler in hg/builder/PDF alike.
+        if (ex.some((w, i) => (w === 'not' && (ex[i + 1] === 'prepared' || ex[i + 1] === 'ready'))
+          || w === 'unprepared' || w === 'notprepared'
+          || ((w === 'empty' || w === 'incomplete') && !operational15)
+          || ((w === 'waiting' || w === 'awaiting') && (() => { let j = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j])) j++; return ['name', 'title', 'assignment', 'designation', 'naming', 'titling', 'creation', 'formation', 'establishment', 'preparation'].includes(ex[j]); })()) // v107-fix19 (1): awaiting/waiting-for creation/formation/establishment too
+          || (w === 'under' && ['formation', 'creation', 'construction', 'establishment', 'preparation', 'naming', 'titling'].includes(ex[i + 1]))
+          || (w === 'to' && ex[i + 1] === 'be' && ['created', 'formed', 'established', 'named', 'titled', 'prepared', 'ready', 'assigned', 'determined', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2]))
+          || (w === 'being' && ['created', 'built', 'formed', 'established', 'titled', 'named', 'prepared', 'ready', 'assigned', 'specified', 'determined', 'registered'].includes(ex[i + 1]))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اسم|تعيين|تحديد|تسجيل|اكتمال|تجهيز|اعداد)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): قيد/تحت/بصدد/جارٍ/في طور/في مرحلة + التكوين/الإنشاء/التأسيس/التسمية/التهيئة strong even topical (قيد التكوين للحسابات)
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(مهي|مستعد|جاهز|متوفر|مكتمل|منجز|مجهز)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): ليس/ليست مهيأ/مهيأة/جاهزة too
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يتهي|تتهي|يتكون|تتكون|يهي|تهي|يستعد|تستعد|يجهز|تجهز|يكتمل|تكتمل|ينشا|تنشا|يؤسس|تؤسس|يسم|يسمي)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): لم يتهيأ/لم يتكون بعد too
+          || (w === 'لم' && ex[i + 1] === 'يتم' && typeof ex[i + 2] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اكتمال|تجهيز|اعداد|تعيين|تحديد|تسجيل|اختيار|اعتماد)/.test(ex[i + 2].replace(/^ال/, ''))) // v107-fix19 (1): لم يتم تكوينه بعد too
+          // v107-fix18 (1): separated un- prefix (Un-Prepared/Un
+          // Prepared/Un_Prepared), in-formation (In Formation/
+          // In-Formation), and the Arabic waiting-for-naming
+          // grammar (في انتظار/منتظر/انتظار + التسمية/الاسم/التعيين…)
+          // are missing-value filler in hg/builder/PDF alike;
+          // قسم الانتظار alone stays a real waiting department.
+          || (w === 'un' && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'decided', 'known', 'available', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'in' && ['formation', 'creation', 'construction', 'establishment'].includes(ex[i + 1]))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): منتظرون/منتظرات التسمية, منتظر الإنشاء too
+          || (w === 'في' && (ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار' || ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله') && typeof ex[i + 2] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 2].replace(/^ال/, '')))
+          // v107-fix19 (1): non-/ill-/under-prepared, formation/naming
+          // in progress, and التسمية/الاسم/اسمه + معلق/معلقة (incl.
+          // اسم القسم معلق) are missing-value filler in hg/builder/PDF
+          // alike; Pending/Blank + handled objects were filtered above
+          // as operational and stay valid.
+          || ((w === 'non' || w === 'ill') && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'under' && ['prepared', 'ready'].includes(ex[i + 1]))
+          || (['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(w) && ex[i + 1] === 'in' && ex[i + 2] === 'progress')
+          || ((w === 'تسميه' || w === 'اسم' || w === 'اسمه' || w === 'اسمها') && typeof ex[i + 1] === 'string' && (/^معلق/.test(ex[i + 1].replace(/^ال/, '')) || (['قسم', 'اداره', 'شعبه', 'وحده', 'فرع', 'مكتب', 'مركز'].includes(ex[i + 1].replace(/^ال/, '')) && typeof ex[i + 2] === 'string' && /^معلق/.test(ex[i + 2].replace(/^ال/, '')))))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix20 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — undergoing/pre-/
+        // in-the-process-of + formation/naming, awaited suffix, name/
+        // title to come, future/proposed/planned/forming/generic/
+        // default/interim/provisionally + department, coming soon,
+        // awaiting determination/creation, being readied, and the
+        // Arabic grammar (سيتم/سوف + إنشاء/تسمية, سيسمى/سينشأ, يسمى
+        // لاحقاً, قيد/طور/تحت/جارٍ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/
+        // قيام/دراسة, في انتظار + اختيار/naming, منتظرو/منتظري +
+        // اختيار, التكوين/الإنشاء/التسمية/تكوينه/إنشاؤه/تسميته +
+        // جارٍ/جارية, غير/ليس + متهيئ/متجهز/قائم, لم + يستحدث/يتجهز/
+        // يقم/يختر, معلق إنشاؤه, مؤقت/تجريبي الاسم واسم مؤقت, مثالي
+        // للتجربة) reject even with a topical word. Plain waiting,
+        // topical formation/planning/studies stay valid.
+        if (ex.some((w, i) => ((w === 'undergoing' || w === 'pre') && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling', 'readied'].includes(ex[i + 1]))
+          || (w === 'process' && ex[i + 1] === 'of' && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(ex[i + 2]))
+          || (['formation', 'naming', 'creation', 'establishment', 'titling', 'determination'].includes(w) && ex[i + 1] === 'awaited')
+          || ((w === 'name' || w === 'title') && ex[i + 1] === 'to' && ex[i + 2] === 'come')
+          || ((w === 'future' || w === 'proposed' || w === 'planned' || w === 'forming' || w === 'generic' || w === 'default' || w === 'interim' || w === 'provisionally') && ['department', 'dept', 'division', 'section', 'unit', 'name', 'named'].includes(ex[i + 1]))
+          || (w === 'coming' && ex[i + 1] === 'soon')
+          || (w === 'awaiting' && ['determination', 'creation', 'formation', 'establishment', 'preparation', 'titling', 'readiness'].includes(ex[i + 1]))
+          || (w === 'being' && ex[i + 1] === 'readied')
+          || ((w === 'سيتم' || w === 'سوف') && typeof ex[i + 1] === 'string' && /^(انشا|تسمي|يتم|احداث|استحداث|تكوين|تاسيس|اختيار|تحديد|تعيين|يسمي|ينشا)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'سوف' && typeof ex[i + 2] === 'string' && /^(تسمي|انشا)/.test(ex[i + 2].replace(/^ال/, '')))
+          || /^(سيسمي|سينشا|سينشي|سيقام|سيحدث|سيستحدث)/.test(w)
+          || (w === 'يسمي' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('لاحق'))
+          || ((w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'جار' || w === 'جاري' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'في' && (ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله' || ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار') && typeof ex[i + 2] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه|اختيار|naming|name|title)/.test(ex[i + 2].replace(/^ال/, '')))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'منتظرو' || w === 'منتظري' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(اختيار|naming|name|title)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (/^(تكوين|انشا|تسميه|تشكيل|تاسيس)/.test(w.replace(/^ال/, '')) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || (/^(تكوينه|انشاوه|تسميته|تشكيله|تاسيسه|تكوينها|انشاوها|تسميتها)/.test(w) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(متهي|متجهز|قايم)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يستحدث|تستحدث|يتجهز|تتجهز|يقم|تقم|يختر|تختر)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(انشا|تكوين|تاسيس|احداث|استحداث)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (((w === 'موقت' || w === 'تجريبي' || w === 'تجريبيه') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'الاسم')) || (w === 'اسم' && (ex[i + 1] === 'موقت' || ex[i + 1] === 'تجريبي' || ex[i + 1] === 'تجريبيه')))
+          || (w === 'مثالي' && typeof ex[i + 1] === 'string' && /^(للتجربه|تجربه|للتجريب)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix21 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — underway/preformation/
+        // non-existent/suggested/tentative/temporary/provisional/
+        // upcoming/under-consideration/in-the-making + department/name/
+        // title, awaiting a department name, and the Arabic grammar
+        // (قيد الانتظار للتسمية, لم يتشكل/غير متشكل/لم يتم تشكيله/سيتم
+        // تشكيله, سيختار لاحقاً, غير نهائي(ة), تسمية/تسميته مؤقتة, ينتظر
+        // التسمية/الإنشاء, قيام القسم معلق, لقبه مؤقت, مستقبلي strong
+        // even topical, في انتظار + Formation/Creation/Naming and any
+        // English creation/naming noun) reject even with a topical
+        // word. Non-profit, a temporary department, دراسات المستقبل,
+        // الاسم النهائي and ينتظر العملاء stay valid.
+        if (ex.some((w, i) => {
+          const nx21 = ex[i + 1]; const pv21 = ex[i - 1];
+          const generic21 = ['department', 'dept', 'division', 'section', 'unit', 'name', 'title', 'named', 'titled'].includes(nx21)
+            || ['department', 'dept', 'division', 'section', 'unit', 'name', 'title'].includes(pv21);
+          const creation21 = ['formation', 'naming', 'creation', 'establishment', 'titling', 'designation', 'assignment', 'preparation'];
+          if (w === 'underway' && (generic21 || creation21.includes(nx21) || creation21.includes(pv21))) return true;
+          if (/^pre(formation|naming|creation|establishment|titling)$/.test(w)) return true;
+          if (w === 'nonexistent' || w === 'nonexisting' || (w === 'non' && (nx21 === 'existent' || nx21 === 'existing'))) return true;
+          if (['suggested', 'tentative', 'provisional', 'upcoming'].includes(w) && generic21) return true;
+          if (w === 'temporary' && ['name', 'title', 'named', 'titled'].includes(nx21)) return true;
+          if (w === 'consideration' && (pv21 === 'under' || generic21)) return true;
+          if (w === 'making' && (pv21 === 'the' || pv21 === 'in')) return true;
+          if ((w === 'awaiting' || w === 'waiting') && (() => { let j21 = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j21])) j21++; return (['department', 'dept', 'division', 'section', 'unit'].includes(ex[j21]) && ['name', 'title'].includes(ex[j21 + 1])) || creation21.includes(ex[j21]); })()) return true;
+          const bare21 = w.replace(/^ال/, '');
+          const bareNx21 = typeof nx21 === 'string' ? nx21.replace(/^ال/, '') : '';
+          if (/^مستقبل(ي|يه|يا)$/.test(bare21)) return true;
+          if ((w === 'غير' || w === 'ليس' || w === 'ليست') && /^(متشكل|نهايي)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتشكل|تتشكل)/.test(bareNx21)) return true;
+          if ((w === 'لم' && nx21 === 'يتم' && typeof ex[i + 2] === 'string' && /^(تشكيل|تشكل)/.test(ex[i + 2].replace(/^ال/, '')))
+            || ((w === 'سيتم' || w === 'سوف') && /^(تشكيل|تشكل|قيام)/.test(bareNx21))) return true;
+          if (/^س[يت]ختار/.test(w) || (w === 'يختار' && typeof nx21 === 'string' && nx21.startsWith('لاحق'))) return true;
+          if (/^(تسمي|لقب)/.test(bare21) && /^موقت/.test(bareNx21)) return true;
+          if (/^موقت/.test(bare21) && /^(تسمي|لقب)/.test(bareNx21)) return true;
+          if (/^[يت]نتظر/.test(w) && /^(تسمي|انشا|اسم|تكوين|تاسيس|اختيار|تعيين|تحديد)/.test(bareNx21)) return true;
+          if (bare21 === 'قيام' && [ex[i + 1], ex[i + 2]].some((x21) => typeof x21 === 'string' && /^معلق/.test(x21.replace(/^ال/, '')))) return true;
+          if (/^معلق/.test(bare21) && bareNx21 === 'قيام') return true;
+          if ((w === 'قيد' || w === 'في') && (nx21 === 'انتظار' || nx21 === 'بانتظار')
+            && ex.some((x21) => /^(تسمي|اسم|انشا|تكوين|تاسيس)/.test(String(x21).replace(/^ال/, '')))) return true;
+          if (['انتظار', 'بانتظار', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'منتظرو', 'منتظري'].includes(w) && creation21.concat(['name', 'title']).includes(nx21)) return true;
+          if (w === 'في' && (nx21 === 'انتظار' || nx21 === 'بانتظار') && creation21.includes(ex[i + 2])) return true;
+          // v107-fix22 (1): to-be-announced / TBA / will-be-formed-
+          // named-created and يعلن/سيعلن لاحقاً, لم يؤسس/غير مؤسس(ة),
+          // لم تحسم/لم يحسم, لم يبدأ, لم يقرر اسمه/اسم القسم reject
+          // even topical; Announcements/الإعلانات/المؤسسين stay valid.
+          if (w === 'tba') return true;
+          if ((w === 'to' || w === 'will') && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready'].includes(ex[i + 2])) return true;
+          if (/^(سيعلن|ستعلن|يعلن|تعلن)$/.test(w) && ((typeof nx21 === 'string' && (nx21.startsWith('لاحق') || /^(اسم|اسمه|اسمها|تسمي)/.test(bareNx21))) || ex.some((x21) => typeof x21 === 'string' && x21.startsWith('لاحق')))) return true;
+          if (w === 'لم' && /^(يوسس|توسس|يبدا|تبدا|يحسم|تحسم|يقرر|تقرر)/.test(bareNx21)) return true;
+          if (w === 'غير' && /^موسس/.test(bareNx21)) return true;
+          // v107-fix23 (1): announced-later / TBC / shall-be-formed-
+          // named-created-established-announced and سيحدد (الاسم)
+          // لاحقاً, غير منشأ/معتمد/مفتتح, لم يتقرر/يعتمد/يفتتح
+          // reject even topical; Announcements/الإعلانات/المؤسسين/
+          // الاعتمادات التشغيلي/الاعتماد المستندي stay valid.
+          if (w === 'tbc') return true;
+          if (w === 'announced' && nx21 === 'later') return true;
+          if (w === 'shall' && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready', 'determined', 'assigned', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2])) return true;
+          if (/^(سيحدد|يحدد|ستحدد|تحدد)$/.test(w) && ex.slice(i + 1, i + 4).some((x23) => typeof x23 === 'string' && x23.startsWith('لاحق'))) return true;
+          if (w === 'غير' && /^(منشا|معتمد|مفتتح)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتقرر|تتقرر|يعتمد|تعتمد|يفتتح|تفتتح)/.test(bareNx21)) return true;
+          return false;
+        })) return true;
+        if (ex.some((w) => ['غيرمحدد', 'لميسم', 'بدونتسميه', 'غيرمتوفر', 'بانتظارالتسميه', 'بانتظارالتعيين', 'قيدالانشا', 'غيرجاهز', 'بدونهويه', 'awaitingname', 'awaitingassignment', 'notyetnamed', 'notyetspecified', 'غيرمعين', 'غيرمسجل', 'غيرمعرف', 'غيرمتاح', 'غيرمكتمل', 'بدوناسم', 'بدونبيانات', 'بلابيانات', 'عديمالاسم', 'عديمهالاسم', 'لميتمالتحديد', 'سيتمالتحديد', 'قيدالتحديد', 'لاينطبق', 'لاتنطبق', 'اسمناقص', 'لاشيء', 'لاشي', 'nameless', 'withoutname', 'missingname', 'unready', 'notready', 'withoutidentity', 'undercreation', 'beingcreated', 'awaitinganame', 'emptyaccount', 'incompleteaccount', 'لمينشا', 'جارالتسميه', 'جاريالتسميه', 'قيدالتسميه', 'notprepared', 'unprepared', 'waitingforname', 'waitingname', 'underformation', 'tobecreated', 'emptyaccounting', 'incompleteaccounting', 'emptyledger', 'incompleteledger', 'emptyfinance', 'غيرمستعد', 'لميجهز', 'تحتالتاسيس', 'بصددالتسميه', 'جارانشا', 'جاريانشا', 'لميكتمل', 'لميتمالانشا', 'غيرمهيا', 'لميهيا', 'لميستعد', 'فيانتظارالتسميه', 'فيانتظارالاسم', 'منتظرالتسميه', 'منتظرالاسم', 'انتظارالتسميه', 'increation', 'tobetitled', 'tobeready', 'beingnamed', 'beingprepared', 'underpreparation', 'awaitingcreation', 'awaitingestablishment', 'nonprepared', 'illprepared', 'underprepared', 'formationinprogress', 'naminginprogress', 'فيانتظارالانشا', 'فيانتظارالتاسيس', 'قيدالتكوين', 'فيطورالتكوين', 'تحتالتكوين', 'بصددالتكوين', 'التسميهالمعلقه', 'اسممعلق', 'لميتكون', 'لميتهيا', 'tobeannounced', 'willbeformed', 'willbenamed', 'willbecreated', 'willbeannounced', 'willbeestablished', 'announcedlater', 'shallbeformed', 'shallbenamed', 'shallbecreated', 'shallbeestablished', 'shallbeannounced', 'غيرمنشا', 'غيرمعتمد', 'غيرمفتتح', 'لميتقرر', 'لميعتمد', 'لميفتتح', 'سيحددلاحقا', 'سيعلنلاحقا', 'يعلنلاحقا', 'لميوسس', 'غيرموسس', 'غيرموسسه', 'لمتحسم', 'لميحسم', 'لميبدا', 'لميقرر'].some((ph) => w.includes(ph)))) return true; // v107-fix19 (1): joined forms too
+    const nonGeneric11 = ex.filter((w) => !GENERIC_DEPT.has(w));
+    if (nonGeneric11.length && nonGeneric11.every(symbolicWord)) return true;
+    const exWeak15 = operational15 ? ex.filter((w) => w !== 'of' && !operationalNouns15.includes(w.replace(/^ال/, ''))) : ex; // v107-fix23 (2): letters OF credit — the 'of' piece is operational glue, never weak filler
+    return exWeak15.some((w) => WEAK_FILLER.has(w))
+      && exWeak15.every((w) => WEAK_FILLER.has(w) || GENERIC_DEPT.has(w));
+  };
+  // v107-fix12 (3): numeric + only a generic/filler word (123
+  // Department/000/111 Department/1234 Department) is not an actual
+  // department in hg, the builder or the PDF; numeric + a real
+  // topical word (قسم الحسابات 2) stays valid — one rule everywhere.
+  if (hasDigitDept && words.every((w) => GENERIC_DEPT.has(canonFillerWord(w)) || WEAK_FILLER.has(canonFillerWord(w)) || STRONG_FILLER.has(canonFillerWord(w)))) return false;
+  if (fillerRejects(words)) return false;
+  // Tatweel-joined filler ('لوريمـإيبسوم') rejects on its separated
+  // reading too; a real name with internal tatweel ('قســم الحسابات')
+  // is not filler on either reading and stays valid.
+  const tatweelWords = hgNormName(raw.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ـ+/g, ' ')).split(' ').filter(Boolean);
+  if (fillerRejects(tatweelWords)) return false;
   if (words.length === 1) return words[0].length >= 3 && new Set(words[0]).size >= 2;
-  return words.every((w) => w.length >= 2) && words.join('').length >= 5;
+  // v107-fix6 (documented decision): symbolic filler made only of
+  // two-letter words ('اب جد هو', 'aa bb cc') is not an actual
+  // department — a real department name carries at least one word of
+  // 3+ letters, on top of the distinct-words/total-length floors.
+  return words.every((w) => w.length >= 2) && words.join('').length >= 5
+    && words.some((w) => w.length >= 3);
 };
 function hgSupervisorFromPlan(plan, personName) {
   const p = hgSanitizePlan(plan);
@@ -7255,6 +7723,67 @@ function hgCandidatePlan(result, opts) {
   const ev = hgEvaluate(input, opts);
   return { ...ev, kind: 'candidate', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), appealRequested: hgAppealRequested(result), reviewWindowOpen: hgPhaseInfo(result).windowOpen || hgPhaseInfo(result).corrupt, appealBlocksFinal: hgAppealBlocksFinal(result), appealRemedyBlock: hgAppealRemedyBlock(result).blocked, appealRemedy: hgAppealRemedyBlock(result).remedy, appealRemedyLabel: hgAppealRemedyBlock(result).label, overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
 }
+// v107-fix5: explicit record flags are honored, never silently overridden
+// by derived fields — supervisionReal:false (record or plan) means the
+// supervision is NOT real/complete, nearThreshold:true means near an
+// unstable threshold. Corrupt flag types fail closed the same way.
+const hgRecordSupervisionFlagFalse = (record) => {
+  const r = record && typeof record === 'object' ? record : {};
+  const hp = r.humanPlan && typeof r.humanPlan === 'object' && !Array.isArray(r.humanPlan) ? r.humanPlan : {};
+  // v107-fix6: a nested supervision container counts too —
+  // supervision:{real:false} (record or plan), or a corrupt supervision
+  // container/real value, means supervision is NOT proven real.
+  const supContainerFalse = (c) => {
+    if (c === undefined || c === null) return false;
+    if (typeof c !== 'object' || Array.isArray(c)) return true;
+    return 'real' in c && c.real !== undefined && c.real !== true;
+  };
+  return ('supervisionReal' in r && r.supervisionReal !== undefined && r.supervisionReal !== true)
+    || ('supervisionReal' in hp && hp.supervisionReal !== undefined && hp.supervisionReal !== true)
+    || supContainerFalse(r.supervision) || supContainerFalse(hp.supervision);
+};
+const hgRecordNearFlag = (record) => {
+  const r = record && typeof record === 'object' ? record : {};
+  const hp = r.humanPlan && typeof r.humanPlan === 'object' && !Array.isArray(r.humanPlan) ? r.humanPlan : {};
+  // v107-fix6: corrupt/overlapping near shapes fail closed as near —
+  // {near:'true'}, [] and {} are not proof of "not near"; only an
+  // explicit boolean false or {near:false} is.
+  const nearVal = (v) => {
+    if (v === undefined || v === null || v === false) return false;
+    if (v === true) return true;
+    if (typeof v === 'object' && !Array.isArray(v)) return v.near !== false;
+    return true;
+  };
+  return nearVal(r.nearThreshold) || nearVal(hp.nearThreshold);
+};
+// v107-fix6: corrupt/overlapping coverage flags fail closed as partial
+// coverage on every surface — coverageComplete:'false' (text), or
+// partialCoverage:'true' / backupPartialCoverage:'true', at the record
+// root, in humanPlan, or nested in a supervision container, can never
+// whiten into complete coverage beside otherwise-complete hours. Only
+// coverageComplete:true with partial flags explicitly false is sound.
+const hgRecordCoverageFlagPartial = (record) => {
+  const r = record && typeof record === 'object' ? record : {};
+  const hp = r.humanPlan && typeof r.humanPlan === 'object' && !Array.isArray(r.humanPlan) ? r.humanPlan : {};
+  const containers = [r, hp,
+    r.supervision && typeof r.supervision === 'object' && !Array.isArray(r.supervision) ? r.supervision : null,
+    hp.supervision && typeof hp.supervision === 'object' && !Array.isArray(hp.supervision) ? hp.supervision : null];
+  return containers.some((c) => !!c && (
+    ('coverageComplete' in c && c.coverageComplete !== undefined && c.coverageComplete !== true)
+    || ('partialCoverage' in c && c.partialCoverage !== undefined && c.partialCoverage !== false)
+    || ('backupPartialCoverage' in c && c.backupPartialCoverage !== undefined && c.backupPartialCoverage !== false)
+    || ('backupComplete' in c && c.backupComplete !== undefined && c.backupComplete !== true)));
+};
+// v107-fix7 (note): a nested supervision.backupQualified that is present
+// and not exactly true (record or plan container) is a blocker — the
+// backup is NOT proven qualified, whatever the top-level plan flag says.
+const hgRecordBackupUnqualifiedFlag = (record) => {
+  const r = record && typeof record === 'object' ? record : {};
+  const hp = r.humanPlan && typeof r.humanPlan === 'object' && !Array.isArray(r.humanPlan) ? r.humanPlan : {};
+  const nestedFalse = (c) => !!(c && typeof c === 'object' && !Array.isArray(c)
+    && 'backupQualified' in c && c.backupQualified !== undefined && c.backupQualified !== true);
+  return nestedFalse(r.supervision) || nestedFalse(hp.supervision);
+};
 function hgEmployeePlan(result, axesDef, opts) {
   if (!result || typeof result !== 'object') return null;
   const plan = hgSanitizePlan(result.humanPlan);
@@ -7294,7 +7823,32 @@ function hgEmployeePlan(result, axesDef, opts) {
     personLoad: { loadRatio: plan.loadRatio !== undefined ? plan.loadRatio : null, criticalTasks: plan.criticalTasks !== undefined ? plan.criticalTasks : null, maxCriticalTasks: plan.maxCriticalTasks !== undefined ? plan.maxCriticalTasks : null, soleHolderOfCritical: plan.soleHolderOfCritical === true, hasNamedBackup: !!plan.backupName },
     context: hgContext('team', result),
   };
-  const ev = hgEvaluate(input, opts);
+  let ev = hgEvaluate(input, opts);
+  // v107-fix5: honor explicit record flags in the plan itself, so the
+  // guarantees lines can never contradict the report recommendation.
+  if (hgRecordSupervisionFlagFalse(result) || hgRecordNearFlag(result) || hgRecordCoverageFlagPartial(result) || hgRecordBackupUnqualifiedFlag(result)) {
+    const supFlagFalse = hgRecordSupervisionFlagFalse(result);
+    const nearFlag = hgRecordNearFlag(result);
+    const covFlagPartial = hgRecordCoverageFlagPartial(result);
+    const backupUnqualifiedFlag = hgRecordBackupUnqualifiedFlag(result);
+    ev = { ...ev,
+      status: ev.status === 'plan_recommended' ? 'verification_required' : ev.status,
+      statusAr: ev.status === 'plan_recommended' ? 'يحتاج تحققاً إضافياً قبل الحسم' : ev.statusAr,
+      partialCoverage: (supFlagFalse || covFlagPartial || backupUnqualifiedFlag) ? true : ev.partialCoverage,
+      nearThreshold: nearFlag ? { ...(ev.nearThreshold || {}), near: true, recordFlag: true } : ev.nearThreshold,
+      supervision: ev.supervision ? { ...ev.supervision,
+        real: supFlagFalse ? false : ev.supervision.real,
+        coverageComplete: (supFlagFalse || covFlagPartial || backupUnqualifiedFlag) ? false : ev.supervision.coverageComplete,
+        backupComplete: (supFlagFalse || covFlagPartial || backupUnqualifiedFlag) ? false : ev.supervision.backupComplete,
+        backupQualified: backupUnqualifiedFlag ? false : ev.supervision.backupQualified,
+        backupName: backupUnqualifiedFlag ? null : ev.supervision.backupName,
+        backupPartialCoverage: backupUnqualifiedFlag ? true : ev.supervision.backupPartialCoverage,
+        partialCoverage: (supFlagFalse || covFlagPartial || backupUnqualifiedFlag) ? true : ev.supervision.partialCoverage,
+        noteAr: (supFlagFalse ? 'تحفظ صريح: السجل يعلن supervisionReal:false — لا إشراف حقيقي مؤكد وكامل بعد، وتغطية غير مكتملة حتى يثبت إشراف حقيقي. ' : '') + (covFlagPartial ? 'تحفظ صريح: أعلام تغطية جزئية/فاسدة معلنة في السجل أو الخطة — تغطية غير مكتملة حتى تُصحح الأعلام وتثبت تغطية المشرف والبديل كاملة. ' : '') + (backupUnqualifiedFlag ? 'تحفظ صريح: السجل يعلن supervision.backupQualified:false — البديل غير مؤهل/غير مثبت، وتغطية غير مكتملة حتى يثبت بديل مسمى مؤهل مستقل. ' : '') + (ev.supervision.noteAr || '') } : ev.supervision,
+      scopeAr: (supFlagFalse ? 'نطاق مشروط فقط — لا إشراف حقيقي مؤكد بعد (علم السجل supervisionReal:false)، فلا توسيع ولا حسم قبل إشراف حقيقي كامل وبديل مسمى مؤهل مستقل. ' : '') + (covFlagPartial ? 'نطاق مشروط فقط — أعلام تغطية جزئية/فاسدة معلنة، فتغطية غير مكتملة ولا توسيع ولا حسم قبل تصحيح الأعلام واكتمال تغطية المشرف والبديل. ' : '') + (backupUnqualifiedFlag ? 'نطاق مشروط فقط — البديل المعلن غير مؤهل (supervision.backupQualified:false)، فتغطية غير مكتملة ولا توسيع ولا حسم قبل بديل مسمى مؤهل مستقل بسعة كاملة. ' : '') + (nearFlag ? 'قريب من الحد — غير محسوم (علم السجل nearThreshold:true): تحقق قصير قبل أي حسم. ' : '') + (ev.scopeAr || ''),
+      nextStepAr: (supFlagFalse ? 'أثبت إشرافاً حقيقياً مؤكداً كاملاً وبديلاً مسمى مؤهلاً مستقلاً أولاً — علم السجل supervisionReal:false يوقف أي اعتماد. ' : '') + (covFlagPartial ? 'صحّح أعلام التغطية الجزئية/الفاسدة وأثبت اكتمال تغطية المشرف والبديل أولاً — لا اعتماد بتغطية غير مكتملة. ' : '') + (backupUnqualifiedFlag ? 'أثبت بديلاً مسمى مؤهلاً مستقلاً بسعة كاملة أولاً — علم supervision.backupQualified:false يوقف أي اعتماد. ' : '') + (nearFlag ? 'تحقق قصير/مهمة مستندات قبل أي حسم — قريب من الحد غير محسوم. ' : '') + (ev.nextStepAr || ''),
+    };
+  }
   return { ...ev, kind: 'employee', departmentName: deptName, invalidDepartmentName: deptRaw && !deptName ? deptRaw : null, planInput: plan, measurementCorruptReasons: corruptReasons, appealOpen: hgAppealOpen(result), appealRequested: hgAppealRequested(result), reviewWindowOpen: hgPhaseInfo(result).windowOpen || hgPhaseInfo(result).corrupt, appealBlocksFinal: hgAppealBlocksFinal(result), appealRemedyBlock: hgAppealRemedyBlock(result).blocked, appealRemedy: hgAppealRemedyBlock(result).remedy, appealRemedyLabel: hgAppealRemedyBlock(result).label, overrideLines: opts && opts.light ? [] : hgOverrideLines(result), appealLines: opts && opts.light ? [] : hgAppealLines(result) };
 }
 // سطور النتيجة العملية أولاً: قسم مناسب ← يعمل الآن ← بإشراف مين ← ممنوع ← خطوة جاية
@@ -7303,7 +7857,7 @@ function hgPracticalLines(plan, kind) {
   const dept = plan.recommendedDepartment ? plan.recommendedDepartment.nameAr : (plan.departmentName || 'لا قسم فعلي مختار من أقسام الشركة بعد');
   const sup = plan.supervision;
   const supLine = sup && sup.real
-    ? 'بإشراف: ' + (sup.supervisorName || 'مشرف مسمى') + ' — ' + (sup.partialCoverage ? 'تغطية جزئية: مراجعة فعلية ' + sup.actualHours + ' ساعة أسبوعياً من المطلوب ' + sup.requiredHours + ' ساعة' : 'مراجعة ' + (sup.actualHours !== null && sup.actualHours !== undefined ? sup.actualHours : sup.requiredHours) + ' ساعة أسبوعياً') + (sup.backupName ? '، والبديل عند غيابه: ' + sup.backupName + (sup.backupPartialCoverage ? ' (بدالة جزئية: سعته ' + sup.backupCapacityHours + ' ساعة من المطلوب ' + sup.requiredHours + ')' : '') : '، بلا بديل مسمى بعد') + '. ' + sup.noteAr
+    ? 'بإشراف: ' + (sup.supervisorName || 'مشرف مسمى') + ' — ' + (sup.partialCoverage ? 'تغطية جزئية: مراجعة فعلية ' + sup.actualHours + ' ساعة أسبوعياً من المطلوب ' + sup.requiredHours + ' ساعة' : 'مراجعة ' + (sup.actualHours !== null && sup.actualHours !== undefined ? sup.actualHours : sup.requiredHours) + ' ساعة أسبوعياً') + (sup.backupName ? '، والبديل عند غيابه: ' + sup.backupName + (sup.backupPartialCoverage ? ' (بدالة جزئية: سعته ' + (sup.backupCapacityHours === null || sup.backupCapacityHours === undefined ? 'غير معلنة' : sup.backupCapacityHours > 60 ? 'غير معقولة غير معتمدة' : sup.backupCapacityHours + ' ساعة') + ' من المطلوب ' + sup.requiredHours + ' — تغطية غير مكتملة)' : '') : sup.backupDeclaredName ? '، والبديل المسمى ' + sup.backupDeclaredName + ' غير مؤهل/غير مستقل بعد — تغطية غير مكتملة' : '، بلا بديل مسمى بعد — تغطية غير مكتملة') + '. ' + sup.noteAr
     : 'بإشراف: لا إشراف حقيقي مؤكد بعد — سمِّ مشرفاً مؤهلاً مستقلاً بسعة وقت وبديلاً مسمى قبل أي إسناد مشروط؛ الإشراف الاسمي لا يكفي.';
   const workLine = plan.scopeAr
     ? 'يعمل الآن في: ' + plan.scopeAr + ' (نمط الخطة: ' + (plan.recommendedModeAr || 'متوازن') + ')'
@@ -8721,7 +9275,7 @@ function axisEvidence(result, axisKey) {
     const key = a.skill || 'مهارة غير مسماة';
     if (!bySkill.has(key)) bySkill.set(key, { skill: key, correct: 0, total: 0, levels: [] });
     const e = bySkill.get(key);
-    e.total++; if (a.correct) e.correct++;
+    e.total++; if (a.correct === true) e.correct++; // v107-fix6: non-boolean correct never counts as correct
     if (typeof a.level === 'number') e.levels.push(a.level);
   });
   return Array.from(bySkill.values()).map((e) => ({
@@ -8729,44 +9283,1955 @@ function axisEvidence(result, axisKey) {
     maxLevel: e.levels.length ? Math.max.apply(null, e.levels) : null,
   }));
 }
+// ---- تقرير كفاءة الموظف البسيط v2 (v107، معتمد من أحمد) ----
+// Core solve-rate with its denominator first; every question type separate
+// with its own score/percent/denominator; specialty/claims/document/extra
+// verification NEVER enter the core-30 score. Strongest/weakest names only,
+// departments only from the company's actual list, evidence on tap only,
+// recommendation last in big type. Pure + dummy-safe: absent parts are
+// labelled not-asked, never invented.
+const empIntOrNull = (v) => (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= 500) ? v : null;
+// v107-fix (fault-finder): denominator caps — core is 30 by construction,
+// extras are small separated sets; an inflated stored denominator is
+// corrupt evidence, never a bigger score. correct <= resolved <= planned.
+const EMP_PART_CAPS = { core: 30, specialty: 30, claims: 30, doc: 30, extra: 30, english: 12, unknown: 60 };
+// v107-fix2 (re-attack): declared core-evidence minimum. The natural core
+// denominator is 30; below 24 planned (80%) or below 18 resolved (60%, the
+// same basis as minResolved) the core is insufficient evidence — a 1/1 or
+// 3/5 or truncated-answers core never makes a headline percentage or a
+// "fits now", and core counters must agree with resolvedCount.
+const EMP_CORE_NATURAL_DENOMINATOR = 30;
+const EMP_CORE_MIN_DENOMINATOR = 24;
+const EMP_CORE_MIN_RESOLVED = 18;
+// v107-fix2: an axis is measured only with a real denominator (total>=3)
+// AND a correct count its pct does not contradict. readyScore pct is an
+// ability estimate, so it may differ from correct/total — but by at most
+// ~30 points for a 6-question axis (theta model); beyond 35 the pct and
+// its counters contradict each other and the axis is unmeasured.
+function empAxisMeasuredPct(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!(typeof raw.pct === 'number' && isFinite(raw.pct) && raw.pct >= 0 && raw.pct <= 100)) return null;
+  const total = empIntOrNull(raw.total); const correct = empIntOrNull(raw.correct);
+  if (total === null || total < 3 || total > 60 || correct === null || correct > total) return null;
+  if (Math.abs(raw.pct - correct / total * 100) > 35) return null;
+  return raw.pct;
+}
+function empPartCountsValid(key, correct, resolved, planned) {
+  const c = empIntOrNull(correct); const r = empIntOrNull(resolved); const pl = empIntOrNull(planned);
+  const cap = EMP_PART_CAPS[key] || 30;
+  const denom = pl !== null && pl > 0 ? pl : (r !== null && r > 0 ? r : null);
+  if (c === null || denom === null || denom > cap || c > denom) return null;
+  if (r !== null && (r > denom || c > r)) return null;
+  if (pl !== null && r !== null && r > pl) return null;
+  return { correct: c, resolved: r, planned: pl, denominator: denom };
+}
+function empQuestionPart(key, label, correct, resolved, planned, note) {
+  const v = empPartCountsValid(key, correct, resolved, planned);
+  if (!v) {
+    return { key, label, present: false, correct: null, resolved: empIntOrNull(resolved), planned: empIntOrNull(planned), denominator: null, pct: null, entersCore: key === 'core', line: 'لم تُسأل في هذا القياس — لا درجة ولا مقام', note: note || '' };
+  }
+  const pct = Math.round(v.correct / v.denominator * 100);
+  const unresolved = v.planned !== null && v.resolved !== null && v.planned > v.resolved ? v.planned - v.resolved : 0;
+  return { key, label, present: true, correct: v.correct, resolved: v.resolved, planned: v.planned, denominator: v.denominator, pct, entersCore: key === 'core',
+    line: v.correct + ' من ' + v.denominator + ' — ' + pct + '٪' + (unresolved ? ' (غير محسوم ' + unresolved + ' بانتهاء الوقت، لا خطأ)' : ''),
+    note: note || (key === 'core' ? 'الدرجة الأساسية للمقارنة والمعايرة' : 'منفصل — لا يدخل درجة النواة') };
+}
+// v107-fix: english asked but only its pct survived (axes.english /
+// englishPct) — shown as its own separated part with that score, never
+// "not asked", never merged into accounting strongest/weakest/training.
+function empEnglishPctPart(pct) {
+  if (!(typeof pct === 'number' && isFinite(pct) && pct >= 0 && pct <= 100)) {
+    return { key: 'english', label: 'زائد إنجليزية بطلب موثق', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: false, line: 'لم تُسأل في هذا القياس — لا درجة ولا مقام', note: 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة' };
+  }
+  const p = Math.round(pct);
+  return { key: 'english', label: 'زائد إنجليزية بطلب موثق', present: true, correct: null, resolved: null, planned: null, denominator: null, pct: p, entersCore: false,
+    line: p + '٪ — درجة إنجليزية منفصلة (لا مقام محفوظ في هذا السجل)', note: 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة' };
+}
+// v107-fix classification: english (axis or bucket) never enters core even
+// when bucket:'core'; kind:'ai' is CV-claims, never core; an unknown
+// bucket/kind is counted as unknown — never silently dropped, never core.
+const EMP_KNOWN_BUCKETS = ['core', 'specialty', 'sector', 'criteria', 'ai', 'claims', 'doc', 'extra', 'verify', 'english'];
+function empBucketOf(a) {
+  if (!a || typeof a !== 'object') return 'unknown';
+  // v107-fix7 (note): bucket/kind classification is case/space-insensitive
+  // and bucket 'Document' is the document task, never an unknown type.
+  const bucket = typeof a.bucket === 'string' ? a.bucket.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+  const kind = typeof a.kind === 'string' ? a.kind.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+  if (a.axis === 'english' || bucket === 'english') return 'english';
+  if (kind === 'ai') return 'ai';
+  // v107-fix8 (3): documents/document-task/docs (bucket or kind) are
+  // the document task too — classified, so they enter the contradiction
+  // check, never an unknown type that escapes it.
+  const DOC_BUCKETS = ['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'];
+  if (DOC_BUCKETS.includes(kind) || DOC_BUCKETS.includes(bucket)) return 'doc';
+  if (bucket) return EMP_KNOWN_BUCKETS.includes(bucket) ? bucket : 'unknown';
+  if (a.axis) return 'core';
+  if (['chain', 'trap', 'practical', 'lower', 'consistency', 'scenario'].includes(kind)) return 'core';
+  return 'unknown';
+}
+function empPartsFromAnswers(result) {
+  const answers = Array.isArray(result.answers) ? result.answers.filter((a) => a && typeof a === 'object') : [];
+  if (!answers.length) return null;
+  const count = (keys) => {
+    const list = answers.filter((a) => keys.includes(empBucketOf(a)));
+    return { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length }; // v107-fix6: correct===true only
+  };
+  return { core: count(['core']), specialty: count(['specialty', 'sector', 'criteria']), claims: count(['ai', 'claims']), doc: count(['doc']), extra: count(['extra', 'verify']), english: count(['english']), unknown: count(['unknown']) };
+}
+function buildEmployeeQuestionParts(result, axes) {
+  const r = result && typeof result === 'object' ? result : {};
+  const qp = r.questionParts && typeof r.questionParts === 'object' && !Array.isArray(r.questionParts) ? r.questionParts : {};
+  const fromAnswers = empPartsFromAnswers(r);
+  const pick = (obj) => obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : null;
+  // v107-fix: actual answers outrank stored questionParts/summaries —
+  // when answers exist they are the record; stored parts cannot inflate.
+  const stored = (key, fallback) => fromAnswers ? (fromAnswers[key] && fromAnswers[key].planned ? fromAnswers[key] : null) : (pick(qp[key]) || fallback || null);
+  let core = stored('core', null);
+  if (!core && !fromAnswers && Array.isArray(axes) && axes.some((a) => a.key !== 'english' && typeof a.correct === 'number' && typeof a.total === 'number')) {
+    const coreAxes = axes.filter((a) => a.key !== 'english');
+    const timeouts = coreAxes.reduce((sum, a) => sum + (empIntOrNull(r.axes && r.axes[a.key] && r.axes[a.key].timeouts) || 0), 0);
+    const resolved = coreAxes.reduce((sum, a) => sum + (a.total || 0), 0);
+    core = { correct: coreAxes.reduce((sum, a) => sum + (a.correct || 0), 0), resolved, planned: resolved + timeouts };
+  }
+  const specialty = stored('specialty', r.specialty && typeof r.specialty === 'object' && !Array.isArray(r.specialty) ? r.specialty
+    : (typeof r.specialtyCorrect === 'number' ? { correct: r.specialtyCorrect, resolved: r.specialtyTotal, planned: r.specialtyPlanned || ((r.specialtyTotal || 0) + (r.specialtyTimeouts || 0)) || r.specialtyTotal } : null));
+  // v107-fix: claims denominator = planned incl. unresolved, same basis as core.
+  const claims = stored('claims', typeof r.aiCorrect === 'number' && (r.aiTotal || r.aiPlanned) ? { correct: r.aiCorrect, resolved: r.aiTotal, planned: r.aiPlanned || ((r.aiTotal || 0) + (empIntOrNull(r.aiTimeouts) || 0)) } : null);
+  const docRaw = fromAnswers ? null : (pick(qp.doc) || (r.docTask && typeof r.docTask === 'object' && !Array.isArray(r.docTask) ? r.docTask : null));
+  const doc = fromAnswers ? (fromAnswers.doc.planned ? fromAnswers.doc : null)
+    : docRaw ? { correct: docRaw.correct, resolved: docRaw.resolved !== undefined ? docRaw.resolved : docRaw.total, planned: docRaw.planned || docRaw.total } : null;
+  const extra = stored('extra', r.extraVerify && typeof r.extraVerify === 'object' && !Array.isArray(r.extraVerify) ? r.extraVerify
+    : (typeof r.extraCorrect === 'number' ? { correct: r.extraCorrect, resolved: r.extraTotal, planned: r.extraPlanned || ((r.extraTotal || 0) + (empIntOrNull(r.extraTimeouts) || 0)) || r.extraTotal } : null));
+  let english = stored('english', null);
+  if (!english && !fromAnswers) {
+    const axEn = r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes) ? r.axes.english : null;
+    if (axEn && typeof axEn === 'object' && empIntOrNull(axEn.total) > 0) {
+      english = { correct: axEn.correct, resolved: axEn.total, planned: axEn.total + (empIntOrNull(axEn.timeouts) || 0) };
+    } else if (pick(qp.english)) english = pick(qp.english);
+  }
+  const parts = [
+    empQuestionPart('core', 'نواة محاسبية', core && core.correct, core && core.resolved, core && core.planned, 'الثلاثون وحدها درجة المقارنة والمعايرة'),
+    empQuestionPart('specialty', 'زائد تخصص', specialty && specialty.correct, specialty && specialty.resolved, specialty && specialty.planned),
+    empQuestionPart('claims', 'زائد ادعاءات سيرته', claims && claims.correct, claims && claims.resolved, claims && claims.planned),
+    empQuestionPart('doc', 'زائد مهمة مستندات', doc && doc.correct, doc && doc.resolved, doc && doc.planned),
+    empQuestionPart('extra', 'زائد تحقق إضافي عند الشك', extra && extra.correct, extra && extra.resolved, extra && extra.planned, 'لا يدخل درجة الثلاثين أبداً'),
+  ];
+  const englishPart = english && empPartCountsValid('english', english.correct, english.resolved, english.planned)
+    ? empQuestionPart('english', 'زائد إنجليزية بطلب موثق', english.correct, english.resolved, english.planned, 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة')
+    : empEnglishPctPart(!fromAnswers ? (r.axes && r.axes.english && typeof r.axes.english === 'object' && typeof r.axes.english.pct === 'number' ? r.axes.english.pct : r.englishPct) : null);
+  parts.push(englishPart);
+  if (fromAnswers && fromAnswers.unknown.planned) {
+    parts.push(empQuestionPart('unknown', 'أسئلة بنوع غير معروف', fromAnswers.unknown.correct, fromAnswers.unknown.resolved, fromAnswers.unknown.planned, 'نوع غير مصنف — لا يدخل درجة النواة ويحتاج تصنيفاً قبل أي حكم منه'));
+  }
+  return parts;
+}
+// Separated composition label — never one mixed total (the 39 defect).
+function questionPartsLabel(parts) {
+  const list = (Array.isArray(parts) ? parts : []).filter((p) => p && p.present);
+  if (!list.length) return 'أسئلة منفصلة الأنواع — كل جزء بدرجته ومقامه';
+  return list.map((p) => (p.key === 'core' ? p.denominator + ' سؤال نواة' : p.label.replace(/^زائد /, '') + (p.denominator ? ' ' + p.denominator : ''))).join(' + ') + ' — كل جزء منفصل بدرجته ومقامه';
+}
+function examCompositionLabel(qs) {
+  const list = Array.isArray(qs) ? qs : [];
+  const counts = {};
+  list.forEach((q) => { const b = empBucketOf(q && typeof q === 'object' ? q : {}); counts[b] = (counts[b] || 0) + 1; });
+  const names = { core: 'سؤال نواة', sector: 'تخصص/قطاع', criteria: 'معايير شركة', specialty: 'تخصص', ai: 'ادعاءات سيرة', claims: 'ادعاءات سيرة', doc: 'مهمة مستندات', extra: 'تحقق إضافي', verify: 'تحقق إضافي', english: 'إنجليزية بطلب موثق', unknown: 'نوع غير معروف' };
+  const order = ['core', 'specialty', 'sector', 'criteria', 'ai', 'claims', 'doc', 'extra', 'verify', 'english', 'unknown'];
+  const bits = order.filter((k) => counts[k]).map((k) => counts[k] + ' ' + names[k]);
+  return bits.length ? bits.join(' + ') + ' — كل جزء منفصل' : 'أسئلة منفصلة الأنواع';
+}
+
+// v107-fix5 (3): UI call sites pass the company profile's departments as
+// an EXPLICIT present key whenever the profile carries the key at all —
+// a non-array value (string/object/null/corrupt) is authoritative "no
+// actual departments", never an absent key that falls back to an
+// invented record/plan department. Only a truly absent key falls back.
+const companyDepartmentsOption = (profile) => (profile && typeof profile === 'object'
+  && Object.prototype.hasOwnProperty.call(profile, 'departments')
+  ? { departments: profile.departments } : {});
+// v107-fix21 (5): the builder copy folds the SAME name equivalents
+// as hgNormName (homoglyphs included) even when extracted without hg,
+// so department validity and prev-delta identity agree on every
+// surface — one rule in the three internal copies, case by case.
+const empNormName = (() => { const cache23 = new Map(); const inner23 = (name) => (typeof hgNormName === 'function'
+  ? hgNormName(name)
+  : String(name || '').normalize('NFKC')
+    .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u0640\u064B-\u065F\u0670\u0674\u06D6-\u06ED]/g, '')
+    .replace(/[إأآٱٵٲٳ]/g, 'ا').replace(/[ةۀھہە]/g, 'ه').replace(/[ىیے]/g, 'ي')
+    .replace(/[ؤٶٷ]/g, 'و').replace(/[ئٸ]/g, 'ي').replace(/ء/g, '').replace(/[کگڭ]/g, 'ك')
+    .replace(/[АаΑαɑ]/g, 'a').replace(/[ВΒ]/g, 'b').replace(/[СсϹϲ]/g, 'c')
+    .replace(/[ЕеΕε]/g, 'e').replace(/[НһΗ]/g, 'h').replace(/[ІіЇїΙι]/g, 'i')
+    .replace(/[Јј]/g, 'j').replace(/[КΚκ]/g, 'k').replace(/[МΜ]/g, 'm')
+    .replace(/[Νηŋ]/g, 'n').replace(/[ОоΟο]/g, 'o').replace(/[РрΡρ]/g, 'p')
+    .replace(/[Ѕѕ]/g, 's').replace(/[ТΤτ]/g, 't').replace(/[μυ]/g, 'u')
+    .replace(/ν/g, 'v').replace(/[ХхΧχ]/g, 'x').replace(/[УуΥ]/g, 'y')
+    .replace(/Ζ/g, 'z').replace(/ω/g, 'w')
+    .replace(/[ßẞ]/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+    .normalize('NFKD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g, '')
+    .replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g, ' ')
+    .replace(/\s+/g, ' ').trim().toLowerCase());
+  return (name) => { if (typeof name !== 'string' || name.length > 2000) return inner23(name); if (cache23.has(name)) return cache23.get(name); const r23 = inner23(name); if (cache23.size < 30000) cache23.set(name, r23); return r23; }; })(); // v107-fix23: pure fold memoized
+const empDeptEntryName = (d) => (typeof d === 'string' ? d.trim()
+  : d && typeof d.name === 'string' ? d.name.trim()
+  : d && typeof d.nameAr === 'string' ? d.nameAr.trim() : '');
+const empDeptEntryValidCache23 = new Map();
+const empDeptEntryValid = (d) => { const n23 = empDeptEntryName(d); if (empDeptEntryValidCache23.has(n23)) return empDeptEntryValidCache23.get(n23); const r23 = empDeptEntryValidInner23(d); if (empDeptEntryValidCache23.size < 20000) empDeptEntryValidCache23.set(n23, r23); return r23; }; // v107-fix23: pure validity memoized by name
+const empDeptEntryValidInner23 = (d) => {
+  const name = empDeptEntryName(d);
+  if (!name) return false;
+  // v107-fix6 (documented decision, same rule as hgValidDepartmentName):
+  // symbolic filler of only two-letter words ('اب جد هو', 'aa bb cc')
+  // is not an actual department — at least one word of 3+ letters.
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length > 1 && words.every((w) => w.replace(/[\u064B-\u065F\u0670\u0640]/g, '').length <= 2)) return false;
+  // v107-fix7 (note): symbolic sequence filler ('aaa bbb ccc',
+  // 'abc def ghi') is not an actual department — same rule as
+  // hgValidDepartmentName, kept here so the builder never depends on it.
+  const cleanWords = empNormName(name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')).split(' ').filter(Boolean)
+    .flatMap((w) => w.split(/[0-9\u0660-\u0669\u06F0-\u06F9]+/).filter(Boolean));
+  const symbolicWord = (w) => {
+    if (!/^[a-z\u0627-\u064A]+$/.test(w)) return false;
+    if (new Set(w).size === 1) return true;
+    return ['abcdefghijklmnopqrstuvwxyz', 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'].some((alpha) => {
+      const idx = [...w].map((ch) => alpha.indexOf(ch));
+      return idx.every((v) => v >= 0)
+        && (idx.every((v, i) => i === 0 || v === idx[i - 1] + 1) || idx.every((v, i) => i === 0 || v === idx[i - 1] - 1));
+    });
+  };
+  if (cleanWords.length && cleanWords.every(symbolicWord)) return false;
+  // v107-fix8 (5) + v107-fix9 (3) + v107-fix10 (3) + v107-fix11 (3): placeholder/
+  // filler names are not actual departments — alone, with a generic
+  // department word, and in joined/camel/plural/definite forms
+  // ('LoremIpsum Department', 'DummyDepartment', 'قسموهمي',
+  // 'لوريمإيبسوم', 'Samples', 'Dummies', 'Examples Department',
+  // 'القسم الوهمي', 'أقسام وهمية', 'إدارات وهمية', 'قسم اللوريم',
+  // 'My Department'). DOCUMENTED DECISIONS (explicit, never a
+  // silent rejection): Fake/Mock/Random/ABC/XYZ/افتراضي/مثال/
+  // نموذجي alone or +generic REJECT (placeholder labels, like
+  // Dummy/Sample); Test/قسم تجريبي and New/Temp/Demo/جديد alone
+  // or +generic stay VALID (a testing/new/temporary/demo
+  // department can be a real company department; the explicit
+  // company list is the source); STRONG filler (Lorem/Ipsum/Foo/
+  // Dummy/Placeholder/Fake/Mock/keyboard-smash/وهمي/لوريم/
+  // إيبسوم/افتراضي) rejects even with a topical word (a
+  // dummy-data name), while WEAK filler (Sample/Example/Random/
+  // ABC/XYZ/مثال/نموذجي…) with a real topical word stays valid.
+  const STRONG_FILLER_EMP = new Set(['lorem', 'ipsum', 'foo', 'dummy', 'placeholder', 'fake', 'mock', 'asdf', 'qwer', 'qwerty', 'zxcv', 'asdfgh', 'hjkl', 'qwertyuiop', 'وهمي', 'وهميه', 'وهمية', 'لوريم', 'ايبسوم', 'إيبسوم', 'افتراضي', 'افتراضيه', 'افتراضية', 'zxcvbn', 'unknown', 'unnamed', 'null', 'undefined', 'tbd', 'na', 'no', 'none', 'enter', 'insert', 'وهم', 'اوهام', 'مجهول', 'مجهوله', 'qazwsx', 'qazwsxedc', 'wsxedc', 'qaz', 'wsx', 'ادخل', 'اكتب', 'ضع', 'unspecified', 'unassigned', 'undetermined', 'unregistered', 'undecided', 'nameless', 'unavailable', 'inapplicable', 'فارغ', 'فارغه', 'فارغة', 'untitled', 'blank', 'pending', 'unready', 'unprepared', 'tba', 'tbc']); // v107-fix17 (3): unprepared/not-prepared is strong missing-value filler // v107-fix13 (3) + v107-fix14 (2) + v107-fix15 (2/3): unspecified/unassigned/nameless/unavailable/فارغ/untitled/blank/pending are strong missing-value filler. DOCUMENTED DECISION (fix15): Pending/Awaiting Assignment/بانتظار التعيين/قيد الإنشاء/غير جاهز/بدون هوية REJECT — not yet assigned/created/ready/identified, unlike New/Test (existing new/testing unit, valid); operational فارغة/غير مكتملة describing handled objects (العبوات/الأوعية/الطلبات) stays valid
+  const WEAK_FILLER_EMP = new Set(['dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit', 'bar', 'baz', 'qux', 'quux', 'corge', 'grault', 'garply', 'waldo', 'fred', 'plugh', 'xyzzy', 'thud', 'sample', 'example', 'your', 'my', 'name', 'random', 'abc', 'xyz', 'مثال', 'امثله', 'أمثلة', 'نموذجي', 'نموذجيه', 'نموذجية', 'our', 'the', 'this', 'نموذج', 'نماذج', 'مثالي', 'نماذجيه', 'مثاليات', 'مثاليه', 'نماذجيات', 'title', 'عنوان', 'بدون', 'يوجد', 'توجد', 'لا', 'محدد', 'place', 'holder', 'اسم', 'not', 'to', 'be', 'specified', 'assigned', 'determined', 'registered', 'decided', 'named', 'known', 'defined', 'selected', 'chosen', 'without', 'missing', 'here', 'empty', 'incomplete', 'applicable', 'لم', 'يتم', 'سيتم', 'قيد', 'متاح', 'متاحه', 'متاحة', 'ينطبق', 'تنطبق', 'ناقص', 'ناقصه', 'مكتمل', 'مكتمله', 'عديم', 'عديمه', 'شيء', 'شي', 'awaiting', 'yet', 'assignment', 'naming', 'متوفر', 'متوفره', 'تسميه', 'تسميته', 'تسميتها', 'يسم', 'يسمي', 'تتم', 'بانتظار', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'prepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'un', 'in', 'في', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'under', 'being', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'اسمها', 'pre', 'process', 'of', 'undergoing', 'readied', 'awaited', 'come', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'سوف', 'لاحقا', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متهييه', 'متجهز', 'متجهزه', 'يتجهز', 'تتجهز', 'منتظرو', 'منتظري', 'يختر', 'تختر', 'مقترح', 'مقترحه', 'مخطط', 'مخططه', 'مستقبلي', 'مستقبليه', 'قايم', 'جار', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'سينشا', 'سينشي', 'سيسمي', 'له', 'لها', 'announced', 'will', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'shall', 'later', 'منشا', 'منشاه', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'معتمده', 'يفتتح', 'تفتتح', 'مفتتح', 'مفتتحه']); // v107-fix20 (1): undergoing/in-process-of/pre-/being + formation/naming/readied, awaited suffix, name/title to come, coming-soon/future/proposed/planned/forming/provisionally/interim/generic/default + department, and سيتم/سوف/سيسمى/سينشأ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/متجهز/متهيئ + منتظرو/منتظري + مقترح/مخطط له/مستقبلي are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء), topical formation/phase (التكوين المهني/مرحلة الإنتاج), planning/studies (قسم التخطيط/الدراسات) and Under Review stay valid // v107-fix19 (1): to-be/being/under/awaiting/in-progress/non-/ill- and في انتظار/منتظر/قيد/في طور/تحت/بصدد/في مرحلة + التسمية/الإنشاء/التكوين/التأسيس/التهيئة, ليس/ليست/لم + مهيأ/يتكون, التسمية/الاسم + معلق are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء) and topical formation/phase (التكوين المهني/مرحلة الإنتاج) stay valid // v107-fix18 (1): separated un-/in-formation/في انتظار forms are weak alone/+generic, strong in the phrases below // v107-fix17 (3): prepared/waiting/formation/created are weak alone/+generic (Prepared Foods/Waiting Room stay valid), strong in not-prepared/waiting-for-name/under-formation/to-be-created phrases below // v107-fix13 (3) + v107-fix14 (2): without/missing/here and يتم/سيتم/قيد/متاح/ناقص/عديم/شيء are weak alone/+generic, strong as a missing-value phrase below
+  const GENERIC_DEPT_EMP = new Set(['department', 'dept', 'division', 'section', 'unit', 'branch', 'office', 'center', 'centre', 'group', 'team', 'company', 'اداره', 'إدارة', 'قسم', 'شعبه', 'شعبة', 'وحده', 'وحدة', 'فرع', 'مكتب', 'مركز', 'مجموعه', 'مجموعة', 'شركه', 'شركة', 'لجنه', 'لجنة', 'قطاع', 'اقسام', 'أقسام', 'ادارات', 'إدارات', 'وحدات', 'فروع', 'مكاتب', 'مراكز', 'مجموعات', 'شركات', 'لجان', 'قطاعات', 'شعب']);
+  const VALID_DECISION_DEPT_EMP = new Set(['test', 'testing', 'pilot', 'new', 'temp', 'temporary', 'demo', 'تجريبي', 'تجريبيه', 'تجريبية', 'جديد', 'جديده', 'جديدة', 'مؤقت', 'موقت', 'مؤقته', 'موقته']);
+  const canonFillerWord_EMP = (w0) => {
+    let w = w0;
+    // v107-fix12 (3): compound attached prefixes strip by a
+    // recursive grammar — [وف]?س?[بلك]+ال / [وف]?س?ال /
+    // [وف]س[بلك] / [وف][بلك]{2} / وب/فب/لل — the same rule in
+    // hg, the builder and the PDF, never a list of surface
+    // forms (وسكال/فبكال/للكال… all strip). A single و/ف/ب/ل/ك/س
+    // never strips here, so وهمي/لوريم stay strong filler.
+    for (let k = 0; k < 6; k++) {
+      const pre12 = w.match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل)/);
+      if (pre12 && w.length - pre12[0].length >= 3) { w = w.slice(pre12[0].length); continue; }
+      break;
+    }
+    if (/^[a-z]+$/.test(w)) {
+      if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+      else if (w.length > 4 && /(ses|xes|zes|ches|shes)$/.test(w)) w = w.slice(0, -2);
+      else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') && w !== 'this') w = w.slice(0, -1); // v107-fix11: 'this' is weak filler, never stemmed to 'thi'
+    }
+    return w;
+  };
+  const fillerDict_EMP = (() => {
+    const dict = new Map();
+    [...STRONG_FILLER_EMP, ...WEAK_FILLER_EMP, ...GENERIC_DEPT_EMP, ...VALID_DECISION_DEPT_EMP, 'غير', 'بلا', 'اسم', 'مسمي', 'معروف', 'data', 'بدون', 'لا', 'يوجد', 'توجد', 'محدد', 'محدده', 'عنوان', 'ادخل', 'اكتب', 'ضع', 'place', 'holder', 'title', 'مسجل', 'معين', 'معرف', 'موجود', 'من', 'دون', 'لم', 'لن', 'يحدد', 'لاحقا', 'لاحق', 'سيحدد', 'تحدد', 'مذكور', 'مفقود', 'اي', 'not', 'specified', 'assigned', 'determined', 'to', 'be', 'yet', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set', 'registered', 'without', 'missing', 'here', 'nameless', 'unavailable', 'empty', 'incomplete', 'applicable', 'يتم', 'سيتم', 'قيد', 'تحديد', 'تعيين', 'تسجيل', 'متاح', 'ينطبق', 'تنطبق', 'فارغ', 'بيانات', 'ناقص', 'مكتمل', 'عديم', 'شيء', 'شي', 'حسابات', 'untitled', 'blank', 'pending', 'awaiting', 'yet', 'assignment', 'يسم', 'يسمي', 'تتم', 'تسميه', 'تسميته', 'تسميتها', 'بانتظار', 'متوفر', 'متوفره', 'هويه', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'عبوات', 'اوعيه', 'طلبات', 'unready', 'titled', 'under', 'being', 'created', 'creation', 'ready', 'identity', 'account', 'accounts', 'استمارات', 'جار', 'جاري', 'ينشا', 'تنشا', 'prepared', 'unprepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'accounting', 'ledger', 'finance', 'cheque', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'شيكات', 'ملفات', 'فواتير', 'بطاقات', 'مستندات', 'سندات', 'قوالب', 'مطالبات', 'مدفوعات', 'مستعد', 'مستعده', 'يجهز', 'تجهز', 'تاسيس', 'بصدد', 'تحت', 'يكتمل', 'تكتمل', 'انتظار', 'un', 'in', 'في', 'منتظر', 'منتظره', 'مهيا', 'مهياه', 'يهيا', 'تهيا', 'يستعد', 'تستعد', 'return', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'being', 'منتظرون', 'منتظرات', 'منتظر', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'يتكون', 'يتهيا', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'undergoing', 'readied', 'awaited', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'process', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متجهز', 'منتظرو', 'منتظري', 'يختر', 'اختيار', 'مقترح', 'مخطط', 'مستقبلي', 'قايم', 'قيام', 'دراسه', 'سوف', 'سينشا', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'للتجربه', 'تجريبي', 'موقت', 'لاحقا', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'depreciation', 'income', 'قيود', 'ارصده', 'ضرايب', 'اقرارات', 'عقود', 'مسودات', 'تقارير', 'جرد', 'مطابقات', 'تحويلات', 'رواتب', 'شحنات', 'underway', 'suggested', 'tentative', 'provisional', 'upcoming', 'consideration', 'making', 'existent', 'existing', 'ينتظر', 'تنتظر', 'متشكل', 'يتشكل', 'نهايي', 'لقب', 'لقبه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'credit', 'debit', 'note', 'شهادات', 'اوامر', 'شراء', 'اشعارات', 'خصم', 'مصروفات', 'announced', 'will', 'tba', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'بدلات', 'مكافات', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات', 'shall', 'later', 'tbc', 'منشا', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'يفتتح', 'تفتتح', 'مفتتح'] // v107-fix21 (1/2): joined underway/suggested/tentative/provisional/upcoming/consideration/ينتظرالتسمية and Pending/Blank requests/certificates/payroll/credit-notes/أوامرالشراء forms segment too // v107-fix20 (1/2): joined undergoing-formation/قيدالتشكيل/سيتمإنشاؤه and Pending/Blank operational-object forms segment too // v107-fix19 (1/2): joined to-be-titled/being-named/under-preparation/قيدالتكوين/التسميةالمعلقة and Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases/التسويات segment too // v107-fix18 (1/3): joined un-prepared/in-formation/غير مهيأ/منتظر التسمية and Returns/القسائم/المرتجعات segment too // v107-fix17 (3/4): joined not-prepared/waiting-for-name/under-formation and Blank/Pending+operational forms segment too // v107-fix13 (3) + v107-fix14 (2): joined missing-value phrases segment too (غيرمسجل/لميتمالتحديد/قيدالتحديد/بدونبيانات/withoutname/departmentnamehere)
+      .filter((piece) => !['pre', 'of', 'come'].includes(piece)).forEach((piece) => { dict.set(piece, piece); /* v107-fix20 (1/2): pre/of/come weak phrase words, never segmentation pieces (prepayment/income stay topical) */ if (/^[\u0627-\u064A]+$/.test(piece)) dict.set('ال' + piece, piece); });
+    return [...dict.entries()].sort((a, b) => b[0].length - a[0].length);
+  })();
+  const expandFillerWords_EMP = (list) => {
+    const out = [];
+    list.forEach((w0) => {
+      const w = canonFillerWord_EMP(w0);
+      const memo = new Map();
+      const segment = (pos) => {
+        if (pos === w.length) return [];
+        if (memo.has(pos)) return memo.get(pos);
+        let found = null;
+        for (const [form, piece] of fillerDict_EMP) {
+          if (pos === 0 && form.length >= w.length) continue;
+          if (w.startsWith(form, pos)) {
+            const rest = segment(pos + form.length);
+            if (rest) { found = [piece].concat(rest); break; }
+          }
+        }
+        memo.set(pos, found);
+        return found;
+      };
+      const seg = w.length >= 4 ? segment(0) : null;
+      if (seg && seg.length >= 2) out.push(...seg.map(canonFillerWord_EMP));
+      else out.push(w);
+    });
+    return out;
+  };
+  const fillerRejects_EMP = (list) => {
+    const exRaw15 = expandFillerWords_EMP(list);
+    // v107-fix15 (3): فارغة/غير مكتملة (empty/incomplete) describing
+    // handled operational objects (العبوات/الأوعية/الطلبات/containers/
+    // orders) is a real department, not missing-value filler.
+    const operationalNouns15 = ['عبوات', 'اوعيه', 'طلبات', 'حاويات', 'زجاجات', 'علب', 'صناديق', 'نماذج', 'استمارات', 'شيكات', 'شيك', 'ملفات', 'ملف', 'فواتير', 'فاتوره', 'بطاقات', 'بطاقه', 'مستندات', 'مستند', 'سندات', 'سند', 'قوالب', 'قالب', 'مطالبات', 'مطالبه', 'مدفوعات', 'دفعات', 'ايصالات', 'ايصال', 'كشوف', 'كشف', 'سجلات', 'سجل', 'خطابات', 'تذاكر', 'تصاريح', 'container', 'bottle', 'order', 'package', 'form', 'box', 'cheque', 'check', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'letter', 'envelope', 'label', 'ticket', 'permit', 'return', 'coupon', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'قسيمة', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licence', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'amortisation', 'depreciation', 'income', 'قيود', 'ارصده', 'رصيد', 'ضرايب', 'ضريبه', 'اقرارات', 'اقرار', 'عقود', 'عقد', 'مسودات', 'مسوده', 'تقارير', 'تقرير', 'جرد', 'مطابقات', 'مطابقه', 'تحويلات', 'تحويل', 'رواتب', 'راتب', 'شحنات', 'شحنه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'expens', 'credit', 'debit', 'note', 'شهادات', 'شهاده', 'اوامر', 'امر', 'شراء', 'اشعارات', 'اشعار', 'خصم', 'اجازات', 'اجازه', 'مصروفات', 'مصروف', 'حضور', 'انصراف', 'بدلات', 'بدل', 'مكافات', 'مكافاه', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات']; // v107-fix23 (2): Pending/Blank incentives/commissions/compensations/penalties/letters of credit/guarantees and قسم الحوافز/العمولات/الأجور/الخصومات/القروض/العروض/الضمانات/خطابات الاعتماد فارغة/غير مكتملة/معلقة operational by the same rule // v107-fix21 (2): Pending/Blank requests/certificates/payroll/timesheets/leave requests/expenses/credit notes/debit notes and قسم أوامر الشراء/إشعارات الخصم/الشهادات فارغة/معلقة operational by the same rule // v107-fix20 (2): Pending/Blank/Incomplete/Empty (معلقة/فارغة/غير مكتملة) describing handled accounting/operational objects (reconciliations/journals/entries/balances/transfers/deposits/loans/taxes/contracts/shipments/drafts/budgets/reports/audits/collections/receivables/payables/stock counts/assets/provisions/accruals… and القيود/الأرصدة/الضرائب/الإقرارات/العقود/المسودات/التقارير/الجرد/المطابقات/التحويلات/الرواتب/الشحنات) is a real department by the same rule; naming/creation filler stays rejected // v107-fix19 (2): Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases and قسم التسويات غير المكتملة/المعلقة operational by the same rule; Pending Name/التسمية معلقة stay filler // v107-fix18 (3): Blank/Pending Returns + قسم القسائم/المرتجعات الفارغة operational by the same rule // v107-fix17 (4): Blank/Pending+handled operational objects (cheques/invoices/payments/templates/claims/cards/files/الشيكات/الملفات…) stay valid by the same rule // v107-fix16 (5): Blank Forms/قسم الاستمارات الفارغة/Pending Orders operational
+      const operational15 = exRaw15.some((w) => operationalNouns15.includes(w.replace(/^ال/, '')))
+        && exRaw15.some((w) => /^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, '')));
+    const ex = operational15 ? exRaw15.filter((w) => !/^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, ''))) : exRaw15;
+    if (!ex.length) return false;
+    if (ex.some((w) => STRONG_FILLER_EMP.has(w))) return true;
+    // v107-fix11 (3): strong filler joined inside a topical word
+    // ('قسموهميللحسابات'/'قسموهميالحسابات') rejects too; short latin
+    // pieces (na/no/tbd) and enter/insert (inside 'center') never
+    // substring-match. Missing-value placeholders (unknown/null/
+    // tbd/وهم/أوهام/مجهول) are STRONG; نموذج/نماذج/مثالي and
+    // our/the/this are WEAK (alone/+generic reject, topical valid);
+    // TestData/SampleData dataset names and غير مسمى/بلا اسم/
+    // غير معروف phrases reject; symbolic filler +generic
+    // ('aaa Department'/'abcdef Department') rejects.
+    if (ex.some((w) => [...STRONG_FILLER_EMP].some((piece) => w.length > piece.length && w.includes(piece)
+      && (/^[\u0627-\u064A]+$/.test(piece) ? piece.length >= 3 : piece.length >= 4 && piece !== 'enter' && piece !== 'insert')))) return true;
+    if (ex.some((w, i) => (w === 'test' || w === 'sample' || w === 'dummy') && ex[i + 1] === 'data')) return true;
+    if (ex.some((w, i) => (w === 'غير' && (ex[i + 1] === 'مسمي' || ex[i + 1] === 'معروف')) || (w === 'بلا' && ex[i + 1] === 'اسم'))) return true;
+    // v107-fix12 (3): missing-value/instruction phrases are STRONG
+    // filler (reject even topical): بدون اسم, غير محدد (all
+    // forms), لا يوجد/لا توجد, PlaceHolder joined/spaced;
+    // أدخل/اكتب/ضع are strong instruction words and
+    // نماذجية/مثاليات/title/عنوان weak (alone/+generic reject,
+    // topical valid) — same decisions in hg/builder/PDF.
+    if (ex.some((w, i) => (w === 'بدون' && ex[i + 1] === 'اسم') || (w === 'اسم' && ex[i + 1] === 'بدون')
+      || (w === 'غير' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('محدد'))
+      || (w === 'لا' && (ex[i + 1] === 'يوجد' || ex[i + 1] === 'توجد'))
+      || (w === 'place' && ex[i + 1] === 'holder'))) return true;
+      // v107-fix13 (3): unspecified/unnamed phrases are STRONG filler
+      // in every adjacent form — Arabic negation/missing
+      // constructions (بلا/بدون/من غير/غير + اسم/مسمى/عنوان/مسجل/
+      // معين/معرف/موجود/معروف/محدد, لم يحدد, يحدد لاحقاً, اسم غير
+      // موجود) and Latin unspecified/unassigned/not specified/to
+      // be determined (joined, spaced, +Department) reject even
+      // topical, in hg/builder/PDF. Real names with غير/اسم/عنوان
+      // + a topical word (قسم غير الربحي/إدارة الاسم التجاري/قسم
+      // العنوان الوطني) and New/Test decisions stay valid.
+      const missing13 = (w) => typeof w === 'string'
+        && ['اسم', 'مسمي', 'عنوان', 'مسجل', 'معين', 'معرف', 'موجود', 'معروف', 'محدد', 'مذكور', 'مفقود', 'متاح', 'مكتمل', 'بيانات'].some((mm) => w.startsWith(mm)); // v107-fix14 (2): غير متاح/غير مكتمل/بدون بيانات too
+      if (ex.some((w, i) => (((w === 'غير' || w === 'بلا' || w === 'بدون' || w === 'دون' || w === 'لا') && missing13(ex[i + 1])) || ((w === 'غير' || w === 'بلا' || w === 'بدون') && ex[i + 1] === 'اي' && missing13(ex[i + 2])) || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('مفقود')))
+        || (w === 'من' && (ex[i + 1] === 'غير' || ex[i + 1] === 'دون') && missing13(ex[i + 2]))
+        || ((w === 'اسم' || w === 'عنوان') && ex[i + 1] === 'غير' && missing13(ex[i + 2]))
+        || ((w === 'لم' || w === 'لن') && typeof ex[i + 1] === 'string' && /^(يحدد|تحدد|يسجل|يعين|يعرف|يذكر)/.test(ex[i + 1]))
+        || (/^(يحدد|سيحدد|تحدد|ستحدد)/.test(w) && typeof ex[i + 1] === 'string' && (ex[i + 1].startsWith('لاحق') || ex[i + 1] === 'فيما'))
+        || (w === 'not' && ['specified', 'assigned', 'determined', 'registered', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set'].includes(ex[i + 1]))
+        || (w === 'to' && ex[i + 1] === 'be' && ['determined', 'assigned', 'specified', 'named', 'decided', 'confirmed', 'registered'].includes(ex[i + 2]))
+        || (w === 'yet' && ex[i + 1] === 'to' && ex[i + 2] === 'be'))) return true;
+        // v107-fix14 (2): adjacent unspecified/nameless phrases are
+        // STRONG filler in hg/builder/PDF — without/missing + name,
+        // لم يتم/سيتم/قيد + التحديد (والتعيين/التسجيل), لا ينطبق/لا
+        // شيء, اسم/عنوان ناقص, عديم الاسم, and joined forms
+        // (غيرمحددللحسابات/غيرمعينللحسابات/لاشيء) reject even
+        // topical; New/Test and real names (قسم البيانات/قسم تحديد
+        // الأسعار) stay valid.
+        if (ex.some((w, i) => ((w === 'without' || w === 'missing') && ['name', 'title', 'department', 'dept'].includes(ex[i + 1]))
+          || (w === 'name' && ex[i + 1] === 'missing')
+          || (((w === 'لم' && ex[i + 1] === 'يتم') || w === 'سيتم' || w === 'قيد')
+            && typeof ex[i + 1 + (w === 'لم' ? 1 : 0)] === 'string'
+            && /^(تحديد|تعيين|تسجيل|اختيار|اعتماد)/.test(ex[i + 1 + (w === 'لم' ? 1 : 0)].replace(/^ال/, '')))
+          || (w === 'لا' && (ex[i + 1] === 'ينطبق' || ex[i + 1] === 'تنطبق' || ex[i + 1] === 'شيء' || ex[i + 1] === 'شي'))
+          || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('ناقص'))
+          || ((w === 'عديم' || w === 'عديمه' || w === 'عديمة') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'مسمي' || ex[i + 1] === 'عنوان')))) return true;
+        // v107-fix15 (2/3): untitled/blank/awaiting-name and the
+        // documented Pending/Awaiting-Assignment/بانتظار التعيين/
+        // قيد الإنشاء/غير جاهز/بدون هوية decisions are STRONG
+        // missing-value phrases in hg/builder/PDF alike.
+        if (ex.some((w, i) => (w === 'not' && ex[i + 1] === 'yet')
+          || (w === 'awaiting' && ['name', 'title', 'assignment', 'department', 'dept', 'naming', 'designation'].includes(ex[i + 1]))
+          || (w === 'لم' && (ex[i + 1] === 'يسم' || ex[i + 1] === 'يسمي' || ex[i + 1] === 'تتم'))
+          || (w === 'تتم' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+          || ((w === 'بدون' || w === 'بلا') && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('تسمي') || ex[i + 1].replace(/^ال/, '') === 'هويه'))
+          || (w === 'بانتظار' && typeof ex[i + 1] === 'string' && /^(تسميه|تعيين|تحديد|تسجيل)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'غير' && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('متوفر') || ex[i + 1].replace(/^ال/, '').startsWith('جاهز')))
+          || (w === 'قيد' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا')))) return true;
+        // v107-fix16 (4/5): Un-titled/Un titled/جارٍ التسمية/Under
+        // Creation/Being Created/Not Ready/Unready/Without Identity/
+        // قسم لم ينشأ بعد/Empty|Incomplete Accounts/Awaiting a Name
+        // are missing-value filler in hg/builder/PDF alike, while
+        // Blank Forms/Pending Orders/قسم الهوية stay operational.
+        if (ex.some((w, i) => (w === 'un' && (ex[i + 1] === 'titled' || ex[i + 1] === 'title'))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد') && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+          || (w === 'under' && ['creation', 'construction'].includes(ex[i + 1]))
+          || (w === 'being' && ['created', 'built', 'formed'].includes(ex[i + 1]))
+          || (w === 'not' && ex[i + 1] === 'ready')
+          || (w === 'without' && (ex[i + 1] === 'identity' || (['a', 'an', 'the'].includes(ex[i + 1]) && ex[i + 2] === 'identity')))
+          || (w === 'تحت' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا'))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(ينشا|تنشا|ينشئ|تنشئ)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'empty' || w === 'incomplete') && ex[i + 1] === 'account')
+          || (w === 'awaiting' && (['name', 'title'].includes(ex[i + 1])
+            || (['a', 'an', 'the'].includes(ex[i + 1]) && ['name', 'title'].includes(ex[i + 2])))))) return true;
+        // v107-fix17 (3): not-prepared/unprepared, empty/incomplete
+        // describing the department or an abstract accounting
+        // subject (Empty Accounting/Ledger/Finance — operational
+        // handled objects were filtered above and stay valid),
+        // waiting-for-name, under-formation, to-be-created, and
+        // the Arabic creation/readiness/naming grammar (جارٍ إنشاء
+        // القسم/تحت التأسيس/بصدد التسمية/غير مستعد/لم يجهز بعد/قسم
+        // لم يكتمل إنشاؤه/لم يتم إنشاؤه بعد) are missing-value
+        // filler in hg/builder/PDF alike.
+        if (ex.some((w, i) => (w === 'not' && (ex[i + 1] === 'prepared' || ex[i + 1] === 'ready'))
+          || w === 'unprepared' || w === 'notprepared'
+          || ((w === 'empty' || w === 'incomplete') && !operational15)
+          || ((w === 'waiting' || w === 'awaiting') && (() => { let j = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j])) j++; return ['name', 'title', 'assignment', 'designation', 'naming', 'titling', 'creation', 'formation', 'establishment', 'preparation'].includes(ex[j]); })()) // v107-fix19 (1): awaiting/waiting-for creation/formation/establishment too
+          || (w === 'under' && ['formation', 'creation', 'construction', 'establishment', 'preparation', 'naming', 'titling'].includes(ex[i + 1]))
+          || (w === 'to' && ex[i + 1] === 'be' && ['created', 'formed', 'established', 'named', 'titled', 'prepared', 'ready', 'assigned', 'determined', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2]))
+          || (w === 'being' && ['created', 'built', 'formed', 'established', 'titled', 'named', 'prepared', 'ready', 'assigned', 'specified', 'determined', 'registered'].includes(ex[i + 1]))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اسم|تعيين|تحديد|تسجيل|اكتمال|تجهيز|اعداد)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): قيد/تحت/بصدد/جارٍ/في طور/في مرحلة + التكوين/الإنشاء/التأسيس/التسمية/التهيئة strong even topical (قيد التكوين للحسابات)
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(مهي|مستعد|جاهز|متوفر|مكتمل|منجز|مجهز)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): ليس/ليست مهيأ/مهيأة/جاهزة too
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يتهي|تتهي|يتكون|تتكون|يهي|تهي|يستعد|تستعد|يجهز|تجهز|يكتمل|تكتمل|ينشا|تنشا|يؤسس|تؤسس|يسم|يسمي)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): لم يتهيأ/لم يتكون بعد too
+          || (w === 'لم' && ex[i + 1] === 'يتم' && typeof ex[i + 2] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اكتمال|تجهيز|اعداد|تعيين|تحديد|تسجيل|اختيار|اعتماد)/.test(ex[i + 2].replace(/^ال/, ''))) // v107-fix19 (1): لم يتم تكوينه بعد too
+          // v107-fix18 (1): separated un- prefix (Un-Prepared/Un
+          // Prepared/Un_Prepared), in-formation (In Formation/
+          // In-Formation), and the Arabic waiting-for-naming
+          // grammar (في انتظار/منتظر/انتظار + التسمية/الاسم/التعيين…)
+          // are missing-value filler in hg/builder/PDF alike;
+          // قسم الانتظار alone stays a real waiting department.
+          || (w === 'un' && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'decided', 'known', 'available', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'in' && ['formation', 'creation', 'construction', 'establishment'].includes(ex[i + 1]))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): منتظرون/منتظرات التسمية, منتظر الإنشاء too
+          || (w === 'في' && (ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار' || ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله') && typeof ex[i + 2] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 2].replace(/^ال/, '')))
+          // v107-fix19 (1): non-/ill-/under-prepared, formation/naming
+          // in progress, and التسمية/الاسم/اسمه + معلق/معلقة (incl.
+          // اسم القسم معلق) are missing-value filler in hg/builder/PDF
+          // alike; Pending/Blank + handled objects were filtered above
+          // as operational and stay valid.
+          || ((w === 'non' || w === 'ill') && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'under' && ['prepared', 'ready'].includes(ex[i + 1]))
+          || (['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(w) && ex[i + 1] === 'in' && ex[i + 2] === 'progress')
+          || ((w === 'تسميه' || w === 'اسم' || w === 'اسمه' || w === 'اسمها') && typeof ex[i + 1] === 'string' && (/^معلق/.test(ex[i + 1].replace(/^ال/, '')) || (['قسم', 'اداره', 'شعبه', 'وحده', 'فرع', 'مكتب', 'مركز'].includes(ex[i + 1].replace(/^ال/, '')) && typeof ex[i + 2] === 'string' && /^معلق/.test(ex[i + 2].replace(/^ال/, '')))))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix20 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — undergoing/pre-/
+        // in-the-process-of + formation/naming, awaited suffix, name/
+        // title to come, future/proposed/planned/forming/generic/
+        // default/interim/provisionally + department, coming soon,
+        // awaiting determination/creation, being readied, and the
+        // Arabic grammar (سيتم/سوف + إنشاء/تسمية, سيسمى/سينشأ, يسمى
+        // لاحقاً, قيد/طور/تحت/جارٍ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/
+        // قيام/دراسة, في انتظار + اختيار/naming, منتظرو/منتظري +
+        // اختيار, التكوين/الإنشاء/التسمية/تكوينه/إنشاؤه/تسميته +
+        // جارٍ/جارية, غير/ليس + متهيئ/متجهز/قائم, لم + يستحدث/يتجهز/
+        // يقم/يختر, معلق إنشاؤه, مؤقت/تجريبي الاسم واسم مؤقت, مثالي
+        // للتجربة) reject even with a topical word. Plain waiting,
+        // topical formation/planning/studies stay valid.
+        if (ex.some((w, i) => ((w === 'undergoing' || w === 'pre') && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling', 'readied'].includes(ex[i + 1]))
+          || (w === 'process' && ex[i + 1] === 'of' && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(ex[i + 2]))
+          || (['formation', 'naming', 'creation', 'establishment', 'titling', 'determination'].includes(w) && ex[i + 1] === 'awaited')
+          || ((w === 'name' || w === 'title') && ex[i + 1] === 'to' && ex[i + 2] === 'come')
+          || ((w === 'future' || w === 'proposed' || w === 'planned' || w === 'forming' || w === 'generic' || w === 'default' || w === 'interim' || w === 'provisionally') && ['department', 'dept', 'division', 'section', 'unit', 'name', 'named'].includes(ex[i + 1]))
+          || (w === 'coming' && ex[i + 1] === 'soon')
+          || (w === 'awaiting' && ['determination', 'creation', 'formation', 'establishment', 'preparation', 'titling', 'readiness'].includes(ex[i + 1]))
+          || (w === 'being' && ex[i + 1] === 'readied')
+          || ((w === 'سيتم' || w === 'سوف') && typeof ex[i + 1] === 'string' && /^(انشا|تسمي|يتم|احداث|استحداث|تكوين|تاسيس|اختيار|تحديد|تعيين|يسمي|ينشا)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'سوف' && typeof ex[i + 2] === 'string' && /^(تسمي|انشا)/.test(ex[i + 2].replace(/^ال/, '')))
+          || /^(سيسمي|سينشا|سينشي|سيقام|سيحدث|سيستحدث)/.test(w)
+          || (w === 'يسمي' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('لاحق'))
+          || ((w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'جار' || w === 'جاري' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'في' && (ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله' || ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار') && typeof ex[i + 2] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه|اختيار|naming|name|title)/.test(ex[i + 2].replace(/^ال/, '')))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'منتظرو' || w === 'منتظري' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(اختيار|naming|name|title)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (/^(تكوين|انشا|تسميه|تشكيل|تاسيس)/.test(w.replace(/^ال/, '')) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || (/^(تكوينه|انشاوه|تسميته|تشكيله|تاسيسه|تكوينها|انشاوها|تسميتها)/.test(w) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(متهي|متجهز|قايم)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يستحدث|تستحدث|يتجهز|تتجهز|يقم|تقم|يختر|تختر)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(انشا|تكوين|تاسيس|احداث|استحداث)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (((w === 'موقت' || w === 'تجريبي' || w === 'تجريبيه') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'الاسم')) || (w === 'اسم' && (ex[i + 1] === 'موقت' || ex[i + 1] === 'تجريبي' || ex[i + 1] === 'تجريبيه')))
+          || (w === 'مثالي' && typeof ex[i + 1] === 'string' && /^(للتجربه|تجربه|للتجريب)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix21 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — underway/preformation/
+        // non-existent/suggested/tentative/temporary/provisional/
+        // upcoming/under-consideration/in-the-making + department/name/
+        // title, awaiting a department name, and the Arabic grammar
+        // (قيد الانتظار للتسمية, لم يتشكل/غير متشكل/لم يتم تشكيله/سيتم
+        // تشكيله, سيختار لاحقاً, غير نهائي(ة), تسمية/تسميته مؤقتة, ينتظر
+        // التسمية/الإنشاء, قيام القسم معلق, لقبه مؤقت, مستقبلي strong
+        // even topical, في انتظار + Formation/Creation/Naming and any
+        // English creation/naming noun) reject even with a topical
+        // word. Non-profit, a temporary department, دراسات المستقبل,
+        // الاسم النهائي and ينتظر العملاء stay valid.
+        if (ex.some((w, i) => {
+          const nx21 = ex[i + 1]; const pv21 = ex[i - 1];
+          const generic21 = ['department', 'dept', 'division', 'section', 'unit', 'name', 'title', 'named', 'titled'].includes(nx21)
+            || ['department', 'dept', 'division', 'section', 'unit', 'name', 'title'].includes(pv21);
+          const creation21 = ['formation', 'naming', 'creation', 'establishment', 'titling', 'designation', 'assignment', 'preparation'];
+          if (w === 'underway' && (generic21 || creation21.includes(nx21) || creation21.includes(pv21))) return true;
+          if (/^pre(formation|naming|creation|establishment|titling)$/.test(w)) return true;
+          if (w === 'nonexistent' || w === 'nonexisting' || (w === 'non' && (nx21 === 'existent' || nx21 === 'existing'))) return true;
+          if (['suggested', 'tentative', 'provisional', 'upcoming'].includes(w) && generic21) return true;
+          if (w === 'temporary' && ['name', 'title', 'named', 'titled'].includes(nx21)) return true;
+          if (w === 'consideration' && (pv21 === 'under' || generic21)) return true;
+          if (w === 'making' && (pv21 === 'the' || pv21 === 'in')) return true;
+          if ((w === 'awaiting' || w === 'waiting') && (() => { let j21 = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j21])) j21++; return (['department', 'dept', 'division', 'section', 'unit'].includes(ex[j21]) && ['name', 'title'].includes(ex[j21 + 1])) || creation21.includes(ex[j21]); })()) return true;
+          const bare21 = w.replace(/^ال/, '');
+          const bareNx21 = typeof nx21 === 'string' ? nx21.replace(/^ال/, '') : '';
+          if (/^مستقبل(ي|يه|يا)$/.test(bare21)) return true;
+          if ((w === 'غير' || w === 'ليس' || w === 'ليست') && /^(متشكل|نهايي)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتشكل|تتشكل)/.test(bareNx21)) return true;
+          if ((w === 'لم' && nx21 === 'يتم' && typeof ex[i + 2] === 'string' && /^(تشكيل|تشكل)/.test(ex[i + 2].replace(/^ال/, '')))
+            || ((w === 'سيتم' || w === 'سوف') && /^(تشكيل|تشكل|قيام)/.test(bareNx21))) return true;
+          if (/^س[يت]ختار/.test(w) || (w === 'يختار' && typeof nx21 === 'string' && nx21.startsWith('لاحق'))) return true;
+          if (/^(تسمي|لقب)/.test(bare21) && /^موقت/.test(bareNx21)) return true;
+          if (/^موقت/.test(bare21) && /^(تسمي|لقب)/.test(bareNx21)) return true;
+          if (/^[يت]نتظر/.test(w) && /^(تسمي|انشا|اسم|تكوين|تاسيس|اختيار|تعيين|تحديد)/.test(bareNx21)) return true;
+          if (bare21 === 'قيام' && [ex[i + 1], ex[i + 2]].some((x21) => typeof x21 === 'string' && /^معلق/.test(x21.replace(/^ال/, '')))) return true;
+          if (/^معلق/.test(bare21) && bareNx21 === 'قيام') return true;
+          if ((w === 'قيد' || w === 'في') && (nx21 === 'انتظار' || nx21 === 'بانتظار')
+            && ex.some((x21) => /^(تسمي|اسم|انشا|تكوين|تاسيس)/.test(String(x21).replace(/^ال/, '')))) return true;
+          if (['انتظار', 'بانتظار', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'منتظرو', 'منتظري'].includes(w) && creation21.concat(['name', 'title']).includes(nx21)) return true;
+          if (w === 'في' && (nx21 === 'انتظار' || nx21 === 'بانتظار') && creation21.includes(ex[i + 2])) return true;
+          // v107-fix22 (1): to-be-announced / TBA / will-be-formed-
+          // named-created and يعلن/سيعلن لاحقاً, لم يؤسس/غير مؤسس(ة),
+          // لم تحسم/لم يحسم, لم يبدأ, لم يقرر اسمه/اسم القسم reject
+          // even topical; Announcements/الإعلانات/المؤسسين stay valid.
+          if (w === 'tba') return true;
+          if ((w === 'to' || w === 'will') && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready'].includes(ex[i + 2])) return true;
+          if (/^(سيعلن|ستعلن|يعلن|تعلن)$/.test(w) && ((typeof nx21 === 'string' && (nx21.startsWith('لاحق') || /^(اسم|اسمه|اسمها|تسمي)/.test(bareNx21))) || ex.some((x21) => typeof x21 === 'string' && x21.startsWith('لاحق')))) return true;
+          if (w === 'لم' && /^(يوسس|توسس|يبدا|تبدا|يحسم|تحسم|يقرر|تقرر)/.test(bareNx21)) return true;
+          if (w === 'غير' && /^موسس/.test(bareNx21)) return true;
+          // v107-fix23 (1): announced-later / TBC / shall-be-formed-
+          // named-created-established-announced and سيحدد (الاسم)
+          // لاحقاً, غير منشأ/معتمد/مفتتح, لم يتقرر/يعتمد/يفتتح
+          // reject even topical; Announcements/الإعلانات/المؤسسين/
+          // الاعتمادات التشغيلي/الاعتماد المستندي stay valid.
+          if (w === 'tbc') return true;
+          if (w === 'announced' && nx21 === 'later') return true;
+          if (w === 'shall' && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready', 'determined', 'assigned', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2])) return true;
+          if (/^(سيحدد|يحدد|ستحدد|تحدد)$/.test(w) && ex.slice(i + 1, i + 4).some((x23) => typeof x23 === 'string' && x23.startsWith('لاحق'))) return true;
+          if (w === 'غير' && /^(منشا|معتمد|مفتتح)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتقرر|تتقرر|يعتمد|تعتمد|يفتتح|تفتتح)/.test(bareNx21)) return true;
+          return false;
+        })) return true;
+        if (ex.some((w) => ['غيرمحدد', 'لميسم', 'بدونتسميه', 'غيرمتوفر', 'بانتظارالتسميه', 'بانتظارالتعيين', 'قيدالانشا', 'غيرجاهز', 'بدونهويه', 'awaitingname', 'awaitingassignment', 'notyetnamed', 'notyetspecified', 'غيرمعين', 'غيرمسجل', 'غيرمعرف', 'غيرمتاح', 'غيرمكتمل', 'بدوناسم', 'بدونبيانات', 'بلابيانات', 'عديمالاسم', 'عديمهالاسم', 'لميتمالتحديد', 'سيتمالتحديد', 'قيدالتحديد', 'لاينطبق', 'لاتنطبق', 'اسمناقص', 'لاشيء', 'لاشي', 'nameless', 'withoutname', 'missingname', 'unready', 'notready', 'withoutidentity', 'undercreation', 'beingcreated', 'awaitinganame', 'emptyaccount', 'incompleteaccount', 'لمينشا', 'جارالتسميه', 'جاريالتسميه', 'قيدالتسميه', 'notprepared', 'unprepared', 'waitingforname', 'waitingname', 'underformation', 'tobecreated', 'emptyaccounting', 'incompleteaccounting', 'emptyledger', 'incompleteledger', 'emptyfinance', 'غيرمستعد', 'لميجهز', 'تحتالتاسيس', 'بصددالتسميه', 'جارانشا', 'جاريانشا', 'لميكتمل', 'لميتمالانشا', 'غيرمهيا', 'لميهيا', 'لميستعد', 'فيانتظارالتسميه', 'فيانتظارالاسم', 'منتظرالتسميه', 'منتظرالاسم', 'انتظارالتسميه', 'increation', 'tobetitled', 'tobeready', 'beingnamed', 'beingprepared', 'underpreparation', 'awaitingcreation', 'awaitingestablishment', 'nonprepared', 'illprepared', 'underprepared', 'formationinprogress', 'naminginprogress', 'فيانتظارالانشا', 'فيانتظارالتاسيس', 'قيدالتكوين', 'فيطورالتكوين', 'تحتالتكوين', 'بصددالتكوين', 'التسميهالمعلقه', 'اسممعلق', 'لميتكون', 'لميتهيا', 'tobeannounced', 'willbeformed', 'willbenamed', 'willbecreated', 'willbeannounced', 'willbeestablished', 'announcedlater', 'shallbeformed', 'shallbenamed', 'shallbecreated', 'shallbeestablished', 'shallbeannounced', 'غيرمنشا', 'غيرمعتمد', 'غيرمفتتح', 'لميتقرر', 'لميعتمد', 'لميفتتح', 'سيحددلاحقا', 'سيعلنلاحقا', 'يعلنلاحقا', 'لميوسس', 'غيرموسس', 'غيرموسسه', 'لمتحسم', 'لميحسم', 'لميبدا', 'لميقرر'].some((ph) => w.includes(ph)))) return true; // v107-fix19 (1): joined forms too
+    const nonGeneric11 = ex.filter((w) => !GENERIC_DEPT_EMP.has(w));
+    if (nonGeneric11.length && nonGeneric11.every(symbolicWord)) return true;
+    const exWeak15 = operational15 ? ex.filter((w) => w !== 'of' && !operationalNouns15.includes(w.replace(/^ال/, ''))) : ex; // v107-fix23 (2): letters OF credit — the 'of' piece is operational glue, never weak filler
+    return exWeak15.some((w) => WEAK_FILLER_EMP.has(w))
+      && exWeak15.every((w) => WEAK_FILLER_EMP.has(w) || GENERIC_DEPT_EMP.has(w));
+  };
+  // v107-fix12 (3): numeric+generic/empty rejects, numeric+topical
+  // valid — same rule as hgValidDepartmentName and the PDF copy.
+  if (!cleanWords.length) return false;
+  if (/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(name) && cleanWords.every((w) => GENERIC_DEPT_EMP.has(canonFillerWord_EMP(w)) || WEAK_FILLER_EMP.has(canonFillerWord_EMP(w)) || STRONG_FILLER_EMP.has(canonFillerWord_EMP(w)))) return false;
+  if (fillerRejects_EMP(cleanWords)) return false;
+  // Tatweel-joined filler ('لوريمـإيبسوم') rejects on its separated
+  // reading too; a real name with internal tatweel ('قســم الحسابات')
+  // is not filler on either reading and stays valid.
+  const tatweelWords_EMP = empNormName(name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ـ+/g, ' ')).split(' ').filter(Boolean);
+  if (fillerRejects_EMP(tatweelWords_EMP)) return false;
+  // v107-fix21 (5b): the extracted copy carries hg's own gates itself
+  // (duplicate words, negative phrases, word-length floors — so
+  // 'Awaiting A Department Name' rejects here exactly as in hg/PDF),
+  // never delegating the verdict to a stub or an absent hg.
+  const ownWords21 = cleanWords;
+  const ownGate21 = ownWords21.length > 0 && new Set(ownWords21).size === ownWords21.length
+    && !ownWords21.some((w) => /[^a-z\u0627-\u064A]/.test(w))
+    && !['غيرمناسب', 'لاتوسيع', 'رفضنهايي', 'لايوجدقسممناسب', 'غيرموهل', 'مرفوضنهاييا'].some((ph) => ownWords21.join('').includes(ph))
+    && (ownWords21.length === 1
+      ? (ownWords21[0].length >= 3 && new Set(ownWords21[0]).size >= 2)
+      : ownWords21.every((w) => w.length >= 2) && ownWords21.join('').length >= 5 && ownWords21.some((w) => w.length >= 3));
+  return ownGate21 && (typeof hgValidDepartmentName !== 'function' || hgValidDepartmentName(name));
+};
+// v107-fix20 (5): the no-hg fallback folds the SAME name equivalents
+// as hgNormName (tatweel, diacritics/tanwin, ة/ه, ى/ي, hamza forms,
+// Persian letters, Latin diacritics, Cyrillic/Greek homoglyphs) so
+// prev-delta identity agrees in the builder and both PDFs.
+const empNormNameKey = (name) => empNormName(name).replace(/ /g, ''); // v107-fix21 (5a): same fold as hgNormName incl. Cyrillic/Greek homoglyphs and Latin case ('Ahmed Dummy' = 'Аhmed Dummy') in the extracted builder too
+// Valid, de-duplicated (by normalized equivalence) department entries.
+const empValidDeptEntries = (list) => {
+  const seen = new Set(); const out = [];
+  (Array.isArray(list) ? list : []).forEach((d) => {
+    if (!empDeptEntryValid(d)) return;
+    const name = empDeptEntryName(d);
+    const key = empNormNameKey(name);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push({ name, axisKeys: (d && Array.isArray(d.axisKeys) ? d.axisKeys : d && Array.isArray(d.axes) ? d.axes : []).filter((k) => typeof k === 'string' && k) });
+  });
+  return out;
+};
+const empFlagContainers = (result) => {
+  const r = result && typeof result === 'object' ? result : {};
+  const hp = r.humanPlan && typeof r.humanPlan === 'object' && !Array.isArray(r.humanPlan) ? r.humanPlan : {};
+  return { r, hp };
+};
+const empSupervisionFlagFalse = (result) => {
+  if (typeof hgRecordSupervisionFlagFalse === 'function') return hgRecordSupervisionFlagFalse(result);
+  const { r, hp } = empFlagContainers(result);
+  const supContainerFalse = (c) => {
+    if (c === undefined || c === null) return false;
+    if (typeof c !== 'object' || Array.isArray(c)) return true;
+    return 'real' in c && c.real !== undefined && c.real !== true;
+  };
+  return ('supervisionReal' in r && r.supervisionReal !== undefined && r.supervisionReal !== true)
+    || ('supervisionReal' in hp && hp.supervisionReal !== undefined && hp.supervisionReal !== true)
+    || supContainerFalse(r.supervision) || supContainerFalse(hp.supervision);
+};
+const empNearFlag = (result) => {
+  if (typeof hgRecordNearFlag === 'function') return hgRecordNearFlag(result);
+  const { r, hp } = empFlagContainers(result);
+  const nearVal = (v) => {
+    if (v === undefined || v === null || v === false) return false;
+    if (v === true) return true;
+    if (typeof v === 'object' && !Array.isArray(v)) return v.near !== false;
+    return true;
+  };
+  return nearVal(r.nearThreshold) || nearVal(hp.nearThreshold);
+};
+// v107-fix6: corrupt/overlapping coverage flags (root, plan, nested
+// supervision) fail closed as partial coverage — see
+// hgRecordCoverageFlagPartial for the same rule in the hg engine.
+const empCoverageFlagPartial = (result) => {
+  if (typeof hgRecordCoverageFlagPartial === 'function') return hgRecordCoverageFlagPartial(result);
+  const { r, hp } = empFlagContainers(result);
+  const containers = [r, hp,
+    r.supervision && typeof r.supervision === 'object' && !Array.isArray(r.supervision) ? r.supervision : null,
+    hp.supervision && typeof hp.supervision === 'object' && !Array.isArray(hp.supervision) ? hp.supervision : null];
+  return containers.some((c) => !!c && (
+    ('coverageComplete' in c && c.coverageComplete !== undefined && c.coverageComplete !== true)
+    || ('partialCoverage' in c && c.partialCoverage !== undefined && c.partialCoverage !== false)
+    || ('backupPartialCoverage' in c && c.backupPartialCoverage !== undefined && c.backupPartialCoverage !== false)
+    || ('backupComplete' in c && c.backupComplete !== undefined && c.backupComplete !== true)));
+};
+// v107-fix6 (documented decision): strict numeric-text hours are
+// accepted uniformly by the builder, the PDF and hg — the same
+// hgStrictNum rule (whole-string number, Arabic-Indic digits, comma
+// decimal). Trailing-text numbers ('10abc') fail closed everywhere.
+const empStrictNum = (v) => {
+  if (typeof hgStrictNum === 'function') return hgStrictNum(v);
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  const t = v.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(',', '.');
+  return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t) ? parseFloat(t) : null;
+};
+// v107-fix5 (4/5): source consistency is proven, never assumed. Answers
+// contradicting the department axes, a questionParts core contradicting
+// the axes sum, or an overall contradicting the core/axes mark the whole
+// record contradictory/unmeasured — no headline percentage and no
+// «الآن» until the source agrees with itself. (Real records carry no
+// answers field; when answers exist they must match the axes exactly,
+// because readyScore derives the axes from those very answers.)
+function empRecordContradictions(result, axesDef, englishOk) {
+  const reasons = [];
+  const r = result && typeof result === 'object' ? result : {};
+  const axesRaw = r.axes && typeof r.axes === 'object' && !Array.isArray(r.axes) ? r.axes : {};
+  // v107-fix8 (4): a negative/fractional/corrupt TOP-LEVEL timeouts
+  // count is contradictory evidence too — in the record itself and in
+  // a prev (no «الآن», no delta), never silently read as zero.
+  if ('timeouts' in r && r.timeouts !== undefined
+    && !(typeof r.timeouts === 'number' && isFinite(r.timeouts) && Math.floor(r.timeouts) === r.timeouts && r.timeouts >= 0 && r.timeouts <= 200)) {
+    reasons.push('عدّاد انتهاء الوقت الكلي سالب/كسري/فاسد');
+  }
+  // v107-fix7 (note): a negative/fractional/corrupt axis timeouts count
+  // is contradictory evidence — never silently read as zero timeouts.
+  Object.keys(axesRaw).forEach((k) => {
+    const raw = axesRaw[k];
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && 'timeouts' in raw && raw.timeouts !== undefined
+      && !(typeof raw.timeouts === 'number' && isFinite(raw.timeouts) && Math.floor(raw.timeouts) === raw.timeouts && raw.timeouts >= 0 && raw.timeouts <= 60)) {
+      reasons.push('عدّاد انتهاء وقت محور سالب/كسري/فاسد');
+    }
+  });
+  // v107-fix9 (2): the top-level timeouts count must equal the sum of
+  // the axis timeouts exactly (readyScore counts every timed-out
+  // answer into both, english included) — any mismatch is a
+  // contradictory/unmeasured record on every surface, and a prev
+  // with a mismatch gives no delta. Never read one side as truth.
+  if ('timeouts' in r && typeof r.timeouts === 'number' && isFinite(r.timeouts)
+    && Math.floor(r.timeouts) === r.timeouts && r.timeouts >= 0 && r.timeouts <= 200) {
+    let axisTimeoutsSum = 0; let axisTimeoutsCorrupt = false;
+    Object.keys(axesRaw).forEach((k) => {
+      const raw = axesRaw[k];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      if (!('timeouts' in raw) || raw.timeouts === undefined) return;
+      if (typeof raw.timeouts === 'number' && isFinite(raw.timeouts) && Math.floor(raw.timeouts) === raw.timeouts && raw.timeouts >= 0 && raw.timeouts <= 60) axisTimeoutsSum += raw.timeouts;
+      else axisTimeoutsCorrupt = true;
+    });
+    if (!axisTimeoutsCorrupt && r.timeouts !== axisTimeoutsSum) {
+      reasons.push('عدّاد انتهاء الوقت الكلي لا يساوي مجموع عدّادات محاوره');
+    }
+  }
+  const acctKeys = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && a.key && a.key !== 'english').map((a) => a.key);
+  const intOrNull = (v) => (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= 500 ? v : null);
+  const axisInts = (key) => {
+    const raw = axesRaw[key];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const correct = intOrNull(raw.correct); const total = intOrNull(raw.total);
+    if (correct === null || total === null || correct > total) return null;
+    return { correct, total, timeouts: intOrNull(raw.timeouts) || 0 };
+  };
+  const answers = Array.isArray(r.answers) ? r.answers.filter((a) => a && typeof a === 'object' && !Array.isArray(a)) : [];
+  if (answers.length) {
+    const coreAnswers = answers.filter((a) => empBucketOf(a) === 'core');
+    if (coreAnswers.length) {
+      if (coreAnswers.some((a) => !acctKeys.includes(a.axis))) reasons.push('إجابات نواة لمحور غير معلن في محاور القياس');
+      if (coreAnswers.some((a) => (!a.timedOut && typeof a.correct !== 'boolean') || (a.timedOut !== undefined && typeof a.timedOut !== 'boolean'))) reasons.push('إجابات نواة بأعلام صواب/انتهاء وقت غير منطقية');
+      acctKeys.forEach((key) => {
+        const list = coreAnswers.filter((a) => a.axis === key);
+        const ints = axisInts(key);
+        const resolved = list.filter((a) => !a.timedOut).length;
+        const correct = list.filter((a) => !a.timedOut && a.correct === true).length;
+        const timeouts = list.filter((a) => a.timedOut).length;
+        if (!ints) { if (list.length) reasons.push('إجابات محور بلا عدّادات محور مقابلة في السجل'); return; }
+        if (resolved !== ints.total || correct !== ints.correct || timeouts !== ints.timeouts) { // v107-fix6: full planned axis incl. timeouts — deleted timeout answers inflate the core
+          reasons.push('إجابات محور تناقض عدّادات المحور المسجلة');
+        }
+      });
+    }
+    const englishAnswers = answers.filter((a) => empBucketOf(a) === 'english');
+    if (englishAnswers.length) {
+      const ints = axisInts('english');
+      if (ints) {
+        const resolved = englishAnswers.filter((a) => !a.timedOut).length;
+        const correct = englishAnswers.filter((a) => !a.timedOut && a.correct === true).length;
+        const timeouts = englishAnswers.filter((a) => a.timedOut).length;
+        if (resolved !== ints.total || correct !== ints.correct || timeouts !== ints.timeouts) reasons.push('إجابات الإنجليزية تناقض عدّادات محورها');
+      }
+    }
+    // v107-fix6: non-boolean correct/timedOut in ANY answer (core or
+    // extra) is corrupt evidence — it never counts as correct and the
+    // record is contradictory/unmeasured, like core already was.
+    if (answers.some((a) => (!a.timedOut && typeof a.correct !== 'boolean') || (a.timedOut !== undefined && typeof a.timedOut !== 'boolean'))) {
+      reasons.push('إجابات بأعلام صواب/انتهاء وقت غير منطقية');
+    }
+  }
+  // v107-fix6: non-core parts must agree across their sources too — a
+  // specialty/claims/doc/extra/english summary contradicting
+  // questionParts (or the answers), or englishPct contradicting the
+  // english axis, marks the record contradictory/unmeasured instead of
+  // silently printing one source's false score.
+  const qpObj = r.questionParts && typeof r.questionParts === 'object' && !Array.isArray(r.questionParts) ? r.questionParts : {};
+  const plainObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+  const explicitCounts = (obj) => {
+    const o = plainObj(obj);
+    if (!o) return null;
+    return { correct: o.correct, resolved: o.resolved !== undefined ? o.resolved : o.total, planned: o.planned };
+  };
+  const summaryCounts = {
+    specialty: plainObj(r.specialty) ? explicitCounts(r.specialty)
+      : typeof r.specialtyCorrect === 'number' ? { correct: r.specialtyCorrect, resolved: r.specialtyTotal, planned: r.specialtyPlanned } : null,
+    claims: typeof r.aiCorrect === 'number' ? { correct: r.aiCorrect, resolved: r.aiTotal, planned: r.aiPlanned } : null,
+    doc: plainObj(r.docTask) ? { correct: r.docTask.correct, resolved: r.docTask.resolved !== undefined ? r.docTask.resolved : r.docTask.total, planned: r.docTask.planned !== undefined ? r.docTask.planned : r.docTask.total } : null,
+    extra: plainObj(r.extraVerify) ? explicitCounts(r.extraVerify)
+      : typeof r.extraCorrect === 'number' ? { correct: r.extraCorrect, resolved: r.extraTotal, planned: r.extraPlanned } : null,
+    english: axisInts('english') ? { correct: axisInts('english').correct, resolved: axisInts('english').total, planned: axisInts('english').total + axisInts('english').timeouts } : null,
+  };
+  const comparePartCounts = (label, a, b) => {
+    if (!a || !b) return;
+    ['correct', 'resolved', 'planned'].forEach((field) => {
+      if (a[field] === undefined || b[field] === undefined) return;
+      const av = intOrNull(a[field]); const bv = intOrNull(b[field]);
+      if (av === null || bv === null || av !== bv) reasons.push(label + ' تناقض عدّاداتها بين مصادر السجل');
+    });
+  };
+  const partLabels = { specialty: 'جزء التخصص', claims: 'جزء ادعاءات السيرة', doc: 'جزء مهمة المستندات', extra: 'جزء التحقق الإضافي', english: 'جزء الإنجليزية' };
+  Object.keys(partLabels).forEach((key) => {
+    comparePartCounts(partLabels[key], explicitCounts(qpObj[key]), summaryCounts[key]);
+  });
+  // v107-fix11 (2): alias questionParts keys are the same parts —
+  // sector/criteria = specialty, ai = claims, verify/extra-verify
+  // = extra, documents/document/docs = doc, Core/' specialty '/
+  // SPECIALTY case/space variants, mystery/unknown2 = unknown
+  // type. Timeouts-only and alternative counters under an alias
+  // key are checked against the explicit source counters and the
+  // implicit planned-resolved (zero when planned = resolved)
+  // exactly like the canonical key; an unknown-type key with any
+  // claiming counter is unsupported evidence. An alias entry that
+  // matches its source stays measured.
+  const qpCanonKey = (key) => {
+    const k = String(key).trim().toLowerCase().replace(/[\s_]+/g, '-');
+    if (k === 'core') return 'core';
+    if (['specialty', 'sector', 'criteria'].includes(k)) return 'specialty';
+    if (['claims', 'ai'].includes(k)) return 'claims';
+    if (['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(k)) return 'doc';
+    if (['extra', 'verify', 'extra-verify', 'extraverify', 'verification'].includes(k)) return 'extra';
+    if (k === 'english') return 'english';
+    return 'unknown';
+  };
+  const qpEntries = Object.keys(qpObj).map((key) => ({ key, canon: qpCanonKey(key), part: plainObj(qpObj[key]), raw: qpObj[key] }));
+  const qpEntriesFor = (canon) => qpEntries.filter((e) => e.canon === canon && e.part);
+
+  // v107-fix16 (2): a stored questionParts core entry must be
+
+  // complete (correct+resolved+planned) or the record is
+
+  // contradictory/unmeasured on every surface — core:{}/
+
+  // correct-only/unsubmitted-only/mystery-only never resurrects
+
+  // from the axes (answers, when present, outrank the stored part).
+
+  const hasCoreAnswers16 = answers.some((a) => (typeof empBucketOf === 'function' ? empBucketOf(a) : bucketOfPdf(a)) === 'core');
+
+  if (!hasCoreAnswers16) (typeof qpEntriesFor === 'function' ? qpEntriesFor('core') : qpEntriesForPdf('core')).forEach((e) => {
+
+    if (!(intOrNull(e.part.correct) !== null && intOrNull(e.part.resolved) !== null && intOrNull(e.part.planned) !== null)) {
+
+      reasons.push('نواة questionParts ناقصة العدّادات — غير مقاس حتى تكتمل correct/resolved/planned');
+
+    }
+
+  });
+  const qpCanonLabel = (canon) => partLabels[canon] || (canon === 'core' ? 'نواة questionParts' : 'جزء questionParts (unknown)');
+  qpEntries.forEach((e) => {
+    if (e.raw !== undefined && e.raw !== null && !e.part) reasons.push('جزء questionParts (' + e.key + ') بعدّادات فاسدة');
+    if (!e.part) return;
+    if (partLabels[e.canon]) comparePartCounts(partLabels[e.canon], explicitCounts(e.part), summaryCounts[e.canon]);
+    const normKey11 = String(e.key).trim().toLowerCase().replace(/[\s_]+/g, '-');
+    if (e.canon === 'unknown' && normKey11 !== 'unknown') {
+      const vals11 = ['correct', 'resolved', 'total', 'planned', 'timeouts']
+        .filter((f) => e.part[f] !== undefined).map((f) => intOrNull(e.part[f]));
+      if (vals11.some((v) => v === null || v > 0)) reasons.push('جزء questionParts (' + e.key + ') بنوع مجهول وعدّادات غير مدعومة');
+    }
+  });
+  ['core', 'specialty', 'claims', 'doc', 'extra', 'english', 'unknown'].forEach((canon) => {
+    const list11 = qpEntriesFor(canon);
+    for (let i = 0; i < list11.length; i++) {
+      for (let j = i + 1; j < list11.length; j++) {
+        comparePartCounts(qpCanonLabel(canon), explicitCounts(list11[i].part), explicitCounts(list11[j].part));
+      }
+    }
+  });
+
+  // v107-fix9 (2): every stored timeouts counter must match its own
+  // planned/resolved (timeouts = planned - resolved, the docTaskScore
+  // construction) — docTask.timeouts, each questionParts part's
+  // timeouts, and the summary counters (specialty/extraVerify objects,
+  // aiTimeouts) corrupt or contradictory mark the whole record
+  // contradictory/unmeasured, never silently dropped beside a score.
+  const checkPartTimeouts = (label, obj, cap, plannedRaw, resolvedRaw) => {
+    if (!obj || !('timeouts' in obj) || obj.timeouts === undefined) return;
+    const to = intOrNull(obj.timeouts);
+    if (to === null || to > cap) { reasons.push(label + ' بعدّاد انتهاء وقت فاسد'); return; }
+    const pl = plannedRaw === undefined ? null : intOrNull(plannedRaw);
+    const rs = resolvedRaw === undefined ? null : intOrNull(resolvedRaw);
+    if ((plannedRaw !== undefined && pl === null) || (resolvedRaw !== undefined && rs === null)
+      || (pl !== null && rs !== null && to !== pl - rs)
+      || (pl !== null && rs === null && to > pl)
+      || (pl === null && plannedRaw === undefined && rs !== null && rs + to > cap)) {
+      reasons.push(label + ' عدّاد انتهاء وقته يناقض مخططه/محسومه');
+    }
+  };
+  const docTaskObj = plainObj(r.docTask);
+  if (docTaskObj) checkPartTimeouts('جزء مهمة المستندات', docTaskObj, 30,
+    docTaskObj.planned !== undefined ? docTaskObj.planned : docTaskObj.total,
+    docTaskObj.resolved !== undefined ? docTaskObj.resolved : docTaskObj.total);
+  Object.keys(qpObj).forEach((key) => {
+    const part = plainObj(qpObj[key]);
+    if (part) checkPartTimeouts('جزء questionParts (' + key + ')', part, EMP_PART_CAPS[qpCanonKey(key)] || 30,
+      part.planned, part.resolved !== undefined ? part.resolved : part.total);
+  });
+  const specialtyObj = plainObj(r.specialty);
+  if (specialtyObj) checkPartTimeouts(partLabels.specialty, specialtyObj, 30,
+    specialtyObj.planned, specialtyObj.resolved !== undefined ? specialtyObj.resolved : specialtyObj.total);
+  const extraObj = plainObj(r.extraVerify);
+  if (extraObj) checkPartTimeouts(partLabels.extra, extraObj, 30,
+    extraObj.planned, extraObj.resolved !== undefined ? extraObj.resolved : extraObj.total);
+  if ('aiTimeouts' in r && r.aiTimeouts !== undefined) {
+    checkPartTimeouts(partLabels.claims, { timeouts: r.aiTimeouts }, 30, r.aiPlanned, r.aiTotal);
+  }
+  if ('specialtyTimeouts' in r && r.specialtyTimeouts !== undefined) {
+    checkPartTimeouts(partLabels.specialty, { timeouts: r.specialtyTimeouts }, 30, r.specialtyPlanned, r.specialtyTotal);
+  }
+  if ('extraTimeouts' in r && r.extraTimeouts !== undefined) {
+    checkPartTimeouts(partLabels.extra, { timeouts: r.extraTimeouts }, 30, r.extraPlanned, r.extraTotal);
+  }
+  // Cross-source: a timeouts-only questionParts entry must still agree
+  // with the summary/docTask/axis/answers timeouts for the same part.
+  const timeoutsOf = (obj) => (obj && 'timeouts' in obj && obj.timeouts !== undefined ? intOrNull(obj.timeouts) : null);
+  const crossTimeouts = (label, a, b) => {
+    if (a !== null && b !== null && a !== b) reasons.push(label + ' عدّاد انتهاء وقته يناقض مصدره الآخر في السجل');
+  };
+  crossTimeouts(partLabels.doc, timeoutsOf(plainObj(qpObj.doc)), timeoutsOf(docTaskObj));
+  crossTimeouts(partLabels.specialty, timeoutsOf(plainObj(qpObj.specialty)),
+    timeoutsOf(specialtyObj) !== null ? timeoutsOf(specialtyObj) : ('specialtyTimeouts' in r ? intOrNull(r.specialtyTimeouts) : null));
+  crossTimeouts(partLabels.claims, timeoutsOf(plainObj(qpObj.claims)),
+    'aiTimeouts' in r && r.aiTimeouts !== undefined ? intOrNull(r.aiTimeouts) : null);
+  crossTimeouts(partLabels.extra, timeoutsOf(plainObj(qpObj.extra)),
+    timeoutsOf(extraObj) !== null ? timeoutsOf(extraObj) : ('extraTimeouts' in r ? intOrNull(r.extraTimeouts) : null));
+  if (acctKeys.length && acctKeys.every((k) => axisInts(k))) {
+    crossTimeouts('نواة questionParts', timeoutsOf(plainObj(qpObj.core)),
+      acctKeys.reduce((sum, k) => sum + axisInts(k).timeouts, 0));
+  }
+  if (axisInts('english')) crossTimeouts(partLabels.english, timeoutsOf(plainObj(qpObj.english)), axisInts('english').timeouts);
+  if (answers.length) {
+    const groupTimeouts = (keys) => {
+      const list = answers.filter((a) => keys.includes(empBucketOf(a)));
+      return list.length ? list.filter((a) => a.timedOut).length : null;
+    };
+    crossTimeouts('نواة questionParts', timeoutsOf(plainObj(qpObj.core)), groupTimeouts(['core']));
+    crossTimeouts(partLabels.specialty, timeoutsOf(plainObj(qpObj.specialty)), groupTimeouts(['specialty', 'sector', 'criteria']));
+    crossTimeouts(partLabels.claims, timeoutsOf(plainObj(qpObj.claims)), groupTimeouts(['ai', 'claims']));
+    crossTimeouts(partLabels.doc, timeoutsOf(plainObj(qpObj.doc)), groupTimeouts(['doc']));
+    crossTimeouts(partLabels.doc, timeoutsOf(docTaskObj), groupTimeouts(['doc']));
+    crossTimeouts(partLabels.extra, timeoutsOf(plainObj(qpObj.extra)), groupTimeouts(['extra', 'verify']));
+    crossTimeouts(partLabels.english, timeoutsOf(plainObj(qpObj.english)), groupTimeouts(['english']));
+  }
+  // v107-fix10 (2): a timeouts-only counter must agree with the
+  // IMPLICIT timeouts (planned - resolved, zero when planned =
+  // resolved) of every other source for the same part — specialty/
+  // doc/claims/extra summaries, specialtyTimeouts/extraTimeouts/
+  // docTask.timeouts, questionParts entries. A timeouts claim with
+  // no planned/resolved anywhere (questionParts.unknown timeouts-
+  // only above all) is unsupported evidence. Either way the record
+  // is contradictory/unmeasured and a prev gives no delta; a
+  // timeouts-only counter matching the implicit difference stays
+  // measured.
+  {
+    const implicitOf = (counts) => {
+      if (!counts) return null;
+      const pl = counts.planned === undefined ? null : intOrNull(counts.planned);
+      const rs = counts.resolved === undefined ? null : intOrNull(counts.resolved);
+      return pl !== null && rs !== null && pl >= rs ? pl - rs : null;
+    };
+    const groupImplicit = (keys) => {
+      const list = answers.filter((a) => keys.includes(empBucketOf(a)));
+      return list.length ? list.filter((a) => a.timedOut).length : null;
+    };
+    const axesCoreImplicit = acctKeys.length && acctKeys.every((k) => axisInts(k))
+      ? acctKeys.reduce((sum, k) => sum + axisInts(k).timeouts, 0) : null;
+    const partTimeoutSources = {
+      specialty: { label: partLabels.specialty, timeouts: [...qpEntriesFor('specialty').map((e) => timeoutsOf(e.part)), timeoutsOf(specialtyObj), 'specialtyTimeouts' in r && r.specialtyTimeouts !== undefined ? intOrNull(r.specialtyTimeouts) : null, groupImplicit(['specialty', 'sector', 'criteria'])], implicit: [...qpEntriesFor('specialty').map((e) => implicitOf(explicitCounts(e.part))), implicitOf(summaryCounts.specialty), groupImplicit(['specialty', 'sector', 'criteria'])] },
+      doc: { label: partLabels.doc, timeouts: [...qpEntriesFor('doc').map((e) => timeoutsOf(e.part)), timeoutsOf(docTaskObj), groupImplicit(['doc'])], implicit: [...qpEntriesFor('doc').map((e) => implicitOf(explicitCounts(e.part))), implicitOf(summaryCounts.doc), groupImplicit(['doc'])] },
+      claims: { label: partLabels.claims, timeouts: [...qpEntriesFor('claims').map((e) => timeoutsOf(e.part)), 'aiTimeouts' in r && r.aiTimeouts !== undefined ? intOrNull(r.aiTimeouts) : null, groupImplicit(['ai', 'claims'])], implicit: [...qpEntriesFor('claims').map((e) => implicitOf(explicitCounts(e.part))), implicitOf(summaryCounts.claims), groupImplicit(['ai', 'claims'])] },
+      extra: { label: partLabels.extra, timeouts: [...qpEntriesFor('extra').map((e) => timeoutsOf(e.part)), timeoutsOf(extraObj), 'extraTimeouts' in r && r.extraTimeouts !== undefined ? intOrNull(r.extraTimeouts) : null, groupImplicit(['extra', 'verify'])], implicit: [...qpEntriesFor('extra').map((e) => implicitOf(explicitCounts(e.part))), implicitOf(summaryCounts.extra), groupImplicit(['extra', 'verify'])] },
+      english: { label: partLabels.english, timeouts: [...qpEntriesFor('english').map((e) => timeoutsOf(e.part)), axisInts('english') ? axisInts('english').timeouts : null, groupImplicit(['english'])], implicit: [...qpEntriesFor('english').map((e) => implicitOf(explicitCounts(e.part))), implicitOf(summaryCounts.english), groupImplicit(['english'])] },
+      core: { label: 'نواة questionParts', timeouts: [...qpEntriesFor('core').map((e) => timeoutsOf(e.part)), axesCoreImplicit, groupImplicit(['core'])], implicit: [...qpEntriesFor('core').map((e) => implicitOf(explicitCounts(e.part))), axesCoreImplicit, groupImplicit(['core'])] },
+      unknown: { label: 'جزء questionParts (unknown)', timeouts: [...qpEntriesFor('unknown').map((e) => timeoutsOf(e.part)), groupImplicit(['unknown'])], implicit: [...qpEntriesFor('unknown').map((e) => implicitOf(explicitCounts(e.part))), groupImplicit(['unknown'])] },
+    };
+    Object.keys(partTimeoutSources).forEach((key) => {
+      const src = partTimeoutSources[key];
+      const timeoutVals = src.timeouts.filter((v) => v !== null);
+      const implicitVals = src.implicit.filter((v) => v !== null);
+      if (timeoutVals.some((v) => implicitVals.some((iv) => iv !== v))) {
+        reasons.push(src.label + ' عدّاد انتهاء وقته يناقض مخططاً ناقص محسومه (صفراً ضمنياً عند تساويهما) في مصدر آخر');
+      } else if (!implicitVals.length && timeoutVals.some((v) => v > 0)) {
+        reasons.push(src.label + ' بعدّاد انتهاء وقت بلا مخطط/محسوم يدعمه في أي مصدر');
+      }
+    });
+  }
+  if (answers.length) {
+    const groupCounts = (keys) => {
+      const list = answers.filter((a) => keys.includes(empBucketOf(a)));
+      return list.length ? { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length } : null;
+    };
+    comparePartCounts('نواة الإجابات', groupCounts(['core']), explicitCounts(qpObj.core));
+    comparePartCounts(partLabels.specialty, groupCounts(['specialty', 'sector', 'criteria']), explicitCounts(qpObj.specialty));
+    comparePartCounts(partLabels.specialty, groupCounts(['specialty', 'sector', 'criteria']), summaryCounts.specialty);
+    comparePartCounts(partLabels.claims, groupCounts(['ai', 'claims']), explicitCounts(qpObj.claims));
+    comparePartCounts(partLabels.claims, groupCounts(['ai', 'claims']), summaryCounts.claims);
+    comparePartCounts(partLabels.doc, groupCounts(['doc']), explicitCounts(qpObj.doc));
+    comparePartCounts(partLabels.doc, groupCounts(['doc']), summaryCounts.doc);
+    comparePartCounts(partLabels.extra, groupCounts(['extra', 'verify']), explicitCounts(qpObj.extra));
+    comparePartCounts(partLabels.extra, groupCounts(['extra', 'verify']), summaryCounts.extra);
+    comparePartCounts(partLabels.english, groupCounts(['english']), explicitCounts(qpObj.english));
+    // v107-fix11 (2): alias entries must agree with the answers too.
+    [['core', ['core']], ['specialty', ['specialty', 'sector', 'criteria']], ['claims', ['ai', 'claims']],
+     ['doc', ['doc']], ['extra', ['extra', 'verify']], ['english', ['english']], ['unknown', ['unknown']]]
+      .forEach(([canon, keys]) => qpEntriesFor(canon)
+        .forEach((e) => comparePartCounts(qpCanonLabel(canon), groupCounts(keys), explicitCounts(e.part))));
+  }
+  if (r.englishPct !== undefined && r.englishPct !== null) {
+    const enAxis = plainObj(axesRaw.english);
+    const enInts = axisInts('english');
+    if (!(typeof r.englishPct === 'number' && isFinite(r.englishPct) && r.englishPct >= 0 && r.englishPct <= 100)) {
+      reasons.push('درجة الإنجليزية المعلنة فاسدة');
+    } else if (enAxis && typeof enAxis.pct === 'number' && isFinite(enAxis.pct) && enAxis.pct >= 0 && enAxis.pct <= 100
+      && Math.abs(r.englishPct - enAxis.pct) > 5) {
+      reasons.push('درجة الإنجليزية المعلنة تناقض محور الإنجليزية');
+    } else if (enInts && enInts.total >= 3 && Math.abs(r.englishPct - enInts.correct / enInts.total * 100) > 35) {
+      reasons.push('درجة الإنجليزية المعلنة تناقض عدّادات محورها');
+    }
+  }
+  const axesSum = acctKeys.length && acctKeys.every((k) => axisInts(k))
+    ? acctKeys.reduce((sum, k) => { const i = axisInts(k); return { correct: sum.correct + i.correct, resolved: sum.resolved + i.total, planned: sum.planned + i.total + i.timeouts }; }, { correct: 0, resolved: 0, planned: 0 })
+    : null;
+  const qpCore = r.questionParts && typeof r.questionParts === 'object' && !Array.isArray(r.questionParts)
+    && r.questionParts.core && typeof r.questionParts.core === 'object' && !Array.isArray(r.questionParts.core)
+    ? r.questionParts.core : null;
+  if (qpCore && (qpCore.correct !== undefined || qpCore.resolved !== undefined || qpCore.planned !== undefined)) {
+    const qc = intOrNull(qpCore.correct); const qr = intOrNull(qpCore.resolved); const qpl = intOrNull(qpCore.planned);
+    if ((qpCore.correct !== undefined && qc === null) || (qpCore.resolved !== undefined && qr === null) || (qpCore.planned !== undefined && qpl === null)) {
+      reasons.push('نواة questionParts بعدّادات فاسدة');
+    } else if (axesSum && ((qc !== null && qc !== axesSum.correct) || (qr !== null && qr !== axesSum.resolved) || (qpl !== null && qpl !== axesSum.planned))) {
+      reasons.push('نواة questionParts تناقض مجموع محاور النواة');
+    }
+  }
+  // v107-fix11 (2): a Core-alias entry must agree with the axes sum.
+  qpEntriesFor('core').filter((e) => e.key !== 'core').forEach((e) => {
+    if (e.part.correct === undefined && e.part.resolved === undefined && e.part.planned === undefined) return;
+    const qc11 = intOrNull(e.part.correct); const qr11 = intOrNull(e.part.resolved); const qpl11 = intOrNull(e.part.planned);
+    if ((e.part.correct !== undefined && qc11 === null) || (e.part.resolved !== undefined && qr11 === null)
+      || (e.part.planned !== undefined && qpl11 === null)) reasons.push('نواة questionParts بعدّادات فاسدة');
+    else if (axesSum && ((qc11 !== null && qc11 !== axesSum.correct) || (qr11 !== null && qr11 !== axesSum.resolved)
+      || (qpl11 !== null && qpl11 !== axesSum.planned))) reasons.push('نواة questionParts تناقض مجموع محاور النواة');
+  });
+  const overallValid = typeof r.overall === 'number' && isFinite(r.overall) && r.overall >= 0 && r.overall <= 100;
+  if (overallValid && acctKeys.length) {
+    const measuredPcts = acctKeys.map((k) => empAxisMeasuredPct(axesRaw[k])).filter((v) => v !== null);
+    if (englishOk) {
+      const enPct = empAxisMeasuredPct(axesRaw.english);
+      if (enPct !== null) measuredPcts.push(enPct);
+    }
+    if (!measuredPcts.length) reasons.push('درجة كلية بلا أي محور مقاس بمقام حقيقي');
+    else {
+      const mean = measuredPcts.reduce((sum, v) => sum + v, 0) / measuredPcts.length;
+      // readyScore/intScore overall IS the mean of the measured axis
+      // percentages; >5 points away contradicts the axes themselves.
+      if (Math.abs(r.overall - mean) > 5) reasons.push('الدرجة الكلية تناقض متوسط محاورها المقاسة');
+    }
+    const coreCandidates = [];
+    if (axesSum && axesSum.planned >= 18) coreCandidates.push(axesSum.correct / axesSum.planned * 100);
+    if (qpCore && intOrNull(qpCore.correct) !== null && intOrNull(qpCore.planned) >= 18) coreCandidates.push(qpCore.correct / qpCore.planned * 100);
+    const coreAnswers = answers.filter((a) => empBucketOf(a) === 'core');
+    if (coreAnswers.length >= 18) coreCandidates.push(coreAnswers.filter((a) => !a.timedOut && a.correct === true).length / coreAnswers.length * 100);
+    // Ability estimate vs solve-rate may differ (theta model), but never
+    // by more than the same ~35-point bound an axis pct is held to.
+    if (coreCandidates.some((pct) => Math.abs(r.overall - pct) > 35)) reasons.push('الدرجة الكلية تناقض نسبة حل النواة');
+  }
+  // v107-fix12 (2) + v107-fix13 (2): alternative field names are the
+  // same counters, generalized by pattern not surface list — any
+  // timeout/unresolved/not-answered/expired/skipped/missed field
+  // (timeOuts/numTimeouts/timeoutTotal/timeoutsTotal/unresolvedTotal/
+  // notAnswered/expired/skipped/missedCount), wrong/total/questions
+  // counters (wrongCount/totalCount/questionsCount), scorePct/
+  // accuracy, and ANY unknown counter-like field (…Count/…Total/
+  // num…/…Pct/rate) inside questionParts and the summaries, plus
+  // top-level timeout counterparts and corrupt containers, are
+  // contradictory against the implicit zero (planned = resolved) /
+  // the explicit sources (summary/axes/answers) on every surface,
+  // and such a prev gives no delta and no «الآن». Matching aliases
+  // stay measured.
+  {
+    const fieldCat12 = (key) => {
+      const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+      // v107-fix16 (1): Arabic unresolved field names (متبقي/غير_محسوم/
+      // غير محسوم/لم_يجب/بدون_إجابة) are unresolved counters too —
+      // implicit planned-resolved only, never a source-counter match.
+      const kAr16 = String(key).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0627-\u064A]/g, '');
+      if (/(متبقي|غير(ال)?محسوم|لميجب|بدوناجابه|بلااجابه|غيرمجاب|لميجاب|مؤجل|غيرمنجز|لمينجز|غيرمكتمل|لميكتمل|بانتظار|قيدالانتظار|معلق|لميسلم|غيرمسلم|لميتمالرد|بدونرد|بلارد|غائب|متاخر|لميبدا|غيرمبدوء|غيرمردود|لميرد)/.test(kAr16)) return 'timeouts'; // v107-fix17 (1): new Arabic unresolved synonyms (مؤجل/غير منجز/غير مكتمل/بانتظار الإجابة/معلق/لم يسلم/غائب…) — implicit only
+      if (/(pct|percent|accuracy|rate$|ratio$)/.test(k)) return 'pct';
+      if (/(timeout|timedout|unresolved|notanswered|unanswered|expired|skipped|missed|tardy|nonresponse|nonresponded|unresponded|abandoned|unfinished|remaining|outstanding|deferred|voided|discarded|dropped|absent|unseen|notseen|incomplete|leftover|noresponse|didnotanswer|noanswer|emptyanswers|unfilled|leftblank|overtime|blank|omitted|pending|notattempted|unattempted|noanswers|overdue|delayed|nottried|unsubmitted|notsubmitted|neveranswered|neveranswer|noattempt|zeroresponse|awaitinganswer|openitem|nonattempt|withoutanswer|nosubmission|notdone|undone|awaitingresponse|awaitingreply|noreply|notreplied|unreplied|missinganswers|answermissing|responsemissing|missingresponse|untouched|notcompleted|stillopen|openquestions|openanswers|postponed|notstarted|neverstarted|notfilled|emptyresponse|emptyanswer|leftout|cancelled|canceled|ungraded|notgraded|inprogress|noshow|notpresent|unmarked)/.test(k) || /(^late(count|total|answers|questions)?$|late(count|total)$|answerslate$|timelate|^missing(count|total|answers|responses)?$|missing(count|total)$)/.test(k)) return 'timeouts'; // v107-fix17 (1): new English unresolved synonyms (notDone/awaitingResponse/noReply/missingAnswers/untouched/stillOpen/postponed/notStarted…) — implicit only, never a counter match // v107-fix14 (1) + v107-fix15 (1): bare overtime/late/blank/omitted/pending/notAttempted/noAnswers and tardy/nonresponse/abandoned/unfinished/remaining/outstanding/deferred/voided/discarded/dropped/absent/unseen/notSeen/incomplete/leftOver/noResponse/didNotAnswer/no_answer/emptyAnswers are unresolved counters — they match the implicit planned-resolved only, never rescued by the wrong-answer derivation
+      if (/(wrong|incorrect|mistake|error|fail)/.test(k)) return 'wrong';
+      if (/correct/.test(k) || /(^right|right(count|total|answers)?$|passed|success)/.test(k)) return 'correct';
+      if (/planned/.test(k) || /(questionscount|questioncount|numquestions|totalquestions|questions)$/.test(k)) return 'planned';
+      if (/(resolved|answered)/.test(k)) return 'resolved';
+      if (k === 'total') return 'resolved';
+              if (/^(total(count|value|items)?|numtotal|denominator)$/.test(k)) return 'totalAmb'; // v107-fix17 (1) STRICT ALLOWLIST: only a known total/denominator alias is totalAmb; any other …Count/…Total/num…/value/items/attempts stem is UNKNOWN and a counter match never rescues it (implicit only, below)
+      if (/^score(count|total|value)?$/.test(k) || /(total|final|overall)score$/.test(k)) return 'score'; // entersCore is not a score
+              return 'unknownNum'; // v107-fix17 (1) STRICT ALLOWLIST: any other field is unknown — a counter/points value fails closed unless it matches the implicit planned-resolved; matching correct/resolved/planned never rescues it
+    };
+    const fieldsOf12 = (obj) => {
+      const out = { correct: [], resolved: [], planned: [], timeouts: [], pct: [], score: [], wrong: [], totalAmb: [], unknownNum: [], points15: [] };
+      // v107-fix14 (1) + v107-fix15 (1): nested counters are the same
+      // counters at any depth/array nesting — details:{foo:[99]},
+      // details:[99], mystery:[[99]], deep details all recurse.
+      // GENERAL RULE: any unknown field/value (number, numeric or
+      // Arabic text, boolean, null, array element) in a known part
+      // fails closed unless it matches an explicit source; only
+      // label strings (key/evidence/why/label/…) and doc-evidence
+      // boolean flags are metadata, and points fields are collected
+      // for the document-source check below, never blanket-exempt.
+      const labelKeys15 = ['key', 'evidence', 'why', 'label', 'name', 'title', 'axis', 'bucket', 'kind', 'id', 'topic', 'reason'];
+      const walk14 = (o, depth, inEvidence) => {
+        if (!o || typeof o !== 'object') return;
+        if (depth > 12) { if (Object.keys(o).length) out.unknownNum.push('__deep__'); return; }
+        if (Array.isArray(o)) {
+          o.forEach((item) => {
+            if (item && typeof item === 'object') walk14(item, depth + 1, inEvidence);
+            else if (item !== undefined) out.unknownNum.push(item);
+          });
+          return;
+        }
+        Object.keys(o).forEach((key) => {
+          const v = o[key];
+          if (v === undefined) return;
+          const k14 = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+                    if (['earned', 'max', 'points', 'maxpoints'].includes(k14) || /(points|earned)/.test(k14) || k14 === 'maxscore') { out.points15.push({ k: k14, v, ev: !!inEvidence }); return; } // v107-fix17 (1): scorePoints/totalPoints/pointsEarned/maxScore are points too — outside a consistent document source they fail closed (specialtyScorePoints)
+          const cat = fieldCat12(key);
+          if (v && typeof v === 'object') {
+            if (k14 === 'evidence') { walk14(v, depth + 1, true); return; }
+            if (cat !== 'unknownNum') { out[cat].push('__obj__'); return; }
+            if (!Object.keys(v).length) { out.unknownNum.push('__empty__'); return; }
+            walk14(v, depth + 1, inEvidence);
+            return;
+          }
+          if (inEvidence && typeof v === 'boolean' && (k14 === 'correct' || k14 === 'timedout')) return;
+          if (inEvidence && k14 === 'key') return; // v107-fix16 (3): evidence key identity, uniqueness checked below
+          if (typeof v === 'string' && labelKeys15.includes(k14)) return;
+          out[cat].push(v);
+        });
+      };
+      walk14(obj, 0, false);
+      return out;
+    };
+    const bucketKeys12 = { core: ['core'], specialty: ['specialty', 'sector', 'criteria'], claims: ['ai', 'claims'], doc: ['doc'], extra: ['extra', 'verify'], english: ['english'], unknown: ['unknown'] };
+    const answersCounts12 = (canon) => {
+      const list = answers.filter((a) => (bucketKeys12[canon] || []).includes(empBucketOf(a)));
+      return list.length ? { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length, timeouts: list.filter((a) => a.timedOut).length } : null;
+    };
+    const expected12 = (canon) => {
+      const out = [];
+      if (canon === 'core' && axesSum) out.push(axesSum);
+      if (summaryCounts[canon]) out.push(summaryCounts[canon]);
+      const ac = answersCounts12(canon);
+      if (ac) out.push(ac);
+      return out;
+    };
+    const implicit12 = (canon, own) => {
+      const out = [];
+      expected12(canon).forEach((c) => {
+        const pl = c.planned === undefined ? null : intOrNull(c.planned);
+        const rs = c.resolved === undefined ? null : intOrNull(c.resolved);
+        if (pl !== null && rs !== null && pl >= rs) out.push(pl - rs);
+        if (c.timeouts !== undefined && intOrNull(c.timeouts) !== null) out.push(intOrNull(c.timeouts));
+      });
+      if (own) {
+        const pl = own.planned.length ? intOrNull(own.planned[0]) : null;
+        const rs = own.resolved.length ? intOrNull(own.resolved[0]) : null;
+        if (pl !== null && rs !== null && pl >= rs) out.push(pl - rs);
+      }
+      return out;
+    };
+    const checkAliasObj12 = (label, canon, obj, isSummary, force15) => {
+      const f = fieldsOf12(obj);
+      const hasAlias = Object.keys(obj || {}).some((key) => fieldCat12(key)
+        && !['correct', 'resolved', 'planned', 'total', 'timeouts'].includes(key));
+      if (!hasAlias && canon !== 'unknown' && !force15) return;
+      ['correct', 'resolved', 'planned', 'timeouts', 'wrong', 'totalAmb'].forEach((cat) => {
+        const vals = f[cat].map((v) => intOrNull(v));
+        if (vals.some((v) => v === null)) reasons.push(label + ' بعدّاد بديل فاسد');
+        if (new Set(vals.filter((v) => v !== null)).size > 1) reasons.push(label + ' عدّاداتها البديلة تناقض بعضها');
+      });
+      const exp = expected12(canon);
+      if (isSummary) {
+        qpEntries.filter((e) => e.canon === canon && e.part).forEach((e) => {
+          const qf = fieldsOf12(e.part);
+          const qc = { correct: qf.correct[0], resolved: qf.resolved[0], planned: qf.planned[0] };
+          if (qc.correct !== undefined || qc.resolved !== undefined || qc.planned !== undefined) exp.push(qc);
+        });
+      }
+      ['correct', 'resolved', 'planned'].forEach((cat) => {
+        if (!f[cat].length) return;
+        const v = intOrNull(f[cat][0]);
+        if (v === null) return;
+        if (canon === 'unknown' && !answersCounts12('unknown') && v > 0
+          && !(f.planned.length && f.resolved.length)) {
+          reasons.push(label + ' بعدّادات بديلة غير مدعومة'); return;
+        }
+        exp.forEach((c) => {
+          if (c[cat] === undefined) return;
+          const ev = intOrNull(c[cat]);
+          if (ev === null || ev !== v) reasons.push(label + ' عدّادها البديل يناقض مصدرها الصريح');
+        });
+      });
+      // v107-fix13 (2): wrong counters must equal resolved-correct or
+      // planned-correct of their source; an unknown counter-like
+      // field must equal one of its source counters — otherwise it
+      // contradicts its source and fails closed.
+      const ownCounts13 = { correct: f.correct[0], resolved: f.resolved[0], planned: f.planned[0] };
+      if (f.wrong.length) {
+        const v = intOrNull(f.wrong[0]);
+        if (v !== null) {
+          const derivations13 = [];
+          exp.concat([ownCounts13]).forEach((c) => {
+            const cor = c.correct === undefined ? null : intOrNull(c.correct);
+            const rs = c.resolved === undefined ? null : intOrNull(c.resolved);
+            const pl = c.planned === undefined ? null : intOrNull(c.planned);
+            if (cor !== null && rs !== null) derivations13.push(rs - cor);
+            if (cor !== null && pl !== null) derivations13.push(pl - cor);
+          });
+          if (!derivations13.length) { if (v > 0) reasons.push(label + ' بعدّاد خطأ بديل غير مدعوم'); }
+          else if (!derivations13.includes(v)) reasons.push(label + ' عدّاد خطئها البديل يناقض مصدرها الصريح');
+        }
+      }
+      if (f.totalAmb.length) {
+        const v = intOrNull(f.totalAmb[0]);
+        if (v !== null) {
+                    const sourceCounts13 = [];
+          exp.concat([ownCounts13]).forEach((c) => {
+            ['resolved', 'planned'].forEach((cat) => { // v107-fix17 (1): a total/denominator alias matches resolved/planned only, never the correct counter
+              if (c[cat] !== undefined && intOrNull(c[cat]) !== null) sourceCounts13.push(intOrNull(c[cat]));
+            });
+          });
+          if (!sourceCounts13.length) { if (v > 0) reasons.push(label + ' بعدّاد مجهول غير مدعوم'); }
+          else if (!sourceCounts13.includes(v)) reasons.push(label + ' عدّادها المجهول يناقض مصدرها الصريح');
+        }
+      }
+      // v107-fix14 (1): a bare unknown field with a count-like
+      // value (mystery:99) in a known part fails closed unless it
+      // equals one of its source counters (correct/resolved/
+      // planned, the implicit timeouts, or a wrong derivation).
+            if (f.unknownNum.length) {
+        // v107-fix17 (1) STRICT ALLOWLIST: an unknown key with a
+        // counter value is rescued ONLY by matching the implicit
+        // planned-resolved (zero claims nothing when no implicit
+        // source exists) — matching a correct/resolved/planned
+        // counter, or a wrong-answer derivation, never rescues it.
+        const sourceCounts14 = implicit12(canon, f);
+        f.unknownNum.forEach((raw14) => {
+          const v = intOrNull(raw14);
+          if (v === null) { reasons.push(label + ' بعدّاد مجهول فاسد'); return; }
+          if (!sourceCounts14.length) { if (v > 0) reasons.push(label + ' بعدّاد مجهول غير مدعوم'); }
+          else if (!sourceCounts14.includes(v)) reasons.push(label + ' عدّادها المجهول يناقض مصدرها الصريح');
+        });
+      }
+            // v107-fix16 (3) + v107-fix17 (2): document evidence entries
+      // must match the planned/resolved/correct counters, carry
+      // semantically unique present keys (1/01, 1/١, a/a+ZWSP, أ/ا
+      // are the SAME key), never correct+timedOut together, and the
+      // correct/timedOut distribution across keys must agree
+      // between questionParts.doc, docTask and any nested evidence
+      // (docTask.details.evidence is checked for count and keys
+      // too) — any mismatch is contradictory/unmeasured, never a
+      // score beside evidence that does not add up. Evidence
+      // outside a document part is not an allowlisted shape.
+      {
+        const collectEv17 = (root) => {
+          const arrs = []; const seen17 = new Set();
+          const walk17 = (o, d) => {
+            if (!o || typeof o !== 'object' || d > 12 || seen17.has(o)) return;
+            seen17.add(o);
+            if (Array.isArray(o)) { o.forEach((it) => walk17(it, d + 1)); return; }
+            Object.keys(o).forEach((k) => {
+              const v = o[k];
+              if (String(k).toLowerCase().replace(/[^a-z0-9]/g, '') === 'evidence' && v !== undefined) arrs.push(v);
+              else walk17(v, d + 1);
+            });
+          };
+          walk17(root, 0);
+          return arrs;
+        };
+        const ownEv17 = obj && typeof obj === 'object' ? collectEv17(obj) : [];
+        if (canon !== 'doc' && ownEv17.length) {
+          reasons.push(label + ' بدليل مستندات خارج جزء مستندات');
+        }
+        if (canon === 'doc' && ownEv17.length) {
+          const counts16 = exp.concat([ownCounts13]);
+          const cnt16 = (cat) => { for (const c of counts16) { if (c[cat] !== undefined && intOrNull(c[cat]) !== null) return intOrNull(c[cat]); } return null; };
+          const cor16 = cnt16('correct'); const rs16 = cnt16('resolved'); const pl16 = cnt16('planned');
+          const canonKey17 = (key) => {
+            if (typeof key !== 'string' && typeof key !== 'number') return '';
+            // v107-fix19 (3) + v107-fix20 (3): semantic key folding,
+            // general rules only — Persian-equivalent letters, Latin
+            // diacritic folding, soft hyphen/invisibles dropped, roman
+            // numerals, fractions/percents/unicode fractions, thousands
+            // separators, compound number names (twenty-one/a hundred/
+            // واحد وعشرون/مائتان), ordinals (first/1st/الأول), mixed
+            // fractions (1 1/2, 1½), division (1÷2), per-mille (50‰),
+            // percent prefix/word forms (٪٥٠, 50 بالمئة, fifty percent),
+            // unit conversions (1km=1000m, 1h=60min, 10SAR=10 ريال=10),
+            // powers/roots (2^3, 2³, √4, sqrt(4), 2**3), Cyrillic/Greek
+            // homoglyphs (а=a, α=a) and dropped separators are the SAME
+            // key. Different words/values stay different (strict roman
+            // syntax: civil/dim are not numerals; 1/2 != 1/3, a bare
+            // 'a' is not 1, 1/3 is not folded to 33.333%).
+            let raw20 = String(key).trim();
+            // Superscript powers and vulgar fractions BEFORE NFKC
+            // (2³ would fold to 23, 1½ to 11⁄2).
+            const sup20 = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+            raw20 = raw20.replace(/([0-9٠-٩۰-۹])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (m0, b0, e0) => b0 + '^' + [...e0].map((c0) => sup20[c0]).join(''));
+            const vulg20 = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅐': '1/7', '⅑': '1/9', '⅒': '1/10' };
+            raw20 = raw20.replace(/([0-9٠-٩۰-۹])\s*([½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒])/g, (m0, b0, f0) => b0 + ' ' + vulg20[f0])
+              .replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒]/g, (f0) => vulg20[f0]);
+            let t = raw20.normalize('NFKC').trim()
+              .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u0640\u064B-\u065F\u0670\u0674\u06D6-\u06ED]/g, '')
+              .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+              .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+              .replace(/٫/g, '.') // v107-fix21 (3): Arabic decimal separator ٫ (١٫٥ = 1.5)
+              .replace(/[إأآٱٵٲٳ]/g, 'ا').replace(/[ةۀھہە]/g, 'ه').replace(/[ىیے]/g, 'ي')
+              .replace(/[ؤٶٷ]/g, 'و').replace(/[ئٸ]/g, 'ي').replace(/ء/g, '')
+              .replace(/[کگڭ]/g, 'ك')
+              .replace(/[АаΑαɑ]/g, 'a').replace(/[ВΒ]/g, 'b').replace(/[СсϹϲ]/g, 'c')
+              .replace(/[ЕеΕε]/g, 'e').replace(/[НһΗ]/g, 'h').replace(/[ІіЇїΙι]/g, 'i')
+              .replace(/[Јј]/g, 'j').replace(/[КΚκ]/g, 'k').replace(/[МΜ]/g, 'm')
+              .replace(/[Νηŋ]/g, 'n').replace(/[ОоΟο]/g, 'o').replace(/[РрΡρ]/g, 'p')
+              .replace(/[Ѕѕ]/g, 's').replace(/[ТΤτ]/g, 't').replace(/[μυ]/g, 'u')
+              .replace(/ν/g, 'v').replace(/[ХхΧχ]/g, 'x').replace(/[УуΥ]/g, 'y')
+              .replace(/Ζ/g, 'z').replace(/ω/g, 'w')
+              .replace(/[ßẞ]/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+              .replace(/[øØ]/g, 'o').replace(/[đĐðÐ]/g, 'd').replace(/[þÞ]/g, 'th')
+              .replace(/[łŁ]/g, 'l').replace(/ı/g, 'i')
+              .normalize('NFKD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g, '')
+              .replace(/\s+/g, ' ').trim().toLowerCase(); // v107-fix18 (2): case folding (A=a) + hamza-on-waw/ya folding
+            const fmt20 = (v) => String(Math.round(v * 1e12) / 1e12);
+            const numNames19 = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1000000, 'صفر': 0, 'واحد': 1, 'واحده': 1, 'احد': 1, 'احدي': 1, 'حادي': 1, 'اثنان': 2, 'اثنين': 2, 'اتنين': 2, 'ثلاثه': 3, 'اربعه': 4, 'خمسه': 5, 'سته': 6, 'سبعه': 7, 'ثمانيه': 8, 'تسعه': 9, 'عشره': 10, 'عشر': 10, 'احدعشر': 11, 'عشرون': 20, 'عشرين': 20, 'ثلاثون': 30, 'ثلاثين': 30, 'اربعون': 40, 'اربعين': 40, 'خمسون': 50, 'خمسين': 50, 'ستون': 60, 'ستين': 60, 'سبعون': 70, 'سبعين': 70, 'ثمانون': 80, 'ثمانين': 80, 'تسعون': 90, 'تسعين': 90, 'ميه': 100, 'مايه': 100, 'مايتان': 200, 'ميتان': 200, 'ثلاثمايه': 300, 'اربعمايه': 400, 'خمسمايه': 500, 'ستمايه': 600, 'سبعمايه': 700, 'ثمانمايه': 800, 'تسعمايه': 900, 'الف': 1000, 'الفان': 2000, 'الاف': 1000, 'مليون': 1000000, 'سنتان': 2, 'سنتين': 2, 'شهران': 2, 'شهرين': 2, 'يومان': 2 }; // v107-fix21 (3): ثلاثة آلاف = 3000
+            const ord20 = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30, fortieth: 40, fiftieth: 50, sixtieth: 60, seventieth: 70, eightieth: 80, ninetieth: 90, 'اول': 1, 'الاول': 1, 'ثاني': 2, 'الثاني': 2, 'ثالث': 3, 'الثالث': 3, 'رابع': 4, 'الرابع': 4, 'خامس': 5, 'الخامس': 5, 'سادس': 6, 'السادس': 6, 'سابع': 7, 'السابع': 7, 'ثامن': 8, 'الثامن': 8, 'تاسع': 9, 'التاسع': 9, 'عاشر': 10, 'العاشر': 10 };
+            if (Object.prototype.hasOwnProperty.call(ord20, t)) return String(ord20[t]);
+            const parseWords20 = (str) => {
+              const toks = String(str).replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+              if (!toks.length) return null;
+              if (toks.length === 1 && (toks[0] === 'a' || toks[0] === 'an')) return null; // bare a is not 1
+              let list = toks;
+              if (toks.length === 1 && !Object.prototype.hasOwnProperty.call(numNames19, toks[0])) {
+                const vocab20 = Object.keys(numNames19).filter((k) => /^[a-z]+$/.test(k) && k.length >= 3).sort((a, b) => b.length - a.length);
+                const seg20 = []; let rest = toks[0];
+                while (rest) { const hit = vocab20.find((k) => rest.startsWith(k)); if (!hit) break; seg20.push(hit); rest = rest.slice(hit.length); }
+                if (!rest && seg20.length >= 2) list = seg20; // twentyone / onehundred
+              }
+              let total = 0; let cur = 0; let seen = false;
+              for (const tok of list) {
+                if (tok === 'and') continue;
+                if (tok === 'a' || tok === 'an') { if (cur !== 0) return null; cur = 1; seen = true; continue; }
+                let v = numNames19[tok];
+                if (v === undefined) { // v107-fix21 (3): وال/ال/و prefixes (والعشرون/الحادي/وعشرون)
+                  for (const cand21 of [tok.replace(/^وال/, ''), tok.replace(/^ال/, ''), tok.replace(/^و/, '')]) {
+                    if (cand21 !== tok && numNames19[cand21] !== undefined) { v = numNames19[cand21]; break; }
+                  }
+                }
+                if (v === undefined) return null;
+                seen = true;
+                if (v === 100) cur = (cur || 1) * 100;
+                else if (v >= 1000) { total += (cur || 1) * v; cur = 0; }
+                else cur += v;
+              }
+              return seen ? total + cur : null;
+            };
+            const operand20 = (str) => {
+              const s0 = String(str).trim();
+              return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s0) ? Number(s0) : parseWords20(s0);
+            };
+            let m20 = t.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)|[a-z\u0627-\u064A][a-z\u0627-\u064A\s-]*?)\s*(?:%|٪|percent|per\s+cent|بالمايه|بالميه|في\s+المايه|في\s+الميه)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+            m20 = t.match(/^(?:%|٪)\s*(.+)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+            m20 = t.match(/^(.+?)\s*(?:‰|؉)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 1000); }
+                        // v107-fix21 (3): fraction words (half/نصف/ربع), compound
+            // ordinals (twenty-first, الثاني عشر, الحادي والعشرون).
+            const fracWords21 = { half: 0.5, quarter: 0.25, 'نصف': 0.5, 'ربع': 0.25, 'ثلث': 1 / 3, 'ثلثان': 2 / 3, 'ثلثين': 2 / 3, 'سدس': 1 / 6, 'سدسان': 1 / 3, 'سدسين': 1 / 3, 'سبع': 1 / 7, 'سبعان': 2 / 7, 'خمس': 0.2, 'خمسان': 0.4, 'ثمن': 1 / 8, 'تسع': 1 / 9, 'نصفان': 1, 'نصفين': 1, 'ربعان': 0.5, 'ربعين': 0.5 };
+            if (Object.prototype.hasOwnProperty.call(fracWords21, t)) return fmt20(fracWords21[t]);
+            m20 = t.match(/^(?:one|a|an)\s+(half|quarter)$/);
+            if (m20) return fmt20(fracWords21[m20[1]]);
+            // v107-fix22 (3): fraction words in both languages
+            // (one/a third, two thirds, three quarters, ثلاثة أرباع,
+            // ثلاثة أخماس) and hundredth ordinals (one-hundredth =
+            // hundredth = 100, two-hundredth = 200) are the same key
+            // as their value; ثلث is never rounded to 0.333.
+            m20 = t.match(/^(one|a|an|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(half|halves|quarter|quarters|third|thirds|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)$/);
+            if (m20) { const den22 = { half: 2, halves: 2, quarter: 4, quarters: 4, third: 3, thirds: 3, fourth: 4, fourths: 4, fifth: 5, fifths: 5, sixth: 6, sixths: 6, seventh: 7, sevenths: 7, eighth: 8, eighths: 8, ninth: 9, ninths: 9, tenth: 10, tenths: 10 }; const num22 = /^\d+$/.test(m20[1]) ? Number(m20[1]) : (m20[1] === 'a' || m20[1] === 'an' ? 1 : numNames19[m20[1]]); return fmt20(num22 / den22[m20[2]]); }
+            m20 = t.match(/^(.+?)\s+(ارباع|اخماس|اسداس|اسباع|اثمان|اتساع|اعشار|اثلاث|انصاف)$/);
+            if (m20) { const denAr22 = { 'ارباع': 4, 'اخماس': 5, 'اسداس': 6, 'اسباع': 7, 'اثمان': 8, 'اتساع': 9, 'اعشار': 10, 'اثلاث': 3, 'انصاف': 2 }; const numAr22 = operand20(m20[1]); if (numAr22 !== null) return fmt20(numAr22 / denAr22[m20[2]]); }
+            m20 = t.match(/^(?:(one|two|three|four|five|six|seven|eight|nine|ten|\d+)[-\s])?(hundredth|thousandth)$/);
+            if (m20) { const numH22 = !m20[1] ? 1 : /^\d+$/.test(m20[1]) ? Number(m20[1]) : numNames19[m20[1]]; return String(numH22 * (m20[2] === 'hundredth' ? 100 : 1000)); }
+            m20 = t.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)$/);
+            if (m20) return String(numNames19[m20[1]] + ord20[m20[2]]);
+            // v107-fix23 (3): compound hundred ordinals (one-hundred-
+            // and-first = hundred-and-first = 101) are the same key.
+            m20 = t.match(/^(.+?)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/);
+            if (m20) { const vOrd23 = parseWords20(m20[1]); if (vOrd23 !== null && vOrd23 >= 100) return String(vOrd23 + ord20[m20[2]]); }
+            // v107-fix23 (3): count words are bare counts (dozen/
+            // دزينة = 12, gross = 144, pair/زوج = 2, half dozen/
+            // نصف دزينة = 6, زوجان = 4) — the same key as the number.
+            const countWords23 = { dozen: 12, gross: 144, pair: 2, 'دزينه': 12, 'زوج': 2 };
+            if (Object.prototype.hasOwnProperty.call(countWords23, t)) return String(countWords23[t]);
+            if (t === 'دزينتان' || t === 'دزينتين') return '24';
+            if (t === 'زوجان' || t === 'زوجين') return '4';
+            m20 = t.match(/^(.+?)\s*(dozen|gross|pair|دزينه|زوج)$/);
+            if (m20) { const vCnt23 = (m20[1] === 'a' || m20[1] === 'an') ? 1 : (fracWords21[m20[1]] !== undefined ? fracWords21[m20[1]] : operand20(m20[1])); if (vCnt23 !== null && vCnt23 !== undefined) return fmt20(vCnt23 * countWords23[m20[2]]); }
+            m20 = t.match(/^(?:ال)?(حادي|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر)\s+(عشر|والعشرون|والثلاثون|والاربعون|والخمسون|والستون|والسبعون|والثمانون|والتسعون)$/);
+            if (m20) return String((m20[1] === 'حادي' ? 1 : (ord20['ال' + m20[1]] || ord20[m20[1]])) + (m20[2] === 'عشر' ? 10 : numNames19[m20[2].replace(/^وال/, '')]));
+m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
+            if (m20) return String(Number(m20[1]));
+            m20 = t.match(/^\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?\s*(?:\^|\*\*)\s*\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?$/); // v107-fix21 (3): (-2)^2 = 4; v107-fix22 (3): parenthesised fractional powers 4^(1/2) = 2, (2/3)^2 = 4/9
+            if (m20) { const ev22 = (x22) => { const p22 = x22.split(/[/÷]/); return p22.length === 2 ? Number(p22[0]) / Number(p22[1]) : Number(x22); }; return fmt20(Math.pow(ev22(m20[1]), ev22(m20[2]))); }
+            m20 = t.match(/^(?:√|sqrt\s*\(?)\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\)?$/);
+            if (m20) return fmt20(Math.sqrt(Number(m20[1])));
+            m20 = t.match(/^∛\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+            if (m20) return fmt20(Math.cbrt(Number(m20[1])));
+            m20 = t.match(/^([+-]?\d+)\s+(\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+            if (m20 && Number(m20[3]) !== 0) return fmt20((m20[1].startsWith('-') ? -1 : 1) * (Math.abs(Number(m20[1])) + Number(m20[2]) / Number(m20[3])));
+                        // v107-fix21 (3): units convert ONLY within one dimension
+            // (length/mass/time/volume/one currency) and the dimension
+            // stays in the key — a unit key vs a bare number is a
+            // DIFFERENT key (1km != 1000, 10kg != 10, 1h != 60), while
+            // 1km = 1000m, 1L = 1000ml, 24h = 1day, 1 week = 7 days,
+            // 100 halalas = 1 SAR, ١٠٠ هللة = 1 ريال, 10 dollars =
+            // 10 USD stay the same key. Different currencies differ.
+            const units21 = { km: [1000, 'len'], m: [1, 'len'], cm: [0.01, 'len'], mm: [0.001, 'len'], kg: [1, 'mass'], g: [0.001, 'mass'], h: [60, 'time'], hr: [60, 'time'], hour: [60, 'time'], hours: [60, 'time'], min: [1, 'time'], minute: [1, 'time'], minutes: [1, 'time'], s: [1 / 60, 'time'], sec: [1 / 60, 'time'], second: [1 / 60, 'time'], seconds: [1 / 60, 'time'], day: [1440, 'time'], days: [1440, 'time'], week: [10080, 'time'], weeks: [10080, 'time'], l: [1000, 'vol'], liter: [1000, 'vol'], liters: [1000, 'vol'], litre: [1000, 'vol'], litres: [1000, 'vol'], ml: [1, 'vol'], sar: [1, 'sar'], 'ريال': [1, 'sar'], 'ريالات': [1, 'sar'], halala: [0.01, 'sar'], halalas: [0.01, 'sar'], 'هلله': [0.01, 'sar'], 'هللات': [0.01, 'sar'], usd: [1, 'usd'], dollar: [1, 'usd'], dollars: [1, 'usd'], 'دولار': [1, 'usd'], 'دولارات': [1, 'usd'], 'لتر': [1000, 'vol'], 'مل': [1, 'vol'], 'يوم': [1440, 'time'], 'ايام': [1440, 'time'], 'اسبوع': [10080, 'time'], 'اسابيع': [10080, 'time'], 'ساعه': [60, 'time'], 'ساعات': [60, 'time'], 'دقيقه': [1, 'time'], 'دقايق': [1, 'time'], tonne: [1000, 'mass'], tonnes: [1000, 'mass'], t: [1000, 'mass'], ton: [1, 'ton'], tons: [1, 'ton'], kilogram: [1, 'mass'], kilograms: [1, 'mass'], gram: [0.001, 'mass'], grams: [0.001, 'mass'], year: [12, 'cal'], years: [12, 'cal'], month: [1, 'cal'], months: [1, 'cal'], 'سنه': [12, 'cal'], 'سنوات': [12, 'cal'], 'عام': [12, 'cal'], 'اعوام': [12, 'cal'], 'شهر': [1, 'cal'], 'اشهر': [1, 'cal'], 'شهور': [1, 'cal'], 'سنتان': [24, 'cal'], 'سنتين': [24, 'cal'], 'شهران': [2, 'cal'], 'شهرين': [2, 'cal'], millilitre: [1, 'vol'], millilitres: [1, 'vol'], milliliter: [1, 'vol'], milliliters: [1, 'vol'], riyal: [1, 'sar'], riyals: [1, 'sar'], cent: [0.01, 'usd'], cents: [0.01, 'usd'], foot: [0.3048, 'len'], feet: [0.3048, 'len'], inch: [0.0254, 'len'], inches: [0.0254, 'len'], yard: [0.9144, 'len'], yards: [0.9144, 'len'], mile: [1609.344, 'len'], miles: [1609.344, 'len'], fortnight: [20160, 'time'], fortnights: [20160, 'time'], decade: [120, 'cal'], decades: [120, 'cal'], century: [1200, 'cal'], centuries: [1200, 'cal'], lb: [0.453592, 'mass'], lbs: [0.453592, 'mass'], oz: [0.0283495, 'mass'], gallon: [3785, 'vol'], gallons: [3785, 'vol'], stone: [6.350288, 'mass'], stones: [6.350288, 'mass'], 'ثانيه': [1 / 60, 'time'], 'ثواني': [1 / 60, 'time'], 'دقيقتان': [2, 'time'], 'دقيقتين': [2, 'time'], 'ثانيتان': [2 / 60, 'time'] }; // v107-fix23 (3): fortnight/decade/century, دقيقة/ثانية, lb/oz/gallon/stone convert inside one dimension only (unit-vs-bare stays different; 1 month is never 30 days, 1 ton never 1000kg) // v107-fix22 (3): tonne/kg, year/months (سنة = 12 شهر; a month is never 30 days), litre/millilitres, riyals/SAR/halalas, dollar/cents/USD, foot/inches, yard/feet, mile/m, inch/cm convert inside one dimension only; 1 ton is not 1000kg
+            if (units21[t] && (t.length >= 3 || /[\u0627-\u064A]/.test(t))) return fmt20(units21[t][0]) + '@' + units21[t][1]; // v107-fix22 (3): a bare unit word is one unit (سنة = 1 year = 12 شهر)
+            m20 = t.match(/^(half|quarter|نصف|ربع)\s+(.+)$/); // v107-fix23 (3): half/quarter hour, نصف/ربع ساعة are the same key as 30/15 minutes
+            if (m20 && units21[m20[2]]) return fmt20(fracWords21[m20[1]] * units21[m20[2]][0]) + '@' + units21[m20[2]][1];
+            m20 = t.match(/^(.+?)\s*(fortnights|fortnight|decades|decade|centuries|century|gallons|gallon|stones|stone|lbs|lb|oz|ثانيتان|ثانيه|ثواني|دقيقتان|دقيقتين|millilitres|millilitre|milliliters|milliliter|kilograms|kilogram|tonnes|tonne|tons|ton|grams|gram|years|year|months|month|riyals|riyal|cents|cent|inches|inch|feet|foot|yards|yard|miles|mile|km|cm|mm|kg|hours|hour|hr|minutes|minute|min|seconds|second|sec|days|day|weeks|week|liters|liter|litres|litre|ml|halalas|halala|sar|usd|dollars|dollar|ريالات|ريال|هللات|هلله|دولارات|دولار|اسابيع|اسبوع|ساعات|ساعه|دقايق|دقيقه|ايام|يوم|سنتان|سنتين|شهران|شهرين|سنوات|سنه|اعوام|عام|اشهر|شهور|شهر|لتر|مل|m|g|h|s|l|t)$/);
+            if (m20) { const v21 = operand20(m20[1]); if (v21 !== null) return fmt20(v21 * units21[m20[2]][0]) + '@' + units21[m20[2]][1]; }
+            const wordsVal20 = parseWords20(t);
+            if (wordsVal20 !== null) return String(wordsVal20);
+            const fracKey19 = t.match(/^([+-]?\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+            if (fracKey19 && Number(fracKey19[2]) !== 0) return fmt20(Number(fracKey19[1]) / Number(fracKey19[2])); // v107-fix22 (3): same rounding as fraction words/powers ((2/3)^2 = 4/9)
+            if (/^[+-]?\d{1,3}(?:[,_'’٬ ]\d{3})+(?:\.\d+)?$/.test(t)) t = t.replace(/[,_'’٬ ]/g, '');
+            // v107-fix18 (2): numeric key forms are the same key —
+            // decimal/scientific (1e1 = 10) and hex/octal/binary
+            // (0x10 = 16, 0o10 = 8, 0b10 = 2), sign included.
+            const numKey18 = t.match(/^([+-]?)(?:0x([0-9a-f]+)|0o([0-7]+)|0b([01]+)|(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)$/);
+            if (numKey18) {
+              const mag18 = numKey18[2] !== undefined ? parseInt(numKey18[2], 16)
+                : numKey18[3] !== undefined ? parseInt(numKey18[3], 8)
+                : numKey18[4] !== undefined ? parseInt(numKey18[4], 2)
+                : Number(t);
+              if (isFinite(mag18)) return String(numKey18[1] === '-' && numKey18[5] === undefined ? -mag18 : mag18);
+            }
+            if (/[ivxlcdm]/.test(t) && /^[+-]?m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/.test(t)) {
+              const romanVals19 = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+              const romanStr19 = t.replace(/^[+-]/, '');
+              let romanVal19 = 0;
+              for (let k19 = 0; k19 < romanStr19.length; k19++) {
+                const cur19 = romanVals19[romanStr19[k19]];
+                const nxt19 = romanVals19[romanStr19[k19 + 1]] || 0;
+                romanVal19 += cur19 < nxt19 ? -cur19 : cur19;
+              }
+              return String((t.startsWith('-') ? -1 : 1) * romanVal19);
+            }
+            return t.replace(/[\s\-_./\\]+/g, '');
+          };
+          const evMap17 = (arr) => {
+            const map = {};
+            if (!Array.isArray(arr)) return null;
+            for (const it of arr) {
+              if (!it || typeof it !== 'object' || Array.isArray(it)) return null;
+              const kk = canonKey17(it.key);
+              if (!kk || kk in map) return null;
+              map[kk] = { correct: it.correct === true, timedOut: it.timedOut === true,
+                points: typeof it.points === 'number' ? it.points : null,
+                maxPoints: typeof it.maxPoints === 'number' ? it.maxPoints : null };
+            }
+            return map;
+          };
+          let evBad16 = pl16 === null || rs16 === null || cor16 === null;
+          ownEv17.forEach((evArr16) => {
+            if (!Array.isArray(evArr16)) { evBad16 = true; return; }
+            if (pl16 !== null && evArr16.length !== pl16) evBad16 = true;
+            if (!evMap17(evArr16)) evBad16 = true;
+            if (evArr16.some((it) => !it || typeof it !== 'object' || Array.isArray(it)
+              || typeof it.correct !== 'boolean' || typeof it.timedOut !== 'boolean'
+              || (it.correct === true && it.timedOut === true))) evBad16 = true;
+            else {
+              if (rs16 !== null && evArr16.filter((it) => !it.timedOut).length !== rs16) evBad16 = true;
+              if (cor16 !== null && evArr16.filter((it) => !it.timedOut && it.correct === true).length !== cor16) evBad16 = true;
+            }
+          });
+          // Distribution across keys must agree with every other
+          // document evidence source in the record (docTask,
+          // questionParts.doc entries, nested evidence included).
+          const extRoots17 = [];
+          const docRoot17 = (typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null;
+          if (docRoot17 && docRoot17 !== obj) extRoots17.push(docRoot17);
+          const qpDocEntries17 = (typeof qpEntriesFor === 'function' ? qpEntriesFor('doc')
+            : (typeof qpEntriesForPdf === 'function' ? qpEntriesForPdf('doc') : []));
+          qpDocEntries17.forEach((e) => { if (e.part && e.part !== obj) extRoots17.push(e.part); });
+          const allEv17 = ownEv17.concat(...extRoots17.map((root) => collectEv17(root)));
+          const maps17 = allEv17.map(evMap17).filter(Boolean);
+          for (let i = 0; i < maps17.length; i++) {
+            for (let j = i + 1; j < maps17.length; j++) {
+              const a = maps17[i]; const b = maps17[j];
+              const keysA = Object.keys(a); const keysB = Object.keys(b);
+              if (keysA.length !== keysB.length || keysA.some((kk) => !(kk in b)
+                || a[kk].correct !== b[kk].correct || a[kk].timedOut !== b[kk].timedOut
+                || (a[kk].points !== null && b[kk].points !== null && a[kk].points !== b[kk].points)
+                || (a[kk].maxPoints !== null && b[kk].maxPoints !== null && a[kk].maxPoints !== b[kk].maxPoints))) evBad16 = true;
+            }
+          }
+          if (evBad16) reasons.push(label + ' دليل مستنداتها لا يطابق مخططها/محسومها/صحيحها أو مفاتيحه غير فريدة دلالياً أو توزيع الصواب على مفاتيحه يناقض مصدره الآخر');
+        }
+      }
+
+if (f.timeouts.length) {
+        const v = intOrNull(f.timeouts[0]);
+        if (v !== null) {
+          const imp = implicit12(canon, f);
+          if (imp.some((iv) => iv !== v)) reasons.push(label + ' عدّاد انتهاء وقته البديل يناقض صفراً ضمنياً/مصدره');
+          else if (!imp.length && v > 0) reasons.push(label + ' بعدّاد انتهاء وقت بديل بلا مخطط/محسوم يدعمه');
+        }
+      }
+      // v107-fix15 (1): points (earned/max/points/maxPoints) are
+            // exempt ONLY inside a truly consistent document source:
+            // doc canon, paired earned+max (or points+maxPoints), finite
+            // 0<=earned<=max<=1000, matching the docTask source when this
+            // is a questionParts doc entry, pct = earned/max when fully
+            // resolved, evidence items paired with correct/timedOut
+            // semantics and complete evidence summing to earned/max.
+            if (f.points15.length) {
+              const badPoints15 = () => reasons.push(label + ' بنقاط خارج مصدر مستندات متسق');
+              if (canon !== 'doc') badPoints15();
+              else {
+                const top15 = f.points15.filter((x) => !x.ev);
+                const ev15 = f.points15.filter((x) => x.ev);
+                const vals15 = (k) => top15.filter((x) => x.k === k).map((x) => x.v);
+                const pair15 = (a, b) => {
+                  const av = vals15(a); const bv = vals15(b);
+                  if (!av.length && !bv.length) return null;
+                  if (av.length !== 1 || bv.length !== 1
+                    || !(typeof av[0] === 'number' && isFinite(av[0]) && av[0] >= 0)
+                    || !(typeof bv[0] === 'number' && isFinite(bv[0]) && bv[0] > 0 && bv[0] <= 1000)
+                    || av[0] > bv[0]) { badPoints15(); return null; }
+                  return [av[0], bv[0]];
+                };
+                const earnedPair15 = pair15('earned', 'max');
+                const pointsPair15 = pair15('points', 'maxpoints');
+                const pair = earnedPair15 || pointsPair15;
+                if (earnedPair15 && pointsPair15
+                  && (earnedPair15[0] !== pointsPair15[0] || earnedPair15[1] !== pointsPair15[1])) badPoints15();
+                const counts15 = exp.concat([ownCounts13]);
+                const cnt15 = (cat) => { for (const c of counts15) { if (c[cat] !== undefined && intOrNull(c[cat]) !== null) return intOrNull(c[cat]); } return null; };
+                const cor15 = cnt15('correct'); const rs15 = cnt15('resolved'); const pl15 = cnt15('planned');
+                if (pair) {
+                  if (cor15 === 0 && pair[0] !== 0) badPoints15();
+                  if (cor15 !== null && pl15 !== null && rs15 !== null && cor15 === pl15 && rs15 === pl15 && pair[0] !== pair[1]) badPoints15();
+                  if (!isSummary) {
+                    const src15 = docTaskObj;
+                    if (!src15 || src15.earned !== pair[0] || src15.max !== pair[1]) badPoints15();
+                  }
+                  if (obj && typeof obj.pct === 'number' && rs15 !== null && pl15 !== null && rs15 === pl15
+                    && Math.abs(obj.pct - Math.round(pair[0] / pair[1] * 100)) > 1) badPoints15();
+                }
+                                // v107-fix17 (1): extra points keys (scorePoints/
+                // totalPoints/pointsEarned/maxScore…) inside a
+                // document part must equal the explicit docTask
+                // earned/max source (or the paired earned/max);
+                // inside evidence entries they are not a real shape.
+                top15.filter((x) => !['earned', 'max', 'points', 'maxpoints'].includes(x.k)).forEach((x) => {
+                  const srcDoc17 = (typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null;
+                  const expect17 = /max/.test(x.k)
+                    ? (pair ? pair[1] : (srcDoc17 ? srcDoc17.max : undefined))
+                    : (pair ? pair[0] : (srcDoc17 ? srcDoc17.earned : undefined));
+                  if (typeof x.v !== 'number' || !isFinite(x.v) || expect17 === undefined || x.v !== expect17) badPoints15();
+                });
+                if (ev15.some((x) => !['points', 'maxpoints'].includes(x.k))) badPoints15();
+                if (ev15.length) {
+                  const evArr15 = obj && Array.isArray(obj.evidence) ? obj.evidence : null;
+                  if (!evArr15) badPoints15();
+                  else {
+                    let sumP15 = 0; let sumM15 = 0; let evBad15 = false;
+                    evArr15.forEach((item) => {
+                      const it = item && typeof item === 'object' && !Array.isArray(item) ? item : null;
+                      if (!it || typeof it.points !== 'number' || !isFinite(it.points) || it.points < 0
+                        || typeof it.maxPoints !== 'number' || !isFinite(it.maxPoints) || it.maxPoints < 0 || it.maxPoints > 1000
+                        || it.points > it.maxPoints
+                        || (it.correct === true && it.timedOut !== true && it.points !== it.maxPoints)
+                        || ((it.correct !== true || it.timedOut === true) && it.points !== 0)) evBad15 = true;
+                      else { sumP15 += it.points; sumM15 += it.maxPoints; }
+                    });
+                    if (evBad15) badPoints15();
+                    else if (pair && pl15 !== null && evArr15.length === pl15
+                      && (sumP15 !== pair[0] || sumM15 !== pair[1])) badPoints15();
+                  }
+                }
+              }
+            }
+      
+      const pctSources12 = [];
+      exp.concat([{ correct: f.correct[0], resolved: f.resolved[0], planned: f.planned[0] }]).forEach((c) => {
+        const cor = c.correct === undefined ? null : intOrNull(c.correct);
+        [c.planned, c.resolved].forEach((d0) => {
+          const d = d0 === undefined ? null : intOrNull(d0);
+          if (cor !== null && d !== null && d > 0) pctSources12.push(cor / d * 100);
+        });
+      });
+      const pctMatches13 = (v) => pctSources12.some((pv) => Math.abs(v - pv) <= 6
+        || (v <= 1 && Math.abs(v * 100 - pv) <= 6));
+      f.pct.forEach((v) => {
+        if (v === null && implicit12(canon, f).some((iv) => iv > 0)) return; // docTask pct:null while unresolved is its real shape
+        if (!(typeof v === 'number' && isFinite(v) && v >= 0 && v <= 100)) { reasons.push(label + ' درجتها البديلة فاسدة'); return; }
+        if (!pctSources12.length) { if (v > 0) reasons.push(label + ' بدرجة بديلة غير مدعومة'); return; }
+        if (!pctMatches13(v)) reasons.push(label + ' درجتها البديلة تناقض عدّادات مصدرها');
+      });
+      f.score.forEach((v) => {
+        if (!(typeof v === 'number' && isFinite(v) && v >= 0)) { reasons.push(label + ' درجتها البديلة فاسدة'); return; }
+        const correctSources12 = exp.map((c) => intOrNull(c.correct)).filter((x) => x !== null)
+          .concat(f.correct.map((x) => intOrNull(x)).filter((x) => x !== null));
+        if (!correctSources12.length && !pctSources12.length) { if (v > 0) reasons.push(label + ' بدرجة بديلة غير مدعومة'); return; }
+        if (!correctSources12.includes(v) && !pctMatches13(v)) reasons.push(label + ' درجتها البديلة تناقض عدّادات مصدرها');
+      });
+    };
+    ['questionParts', 'specialty', 'extraVerify', 'docTask'].forEach((key) => {
+      if (key in r && r[key] !== undefined && r[key] !== null
+        && (typeof r[key] !== 'object' || Array.isArray(r[key]))) {
+        reasons.push('حاوية ' + key + ' فاسدة الشكل');
+      }
+    });
+    qpEntries.forEach((e) => { if (e.part) checkAliasObj12(qpCanonLabel(e.canon), e.canon, e.part, false); });
+    [['specialty', r.specialty], ['extra', r.extraVerify], ['doc', r.docTask]]
+      .forEach(([canon, obj]) => {
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) checkAliasObj12(partLabels[canon], canon, obj, true);
+      });
+    const topTimeoutCanon12 = (key) => {
+      // v107-fix16 (1): Arabic top-level counterpart (specialtyمتبقي/
+      // specialty_غير_محسوم/docTaskبدون_إجابة) is the same counter.
+      const kAr16 = String(key).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0627-\u064A]/g, '');
+      const mAr16 = String(key).match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)/i);
+      if (mAr16 && /(متبقي|غير(ال)?محسوم|لميجب|بدوناجابه|بلااجابه|غيرمجاب|لميجاب|مؤجل|غيرمنجز|لمينجز|غيرمكتمل|لميكتمل|بانتظار|قيدالانتظار|معلق|لميسلم|غيرمسلم|لميتمالرد|بدونرد|بلارد|غائب|متاخر|لميبدا|غيرمبدوء|غيرمردود|لميرد)/.test(kAr16)) { // v107-fix17 (1): Arabic top-level unresolved counterparts, implicit only
+        return { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[mAr16[1].toLowerCase()];
+      }
+      const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const m = k.match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)(num)?(timeouts|timeout|timedout|unresolved|notanswered|unanswered|expired|skipped|missed|tardy|nonresponse|nonresponded|unresponded|abandoned|unfinished|remaining|outstanding|deferred|voided|discarded|dropped|absent|unseen|notseen|incomplete|leftover|noresponse|didnotanswer|noanswer|emptyanswers|unfilled|leftblank|overtime|blank|omitted|pending|notattempted|unattempted|noanswers|overdue|delayed|late|unsubmitted|notsubmitted|neveranswered|neveranswer|noattempt|zeroresponse|awaitinganswer|openitem|nonattempt|withoutanswer|nosubmission)(count|total)?$/); // v107-fix14 (1) + v107-fix16 (1): specialtyOvertime/docBlankCount and specialtyUnsubmitted/specialtyNeverAnswered counterparts — implicit only
+      if (!m) return null;
+      return { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+    };
+    Object.keys(r).forEach((key) => {
+      const canon = topTimeoutCanon12(key);
+      if (!canon || r[key] === undefined) return;
+      const label = qpCanonLabel(canon);
+      const v = intOrNull(r[key]);
+      if (v === null) { reasons.push(label + ' بعدّاد انتهاء وقت علوي فاسد'); return; }
+      const imp = implicit12(canon, null);
+      qpEntries.filter((e) => e.canon === canon && e.part).forEach((e) => {
+        const qf = fieldsOf12(e.part);
+        const pl = qf.planned.length ? intOrNull(qf.planned[0]) : null;
+        const rs = qf.resolved.length ? intOrNull(qf.resolved[0]) : null;
+        if (pl !== null && rs !== null && pl >= rs) imp.push(pl - rs);
+        if (qf.timeouts.length && intOrNull(qf.timeouts[0]) !== null) imp.push(intOrNull(qf.timeouts[0]));
+      });
+      if (imp.some((iv) => iv !== v)) reasons.push(label + ' عدّاد انتهاء وقته العلوي يناقض صفراً ضمنياً/مصدره');
+      else if (!imp.length && v > 0) reasons.push(label + ' بعدّاد انتهاء وقت علوي بلا مخطط/محسوم يدعمه');
+    });
+    // v107-fix17 (1): Arabic top-level counterparts
+    // (specialty<arabic-unknown>, تخصص<...>, تخصصنقاط) are the same
+    // counters — unknown/unresolved matches the implicit only, and
+    // Arabic points outside documents fail closed.
+    Object.keys(r).forEach((key) => {
+      const val17 = r[key];
+      if (val17 === undefined || typeof val17 !== 'number') return;
+      if (topTimeoutCanon12(key)) return;
+      const map17 = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' };
+      let canonAr17 = null; let restAr17 = '';
+      const mArTop17 = String(key).match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)(.+)$/i);
+      if (mArTop17 && /[\u0627-\u064A]/.test(mArTop17[2])) { canonAr17 = map17[mArTop17[1].toLowerCase()]; restAr17 = mArTop17[2]; }
+      else {
+        const mArPre17 = String(key).match(/^(تخصص|نواة|مستندات|ادعاءات|تحقق|إنجليزية|انجليزية)(.+)$/);
+        if (mArPre17) { canonAr17 = { 'تخصص': 'specialty', 'نواة': 'core', 'مستندات': 'doc', 'ادعاءات': 'claims', 'تحقق': 'extra', 'إنجليزية': 'english', 'انجليزية': 'english' }[mArPre17[1]]; restAr17 = mArPre17[2]; }
+      }
+      if (!canonAr17) return;
+      const label17 = qpCanonLabel(canonAr17);
+      if (/نقاط/.test(restAr17)) {
+        const srcDoc17 = canonAr17 === 'doc'
+          ? ((typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null) : null;
+        if (canonAr17 !== 'doc' || !srcDoc17 || val17 !== srcDoc17.earned) {
+          reasons.push(label17 + ' بنقاط علوية خارج مصدر مستندات متسق');
+        }
+        return;
+      }
+      const v17 = intOrNull(val17);
+      if (v17 === null) { reasons.push(label17 + ' بعدّاد علوي مجهول فاسد'); return; }
+      const imp17 = implicit12(canonAr17, null);
+      if (!imp17.length) { if (v17 > 0) reasons.push(label17 + ' بعدّاد علوي مجهول غير مدعوم'); }
+      else if (!imp17.includes(v17)) reasons.push(label17 + ' عدّادها العلوي المجهول يناقض صفراً ضمنياً/مصدره');
+    });
+    // v107-fix14 (1): any other numeric top-level counterpart of
+    // a known part (specialtyMystery/docFooCount/coreWrongCount)
+    // fails closed unless it matches its source counters; the
+    // known legit rests (correct/total/planned/resolved/pct/
+    // required) keep their own checks elsewhere.
+    Object.keys(r).forEach((key) => {
+      if (topTimeoutCanon12(key) || r[key] === undefined) return;
+      const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const m = k.match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|specialty|claims|english|core|extra|doc|ai)(.+)$/); // v107-fix15 (1): sector/verify/criteria/documents/docTask prefixes are the same parts
+      if (!m) return;
+      const rest14 = m[2];
+      const canon15 = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+      const topVal15 = r[key];
+
+      // v107-fix16 (1): top-level points (specialtyEarned/coreEarned/
+
+      // claimsPoints…) fail closed outside a document source; a doc
+
+      // counterpart must equal the docTask earned/max source exactly.
+
+            if (['earned', 'max', 'points', 'maxpoints'].includes(rest14) || /(points|earned)/.test(rest14) || rest14 === 'maxscore') { // v107-fix17 (1): specialtyScorePoints & friends are points — outside documents they fail closed
+
+        const srcDoc16 = canon15 === 'doc'
+
+          ? ((typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null) : null;
+
+                const expect16 = srcDoc16 ? (/max/.test(rest14) ? srcDoc16.max : srcDoc16.earned) : undefined;
+
+        if (canon15 !== 'doc' || typeof topVal15 !== 'number' || expect16 === undefined || topVal15 !== expect16) {
+
+          reasons.push((typeof qpCanonLabel === 'function' ? qpCanonLabel(canon15) : qpCanonLabelPdf(canon15)) + ' بنقاط علوية خارج مصدر مستندات متسق');
+
+        }
+
+        return;
+
+      }
+      // v107-fix15 (1): top-level Details/Meta/Info analogues and any
+      // nested/typed counterpart validate like the part itself;
+      // numeric text and other non-number counters fail closed.
+      // Legit record shapes keep their own checks: aiByClaim/
+      // criteriaByItem/verifyDetailed objects, label strings.
+      if (topVal15 && typeof topVal15 === 'object') {
+        if (['byitem', 'byclaim', 'detailed'].includes(rest14)) return;
+        checkAliasObj12(qpCanonLabel(canon15), canon15, Array.isArray(topVal15) ? { details: topVal15 } : topVal15, false, true);
+        return;
+      }
+      if (typeof topVal15 !== 'number') {
+        if (typeof topVal15 === 'string' && ['name', 'label', 'topic', 'key', 'type', 'reason', 'unmeasuredreason', 'requirementnote', 'note', 'documentedreason'].includes(rest14)) return;
+        if (['correct', 'total', 'planned', 'resolved', 'pct', 'percent', 'required', 'verify', 'task'].includes(rest14)) return;
+        reasons.push(qpCanonLabel(canon15) + ' بعدّاد علوي مجهول فاسد');
+        return;
+      }
+      if (['correct', 'total', 'planned', 'resolved', 'pct', 'percent', 'required', 'verify', 'task'].includes(rest14)) return;
+      const canon = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+      const label = qpCanonLabel(canon);
+      const v = intOrNull(r[key]);
+      if (v === null) { reasons.push(label + ' بعدّاد علوي مجهول فاسد'); return; }
+            // v107-fix17 (1) STRICT ALLOWLIST top-level dispatch: a known
+      // semantic alias matches ONLY its own explicit source (correct
+      // alias = correct, total = resolved/planned, wrong = the
+      // wrong derivation, score = correct/pct); an unknown or
+      // unresolved counterpart matches ONLY the implicit
+      // planned-resolved — a counter match never rescues it.
+      const catTop17 = fieldCat12(rest14);
+      const sourceCounts14 = [];
+      const pushSrc17 = (cats) => expected12(canon).forEach((c) => {
+        cats.forEach((cat) => {
+          if (c[cat] !== undefined && intOrNull(c[cat]) !== null) sourceCounts14.push(intOrNull(c[cat]));
+        });
+      });
+      if (catTop17 === 'correct') pushSrc17(['correct']);
+      else if (catTop17 === 'resolved') pushSrc17(['resolved']);
+      else if (catTop17 === 'planned') pushSrc17(['planned']);
+      else if (catTop17 === 'totalAmb') pushSrc17(['resolved', 'planned']);
+      else if (catTop17 === 'wrong') expected12(canon).forEach((c) => {
+        const cor17 = c.correct === undefined ? null : intOrNull(c.correct);
+        const rs17 = c.resolved === undefined ? null : intOrNull(c.resolved);
+        const pl17 = c.planned === undefined ? null : intOrNull(c.planned);
+        if (cor17 !== null && rs17 !== null) sourceCounts14.push(rs17 - cor17);
+        if (cor17 !== null && pl17 !== null) sourceCounts14.push(pl17 - cor17);
+      });
+      else if (catTop17 === 'score') {
+        pushSrc17(['correct']);
+        expected12(canon).forEach((c) => {
+          const cor17 = c.correct === undefined ? null : intOrNull(c.correct);
+          [c.planned, c.resolved].forEach((d0) => {
+            const d17 = d0 === undefined ? null : intOrNull(d0);
+            if (cor17 !== null && d17 !== null && d17 > 0) sourceCounts14.push(Math.round(cor17 / d17 * 100));
+          });
+        });
+      } else implicit12(canon, null).forEach((iv) => sourceCounts14.push(iv));
+      if (/(pct|percent|accuracy|rate|ratio)/.test(rest14)) {
+        const pctSrc14 = [];
+        expected12(canon).forEach((c) => {
+          const cor14 = c.correct === undefined ? null : intOrNull(c.correct);
+          [c.planned, c.resolved].forEach((d0) => {
+            const d14 = d0 === undefined ? null : intOrNull(d0);
+            if (cor14 !== null && d14 !== null && d14 > 0) pctSrc14.push(cor14 / d14 * 100);
+          });
+        });
+        if (!pctSrc14.length) { if (v > 0) reasons.push(label + ' بدرجة علوية مجهولة غير مدعومة'); }
+        else if (!pctSrc14.some((pv) => Math.abs(v - pv) <= 6)) reasons.push(label + ' درجتها العلوية المجهولة تناقض عدّادات مصدرها');
+        return;
+      }
+      if (!sourceCounts14.length) { if (v > 0) reasons.push(label + ' بعدّاد علوي مجهول غير مدعوم'); }
+      else if (!sourceCounts14.includes(v)) reasons.push(label + ' عدّادها العلوي المجهول يناقض صفراً ضمنياً/مصدره');
+    });
+  }
+  return [...new Set(reasons)];
+}
 function buildEmployeeReport(result, axesDef, opts) {
   const o = opts || {};
-  if (!result || typeof result !== 'object') return null;
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return null;
   const englishOk = typeof englishRequiredEffective === 'function' && englishRequiredEffective(result);
-  const reportCorrupt = (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(result)) || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(result)); // v93-fix8: corrupt-flagged employee report is unmeasured, no strong/transferability claims
-  const axes = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishOk).map((a) => {
-    const raw = result.axes && result.axes[a.key] ? result.axes[a.key] : {};
-    const pct = (!result.exited && !reportCorrupt && isFinitePctSep(raw.pct) && !(typeof raw.total === 'number' && raw.total < 3)) ? raw.pct : null;
+  // v107-fix: this builder revalidates the record itself — it never trusts
+  // normalization having run. overall:null/corrupt/out-of-range, corrupt or
+  // incomplete flags, and thin/corrupt resolvedCount/minResolved counters
+  // are unmeasured: no core pct, no parts, no strongest/weakest, no plan.
+  const intCount = (v, cap) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= cap;
+  const evidenceThin = !intCount(result.resolvedCount, 200) || !intCount(result.minResolved, 80)
+    || result.minResolved < 9 || result.resolvedCount < result.minResolved
+    || (result.totalQuestions !== null && result.totalQuestions !== undefined
+      && (!intCount(result.totalQuestions, 200) || (result.totalQuestions > 0 && result.resolvedCount > result.totalQuestions + 12)));
+  const axesRaw = result.axes && typeof result.axes === 'object' && !Array.isArray(result.axes) ? result.axes : null;
+  const axisCorrupt = !!axesRaw && Object.keys(axesRaw).some((k) => {
+    const ax = axesRaw[k];
+    if (ax === null || ax === undefined) return false;
+    if (typeof ax !== 'object' || Array.isArray(ax)) return !(typeof ax === 'number' && isFinite(ax) && ax >= 0 && ax <= 100);
+    if (ax.pct !== null && ax.pct !== undefined && !(typeof ax.pct === 'number' && isFinite(ax.pct) && ax.pct >= 0 && ax.pct <= 100)) return true;
+    if (ax.total !== null && ax.total !== undefined && !intCount(ax.total, 60)) return true;
+    if (ax.correct !== null && ax.correct !== undefined && (!intCount(ax.correct, 60) || (intCount(ax.total, 60) && ax.correct > ax.total))) return true;
+    return false;
+  });
+  const reportCorrupt = result.measurementCorrupt === true || result.measurementComplete === false
+    || result.decision === 'insufficient' || result.measured === false || axisCorrupt
+    || (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(result))
+    || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(result));
+  const overallValid = typeof result.overall === 'number' && isFinite(result.overall) && result.overall >= 0 && result.overall <= 100;
+  // v107-fix2: core denominator minimum + counter consistency, checked by
+  // this builder itself from the record (answers outrank stored parts).
+  const prelimAxes = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && a.key !== 'english')
+    .map((a) => { const raw = axesRaw && axesRaw[a.key] && typeof axesRaw[a.key] === 'object' ? axesRaw[a.key] : {}; return { key: a.key, correct: raw.correct, total: raw.total }; });
+  const prelimParts = buildEmployeeQuestionParts(result, prelimAxes);
+  const corePre = prelimParts[0];
+  const otherResolvedMax = prelimParts.slice(1).reduce((sum, part) => sum + (part.present ? (part.resolved !== null && part.resolved !== undefined ? part.resolved : (part.key === 'english' ? 6 : 0)) : 0), 0);
+  const coreEvidenceOk = !!(corePre && corePre.present
+    && corePre.denominator >= EMP_CORE_MIN_DENOMINATOR
+    && corePre.resolved !== null && corePre.resolved !== undefined && corePre.resolved >= EMP_CORE_MIN_RESOLVED
+    && intCount(result.resolvedCount, 200)
+    && corePre.resolved <= result.resolvedCount
+    && result.resolvedCount <= corePre.resolved + otherResolvedMax);
+  // v107-fix5 (4/5): contradictory sources (answers vs axes,
+  // questionParts core vs axes sum, overall vs core/axes) mark the
+  // record contradictory/unmeasured — no headline, no «الآن».
+  const contradictionReasons = empRecordContradictions(result, axesDef, englishOk);
+  const contradictory = contradictionReasons.length > 0;
+  const status = result.exited ? 'exited' : (reportCorrupt || evidenceThin || !overallValid || !coreEvidenceOk || contradictory) ? 'unmeasured' : 'measured';
+  const overall = status === 'measured' ? result.overall : null;
+  const axes = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && a.key !== 'english' || (a && a.key === 'english' && englishOk)).map((a) => {
+    const raw = axesRaw && axesRaw[a.key] && typeof axesRaw[a.key] === 'object' ? axesRaw[a.key] : {};
+    const pct = status === 'measured' ? empAxisMeasuredPct(raw) : null; // v107-fix2: real denominator + pct/counters consistency
     return {
       key: a.key, name: a.name, pct,
-      correct: (!result.exited && typeof raw.correct === 'number') ? raw.correct : null,
-      total: (!result.exited && typeof raw.total === 'number') ? raw.total : null,
+      correct: (status === 'measured' && intCount(raw.correct, 60)) ? raw.correct : null,
+      total: (status === 'measured' && intCount(raw.total, 60)) ? raw.total : null,
       state: employeeAxisState(pct),
-      skills: (a.skills || []).map((s) => s[0]),
-      evidence: result.exited ? [] : axisEvidence(result, a.key), // exited: no partial counts/evidence leak, even un-normalized
+      skills: (a.skills || []).map((sk) => sk[0]),
+      evidence: status === 'measured' ? axisEvidence(result, a.key) : [], // unmeasured/exited/corrupt: no partial evidence leak
       evidenceId: 'emp-ev-' + (result.id || 'result') + '-' + a.key,
     };
   });
-  const measured = axes.filter((a) => isFinitePctSep(a.pct));
+  // v107-fix: english is a separated extra — it never enters accounting
+  // strongest/weakest, decision, training, transferability or recommendation.
+  const acctAxes = axes.filter((a) => a.key !== 'english');
+  const measured = acctAxes.filter((a) => isFinitePctSep(a.pct));
   const strong = measured.filter((a) => a.pct >= 75).sort((x, y) => y.pct - x.pct);
   const mid = measured.filter((a) => a.pct >= 60 && a.pct < 75).sort((x, y) => x.pct - y.pct);
   const weak = measured.filter((a) => a.pct < 60).sort((x, y) => x.pct - y.pct);
-  const unmeasured = axes.filter((a) => !isFinitePctSep(a.pct));
-  const overall = result.exited || reportCorrupt ? null : isFinitePctSep(result.overall) ? result.overall : null; // legacy exited 0 / corrupt-flagged is unmeasured, never 0%
-  const status = result.exited ? 'exited' : overall === null ? 'unmeasured' : 'measured';
-  const measuredAxisSet = (r) => (Array.isArray(axesDef) ? axesDef : []).filter((a) => a.key !== 'english' || englishOk).filter((a) => { const raw = r && r.axes && r.axes[a.key]; return raw && isFinitePctSep(raw.pct) && !(typeof raw.total === 'number' && raw.total < 3); }).map((a) => a.key).sort().join(',');
-  const prevRaw = o.prev && isFinitePctSep(o.prev.overall) && overall !== null ? o.prev : null;
+  const unmeasured = acctAxes.filter((a) => !isFinitePctSep(a.pct));
+  const measuredAxisSet = (r) => (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && a.key !== 'english').filter((a) => empAxisMeasuredPct(r && r.axes ? r.axes[a.key] : null) !== null).map((a) => a.key).sort().join(',');
+  const prevRaw = o.prev && typeof o.prev === 'object' && !Array.isArray(o.prev) && overall !== null ? o.prev : null;
   const prevEnglishOk = prevRaw && typeof englishRequiredEffective === 'function' && englishRequiredEffective(prevRaw);
-  const prevBasisOk = !!prevRaw && (prevRaw.scoreVersion || 1) === (result.scoreVersion || 1) && !!prevEnglishOk === !!englishOk && measuredAxisSet(prevRaw) === measuredAxisSet(result);
+  // v107-fix7: a delta prints ONLY vs a prev that is ITSELF a valid,
+  // consistent measured record under the SAME gates as the current
+  // record — overall/axes/questionParts/resolvedCount counters, not
+  // exited, no measurementCorrupt/incomplete flags, no source
+  // contradictions, a real non-future date not after this record, and
+  // a sufficient same basis (score version, english, measured axes).
+  // Identity must match with NO conflict across employeeId/inviteCode/
+  // name: a contradictory/corrupt/future/conflicting prev is no delta
+  // in the builder or the main PDF. A truly consistent prev still
+  // prints the correct delta.
+  const prevRecordMeasuredOk = (pr, prEnglishOk) => {
+    if (!pr || pr.exited) return false;
+    if (!(typeof pr.overall === 'number' && isFinite(pr.overall) && pr.overall >= 0 && pr.overall <= 100)) return false;
+    if (pr.measurementCorrupt === true || pr.measurementComplete === false
+      || pr.decision === 'insufficient' || pr.measured === false) return false;
+    if (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(pr)) return false;
+    if (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(pr)) return false;
+    const thinP = !intCount(pr.resolvedCount, 200) || !intCount(pr.minResolved, 80)
+      || pr.minResolved < 9 || pr.resolvedCount < pr.minResolved
+      || (pr.totalQuestions !== null && pr.totalQuestions !== undefined
+        && (!intCount(pr.totalQuestions, 200) || (pr.totalQuestions > 0 && pr.resolvedCount > pr.totalQuestions + 12)));
+    if (thinP) return false;
+    const axesRawP = pr.axes && typeof pr.axes === 'object' && !Array.isArray(pr.axes) ? pr.axes : null;
+    const axisCorruptP = !!axesRawP && Object.keys(axesRawP).some((k) => {
+      const ax = axesRawP[k];
+      if (ax === null || ax === undefined) return false;
+      if (typeof ax !== 'object' || Array.isArray(ax)) return !(typeof ax === 'number' && isFinite(ax) && ax >= 0 && ax <= 100);
+      if (ax.pct !== null && ax.pct !== undefined && !(typeof ax.pct === 'number' && isFinite(ax.pct) && ax.pct >= 0 && ax.pct <= 100)) return true;
+      if (ax.total !== null && ax.total !== undefined && !intCount(ax.total, 60)) return true;
+      if (ax.correct !== null && ax.correct !== undefined && (!intCount(ax.correct, 60) || (intCount(ax.total, 60) && ax.correct > ax.total))) return true;
+      if ('timeouts' in ax && ax.timeouts !== undefined && !intCount(ax.timeouts, 60)) return true;
+      return false;
+    });
+    if (axisCorruptP) return false;
+    const prelimAxesP = (Array.isArray(axesDef) ? axesDef : []).filter((a) => a && a.key !== 'english')
+      .map((a) => { const raw = axesRawP && axesRawP[a.key] && typeof axesRawP[a.key] === 'object' ? axesRawP[a.key] : {}; return { key: a.key, correct: raw.correct, total: raw.total }; });
+    const prelimPartsP = buildEmployeeQuestionParts(pr, prelimAxesP);
+    const corePreP = prelimPartsP[0];
+    const otherResolvedMaxP = prelimPartsP.slice(1).reduce((sum, part) => sum + (part.present ? (part.resolved !== null && part.resolved !== undefined ? part.resolved : (part.key === 'english' ? 6 : 0)) : 0), 0);
+    const coreEvidenceOkP = !!(corePreP && corePreP.present
+      && corePreP.denominator >= EMP_CORE_MIN_DENOMINATOR
+      && corePreP.resolved !== null && corePreP.resolved !== undefined && corePreP.resolved >= EMP_CORE_MIN_RESOLVED
+      && intCount(pr.resolvedCount, 200)
+      && corePreP.resolved <= pr.resolvedCount
+      && pr.resolvedCount <= corePreP.resolved + otherResolvedMaxP);
+    if (!coreEvidenceOkP) return false;
+    if (empRecordContradictions(pr, axesDef, prEnglishOk).length) return false;
+    return true;
+  };
+  const parseRecordDate = (v) => {
+    if (typeof v !== 'string' || !v.trim()) return null;
+    const t = v.trim();
+    const m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+      return { time: d.getTime(), day: t.slice(0, 10), dateOnly: t.length === 10 };
+    }
+    const ms = Date.parse(t);
+    return isFinite(ms) ? { time: ms, day: null, dateOnly: false } : null;
+  };
+  const prevDateOk = (() => {
+    if (!prevRaw) return false;
+    const pd = parseRecordDate(prevRaw.date);
+    if (!pd) return false;
+    const now = new Date();
+    const todayDay = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    if (pd.day && pd.day > todayDay) return false; // future-dated prev
+    if (!pd.day && pd.time > Date.now() + 5 * 60 * 1000) return false;
+    const rd = parseRecordDate(result.date);
+    if (rd) {
+      if (pd.day && rd.day) { if (pd.day > rd.day) return false; }
+      else if (pd.time > rd.time + (rd.dateOnly ? 24 * 60 * 60 * 1000 : 0)) return false;
+    }
+    // v107-fix8 (2): completedAt is part of the prev proof — a future
+    // completedAt, or one not strictly earlier than the current
+    // record's completedAt, blocks the delta even when prev.date is
+    // earlier or the same day. A corrupt completedAt (either side,
+    // when present) proves nothing and blocks it too. A truly earlier
+    // consistent prev still prints.
+    const parseCompletedAt = (v) => {
+      if (v === undefined || v === null || v === '') return { present: false, time: null };
+      if (typeof v !== 'string' || !v.trim()) return { present: true, time: null };
+      const ms = Date.parse(v.trim());
+      return { present: true, time: isFinite(ms) ? ms : null };
+    };
+    const prevCompleted = parseCompletedAt(prevRaw.completedAt);
+    const curCompleted = parseCompletedAt(result.completedAt);
+    if (prevCompleted.present && prevCompleted.time === null) return false;
+    if (curCompleted.present && curCompleted.time === null) return false;
+    if (prevCompleted.time !== null && prevCompleted.time > Date.now() + 5 * 60 * 1000) return false;
+    if (prevCompleted.time !== null && curCompleted.time !== null && prevCompleted.time >= curCompleted.time) return false;
+    if (prevCompleted.time !== null && rd && rd.day) {
+      const prevCompletedDay = new Date(prevCompleted.time).toISOString().slice(0, 10);
+      if (prevCompletedDay > rd.day) return false;
+    }
+    return true;
+  })();
+  const identityValue = (v) => (v === undefined || v === null || String(v).trim() === '' ? null : String(v).trim());
+  const curEmpId = identityValue(result.employeeId); const prevEmpId = prevRaw ? identityValue(prevRaw.employeeId) : null;
+  const curInvite = identityValue(result.inviteCode); const prevInvite = prevRaw ? identityValue(prevRaw.inviteCode) : null;
+  const curEmpCode = identityValue(result.employeeCode); const prevEmpCode = prevRaw ? identityValue(prevRaw.employeeCode) : null; // v107-fix8 (2): employeeCode conflict blocks the delta like employeeId/inviteCode
+  const curNameKey = empNormNameKey(result.employeeName); const prevNameKey = prevRaw ? empNormNameKey(prevRaw.employeeName) : '';
+  const identityConflict = !!prevRaw && ((curEmpId && prevEmpId && curEmpId !== prevEmpId)
+    || (curInvite && prevInvite && curInvite !== prevInvite)
+    || (curEmpCode && prevEmpCode && curEmpCode !== prevEmpCode)
+    || (curNameKey && prevNameKey && curNameKey !== prevNameKey));
+  const identityPositive = !!prevRaw && ((curEmpId && prevEmpId && curEmpId === prevEmpId)
+    || (curInvite && prevInvite && curInvite === prevInvite)
+    || (curEmpCode && prevEmpCode && curEmpCode === prevEmpCode)
+    || (!!curNameKey && curNameKey === prevNameKey));
+  const prevIdentityOk = identityPositive && !identityConflict
+    && !(result.id && prevRaw && prevRaw.id && String(result.id) === String(prevRaw.id));
+  const prevBasisOk = !!prevRaw && prevIdentityOk && prevDateOk
+    && prevRecordMeasuredOk(prevRaw, prevEnglishOk)
+    && (prevRaw.scoreVersion || 1) === (result.scoreVersion || 1) && !!prevEnglishOk === !!englishOk
+    && measuredAxisSet(prevRaw) !== '' && measuredAxisSet(prevRaw) === measuredAxisSet(result);
   const prev = prevBasisOk ? prevRaw : null;
-  const deltaNote = prevRaw && !prevBasisOk ? 'أساس قياس مختلف (نسخة الدرجة أو إدخال الإنجليزية أو مجموعة المحاور المقاسة) — لا دلتا' : null;
+  const deltaNote = prevRaw && !prevBasisOk ? 'لا دلتا — القياس السابق غير مثبت كقياس صالح متسق لنفس الموظف وبنفس الأساس (هوية بلا تعارض، تاريخ غير مستقبلي، عدّادات ومحاور متسقة) حتى يثبت سجل سابق مقاس متسق' : null;
 
   const names = (list) => list.map((a) => a.name);
   let decisionFirst;
   if (status === 'exited') {
     decisionFirst = { title: 'لا حكم من محاولة غير مكتملة', workNow: [], workSupervised: [], notYet: names(measured), unmeasured: names(unmeasured), line: 'المحاولة انتهت بالخروج قبل الانتهاء؛ إعادة القياس باعتماد المدير فقط، ولا خطة ولا توسيع مسؤوليات من هذه المحاولة.' };
   } else if (status === 'unmeasured') {
-    decisionFirst = { title: 'غير مقاس — أدلة غير كافية، لا قرار', workNow: [], workSupervised: [], notYet: [], unmeasured: names(axes), line: 'الإجابات المحسومة أقل من الحد الأدنى، فلا قسم مناسب ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة = غير محسوم، لا خطأ ولا اتهام.' };
+    decisionFirst = contradictory
+      ? { title: 'سجل متناقض — غير مقاس، لا قرار', workNow: [], workSupervised: [], notYet: [], unmeasured: names(acctAxes), line: 'أدلة غير كافية — سجل متناقض غير مقاس: ' + contradictionReasons.join('؛ ') + ' — فلا نسبة عنوان ولا قسم مناسب ولا خطة ولا «الآن» حتى يتسق المصدر ويُصحح السجل أو يُعاد القياس.' }
+      : { title: 'غير مقاس — أدلة غير كافية، لا قرار', workNow: [], workSupervised: [], notYet: [], unmeasured: names(acctAxes), line: 'الإجابات المحسومة أقل من الحد الأدنى، فلا قسم مناسب ولا خطة من هذا القياس. انتهاء الوقت بلا إجابة = غير محسوم، لا خطأ ولا اتهام.' };
   } else {
     const title = strong.length
       ? 'جاهز الآن بمراجعة دورية في: ' + names(strong).join('، ')
@@ -8780,7 +11245,73 @@ function buildEmployeeReport(result, axesDef, opts) {
     };
   }
 
-  const humanPlan = hgEmployeePlan(result, axesDef);
+  // v107-fix3 (function contract): an explicit departments key — [] above
+  // all — is authoritative: the company has exactly those actual
+  // departments (none), with NO fallback to result.companyDepartments or
+  // the plan's department. Only an ABSENT key falls back. An invented
+  // department in the record/plan is then never presented as suitable.
+  const departmentsDeclared = Object.prototype.hasOwnProperty.call(o, 'departments');
+  // v107-fix5 (1/2): an explicit company list is reconciled with the plan
+  // ALWAYS. A matrix with no single valid department (empty, non-array,
+  // or only symbolic/invalid entries) means NO actual departments
+  // anywhere — the plan department is never presented as suitable. A
+  // plan department outside the explicit list is stripped the same way
+  // (supervision proven for another department does not transfer), and
+  // an equivalent name (tatweel/diacritics/spacing) reconciles to the
+  // list's canonical name. The record's own companyDepartments, when
+  // present at all, is an explicit list too.
+  const recordDepartmentsDeclared = Object.prototype.hasOwnProperty.call(result, 'companyDepartments')
+    && result.companyDepartments !== undefined;
+  const hasExplicitDeptList = departmentsDeclared || recordDepartmentsDeclared;
+  const explicitDeptList = departmentsDeclared ? o.departments
+    : recordDepartmentsDeclared ? result.companyDepartments : null;
+  const validDeptEntries = hasExplicitDeptList ? empValidDeptEntries(explicitDeptList) : null;
+  const explicitNoDepartments = hasExplicitDeptList && validDeptEntries.length === 0;
+  const rawPlanDeptName = result.humanPlan && typeof result.humanPlan === 'object' && !Array.isArray(result.humanPlan)
+    && typeof result.humanPlan.departmentName === 'string' ? result.humanPlan.departmentName.trim() : '';
+  const planDeptMatchedEntry = validDeptEntries && rawPlanDeptName
+    ? validDeptEntries.find((e) => empNormNameKey(e.name) === empNormNameKey(rawPlanDeptName)) || null : null;
+  const planDeptOutsideList = !!(validDeptEntries && validDeptEntries.length && rawPlanDeptName
+    && empDeptEntryValid(rawPlanDeptName) && !planDeptMatchedEntry);
+  const supFlagFalse = empSupervisionFlagFalse(result);
+  const nearFlag = empNearFlag(result);
+  const coverageFlagPartial = empCoverageFlagPartial(result); // v107-fix6: corrupt/overlapping coverage flags fail closed
+  // v107-fix6: departments from an unproven source (a stale rep/plan in
+  // PDF without an explicit company list) display supervised only —
+  // they never become «الآن» until an explicit company list proves them.
+  const departmentsUnproven = o.departmentsUnproven === true;
+  const humanPlanRaw = hgEmployeePlan(result, axesDef);
+  let humanPlan = humanPlanRaw;
+  if (humanPlan && (explicitNoDepartments || planDeptOutsideList || contradictory || supFlagFalse || nearFlag || coverageFlagPartial || planDeptMatchedEntry)) {
+    const stripDept = explicitNoDepartments || planDeptOutsideList;
+    humanPlan = { ...humanPlanRaw,
+      departmentName: stripDept ? '' : planDeptMatchedEntry ? planDeptMatchedEntry.name : humanPlanRaw.departmentName,
+      recommendedDepartment: stripDept ? null
+        : planDeptMatchedEntry && humanPlanRaw.recommendedDepartment
+          ? { ...humanPlanRaw.recommendedDepartment, nameAr: planDeptMatchedEntry.name }
+          : humanPlanRaw.recommendedDepartment,
+      status: humanPlanRaw.status === 'plan_recommended' && (stripDept || contradictory || supFlagFalse || nearFlag || coverageFlagPartial)
+        ? 'verification_required' : humanPlanRaw.status,
+      statusAr: humanPlanRaw.status === 'plan_recommended' && (stripDept || contradictory || supFlagFalse || nearFlag || coverageFlagPartial)
+        ? 'يحتاج تحققاً إضافياً قبل الحسم' : humanPlanRaw.statusAr,
+      partialCoverage: (stripDept || contradictory || supFlagFalse || coverageFlagPartial) ? true : humanPlanRaw.partialCoverage,
+      nearThreshold: nearFlag ? { ...(humanPlanRaw.nearThreshold || {}), near: true, recordFlag: true } : humanPlanRaw.nearThreshold,
+      supervision: humanPlanRaw.supervision ? { ...humanPlanRaw.supervision,
+        real: supFlagFalse ? false : humanPlanRaw.supervision.real,
+        coverageComplete: (stripDept || contradictory || supFlagFalse || coverageFlagPartial) ? false : humanPlanRaw.supervision.coverageComplete,
+        backupComplete: (stripDept || contradictory || supFlagFalse || coverageFlagPartial) ? false : humanPlanRaw.supervision.backupComplete,
+        partialCoverage: (stripDept || contradictory || supFlagFalse || coverageFlagPartial) ? true : humanPlanRaw.supervision.partialCoverage } : humanPlanRaw.supervision,
+      scopeAr: explicitNoDepartments
+        ? 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع من السجل أو الخطة، ولا نطاق قسم مثبت حتى تُسجل أقسام فعلية'
+        : planDeptOutsideList
+          ? 'قسم الخطة خارج قائمة الشركة الصريحة — لا يقدم كقسم مناسب ولا نطاق مثبت له، ولا إشراف مثبت لقسم من القائمة حتى تُصالح الخطة مع القائمة'
+          : contradictory
+            ? 'سجل متناقض غير مقاس — لا نطاق مثبت ولا خطة موصى بها حتى يتسق المصدر'
+            : coverageFlagPartial
+              ? 'أعلام تغطية جزئية/فاسدة معلنة — تغطية غير مكتملة، فلا نطاق مثبت ولا خطة موصى بها حتى تُصحح الأعلام وتكتمل التغطية'
+              : humanPlanRaw.scopeAr,
+    };
+  }
   if (status === 'measured') {
     decisionFirst = { ...decisionFirst, humanPlan, nextStep: humanPlan.nextStepAr,
       line: hgPracticalLines(humanPlan, 'employee').slice(1, 6).join(' ') };
@@ -8793,7 +11324,7 @@ function buildEmployeeReport(result, axesDef, opts) {
   let transferability;
   if (status !== 'measured') {
     transferability = { level: 'unknown', label: 'قابلية النقل: غير مقاسة', basis: ['لا قياس مكتمل يمكن البناء عليه'], limits: ['لا نقل ولا توسيع مسؤوليات قبل قياس مكتمل'] };
-  } else if (strong.length >= 3 && weak.length === 0 && unmeasured.length === 0 && humanPlan.supervision && humanPlan.supervision.real && !humanPlan.nearThreshold.near) {
+  } else if (strong.length >= 3 && weak.length === 0 && unmeasured.length === 0 && humanPlan.supervision && humanPlan.supervision.real && humanPlan.supervision.coverageComplete === true && humanPlan.supervision.backupComplete === true && !humanPlan.nearThreshold.near) {
     transferability = { level: 'high', label: 'قابلية نقل عالية — لأعمال مشابهة داخل المحاور المقاسة', basis: [strong.length + ' محاور مؤشرها التشخيصي 75 فأعلى، وكل المحاور المطلوبة مقاسة، ولا محور يحتاج إشرافاً قريباً'], limits: ['النقل داخل المحاور المقاسة فقط', 'أي قسم أو محور غير مقاس يحتاج قياساً خاصاً قبل الإسناد', 'توسيع المسؤولية بعد قياس متابعة واعتماد المدير'] };
   } else if (strong.length >= 1 && weak.length <= 1) {
     transferability = { level: 'conditional', label: 'قابلية نقل مشروطة — بإشراف في المحاور المتوسطة', basis: [strong.length + ' محور جاهز بمراجعة دورية، ' + mid.length + ' محور بإشراف، ' + weak.length + ' محور يحتاج إشرافاً قريباً، ' + unmeasured.length + ' غير مقاس'], limits: ['لا نقل لعمل يعتمد على محور فجوة أو غير مقاس', 'مراجعة قبل الاعتماد في المحاور المتوسطة', 'إعادة التقييم بعد خطة 30/60/90'] };
@@ -8819,7 +11350,7 @@ function buildEmployeeReport(result, axesDef, opts) {
     const lowest = measured.slice().sort((x, y) => x.pct - y.pct)[0];
     verificationAreas.push({ ...toFinding(lowest, 'verify-weakness'), note: 'لم يظهر محور يحتاج إشرافاً قريباً؛ أضعف محور مقاس هو منطقة التحقق والمتابعة — لا يعني غياب المخاطر.' });
   }
-  unmeasured.forEach((a) => verificationAreas.push({ ...toFinding(a, 'verify-unmeasured'), note: 'غير مقاس — منطقة تحقق قبل أي إسناد، لا ضعف مثبت.' }));
+  if (status === 'measured') unmeasured.forEach((a) => verificationAreas.push({ ...toFinding(a, 'verify-unmeasured'), note: 'غير مقاس — منطقة تحقق قبل أي إسناد، لا ضعف مثبت.' })); // v107-fix: unmeasured record shows insufficient-evidence only
 
   const supervision = status === 'measured'
     ? axes.map((a) => ({ axisName: a.name, pct: a.pct, state: a.state.label, action: a.state.supervision }))
@@ -8853,8 +11384,385 @@ function buildEmployeeReport(result, axesDef, opts) {
     };
   }
 
+  // ---- v107 simple report v2 (Ahmed-approved mockup; v107-fix gates) ----
+  // Unmeasured/exited/corrupt: no core pct, no parts, no strongest/weakest
+  // — insufficient-evidence message only. "Fits now" requires ALL of: an
+  // actual company department measured >=75 on its mapped accounting axes,
+  // core solve-rate >=60, real supervision, and not near an unstable
+  // threshold. An unmeasured department is "after a short supervised
+  // verification", never now, with no invented reason. An axis name is
+  // never presented as a department. English never drives any of this.
+  const insufficientMsg = contradictory && status !== 'exited'
+    ? 'أدلة غير كافية — سجل متناقض غير مقاس: ' + contradictionReasons.join('؛ ') + ' — فلا نسبة عنوان ولا أقوى/أضعف ولا أجزاء ولا توصية ولا «الآن» حتى يتسق المصدر ويُصحح السجل أو يُعاد القياس.'
+    : status === 'exited'
+    ? 'أدلة غير كافية — المحاولة انتهت بالخروج قبل الانتهاء، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذه المحاولة.'
+    : status !== 'measured' && !coreEvidenceOk && overallValid && !reportCorrupt && !evidenceThin
+      ? 'أدلة غير كافية — مقام النواة دون الحد المعلن (' + EMP_CORE_MIN_DENOMINATOR + ' مخططة و' + EMP_CORE_MIN_RESOLVED + ' محسومة على الأقل من ' + EMP_CORE_NATURAL_DENOMINATOR + ' الطبيعية) أو عدّادات النواة لا تتسق مع عدّادات الأدلة، فلا نسبة عنوان ولا أقوى/أضعف ولا توصية من هذا القياس — غير مقاس حتى قياس كامل.'
+      : 'أدلة غير كافية — القياس غير مكتمل أو غير صالح، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذا القياس.';
+  const questionParts = status === 'measured'
+    ? buildEmployeeQuestionParts(result, acctAxes)
+    : buildEmployeeQuestionParts({}, []).map((part) => ({ ...part, present: false, correct: null, denominator: null, pct: null, line: insufficientMsg }));
+  // v107-fix6: the core denominator is the FULL planned core (30) —
+  // a shrunken declared plan (timeouts deleted and zeroed in every
+  // source, planned 25) never inflates the solve-rate past 15/30.
+  if (status === 'measured' && questionParts[0] && questionParts[0].present
+    && questionParts[0].denominator !== null && questionParts[0].denominator < EMP_CORE_NATURAL_DENOMINATOR) {
+    const shrunk = questionParts[0];
+    const pct30 = Math.round(shrunk.correct / EMP_CORE_NATURAL_DENOMINATOR * 100);
+    questionParts[0] = { ...shrunk, planned: EMP_CORE_NATURAL_DENOMINATOR, denominator: EMP_CORE_NATURAL_DENOMINATOR, pct: pct30,
+      line: shrunk.correct + ' من ' + EMP_CORE_NATURAL_DENOMINATOR + ' — ' + pct30 + '٪ (المقام المخطط الكامل؛ ' + (EMP_CORE_NATURAL_DENOMINATOR - shrunk.denominator) + ' سؤالاً غير محسوم/غير موثق في المصدر، لا خطأ)' };
+  }
+  const corePart = questionParts[0];
+  const coreOkForNow = status === 'measured' && corePart.present && corePart.pct >= 60;
+  const supervisionReal = !!(humanPlan && humanPlan.supervision && humanPlan.supervision.real) && !supFlagFalse;
+  const nearThreshold = !!(humanPlan && humanPlan.nearThreshold && humanPlan.nearThreshold.near) || nearFlag;
+  // v107-fix2: partial supervision/backup coverage blocks "fits now" —
+  // coverageComplete:false, partialCoverage/backupPartialCoverage, or
+  // capacity below required hours (supervisor 8/10 or backup 8/10), from
+  // the plan itself and from the record's raw plan hours. This is the same
+  // state hgEmployeePlan reports as verification_required: the title here
+  // is a conditional supervised verification with an explicit caveat.
+  const supCov = humanPlan && humanPlan.supervision && typeof humanPlan.supervision === 'object' ? humanPlan.supervision : {};
+  const rawPlan = result.humanPlan && typeof result.humanPlan === 'object' && !Array.isArray(result.humanPlan) ? result.humanPlan : {};
+  const covNum = (v) => { const n = empStrictNum(v); return n !== null && n >= 0 ? n : null; }; // v107-fix6: strict numeric-text hours, same rule as hg/PDF
+  const covRequired = covNum(supCov.requiredHours) !== null ? covNum(supCov.requiredHours) : covNum(rawPlan.requiredHours);
+  const covCapacity = covNum(supCov.capacityHours) !== null ? covNum(supCov.capacityHours) : covNum(rawPlan.capacityHours);
+  const covBackupCapacity = covNum(supCov.backupCapacityHours) !== null ? covNum(supCov.backupCapacityHours) : covNum(rawPlan.backupCapacityHours);
+  const supervisorPartial = supCov.partialCoverage === true || rawPlan.partialCoverage === true
+    || (covRequired !== null && covCapacity !== null && covCapacity < covRequired - 1e-9);
+  // v107-fix3: "fits now" additionally requires a NAMED, QUALIFIED,
+  // INDEPENDENT backup (not the supervisor, not the person, not the
+  // decision-maker) whose capacity covers the required hours. No backup
+  // at all, or a named-but-unqualified backup, is incomplete coverage with
+  // an explicit caveat — the same state hgEmployeePlan now reports
+  // (partialCoverage / verification_required, guarantees line «بلا بديل
+  // مسمى بعد»), so the recommendation can never contradict it in the
+  // same document. «تغطية كاملة» is claimed only when supervisor AND
+  // backup are both actually complete.
+  // v107-fix22 (5): the extracted builder folds person names exactly
+  // as hg does (homoglyph/tatweel/diacritics/ة-ه/extra spaces via
+  // empNormNameKey, plus the Franco skeleton) — a disguised backup
+  // who IS the supervisor/employee/manager is blocked here exactly
+  // as through real hg and both PDFs, never «يصلح الآن» in one copy.
+  // v107-fix23 (5): equivalent person spellings are the SAME person on
+  // every surface — honorific title (السيد/الأستاذ), a leading initial
+  // (أ. / a.), a repeated word, reversed word order, definite ال /
+  // Franco al-/el- prefix, Franco transliteration (incl. a digit
+  // initial, which proves no independence) — while a genuinely
+  // different backup (different initial included) stays independent.
+  const empCanonPersonWords23 = (v) => {
+    let words23 = empNormName(v).split(' ').filter(Boolean);
+    const honor23 = new Set(['السيد', 'السيده', 'سيد', 'سيده', 'الاستاذ', 'استاذ', 'الاستاذه', 'استاذه', 'الدكتور', 'دكتور', 'الدكتوره', 'دكتوره', 'المهندس', 'مهندس', 'mr', 'mrs', 'ms', 'miss', 'dr', 'eng', 'professor', 'sir', 'madam']);
+    while (words23.length > 2 && honor23.has(words23[0])) words23 = words23.slice(1);
+    if (words23.length > 3 && words23[0].length === 1) words23 = words23.slice(1); // leading initial only
+    words23 = words23.filter((w23, i23) => i23 === 0 || w23 !== words23[i23 - 1]); // repeated word
+    return words23.map((w23) => {
+      if (/^[\u0627-\u064A]+$/.test(w23) && w23.startsWith('ال') && w23.length >= 5) return w23.slice(2);
+      if (/^[a-z]+$/.test(w23) && /^(al|el)/.test(w23) && w23.length >= 8) return w23.slice(2);
+      return w23;
+    });
+  };
+  const empFrancoSkeletonWords23 = (v) => {
+    const mapAr23 = { 'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'g', 'ح': 'h', 'خ': 'x', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'C', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '3', 'غ': 'G', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w' };
+    return empCanonPersonWords23(v).map((w23) => {
+      if (/^[0-9]$/.test(w23)) return '?'; // digit initial proves no independence
+      let sk23;
+      if (/^[\u0627-\u064A]+$/.test(w23)) sk23 = [...w23.replace(/ه$/, '')].map((ch23) => mapAr23[ch23] || '').join('');
+      else if (/^[a-z0-9]+$/.test(w23)) sk23 = w23.replace(/h$/, '')
+        .replace(/sh/g, 'C').replace(/kh/g, 'x').replace(/gh/g, 'G').replace(/th/g, 's').replace(/ch/g, 'C').replace(/ph/g, 'f')
+        .replace(/5/g, 'x').replace(/7/g, 'h').replace(/8/g, 'G').replace(/2/g, '')
+        .replace(/[aeiouy]/g, '').replace(/j/g, 'g').replace(/q/g, 'k').replace(/c/g, 'k').replace(/p/g, 'b').replace(/v/g, 'f')
+        .replace(/[^a-z0-9C]/g, '');
+      else sk23 = w23;
+      return [...sk23].sort().join(''); // transposed Franco letters are the same name
+    }).filter(Boolean);
+  };
+  const samePersonName = (a, b) => {
+      if (typeof hgSameName === 'function') return hgSameName(a, b);
+    const wa23 = empCanonPersonWords23(a), wb23 = empCanonPersonWords23(b);
+    if (!wa23.length || !wb23.length) return false;
+    if (wa23.join('') === wb23.join('')) return true;
+    if (wa23.slice().sort().join('|') === wb23.slice().sort().join('|')) return true; // reversed word order
+    const sa23 = empFrancoSkeletonWords23(a), sb23 = empFrancoSkeletonWords23(b);
+    if (!sa23.length || sa23.length !== sb23.length) return false;
+    const ja23 = wa23.join(''), jb23 = wb23.join('');
+    const cross23 = ((/[\u0627-\u064A]/.test(ja23) && /[a-z]/.test(jb23)) || (/[a-z]/.test(ja23) && /[\u0627-\u064A]/.test(jb23))
+      || sa23.includes('?') || sb23.includes('?'));
+    if (!cross23) return false; // same-script names never merge on vowels alone
+    const rest23 = sb23.slice();
+    return sa23.every((x23) => {
+      let idx23 = rest23.indexOf(x23);
+      if (idx23 < 0 && x23 === '?') idx23 = rest23.findIndex((y23) => y23.length === 1);
+      if (idx23 < 0) idx23 = rest23.indexOf('?');
+      if (idx23 < 0) return false;
+      rest23.splice(idx23, 1);
+      return true;
+    });
+  };
+  const validPersonName = (n) => (typeof hgValidPersonName === 'function'
+    ? hgValidPersonName(n)
+    : !!(typeof n === 'string' && n.trim().split(/\s+/).filter(Boolean).length >= 2));
+  const backupDeclaredName = (typeof rawPlan.backupName === 'string' && rawPlan.backupName.trim())
+    || (typeof supCov.backupDeclaredName === 'string' && supCov.backupDeclaredName.trim())
+    || (typeof supCov.backupName === 'string' && supCov.backupName.trim()) || '';
+  const supervisorNameCov = (typeof supCov.supervisorName === 'string' && supCov.supervisorName.trim())
+    || (typeof rawPlan.supervisorName === 'string' && rawPlan.supervisorName.trim()) || '';
+  // v107-fix7 (note): nested supervision.backupQualified:false (record
+  // or plan container) is honored as a blocker over the top-level flag.
+  const nestedBackupUnqualified = typeof hgRecordBackupUnqualifiedFlag === 'function'
+    ? hgRecordBackupUnqualifiedFlag(result)
+    : [result.supervision, rawPlan.supervision].some((c) => !!(c && typeof c === 'object' && !Array.isArray(c)
+      && 'backupQualified' in c && c.backupQualified !== undefined && c.backupQualified !== true));
+  const backupQualifiedFlag = !nestedBackupUnqualified && (rawPlan.backupQualified === true
+    || (rawPlan.backupQualified === undefined && supCov.backupQualified === true)
+    || (rawPlan.backupQualified === undefined && supCov.backupQualified === undefined
+      && typeof supCov.backupName === 'string' && !!supCov.backupName.trim()
+      && !(typeof rawPlan.backupName === 'string' && rawPlan.backupName.trim())));
+  const backupIndependent = !!backupDeclaredName && validPersonName(backupDeclaredName)
+    && !samePersonName(backupDeclaredName, supervisorNameCov)
+    && !samePersonName(backupDeclaredName, result.employeeName)
+    && !(rawPlan.managerName && samePersonName(backupDeclaredName, rawPlan.managerName));
+  const backupQualifiedIndependent = backupQualifiedFlag && backupIndependent;
+  const backupName = backupQualifiedIndependent ? backupDeclaredName : null;
+  // v107-fix4: backup capacity has the supervisor's plausibility cap
+  // (60h/week; required 0.5–20 like hgSupervisionEffectiveness). 61/999
+  // is fictitious cover — never accepted, never printed as a number.
+  // And backupComplete is never true without real, complete supervision:
+  // a named backup beside a fake/absent/partial supervisor is still
+  // incomplete coverage, in the manager and employee versions alike.
+  const covRequiredPlausible = covRequired !== null && covRequired >= 0.5 && covRequired <= 20;
+  const backupCapImplausible = covBackupCapacity !== null && covBackupCapacity > 60;
+  const supervisorCapImplausible = covCapacity !== null && covCapacity > 60;
+  const backupCapacityOk = covRequiredPlausible
+    && covBackupCapacity !== null && !backupCapImplausible && covBackupCapacity >= covRequired - 1e-9;
+  const backupItselfComplete = backupQualifiedIndependent && backupCapacityOk
+    && supCov.backupPartialCoverage !== true && rawPlan.backupPartialCoverage !== true;
+  // v107-fix23 (5): supervisor load/overlap/review gates unify on
+  // every surface — load >= 0.99 or undeclared, overlap or review
+  // unconfirmed/missing is incomplete coverage with an explicit
+  // caveat and no «الآن», exactly as real hg and both PDFs.
+  const supLoad23 = covNum(rawPlan.supervisorLoadRatio);
+  const supGateCaveat23 = (supLoad23 === null || supLoad23 < 0 || supLoad23 >= 0.99)
+    ? 'عبء المشرف عند/فوق 0.99 أو غير معلن — ممتلئ/غير مؤكد'
+    : rawPlan.overlapConfirmed !== true ? 'تداخل الإشراف غير مؤكد بعد'
+    : rawPlan.reviewConfirmed !== true ? 'مراجعة الإشراف غير مؤكدة بعد' : '';
+  const supervisorComplete = supervisionReal && !supGateCaveat23 && covRequiredPlausible
+    && covCapacity !== null && !supervisorCapImplausible && covCapacity >= covRequired - 1e-9 && !supervisorPartial
+    && validPersonName(supervisorNameCov) && !samePersonName(supervisorNameCov, result.employeeName)
+    && !(rawPlan.managerName && samePersonName(supervisorNameCov, rawPlan.managerName)); // v107-fix22 (5): a supervisor who IS the employee/manager under an equivalent spelling is not real supervision in the extracted builder either
+  const backupComplete = backupItselfComplete && supervisionReal && supervisorComplete && !explicitNoDepartments && !planDeptOutsideList && !contradictory && !coverageFlagPartial; // v107-fix5/6: no complete coverage claim for a department outside/no actual list, a contradictory record, or corrupt coverage flags
+  const backupPartial = !backupItselfComplete || supCov.backupPartialCoverage === true || rawPlan.backupPartialCoverage === true
+    || backupCapImplausible
+    || (covRequired !== null && covBackupCapacity !== null && covBackupCapacity < covRequired - 1e-9);
+  const coveragePartial = coverageFlagPartial || !!(humanPlan && humanPlan.partialCoverage === true) || supCov.coverageComplete === false
+    || rawPlan.coverageComplete === false || supervisorPartial || backupPartial
+    || !supervisorComplete || !backupComplete
+    || (typeof supCov.coverageRatio === 'number' && supCov.coverageRatio < 1 - 1e-9);
+  const coverageComplete = !coveragePartial && supervisorComplete && backupComplete;
+  const backupCaveat = !backupDeclaredName
+    ? 'تحفظ صريح: بلا بديل مسمى بعد — تغطية غير مكتملة'
+    : !backupQualifiedIndependent
+      ? 'تحفظ صريح: البديل المسمى (' + backupDeclaredName + ') غير مؤهل/غير مستقل بعد — تغطية غير مكتملة'
+      : backupCapImplausible
+        ? 'تحفظ صريح: سعة البديل المعلنة غير معقولة (فوق 60 ساعة أسبوعياً) وغير معتمدة — تغطية غير مكتملة'
+        : !backupCapacityOk
+          ? 'تحفظ صريح: سعة البديل المسمى المؤهل دون المطلوب/غير معلنة — تغطية غير مكتملة'
+          : supGateCaveat23
+            ? 'تحفظ صريح: ' + supGateCaveat23 + ' — تغطية غير مكتملة'
+            : !supervisionReal || !supervisorComplete
+            ? 'تحفظ صريح: لا إشراف حقيقي مؤكد وكامل بعد — تغطية غير مكتملة'
+            : coverageFlagPartial
+              ? 'تحفظ صريح: أعلام تغطية جزئية/فاسدة معلنة في السجل أو الخطة — تغطية غير مكتملة حتى تُصحح الأعلام ويثبت اكتمال التغطية'
+              : '';
+  const coverageLine = coveragePartial
+    ? (backupCaveat && !backupComplete
+        ? backupCaveat.replace('تحفظ صريح: ', 'تغطية غير مكتملة: ')
+        : 'تغطية إشراف/بديل جزئية غير مكتملة')
+      + (covRequired !== null && covCapacity !== null ? ' (المشرف ' + (supervisorCapImplausible ? 'سعة غير معقولة غير معتمدة' : covCapacity) + ' من ' + (covRequiredPlausible ? covRequired : 'ساعات مطلوبة غير معقولة غير معتمدة') + ' ساعات مطلوبة' + (covBackupCapacity !== null ? '، والبديل ' + (backupCapImplausible ? 'سعة غير معقولة غير معتمدة' : covBackupCapacity) + ' من ' + (covRequiredPlausible ? covRequired : 'المطلوب') : '، وبلا سعة بديل معلنة') + ')' : '')
+      + ' — الخطة مشروطة (تحقق مطلوب) لا موصى بها حتى يكتمل المشرف والبديل المسمى المؤهل المستقل إلى 100٪ من الساعات المطلوبة'
+    : '';
+  const strongestAxis = status === 'measured' && measured.length ? measured.slice().sort((x, y) => y.pct - x.pct)[0] : null;
+  const weakestAxis = status === 'measured' && measured.length ? measured.slice().sort((x, y) => x.pct - y.pct)[0] : null;
+  const deptSource = hasExplicitDeptList ? validDeptEntries
+    : humanPlan && humanPlan.departmentName ? [{ name: humanPlan.departmentName, axisKeys: [] }] : [];
+  const seenDept = new Set();
+  const departments = deptSource.map((d) => {
+    const name = typeof d === 'string' ? d.trim() : (d && typeof d.name === 'string' ? d.name.trim() : d && typeof d.nameAr === 'string' ? d.nameAr.trim() : '');
+    const valid = name && empDeptEntryValid(name) && (typeof hgValidDepartmentName !== 'function' || hgValidDepartmentName(name));
+    if (!valid || seenDept.has(empNormNameKey(name))) return null;
+    seenDept.add(empNormNameKey(name));
+    const rawKeys = [...new Set((d && Array.isArray(d.axisKeys) ? d.axisKeys : d && Array.isArray(d.axes) ? d.axes : []).filter((k) => typeof k === 'string' && k))];
+    const keys = rawKeys.filter((k) => k !== 'english');
+    // v107-fix5 note: a department declaring english discloses its
+    // separation always; weak/unmeasured declared english blocks a
+    // silent «الآن» (english never enters the accounting average).
+    const declaredEnglish = rawKeys.includes('english');
+    const englishPct = status === 'measured' ? empAxisMeasuredPct(axesRaw && axesRaw.english) : null;
+    const englishWeak = declaredEnglish && (englishPct === null || englishPct < 60);
+    const mapped = status === 'measured' ? measured.filter((a) => keys.includes(a.key)) : [];
+    // v107-fix2: "fits now" requires EVERY declared axis measured with a
+    // real denominator. An unmeasured or unknown declared axis blocks it
+    // and is disclosed by name — never silently dropped from the average.
+    const unmeasuredAxes = keys.filter((k) => !mapped.some((a) => a.key === k)).map((k) => {
+      const def = acctAxes.find((a) => a.key === k);
+      return { key: k, name: def ? def.name : 'محور غير معروف (' + k + ')' };
+    });
+    const completeAxes = keys.length > 0 && unmeasuredAxes.length === 0;
+    // v107-fix2: compare the UNROUNDED average — 74.5 never rounds up to
+    // a 75 pass — and near-threshold (73–<77) captures it with a caveat.
+    const scoreRaw = mapped.length ? mapped.reduce((sum, a) => sum + a.pct, 0) / mapped.length : null;
+    const score = scoreRaw === null ? null : Math.round(scoreRaw * 10) / 10;
+    const minAxisPct = mapped.length ? Math.min.apply(null, mapped.map((a) => a.pct)) : null;
+    const weakAxesInDept = mapped.filter((a) => a.pct < 60);
+    const deptNearThreshold = scoreRaw !== null && scoreRaw >= 73 && scoreRaw < 77;
+    const fitsNow = status === 'measured' && completeAxes && scoreRaw !== null && scoreRaw >= 75
+      && minAxisPct !== null && minAxisPct >= 60 && coreOkForNow && supervisionReal && coverageComplete
+      && !nearThreshold && !deptNearThreshold && !englishWeak && !planDeptOutsideList && !explicitNoDepartments && !departmentsUnproven;
+    const timingBase = status !== 'measured' ? 'بعد قياس مكتمل'
+      : fitsNow ? 'الآن، بمراجعة دورية'
+      : scoreRaw === null ? 'بعد تحقق قصير، بإشراف أولاً'
+      : scoreRaw >= 60 && coreOkForNow ? 'بعد تحقق قصير، بإشراف أولاً'
+      : 'بعد تدريب محدد وإعادة قياس';
+    const timing = timingBase + (status === 'measured' && !fitsNow && unmeasuredAxes.length
+      ? ' — محاور معلنة غير مقاسة: ' + unmeasuredAxes.map((a) => a.name).join('، ')
+      : status === 'measured' && !fitsNow && weakAxesInDept.length && scoreRaw !== null && scoreRaw >= 75
+        ? ' — محور ضعيف داخل القسم: ' + weakAxesInDept.map((a) => a.name + ' ' + a.pct + '٪').join('، ')
+        : '')
+      + (status === 'measured' && !fitsNow && !backupComplete && scoreRaw !== null && scoreRaw >= 75 && backupCaveat
+        ? ' — ' + backupCaveat.replace('تحفظ صريح: ', '')
+        : '')
+      + (status === 'measured' && !fitsNow && scoreRaw !== null && scoreRaw >= 75 && departmentsUnproven
+        ? ' — مصدر القسم غير مثبت بقائمة شركة صريحة: لا توصية كاملة حتى تثبت قائمة الشركة الفعلية'
+        : '')
+      + (status === 'measured' && !fitsNow && scoreRaw !== null && scoreRaw >= 75 && planDeptOutsideList
+        ? ' — قسم الخطة خارج قائمة الشركة الصريحة'
+        : '')
+      + (status === 'measured' && declaredEnglish
+        ? englishWeak
+          ? ' — إنجليزية معلنة في القسم ' + (englishPct === null ? 'غير مقاسة' : 'ضعيفة (' + englishPct + '٪)') + ' ومنفصلة عن توصية المحاسبة: لا «الآن» صامت حتى تثبت الإنجليزية أو يُعاد تعريف القسم'
+          : ' — إنجليزية معلنة في القسم منفصلة ومقاسة ' + englishPct + '٪، لا تدخل متوسط المحاسبة ولا توصيتها'
+        : '');
+    return { name, axisKeys: keys, declaredEnglish, englishPct, englishWeak, mappedAxes: mapped.map((a) => ({ key: a.key, name: a.name, pct: a.pct })), score, scoreRaw, timing, fitsNow, completeAxes, unmeasuredAxes, minAxisPct, weakAxesInDept: weakAxesInDept.map((a) => ({ key: a.key, name: a.name, pct: a.pct })), nearThreshold: deptNearThreshold };
+  }).filter(Boolean).sort((x, y) => (y.score === null ? -1 : y.score) - (x.score === null ? -1 : x.score));
+  const notFitNow = status !== 'measured'
+    ? [{ name: status === 'exited' ? 'أي إسناد من هذه المحاولة' : 'أي إسناد قبل اكتمال القياس', reason: insufficientMsg }]
+    : weak.slice(0, 3).map((a) => ({ name: a.name + ' منفرداً', reason: a.pct < 45 ? 'يحتاج إشرافاً قريباً وتأكيداً قبل أي اعتماد منفرد' : 'يحتاج تأكيداً وإشرافاً قبل الاعتماد المنفرد' }))
+      .concat(unmeasured.slice(0, Math.max(0, 3 - weak.length)).map((a) => ({ name: a.name + ' منفرداً', reason: 'غير مقاس في هذا القياس — لا حكم ولا إسناد بناءً عليه' })));
+  const trainingFit = status !== 'measured'
+    ? { title: 'إعادة قياس كاملة أولاً', line: insufficientMsg }
+    : weakestAxis && weakestAxis.pct < 75
+      ? { title: 'مهمة مستندات وتدريب محدد في ' + weakestAxis.name, line: '30 يوماً تحت مراجعة ثم إعادة قياس بنفس الأساس قبل توسيع المسؤولية.' }
+      : { title: 'تحقق قصير وتوسيع مشروط', line: 'مراجعة عينة عمل حقيقية ثم توسيع تدريجي بمراجعة دورية وإعادة قياس.' };
+  const nowDept = departments.find((d) => d.fitsNow) || null;
+  const supervisedDept = !nowDept && status === 'measured' && coreOkForNow
+    ? departments.filter((d) => d.score === null || d.score >= 60)
+        .sort((x, y) => (y.completeAxes ? 1 : 0) - (x.completeAxes ? 1 : 0) || (y.score === null ? -1 : y.score) - (x.score === null ? -1 : x.score))[0] || null : null;
+  const recDept = nowDept || supervisedDept;
+  const deptEvidence = (d) => (d.mappedAxes && d.mappedAxes.length
+    ? 'محاور القسم المقاسة: ' + d.mappedAxes.map((a) => a.name + ' ' + a.pct + '٪').join('، ') + ' (متوسط القسم ' + d.score + '٪ قبل أي تقريب للمرور)'
+    : 'هذا القسم غير مقاس في هذا القياس — لا دليل مقاس عليه بعد، والتحقق القصير بإشراف هو الدليل المطلوب قبل أي إسناد')
+    + (d.unmeasuredAxes && d.unmeasuredAxes.length ? '؛ محاور معلنة في القسم غير مقاسة: ' + d.unmeasuredAxes.map((a) => a.name).join('، ') + ' — لا «الآن» حتى تُقاس كلها بمقامات حقيقية' : '')
+    + (d.declaredEnglish ? d.englishWeak
+        ? '؛ إنجليزية معلنة في القسم ' + (d.englishPct === null || d.englishPct === undefined ? 'غير مقاسة' : 'ضعيفة (' + d.englishPct + '٪)') + ' ومنفصلة عن توصية المحاسبة — لا «الآن» صامت حتى تثبت الإنجليزية أو يُعاد تعريف القسم'
+        : '؛ إنجليزية معلنة في القسم منفصلة ومقاسة ' + d.englishPct + '٪، لا تدخل متوسط المحاسبة ولا توصيتها' : '');
+  const coreEvidence = corePart.present ? 'نسبة حل النواة ' + corePart.pct + '٪ (' + corePart.correct + ' من ' + corePart.denominator + ')' : 'لا نسبة نواة صالحة في هذا السجل';
+  const blockers = [];
+  if (status === 'measured' && !coreOkForNow) blockers.push('نواة ضعيفة أو غير صالحة (' + coreEvidence + ') — حد النواة الأدنى للتوصية الفورية 60٪');
+  if (status === 'measured' && nearThreshold) blockers.push('قريب من الحد — غير محسوم');
+  if (status === 'measured' && recDept && recDept.nearThreshold && !nearThreshold) blockers.push('متوسط القسم قريب من الحد — غير محسوم (المقارنة قبل التقريب)');
+  if (status === 'measured' && !supervisionReal) blockers.push('لا إشراف حقيقي مؤكد بعد');
+  if (status === 'measured' && coveragePartial) blockers.push(coverageLine);
+  if (status === 'measured' && recDept && recDept.unmeasuredAxes && recDept.unmeasuredAxes.length) blockers.push('محاور معلنة في القسم غير مقاسة: ' + recDept.unmeasuredAxes.map((a) => a.name).join('، '));
+  if (status === 'measured' && recDept && recDept.weakAxesInDept && recDept.weakAxesInDept.length) blockers.push('محور ضعيف داخل القسم: ' + recDept.weakAxesInDept.map((a) => a.name + ' ' + a.pct + '٪').join('، ') + ' — متوسط القسم لا يبيّضه');
+  if (status === 'measured' && planDeptOutsideList) blockers.push('قسم الخطة خارج قائمة الشركة الصريحة — لا إشراف مثبت لقسم من القائمة حتى تُصالح الخطة مع القائمة');
+  if (status === 'measured' && departmentsUnproven) blockers.push('مصدر الأقسام غير مثبت بقائمة شركة صريحة — قسم من تقرير/خطة سابقة لا يرقّى لتوصية كاملة حتى تثبت قائمة الشركة الفعلية');
+  if (status === 'measured' && recDept && recDept.englishWeak) blockers.push('إنجليزية معلنة في القسم ضعيفة/غير مقاسة ومنفصلة عن توصية المحاسبة — لا «الآن» صامت');
+  const caveats = [];
+  if (nearThreshold || (recDept && recDept.nearThreshold)) caveats.push('قريب من الحد — غير محسوم');
+  if (coveragePartial && (supervisorPartial || (backupQualifiedIndependent && !backupCapacityOk) || backupComplete)) caveats.push('تحفظ صريح: تغطية إشراف/بديل جزئية غير مكتملة');
+  if (status === 'measured' && !backupComplete && backupCaveat) caveats.push(backupCaveat);
+  if (!supervisionReal && !backupCaveat.includes('إشراف حقيقي')) caveats.push('تحفظ صريح: لا إشراف حقيقي مؤكد بعد — تغطية غير مكتملة');
+  if (recDept && recDept.unmeasuredAxes && recDept.unmeasuredAxes.length) caveats.push('تحفظ صريح: محاور قسم غير مقاسة (' + recDept.unmeasuredAxes.map((a) => a.name).join('، ') + ')');
+  if (recDept && recDept.weakAxesInDept && recDept.weakAxesInDept.length) caveats.push('تحفظ صريح: محور ضعيف داخل القسم (' + recDept.weakAxesInDept.map((a) => a.name + ' ' + a.pct + '٪').join('، ') + ')');
+  if (planDeptOutsideList) caveats.push('تحفظ صريح: قسم الخطة خارج قائمة الشركة الصريحة');
+  if (departmentsUnproven) caveats.push('تحفظ صريح: مصدر الأقسام غير مثبت بقائمة شركة صريحة');
+  if (recDept && recDept.englishWeak) caveats.push('تحفظ صريح: إنجليزية معلنة في القسم ضعيفة/غير مقاسة ومنفصلة عن توصية المحاسبة');
+  const recGates = { supervisionReal, nearThreshold: nearThreshold || !!(recDept && recDept.nearThreshold), coverageComplete, partialCoverage: coveragePartial,
+    supervisorComplete, backupComplete, backupName, backupDeclaredName: backupDeclaredName || null,
+    backupQualified: backupQualifiedIndependent, backupCaveat: backupComplete ? '' : backupCaveat,
+    completeAxes: recDept ? !!recDept.completeAxes : false, unmeasuredAxes: recDept ? recDept.unmeasuredAxes : [], planDeptOutsideList, explicitNoDepartments, contradictory, departmentsUnproven, coverageFlagPartial,
+    minAxisPct: recDept ? recDept.minAxisPct : null, coreDenominator: corePart.present ? corePart.denominator : null };
+  const recommendation = status !== 'measured'
+    ? { title: 'لا توصية إسناد من هذا القياس', reason: insufficientMsg, condition: 'إعادة قياس كاملة باعتماد المدير أولاً.', finalLine: 'القرار النهائي للمدير.', fitsNow: false, ...recGates, corePct: null, deptScore: null }
+    : nowDept
+      ? { title: 'يصلح لـ' + nowDept.name + ' الآن', reason: 'بسبب ' + deptEvidence(nowDept) + ' و' + coreEvidence + '، وبإشراف حقيقي مؤكد وتغطية كاملة (المشرف ' + covCapacity + ' من ' + covRequired + ' ساعات مطلوبة، والبديل المسمى المؤهل المستقل ' + backupName + ' بسعة ' + covBackupCapacity + ' من ' + covRequired + ').', condition: 'بشرط مراجعة عينة قبل الاعتماد' + (weakestAxis && weakestAxis.pct < 60 ? '، ولا يُترك وحده في ' + weakestAxis.name + ' حتى التدريب وإعادة القياس' : '') + '.', finalLine: 'القرار النهائي للمدير.', fitsNow: true, ...recGates, corePct: corePart.pct, deptScore: nowDept.score, deptName: nowDept.name }
+      : recDept
+        ? { title: (caveats.length ? caveats.join(' — ') + ': ' : '') + 'يصلح لـ' + recDept.name + ' بعد تحقق قصير بإشراف' + (coveragePartial ? ' مشروط باكتمال التغطية' : ''),
+            reason: deptEvidence(recDept) + '؛ ' + coreEvidence + (blockers.length ? '؛ موانع «الآن»: ' + blockers.join('؛ ') : '') + '.',
+            condition: 'تحقق قصير بإشراف حقيقي ومراجعة عينة قبل الاعتماد'
+              + (!backupItselfComplete ? '، وتسمية بديل مسمى مؤهل مستقل عن الشخص والمشرف بسعة معقولة تغطي 100٪ من الساعات المطلوبة' : '')
+              + (coveragePartial ? '، واكتمال تغطية المشرف والبديل إلى 100٪ من الساعات المطلوبة قبل أي اعتماد (حالة مشروطة — تحقق مطلوب)' : '')
+              + (recDept.unmeasuredAxes && recDept.unmeasuredAxes.length ? '، وقياس المحاور المعلنة غير المقاسة (' + recDept.unmeasuredAxes.map((a) => a.name).join('، ') + ') بمقامات حقيقية' : '')
+              + (weakestAxis && weakestAxis.pct < 60 ? '، ولا يُترك وحده في ' + weakestAxis.name + ' حتى التدريب وإعادة القياس' : '') + '.',
+            finalLine: 'القرار النهائي للمدير.', fitsNow: false, ...recGates, corePct: corePart.present ? corePart.pct : null, deptScore: recDept.score, deptName: recDept.name }
+        : { title: (caveats.length ? caveats.join(' — ') + ': ' : '') + 'يصلح بتدريب وإشراف أولاً',
+            reason: (!departments.length ? 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع، واسم المحور لا يقدم كقسم. ' : 'لا قسم فعلي مقاس ثبت جاهزاً في هذا القياس. ') + coreEvidence + (blockers.length ? '؛ موانع «الآن»: ' + blockers.join('؛ ') : '') + '.',
+            condition: 'تدريب محدد وإعادة قياس قبل أي توسيع' + (!backupItselfComplete ? '، وتسمية بديل مسمى مؤهل مستقل عن الشخص والمشرف بسعة معقولة تغطي الساعات المطلوبة' : '') + (coveragePartial ? '، واكتمال تغطية المشرف والبديل قبل أي اعتماد' : '') + '.', finalLine: 'القرار النهائي للمدير.', fitsNow: false, ...recGates, corePct: corePart.present ? corePart.pct : null, deptScore: null };
+  // v107-fix3: the employee developmental version carries the same
+  // explicit incomplete-coverage caveat (no ranking, no manager decision).
+  // v107-fix4: fake/absent/partial supervision carries the same explicit
+  // incomplete-coverage caveat in the employee version — a named backup
+  // alone never makes coverage complete without real supervision.
+  const employeeBackupCaveat = status === 'measured' && (!backupComplete || !supervisionReal || !supervisorComplete || coveragePartial)
+    ? (!backupDeclaredName
+        ? 'تحفظ صريح: بلا بديل مسمى بعد — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما يتسمى بديل مؤهل مستقل بسعة كافية.'
+        : !backupQualifiedIndependent
+          ? 'تحفظ صريح: البديل المسمى غير مؤهل/غير مستقل بعد — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما يتسمى بديل مؤهل مستقل بسعة كافية.'
+          : backupCapImplausible
+            ? 'تحفظ صريح: سعة البديل المعلنة غير معقولة وغير معتمدة — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما تُعلن سعة حقيقية كافية.'
+            : !backupCapacityOk
+              ? 'تحفظ صريح: سعة البديل دون المطلوب — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما تكتمل السعة.'
+              : supGateCaveat23
+                ? 'تحفظ صريح: ' + supGateCaveat23 + ' — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما يكتمل الإشراف المؤكد.'
+                : coverageFlagPartial
+                ? 'تحفظ صريح: أعلام تغطية جزئية/فاسدة معلنة — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما تُصحح الأعلام وتثبت التغطية كاملة.'
+                : 'تحفظ صريح: الإشراف الحقيقي غير مؤكد/غير كامل بعد — تغطية غير مكتملة، فالبداية بإشراف وتحقق قصير مش اعتماد كامل لحد ما يكتمل إشراف حقيقي مؤكد بسعة كافية.')
+    : '';
+  const employeeNearCaveat = status === 'measured' && nearThreshold
+    ? 'تحفظ صريح: قريب من الحد — غير محسوم، فالبداية تحقق قصير بإشراف قبل أي اعتماد كامل.' : '';
+  const employeeEnglishCaveat = status === 'measured' && recDept && recDept.declaredEnglish
+    ? recDept.englishWeak
+      ? 'تحفظ صريح: القسم يعلن إنجليزية وهي ضعيفة/غير مقاسة ومنفصلة عن توصية المحاسبة، فلا بداية كاملة صامتة حتى تثبت الإنجليزية أو يُعاد تعريف القسم.'
+      : 'الإنجليزية المعلنة في القسم منفصلة ومقاسة، ولا تدخل توصية المحاسبة.'
+    : '';
+  const v2 = {
+    status, contradictory, contradictionReasons, insufficient: status !== 'measured', insufficientMsg: status !== 'measured' ? insufficientMsg : '',
+    core: status === 'measured'
+      ? { ...corePart, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 10 حالات', line: corePart.present ? corePart.pct + '٪ — ' + corePart.correct + ' من ' + corePart.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل' }
+      : { key: 'core', label: 'نسبة حل أسئلة النواة', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: true, calibration: 'تشخيصي — المعايرة الحالية 10 حالات', line: insufficientMsg, note: '' },
+    questionParts, compositionLabel: status === 'measured' ? questionPartsLabel(questionParts) : insufficientMsg,
+    strongest: strongestAxis ? strongestAxis.name : 'غير مقاس — أدلة غير كافية',
+    weakest: weakestAxis ? weakestAxis.name : 'غير مقاس — أدلة غير كافية',
+    departments,
+    departmentsLine: departments.length ? '' : 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع من اسم الدور أو الفرع.',
+    notFitNow, trainingFit, recommendation,
+    employee: {
+      title: 'نتيجتك ببساطة', subtitle: 'بلا مقارنة بالزملاء',
+      strongestLabel: 'أقوى في', weakestLabel: 'محتاج تقوية في',
+      departmentsTitle: 'تقدر تقدم أكبر استفادة في',
+      nextStep: trainingFit,
+      recommendation: status !== 'measured'
+        ? { title: 'خطوتك الجاية: قياس كامل ثم تدريب محدد', reason: insufficientMsg }
+        : nowDept
+          ? { title: 'أنسب مكان لك: ' + nowDept.name, reason: 'دي أقوى منطقة مقاسة عندك في القياس ده' + (weakestAxis && weakestAxis.pct < 75 ? '، و' + weakestAxis.name + ' هي خطوة تقويتك الجاية.' : '.') }
+          : recDept
+            ? { title: 'أنسب مكان تبدأ فيه بإشراف: ' + recDept.name + (employeeBackupCaveat ? ' — تغطية غير مكتملة' : '') + (employeeNearCaveat ? ' — قريب من الحد غير محسوم' : '') + (recDept.englishWeak ? ' — إنجليزية منفصلة ضعيفة' : ''), reason: (recDept.score === null ? 'القسم ده لسه غير مقاس عندك، فالبداية تحقق قصير بإشراف قبل أي اعتماد.' : 'البداية تحقق قصير بإشراف ومراجعة عينة قبل الاعتماد.') + (employeeBackupCaveat ? ' ' + employeeBackupCaveat : '') + (employeeNearCaveat ? ' ' + employeeNearCaveat : '') + (employeeEnglishCaveat ? ' ' + employeeEnglishCaveat : '') + (weakestAxis && weakestAxis.pct < 75 ? ' و' + weakestAxis.name + ' هي خطوة تقويتك الجاية.' : '') }
+            : { title: 'خطوتك الجاية: تدريب محدد وإشراف أولاً' + (employeeBackupCaveat ? ' — تغطية غير مكتملة' : '') + (employeeNearCaveat ? ' — قريب من الحد غير محسوم' : ''), reason: 'لا قسم فعلي ثبت جاهزاً في القياس ده — التدريب وإعادة القياس قبل توسيع المسؤولية.' + (employeeBackupCaveat ? ' ' + employeeBackupCaveat : '') + (employeeNearCaveat ? ' ' + employeeNearCaveat : '') + (employeeEnglishCaveat ? ' ' + employeeEnglishCaveat : '') },
+    },
+  };
+
   return {
-    track: 'employee', status,
+    track: 'employee', status, contradictory, contradictionReasons,
     employeeName: result.employeeName || 'موظف بدون اسم',
     date: result.date || '', overall,
     mastery: {
@@ -8866,7 +11774,7 @@ function buildEmployeeReport(result, axesDef, opts) {
       prevDate: prev ? (prev.date || '') : null,
       axes,
     },
-    decisionFirst, humanPlan, transferability, strengths, weaknesses, verificationAreas, supervision, plan,
+    decisionFirst, humanPlan, transferability, strengths, weaknesses, verificationAreas, supervision, plan, v2, questionParts,
     managerDecision: {
       allowed: EMPLOYEE_DECISIONS.slice(),
       current: decisionAllowed('employee', result.employeeManagerDecision) ? result.employeeManagerDecision : null,
@@ -10367,7 +13275,7 @@ const EXP_YEARS = ['أقل من سنة','سنة واحدة','سنتان','3 سن
 const EXP_BANK = {
 fin: {
  chains: [
-  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. ما الرصيد المعدل وأول خطوة؟','الرصيد المعدل 480 ألفاً يطابق الدفاتر؛ أتابع قدم المعلقات ولا قيد للفرق','فرق 32 ألفاً يحتاج قيد تسوية فورياً في الدفاتر قبل إقفال التسوية الشهرية','ترحيل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة حتى يتطابق الرصيد مع الكشف','طلب إيقاف الشيكات المعلقة القديمة من البنك وإعادة إصدارها للمستفيدين بعد تأكيد بياناتهم','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
+  [ ['تسوية بنكية','رصيد الدفاتر 480 ألفاً وكشف البنك 512 ألفاً، وشيكات صادرة لم تُصرف 45 ألفاً وإيداع بالطريق 13 ألفاً. ما الرصيد المعدل وأول خطوة؟','الرصيد المعدل 480 ألفاً يطابق الدفاتر؛ أتابع قدم المعلقات ولا قيد للفرق، في نفس الفترة','فرق 32 ألفاً يحتاج قيد تسوية فورياً في الدفاتر قبل إقفال التسوية الشهرية','ترحيل الشيكات المعلقة والإيداع بالطريق قيوداً جديدة حتى يتطابق الرصيد مع الكشف','طلب إيقاف الشيكات المعلقة القديمة من البنك وإعادة إصدارها للمستفيدين بعد تأكيد بياناتهم','صاحب الخبرة يبدأ بالرقابة والبنود المعلقة القديمة، لا بقيد يخفي الفرق.'],
     ['تسوية بنكية','وجدت شيكاً معلقاً من 7 شهور، وسياسة الشركة تمنع الإلغاء المنفرد. معالجتك؟','أتحقق من المستفيد وسبب عدم الصرف وأوثّق المتابعة، ولا ألغيه من طرف واحد قبل أي إلغاء أو إصدار بديل','أعكسه لحساب مصروفات مستحقة وأبقيه التزاماً في الدفاتر دون متابعة المستفيد أو توثيق سبب عدم الصرف طوال الشهور السبعة','أتركه معلقاً في التسوية شهراً بعد شهر دون متابعة المستفيد أو مراجعة صلاحية الشيك','أصدر شيكاً بديلاً للمستفيد نفسه دون إيقاف الشيك الأول أو الحصول على إقرار بعدم صرفه','الشيك التزام قائم حتى يثبت سقوطه؛ الإلغاء المنفرد خطر رقابي.'],
     ['تسوية بنكية','المدير طلب إقفال الشهر اليوم رغم فرق تسوية غير مفسر 18 ألفاً. ردك؟','أصعّد الفرق موثقاً وأقترح تأجيلاً قصيراً أو إقفالاً بتحفظ، ولا أخفيه بقيد','أرحّل الفرق 18 ألفاً لمصروفات متنوعة وأقفل الشهر على أن تظهر طبيعته عند المراجعة','أصعّد الفرق موثقاً للإدارة ثم أعلّقه في حساب وسيط وأقفل الشهر دون تحفظ','أقفل الشهر في موعده وأصلح الفرق في الشهر القادم دون توثيق أو إبلاغ المدير','إخفاء فرق غير مفسر يضرب موثوقية القوائم كلها.'],
     ['تسوية بنكية','سجلت إيداع عميل 18 ألفاً بقيد: مدين مصروف / دائن بنك، بدل مدين بنك / دائن ذمم العميل. الأثر؟','الربح أقل 18 ألفاً ورصيد العميل أعلى 18 ألفاً، والنقدية أقل 36 ألفاً عن الصحيح','الربح انخفض 18 ألفاً فقط، ولا تتأثر الذمم لأن الإيداع سيظهر في كشف الشهر القادم','النقدية والربح انخفضا 18 ألفاً، لكن رصيد العميل يبقى صحيحاً بعد ظهور الإيداع','الضريبة المستحقة وحدها تتأثر لأن المصروف المسجل يخفض الوعاء الخاضع لها','القيد الخاطئ يلوث الربح والعملاء معاً.'] ],
@@ -10380,41 +13288,41 @@ fin: {
   ['إقفال شهري','أول يوم بعد الإقفال ظهرت قيود تسوية معلقة وفرق بنكي غير مفسر. أول خطوة؟','أبدأ بالبنود المعلقة والفرق غير المفسر حسب الجوهرية قبل قيود الشهر الجديد','ميزان مراجعة الشهر الجديد لمتابعة قيود الاستحقاق المرحلة من الإقفال السابق','كشف رواتب الشهر القادم ومواعيد صرف البدلات والمكافآت المستحقة للموظفين والخصومات','تقرير أعمار الذمم المدينة لبدء متابعة التحصيل قبل مراجعة قيود الإقفال المعلقة','البدء بالمعلّق من الإقفال السابق يمنع تراكم الفروق.'],
   ['مخصص ديون','عميل متأخر 180 يوماً وينكر جزءاً من الرصيد. أول إجراء؟','مطابقة موثقة مع العميل ومراجعة مستندات التسليم قبل أي مخصص أو شطب','شطب الرصيد المتأخر كله فوراً وتحويله لمصروف ديون معدومة ما دام العميل ينكر جزءاً منه','رفع المخصص على كامل الرصيد وتحويل الملف للتحصيل القانوني','إبقاء الرصيد ومراجعته مع مخصصات نهاية السنة القادمة','المطابقة تحدد هل المشكلة تحصيل أم خطأ تسجيل.'],
   ['استحقاقات','رواتب ديسمبر استحقت ولم تُدفع إلا في يناير. أثر إغفال قيدها على ديسمبر؟','الربح مضخّم والالتزامات ناقصة بمقدار رواتب ديسمبر غير المسجلة في ديسمبر','لا أثر على ديسمبر لأن دفع الرواتب سيتم في يناير، فتُسجل المصروفات والالتزامات عند الصرف','الربح ينخفض في ديسمبر والالتزامات لا تظهر إلا عند صرف الرواتب في يناير','حقوق الملكية والالتزامات يظهران أعلى من الحقيقة لأن الرواتب لم تُصرف بعد من البنك','الاستحقاق يخص ديسمبر مهما كان تاريخ الدفع.'],
-  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق لتعديلات فترة مقفلة','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','تعديل القيود القديمة في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة','حجم القيود المعدلة كبير مقارنة بإجمالي قيود الفترة العادية نفسها','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
+  ['رقابة','محاسب يعدّل قيوداً قديمة بعد الإقفال دون اعتماد. علامة الخطر الأهم؟','غياب الاعتماد ومسار التدقيق لتعديلات فترة مقفلة، وباعتماد الإدارة','تعديل القيود في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة المالية','تعديل القيود القديمة في نهاية الشهر بدلاً من توزيع التسويات على مدار الفترة','حجم القيود المعدلة كبير مقارنة بإجمالي قيود الفترة العادية نفسها','التعديل بلا اعتماد يكسر الرقابة الداخلية.'],
  ],
  traps: [
-  ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في السعودية، فاتورة صافيها 10,000. كم الإجمالي؟','أعترض على الفرض: النسبة في السعودية 15% والإجمالي 11,500','12,000 باحتساب ضريبة 20% على الصافي وإضافتها لقيمة الفاتورة','10,200 باحتساب الضريبة 2% فقط على الصافي وإضافتها إلى قيمة الفاتورة الأصلية','11,000 باحتساب ضريبة 10% على الصافي وإضافتها لقيمة الفاتورة دون مراجعة النسبة','صاحب الخبرة يوقف عند الفرض الخاطئ ولا يكمل الحساب.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة عندك 20% في السعودية، فاتورة صافيها 10,000. كم الإجمالي؟','أعترض على الفرض: النسبة في السعودية 15% والإجمالي 11,500، قبل أي ترحيل','12,000 باحتساب ضريبة 20% على الصافي وإضافتها لقيمة الفاتورة','10,200 باحتساب الضريبة 2% فقط على الصافي وإضافتها إلى قيمة الفاتورة الأصلية','11,000 باحتساب ضريبة 10% على الصافي وإضافتها لقيمة الفاتورة دون مراجعة النسبة','صاحب الخبرة يوقف عند الفرض الخاطئ ولا يكمل الحساب.'],
   ['فرض خاطئ','طُلب إقفال الإيرادات السنوي منتصف السنة دون قرار تغيير سنة مالية أو اعتماد. موقفك؟','أعترض: بلا قرار تغيير سنة مالية معتمد لا إقفال سنوي منتصف السنة','أقفل المصروفات أيضاً فوراً وأرحّل صافي النتيجة للأرباح المحتجزة لبدء فترة جديدة','أبدأ سنة مالية جديدة من منتصف السنة وأعيد ترقيم الفواتير والقيود من الصفر','أرحّل رصيد الأرباح المحتجزة وأبدأ ترقيم فواتير الفترة الجديدة من منتصف السنة','التوقيت الخاطئ علامة حفظ لا ممارسة.'],
  ],
  lower: [
-  ['أساسيات','بنظام الجرد المستمر استلمت بضاعة ووصلت فاتورتها على الحساب. القيد؟','مدين مخزون، ودائن ذمم دائنة للمورد','مدين ذمم دائنة ودائن مخزون بقيمة البضاعة المستلمة على الحساب','مدين مشتريات، ودائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك مؤجل','مدين مصروف مشتريات، ودائن نقدية بقيمة البضاعة المستلمة على الحساب','الالتزام ينشأ عند الاستلام لا الدفع.'],
+  ['أساسيات','بنظام الجرد المستمر استلمت بضاعة ووصلت فاتورتها على الحساب. القيد؟','مدين مخزون، ودائن ذمم دائنة للمورد، وفق السياسة المعتمدة الموثق','مدين ذمم دائنة ودائن مخزون بقيمة البضاعة المستلمة على الحساب','مدين مشتريات، ودائن أوراق دفع لأن الاستلام على الحساب ينشئ التزاماً موثقاً بشيك مؤجل','مدين مصروف مشتريات، ودائن نقدية بقيمة البضاعة المستلمة على الحساب','الالتزام ينشأ عند الاستلام لا الدفع.'],
   ['أساسيات','مصروف مقدم انقضى نصفه. التسوية؟','مدين مصروف ودائن مصروف مقدم بنصف المبلغ، لأن الجزء المنقضي يخص الفترة الحالية ويبقى النصف الآخر للفترة القادمة','مدين مصروف مقدم، ودائن نقدية بنصف المبلغ عند انقضاء نصف مدة الاستفادة','لا تسوية في الفترة الحالية حتى ينقضي المصروف المقدم بالكامل بنهاية مدته','مدين مصروف مقدم ودائن مصروف بنصف المبلغ لإعادة جدولة الجزء المنقضي للفترة القادمة','المنقضي يتحول لمصروف الفترة.'],
  ],
 },
 cost: {
  chains: [
-  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. أول فصل تحليلي؟','أفصل أثر المزيج والسعر والكمية/الفاقد بالأرقام قبل الحكم على السبب','الاكتفاء بأن التكاليف زادت وإغلاق التحليل دون فصل أثر المزيج والأسعار والفاقد','رفع سعر بيع المنتج فوراً لتعويض نزول الهامش دون تحليل سبب الانحراف أولاً','إعادة توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
+  [ ['انحراف هامش','هامش منتج نزل من 32% إلى 26% والمبيعات زادت. أول فصل تحليلي؟','أفصل أثر المزيج والسعر والكمية/الفاقد بالأرقام قبل الحكم على السبب موثقاً','الاكتفاء بأن التكاليف زادت وإغلاق التحليل دون فصل أثر المزيج والأسعار والفاقد','رفع سعر بيع المنتج فوراً لتعويض نزول الهامش دون تحليل سبب الانحراف أولاً','إعادة توزيع المصروفات الثابتة على المنتجات لمعرفة المنتج المسؤول عن نزول الهامش','الهامش قد ينزل بالمزيج رغم نمو المبيعات.'],
     ['انحراف هامش','سعر شراء المادة ارتفع 8% والفاقد 9% مقابل طبيعي 2%، والمادة 50% من تكلفة الوحدة. أين الأثر الأكبر تقريباً؟','الفاقد غير الطبيعي 7 نقاط من المادة، أثره نحو 3.5% من التكلفة مقابل 4% لأثر السعر، فيتقاربان ويُحسبان معاً','ارتفاع سعر الشراء 8% وحده، لأنه عامل خارجي لا تملك الإدارة التأثير فيه أو معالجته','لا خطر يستحق التحقيق ما دامت المبيعات الإجمالية تزيد عن الفترة السابقة','الفاقد وحده أكبر بكثير لأن 7% أكبر من أي أثر آخر مهما كانت أوزان التكلفة','الفاقد غير الطبيعي لا يُحمّل على تكلفة المنتج كالطبيعي.'],
     ['انحراف هامش','الإنتاج يقول الفاقد بسبب مادة رديئة، والمشتريات تنكر. خطوتك؟','أربط الفاقد بدفعات المادة وفحص الجودة والمورد قبل الحكم على السبب','أوثق رأي الإنتاج وأصعّده وأحمّل المشتريات مسؤولية الفاقد كاملة دون فحص الدفعات','أحمّل الفاقد على دفعة الإنتاج الحالية وأطلب من المشتريات تغيير المورد فوراً دون فحص الدفعات','أوزع الفاقد على كل المنتجات بالتساوي وينتهي الأمر دون تحديد سببه','الربط بالدفعة يحوّل الجدل لدليل.'],
     ['انحراف هامش','كم تكلفة فاقد غير طبيعي 700 وحدة تكلفة الوحدة 40 ريالاً؟','28,000 ريال خسارة فترة بعد التحقيق، لأن الفاقد غير الطبيعي لا يُرسمل في المخزون ولا يُحمّل على الوحدات السليمة','2,800 ريال تُحمّل داخل تكلفة المخزون وتوزع على الوحدات السليمة المتبقية','28,000 ريال تُضاف لقيمة المخزون النهائي حتى لا ينخفض هامش الفترة الحالية','28,000 ريال تُرحّل مصروفاً مؤجلاً وتوزع على إنتاج الشهور القادمة المستفيدة منه','700×40=28,000 والفاقد غير الطبيعي لا يرسمل.'] ],
-  [ ['جرد ومخزون','الجرد الفعلي أقل من الدفتري 5% في صنف سريع الحركة. أول خطوة؟','إعادة عدّ عينة ومراجعة حركات الاستلام والصرف قبل قيد العجز','قيد عجز فوري بكامل الفرق 5% وتحميله على تكلفة البضاعة دون إعادة عدّ','تعديل الرصيد الدفتري ليطابق الجرد الفعلي مباشرة دون تحقيق في سبب الفرق أو إعادة العد','تحميل العجز على أمين المخزن مؤقتاً لحين انتهاء مراجعة حركات الاستلام والصرف','العجز قد يكون خطأ حركة لا فقداً فعلياً.'],
-    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','أعكس القيد المكرر موثقاً وأصحح حركة الفرع، ولا أسجل عجزاً','اعتبار الصرف المكرر فاقداً طبيعياً ضمن حدود الصنف وإقفال فرق الجرد عليه','تحميل قيمة الصرف المكرر على تكلفة البضاعة المباعة ومعالجته كعجز مخزون','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
-    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عرض العجز بأسبابه وأثره على الهامش وإجراء منع تكراره','عرض رقم العجز 60 ألفاً واحداً في التقرير دون شرح أسبابه أو أثره على الهامش','إخفاء العجز داخل تكلفة البضاعة المباعة حتى لا يظهر بنداً مستقلاً أمام الإدارة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية دون تفصيل','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
+  [ ['جرد ومخزون','الجرد الفعلي أقل من الدفتري 5% في صنف سريع الحركة. أول خطوة؟','إعادة عدّ عينة ومراجعة حركات الاستلام والصرف قبل قيد العجز، وبمراجعة مستقلة','قيد عجز فوري بكامل الفرق 5% وتحميله على تكلفة البضاعة دون إعادة عدّ','تعديل الرصيد الدفتري ليطابق الجرد الفعلي مباشرة دون تحقيق في سبب الفرق أو إعادة العد','تحميل العجز على أمين المخزن مؤقتاً لحين انتهاء مراجعة حركات الاستلام والصرف','العجز قد يكون خطأ حركة لا فقداً فعلياً.'],
+    ['جرد ومخزون','تبين أن صرفاً لفرع سُجل مرتين. المعالجة؟','أعكس القيد المكرر موثقاً وأصحح حركة الفرع، ولا أسجل عجزاً، في نفس الفترة','اعتبار الصرف المكرر فاقداً طبيعياً ضمن حدود الصنف وإقفال فرق الجرد عليه','تحميل قيمة الصرف المكرر على تكلفة البضاعة المباعة ومعالجته كعجز مخزون','ترك القيد المكرر وتعويضه بصرف فعلي إضافي للفرع في الحركة القادمة دون تصحيح','الخطأ المستندي يصحح في مصدره.'],
+    ['جرد ومخزون','العجز الحقيقي بعد التحقيق 60 ألفاً. كيف تعرضه للإدارة؟','عرض العجز بأسبابه وأثره على الهامش وإجراء منع تكراره، دون تأخير الموثق الموثق','عرض رقم العجز 60 ألفاً واحداً في التقرير دون شرح أسبابه أو أثره على الهامش','إخفاء العجز داخل تكلفة البضاعة المباعة حتى لا يظهر بنداً مستقلاً أمام الإدارة','تجميع العجز مع فروق جرد نهاية السنة وعرضه ضمن إجمالي فروق المخزون السنوية دون تفصيل','الإدارة تحتاج سبباً وإجراءً لا رقماً فقط.'],
     ['جرد ومخزون','عجز مؤكد فوق الفاقد الطبيعي بعد إعادة العد. صياغة صحيحة في تقرير الجرد؟','عجز فعلي مؤكد بعد إعادة العد ومراجعة الحركات، ويوصى بفصل الاستلام عن الصرف ومتابعة الفروق شهرياً','يوجد عجز بالمخزن ويوصى بتشديد الرقابة على أمناء المخازن ومتابعة الفروق دورياً','لا توجد مشكلة رقابية تستحق الذكر في تقرير الجرد عن هذا الصنف سريع الحركة','العجز ضمن حدود الفاقد الطبيعي للصنف ويوصى بمتابعته في الجرد القادم دون إجراء فوري','تقرير مهني: واقعة، تحقق، توصية رقابية.'] ],
  ],
  singles: [
-  ['عناصر تكلفة','أي بند لا يدخل تكلفة المنتج عادة؟','عمولة مبيعات مندوبي البيع عن بيع المنتج','مواد خام مباشرة تدخل في تصنيع المنتج وتُستهلك في وحداته المنتجة','أجور عمال الإنتاج المباشرة عن ساعات تشغيل خطوط التصنيع','إهلاك ماكينات ومعدات الإنتاج المستخدمة في تصنيع المنتج النهائي','عمولة المبيعات مصروف فترة بيعي.'],
+  ['عناصر تكلفة','أي بند لا يدخل تكلفة المنتج عادة؟','عمولة مبيعات مندوبي البيع عن بيع المنتج، مع التوثيق الموثق','مواد خام مباشرة تدخل في تصنيع المنتج وتُستهلك في وحداته المنتجة','أجور عمال الإنتاج المباشرة عن ساعات تشغيل خطوط التصنيع','إهلاك ماكينات ومعدات الإنتاج المستخدمة في تصنيع المنتج النهائي','عمولة المبيعات مصروف فترة بيعي.'],
   ['توزيع تكاليف','توزيع تكاليف غير مباشرة على منتجات مختلفة الحجم بأساس واحد غير مناسب يؤدي إلى؟','تشويه تكلفة كل منتج وقرارات التسعير والربحية لاختلاف استهلاك الموارد بين المنتجات','دقة أعلى لأن الأساس الواحد يبسّط التوزيع بين المنتجات المختلفة ويمنع اختلاف المعالجة بينها','إلغاء أثر التكاليف الثابتة على تكلفة المنتجات وتحميلها كلها على الفترة','تحميل كل منتج بنفس نصيب التكلفة غير المباشرة بما يحقق عدالة التوزيع','أساس التوزيع الخاطئ يصنع منتجاً رابحاً وهمياً.'],
   ['تعادل','عند نقطة التعادل زاد سعر البيع 10% وثبت الحجم. النتيجة؟','ربح، لأن هامش مساهمة الوحدة ارتفع مع ثبات الحجم عند ثبات التكاليف','لا أثر على النتيجة لأن حجم المبيعات لم يتغير عن حجم نقطة التعادل السابق','خسارة حتمية لأن رفع السعر 10% سيخفض الطلب ولو ثبت الحجم في الفرض','ارتفاع هامش المساهمة مع بقاء الربح صفراً لأن الحجم لم يتغير عن نقطة التعادل','المساهمة الأعلى تغطي الثابتة وتفيض.'],
   ['مخزون','ارتفاع مخزون آخر الفترة مع ثبات مخزون أول الفترة والمشتريات يخفض تكلفة المباعة. لماذا يقلقك؟','قد يضخّم الربح إذا كان المخزون متقادماً أو مبالغاً في عدّه، لأن ارتفاعه يخفض تكلفة البضاعة المباعة دون بيع فعلي','لأنه يرفع النقدية المتاحة للشركة ويحسّن قدرتها على سداد الموردين','لأنه يعني أن المشتريات سُجلت بأقل من قيمتها وأن تكلفة المباعة تحتاج إعادة حساب','لا قلق أبداً ما دامت المشتريات ثابتة ولم تتغير أسعار شراء الأصناف','المخزون المضخم ربح وهمي.'],
  ],
  traps: [
   ['فرض خاطئ','الفاقد الطبيعي وغير الطبيعي يعاملان بنفس الطريقة في تكلفة المخزون، احسب أثرهما.','أعترض: الفاقد الطبيعي داخل التكلفة، وغير الطبيعي خسارة على الفترة الحالية','أجمع الفاقدين داخل تكلفة المخزون وأوزعهما على الوحدات السليمة المنتجة','أحمّل الفاقدين على تكلفة الإنتاج ثم أعكس غير الطبيعي عند بيع المنتج النهائي','أعالج الفاقد الطبيعي مصروف فترة وغير الطبيعي ضمن تكلفة المخزون القابل للبيع','التمييز بين الفاقدين بصمة محاسب تكاليف.'],
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض: النسبة 15% قابلة للخصم، فتكلفة الخامة 50,000 ريال','60,000 ريال تكلفة شاملة الضريبة باحتساب 20% على قيمة الخامة 50,000','57,500 ريال تكلفة شاملة ضريبة 15% غير قابلة للخصم على الخامة','40,000 ريال بعد خصم ضريبة 20% من قيمة الخامة المسجلة في الفاتورة','النسبة والخصم معاً اختبار خبرة.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية على خامة 50,000. كم التكلفة؟','أعترض: النسبة 15% قابلة للخصم، فتكلفة الخامة 50,000 ريال باعتماد','60,000 ريال تكلفة شاملة الضريبة باحتساب 20% على قيمة الخامة 50,000','57,500 ريال تكلفة شاملة ضريبة 15% غير قابلة للخصم على الخامة','40,000 ريال بعد خصم ضريبة 20% من قيمة الخامة المسجلة في الفاتورة','النسبة والخصم معاً اختبار خبرة.'],
  ],
  lower: [
   ['مالية','فاتورة شاملة الضريبة 11,500. قيمة الضريبة؟','1,500 ريال، لأن الصافي 10,000 بعد القسمة على 1.15 والفرق عن الإجمالي هو الضريبة','1,725 ريال باحتساب 15% من إجمالي الفاتورة الشامل للضريبة 11,500','1,150 ريال باحتساب 10% من إجمالي الفاتورة الشامل للضريبة 11,500','2,300 ريال باحتساب 20% من إجمالي الفاتورة الشامل للضريبة 11,500','استخرج الصافي بالقسمة على 1.15.'],
-  ['مالية','تسوية بنك: شيك صادر لم يُصرف أثره على رصيد كشف البنك المعدل؟','يُطرح من رصيد كشف البنك المعدل في التسوية','يُضاف إلى رصيد كشف البنك المعدل لأنه شيك صادر لم يُصرف بعد من الحساب','لا أثر له على التسوية ما دام لم يظهر بعد في كشف البنك الصادر','يُطرح من رصيد الدفاتر مرة أخرى لأنه لم يظهر بعد في كشف البنك عند إعداد التسوية','الشيك المعلّق يقلل الرصيد المتاح فعلياً.'],
+  ['مالية','تسوية بنك: شيك صادر لم يُصرف أثره على رصيد كشف البنك المعدل؟','يُطرح من رصيد كشف البنك المعدل في التسوية، قبل أي ترحيل الموثق','يُضاف إلى رصيد كشف البنك المعدل لأنه شيك صادر لم يُصرف بعد من الحساب','لا أثر له على التسوية ما دام لم يظهر بعد في كشف البنك الصادر','يُطرح من رصيد الدفاتر مرة أخرى لأنه لم يظهر بعد في كشف البنك عند إعداد التسوية','الشيك المعلّق يقلل الرصيد المتاح فعلياً.'],
  ],
 },
 acctMgr: {
@@ -10422,20 +13330,20 @@ acctMgr: {
   [ ['إقفال 48 ساعة','فريق 6 محاسبين، الإقفال بعد 48 ساعة، وفرع لم يرسل الجرد. أول قرار؟','أعيد توزيع المهام حسب المخاطرة وأصعّد الفرع بموعد نهائي','أنتظر رد الفرع المتأخر وأبقي توزيع المهام كما هو دون تصعيد أو موعد نهائي','أقفل حسابات الشهر دون جرد الفرع المتأخر وأرحّل فروق الجرد للشهر التالي','أؤجل إقفال كل الفروع لحين وصول جرد الفرع المتأخر حتى لا تظهر نتائج جزئية','إدارة الإقفال أولويات ومخاطر وتصعيد مبكر.'],
     ['إقفال 48 ساعة','فرع صغير أرسل جرداً ناقص التوقيعات قبل الموعد بساعتين وأثره غير جوهري. تصرفك؟','أقبله مشروطاً بتوثيق نقص التوقيعات ومراجعة عينة واعتماد لاحق مع تحفظ واضح في تقرير الإقفال','أوثق نقص التوقيعات وأصعّد للمدير العام وأوقف إقفال الشركة بالكامل لحين استكمالها','أعتمد الجرد بناءً على تأكيد هاتفي من مدير الفرع وأستكمل التوقيعات بعد الإقفال دون تحفظ في التقرير','أعتمد الجرد كما هو وأؤجل ملاحظة نقص التوقيعات لتقرير مراجعة ما بعد الإقفال','توازن بين الموعد والرقابة مع توثيق.'],
     ['إقفال 48 ساعة','المدير العام يضغط لنشر النتائج والجرد قد يغيّر الربح 8%. ردك؟','أعرض الأثر كتابة وأوصي بتأجيل قصير أو نشر بتحفظ','أنشر النتائج كما هي في الموعد المطلوب دون ذكر أثر الجرد المحتمل على الربح','أغيّر رقم الربح تقديرياً بنسبة أثر الجرد دون إفصاح للإدارة أو مستخدمي النتائج','أنشر النتائج مع تخفيض الربح تقديرياً بنسبة 8% احتياطاً لحين اعتماد جرد الفرع','الجوهرية 8% تستوجب إفصاحاً لا صمتاً.'],
-    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','قد يتغير الربح المعلن بنحو 8% لحين اعتماد جرد فرع واحد ومراجعته','الأرقام المنشورة نهائية تماماً ولا تقبل أي تعديل بعد إعلان النتائج للإدارة','لا توجد ملاحظات أو تحفظات على نتائج الإقفال الحالية تستحق الإفصاح عنها','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
-  [ ['خطأ بعد الإقفال','بعد إقفال إداري داخلي لم تصدر عنه قوائم، اكتشفت مصروف 180 ألفاً على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح في الفترة التالية مع إفصاح وتحقيق','أعدّل القيد القديم بصمت في الفترة المقفلة حتى تظهر ربحية الفرعين صحيحة دون إفصاح','أتجاهل الخطأ ما دام داخل الشركة ولا يؤثر على إجمالي ربحها أو نقديتها أو تقارير فروعها','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر أو إفصاح','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
+    ['إقفال 48 ساعة','صياغة التحفظ في التقرير؟','قد يتغير الربح المعلن بنحو 8% لحين اعتماد جرد فرع واحد ومراجعته بمستندات','الأرقام المنشورة نهائية تماماً ولا تقبل أي تعديل بعد إعلان النتائج للإدارة','لا توجد ملاحظات أو تحفظات على نتائج الإقفال الحالية تستحق الإفصاح عنها','تم احتساب أثر جرد الفرع تقديرياً ضمن النتائج، ولا يتوقع تعديل جوهري عند اعتماده','تحفظ مهني محدد الرقم والسبب.'] ],
+  [ ['خطأ بعد الإقفال','بعد إقفال إداري داخلي لم تصدر عنه قوائم، اكتشفت مصروف 180 ألفاً على فرع خطأ. قرارك؟','أقيّم الجوهرية وأوثق وأصحح في الفترة التالية مع إفصاح وتحقيق، في نفس الفترة الموثق','أعدّل القيد القديم بصمت في الفترة المقفلة حتى تظهر ربحية الفرعين صحيحة دون إفصاح','أتجاهل الخطأ ما دام داخل الشركة ولا يؤثر على إجمالي ربحها أو نقديتها أو تقارير فروعها','أصحح توزيع المصروف بين الفرعين في تقارير الإدارة دون قيد محاسبي في الدفاتر أو إفصاح','حتى الخطأ الداخلي يشوّه أداء الفروع.'],
     ['خطأ بعد الإقفال','تبين أن الخطأ متكرر من نفس المحاسب. خطوتك الإدارية؟','أراجع عبء العمل والتدريب وأفرض اعتماداً مزدوجاً مؤقتاً وخطة متابعة ومتابعة النتيجة دورياً','أخصم مبلغ الخطأ فوراً من راتب المحاسب دون مراجعة عبء عمله أو تدريبه أو أسباب تكرار الخطأ منه','إسناد قيود الفروع لمحاسب آخر نهائياً دون تحقيق أو خطة متابعة للمحاسب الحالي','تنبيه المحاسب شفهياً ومتابعة قيوده في الإقفال القادم دون خطة أو اعتماد إضافي','إدارة سبب لا عقاب فقط.'],
-    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي واعتماداتهما وشرح الأثر','القيد التصحيحي فقط، لأنه المستند الذي يثبت معالجة الخطأ في الفترة التالية','لا أجهز شيئاً للمراجع حتى يطلب المستندات رسمياً بطلب مكتوب ومحدد البنود','شرح الأثر وقيد التصحيح، دون القيد الأصلي أو اعتماداته','مسار تدقيق كامل يبني الثقة.'],
+    ['خطأ بعد الإقفال','المراجع الخارجي طلب مستندات التصحيح. ما تجهزه؟','القيد الأصلي والتصحيحي واعتماداتهما وشرح الأثر، دون تأخير','القيد التصحيحي فقط، لأنه المستند الذي يثبت معالجة الخطأ في الفترة التالية','لا أجهز شيئاً للمراجع حتى يطلب المستندات رسمياً بطلب مكتوب ومحدد البنود','شرح الأثر وقيد التصحيح، دون القيد الأصلي أو اعتماداته','مسار تدقيق كامل يبني الثقة.'],
     ['خطأ بعد الإقفال','كم أثر الخطأ على ربح الشركة ككل إذا كان بين فرعين؟','صفر على إجمالي الشركة، لكنه يشوّه ربحية الفرعين وقرارات تقييم أدائهما، لأن المصروف حُمّل على فرع لم يستفد منه','180 ألفاً خسارة إضافية على إجمالي ربح الشركة بسبب تسجيل المصروف مرتين','360 ألفاً أثراً مضاعفاً على الربح لأن الخطأ أثّر في الفرعين معاً بالتساوي','يرفع نقدية الشركة بمقدار المصروف المسجل على الفرع الخطأ في الفترة','الأثر الإداري قد يكون جوهرياً رغم صفر الإجمالي.'] ],
  ],
  singles: [
-  ['إدارة فريق','محاسب ممتاز فنياً لكنه يؤخر تسليماته ويبوّظ الإقفال. ترتيب خطواتك؟','مواعيد واضحة ومتابعة قصيرة ثم تصعيد موثق إن تكرر التأخير','تجاهل تأخيره ما دام ممتازاً فنياً، فجودة عمله تعوّض تعطيل إقفال باقي الفريق','سحب المهام الحرجة منه نهائياً وإسنادها لزملائه دون خطة تحسين لأدائه','تخفيف عبء عمله وتأجيل تسليماته لما بعد الإقفال حفاظاً على جودة عمله الفني','الأداء موعد وجودة معاً.'],
-  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد وضمن صلاحية اعتماد معلنة','نفس المحاسب الذي أعدّ القيد لأنه الأعرف بتفاصيله ومستنداته','مدير الفرع دون صلاحية اعتماد مالية، لأنه الأعرف بطبيعة المصروف وأثره','المحاسب الأول حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
+  ['إدارة فريق','محاسب ممتاز فنياً لكنه يؤخر تسليماته ويبوّظ الإقفال. ترتيب خطواتك؟','مواعيد واضحة ومتابعة قصيرة ثم تصعيد موثق إن تكرر التأخير، مع التوثيق','تجاهل تأخيره ما دام ممتازاً فنياً، فجودة عمله تعوّض تعطيل إقفال باقي الفريق','سحب المهام الحرجة منه نهائياً وإسنادها لزملائه دون خطة تحسين لأدائه','تخفيف عبء عمله وتأجيل تسليماته لما بعد الإقفال حفاظاً على جودة عمله الفني','الأداء موعد وجودة معاً.'],
+  ['رقابة','مين يعتمد قيود التسوية اليدوية الكبيرة في نظام رقابي سليم؟','شخص غير مُعدّ القيد وضمن صلاحية اعتماد معلنة، وباعتماد الإدارة','نفس المحاسب الذي أعدّ القيد لأنه الأعرف بتفاصيله ومستنداته','مدير الفرع دون صلاحية اعتماد مالية، لأنه الأعرف بطبيعة المصروف وأثره','المحاسب الأول حتى لو شارك في إعداد القيد ومراجعته الأولية بنفسه','فصل الإعداد عن الاعتماد أساس الرقابة.'],
   ['إقفال','أخطر علامة في إقفال شهري سريع جداً دائماً؟','تسويات معلقة وقيود يدوية كثيرة بلا مراجعة أو اعتماد تخفي أخطاء الإقفال','إقفال في يومين بجدول واعتمادات مسبقة وتسويات موزعة على مدار الشهر','وجود جدول إقفال مفصل بمهام ومواعيد ومسؤولين عن كل تسوية شهرية','تقليص اجتماعات متابعة الإقفال والاكتفاء بتقرير حالة يومي من كل محاسب مسؤول','السرعة بلا رقابة تخفي أخطاء.'],
   ['مراجعة','طلب المراجع عينة فواتير ولم تجد 3 مستندات. تصرفك؟','توثيق النقص والبحث عن بدائل وإبلاغ الإدارة بخطة استكمال، دون اختلاق مستندات، وإطلاع المراجع على مواعيد الاستكمال','إنشاء فواتير بديلة بتاريخ قديم مطابقة للفواتير الناقصة وتقديمها للمراجع','استبدال الفواتير الناقصة بعينات أخرى مكتملة من نفس الفترة وتقديمها للمراجع','طلب صور بديلة من الموردين واعتمادها كمستندات أصلية دون إبلاغ المراجع بالنقص','اختلاق مستند خط أحمر مهني.'],
  ],
  traps: [
-  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية، فريقك حسب إقراراً عليها. اعتمادك؟','أوقف الاعتماد وأصحح النسبة إلى 15% وأراجع أثر الإقرار','أعتمد الإقرار كما حسبه الفريق ما دام الحساب متسقاً مع نسبة 20%','أعتمد الإقرار الآن وأصحح النسبة لاحقاً بصمت في إقرار الفترة التالية دون إفصاح','أعتمد الإقرار مع إثبات فرق النسبة مخصصاً لحين التأكد من تعليمات الهيئة الحالية','المدير يلتقط الفرض الخاطئ قبل الاعتماد.'],
+  ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية، فريقك حسب إقراراً عليها. اعتمادك؟','أوقف الاعتماد وأصحح النسبة إلى 15% وأراجع أثر الإقرار، قبل أي ترحيل','أعتمد الإقرار كما حسبه الفريق ما دام الحساب متسقاً مع نسبة 20%','أعتمد الإقرار الآن وأصحح النسبة لاحقاً بصمت في إقرار الفترة التالية دون إفصاح','أعتمد الإقرار مع إثبات فرق النسبة مخصصاً لحين التأكد من تعليمات الهيئة الحالية','المدير يلتقط الفرض الخاطئ قبل الاعتماد.'],
   ['فرض خاطئ','نقفل السنة المالية منتصف السنة لنبدأ نظيفين، دون قرار تغيير سنة مالية. قرارك؟','أعترض: بلا قرار تغيير سنة مالية معتمد لا إقفال سنوي منتصف السنة','أوافق على إقفال السنة منتصفها لتخفيف عبء العمل وبدء فترة نظيفة للفريق','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','أقفل حسابات الإيرادات والمصروفات وأرحّل صافي النتيجة للأرباح المحتجزة منتصف السنة','توقيت الإقفال ليس اختياراً إدارياً حراً.'],
  ],
  lower: [
@@ -10445,24 +13353,24 @@ acctMgr: {
 },
 finMgr: {
  chains: [
-  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','أؤمّن الرواتب 700، وأفاوض المورد على جدولة 600، ولا أعتمد التحصيل 900','أنتظر اكتمال نسب السيولة وأيام التحصيل قبل أي تواصل مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل المتوقع 900 ألف دون خطة بديلة أو إبلاغ الإدارة بالمخاطرة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
+  [ ['سيولة تحت الضغط','الكاش 1.2 مليون، رواتب 700 ألف بعد أسبوع، مورد استراتيجي 600 ألف، وتحصيل متوقع 900 ألف غير مؤكد. أولوياتك؟','أؤمّن الرواتب 700، وأفاوض المورد على جدولة 600، ولا أعتمد التحصيل 900 بمراجعة','أنتظر اكتمال نسب السيولة وأيام التحصيل قبل أي تواصل مع المورد أو البنك','سداد المورد الاستراتيجي كاملاً وتأجيل جزء من الرواتب لحين وصول التحصيل المتوقع','انتظار التحصيل المتوقع 900 ألف دون خطة بديلة أو إبلاغ الإدارة بالمخاطرة','إدارة السيولة قرارات وتواصل، لا نسبة في تقرير.'],
     ['سيولة تحت الضغط','المورد رفض التأجيل وهدد بوقف التوريد. بديلك؟','دفعة جزئية مرتبطة بجدولة موثقة وبديل توريد وخط ائتمان قصير قبل موعد استحقاق المورد','تأجيل السداد لحين التحصيل وإبلاغ المورد بموعد جديد دون اتفاق موثق على الجدولة أو استمرار التوريد','دفع كل الكاش المتاح للمورد وإيقاف صرف الرواتب لحين تحسن السيولة القادمة','شراء احتياجات التشغيل نقداً من مورد بديل أغلى دون دراسة أثر السعر والسيولة','تفاوض ببدائل لا استسلام.'],
     ['سيولة تحت الضغط','التحصيل تأخر فعلاً والفجوة 100 ألف قبل هامش الأمان. رسالتك للمدير العام؟','عرض الفجوة وتوقيتها وخيارات سدها بتكلفتها وتوصية واضحة قبل موعد الاستحقاق','لا أبلغ المدير العام بشيء حتى يحين موعد الاستحقاق وتتضح نتيجة التحصيل','طلب تسهيل قصير الأجل بقيمة الفجوة دون عرض سيناريوهات التحصيل أو مواعيد السداد','إبلاغ الإدارة بتأخر التحصيل ومطالبة المبيعات بتسريع متابعة العميل قبل الاستحقاق','إنذار مبكر بخيارات.'],
     ['سيولة تحت الضغط','كم فجوة الكاش قبل أي تحصيل؟','عجز 100 ألف قبل هامش الأمان، لأن الكاش 1.2 مليون والالتزامات القريبة 1.3 مليون قبل أي تحصيل غير مؤكد','فائض نقدي 100 ألف بعد سداد الرواتب والمورد الاستراتيجي من الكاش المتاح','عجز نقدي 700 ألف بقيمة الرواتب المستحقة وحدها قبل سداد المورد الاستراتيجي','لا توجد فجوة سيولة لأن التحصيل المتوقع يغطي الالتزامات القريبة كلها','الحساب الأساسي قبل السيناريوهات.'] ],
-  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التأجيل وأعرض بديلاً مشروعاً','أنفذ طلب تأجيل المصروف حفاظاً على وظيفتي وعلاقتي بالمدير العام في الشركة','إثبات المصروف مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح المعروض أمام البنك','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
+  [ ['حوكمة','المدير العام طلب تأجيل تسجيل مصروف لتحسين الربح أمام البنك. ردك؟','أرفض التأجيل وأعرض بديلاً مشروعاً في الفترة الموثق الموثق الموثق الموثق الموثق','أنفذ طلب تأجيل المصروف حفاظاً على وظيفتي وعلاقتي بالمدير العام في الشركة','إثبات المصروف مصروفات مقدمة وتحميله على الفترات التالية لتحسين الربح المعروض أمام البنك','تأجيل إثبات المصروف لما بعد اعتماد البنك للتمويل مع إثباته كالتزام خارج القوائم','حوكمة المدير المالي تظهر تحت الضغط.'],
     ['حوكمة','البنك طلب قوائم لتمويل والموازنة انحرفت 15%. ما تقدمه؟','قوائم صادقة مع شرح الانحراف وخطة تصحيح وتدفقات بافتراضات واضحة','تقديم قوائم محسّنة للبنك دون شرح انحراف الميزانية 15% أو أسبابه وخطة معالجته أو أثره على السداد','تقديم الميزانية التقديرية القديمة وحدها دون القوائم الفعلية المنحرفة عنها','تقديم القوائم مع التركيز على نمو المبيعات وتأجيل شرح الانحراف','الشفافية مع خطة أقوى من تجميل مكشوف.'],
     ['حوكمة','عميل كبير متأخر 90 يوماً ويمثل 30% من الذمم. قرارك؟','تقييد ائتمان العميل وخطة تحصيل ومخصص مدروس وتنويع التركز وخطة سداد','منح العميل خصم تعجيل ورفع حده الائتماني لتشجيعه على الشراء والوفاء بالتزاماته','تكوين مخصص بكامل الرصيد المتأخر وتحويل العميل للتحصيل القانوني دون خطة سداد','تجاهل تأخر العميل لأنه كبير الحجم ويمثل نسبة مهمة من مبيعات الشركة','التركز خطر سيولة وائتمان معاً.'],
     ['حوكمة','صياغة اعتراضك كتابة للإدارة؟','أوصي بعدم التأجيل لمخالفته الاستحقاق وتعريضه التمويل والثقة للخطر، والبديل خطة سيولة مشروعة بافتراضات معلنة','أنا غير موافق على تأجيل المصروف دون شرح أسبابه أو تقديم بديل مشروع للإدارة','سأنفذ تأجيل المصروف مع إبداء تحفظ شفهي للمدير العام دون توثيق الاعتراض','أترك قرار توقيت إثبات المصروف للإدارة العامة مع التنبيه لأثره على نتيجة الفترة الحالية','اعتراض مهني موثق ببديل.'] ],
  ],
  singles: [
-  ['تمويل','شراء أصل كاش أم تمويل؟ ما أول مقارنة؟','مقارنة أثر الخيارين على السيولة بعد تكلفة التمويل والعائد والمخاطرة','سعر فائدة التمويل وحده، فهو العامل الذي يحدد جدوى شراء الأصل نقداً أو بالتمويل','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة من البنوك','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
+  ['تمويل','شراء أصل كاش أم تمويل؟ ما أول مقارنة؟','مقارنة أثر الخيارين على السيولة بعد تكلفة التمويل والعائد والمخاطرة دون تأخير الموثق','سعر فائدة التمويل وحده، فهو العامل الذي يحدد جدوى شراء الأصل نقداً أو بالتمويل','شروط المورد في السداد وسرعة توريد الأصل مقارنة بعروض التمويل المتاحة للشركة من البنوك','قيمة الأصل مقارنة بإجمالي الأصول الثابتة وأثر إهلاكه على ربحية السنوات القادمة','قرار تمويل متعدد العوامل.'],
   ['موازنة','انحراف مصروفات 15% عن الموازنة. أول سؤال؟','هل الانحراف بسبب الحجم أم السعر أم التوقيت، وهل هو متكرر؟ وما أثره على بقية السنة؟','قبل معرفة سبب الانحراف أطالب الإدارة المسؤولة بخفض فوري يعادل 15%','هل يمكن إعادة توزيع الانحراف على بنود أخرى داخل الموازنة دون تغيير إجماليها؟','هل نلغي الموازنة السنوية كلها لأن انحراف المصروفات بلغ 15% عن المخطط؟','تصنيف الانحراف قبل الحكم.'],
   ['مؤشرات','ربح مرتفع وكاش منخفض باستمرار. أين تنظر؟','الذمم والمخزون والاستحقاقات، فالربح محبوس في رأس المال العامل في التشغيل','المبيعات وحدها، لأن انخفاض الكاش مع ارتفاع الربح يعني أن المبيعات مسجلة بأكبر من قيمتها','عدد الموظفين وتكلفة الرواتب، لأنهما السبب المعتاد لانخفاض الكاش رغم الربح','الإهلاك وحده، لأنه مصروف غير نقدي يفسر انخفاض الكاش دائماً','الربح لا يعني سيولة.'],
   ['مخاطر','عميل واحد 30% من الذمم، ومورد واحد لا بديل له، ودين كله يستحق في شهر واحد. أخطر تركز يحتاج خطة أولاً؟','الثلاثة تركزات خطرة؛ أبدأ بالأقرب استحقاقاً والأعلى أثراً على السيولة بخطة لكل منها','تركز العميل وحده، ولا حاجة لخطة للمورد الوحيد أو استحقاق الدين المركز','تركز المورد وحده، ولا حاجة لخطة للعميل المركز أو استحقاق الدين المركز','لا خطر ما دام الربح مرتفعاً، فالتركزات لا تؤثر على السيولة عند التعثر','التركز يحوّل تعثر طرف لأزمة شركة.'],
  ],
  traps: [
   ['فرض خاطئ','ضريبة القيمة المضافة 20% في السعودية ضمن نموذج التدفقات. اعتمادك؟','أصحح النسبة إلى 15% وأراجع أثرها على الكاش والإقرار قبل الاعتماد وأثرها على قرار التمويل','أعتمد نموذج التدفقات كما هو ما دامت افتراضاته متسقة مع نسبة 20%','أبقي النسبة في النموذج مع هامش أمان للتدفقات لحين تأكيد النسبة من مستشار الضريبة','أستبعد ضريبة المدخلات من التدفقات لأنها قابلة للخصم ولا تؤثر على كاش الشركة','فرض ضريبي خاطئ يفسد النموذج كله.'],
-  ['فرض خاطئ','نقفل السنة منتصفها لتحسين صورة البنك، دون قرار تغيير سنة مالية. قرارك؟','أعترض: بلا قرار معتمد لا إقفال سنوي، ولا تجميل للقوائم أمام البنك','أوافق على إقفال السنة منتصفها إن وافق المدير العام على تحسين صورة البنك لتحسين الصورة','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
+  ['فرض خاطئ','نقفل السنة منتصفها لتحسين صورة البنك، دون قرار تغيير سنة مالية. قرارك؟','أعترض: بلا قرار معتمد لا إقفال سنوي، ولا تجميل للقوائم أمام البنك موثقاً','أوافق على إقفال السنة منتصفها إن وافق المدير العام على تحسين صورة البنك لتحسين الصورة','أقفل حسابات الإيرادات فقط منتصف السنة وأترك المصروفات مفتوحة لنهايتها','إعداد قوائم مرحلية منتصف السنة وتقديمها للبنك باعتبارها قوائم سنة مالية مقفلة','حوكمة وتوقيت معاً.'],
  ],
  lower: [
   ['مدير حسابات','خطأ جوهري اكتُشف بعد الإقفال وقبل اعتماد النتائج وإصدارها. القرار السليم؟','تقييم الجوهرية والتوثيق والتصحيح والإفصاح قبل اعتماد النتائج أو إصدارها','تعديل القيد الخاطئ بصمت في الفترة المقفلة حتى لا يظهر الخطأ أمام المراجع','إبقاء الخطأ لحين مراجعة نهاية السنة إذا لم يؤثر على إجمالي ربح الشركة أو نقديتها','تصحيح الخطأ في الفترة التالية وتوجيه المحاسب دون إفصاح ما دام الإجمالي لم يتأثر','المدير المالي يعرف عمل مدير الحسابات.'],
@@ -11475,13 +14383,13 @@ fin: {
     ['ذمم وتحصيل','المطابقة أظهرت فاتورة مكررة 40 ألفاً ضمن رصيد العميل. المعالجة؟','أعكس الفاتورة المكررة بقيد موثق وأصحح رصيد العميل قبل أي تحصيل','أبقي الفاتورة المكررة وأطالب العميل بسدادها ثم أردها له لاحقاً','أخصم مبلغ التكرار من مبيعات الشهر الحالي دون قيد تصحيحي موثق','أحوّل مبلغ التكرار لحساب إيرادات أخرى حتى لا يتأثر رصيد العميل','الخطأ المستندي يصحح في مصدره قبل التحصيل.'],
     ['ذمم وتحصيل','بعد التصحيح بقي 260 ألفاً، والعميل عرض سداد النصف الآن والنصف بعد 60 يوماً. قرارك؟','أقبل بجدولة موثقة وضمانات ووقف ائتمان جديد لحين انتظام السداد','أرفض أي جدولة وأطالب بكامل الرصيد فوراً مهما كانت قدرة العميل','أقبل النصف الآن وأتنازل عن النصف الباقي مقابل إغلاق الحساب نهائياً','أقبل الجدولة شفهياً وأستأنف البيع الآجل للعميل من اليوم التالي مباشرة','جدولة موثقة بلا ائتمان جديد توازن التحصيل والمخاطرة.'],
     ['ذمم وتحصيل','كم يبقى مستحقاً بعد سداد النصف الأول من 260 ألفاً؟','130 ألفاً تبقى مستحقة على العميل وفق الجدولة المتفق عليها','260 ألفاً تبقى كاملة لأن السداد الجزئي لا يخفض الرصيد المستحق','صفر، لأن قبول الجدولة يغلق رصيد العميل بالكامل في الدفاتر','65 ألفاً فقط لأن النصف الثاني يخصم منه خصم تعجيل تلقائياً','النصف المسدد يخفض الرصيد للنصف.'] ],
-  [ ['أصول ثابتة','اشتريت آلة 500 ألف، ونقل وتركيب 30 ألفاً، وتدريب مشغلين 10 آلاف. تكلفة الرسملة؟','530 ألفاً تشمل الشراء والنقل والتركيب اللازم للتشغيل','540 ألفاً تشمل الشراء والنقل والتركيب وتدريب المشغلين كاملاً','500 ألف فقط هي ثمن الشراء دون النقل والتركيب والتدريب','510 آلاف تشمل الشراء والتدريب دون النقل والتركيب اللازمين','الرسملة ما يلزم لجاهزية الأصل، لا التدريب.'],
-    ['أصول ثابتة','بعد سنتين تبين أن عمر الآلة الفعلي أطول من التقدير الأصلي. المعالجة؟','أعدّل الإهلاك مستقبلياً على القيمة الدفترية والعمر المتبقي الجديد','أعيد حساب إهلاك السنتين الماضيتين وأعدّل أرباحهما بأثر رجعي','أوقف إهلاك الآلة نهائياً ما دام عمرها الفعلي أطول من التقدير','أرفع قيمة الآلة الدفترية لقيمتها السوقية الحالية دون تقييم معتمد','تغير التقدير يعالج مستقبلياً لا بأثر رجعي.'],
+  [ ['أصول ثابتة','اشتريت آلة 500 ألف، ونقل وتركيب 30 ألفاً، وتدريب مشغلين 10 آلاف. تكلفة الرسملة؟','530 ألفاً تشمل الشراء والنقل والتركيب اللازم للتشغيل الآن','540 ألفاً تشمل الشراء والنقل والتركيب وتدريب المشغلين كاملاً','500 ألف فقط هي ثمن الشراء دون النقل والتركيب والتدريب','510 آلاف تشمل الشراء والتدريب دون النقل والتركيب اللازمين','الرسملة ما يلزم لجاهزية الأصل، لا التدريب.'],
+    ['أصول ثابتة','بعد سنتين تبين أن عمر الآلة الفعلي أطول من التقدير الأصلي. المعالجة؟','أعدّل الإهلاك مستقبلياً على القيمة الدفترية والعمر المتبقي الآن','أعيد حساب إهلاك السنتين الماضيتين وأعدّل أرباحهما بأثر رجعي','أوقف إهلاك الآلة نهائياً ما دام عمرها الفعلي أطول من التقدير','أرفع قيمة الآلة الدفترية لقيمتها السوقية الحالية دون تقييم معتمد','تغير التقدير يعالج مستقبلياً لا بأثر رجعي.'],
     ['أصول ثابتة','بيعت آلة قيمتها الدفترية 180 ألفاً بمبلغ 150 ألفاً نقداً. النتيجة؟','خسارة استبعاد 30 ألفاً تثبت في قائمة الدخل عند البيع','ربح استبعاد 30 ألفاً لأن النقدية المستلمة أصل جديد للشركة','لا نتيجة، لأن بيع الأصل الثابت لا يؤثر على قائمة الدخل','خسارة 180 ألفاً بكامل القيمة الدفترية قبل خصم ثمن البيع','النتيجة الفرق بين الثمن والقيمة الدفترية.'],
-    ['أصول ثابتة','صياغة صحيحة في مذكرة استبعاد أصل؟','استُبعد الأصل بثمن بيع أقل من قيمته الدفترية، والفرق خسارة موثقة باعتماد الإدارة','تم التخلص من الأصل القديم وتسوية حسابه دون ذكر الثمن أو القيمة الدفترية','بيعت الآلة وحققنا سيولة، ولا حاجة لذكر نتيجة الاستبعاد في المذكرة','أُقفل حساب الأصل في المخزون لحين بيع الآلة المستعملة لاحقاً','مذكرة مهنية: ثمن وقيمة دفترية ونتيجة واعتماد.'] ],
+    ['أصول ثابتة','صياغة صحيحة في مذكرة استبعاد أصل؟','بيع الأصل بأقل من قيمته الدفترية، والفرق خسارة موثقة باعتماد الإدارة','تم التخلص من الأصل القديم وتسوية حسابه دون ذكر الثمن أو القيمة الدفترية','بيعت الآلة وحققنا سيولة، ولا حاجة لذكر نتيجة الاستبعاد في المذكرة','أُقفل حساب الأصل في المخزون لحين بيع الآلة المستعملة لاحقاً','مذكرة مهنية: ثمن وقيمة دفترية ونتيجة واعتماد.'] ],
  ],
  traps: [
-  ['فرض خاطئ','بما أن ميزان المراجعة متوازن، فالقوائم خالية من الأخطاء حتماً. اعتمادك؟','أعترض: التوازن يثبت تساوي المدين والدائن فقط، لا خلو القوائم من الأخطاء','أعتمد القوائم فوراً ما دام ميزان المراجعة متوازناً في نهاية الفترة','أعتمد الميزان وأؤجل مراجعة التسويات لما بعد إصدار القوائم المالية','أطلب إعادة ترحيل القيود كلها حتى يتوازن الميزان مرة أخرى تلقائياً','أخطاء الحذف والتكرار والتصنيف لا تكسر التوازن.'],
+  ['فرض خاطئ','بما أن ميزان المراجعة متوازن، فالقوائم خالية من الأخطاء حتماً. اعتمادك؟','أعترض: التوازن يثبت تساوي المدين والدائن، لا خلو القوائم من الخطأ','أعتمد القوائم فوراً ما دام ميزان المراجعة متوازناً في نهاية الفترة','أعتمد الميزان وأؤجل مراجعة التسويات لما بعد إصدار القوائم المالية','أطلب إعادة ترحيل القيود كلها حتى يتوازن الميزان مرة أخرى تلقائياً','أخطاء الحذف والتكرار والتصنيف لا تكسر التوازن.'],
   ['فرض خاطئ','الشيك المعلق في التسوية يضاف لرصيد الدفاتر لأنه لم يصرف بعد. صحح؟','أعترض: الشيك مسجل بالدفاتر أصلاً، ويخصم من رصيد كشف البنك المعدل','أوافق وأضيف الشيك المعلق لرصيد الدفاتر عند إعداد التسوية البنكية','أخصم الشيك من رصيد الدفاتر مرة ثانية حتى يطابق كشف البنك','ألغي الشيك المعلق من التسوية لأنه لم يظهر في كشف البنك بعد','المعلق يخص جهة البنك لا الدفاتر.'],
  ],
 },
@@ -11490,47 +14398,47 @@ cost: {
   [ ['انحراف مواد','استهلاك مادة زاد 12% عن المعياري وسعر شرائها ثابت. أول تحليل؟','أفصل انحراف الكمية عن السعر وأراجع الهالك وجودة المادة والمعيار','أرفع سعر بيع المنتج فوراً بنسبة زيادة الاستهلاك دون أي تحليل','أحمّل الزيادة كلها على سعر الشراء رغم ثباته في فواتير المورد','أعدّل المعيار بأثر رجعي ليتطابق مع الاستهلاك الفعلي وينتهي الانحراف','ثبات السعر يوجه التحليل للكمية والهالك.'],
     ['انحراف مواد','المعياري 2 كجم للوحدة والفعلي 2.24 كجم، وسعر الكجم 25 ريالاً. انحراف الكمية للوحدة؟','6 ريالات غير ملائم عن كل وحدة منتجة في الفترة','56 ريالاً غير ملائم عن كل وحدة منتجة في الفترة','6 ريالات ملائم عن كل وحدة منتجة في الفترة الحالية','صفر، لأن سعر شراء المادة لم يتغير عن المعياري','0.24 كجم × 25 = 6 ريالات.'],
     ['انحراف مواد','تبين أن دفعة مادة واحدة رديئة سببت أغلب الهالك. خطوتك؟','أربط الهالك بالدفعة والمورد وأطالب بتعويض أو استبدال موثق','أوزع الهالك على كل دفعات الإنتاج حتى لا يظهر مورد بعينه مسؤولاً','أحمّل الهالك على عمال الإنتاج دون ربطه بدفعات المادة المستخدمة','أرفع معيار الاستهلاك لكل المنتجات تحسباً لتكرار المادة الرديئة','الربط بالدفعة يحدد المسؤولية والدليل.'],
-    ['انحراف مواد','كيف تعرض الانحراف للإدارة؟','أعرض انحراف الكمية منفصلاً عن السعر مع سببه الموثق وإجراء منع تكراره','أعرض رقماً إجمالياً واحداً لانحراف التكلفة دون فصل أسبابه أو مصدره','أخفي الانحراف داخل تكلفة المخزون حتى لا يظهر في تقرير الفترة','أعرض الانحراف كنسبة من المبيعات فقط دون قيمته أو سببه التشغيلي','فصل السعر عن الكمية أساس قرار صحيح.'] ],
+    ['انحراف مواد','كيف تعرض الانحراف للإدارة؟','أعرض انحراف الكمية منفصلاً عن السعر مع سببه وإجراء منع تكراره','أعرض رقماً إجمالياً واحداً لانحراف التكلفة دون فصل أسبابه أو مصدره','أخفي الانحراف داخل تكلفة المخزون حتى لا يظهر في تقرير الفترة','أعرض الانحراف كنسبة من المبيعات فقط دون قيمته أو سببه التشغيلي','فصل السعر عن الكمية أساس قرار صحيح.'] ],
   [ ['طلبية خاصة','عميل طلب طلبية خاصة بسعر أقل من التكلفة الكلية لكن أعلى من المتغيرة، وعندك طاقة فائضة. قرارك؟','أقبلها إذا غطت المتغيرة وساهمت في الثابتة دون إضرار بالسوق','أرفضها فوراً لأن سعرها أقل من التكلفة الكلية للوحدة المنتجة','أقبلها بأي سعر ما دامت الطاقة الفائضة موجودة في المصنع حالياً','أقبلها وأخفض أسعار كل العملاء لنفس سعر الطلبية الخاصة فوراً','الطاقة الفائضة تجعل المساهمة هي المعيار.'],
     ['طلبية خاصة','سعر الوحدة 80، والمتغيرة 55، والطلبية 2,000 وحدة. مساهمتها؟','50 ألفاً مساهمة تغطي جزءاً من التكاليف الثابتة للفترة','160 ألفاً مساهمة بقيمة مبيعات الطلبية كاملة دون خصم المتغيرة','110 آلاف مساهمة بقيمة التكلفة المتغيرة للطلبية الخاصة كلها','25 ألفاً فقط لأن المساهمة تحسب على نصف وحدات الطلبية','25 × 2,000 = 50 ألفاً.'],
-    ['طلبية خاصة','الطلبية ستزاحم مبيعات عادية بهامش أعلى في ذروة الموسم. يتغير القرار؟','نعم، أحسب تكلفة الفرصة البديلة للمبيعات المزاحة قبل القبول','لا، قرار الطلبية الخاصة لا يتأثر بالمبيعات العادية المزاحة أبداً','أقبل الطلبية وألغي المبيعات العادية الأعلى هامشاً في الموسم','أرفع التكلفة الثابتة المحملة على الطلبية حتى أبرر رفضها فقط','المزاحمة تضيف تكلفة فرصة بديلة حقيقية.'],
-    ['طلبية خاصة','صياغة توصيتك للإدارة؟','أوصي بالقبول بشرط الطاقة الفائضة وعدم تسرب السعر، والمساهمة محسوبة وموثقة','أوصي بالقبول لأن أي مبيعات إضافية ترفع إيرادات الشركة دائماً','أوصي بالرفض لأن السعر أقل من التكلفة الكلية دون أي استثناء','أوصي بالقبول مع تخفيض أسعار السوق كله لمستوى الطلبية الخاصة','توصية مشروطة بأرقام وحدود واضحة.'] ],
+    ['طلبية خاصة','الطلبية ستزاحم مبيعات عادية بهامش أعلى في ذروة الموسم. يتغير القرار؟','نعم، أحسب تكلفة الفرصة البديلة للمبيعات المزاحة قبل القبول الآن','لا، قرار الطلبية الخاصة لا يتأثر بالمبيعات العادية المزاحة أبداً','أقبل الطلبية وألغي المبيعات العادية الأعلى هامشاً في الموسم','أرفع التكلفة الثابتة المحملة على الطلبية حتى أبرر رفضها فقط','المزاحمة تضيف تكلفة فرصة بديلة حقيقية.'],
+    ['طلبية خاصة','صياغة توصيتك للإدارة؟','أوصي بالقبول بشرط طاقة فائضة وعدم تسرب السعر، بمساهمة موثقة','أوصي بالقبول لأن أي مبيعات إضافية ترفع إيرادات الشركة دائماً','أوصي بالرفض لأن السعر أقل من التكلفة الكلية دون أي استثناء','أوصي بالقبول مع تخفيض أسعار السوق كله لمستوى الطلبية الخاصة','توصية مشروطة بأرقام وحدود واضحة.'] ],
  ],
  traps: [
-  ['فرض خاطئ','التكاليف الثابتة للوحدة ثابتة مهما تغير حجم الإنتاج. صحح؟','أعترض: إجمالي الثابتة ثابت غالباً، ونصيب الوحدة ينخفض بزيادة الحجم','أوافق، نصيب الوحدة من الثابتة لا يتغير بتغير حجم الإنتاج أبداً','أعترض لأن إجمالي التكاليف الثابتة يتغير مع كل وحدة إضافية تنتج','أوافق بشرط أن يبقى سعر بيع الوحدة ثابتاً طوال فترة الإنتاج','الثابتة للوحدة تتحرك عكس الحجم.'],
+  ['فرض خاطئ','التكاليف الثابتة للوحدة ثابتة مهما تغير حجم الإنتاج. صحح؟','أعترض: إجمالي الثابتة ثابت غالباً، ونصيب الوحدة ينخفض بالحجم','أوافق، نصيب الوحدة من الثابتة لا يتغير بتغير حجم الإنتاج أبداً','أعترض لأن إجمالي التكاليف الثابتة يتغير مع كل وحدة إضافية تنتج','أوافق بشرط أن يبقى سعر بيع الوحدة ثابتاً طوال فترة الإنتاج','الثابتة للوحدة تتحرك عكس الحجم.'],
   ['فرض خاطئ','عمولة مبيعات المندوبين تدخل تكلفة المنتج المخزون. اعتمادك؟','أعترض: عمولة المبيعات مصروف فترة بيعي، لا تكلفة منتج مخزون','أوافق وأضيف عمولة المبيعات لتكلفة المخزون نهاية الفترة','أوزع عمولة المبيعات على المنتجات المباعة والمخزون بالتساوي','أرسمل عمولة المبيعات أصلاً مؤجلاً يستهلك على سنوات قادمة','البيع مصروف فترة لا يرسمل في المخزون.'],
  ],
 },
 acctMgr: {
  chains: [
-  [ ['فصل مهام','محاسب واحد يستلم النقدية ويسجلها ويطابق البنك. أول إجراء؟','أفصل الاستلام عن التسجيل والمطابقة فوراً وأراجع الفترة السابقة','أبقي الوضع كما هو ما دام المحاسب موثوقاً ولم تظهر فروق بعد','أطلب من المحاسب تقريراً شهرياً عن النقدية التي استلمها وسجلها','أضيف كاميرا مراقبة على مكتب المحاسب وأبقي مهامه كما هي تماماً','اجتماع الاستلام والتسجيل والمطابقة خطر رقابي.'],
+  [ ['فصل مهام','محاسب واحد يستلم النقدية ويسجلها ويطابق البنك. أول إجراء؟','أفصل الاستلام عن التسجيل والمطابقة وأراجع الفترة السابقة','أبقي الوضع كما هو ما دام المحاسب موثوقاً ولم تظهر فروق بعد','أطلب من المحاسب تقريراً شهرياً عن النقدية التي استلمها وسجلها','أضيف كاميرا مراقبة على مكتب المحاسب وأبقي مهامه كما هي تماماً','اجتماع الاستلام والتسجيل والمطابقة خطر رقابي.'],
     ['فصل مهام','الفريق صغير ولا يكفي لفصل كامل. بديلك العملي؟','ضوابط تعويضية: اعتماد مدير ومطابقة مستقلة ومراجعة مفاجئة موثقة','إلغاء الرقابة على النقدية لحين تعيين محاسبين إضافيين في الفريق','تكليف نفس المحاسب بمراجعة عمله بنفسه نهاية كل شهر وتوثيقها','تأجيل مطابقة البنك لنهاية السنة لتقليل عبء الفريق الصغير','الضوابط التعويضية تعالج صغر الفريق.'],
-    ['فصل مهام','المراجعة المفاجئة وجدت إيداعات متأخرة متكررة من نفس المحاسب. خطوتك؟','أوثق النمط وأوسع المراجعة وأوقف صلاحياته مؤقتاً لحين التحقيق','أكتفي بتنبيه شفهي للمحاسب وأغلق الموضوع دون توثيق أو متابعة','أخصم قيمة الإيداعات المتأخرة من راتب المحاسب دون أي تحقيق','أحوّل المحاسب لقسم آخر فوراً دون مراجعة فترات عمله السابقة','النمط المتكرر يستوجب تحقيقاً موثقاً.'],
-    ['فصل مهام','صياغة صحيحة في تقرير الرقابة؟','وجدنا تركز مهام نقدية بيد موظف واحد، وأوصينا بفصلها ومراجعة الفترة السابقة','لا توجد ملاحظات رقابية على النقدية ما دامت المطابقات متوازنة شهرياً','المحاسب موثوق به شخصياً، فلا حاجة لفصل مهام النقدية عنه','نوصي بتعيين محاسبين جدد قبل أي تعديل في مهام النقدية الحالية','تقرير: واقعة وخطر وتوصية قابلة للتنفيذ.'] ],
-  [ ['انحراف فروع','فرع مبيعاته زادت 20% وربحه انخفض. أول تحليل تطلبه؟','هامش الفرع ومزيج منتجاته وخصوماته ومصروفاته مقارنة بالموازنة','عدد موظفي الفرع ورواتبهم مقارنة بباقي فروع الشركة الأخرى','مبيعات الفرع اليومية في آخر أسبوع مقارنة بالأسبوع الذي قبله','رصيد نقدية الفرع في نهاية الشهر مقارنة ببداية الشهر الحالي','نمو مبيعات مع انخفاض ربح يعني هامشاً أو خصومات.'],
-    ['انحراف فروع','تبين أن خصومات الفرع تضاعفت دون اعتماد. إجراءك؟','أوقف صلاحية الخصم فوق حد معتمد وأراجع الخصومات السابقة كلها','أبقي صلاحية الخصم كما هي ما دامت المبيعات تنمو بهذا المعدل','أرفع أسعار الفرع لتعويض الخصومات دون مراجعة صلاحيات منحها','أحمّل قيمة الخصومات على مدير الفرع شخصياً دون تحقيق موثق','الخصم بلا حد اعتماد باب تسرب للهامش.'],
+    ['فصل مهام','المراجعة المفاجئة وجدت إيداعات متأخرة متكررة من نفس المحاسب. خطوتك؟','أوثق النمط وأوسع المراجعة وأوقف صلاحياته لحين التحقيق الآن','أكتفي بتنبيه شفهي للمحاسب وأغلق الموضوع دون توثيق أو متابعة','أخصم قيمة الإيداعات المتأخرة من راتب المحاسب دون أي تحقيق','أحوّل المحاسب لقسم آخر فوراً دون مراجعة فترات عمله السابقة','النمط المتكرر يستوجب تحقيقاً موثقاً.'],
+    ['فصل مهام','صياغة صحيحة في تقرير الرقابة؟','تركزت مهام نقدية بيد موظف واحد، ونوصي بفصلها ومراجعة الفترة السابقة','لا توجد ملاحظات رقابية على النقدية ما دامت المطابقات متوازنة شهرياً','المحاسب موثوق به شخصياً، فلا حاجة لفصل مهام النقدية عنه','نوصي بتعيين محاسبين جدد قبل أي تعديل في مهام النقدية الحالية','تقرير: واقعة وخطر وتوصية قابلة للتنفيذ.'] ],
+  [ ['انحراف فروع','فرع مبيعاته زادت 20% وربحه انخفض. أول تحليل تطلبه؟','هامش الفرع ومزيج منتجاته وخصوماته ومصروفاته مقابل الموازنة','عدد موظفي الفرع ورواتبهم مقارنة بباقي فروع الشركة الأخرى','مبيعات الفرع اليومية في آخر أسبوع مقارنة بالأسبوع الذي قبله','رصيد نقدية الفرع في نهاية الشهر مقارنة ببداية الشهر الحالي','نمو مبيعات مع انخفاض ربح يعني هامشاً أو خصومات.'],
+    ['انحراف فروع','تبين أن خصومات الفرع تضاعفت دون اعتماد. إجراءك؟','أوقف صلاحية الخصم فوق حد معتمد وأراجع الخصومات السابقة','أبقي صلاحية الخصم كما هي ما دامت المبيعات تنمو بهذا المعدل','أرفع أسعار الفرع لتعويض الخصومات دون مراجعة صلاحيات منحها','أحمّل قيمة الخصومات على مدير الفرع شخصياً دون تحقيق موثق','الخصم بلا حد اعتماد باب تسرب للهامش.'],
     ['انحراف فروع','مدير الفرع قال الخصومات لتصريف مخزون راكد. كيف تتحقق؟','أطابق الخصومات بأصناف راكدة فعلاً وحركتها قبل الخصم وبعده','أصدق مدير الفرع لأنه الأقرب لمخزون فرعه وعملائه اليوميين','أرفض التفسير كله وأعتبر الخصومات مخالفة دون فحص الأصناف','أطلب تقرير مبيعات الفرع الإجمالي دون تفصيل الأصناف المخصومة','التحقق بالأصناف لا بالانطباع.'],
     ['انحراف فروع','كم أثر خصم إضافي 5% على مبيعات فرع 2 مليون؟','100 ألف تنخفض بها إيرادات الفرع وربحه قبل أي أثر آخر','10 آلاف فقط لأن الخصم يحسب على هامش الربح لا المبيعات','200 ألف لأن الخصم يطبق مرتين على مبيعات الفرع الشهرية','لا أثر على الربح ما دامت مبيعات الفرع الإجمالية تنمو','5% من 2 مليون = 100 ألف.'] ],
  ],
  traps: [
-  ['فرض خاطئ','اعتماد مدير الفرع لقيود فرعه بنفسه رقابة كافية. صحح؟','أعترض: الاعتماد يجب أن يكون من غير معد القيد وبحدود صلاحية معتمدة','أوافق، مدير الفرع الأعرف بقيود فرعه فيعتمدها بنفسه دائماً','أوافق بشرط أن يراجع مدير الفرع قيوده مرة ثانية قبل الاعتماد','أعترض لأن الاعتماد يجب أن يكون من المراجع الخارجي وحده فقط','فصل الإعداد عن الاعتماد أساس الرقابة.'],
-  ['فرض خاطئ','إقفال سريع جداً كل شهر دليل كفاءة فريق المحاسبة دائماً. اعتمادك؟','أعترض: السرعة مع تسويات معلقة وقيود بلا مراجعة علامة خطر لا كفاءة','أوافق وأكافئ الفريق على سرعة الإقفال دون مراجعة جودته أبداً','أوافق بشرط أن تكون نتائج الإقفال السريع رابحة في كل شهر','أعترض لأن الإقفال يجب أن يستغرق شهراً كاملاً بعد نهاية الفترة','الجودة والمراجعة قبل السرعة.'],
+  ['فرض خاطئ','اعتماد مدير الفرع لقيود فرعه بنفسه رقابة كافية. صحح؟','أعترض: الاعتماد من غير معد القيد وبحدود صلاحية معتمدة الآن','أوافق، مدير الفرع الأعرف بقيود فرعه فيعتمدها بنفسه دائماً','أوافق بشرط أن يراجع مدير الفرع قيوده مرة ثانية قبل الاعتماد','أعترض لأن الاعتماد يجب أن يكون من المراجع الخارجي وحده فقط','فصل الإعداد عن الاعتماد أساس الرقابة.'],
+  ['فرض خاطئ','إقفال سريع جداً كل شهر دليل كفاءة فريق المحاسبة دائماً. اعتمادك؟','أعترض: سرعة مع تسويات معلقة وقيود بلا مراجعة علامة خطر الآن','أوافق وأكافئ الفريق على سرعة الإقفال دون مراجعة جودته أبداً','أوافق بشرط أن تكون نتائج الإقفال السريع رابحة في كل شهر','أعترض لأن الإقفال يجب أن يستغرق شهراً كاملاً بعد نهاية الفترة','الجودة والمراجعة قبل السرعة.'],
  ],
 },
 finMgr: {
  chains: [
-  [ ['رأس مال عامل','المبيعات تنمو 30% والكاش يتناقص كل شهر. أول ما تفحصه؟','أيام التحصيل والمخزون والدفع، فالنمو قد يحبس الكاش في التشغيل','رواتب الإدارة ومصروفاتها مقارنة بنمو مبيعات الشركة السنوي','عدد فروع الشركة الجديدة وخطط التوسع في العام القادم كله','سعر بيع المنتج الرئيسي مقارنة بأسعار المنافسين في السوق','النمو يستهلك رأس مال عامل قبل أن يولد كاش.'],
+  [ ['رأس مال عامل','المبيعات تنمو 30% والكاش يتناقص كل شهر. أول ما تفحصه؟','أيام التحصيل والمخزون والدفع، فالنمو يحبس الكاش بالتشغيل','رواتب الإدارة ومصروفاتها مقارنة بنمو مبيعات الشركة السنوي','عدد فروع الشركة الجديدة وخطط التوسع في العام القادم كله','سعر بيع المنتج الرئيسي مقارنة بأسعار المنافسين في السوق','النمو يستهلك رأس مال عامل قبل أن يولد كاش.'],
     ['رأس مال عامل','أيام التحصيل ارتفعت من 45 إلى 75 يوماً. أثرها العملي؟','كاش أكثر محبوس عند العملاء وحاجة تمويل تشغيلي أكبر للنمو','تحسن سيولة الشركة لأن العملاء يدفعون على مهل أطول الآن','انخفاض مخاطر الائتمان لأن العملاء أخذوا وقتاً أطول للسداد','زيادة ربح الشركة تلقائياً بمقدار تأخر تحصيل العملاء عنها','تأخر التحصيل يحبس السيولة.'],
-    ['رأس مال عامل','الإدارة تريد نمواً أسرع دون تمويل إضافي. ردك؟','أعرض حدود النمو الممول ذاتياً وخيارات تسريع التحصيل وخفض المخزون','أوافق على النمو الأسرع ما دامت المبيعات تنمو والربح يظهر موجباً','أرفض أي نمو جديد حتى تتراكم نقدية كبيرة في حسابات الشركة','أقترح تأجيل سداد الموردين كلهم دون اتفاق لتمويل النمو الجديد','نمو بلا تمويل يحتاج تحرير كاش تشغيلي.'],
+    ['رأس مال عامل','الإدارة تريد نمواً أسرع دون تمويل إضافي. ردك؟','أعرض حد النمو الممول ذاتياً وتسريع التحصيل وخفض المخزون','أوافق على النمو الأسرع ما دامت المبيعات تنمو والربح يظهر موجباً','أرفض أي نمو جديد حتى تتراكم نقدية كبيرة في حسابات الشركة','أقترح تأجيل سداد الموردين كلهم دون اتفاق لتمويل النمو الجديد','نمو بلا تمويل يحتاج تحرير كاش تشغيلي.'],
     ['رأس مال عامل','مبيعات سنوية 36 مليوناً، وزيادة أيام التحصيل 30 يوماً تحبس تقريباً؟','3 ملايين تقريباً محبوسة إضافياً عند العملاء بسبب التأخر','300 ألف فقط لأن أيام التحصيل تحسب على الربح لا المبيعات','36 مليوناً كاملة تحبس عند العملاء بسبب تأخر التحصيل شهراً','لا مبلغ يحبس ما دامت المبيعات السنوية لم تتغير عن السابق','36 مليوناً × 30/360 = 3 ملايين.'] ],
   [ ['ربحية عميل','عميل كبير مبيعاته عالية وربحيته بعد الخصومات والخدمة سالبة. قرارك؟','أعيد تسعيره أو شروط خدمته بناءً على ربحيته الكاملة الموثقة','أحتفظ به كما هو لأن مبيعاته الكبيرة ترفع إيرادات الشركة دائماً','أنهي التعامل معه فوراً دون دراسة أثر فقدانه على الطاقة والتكاليف','أمنحه خصومات إضافية لزيادة مبيعاته وتعويض خسارته الحالية','حجم بلا ربحية يستنزف الشركة.'],
-    ['ربحية عميل','قبل القرار، ما التكاليف التي يجب تحميلها على العميل؟','الخصومات والتوصيل والخدمة والتحصيل وتكلفة رأس المال العامل له','تكلفة البضاعة المباعة فقط دون الخصومات والخدمة والتوصيل له','رواتب الإدارة العامة كلها موزعة على العميل الكبير وحده فقط','إهلاك مبنى الإدارة الرئيسي وحده دون تكاليف خدمة العميل','ربحية العميل بعد كل تكاليف خدمته.'],
+    ['ربحية عميل','قبل القرار، ما التكاليف التي يجب تحميلها على العميل؟','الخصومات والتوصيل والخدمة والتحصيل وتكلفة رأس المال العامل','تكلفة البضاعة المباعة فقط دون الخصومات والخدمة والتوصيل له','رواتب الإدارة العامة كلها موزعة على العميل الكبير وحده فقط','إهلاك مبنى الإدارة الرئيسي وحده دون تكاليف خدمة العميل','ربحية العميل بعد كل تكاليف خدمته.'],
     ['ربحية عميل','العميل رفض رفع السعر وهدد بالرحيل. بديلك؟','حد أدنى لطلبية وشروط دفع أسرع وتقليل خدمة مكلفة قبل الرحيل','التنازل عن رفع السعر والإبقاء على كل الشروط الحالية كما هي','رفع السعر بنسبة أكبر عقاباً على تهديده بترك الشركة نهائياً','تعويض خسارته برفع أسعار العملاء الصغار دون دراسة أثرها','تفاوض على الشروط لا السعر وحده.'],
-    ['ربحية عميل','صياغة توصيتك لمجلس الإدارة؟','العميل يخسر بعد تكاليف خدمته، ونوصي بإعادة تسعير مشروطة أو خروج منظم','العميل كبير الحجم ويجب الاحتفاظ به مهما كانت ربحيته الحالية','نوصي بإنهاء العميل فوراً دون خطة لتعويض طاقته ومبيعاته','نوصي بزيادة خصومات العميل لرفع مبيعاته في الفترة القادمة','توصية بأرقام وخيارات وحدود واضحة.'] ],
+    ['ربحية عميل','صياغة توصيتك لمجلس الإدارة؟','يخسر العميل بعد خدمته، فنوصي بتسعير مشروط أو خروج منظم','العميل كبير الحجم ويجب الاحتفاظ به مهما كانت ربحيته الحالية','نوصي بإنهاء العميل فوراً دون خطة لتعويض طاقته ومبيعاته','نوصي بزيادة خصومات العميل لرفع مبيعاته في الفترة القادمة','توصية بأرقام وخيارات وحدود واضحة.'] ],
  ],
  traps: [
-  ['فرض خاطئ','ربح مرتفع يعني سيولة قوية حتماً في نفس الفترة. صحح؟','أعترض: الربح استحقاقي، وقد يحبس الكاش في ذمم ومخزون رغم الربح','أوافق وأعتمد توزيعات كبيرة ما دام الربح المحقق مرتفعاً جداً','أوافق بشرط أن تكون مبيعات الفترة كلها نقدية لا آجلة أبداً','أعترض لأن الربح لا يظهر إلا عند تحصيل كل مبيعات الفترة نقداً','الربح لا يساوي الكاش.'],
-  ['فرض خاطئ','تأجيل سداد كل الموردين بلا اتفاق أفضل تمويل للنمو دائماً. اعتمادك؟','أعترض: التأجيل بلا اتفاق يهدد التوريد والسمعة وقد يوقف التشغيل','أوافق وأؤجل سداد الموردين كلهم لتمويل نمو الشركة الجديد','أوافق بشرط أن يكون التأجيل شهراً واحداً فقط في كل مرة','أعترض لأن الموردين يجب أن يسددوا قبل استحقاقهم دائماً','تمويل الموردين يكون باتفاق لا بمفاجأة.'],
+  ['فرض خاطئ','ربح مرتفع يعني سيولة قوية حتماً في نفس الفترة. صحح؟','أعترض: الربح استحقاقي، وقد يحبس الكاش في ذمم ومخزون بمراجعة','أوافق وأعتمد توزيعات كبيرة ما دام الربح المحقق مرتفعاً جداً','أوافق بشرط أن تكون مبيعات الفترة كلها نقدية لا آجلة أبداً','أعترض لأن الربح لا يظهر إلا عند تحصيل كل مبيعات الفترة نقداً','الربح لا يساوي الكاش.'],
+  ['فرض خاطئ','تأجيل سداد كل الموردين بلا اتفاق أفضل تمويل للنمو دائماً. اعتمادك؟','أعترض: التأجيل بلا اتفاق يهدد التوريد والسمعة والتشغيل','أوافق وأؤجل سداد الموردين كلهم لتمويل نمو الشركة الجديد','أوافق بشرط أن يكون التأجيل شهراً واحداً فقط في كل مرة','أعترض لأن الموردين يجب أن يسددوا قبل استحقاقهم دائماً','تمويل الموردين يكون باتفاق لا بمفاجأة.'],
  ],
 },
 };
@@ -11876,7 +14784,7 @@ function expScore(answers,roleKey,profile){
   const sectorAnswers=resolved.filter(x=>x.bucket==='sector'||x.sectorTopic);
   const criteriaAnswers=resolved.filter(x=>x.bucket==='criteria');
   const aiAnswers=resolved.filter(x=>x.bucket==='ai');
-  const aiPct=pctOf(aiAnswers,2);
+  const aiPlannedCount=allAnswers.filter(x=>x.bucket==='ai').length; const aiPct=aiAnswers.length>=2&&aiPlannedCount>0?Math.round(aiAnswers.filter(x=>x.correct).length/aiPlannedCount*100):null; // v107-fix planned denominator incl. unresolved, same basis as core
   const aiByClaim={}; aiAnswers.forEach(x=>{const k=x.claim||x.topic||'ادعاء';aiByClaim[k]=aiByClaim[k]||{correct:0,total:0};aiByClaim[k].total++;if(x.correct)aiByClaim[k].correct++;});
   Object.keys(aiByClaim).forEach(k=>{aiByClaim[k].pct=aiByClaim[k].total>=2?Math.round(aiByClaim[k].correct/aiByClaim[k].total*100):null;});
   // Chains: an unresolved level stops the chain — depth never jumps over
@@ -12341,8 +15249,8 @@ function setupSuggest(a) {
   const total = expQuestionCount(roleKey);
   const critCount = criteriaSystems.length + criteriaTopics.length;
   const blueprint = critCount
-    ? 'نواة ثابتة ' + Math.round(total * 0.6) + ' سؤالاً + أنشطة الشركة ' + Math.round(total * 0.2) + ' + معايير مدير ' + Math.round(total * 0.2) + ' (بحد أقصى 3 معايير) من إجمالي ' + total + ' سؤالاً بوقت. درجات منفصلة لا تُجمع بوزن مركب: اتساق خبرة وملاءمة شركة.'
-    : 'نواة ثابتة وأنشطة شركة من إجمالي ' + total + ' سؤالاً بوقت، لأن لا معايير إضافية مختارة فلا يسهل الاختبار. درجات منفصلة لا تُجمع بوزن مركب.';
+    ? 'نواة ثابتة ' + Math.round(total * 0.6) + ' سؤالاً + أنشطة الشركة ' + Math.round(total * 0.2) + ' + معايير مدير ' + Math.round(total * 0.2) + ' (بحد أقصى 3 معايير) — كل جزء منفصل بدرجته ومقامه، بوقت. درجات منفصلة لا تُجمع بوزن مركب: اتساق خبرة وملاءمة شركة.'
+    : 'نواة ثابتة ' + Math.round(total * 0.8) + ' سؤالاً + أنشطة شركة ' + Math.round(total * 0.2) + ' — كل جزء منفصل بدرجته ومقامه، بوقت، لأن لا معايير إضافية مختارة فلا يسهل الاختبار. درجات منفصلة لا تُجمع بوزن مركب.';
   return {
     activities, size, branches, systems, roleKey,
     roleName: (EXP_ROLES.find(r => r.key === roleKey) || {}).name || roleKey,
@@ -12377,6 +15285,23 @@ function linkClaimForWeakness(topic, claims) {
   const words = t.split(/\s+/).filter(w => w.length > 3);
   return list.find(c => words.some(w => String(c).includes(w))) || null;
 }
+// v107-fix: CV-claims denominator is the PLANNED count incl. unresolved
+// (timeouts), same basis as core planned — never resolved-only in one
+// place and planned in another. Corrupt counts = unmeasured, not a score.
+const claimsPlannedCounts = (result) => {
+  const r = result && typeof result === 'object' ? result : {};
+  const intOk = (v) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= 30;
+  const resolved = intOk(r.aiTotal) ? r.aiTotal : null;
+  const timeouts = intOk(r.aiTimeouts) ? r.aiTimeouts : 0;
+  const planned = intOk(r.aiPlanned) && r.aiPlanned > 0 ? r.aiPlanned : (resolved !== null && resolved + timeouts > 0 ? resolved + timeouts : null);
+  if (!intOk(r.aiCorrect) || resolved === null || planned === null || r.aiCorrect > resolved || resolved > planned) return null;
+  return { correct: r.aiCorrect, resolved, planned, unresolved: planned - resolved, pct: resolved > 0 ? Math.round(r.aiCorrect / planned * 100) : null };
+};
+const claimsCountsLabel = (result) => {
+  const c = claimsPlannedCounts(result);
+  if (!c) return 'غير مقاسة';
+  return c.correct + ' من ' + c.planned + ' مخططة (محسوم ' + c.resolved + (c.unresolved ? '، غير محسوم ' + c.unresolved + ' بانتهاء الوقت لا خطأ' : '') + ')';
+};
 function buildManagerReport(result) {
   result = normalizeReportContainers(result);
   if (!result) return 'تقرير مدير — محاسبك\nلا سجل صالح لهذا التقرير (بيانات تالفة أو مفقودة)، فلا درجة ولا قرار منه.';
@@ -12393,9 +15318,10 @@ function buildManagerReport(result) {
   lines.push('الأدلة والدرجة بعد النتيجة العملية:');
   lines.push('دولة الخبرة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + (result.claimedLabel || ((result.profile && result.profile.years) || '')) + ' • أداء شرائح الأسئلة: ' + (result.estimatedLabel || '—'));
   lines.push('درجة اتساق الخبرة (النواة الإلزامية): ' + pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + ' — ' + hgMaskNegativeText(result, result.verdict || ''));
+  lines.push('نوع الأسئلة — كل جزء منفصل بدرجته ومقامه، ولا مجموع مخلوط: نواة ' + (result.coreCorrect !== undefined ? result.coreCorrect + ' من ' + (result.corePlanned || result.coreResolved) : 'غير مقاسة') + '؛ تخصص/قطاع ومعايير ' + ((result.companyFit && result.companyFit.label) || 'غير مقاسة') + '؛ ادعاءات سيرة ' + claimsCountsLabel(result) + '؛ مهمة مستندات ' + (result.docTask ? result.docTask.correct + ' من ' + (result.docTask.planned || result.docTask.total) : 'غير مقاسة') + '؛ التحقق الإضافي لا يدخل درجة النواة.');
   if (result.fitScore !== null && result.fitScore !== undefined) lines.push('ملاءمة الشركة (دعم أولي يحتاج تحققاً، منفصلة عن حكم الخبرة): ' + ((result.companyFit && result.companyFit.label) || ('قطاع ' + pctText(result.sectorPct) + (result.criteriaPct !== null && result.criteriaPct !== undefined ? '، معايير مدير ' + pctText(result.criteriaPct) : ''))) + '.');
   else lines.push('ملاءمة الشركة: غير مقاسة — ' + (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة') + '.');
-  if (result.aiTotal) lines.push('أسئلة ادعاءات السيرة (تشخيصية منفصلة): أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' سؤالاً محسوماً' + (result.aiTimeouts ? '، وبقي ' + result.aiTimeouts + ' غير محسوم (انتهى الوقت) لا خطأ ولا ضعف' : '') + ' — دعم أولي يحتاج تحققاً.');
+  if (claimsPlannedCounts(result)) lines.push('أسئلة ادعاءات السيرة (تشخيصية منفصلة): أصاب ' + claimsCountsLabel(result) + ' — المقام مخطط شامل غير المحسوم كالنواة، ودعم أولي يحتاج تحققاً.');
   else if (claims.length) lines.push('درجة ادعاءات السيرة: غير مقاسة — لا أسئلة تحقق محسومة مرتبطة بادعاءات السيرة في هذه الجلسة.');
   if (result.docTask) lines.push('مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة، لا تدخل حكم الخبرة): أصاب ' + result.docTask.correct + ' من ' + (result.docTask.resolved !== undefined ? result.docTask.resolved : result.docTask.total) + ' فرقاً محسوماً من أصل ' + (result.docTask.planned || result.docTask.total) + ' فروق مخططة، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + (result.docTask.timeouts ? '، وبقي ' + result.docTask.timeouts + ' غير محسوم (انتهى الوقت) لا خطأ فلا نسبة إجمالية حتى تكتمل' : ' (' + pctText(result.docTask.pct) + ')') + '.');
   else lines.push('مهمة المستندات العملية: غير مقاسة — ' + (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة') + '.');
@@ -12513,7 +15439,7 @@ function candidateReportHtml(result) {
   const pct = v => (v === null || v === undefined || isNaN(v)) ? null : Math.max(0, Math.min(100, Math.round(v)));
   const expScore = result.exited ? null : pct(result.experienceScore !== undefined ? result.experienceScore : result.overall);
   const fit = result.exited ? null : pct(result.fitScore !== null && result.fitScore !== undefined ? result.fitScore : (result.companyFit ? result.companyFit.fit : null));
-  const ai = !result.exited && result.aiTotal ? pct(result.aiPct) : null;
+  const aiCounts = result.exited ? null : claimsPlannedCounts(result); const ai = aiCounts ? aiCounts.pct : null;
   const doc = !result.exited && result.docTask ? pct(result.docTask.pct) : null;
   const hgPlan = hgCandidatePlan(result);
   const decisionWord = (hgAppealOpen(result) && result.decision !== 'accept' && result.decision !== 'conditional') ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' : result.exited ? 'محاولة منتهية بالخروج' : result.decision === 'insufficient' || !isFinitePct(result.overall) ? 'غير مقاس — أدلة غير كافية، لا قرار' : hgPlan.nearThreshold.near ? 'قريب من الحد — غير محسوم' : (!hgPlan.supervision || !hgPlan.supervision.real) && result.decision !== 'reject' ? 'القسم المناسب مشروط بإشراف حقيقي' : result.decision === 'accept' ? 'مناسب مبدئياً' : result.decision === 'conditional' ? 'مناسب بشرط التدريب والإشراف' : 'غير مناسب حالياً';
@@ -12557,10 +15483,16 @@ function candidateReportHtml(result) {
     + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>أداء شرائح الأسئلة: ' + esc(result.exited ? 'غير مقاس — خرج قبل الانتهاء' : (result.estimatedLabel || '—')) + '</span>'
     + '<div class="decision" style="background:' + decisionColor + '"><div><small>توصية فرز تشخيصية — القرار للمدير</small><div class="word">' + esc(decisionWord) + '</div><small>' + esc(hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || '')) + '</small></div></div>'
     + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + list(hgPracticalLines(hgPlan, 'candidate').slice(1), '') + '<p>' + esc(HG_NO_GO_NOTE) + '</p></div>'
+    + '<div class="box info"><h2>نوع الأسئلة — كل جزء منفصل بدرجته ومقامه</h2><ul>'
+    + '<li>نواة: ' + esc(result.exited ? 'غير مقاسة — خروج قبل الانتهاء' : (result.coreCorrect !== undefined ? result.coreCorrect + ' من ' + (result.corePlanned || result.coreResolved) : 'غير مقاسة')) + '</li>'
+    + '<li>تخصص/قطاع ومعايير: ' + esc(result.exited ? 'غير مقاسة' : ((result.companyFit && result.companyFit.label) || 'غير مقاسة')) + '</li>'
+    + '<li>ادعاءات سيرة: ' + esc(result.exited ? 'غير مقاسة' : claimsCountsLabel(result)) + '</li>'
+    + '<li>مهمة مستندات: ' + esc(result.exited || !result.docTask ? 'غير مقاسة' : result.docTask.correct + ' من ' + (result.docTask.planned || result.docTask.total)) + '</li>'
+    + '<li>تحقق إضافي عند الشك: لا يدخل درجة النواة أبداً.</li></ul></div>'
     + '<div class="scores">'
     + card('درجة اتساق الخبرة (بعد النتيجة العملية)', expScore, 'درجة قياس واحد بمعايرة مؤقتة — لا تمثل قيمة الشخص ولا تحسم وحدها.', '#b45309')
     + card('ملاءمة الشركة', fit, fit === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : ((result.companyFit && result.companyFit.label) || 'دعم أولي يحتاج تحققاً') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
-    + card('ادعاءات السيرة', ai, ai === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : result.aiPlanned ? 'أسئلة التحقق غير محسومة (انتهى الوقت في ' + (result.aiTimeouts || 0) + ' من ' + result.aiPlanned + ') — لا خطأ ولا ضعف' : 'لا أسئلة تحقق مرتبطة بادعاءات السيرة في هذه الجلسة') + '. غير مقاس ليس صفراً.' : 'أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' سؤال تحقق محسوم' + (result.aiTimeouts ? '، وبقي ' + result.aiTimeouts + ' غير محسوم' : '') + ' — دعم أولي تشخيصي منفصل يحتاج تحققاً.', '#0f766e')
+    + card('ادعاءات السيرة', ai, ai === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : aiCounts ? 'أسئلة التحقق غير محسومة (' + claimsCountsLabel(result) + ') — لا خطأ ولا ضعف' : 'لا أسئلة تحقق مرتبطة بادعاءات السيرة في هذه الجلسة') + '. غير مقاس ليس صفراً.' : 'أصاب ' + claimsCountsLabel(result) + ' — المقام مخطط شامل غير المحسوم كالنواة، ودعم أولي تشخيصي منفصل يحتاج تحققاً.', '#0f766e')
     + card('مهمة المستندات العملية', doc, doc === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : 'تسوية بنكية: أصاب ' + result.docTask.correct + ' من ' + result.docTask.planned + ' فروق، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + ' — تشخيصية منفصلة.', '#b45309')
     + '</div>'
     + '<div class="cols"><div class="box ev"><h2>أدلة من الاختبار</h2>' + list(evidence, 'لا أدلة قوة بارزة في هذا القياس وحده.') + '</div>'
@@ -12584,6 +15516,13 @@ function candidateReportHtml(result) {
 // expo-print file + native share sheet on native. Candidate/employee never
 // shares their own report — callers gate on manager authority first.
 const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
+// v107-fix23: pure-result memoization only (identical output, no recompute) —
+// department validity by name and per-token stem options across prints.
+const deptEntryValidPdfCache23 = new Map();
+const tokenStemOptionsCache23 = new Map();
+const stemDeptWordCache23 = new Map();
+const canonDeptWordCache23 = new Map();
+const dotFoldCache23 = new Map();
 const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:#4c1d95;color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:8px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:8px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:8px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:8px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}.info{background:#f5f3ff;border:2px solid #c4b5fd}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#1e1b4b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top}.note{background:#fef3c7;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:8px}.toolbar{position:sticky;top:0;background:#1e1b4b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:8px;padding:12px 22px;background:#fff;color:#1e1b4b;cursor:pointer}.toolbar button.primary{background:#16a34a;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
 function reportShellHtml(o) {
@@ -12592,52 +15531,3279 @@ function reportShellHtml(o) {
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escReportHtml(o.title) + '</title><style>' + REPORT_PDF_CSS + '</style></head><body><div class="page">'
     + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 10 حالات فقط</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + escReportHtml(o.who) + '</b><br><span>' + escReportHtml(o.meta || '') + '</span></div><span>' + escReportHtml(o.metaSide || '') + '</span></div>'
-    + '<div class="decision" style="background:' + reportSafeColor(o.decisionColor) + '"><div><small>القرار أولاً — توصية تشخيصية، والقرار للمدير</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
+    + '<div class="decision" style="background:' + reportSafeColor(o.decisionColor) + '"><div><small>' + escReportHtml(o.decisionKicker || 'القرار أولاً — توصية تشخيصية، والقرار للمدير') + '</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
     + (o.decisionNum ? '<div style="text-align:center"><div class="num">' + escReportHtml(o.decisionNum) + '</div><small>' + escReportHtml(o.decisionNumLabel || '') + '</small></div>' : '') + '</div>'
+    + (o.noteBeforeBody ? '<div class="note">' + escReportHtml(REPORT_CALIBRATION_NOTE) + (o.noteExtra ? ' ' + escReportHtml(o.noteExtra) : '') + '</div>' : '')
     + (o.bodyHtml || '')
-    + '<div class="note">' + escReportHtml(REPORT_CALIBRATION_NOTE) + (o.noteExtra ? ' ' + escReportHtml(o.noteExtra) : '') + '</div>'
-    + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على المرشح أو الموظف صاحب التقرير.</span></footer>'
+    + (o.noteBeforeBody ? '' : '<div class="note">' + escReportHtml(REPORT_CALIBRATION_NOTE) + (o.noteExtra ? ' ' + escReportHtml(o.noteExtra) : '') + '</div>')
+    + '</div>' + (o.hideFooter ? '' : '<footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على المرشح أو الموظف صاحب التقرير.</span></footer>')
     + '</div></body></html>';
 }
 const reportListHtml = (items, empty) => '<ul>' + (reportSafeArr(items).length ? reportSafeArr(items) : [empty]).map(x => '<li>' + escReportHtml(x) + '</li>').join('') + '</ul>';
 const reportScoreCard = (title, pct, sub, color0) => { const color = reportSafeColor(color0); return '<div class="score"><div class="score-t">' + escReportHtml(title) + '</div><div class="score-v" style="color:' + color + (typeof pct === 'string' ? ';font-size:20px;line-height:1.6' : '') + '">' + (typeof pct === 'string' ? escReportHtml(pct) : isFinitePct(pct) ? pctText(pct) : 'غير مقاس') + '</div>' + (typeof pct === 'string' ? '' : '<div class="track"><div class="fill" style="width:' + barWidth(pct) + '%;background:' + color + '"></div></div>') + '<div class="score-s">' + escReportHtml(sub) + '</div></div>' };
-function employeeReportHtml(result, rep) {
+function employeeReportHtml(result, rep, opts) {
   result = reportSafeObj(result); rep = reportSafeObj(rep);
+  // v107-fix: PDF revalidates the record itself — a stale rep can never
+  // resurrect parts/scores for an exited/unmeasured/corrupt/thin record,
+  // and every v2 value is bounded/recomputed before printing.
+  const intOk = (v, cap) => typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= cap;
+  const pctOk = (v) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 100;
+  const thin = !intOk(result.resolvedCount, 200) || !intOk(result.minResolved, 80) || result.minResolved < 9 || result.resolvedCount < result.minResolved;
+  const invalid = !!result.exited || !pctOk(result.overall) || thin || result.measurementCorrupt === true
+    || result.measurementComplete === false || result.measured === false || result.decision === 'insufficient'
+    || (typeof hgRecordCorrupt === 'function' && hgRecordCorrupt(result))
+    || (typeof hgRecordIncomplete === 'function' && hgRecordIncomplete(result));
+  let insufficientMsg = result.exited
+    ? 'أدلة غير كافية — المحاولة انتهت بالخروج قبل الانتهاء، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذه المحاولة.'
+    : 'أدلة غير كافية — القياس غير مكتمل أو غير صالح، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذا القياس.';
+  const capStr = (v, n) => typeof v === 'string' ? v.slice(0, n || 300) : '';
+  // v107-fix2: PDF proves its gates from the RECORD itself, never from
+  // rep. v2 is rebuilt from result (departments declared by the company
+  // profile when the caller passes them, else the names/axisKeys rep
+  // declared — each re-verified against the record's axes/counters/
+  // coverage). A stale strong rep over a weak valid-shaped record prints
+  // the record's own core and recommendation, never the rep's "now"/22/30.
+  // v107-fix3 (same contract as buildEmployeeReport): an explicit
+  // departments key — [] above all — is authoritative with NO fallback to
+  // rep's departments or result.companyDepartments; only an absent key
+  // falls back to the departments rep declared (re-verified on the record).
+  const departmentsDeclaredPdf = !!(opts && typeof opts === 'object'
+    && Object.prototype.hasOwnProperty.call(opts, 'departments'));
+  // v107-fix5 (1/2): an explicit company list (opts, or the record's own
+  // companyDepartments when present at all) is reconciled always — a
+  // matrix with no single valid department means NO actual departments,
+  // and a plan department outside the list is never presented suitable.
+  const recordDepartmentsDeclaredPdf = Object.prototype.hasOwnProperty.call(result, 'companyDepartments')
+    && result.companyDepartments !== undefined;
+  const hasExplicitDeptListPdf = departmentsDeclaredPdf || recordDepartmentsDeclaredPdf;
+  const explicitDeptListPdf = departmentsDeclaredPdf ? opts.departments
+    : recordDepartmentsDeclaredPdf ? result.companyDepartments : null;
+  const normNamePdf = (v) => (typeof hgNormName === 'function'
+    ? hgNormName(v)
+    // v107-fix19 (4): the no-hg fallback folds the same equivalents
+    // (Persian ی/ک/ە, hamza dropped, ة/ى, diacritics/tatweel/invisibles,
+    // punctuation as separator) so note scrubbing agrees on both PDFs.
+    : String(v || '').normalize('NFKC')
+      .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u0640\u064B-\u065F\u0670\u0674\u06D6-\u06ED]/g, '')
+      .replace(/[إأآٱٵٲٳ]/g, 'ا').replace(/[ةۀھہە]/g, 'ه').replace(/[ىیے]/g, 'ي')
+      .replace(/[ؤٶٷ]/g, 'و').replace(/[ئٸ]/g, 'ي').replace(/ء/g, '').replace(/[کگڭ]/g, 'ك')
+      .replace(/[АаΑαɑ]/g, 'a').replace(/[ВΒ]/g, 'b').replace(/[СсϹϲ]/g, 'c')
+      .replace(/[ЕеΕε]/g, 'e').replace(/[НһΗ]/g, 'h').replace(/[ІіЇїΙι]/g, 'i')
+      .replace(/[Јј]/g, 'j').replace(/[КΚκ]/g, 'k').replace(/[МΜ]/g, 'm')
+      .replace(/[Νηŋ]/g, 'n').replace(/[ОоΟο]/g, 'o').replace(/[РрΡρ]/g, 'p')
+      .replace(/[Ѕѕ]/g, 's').replace(/[ТΤτ]/g, 't').replace(/[μυ]/g, 'u')
+      .replace(/ν/g, 'v').replace(/[ХхΧχ]/g, 'x').replace(/[УуΥ]/g, 'y')
+      .replace(/Ζ/g, 'z').replace(/ω/g, 'w')
+      .replace(/[ßẞ]/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+      .normalize('NFKD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g, '')
+      .replace(/[.,;:!?؟،؛:()\[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g, ' ')
+      .replace(/\s+/g, ' ').trim().toLowerCase());
+  const normKeyPdf = (v) => normNamePdf(v).replace(/ /g, '');
+  const deptEntryNamePdf = (d) => (typeof d === 'string' ? d.trim()
+    : d && typeof d.name === 'string' ? d.name.trim()
+    : d && typeof d.nameAr === 'string' ? d.nameAr.trim() : '');
+  const deptEntryValidPdf = (d) => { const n23 = deptEntryNamePdf(d); if (deptEntryValidPdfCache23.has(n23)) return deptEntryValidPdfCache23.get(n23); const r23 = deptEntryValidPdfInner23(d); if (deptEntryValidPdfCache23.size < 20000) deptEntryValidPdfCache23.set(n23, r23); return r23; }; // v107-fix23: pure validity memoized by name
+  const deptEntryValidPdfInner23 = (d) => {
+    const name = deptEntryNamePdf(d);
+    if (!name) return false;
+    // v107-fix7 (note): symbolic sequence filler ('aaa bbb ccc',
+    // 'abc def ghi') is not an actual department in print either.
+    const wordsPdf = normNamePdf(name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')).split(' ').filter(Boolean)
+      .flatMap((w) => w.split(/[0-9\u0660-\u0669\u06F0-\u06F9]+/).filter(Boolean)); // v107-fix10: camel-joined filler splits in print too; v107-fix12: digit tokens split out for the numeric rule below
+    const symbolicWordPdf = (w) => {
+      if (!/^[a-z\u0627-\u064A]+$/.test(w)) return false;
+      if (new Set(w).size === 1) return true;
+      return ['abcdefghijklmnopqrstuvwxyz', 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'].some((alpha) => {
+        const idx = [...w].map((ch) => alpha.indexOf(ch));
+        return idx.every((v) => v >= 0)
+          && (idx.every((v, i) => i === 0 || v === idx[i - 1] + 1) || idx.every((v, i) => i === 0 || v === idx[i - 1] - 1));
+      });
+    };
+    if (wordsPdf.length && wordsPdf.every(symbolicWordPdf)) return false;
+    // v107-fix8 (5) + v107-fix9 (3) + v107-fix10 (3) + v107-fix11 (3): placeholder/
+    // filler names are not actual departments — alone, with a generic
+    // department word, and in joined/camel/plural/definite forms
+    // ('LoremIpsum Department', 'DummyDepartment', 'قسموهمي',
+    // 'لوريمإيبسوم', 'Samples', 'Dummies', 'Examples Department',
+    // 'القسم الوهمي', 'أقسام وهمية', 'إدارات وهمية', 'قسم اللوريم',
+    // 'My Department'). DOCUMENTED DECISIONS (explicit, never a
+    // silent rejection): Fake/Mock/Random/ABC/XYZ/افتراضي/مثال/
+    // نموذجي alone or +generic REJECT (placeholder labels, like
+    // Dummy/Sample); Test/قسم تجريبي and New/Temp/Demo/جديد alone
+    // or +generic stay VALID (a testing/new/temporary/demo
+    // department can be a real company department; the explicit
+    // company list is the source); STRONG filler (Lorem/Ipsum/Foo/
+    // Dummy/Placeholder/Fake/Mock/keyboard-smash/وهمي/لوريم/
+    // إيبسوم/افتراضي) rejects even with a topical word (a
+    // dummy-data name), while WEAK filler (Sample/Example/Random/
+    // ABC/XYZ/مثال/نموذجي…) with a real topical word stays valid.
+    const STRONG_FILLER_PDF = new Set(['lorem', 'ipsum', 'foo', 'dummy', 'placeholder', 'fake', 'mock', 'asdf', 'qwer', 'qwerty', 'zxcv', 'asdfgh', 'hjkl', 'qwertyuiop', 'وهمي', 'وهميه', 'وهمية', 'لوريم', 'ايبسوم', 'إيبسوم', 'افتراضي', 'افتراضيه', 'افتراضية', 'zxcvbn', 'unknown', 'unnamed', 'null', 'undefined', 'tbd', 'na', 'no', 'none', 'enter', 'insert', 'وهم', 'اوهام', 'مجهول', 'مجهوله', 'qazwsx', 'qazwsxedc', 'wsxedc', 'qaz', 'wsx', 'ادخل', 'اكتب', 'ضع', 'unspecified', 'unassigned', 'undetermined', 'unregistered', 'undecided', 'nameless', 'unavailable', 'inapplicable', 'فارغ', 'فارغه', 'فارغة', 'untitled', 'blank', 'pending', 'unready', 'unprepared', 'tba', 'tbc']); // v107-fix17 (3): unprepared/not-prepared is strong missing-value filler // v107-fix13 (3) + v107-fix14 (2) + v107-fix15 (2/3): unspecified/unassigned/nameless/unavailable/فارغ/untitled/blank/pending are strong missing-value filler. DOCUMENTED DECISION (fix15): Pending/Awaiting Assignment/بانتظار التعيين/قيد الإنشاء/غير جاهز/بدون هوية REJECT — not yet assigned/created/ready/identified, unlike New/Test (existing new/testing unit, valid); operational فارغة/غير مكتملة describing handled objects (العبوات/الأوعية/الطلبات) stays valid
+    const WEAK_FILLER_PDF = new Set(['dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit', 'bar', 'baz', 'qux', 'quux', 'corge', 'grault', 'garply', 'waldo', 'fred', 'plugh', 'xyzzy', 'thud', 'sample', 'example', 'your', 'my', 'name', 'random', 'abc', 'xyz', 'مثال', 'امثله', 'أمثلة', 'نموذجي', 'نموذجيه', 'نموذجية', 'our', 'the', 'this', 'نموذج', 'نماذج', 'مثالي', 'نماذجيه', 'مثاليات', 'مثاليه', 'نماذجيات', 'title', 'عنوان', 'بدون', 'يوجد', 'توجد', 'لا', 'محدد', 'place', 'holder', 'اسم', 'not', 'to', 'be', 'specified', 'assigned', 'determined', 'registered', 'decided', 'named', 'known', 'defined', 'selected', 'chosen', 'without', 'missing', 'here', 'empty', 'incomplete', 'applicable', 'لم', 'يتم', 'سيتم', 'قيد', 'متاح', 'متاحه', 'متاحة', 'ينطبق', 'تنطبق', 'ناقص', 'ناقصه', 'مكتمل', 'مكتمله', 'عديم', 'عديمه', 'شيء', 'شي', 'awaiting', 'yet', 'assignment', 'naming', 'متوفر', 'متوفره', 'تسميه', 'تسميته', 'تسميتها', 'يسم', 'يسمي', 'تتم', 'بانتظار', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'prepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'un', 'in', 'في', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'under', 'being', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'اسمها', 'pre', 'process', 'of', 'undergoing', 'readied', 'awaited', 'come', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'سوف', 'لاحقا', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متهييه', 'متجهز', 'متجهزه', 'يتجهز', 'تتجهز', 'منتظرو', 'منتظري', 'يختر', 'تختر', 'مقترح', 'مقترحه', 'مخطط', 'مخططه', 'مستقبلي', 'مستقبليه', 'قايم', 'جار', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'سينشا', 'سينشي', 'سيسمي', 'له', 'لها', 'announced', 'will', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'shall', 'later', 'منشا', 'منشاه', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'معتمده', 'يفتتح', 'تفتتح', 'مفتتح', 'مفتتحه']); // v107-fix20 (1): undergoing/in-process-of/pre-/being + formation/naming/readied, awaited suffix, name/title to come, coming-soon/future/proposed/planned/forming/provisionally/interim/generic/default + department, and سيتم/سوف/سيسمى/سينشأ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/متجهز/متهيئ + منتظرو/منتظري + مقترح/مخطط له/مستقبلي are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء), topical formation/phase (التكوين المهني/مرحلة الإنتاج), planning/studies (قسم التخطيط/الدراسات) and Under Review stay valid // v107-fix19 (1): to-be/being/under/awaiting/in-progress/non-/ill- and في انتظار/منتظر/قيد/في طور/تحت/بصدد/في مرحلة + التسمية/الإنشاء/التكوين/التأسيس/التهيئة, ليس/ليست/لم + مهيأ/يتكون, التسمية/الاسم + معلق are filler (weak alone/+generic, strong in the phrases below); plain waiting (قسم الانتظار/انتظار العملاء) and topical formation/phase (التكوين المهني/مرحلة الإنتاج) stay valid // v107-fix18 (1): separated un-/in-formation/في انتظار forms are weak alone/+generic, strong in the phrases below // v107-fix17 (3): prepared/waiting/formation/created are weak alone/+generic (Prepared Foods/Waiting Room stay valid), strong in not-prepared/waiting-for-name/under-formation/to-be-created phrases below // v107-fix13 (3) + v107-fix14 (2): without/missing/here and يتم/سيتم/قيد/متاح/ناقص/عديم/شيء are weak alone/+generic, strong as a missing-value phrase below
+    const GENERIC_DEPT_PDF = new Set(['department', 'dept', 'division', 'section', 'unit', 'branch', 'office', 'center', 'centre', 'group', 'team', 'company', 'اداره', 'إدارة', 'قسم', 'شعبه', 'شعبة', 'وحده', 'وحدة', 'فرع', 'مكتب', 'مركز', 'مجموعه', 'مجموعة', 'شركه', 'شركة', 'لجنه', 'لجنة', 'قطاع', 'اقسام', 'أقسام', 'ادارات', 'إدارات', 'وحدات', 'فروع', 'مكاتب', 'مراكز', 'مجموعات', 'شركات', 'لجان', 'قطاعات', 'شعب']);
+    const VALID_DECISION_DEPT_PDF = new Set(['test', 'testing', 'pilot', 'new', 'temp', 'temporary', 'demo', 'تجريبي', 'تجريبيه', 'تجريبية', 'جديد', 'جديده', 'جديدة', 'مؤقت', 'موقت', 'مؤقته', 'موقته']);
+    const canonFillerWord_PDF = (w0) => {
+      let w = w0;
+      // v107-fix12 (3): compound attached prefixes strip by a
+      // recursive grammar — [وف]?س?[بلك]+ال / [وف]?س?ال /
+      // [وف]س[بلك] / [وف][بلك]{2} / وب/فب/لل — the same rule in
+      // hg, the builder and the PDF, never a list of surface
+      // forms (وسكال/فبكال/للكال… all strip). A single و/ف/ب/ل/ك/س
+      // never strips here, so وهمي/لوريم stay strong filler.
+      for (let k = 0; k < 6; k++) {
+        const pre12 = w.match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل)/);
+        if (pre12 && w.length - pre12[0].length >= 3) { w = w.slice(pre12[0].length); continue; }
+        break;
+      }
+      if (/^[a-z]+$/.test(w)) {
+        if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+        else if (w.length > 4 && /(ses|xes|zes|ches|shes)$/.test(w)) w = w.slice(0, -2);
+        else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') && w !== 'this') w = w.slice(0, -1); // v107-fix11: 'this' is weak filler, never stemmed to 'thi'
+      }
+      return w;
+    };
+    const fillerDict_PDF = (() => {
+      const dict = new Map();
+      [...STRONG_FILLER_PDF, ...WEAK_FILLER_PDF, ...GENERIC_DEPT_PDF, ...VALID_DECISION_DEPT_PDF, 'غير', 'بلا', 'اسم', 'مسمي', 'معروف', 'data', 'بدون', 'لا', 'يوجد', 'توجد', 'محدد', 'محدده', 'عنوان', 'ادخل', 'اكتب', 'ضع', 'place', 'holder', 'title', 'مسجل', 'معين', 'معرف', 'موجود', 'من', 'دون', 'لم', 'لن', 'يحدد', 'لاحقا', 'لاحق', 'سيحدد', 'تحدد', 'مذكور', 'مفقود', 'اي', 'not', 'specified', 'assigned', 'determined', 'to', 'be', 'yet', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set', 'registered', 'without', 'missing', 'here', 'nameless', 'unavailable', 'empty', 'incomplete', 'applicable', 'يتم', 'سيتم', 'قيد', 'تحديد', 'تعيين', 'تسجيل', 'متاح', 'ينطبق', 'تنطبق', 'فارغ', 'بيانات', 'ناقص', 'مكتمل', 'عديم', 'شيء', 'شي', 'حسابات', 'untitled', 'blank', 'pending', 'awaiting', 'yet', 'assignment', 'يسم', 'يسمي', 'تتم', 'تسميه', 'تسميته', 'تسميتها', 'بانتظار', 'متوفر', 'متوفره', 'هويه', 'جاهز', 'جاهزه', 'انشا', 'انشاء', 'بعد', 'عبوات', 'اوعيه', 'طلبات', 'unready', 'titled', 'under', 'being', 'created', 'creation', 'ready', 'identity', 'account', 'accounts', 'استمارات', 'جار', 'جاري', 'ينشا', 'تنشا', 'prepared', 'unprepared', 'waiting', 'formation', 'created', 'formed', 'established', 'for', 'accounting', 'ledger', 'finance', 'cheque', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'شيكات', 'ملفات', 'فواتير', 'بطاقات', 'مستندات', 'سندات', 'قوالب', 'مطالبات', 'مدفوعات', 'مستعد', 'مستعده', 'يجهز', 'تجهز', 'تاسيس', 'بصدد', 'تحت', 'يكتمل', 'تكتمل', 'انتظار', 'un', 'in', 'في', 'منتظر', 'منتظره', 'مهيا', 'مهياه', 'يهيا', 'تهيا', 'يستعد', 'تستعد', 'return', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'titled', 'named', 'ready', 'preparation', 'creation', 'establishment', 'progress', 'non', 'ill', 'being', 'منتظرون', 'منتظرات', 'منتظر', 'طور', 'مرحله', 'تكوين', 'تهييه', 'ليس', 'ليست', 'معلق', 'معلقه', 'اسمه', 'يتكون', 'يتهيا', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'undergoing', 'readied', 'awaited', 'coming', 'soon', 'future', 'proposed', 'planned', 'forming', 'newly', 'provisionally', 'interim', 'generic', 'default', 'determination', 'process', 'تشكل', 'تشكيل', 'استحداث', 'احداث', 'تهيو', 'متهيي', 'متجهز', 'منتظرو', 'منتظري', 'يختر', 'اختيار', 'مقترح', 'مخطط', 'مستقبلي', 'قايم', 'قيام', 'دراسه', 'سوف', 'سينشا', 'جاريه', 'تكوينه', 'انشاوه', 'تسميته', 'للتجربه', 'تجريبي', 'موقت', 'لاحقا', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'depreciation', 'income', 'قيود', 'ارصده', 'ضرايب', 'اقرارات', 'عقود', 'مسودات', 'تقارير', 'جرد', 'مطابقات', 'تحويلات', 'رواتب', 'شحنات', 'underway', 'suggested', 'tentative', 'provisional', 'upcoming', 'consideration', 'making', 'existent', 'existing', 'ينتظر', 'تنتظر', 'متشكل', 'يتشكل', 'نهايي', 'لقب', 'لقبه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'credit', 'debit', 'note', 'شهادات', 'اوامر', 'شراء', 'اشعارات', 'خصم', 'مصروفات', 'announced', 'will', 'tba', 'يعلن', 'سيعلن', 'تعلن', 'ستعلن', 'يوسس', 'توسس', 'موسس', 'موسسه', 'تحسم', 'يحسم', 'يبدا', 'تبدا', 'يقرر', 'تقرر', 'بدلات', 'مكافات', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات', 'shall', 'later', 'tbc', 'منشا', 'يتقرر', 'تتقرر', 'يعتمد', 'تعتمد', 'معتمد', 'يفتتح', 'تفتتح', 'مفتتح'] // v107-fix21 (1/2): joined underway/suggested/tentative/provisional/upcoming/consideration/ينتظرالتسمية and Pending/Blank requests/certificates/payroll/credit-notes/أوامرالشراء forms segment too // v107-fix20 (1/2): joined undergoing-formation/قيدالتشكيل/سيتمإنشاؤه and Pending/Blank operational-object forms segment too // v107-fix19 (1/2): joined to-be-titled/being-named/under-preparation/قيدالتكوين/التسميةالمعلقة and Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases/التسويات segment too // v107-fix18 (1/3): joined un-prepared/in-formation/غير مهيأ/منتظر التسمية and Returns/القسائم/المرتجعات segment too // v107-fix17 (3/4): joined not-prepared/waiting-for-name/under-formation and Blank/Pending+operational forms segment too // v107-fix13 (3) + v107-fix14 (2): joined missing-value phrases segment too (غيرمسجل/لميتمالتحديد/قيدالتحديد/بدونبيانات/withoutname/departmentnamehere)
+        .filter((piece) => !['pre', 'of', 'come'].includes(piece)).forEach((piece) => { dict.set(piece, piece); /* v107-fix20 (1/2): pre/of/come weak phrase words, never segmentation pieces (prepayment/income stay topical) */ if (/^[\u0627-\u064A]+$/.test(piece)) dict.set('ال' + piece, piece); });
+      return [...dict.entries()].sort((a, b) => b[0].length - a[0].length);
+    })();
+    const expandFillerWords_PDF = (list) => {
+      const out = [];
+      list.forEach((w0) => {
+        const w = canonFillerWord_PDF(w0);
+        const memo = new Map();
+        const segment = (pos) => {
+          if (pos === w.length) return [];
+          if (memo.has(pos)) return memo.get(pos);
+          let found = null;
+          for (const [form, piece] of fillerDict_PDF) {
+            if (pos === 0 && form.length >= w.length) continue;
+            if (w.startsWith(form, pos)) {
+              const rest = segment(pos + form.length);
+              if (rest) { found = [piece].concat(rest); break; }
+            }
+          }
+          memo.set(pos, found);
+          return found;
+        };
+        const seg = w.length >= 4 ? segment(0) : null;
+        if (seg && seg.length >= 2) out.push(...seg.map(canonFillerWord_PDF));
+        else out.push(w);
+      });
+      return out;
+    };
+    const fillerRejects_PDF = (list) => {
+      const exRaw15 = expandFillerWords_PDF(list);
+      // v107-fix15 (3): فارغة/غير مكتملة (empty/incomplete) describing
+      // handled operational objects (العبوات/الأوعية/الطلبات/containers/
+      // orders) is a real department, not missing-value filler.
+      const operationalNouns15 = ['عبوات', 'اوعيه', 'طلبات', 'حاويات', 'زجاجات', 'علب', 'صناديق', 'نماذج', 'استمارات', 'شيكات', 'شيك', 'ملفات', 'ملف', 'فواتير', 'فاتوره', 'بطاقات', 'بطاقه', 'مستندات', 'مستند', 'سندات', 'سند', 'قوالب', 'قالب', 'مطالبات', 'مطالبه', 'مدفوعات', 'دفعات', 'ايصالات', 'ايصال', 'كشوف', 'كشف', 'سجلات', 'سجل', 'خطابات', 'تذاكر', 'تصاريح', 'container', 'bottle', 'order', 'package', 'form', 'box', 'cheque', 'check', 'invoice', 'payment', 'template', 'claim', 'card', 'file', 'document', 'voucher', 'receipt', 'bill', 'statement', 'record', 'application', 'letter', 'envelope', 'label', 'ticket', 'permit', 'return', 'coupon', 'قسايم', 'قسائم', 'مرتجعات', 'مرتجع', 'قسيمه', 'قسيمة', 'refund', 'settlement', 'approval', 'clearance', 'authorization', 'authorisation', 'case', 'cas', 'reimbursement', 'disbursement', 'تسويات', 'تسويه', 'اعتمادات', 'اعتماد', 'حالات', 'حاله', 'استردادات', 'مستردات', 'موافقات', 'موافقه', 'reconciliation', 'journal', 'entry', 'balance', 'transfer', 'deposit', 'withdrawal', 'loan', 'advance', 'deduction', 'allowance', 'bonus', 'salary', 'wage', 'tax', 'filing', 'registration', 'license', 'licence', 'licens', 'contract', 'agreement', 'quotation', 'bid', 'tender', 'shipment', 'delivery', 'draft', 'budget', 'forecast', 'report', 'audit', 'inspection', 'review', 'collection', 'receivable', 'payable', 'stock', 'count', 'sheet', 'asset', 'liability', 'provision', 'accrual', 'prepayment', 'amortization', 'amortisation', 'depreciation', 'income', 'قيود', 'ارصده', 'رصيد', 'ضرايب', 'ضريبه', 'اقرارات', 'اقرار', 'عقود', 'عقد', 'مسودات', 'مسوده', 'تقارير', 'تقرير', 'جرد', 'مطابقات', 'مطابقه', 'تحويلات', 'تحويل', 'رواتب', 'راتب', 'شحنات', 'شحنه', 'request', 'certificate', 'payroll', 'timesheet', 'leave', 'expense', 'expens', 'credit', 'debit', 'note', 'شهادات', 'شهاده', 'اوامر', 'امر', 'شراء', 'اشعارات', 'اشعار', 'خصم', 'اجازات', 'اجازه', 'مصروفات', 'مصروف', 'حضور', 'انصراف', 'بدلات', 'بدل', 'مكافات', 'مكافاه', 'incentive', 'commission', 'compensation', 'penalty', 'guarantee', 'حوافز', 'عمولات', 'اجور', 'خصومات', 'قروض', 'عروض', 'ضمانات', 'خطابات']; // v107-fix23 (2): Pending/Blank incentives/commissions/compensations/penalties/letters of credit/guarantees and قسم الحوافز/العمولات/الأجور/الخصومات/القروض/العروض/الضمانات/خطابات الاعتماد فارغة/غير مكتملة/معلقة operational by the same rule // v107-fix21 (2): Pending/Blank requests/certificates/payroll/timesheets/leave requests/expenses/credit notes/debit notes and قسم أوامر الشراء/إشعارات الخصم/الشهادات فارغة/معلقة operational by the same rule // v107-fix20 (2): Pending/Blank/Incomplete/Empty (معلقة/فارغة/غير مكتملة) describing handled accounting/operational objects (reconciliations/journals/entries/balances/transfers/deposits/loans/taxes/contracts/shipments/drafts/budgets/reports/audits/collections/receivables/payables/stock counts/assets/provisions/accruals… and القيود/الأرصدة/الضرائب/الإقرارات/العقود/المسودات/التقارير/الجرد/المطابقات/التحويلات/الرواتب/الشحنات) is a real department by the same rule; naming/creation filler stays rejected // v107-fix19 (2): Pending/Blank refunds/settlements/approvals/clearances/authorizations/cases and قسم التسويات غير المكتملة/المعلقة operational by the same rule; Pending Name/التسمية معلقة stay filler // v107-fix18 (3): Blank/Pending Returns + قسم القسائم/المرتجعات الفارغة operational by the same rule // v107-fix17 (4): Blank/Pending+handled operational objects (cheques/invoices/payments/templates/claims/cards/files/الشيكات/الملفات…) stay valid by the same rule // v107-fix16 (5): Blank Forms/قسم الاستمارات الفارغة/Pending Orders operational
+      const operational15 = exRaw15.some((w) => operationalNouns15.includes(w.replace(/^ال/, '')))
+        && exRaw15.some((w) => /^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, '')));
+      const ex = operational15 ? exRaw15.filter((w) => !/^(فارغ|فارغه|فارغات|مكتمل|مكتمله|مكتملات|معلق|معلقه|معلقات|empty|incomplete|blank|pending)$/.test(w.replace(/^ال/, ''))) : exRaw15;
+      if (!ex.length) return false;
+      if (ex.some((w) => STRONG_FILLER_PDF.has(w))) return true;
+      // v107-fix11 (3): strong filler joined inside a topical word
+      // ('قسموهميللحسابات'/'قسموهميالحسابات') rejects too; short latin
+      // pieces (na/no/tbd) and enter/insert (inside 'center') never
+      // substring-match. Missing-value placeholders (unknown/null/
+      // tbd/وهم/أوهام/مجهول) are STRONG; نموذج/نماذج/مثالي and
+      // our/the/this are WEAK (alone/+generic reject, topical valid);
+      // TestData/SampleData dataset names and غير مسمى/بلا اسم/
+      // غير معروف phrases reject; symbolic filler +generic
+      // ('aaa Department'/'abcdef Department') rejects.
+      if (ex.some((w) => [...STRONG_FILLER_PDF].some((piece) => w.length > piece.length && w.includes(piece)
+        && (/^[\u0627-\u064A]+$/.test(piece) ? piece.length >= 3 : piece.length >= 4 && piece !== 'enter' && piece !== 'insert')))) return true;
+      if (ex.some((w, i) => (w === 'test' || w === 'sample' || w === 'dummy') && ex[i + 1] === 'data')) return true;
+      if (ex.some((w, i) => (w === 'غير' && (ex[i + 1] === 'مسمي' || ex[i + 1] === 'معروف')) || (w === 'بلا' && ex[i + 1] === 'اسم'))) return true;
+      // v107-fix12 (3): missing-value/instruction phrases are STRONG
+      // filler (reject even topical): بدون اسم, غير محدد (all
+      // forms), لا يوجد/لا توجد, PlaceHolder joined/spaced;
+      // أدخل/اكتب/ضع are strong instruction words and
+      // نماذجية/مثاليات/title/عنوان weak (alone/+generic reject,
+      // topical valid) — same decisions in hg/builder/PDF.
+      if (ex.some((w, i) => (w === 'بدون' && ex[i + 1] === 'اسم') || (w === 'اسم' && ex[i + 1] === 'بدون')
+        || (w === 'غير' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('محدد'))
+        || (w === 'لا' && (ex[i + 1] === 'يوجد' || ex[i + 1] === 'توجد'))
+        || (w === 'place' && ex[i + 1] === 'holder'))) return true;
+        // v107-fix13 (3): unspecified/unnamed phrases are STRONG filler
+        // in every adjacent form — Arabic negation/missing
+        // constructions (بلا/بدون/من غير/غير + اسم/مسمى/عنوان/مسجل/
+        // معين/معرف/موجود/معروف/محدد, لم يحدد, يحدد لاحقاً, اسم غير
+        // موجود) and Latin unspecified/unassigned/not specified/to
+        // be determined (joined, spaced, +Department) reject even
+        // topical, in hg/builder/PDF. Real names with غير/اسم/عنوان
+        // + a topical word (قسم غير الربحي/إدارة الاسم التجاري/قسم
+        // العنوان الوطني) and New/Test decisions stay valid.
+        const missing13 = (w) => typeof w === 'string'
+          && ['اسم', 'مسمي', 'عنوان', 'مسجل', 'معين', 'معرف', 'موجود', 'معروف', 'محدد', 'مذكور', 'مفقود', 'متاح', 'مكتمل', 'بيانات'].some((mm) => w.startsWith(mm)); // v107-fix14 (2): غير متاح/غير مكتمل/بدون بيانات too
+        if (ex.some((w, i) => (((w === 'غير' || w === 'بلا' || w === 'بدون' || w === 'دون' || w === 'لا') && missing13(ex[i + 1])) || ((w === 'غير' || w === 'بلا' || w === 'بدون') && ex[i + 1] === 'اي' && missing13(ex[i + 2])) || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('مفقود')))
+          || (w === 'من' && (ex[i + 1] === 'غير' || ex[i + 1] === 'دون') && missing13(ex[i + 2]))
+          || ((w === 'اسم' || w === 'عنوان') && ex[i + 1] === 'غير' && missing13(ex[i + 2]))
+          || ((w === 'لم' || w === 'لن') && typeof ex[i + 1] === 'string' && /^(يحدد|تحدد|يسجل|يعين|يعرف|يذكر)/.test(ex[i + 1]))
+          || (/^(يحدد|سيحدد|تحدد|ستحدد)/.test(w) && typeof ex[i + 1] === 'string' && (ex[i + 1].startsWith('لاحق') || ex[i + 1] === 'فيما'))
+          || (w === 'not' && ['specified', 'assigned', 'determined', 'registered', 'named', 'known', 'defined', 'decided', 'selected', 'chosen', 'set'].includes(ex[i + 1]))
+          || (w === 'to' && ex[i + 1] === 'be' && ['determined', 'assigned', 'specified', 'named', 'decided', 'confirmed', 'registered'].includes(ex[i + 2]))
+          || (w === 'yet' && ex[i + 1] === 'to' && ex[i + 2] === 'be'))) return true;
+          // v107-fix14 (2): adjacent unspecified/nameless phrases are
+          // STRONG filler in hg/builder/PDF — without/missing + name,
+          // لم يتم/سيتم/قيد + التحديد (والتعيين/التسجيل), لا ينطبق/لا
+          // شيء, اسم/عنوان ناقص, عديم الاسم, and joined forms
+          // (غيرمحددللحسابات/غيرمعينللحسابات/لاشيء) reject even
+          // topical; New/Test and real names (قسم البيانات/قسم تحديد
+          // الأسعار) stay valid.
+          if (ex.some((w, i) => ((w === 'without' || w === 'missing') && ['name', 'title', 'department', 'dept'].includes(ex[i + 1]))
+            || (w === 'name' && ex[i + 1] === 'missing')
+            || (((w === 'لم' && ex[i + 1] === 'يتم') || w === 'سيتم' || w === 'قيد')
+              && typeof ex[i + 1 + (w === 'لم' ? 1 : 0)] === 'string'
+              && /^(تحديد|تعيين|تسجيل|اختيار|اعتماد)/.test(ex[i + 1 + (w === 'لم' ? 1 : 0)].replace(/^ال/, '')))
+            || (w === 'لا' && (ex[i + 1] === 'ينطبق' || ex[i + 1] === 'تنطبق' || ex[i + 1] === 'شيء' || ex[i + 1] === 'شي'))
+            || ((w === 'اسم' || w === 'عنوان') && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('ناقص'))
+            || ((w === 'عديم' || w === 'عديمه' || w === 'عديمة') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'مسمي' || ex[i + 1] === 'عنوان')))) return true;
+          // v107-fix15 (2/3): untitled/blank/awaiting-name and the
+          // documented Pending/Awaiting-Assignment/بانتظار التعيين/
+          // قيد الإنشاء/غير جاهز/بدون هوية decisions are STRONG
+          // missing-value phrases in hg/builder/PDF alike.
+          if (ex.some((w, i) => (w === 'not' && ex[i + 1] === 'yet')
+            || (w === 'awaiting' && ['name', 'title', 'assignment', 'department', 'dept', 'naming', 'designation'].includes(ex[i + 1]))
+            || (w === 'لم' && (ex[i + 1] === 'يسم' || ex[i + 1] === 'يسمي' || ex[i + 1] === 'تتم'))
+            || (w === 'تتم' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+            || ((w === 'بدون' || w === 'بلا') && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('تسمي') || ex[i + 1].replace(/^ال/, '') === 'هويه'))
+            || (w === 'بانتظار' && typeof ex[i + 1] === 'string' && /^(تسميه|تعيين|تحديد|تسجيل)/.test(ex[i + 1].replace(/^ال/, '')))
+            || (w === 'غير' && typeof ex[i + 1] === 'string' && (ex[i + 1].replace(/^ال/, '').startsWith('متوفر') || ex[i + 1].replace(/^ال/, '').startsWith('جاهز')))
+            || (w === 'قيد' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا')))) return true;
+          // v107-fix16 (4/5): Un-titled/Un titled/جارٍ التسمية/Under
+        // Creation/Being Created/Not Ready/Unready/Without Identity/
+        // قسم لم ينشأ بعد/Empty|Incomplete Accounts/Awaiting a Name
+        // are missing-value filler in hg/builder/PDF alike, while
+        // Blank Forms/Pending Orders/قسم الهوية stay operational.
+        if (ex.some((w, i) => (w === 'un' && (ex[i + 1] === 'titled' || ex[i + 1] === 'title'))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد') && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('تسمي'))
+          || (w === 'under' && ['creation', 'construction'].includes(ex[i + 1]))
+          || (w === 'being' && ['created', 'built', 'formed'].includes(ex[i + 1]))
+          || (w === 'not' && ex[i + 1] === 'ready')
+          || (w === 'without' && (ex[i + 1] === 'identity' || (['a', 'an', 'the'].includes(ex[i + 1]) && ex[i + 2] === 'identity')))
+          || (w === 'تحت' && typeof ex[i + 1] === 'string' && ex[i + 1].replace(/^ال/, '').startsWith('انشا'))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(ينشا|تنشا|ينشئ|تنشئ)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'empty' || w === 'incomplete') && ex[i + 1] === 'account')
+          || (w === 'awaiting' && (['name', 'title'].includes(ex[i + 1])
+            || (['a', 'an', 'the'].includes(ex[i + 1]) && ['name', 'title'].includes(ex[i + 2])))))) return true;
+        // v107-fix17 (3): not-prepared/unprepared, empty/incomplete
+        // describing the department or an abstract accounting
+        // subject (Empty Accounting/Ledger/Finance — operational
+        // handled objects were filtered above and stay valid),
+        // waiting-for-name, under-formation, to-be-created, and
+        // the Arabic creation/readiness/naming grammar (جارٍ إنشاء
+        // القسم/تحت التأسيس/بصدد التسمية/غير مستعد/لم يجهز بعد/قسم
+        // لم يكتمل إنشاؤه/لم يتم إنشاؤه بعد) are missing-value
+        // filler in hg/builder/PDF alike.
+        if (ex.some((w, i) => (w === 'not' && (ex[i + 1] === 'prepared' || ex[i + 1] === 'ready'))
+          || w === 'unprepared' || w === 'notprepared'
+          || ((w === 'empty' || w === 'incomplete') && !operational15)
+          || ((w === 'waiting' || w === 'awaiting') && (() => { let j = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j])) j++; return ['name', 'title', 'assignment', 'designation', 'naming', 'titling', 'creation', 'formation', 'establishment', 'preparation'].includes(ex[j]); })()) // v107-fix19 (1): awaiting/waiting-for creation/formation/establishment too
+          || (w === 'under' && ['formation', 'creation', 'construction', 'establishment', 'preparation', 'naming', 'titling'].includes(ex[i + 1]))
+          || (w === 'to' && ex[i + 1] === 'be' && ['created', 'formed', 'established', 'named', 'titled', 'prepared', 'ready', 'assigned', 'determined', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2]))
+          || (w === 'being' && ['created', 'built', 'formed', 'established', 'titled', 'named', 'prepared', 'ready', 'assigned', 'specified', 'determined', 'registered'].includes(ex[i + 1]))
+          || ((w === 'جار' || w === 'جاري' || w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اسم|تعيين|تحديد|تسجيل|اكتمال|تجهيز|اعداد)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): قيد/تحت/بصدد/جارٍ/في طور/في مرحلة + التكوين/الإنشاء/التأسيس/التسمية/التهيئة strong even topical (قيد التكوين للحسابات)
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(مهي|مستعد|جاهز|متوفر|مكتمل|منجز|مجهز)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): ليس/ليست مهيأ/مهيأة/جاهزة too
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يتهي|تتهي|يتكون|تتكون|يهي|تهي|يستعد|تستعد|يجهز|تجهز|يكتمل|تكتمل|ينشا|تنشا|يؤسس|تؤسس|يسم|يسمي)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): لم يتهيأ/لم يتكون بعد too
+          || (w === 'لم' && ex[i + 1] === 'يتم' && typeof ex[i + 2] === 'string' && /^(انشا|تاسيس|تسمي|تكوين|تهيي|اكتمال|تجهيز|اعداد|تعيين|تحديد|تسجيل|اختيار|اعتماد)/.test(ex[i + 2].replace(/^ال/, ''))) // v107-fix19 (1): لم يتم تكوينه بعد too
+          // v107-fix18 (1): separated un- prefix (Un-Prepared/Un
+          // Prepared/Un_Prepared), in-formation (In Formation/
+          // In-Formation), and the Arabic waiting-for-naming
+          // grammar (في انتظار/منتظر/انتظار + التسمية/الاسم/التعيين…)
+          // are missing-value filler in hg/builder/PDF alike;
+          // قسم الانتظار alone stays a real waiting department.
+          || (w === 'un' && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'decided', 'known', 'available', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'in' && ['formation', 'creation', 'construction', 'establishment'].includes(ex[i + 1]))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 1].replace(/^ال/, ''))) // v107-fix19 (1): منتظرون/منتظرات التسمية, منتظر الإنشاء too
+          || (w === 'في' && (ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار' || ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله') && typeof ex[i + 2] === 'string' && /^(تسمي|اسم|انشا|تكوين|تاسيس|تهيي|تعيين|تحديد|تسجيل|عنوان)/.test(ex[i + 2].replace(/^ال/, '')))
+          // v107-fix19 (1): non-/ill-/under-prepared, formation/naming
+          // in progress, and التسمية/الاسم/اسمه + معلق/معلقة (incl.
+          // اسم القسم معلق) are missing-value filler in hg/builder/PDF
+          // alike; Pending/Blank + handled objects were filtered above
+          // as operational and stay valid.
+          || ((w === 'non' || w === 'ill') && ['prepared', 'ready', 'titled', 'named', 'assigned', 'specified', 'determined', 'registered', 'complete', 'finished'].includes(ex[i + 1]))
+          || (w === 'under' && ['prepared', 'ready'].includes(ex[i + 1]))
+          || (['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(w) && ex[i + 1] === 'in' && ex[i + 2] === 'progress')
+          || ((w === 'تسميه' || w === 'اسم' || w === 'اسمه' || w === 'اسمها') && typeof ex[i + 1] === 'string' && (/^معلق/.test(ex[i + 1].replace(/^ال/, '')) || (['قسم', 'اداره', 'شعبه', 'وحده', 'فرع', 'مكتب', 'مركز'].includes(ex[i + 1].replace(/^ال/, '')) && typeof ex[i + 2] === 'string' && /^معلق/.test(ex[i + 2].replace(/^ال/, '')))))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(تسمي|اسم)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix20 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — undergoing/pre-/
+        // in-the-process-of + formation/naming, awaited suffix, name/
+        // title to come, future/proposed/planned/forming/generic/
+        // default/interim/provisionally + department, coming soon,
+        // awaiting determination/creation, being readied, and the
+        // Arabic grammar (سيتم/سوف + إنشاء/تسمية, سيسمى/سينشأ, يسمى
+        // لاحقاً, قيد/طور/تحت/جارٍ + تشكل/تشكيل/استحداث/إحداث/تهيؤ/
+        // قيام/دراسة, في انتظار + اختيار/naming, منتظرو/منتظري +
+        // اختيار, التكوين/الإنشاء/التسمية/تكوينه/إنشاؤه/تسميته +
+        // جارٍ/جارية, غير/ليس + متهيئ/متجهز/قائم, لم + يستحدث/يتجهز/
+        // يقم/يختر, معلق إنشاؤه, مؤقت/تجريبي الاسم واسم مؤقت, مثالي
+        // للتجربة) reject even with a topical word. Plain waiting,
+        // topical formation/planning/studies stay valid.
+        if (ex.some((w, i) => ((w === 'undergoing' || w === 'pre') && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling', 'readied'].includes(ex[i + 1]))
+          || (w === 'process' && ex[i + 1] === 'of' && ['formation', 'naming', 'creation', 'establishment', 'preparation', 'titling'].includes(ex[i + 2]))
+          || (['formation', 'naming', 'creation', 'establishment', 'titling', 'determination'].includes(w) && ex[i + 1] === 'awaited')
+          || ((w === 'name' || w === 'title') && ex[i + 1] === 'to' && ex[i + 2] === 'come')
+          || ((w === 'future' || w === 'proposed' || w === 'planned' || w === 'forming' || w === 'generic' || w === 'default' || w === 'interim' || w === 'provisionally') && ['department', 'dept', 'division', 'section', 'unit', 'name', 'named'].includes(ex[i + 1]))
+          || (w === 'coming' && ex[i + 1] === 'soon')
+          || (w === 'awaiting' && ['determination', 'creation', 'formation', 'establishment', 'preparation', 'titling', 'readiness'].includes(ex[i + 1]))
+          || (w === 'being' && ex[i + 1] === 'readied')
+          || ((w === 'سيتم' || w === 'سوف') && typeof ex[i + 1] === 'string' && /^(انشا|تسمي|يتم|احداث|استحداث|تكوين|تاسيس|اختيار|تحديد|تعيين|يسمي|ينشا)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'سوف' && typeof ex[i + 2] === 'string' && /^(تسمي|انشا)/.test(ex[i + 2].replace(/^ال/, '')))
+          || /^(سيسمي|سينشا|سينشي|سيقام|سيحدث|سيستحدث)/.test(w)
+          || (w === 'يسمي' && typeof ex[i + 1] === 'string' && ex[i + 1].startsWith('لاحق'))
+          || ((w === 'قيد' || w === 'تحت' || w === 'بصدد' || w === 'جار' || w === 'جاري' || w === 'طور' || w === 'مرحله') && typeof ex[i + 1] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'في' && (ex[i + 1] === 'طور' || ex[i + 1] === 'مرحله' || ex[i + 1] === 'انتظار' || ex[i + 1] === 'بانتظار') && typeof ex[i + 2] === 'string' && /^(تشكل|تشكيل|استحداث|احداث|تهيو|قيام|دراسه|اختيار|naming|name|title)/.test(ex[i + 2].replace(/^ال/, '')))
+          || ((w === 'انتظار' || w === 'منتظر' || w === 'منتظره' || w === 'منتظرون' || w === 'منتظرين' || w === 'منتظرات' || w === 'منتظرو' || w === 'منتظري' || w === 'بانتظار') && typeof ex[i + 1] === 'string' && /^(اختيار|naming|name|title)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (/^(تكوين|انشا|تسميه|تشكيل|تاسيس)/.test(w.replace(/^ال/, '')) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || (/^(تكوينه|انشاوه|تسميته|تشكيله|تاسيسه|تكوينها|انشاوها|تسميتها)/.test(w) && (ex[i + 1] === 'جار' || ex[i + 1] === 'جاري' || ex[i + 1] === 'جاريه'))
+          || ((w === 'غير' || w === 'ليس' || w === 'ليست') && typeof ex[i + 1] === 'string' && /^(متهي|متجهز|قايم)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (w === 'لم' && typeof ex[i + 1] === 'string' && /^(يستحدث|تستحدث|يتجهز|تتجهز|يقم|تقم|يختر|تختر)/.test(ex[i + 1].replace(/^ال/, '')))
+          || ((w === 'معلق' || w === 'معلقه') && typeof ex[i + 1] === 'string' && /^(انشا|تكوين|تاسيس|احداث|استحداث)/.test(ex[i + 1].replace(/^ال/, '')))
+          || (((w === 'موقت' || w === 'تجريبي' || w === 'تجريبيه') && (ex[i + 1] === 'اسم' || ex[i + 1] === 'الاسم')) || (w === 'اسم' && (ex[i + 1] === 'موقت' || ex[i + 1] === 'تجريبي' || ex[i + 1] === 'تجريبيه')))
+          || (w === 'مثالي' && typeof ex[i + 1] === 'string' && /^(للتجربه|تجربه|للتجريب)/.test(ex[i + 1].replace(/^ال/, ''))))) return true;
+        // v107-fix21 (1): not-yet-existing / temporary-naming phrases are
+        // STRONG filler in hg/builder/PDF alike — underway/preformation/
+        // non-existent/suggested/tentative/temporary/provisional/
+        // upcoming/under-consideration/in-the-making + department/name/
+        // title, awaiting a department name, and the Arabic grammar
+        // (قيد الانتظار للتسمية, لم يتشكل/غير متشكل/لم يتم تشكيله/سيتم
+        // تشكيله, سيختار لاحقاً, غير نهائي(ة), تسمية/تسميته مؤقتة, ينتظر
+        // التسمية/الإنشاء, قيام القسم معلق, لقبه مؤقت, مستقبلي strong
+        // even topical, في انتظار + Formation/Creation/Naming and any
+        // English creation/naming noun) reject even with a topical
+        // word. Non-profit, a temporary department, دراسات المستقبل,
+        // الاسم النهائي and ينتظر العملاء stay valid.
+        if (ex.some((w, i) => {
+          const nx21 = ex[i + 1]; const pv21 = ex[i - 1];
+          const generic21 = ['department', 'dept', 'division', 'section', 'unit', 'name', 'title', 'named', 'titled'].includes(nx21)
+            || ['department', 'dept', 'division', 'section', 'unit', 'name', 'title'].includes(pv21);
+          const creation21 = ['formation', 'naming', 'creation', 'establishment', 'titling', 'designation', 'assignment', 'preparation'];
+          if (w === 'underway' && (generic21 || creation21.includes(nx21) || creation21.includes(pv21))) return true;
+          if (/^pre(formation|naming|creation|establishment|titling)$/.test(w)) return true;
+          if (w === 'nonexistent' || w === 'nonexisting' || (w === 'non' && (nx21 === 'existent' || nx21 === 'existing'))) return true;
+          if (['suggested', 'tentative', 'provisional', 'upcoming'].includes(w) && generic21) return true;
+          if (w === 'temporary' && ['name', 'title', 'named', 'titled'].includes(nx21)) return true;
+          if (w === 'consideration' && (pv21 === 'under' || generic21)) return true;
+          if (w === 'making' && (pv21 === 'the' || pv21 === 'in')) return true;
+          if ((w === 'awaiting' || w === 'waiting') && (() => { let j21 = i + 1; while (['for', 'a', 'an', 'the'].includes(ex[j21])) j21++; return (['department', 'dept', 'division', 'section', 'unit'].includes(ex[j21]) && ['name', 'title'].includes(ex[j21 + 1])) || creation21.includes(ex[j21]); })()) return true;
+          const bare21 = w.replace(/^ال/, '');
+          const bareNx21 = typeof nx21 === 'string' ? nx21.replace(/^ال/, '') : '';
+          if (/^مستقبل(ي|يه|يا)$/.test(bare21)) return true;
+          if ((w === 'غير' || w === 'ليس' || w === 'ليست') && /^(متشكل|نهايي)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتشكل|تتشكل)/.test(bareNx21)) return true;
+          if ((w === 'لم' && nx21 === 'يتم' && typeof ex[i + 2] === 'string' && /^(تشكيل|تشكل)/.test(ex[i + 2].replace(/^ال/, '')))
+            || ((w === 'سيتم' || w === 'سوف') && /^(تشكيل|تشكل|قيام)/.test(bareNx21))) return true;
+          if (/^س[يت]ختار/.test(w) || (w === 'يختار' && typeof nx21 === 'string' && nx21.startsWith('لاحق'))) return true;
+          if (/^(تسمي|لقب)/.test(bare21) && /^موقت/.test(bareNx21)) return true;
+          if (/^موقت/.test(bare21) && /^(تسمي|لقب)/.test(bareNx21)) return true;
+          if (/^[يت]نتظر/.test(w) && /^(تسمي|انشا|اسم|تكوين|تاسيس|اختيار|تعيين|تحديد)/.test(bareNx21)) return true;
+          if (bare21 === 'قيام' && [ex[i + 1], ex[i + 2]].some((x21) => typeof x21 === 'string' && /^معلق/.test(x21.replace(/^ال/, '')))) return true;
+          if (/^معلق/.test(bare21) && bareNx21 === 'قيام') return true;
+          if ((w === 'قيد' || w === 'في') && (nx21 === 'انتظار' || nx21 === 'بانتظار')
+            && ex.some((x21) => /^(تسمي|اسم|انشا|تكوين|تاسيس)/.test(String(x21).replace(/^ال/, '')))) return true;
+          if (['انتظار', 'بانتظار', 'منتظر', 'منتظره', 'منتظرون', 'منتظرين', 'منتظرات', 'منتظرو', 'منتظري'].includes(w) && creation21.concat(['name', 'title']).includes(nx21)) return true;
+          if (w === 'في' && (nx21 === 'انتظار' || nx21 === 'بانتظار') && creation21.includes(ex[i + 2])) return true;
+          // v107-fix22 (1): to-be-announced / TBA / will-be-formed-
+          // named-created and يعلن/سيعلن لاحقاً, لم يؤسس/غير مؤسس(ة),
+          // لم تحسم/لم يحسم, لم يبدأ, لم يقرر اسمه/اسم القسم reject
+          // even topical; Announcements/الإعلانات/المؤسسين stay valid.
+          if (w === 'tba') return true;
+          if ((w === 'to' || w === 'will') && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready'].includes(ex[i + 2])) return true;
+          if (/^(سيعلن|ستعلن|يعلن|تعلن)$/.test(w) && ((typeof nx21 === 'string' && (nx21.startsWith('لاحق') || /^(اسم|اسمه|اسمها|تسمي)/.test(bareNx21))) || ex.some((x21) => typeof x21 === 'string' && x21.startsWith('لاحق')))) return true;
+          if (w === 'لم' && /^(يوسس|توسس|يبدا|تبدا|يحسم|تحسم|يقرر|تقرر)/.test(bareNx21)) return true;
+          if (w === 'غير' && /^موسس/.test(bareNx21)) return true;
+          // v107-fix23 (1): announced-later / TBC / shall-be-formed-
+          // named-created-established-announced and سيحدد (الاسم)
+          // لاحقاً, غير منشأ/معتمد/مفتتح, لم يتقرر/يعتمد/يفتتح
+          // reject even topical; Announcements/الإعلانات/المؤسسين/
+          // الاعتمادات التشغيلي/الاعتماد المستندي stay valid.
+          if (w === 'tbc') return true;
+          if (w === 'announced' && nx21 === 'later') return true;
+          if (w === 'shall' && nx21 === 'be' && ['announced', 'formed', 'named', 'created', 'established', 'titled', 'designated', 'ready', 'determined', 'assigned', 'specified', 'registered', 'decided', 'confirmed'].includes(ex[i + 2])) return true;
+          if (/^(سيحدد|يحدد|ستحدد|تحدد)$/.test(w) && ex.slice(i + 1, i + 4).some((x23) => typeof x23 === 'string' && x23.startsWith('لاحق'))) return true;
+          if (w === 'غير' && /^(منشا|معتمد|مفتتح)/.test(bareNx21)) return true;
+          if (w === 'لم' && /^(يتقرر|تتقرر|يعتمد|تعتمد|يفتتح|تفتتح)/.test(bareNx21)) return true;
+          return false;
+        })) return true;
+        if (ex.some((w) => ['غيرمحدد', 'لميسم', 'بدونتسميه', 'غيرمتوفر', 'بانتظارالتسميه', 'بانتظارالتعيين', 'قيدالانشا', 'غيرجاهز', 'بدونهويه', 'awaitingname', 'awaitingassignment', 'notyetnamed', 'notyetspecified', 'غيرمعين', 'غيرمسجل', 'غيرمعرف', 'غيرمتاح', 'غيرمكتمل', 'بدوناسم', 'بدونبيانات', 'بلابيانات', 'عديمالاسم', 'عديمهالاسم', 'لميتمالتحديد', 'سيتمالتحديد', 'قيدالتحديد', 'لاينطبق', 'لاتنطبق', 'اسمناقص', 'لاشيء', 'لاشي', 'nameless', 'withoutname', 'missingname', 'unready', 'notready', 'withoutidentity', 'undercreation', 'beingcreated', 'awaitinganame', 'emptyaccount', 'incompleteaccount', 'لمينشا', 'جارالتسميه', 'جاريالتسميه', 'قيدالتسميه', 'notprepared', 'unprepared', 'waitingforname', 'waitingname', 'underformation', 'tobecreated', 'emptyaccounting', 'incompleteaccounting', 'emptyledger', 'incompleteledger', 'emptyfinance', 'غيرمستعد', 'لميجهز', 'تحتالتاسيس', 'بصددالتسميه', 'جارانشا', 'جاريانشا', 'لميكتمل', 'لميتمالانشا', 'غيرمهيا', 'لميهيا', 'لميستعد', 'فيانتظارالتسميه', 'فيانتظارالاسم', 'منتظرالتسميه', 'منتظرالاسم', 'انتظارالتسميه', 'increation', 'tobetitled', 'tobeready', 'beingnamed', 'beingprepared', 'underpreparation', 'awaitingcreation', 'awaitingestablishment', 'nonprepared', 'illprepared', 'underprepared', 'formationinprogress', 'naminginprogress', 'فيانتظارالانشا', 'فيانتظارالتاسيس', 'قيدالتكوين', 'فيطورالتكوين', 'تحتالتكوين', 'بصددالتكوين', 'التسميهالمعلقه', 'اسممعلق', 'لميتكون', 'لميتهيا', 'tobeannounced', 'willbeformed', 'willbenamed', 'willbecreated', 'willbeannounced', 'willbeestablished', 'announcedlater', 'shallbeformed', 'shallbenamed', 'shallbecreated', 'shallbeestablished', 'shallbeannounced', 'غيرمنشا', 'غيرمعتمد', 'غيرمفتتح', 'لميتقرر', 'لميعتمد', 'لميفتتح', 'سيحددلاحقا', 'سيعلنلاحقا', 'يعلنلاحقا', 'لميوسس', 'غيرموسس', 'غيرموسسه', 'لمتحسم', 'لميحسم', 'لميبدا', 'لميقرر'].some((ph) => w.includes(ph)))) return true; // v107-fix19 (1): joined forms too
+      const nonGeneric11 = ex.filter((w) => !GENERIC_DEPT_PDF.has(w));
+      if (nonGeneric11.length && nonGeneric11.every(symbolicWordPdf)) return true;
+      const exWeak15 = operational15 ? ex.filter((w) => w !== 'of' && !operationalNouns15.includes(w.replace(/^ال/, ''))) : ex; // v107-fix23 (2): letters OF credit — the 'of' piece is operational glue, never weak filler
+      return exWeak15.some((w) => WEAK_FILLER_PDF.has(w))
+        && exWeak15.every((w) => WEAK_FILLER_PDF.has(w) || GENERIC_DEPT_PDF.has(w));
+    };
+    // v107-fix12 (3): numeric+generic/empty rejects, numeric+topical
+    // valid — same rule as hgValidDepartmentName and the builder.
+    if (!wordsPdf.length) return false;
+    if (/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(name) && wordsPdf.every((w) => GENERIC_DEPT_PDF.has(canonFillerWord_PDF(w)) || WEAK_FILLER_PDF.has(canonFillerWord_PDF(w)) || STRONG_FILLER_PDF.has(canonFillerWord_PDF(w)))) return false;
+    if (fillerRejects_PDF(wordsPdf)) return false;
+    // Tatweel-joined filler ('لوريمـإيبسوم') rejects on its separated
+    // reading too; a real name with internal tatweel ('قســم الحسابات')
+    // is not filler on either reading and stays valid.
+    const tatweelWords_PDF = normNamePdf(name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/ـ+/g, ' ')).split(' ').filter(Boolean);
+    if (fillerRejects_PDF(tatweelWords_PDF)) return false;
+    if (wordsPdf.length > 1 && wordsPdf.every((w) => w.length <= 2)) return false;
+    // v107-fix21 (5b): the extracted copy carries hg's own gates itself
+  // (duplicate words, negative phrases, word-length floors — so
+  // 'Awaiting A Department Name' rejects here exactly as in hg/PDF),
+  // never delegating the verdict to a stub or an absent hg.
+  const ownWords21 = wordsPdf;
+  const ownGate21 = ownWords21.length > 0 && new Set(ownWords21).size === ownWords21.length
+    && !ownWords21.some((w) => /[^a-z\u0627-\u064A]/.test(w))
+    && !['غيرمناسب', 'لاتوسيع', 'رفضنهايي', 'لايوجدقسممناسب', 'غيرموهل', 'مرفوضنهاييا'].some((ph) => ownWords21.join('').includes(ph))
+    && (ownWords21.length === 1
+      ? (ownWords21[0].length >= 3 && new Set(ownWords21[0]).size >= 2)
+      : ownWords21.every((w) => w.length >= 2) && ownWords21.join('').length >= 5 && ownWords21.some((w) => w.length >= 3));
+  return ownGate21 && (typeof hgValidDepartmentName !== 'function' || hgValidDepartmentName(name));
+  };
+  const validDeptEntriesPdf = (list) => {
+    const seen = new Set(); const out = [];
+    reportSafeArr(list).forEach((d0) => {
+      const d = typeof d0 === 'string' ? d0 : reportSafeObj(d0);
+      if (!deptEntryValidPdf(d)) return;
+      const name = deptEntryNamePdf(d);
+      const key = normKeyPdf(name);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      // v107-fix6: an explicit axisKeys array — [] above all — is the
+      // declared mapping; axes:['cost'] beside axisKeys:[] never
+      // upgrades an unmeasured department (same rule as the builder).
+      out.push({ name, axisKeys: (d && Array.isArray(d.axisKeys) ? d.axisKeys
+        : d && Array.isArray(d.axes) ? d.axes : []).filter((k) => typeof k === 'string' && k) });
+    });
+    return out;
+  };
+  const validDeclaredDeptsPdf = hasExplicitDeptListPdf ? validDeptEntriesPdf(explicitDeptListPdf) : null;
+  const explicitNoDepartmentsPdf = hasExplicitDeptListPdf && validDeclaredDeptsPdf.length === 0;
+  // v107-fix5 (8): explicit record flags honored in print too.
+  const supFlagFalsePdf = typeof hgRecordSupervisionFlagFalse === 'function'
+    ? hgRecordSupervisionFlagFalse(result)
+    : (() => { const hp = reportSafeObj(result.humanPlan);
+        const supFalse = (c) => c !== undefined && c !== null && (typeof c !== 'object' || Array.isArray(c) || ('real' in c && c.real !== undefined && c.real !== true));
+        return ('supervisionReal' in result && result.supervisionReal !== undefined && result.supervisionReal !== true)
+          || ('supervisionReal' in hp && hp.supervisionReal !== undefined && hp.supervisionReal !== true)
+          || supFalse(result.supervision) || supFalse(hp.supervision); })();
+  const nearFlagPdf = typeof hgRecordNearFlag === 'function'
+    ? hgRecordNearFlag(result)
+    : (() => { const nearVal = (v) => v === undefined || v === null || v === false ? false
+          : v === true ? true
+          : typeof v === 'object' && !Array.isArray(v) ? v.near !== false : true;
+        return nearVal(result.nearThreshold) || nearVal(reportSafeObj(result.humanPlan).nearThreshold); })();
+  // v107-fix6: corrupt/overlapping coverage flags fail closed in print.
+  const coverageFlagPartialPdf = typeof hgRecordCoverageFlagPartial === 'function'
+    ? hgRecordCoverageFlagPartial(result)
+    : (() => { const hp = reportSafeObj(result.humanPlan);
+        const containers = [result, hp,
+          result.supervision && typeof result.supervision === 'object' && !Array.isArray(result.supervision) ? result.supervision : null,
+          hp.supervision && typeof hp.supervision === 'object' && !Array.isArray(hp.supervision) ? hp.supervision : null];
+        return containers.some((c) => !!c && (
+          ('coverageComplete' in c && c.coverageComplete !== undefined && c.coverageComplete !== true)
+          || ('partialCoverage' in c && c.partialCoverage !== undefined && c.partialCoverage !== false)
+          || ('backupPartialCoverage' in c && c.backupPartialCoverage !== undefined && c.backupPartialCoverage !== false)
+          || ('backupComplete' in c && c.backupComplete !== undefined && c.backupComplete !== true))); })();
+  const englishOkPdf = typeof englishRequiredEffective === 'function' && englishRequiredEffective(result);
+  // v107-fix5 (4/5): the PDF proves source consistency from the record
+  // itself (same rules as buildEmployeeReport) — answers vs axes,
+  // questionParts core vs axes sum, overall vs core/axes. A contradictory
+  // record prints contradictory/unmeasured, never a stale headline.
+  const contradictionReasonsPdf = (() => {
+    const reasons = [];
+    const axesRaw = result.axes && typeof result.axes === 'object' && !Array.isArray(result.axes) ? result.axes : {};
+    // v107-fix8 (4): negative/fractional/corrupt top-level timeouts are
+    // contradictory in print too — never silently read as zero.
+    if ('timeouts' in result && result.timeouts !== undefined
+      && !(typeof result.timeouts === 'number' && isFinite(result.timeouts) && Math.floor(result.timeouts) === result.timeouts && result.timeouts >= 0 && result.timeouts <= 200)) {
+      reasons.push('عدّاد انتهاء الوقت الكلي سالب/كسري/فاسد');
+    }
+    // v107-fix7 (note): negative/fractional/corrupt axis timeouts are
+    // contradictory in print too — never silently read as zero.
+    Object.keys(axesRaw).forEach((k) => {
+      const raw = axesRaw[k];
+      if (raw && typeof raw === 'object' && !Array.isArray(raw) && 'timeouts' in raw && raw.timeouts !== undefined
+        && !(typeof raw.timeouts === 'number' && isFinite(raw.timeouts) && Math.floor(raw.timeouts) === raw.timeouts && raw.timeouts >= 0 && raw.timeouts <= 60)) {
+        reasons.push('عدّاد انتهاء وقت محور سالب/كسري/فاسد');
+      }
+    });
+    // v107-fix9 (2): top-level timeouts must equal the sum of axis
+    // timeouts exactly in print too (english included, as readyScore
+    // counts it) — mismatch is contradictory/unmeasured, never a
+    // headline or «الآن» from one side of the record.
+    if ('timeouts' in result && typeof result.timeouts === 'number' && isFinite(result.timeouts)
+      && Math.floor(result.timeouts) === result.timeouts && result.timeouts >= 0 && result.timeouts <= 200) {
+      let axisTimeoutsSumPdf = 0; let axisTimeoutsCorruptPdf = false;
+      Object.keys(axesRaw).forEach((k) => {
+        const raw = axesRaw[k];
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+        if (!('timeouts' in raw) || raw.timeouts === undefined) return;
+        if (typeof raw.timeouts === 'number' && isFinite(raw.timeouts) && Math.floor(raw.timeouts) === raw.timeouts && raw.timeouts >= 0 && raw.timeouts <= 60) axisTimeoutsSumPdf += raw.timeouts;
+        else axisTimeoutsCorruptPdf = true;
+      });
+      if (!axisTimeoutsCorruptPdf && result.timeouts !== axisTimeoutsSumPdf) {
+        reasons.push('عدّاد انتهاء الوقت الكلي لا يساوي مجموع عدّادات محاوره');
+      }
+    }
+    const acctKeys = (Array.isArray(READY_AXES) ? READY_AXES : []).map((a) => a && a.key).filter((k) => k && k !== 'english');
+    const intOrNull = (v) => (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= 500 ? v : null);
+    const axisInts = (key) => {
+      const raw = axesRaw[key];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      const correct = intOrNull(raw.correct); const total = intOrNull(raw.total);
+      if (correct === null || total === null || correct > total) return null;
+      return { correct, total, timeouts: intOrNull(raw.timeouts) || 0 };
+    };
+    const axisMeasuredPctPdf = (key) => {
+      const raw = axesRaw[key];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !pctOk(raw.pct)) return null;
+      const ints = axisInts(key);
+      if (!ints || ints.total < 3 || Math.abs(raw.pct - ints.correct / ints.total * 100) > 35) return null;
+      return raw.pct;
+    };
+    const bucketOfPdf = (a) => {
+      if (!a || typeof a !== 'object') return 'unknown';
+      const bucket = typeof a.bucket === 'string' ? a.bucket.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+      const kind = typeof a.kind === 'string' ? a.kind.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+      if (a.axis === 'english' || bucket === 'english') return 'english';
+      if (kind === 'ai') return 'ai';
+      if (['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(kind) || ['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(bucket)) return 'doc'; // v107-fix8: documents/document-task/docs = document task, enters contradiction check, never unknown
+      if (bucket) return ['core', 'specialty', 'sector', 'criteria', 'ai', 'claims', 'doc', 'extra', 'verify', 'english'].includes(bucket) ? bucket : 'unknown';
+      if (a.axis) return 'core';
+      if (['chain', 'trap', 'practical', 'lower', 'consistency', 'scenario'].includes(kind)) return 'core';
+      return 'unknown';
+    };
+    const answers = reportSafeArr(result.answers).filter((a) => a && typeof a === 'object' && !Array.isArray(a));
+    if (answers.length) {
+      const coreAnswers = answers.filter((a) => bucketOfPdf(a) === 'core');
+      if (coreAnswers.length) {
+        if (coreAnswers.some((a) => !acctKeys.includes(a.axis))) reasons.push('إجابات نواة لمحور غير معلن في محاور القياس');
+        if (coreAnswers.some((a) => (!a.timedOut && typeof a.correct !== 'boolean') || (a.timedOut !== undefined && typeof a.timedOut !== 'boolean'))) reasons.push('إجابات نواة بأعلام صواب/انتهاء وقت غير منطقية');
+        acctKeys.forEach((key) => {
+          const list = coreAnswers.filter((a) => a.axis === key);
+          const ints = axisInts(key);
+          const resolved = list.filter((a) => !a.timedOut).length;
+          const correct = list.filter((a) => !a.timedOut && a.correct === true).length;
+          const timeouts = list.filter((a) => a.timedOut).length;
+          if (!ints) { if (list.length) reasons.push('إجابات محور بلا عدّادات محور مقابلة في السجل'); return; }
+          if (resolved !== ints.total || correct !== ints.correct || timeouts !== ints.timeouts) reasons.push('إجابات محور تناقض عدّادات المحور المسجلة'); // v107-fix6: full planned axis incl. timeouts
+        });
+      }
+      const englishAnswers = answers.filter((a) => bucketOfPdf(a) === 'english');
+      if (englishAnswers.length && axisInts('english')) {
+        const ints = axisInts('english');
+        if (englishAnswers.filter((a) => !a.timedOut).length !== ints.total
+          || englishAnswers.filter((a) => !a.timedOut && a.correct === true).length !== ints.correct
+          || englishAnswers.filter((a) => a.timedOut).length !== ints.timeouts) reasons.push('إجابات الإنجليزية تناقض عدّادات محورها');
+      }
+      if (answers.some((a) => (!a.timedOut && typeof a.correct !== 'boolean') || (a.timedOut !== undefined && typeof a.timedOut !== 'boolean'))) {
+        reasons.push('إجابات بأعلام صواب/انتهاء وقت غير منطقية');
+      }
+    }
+    // v107-fix6: non-core part contradictions (summary vs questionParts
+    // vs answers, englishPct vs english axis) — same rules as the builder.
+    const qpObjPdf = result.questionParts && typeof result.questionParts === 'object' && !Array.isArray(result.questionParts) ? result.questionParts : {};
+    const plainObjPdf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+    const explicitCountsPdf = (obj) => {
+      const o = plainObjPdf(obj);
+      if (!o) return null;
+      return { correct: o.correct, resolved: o.resolved !== undefined ? o.resolved : o.total, planned: o.planned };
+    };
+    const summaryCountsPdf = {
+      specialty: plainObjPdf(result.specialty) ? explicitCountsPdf(result.specialty)
+        : typeof result.specialtyCorrect === 'number' ? { correct: result.specialtyCorrect, resolved: result.specialtyTotal, planned: result.specialtyPlanned } : null,
+      claims: typeof result.aiCorrect === 'number' ? { correct: result.aiCorrect, resolved: result.aiTotal, planned: result.aiPlanned } : null,
+      doc: plainObjPdf(result.docTask) ? { correct: result.docTask.correct, resolved: result.docTask.resolved !== undefined ? result.docTask.resolved : result.docTask.total, planned: result.docTask.planned !== undefined ? result.docTask.planned : result.docTask.total } : null,
+      extra: plainObjPdf(result.extraVerify) ? explicitCountsPdf(result.extraVerify)
+        : typeof result.extraCorrect === 'number' ? { correct: result.extraCorrect, resolved: result.extraTotal, planned: result.extraPlanned } : null,
+      english: axisInts('english') ? { correct: axisInts('english').correct, resolved: axisInts('english').total, planned: axisInts('english').total + axisInts('english').timeouts } : null,
+    };
+    const comparePartCountsPdf = (label, a, b) => {
+      if (!a || !b) return;
+      ['correct', 'resolved', 'planned'].forEach((field) => {
+        if (a[field] === undefined || b[field] === undefined) return;
+        const av = intOrNull(a[field]); const bv = intOrNull(b[field]);
+        if (av === null || bv === null || av !== bv) reasons.push(label + ' تناقض عدّاداتها بين مصادر السجل');
+      });
+    };
+    const partLabelsPdf = { specialty: 'جزء التخصص', claims: 'جزء ادعاءات السيرة', doc: 'جزء مهمة المستندات', extra: 'جزء التحقق الإضافي', english: 'جزء الإنجليزية' };
+    Object.keys(partLabelsPdf).forEach((key) => {
+      comparePartCountsPdf(partLabelsPdf[key], explicitCountsPdf(qpObjPdf[key]), summaryCountsPdf[key]);
+    });
+    // v107-fix11 (2): alias questionParts keys in print too — same
+    // rule as the builder (sector/criteria/ai/verify/documents/
+    // document/docs/extra-verify/Core/' specialty '/SPECIALTY/
+    // mystery/unknown2 checked against explicit/implicit sources).
+    const qpCanonKeyPdf = (key) => {
+      const k = String(key).trim().toLowerCase().replace(/[\s_]+/g, '-');
+      if (k === 'core') return 'core';
+      if (['specialty', 'sector', 'criteria'].includes(k)) return 'specialty';
+      if (['claims', 'ai'].includes(k)) return 'claims';
+      if (['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(k)) return 'doc';
+      if (['extra', 'verify', 'extra-verify', 'extraverify', 'verification'].includes(k)) return 'extra';
+      if (k === 'english') return 'english';
+      return 'unknown';
+    };
+    const qpEntriesPdf = Object.keys(qpObjPdf).map((key) => ({ key, canon: qpCanonKeyPdf(key), part: plainObjPdf(qpObjPdf[key]), raw: qpObjPdf[key] }));
+    const qpEntriesForPdf = (canon) => qpEntriesPdf.filter((e) => e.canon === canon && e.part);
+
+    // v107-fix16 (2): a stored questionParts core entry must be
+
+    // complete (correct+resolved+planned) or the record is
+
+    // contradictory/unmeasured on every surface — core:{}/
+
+    // correct-only/unsubmitted-only/mystery-only never resurrects
+
+    // from the axes (answers, when present, outrank the stored part).
+
+    const hasCoreAnswers16 = answers.some((a) => (typeof empBucketOf === 'function' ? empBucketOf(a) : bucketOfPdf(a)) === 'core');
+
+    if (!hasCoreAnswers16) (typeof qpEntriesFor === 'function' ? qpEntriesFor('core') : qpEntriesForPdf('core')).forEach((e) => {
+
+      if (!(intOrNull(e.part.correct) !== null && intOrNull(e.part.resolved) !== null && intOrNull(e.part.planned) !== null)) {
+
+        reasons.push('نواة questionParts ناقصة العدّادات — غير مقاس حتى تكتمل correct/resolved/planned');
+
+      }
+
+    });
+    const qpCanonLabelPdf = (canon) => partLabelsPdf[canon] || (canon === 'core' ? 'نواة questionParts' : 'جزء questionParts (unknown)');
+    qpEntriesPdf.forEach((e) => {
+      if (e.raw !== undefined && e.raw !== null && !e.part) reasons.push('جزء questionParts (' + e.key + ') بعدّادات فاسدة');
+      if (!e.part) return;
+      if (partLabelsPdf[e.canon]) comparePartCountsPdf(partLabelsPdf[e.canon], explicitCountsPdf(e.part), summaryCountsPdf[e.canon]);
+      const normKey11 = String(e.key).trim().toLowerCase().replace(/[\s_]+/g, '-');
+      if (e.canon === 'unknown' && normKey11 !== 'unknown') {
+        const vals11 = ['correct', 'resolved', 'total', 'planned', 'timeouts']
+          .filter((f) => e.part[f] !== undefined).map((f) => intOrNull(e.part[f]));
+        if (vals11.some((v) => v === null || v > 0)) reasons.push('جزء questionParts (' + e.key + ') بنوع مجهول وعدّادات غير مدعومة');
+      }
+    });
+    ['core', 'specialty', 'claims', 'doc', 'extra', 'english', 'unknown'].forEach((canon) => {
+      const list11 = qpEntriesForPdf(canon);
+      for (let i = 0; i < list11.length; i++) {
+        for (let j = i + 1; j < list11.length; j++) {
+          comparePartCountsPdf(qpCanonLabelPdf(canon), explicitCountsPdf(list11[i].part), explicitCountsPdf(list11[j].part));
+        }
+      }
+    });
+
+    // v107-fix9 (2): docTask.timeouts / questionParts timeouts / summary
+    // timeouts counters corrupt or not matching planned-resolved are
+    // contradictory in print too — same rule as the builder.
+    const partCapsPdf = { core: 30, specialty: 30, claims: 30, doc: 30, extra: 30, english: 12, unknown: 60 };
+    const checkPartTimeoutsPdf = (label, obj, cap, plannedRaw, resolvedRaw) => {
+      if (!obj || !('timeouts' in obj) || obj.timeouts === undefined) return;
+      const to = intOrNull(obj.timeouts);
+      if (to === null || to > cap) { reasons.push(label + ' بعدّاد انتهاء وقت فاسد'); return; }
+      const pl = plannedRaw === undefined ? null : intOrNull(plannedRaw);
+      const rs = resolvedRaw === undefined ? null : intOrNull(resolvedRaw);
+      if ((plannedRaw !== undefined && pl === null) || (resolvedRaw !== undefined && rs === null)
+        || (pl !== null && rs !== null && to !== pl - rs)
+        || (pl !== null && rs === null && to > pl)
+        || (pl === null && plannedRaw === undefined && rs !== null && rs + to > cap)) {
+        reasons.push(label + ' عدّاد انتهاء وقته يناقض مخططه/محسومه');
+      }
+    };
+    const docTaskObjPdf = plainObjPdf(result.docTask);
+    if (docTaskObjPdf) checkPartTimeoutsPdf('جزء مهمة المستندات', docTaskObjPdf, 30,
+      docTaskObjPdf.planned !== undefined ? docTaskObjPdf.planned : docTaskObjPdf.total,
+      docTaskObjPdf.resolved !== undefined ? docTaskObjPdf.resolved : docTaskObjPdf.total);
+    Object.keys(qpObjPdf).forEach((key) => {
+      const part = plainObjPdf(qpObjPdf[key]);
+      if (part) checkPartTimeoutsPdf('جزء questionParts (' + key + ')', part, partCapsPdf[qpCanonKeyPdf(key)] || 30,
+        part.planned, part.resolved !== undefined ? part.resolved : part.total);
+    });
+    const specialtyObjPdf = plainObjPdf(result.specialty);
+    if (specialtyObjPdf) checkPartTimeoutsPdf(partLabelsPdf.specialty, specialtyObjPdf, 30,
+      specialtyObjPdf.planned, specialtyObjPdf.resolved !== undefined ? specialtyObjPdf.resolved : specialtyObjPdf.total);
+    const extraObjPdf = plainObjPdf(result.extraVerify);
+    if (extraObjPdf) checkPartTimeoutsPdf(partLabelsPdf.extra, extraObjPdf, 30,
+      extraObjPdf.planned, extraObjPdf.resolved !== undefined ? extraObjPdf.resolved : extraObjPdf.total);
+    if ('aiTimeouts' in result && result.aiTimeouts !== undefined) {
+      checkPartTimeoutsPdf(partLabelsPdf.claims, { timeouts: result.aiTimeouts }, 30, result.aiPlanned, result.aiTotal);
+    }
+    if ('specialtyTimeouts' in result && result.specialtyTimeouts !== undefined) {
+      checkPartTimeoutsPdf(partLabelsPdf.specialty, { timeouts: result.specialtyTimeouts }, 30, result.specialtyPlanned, result.specialtyTotal);
+    }
+    if ('extraTimeouts' in result && result.extraTimeouts !== undefined) {
+      checkPartTimeoutsPdf(partLabelsPdf.extra, { timeouts: result.extraTimeouts }, 30, result.extraPlanned, result.extraTotal);
+    }
+    const timeoutsOfPdf = (obj) => (obj && 'timeouts' in obj && obj.timeouts !== undefined ? intOrNull(obj.timeouts) : null);
+    const crossTimeoutsPdf = (label, a, b) => {
+      if (a !== null && b !== null && a !== b) reasons.push(label + ' عدّاد انتهاء وقته يناقض مصدره الآخر في السجل');
+    };
+    crossTimeoutsPdf(partLabelsPdf.doc, timeoutsOfPdf(plainObjPdf(qpObjPdf.doc)), timeoutsOfPdf(docTaskObjPdf));
+    crossTimeoutsPdf(partLabelsPdf.specialty, timeoutsOfPdf(plainObjPdf(qpObjPdf.specialty)),
+      timeoutsOfPdf(specialtyObjPdf) !== null ? timeoutsOfPdf(specialtyObjPdf) : ('specialtyTimeouts' in result ? intOrNull(result.specialtyTimeouts) : null));
+    crossTimeoutsPdf(partLabelsPdf.claims, timeoutsOfPdf(plainObjPdf(qpObjPdf.claims)),
+      'aiTimeouts' in result && result.aiTimeouts !== undefined ? intOrNull(result.aiTimeouts) : null);
+    crossTimeoutsPdf(partLabelsPdf.extra, timeoutsOfPdf(plainObjPdf(qpObjPdf.extra)),
+      timeoutsOfPdf(extraObjPdf) !== null ? timeoutsOfPdf(extraObjPdf) : ('extraTimeouts' in result ? intOrNull(result.extraTimeouts) : null));
+    if (acctKeys.length && acctKeys.every((k) => axisInts(k))) {
+      crossTimeoutsPdf('نواة questionParts', timeoutsOfPdf(plainObjPdf(qpObjPdf.core)),
+        acctKeys.reduce((sum, k) => sum + axisInts(k).timeouts, 0));
+    }
+    if (axisInts('english')) crossTimeoutsPdf(partLabelsPdf.english, timeoutsOfPdf(plainObjPdf(qpObjPdf.english)), axisInts('english').timeouts);
+    if (answers.length) {
+      const groupTimeoutsPdf = (keys) => {
+        const list = answers.filter((a) => keys.includes(bucketOfPdf(a)));
+        return list.length ? list.filter((a) => a.timedOut).length : null;
+      };
+      crossTimeoutsPdf('نواة questionParts', timeoutsOfPdf(plainObjPdf(qpObjPdf.core)), groupTimeoutsPdf(['core']));
+      crossTimeoutsPdf(partLabelsPdf.specialty, timeoutsOfPdf(plainObjPdf(qpObjPdf.specialty)), groupTimeoutsPdf(['specialty', 'sector', 'criteria']));
+      crossTimeoutsPdf(partLabelsPdf.claims, timeoutsOfPdf(plainObjPdf(qpObjPdf.claims)), groupTimeoutsPdf(['ai', 'claims']));
+      crossTimeoutsPdf(partLabelsPdf.doc, timeoutsOfPdf(plainObjPdf(qpObjPdf.doc)), groupTimeoutsPdf(['doc']));
+      crossTimeoutsPdf(partLabelsPdf.doc, timeoutsOfPdf(docTaskObjPdf), groupTimeoutsPdf(['doc']));
+      crossTimeoutsPdf(partLabelsPdf.extra, timeoutsOfPdf(plainObjPdf(qpObjPdf.extra)), groupTimeoutsPdf(['extra', 'verify']));
+      crossTimeoutsPdf(partLabelsPdf.english, timeoutsOfPdf(plainObjPdf(qpObjPdf.english)), groupTimeoutsPdf(['english']));
+    }
+    // v107-fix10 (2): timeouts-only vs implicit planned-resolved
+    // (zero when planned = resolved) — same rule as the builder,
+    // in print too; an unsupported timeouts claim (unknown above
+    // all) is contradictory/unmeasured, never a headline.
+    {
+      const implicitOfPdf = (counts) => {
+        if (!counts) return null;
+        const pl = counts.planned === undefined ? null : intOrNull(counts.planned);
+        const rs = counts.resolved === undefined ? null : intOrNull(counts.resolved);
+        return pl !== null && rs !== null && pl >= rs ? pl - rs : null;
+      };
+      const groupImplicitPdf = (keys) => {
+        const list = answers.filter((a) => keys.includes(bucketOfPdf(a)));
+        return list.length ? list.filter((a) => a.timedOut).length : null;
+      };
+      const axesCoreImplicitPdf = acctKeys.length && acctKeys.every((k) => axisInts(k))
+        ? acctKeys.reduce((sum, k) => sum + axisInts(k).timeouts, 0) : null;
+      const partTimeoutSourcesPdf = {
+        specialty: { label: partLabelsPdf.specialty, timeouts: [...qpEntriesForPdf('specialty').map((e) => timeoutsOfPdf(e.part)), timeoutsOfPdf(specialtyObjPdf), 'specialtyTimeouts' in result && result.specialtyTimeouts !== undefined ? intOrNull(result.specialtyTimeouts) : null, groupImplicitPdf(['specialty', 'sector', 'criteria'])], implicit: [...qpEntriesForPdf('specialty').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), implicitOfPdf(summaryCountsPdf.specialty), groupImplicitPdf(['specialty', 'sector', 'criteria'])] },
+        doc: { label: partLabelsPdf.doc, timeouts: [...qpEntriesForPdf('doc').map((e) => timeoutsOfPdf(e.part)), timeoutsOfPdf(docTaskObjPdf), groupImplicitPdf(['doc'])], implicit: [...qpEntriesForPdf('doc').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), implicitOfPdf(summaryCountsPdf.doc), groupImplicitPdf(['doc'])] },
+        claims: { label: partLabelsPdf.claims, timeouts: [...qpEntriesForPdf('claims').map((e) => timeoutsOfPdf(e.part)), 'aiTimeouts' in result && result.aiTimeouts !== undefined ? intOrNull(result.aiTimeouts) : null, groupImplicitPdf(['ai', 'claims'])], implicit: [...qpEntriesForPdf('claims').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), implicitOfPdf(summaryCountsPdf.claims), groupImplicitPdf(['ai', 'claims'])] },
+        extra: { label: partLabelsPdf.extra, timeouts: [...qpEntriesForPdf('extra').map((e) => timeoutsOfPdf(e.part)), timeoutsOfPdf(extraObjPdf), 'extraTimeouts' in result && result.extraTimeouts !== undefined ? intOrNull(result.extraTimeouts) : null, groupImplicitPdf(['extra', 'verify'])], implicit: [...qpEntriesForPdf('extra').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), implicitOfPdf(summaryCountsPdf.extra), groupImplicitPdf(['extra', 'verify'])] },
+        english: { label: partLabelsPdf.english, timeouts: [...qpEntriesForPdf('english').map((e) => timeoutsOfPdf(e.part)), axisInts('english') ? axisInts('english').timeouts : null, groupImplicitPdf(['english'])], implicit: [...qpEntriesForPdf('english').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), implicitOfPdf(summaryCountsPdf.english), groupImplicitPdf(['english'])] },
+        core: { label: 'نواة questionParts', timeouts: [...qpEntriesForPdf('core').map((e) => timeoutsOfPdf(e.part)), axesCoreImplicitPdf, groupImplicitPdf(['core'])], implicit: [...qpEntriesForPdf('core').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), axesCoreImplicitPdf, groupImplicitPdf(['core'])] },
+        unknown: { label: 'جزء questionParts (unknown)', timeouts: [...qpEntriesForPdf('unknown').map((e) => timeoutsOfPdf(e.part)), groupImplicitPdf(['unknown'])], implicit: [...qpEntriesForPdf('unknown').map((e) => implicitOfPdf(explicitCountsPdf(e.part))), groupImplicitPdf(['unknown'])] },
+      };
+      Object.keys(partTimeoutSourcesPdf).forEach((key) => {
+        const src = partTimeoutSourcesPdf[key];
+        const timeoutVals = src.timeouts.filter((v) => v !== null);
+        const implicitVals = src.implicit.filter((v) => v !== null);
+        if (timeoutVals.some((v) => implicitVals.some((iv) => iv !== v))) {
+          reasons.push(src.label + ' عدّاد انتهاء وقته يناقض مخططاً ناقص محسومه (صفراً ضمنياً عند تساويهما) في مصدر آخر');
+        } else if (!implicitVals.length && timeoutVals.some((v) => v > 0)) {
+          reasons.push(src.label + ' بعدّاد انتهاء وقت بلا مخطط/محسوم يدعمه في أي مصدر');
+        }
+      });
+    }
+    if (answers.length) {
+      const groupCountsPdf = (keys) => {
+        const list = answers.filter((a) => keys.includes(bucketOfPdf(a)));
+        return list.length ? { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length } : null;
+      };
+      comparePartCountsPdf('نواة الإجابات', groupCountsPdf(['core']), explicitCountsPdf(qpObjPdf.core));
+      comparePartCountsPdf(partLabelsPdf.specialty, groupCountsPdf(['specialty', 'sector', 'criteria']), explicitCountsPdf(qpObjPdf.specialty));
+      comparePartCountsPdf(partLabelsPdf.specialty, groupCountsPdf(['specialty', 'sector', 'criteria']), summaryCountsPdf.specialty);
+      comparePartCountsPdf(partLabelsPdf.claims, groupCountsPdf(['ai', 'claims']), explicitCountsPdf(qpObjPdf.claims));
+      comparePartCountsPdf(partLabelsPdf.claims, groupCountsPdf(['ai', 'claims']), summaryCountsPdf.claims);
+      comparePartCountsPdf(partLabelsPdf.doc, groupCountsPdf(['doc']), explicitCountsPdf(qpObjPdf.doc));
+      comparePartCountsPdf(partLabelsPdf.doc, groupCountsPdf(['doc']), summaryCountsPdf.doc);
+      comparePartCountsPdf(partLabelsPdf.extra, groupCountsPdf(['extra', 'verify']), explicitCountsPdf(qpObjPdf.extra));
+      comparePartCountsPdf(partLabelsPdf.extra, groupCountsPdf(['extra', 'verify']), summaryCountsPdf.extra);
+      comparePartCountsPdf(partLabelsPdf.english, groupCountsPdf(['english']), explicitCountsPdf(qpObjPdf.english));
+      [['core', ['core']], ['specialty', ['specialty', 'sector', 'criteria']], ['claims', ['ai', 'claims']],
+       ['doc', ['doc']], ['extra', ['extra', 'verify']], ['english', ['english']], ['unknown', ['unknown']]]
+        .forEach(([canon, keys]) => qpEntriesForPdf(canon)
+          .forEach((e) => comparePartCountsPdf(qpCanonLabelPdf(canon), groupCountsPdf(keys), explicitCountsPdf(e.part))));
+    }
+    if (result.englishPct !== undefined && result.englishPct !== null) {
+      const enAxisPdf = plainObjPdf(axesRaw.english);
+      const enIntsPdf = axisInts('english');
+      if (!pctOk(result.englishPct)) reasons.push('درجة الإنجليزية المعلنة فاسدة');
+      else if (enAxisPdf && pctOk(enAxisPdf.pct) && Math.abs(result.englishPct - enAxisPdf.pct) > 5) reasons.push('درجة الإنجليزية المعلنة تناقض محور الإنجليزية');
+      else if (enIntsPdf && enIntsPdf.total >= 3 && Math.abs(result.englishPct - enIntsPdf.correct / enIntsPdf.total * 100) > 35) reasons.push('درجة الإنجليزية المعلنة تناقض عدّادات محورها');
+    }
+    const axesSum = acctKeys.length && acctKeys.every((k) => axisInts(k))
+      ? acctKeys.reduce((sum, k) => { const i = axisInts(k); return { correct: sum.correct + i.correct, resolved: sum.resolved + i.total, planned: sum.planned + i.total + i.timeouts }; }, { correct: 0, resolved: 0, planned: 0 })
+      : null;
+    const qpCore = result.questionParts && typeof result.questionParts === 'object' && !Array.isArray(result.questionParts)
+      && result.questionParts.core && typeof result.questionParts.core === 'object' && !Array.isArray(result.questionParts.core)
+      ? result.questionParts.core : null;
+    if (qpCore && (qpCore.correct !== undefined || qpCore.resolved !== undefined || qpCore.planned !== undefined)) {
+      const qc = intOrNull(qpCore.correct); const qr = intOrNull(qpCore.resolved); const qpl = intOrNull(qpCore.planned);
+      if ((qpCore.correct !== undefined && qc === null) || (qpCore.resolved !== undefined && qr === null) || (qpCore.planned !== undefined && qpl === null)) reasons.push('نواة questionParts بعدّادات فاسدة');
+      else if (axesSum && ((qc !== null && qc !== axesSum.correct) || (qr !== null && qr !== axesSum.resolved) || (qpl !== null && qpl !== axesSum.planned))) reasons.push('نواة questionParts تناقض مجموع محاور النواة');
+    }
+    qpEntriesForPdf('core').filter((e) => e.key !== 'core').forEach((e) => {
+      if (e.part.correct === undefined && e.part.resolved === undefined && e.part.planned === undefined) return;
+      const qc11 = intOrNull(e.part.correct); const qr11 = intOrNull(e.part.resolved); const qpl11 = intOrNull(e.part.planned);
+      if ((e.part.correct !== undefined && qc11 === null) || (e.part.resolved !== undefined && qr11 === null)
+        || (e.part.planned !== undefined && qpl11 === null)) reasons.push('نواة questionParts بعدّادات فاسدة');
+      else if (axesSum && ((qc11 !== null && qc11 !== axesSum.correct) || (qr11 !== null && qr11 !== axesSum.resolved)
+        || (qpl11 !== null && qpl11 !== axesSum.planned))) reasons.push('نواة questionParts تناقض مجموع محاور النواة');
+    });
+    if (pctOk(result.overall) && acctKeys.length) {
+      const measuredPcts = acctKeys.map((k) => axisMeasuredPctPdf(k)).filter((v) => v !== null);
+      if (englishOkPdf) {
+        const enPct = axisMeasuredPctPdf('english');
+        if (enPct !== null) measuredPcts.push(enPct);
+      }
+      if (!measuredPcts.length) reasons.push('درجة كلية بلا أي محور مقاس بمقام حقيقي');
+      else if (Math.abs(result.overall - measuredPcts.reduce((sum, v) => sum + v, 0) / measuredPcts.length) > 5) reasons.push('الدرجة الكلية تناقض متوسط محاورها المقاسة');
+      const coreCandidates = [];
+      if (axesSum && axesSum.planned >= 18) coreCandidates.push(axesSum.correct / axesSum.planned * 100);
+      if (qpCore && intOrNull(qpCore.correct) !== null && intOrNull(qpCore.planned) >= 18) coreCandidates.push(qpCore.correct / qpCore.planned * 100);
+      const coreAnswers = answers.filter((a) => bucketOfPdf(a) === 'core');
+      if (coreAnswers.length >= 18) coreCandidates.push(coreAnswers.filter((a) => !a.timedOut && a.correct === true).length / coreAnswers.length * 100);
+      if (coreCandidates.some((pct) => Math.abs(result.overall - pct) > 35)) reasons.push('الدرجة الكلية تناقض نسبة حل النواة');
+    }
+    // v107-fix12 (2) + v107-fix13 (2): alternative field names are the
+    // same counters, generalized by pattern not surface list — any
+    // timeout/unresolved/not-answered/expired/skipped/missed field
+    // (timeOuts/numTimeouts/timeoutTotal/timeoutsTotal/unresolvedTotal/
+    // notAnswered/expired/skipped/missedCount), wrong/total/questions
+    // counters (wrongCount/totalCount/questionsCount), scorePct/
+    // accuracy, and ANY unknown counter-like field (…Count/…Total/
+    // num…/…Pct/rate) inside questionParts and the summaries, plus
+    // top-level timeout counterparts and corrupt containers, are
+    // contradictory against the implicit zero (planned = resolved) /
+    // the explicit sources (summary/axes/answers) on every surface,
+    // and such a prev gives no delta and no «الآن». Matching aliases
+    // stay measured.
+    {
+      const fieldCat12 = (key) => {
+        const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+        // v107-fix16 (1): Arabic unresolved field names (متبقي/غير_محسوم/
+        // غير محسوم/لم_يجب/بدون_إجابة) are unresolved counters too —
+        // implicit planned-resolved only, never a source-counter match.
+        const kAr16 = String(key).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0627-\u064A]/g, '');
+        if (/(متبقي|غير(ال)?محسوم|لميجب|بدوناجابه|بلااجابه|غيرمجاب|لميجاب|مؤجل|غيرمنجز|لمينجز|غيرمكتمل|لميكتمل|بانتظار|قيدالانتظار|معلق|لميسلم|غيرمسلم|لميتمالرد|بدونرد|بلارد|غائب|متاخر|لميبدا|غيرمبدوء|غيرمردود|لميرد)/.test(kAr16)) return 'timeouts'; // v107-fix17 (1): new Arabic unresolved synonyms (مؤجل/غير منجز/غير مكتمل/بانتظار الإجابة/معلق/لم يسلم/غائب…) — implicit only
+        if (/(pct|percent|accuracy|rate$|ratio$)/.test(k)) return 'pct';
+        if (/(timeout|timedout|unresolved|notanswered|unanswered|expired|skipped|missed|tardy|nonresponse|nonresponded|unresponded|abandoned|unfinished|remaining|outstanding|deferred|voided|discarded|dropped|absent|unseen|notseen|incomplete|leftover|noresponse|didnotanswer|noanswer|emptyanswers|unfilled|leftblank|overtime|blank|omitted|pending|notattempted|unattempted|noanswers|overdue|delayed|nottried|unsubmitted|notsubmitted|neveranswered|neveranswer|noattempt|zeroresponse|awaitinganswer|openitem|nonattempt|withoutanswer|nosubmission|notdone|undone|awaitingresponse|awaitingreply|noreply|notreplied|unreplied|missinganswers|answermissing|responsemissing|missingresponse|untouched|notcompleted|stillopen|openquestions|openanswers|postponed|notstarted|neverstarted|notfilled|emptyresponse|emptyanswer|leftout|cancelled|canceled|ungraded|notgraded|inprogress|noshow|notpresent|unmarked)/.test(k) || /(^late(count|total|answers|questions)?$|late(count|total)$|answerslate$|timelate|^missing(count|total|answers|responses)?$|missing(count|total)$)/.test(k)) return 'timeouts'; // v107-fix17 (1): new English unresolved synonyms (notDone/awaitingResponse/noReply/missingAnswers/untouched/stillOpen/postponed/notStarted…) — implicit only, never a counter match // v107-fix14 (1) + v107-fix15 (1): bare overtime/late/blank/omitted/pending/notAttempted/noAnswers and tardy/nonresponse/abandoned/unfinished/remaining/outstanding/deferred/voided/discarded/dropped/absent/unseen/notSeen/incomplete/leftOver/noResponse/didNotAnswer/no_answer/emptyAnswers are unresolved counters — they match the implicit planned-resolved only, never rescued by the wrong-answer derivation
+        if (/(wrong|incorrect|mistake|error|fail)/.test(k)) return 'wrong';
+        if (/correct/.test(k) || /(^right|right(count|total|answers)?$|passed|success)/.test(k)) return 'correct';
+        if (/planned/.test(k) || /(questionscount|questioncount|numquestions|totalquestions|questions)$/.test(k)) return 'planned';
+        if (/(resolved|answered)/.test(k)) return 'resolved';
+        if (k === 'total') return 'resolved';
+                if (/^(total(count|value|items)?|numtotal|denominator)$/.test(k)) return 'totalAmb'; // v107-fix17 (1) STRICT ALLOWLIST: only a known total/denominator alias is totalAmb; any other …Count/…Total/num…/value/items/attempts stem is UNKNOWN and a counter match never rescues it (implicit only, below)
+        if (/^score(count|total|value)?$/.test(k) || /(total|final|overall)score$/.test(k)) return 'score'; // entersCore is not a score
+                return 'unknownNum'; // v107-fix17 (1) STRICT ALLOWLIST: any other field is unknown — a counter/points value fails closed unless it matches the implicit planned-resolved; matching correct/resolved/planned never rescues it
+      };
+      const fieldsOf12 = (obj) => {
+      const out = { correct: [], resolved: [], planned: [], timeouts: [], pct: [], score: [], wrong: [], totalAmb: [], unknownNum: [], points15: [] };
+      // v107-fix14 (1) + v107-fix15 (1): nested counters are the same
+      // counters at any depth/array nesting — details:{foo:[99]},
+      // details:[99], mystery:[[99]], deep details all recurse.
+      // GENERAL RULE: any unknown field/value (number, numeric or
+      // Arabic text, boolean, null, array element) in a known part
+      // fails closed unless it matches an explicit source; only
+      // label strings (key/evidence/why/label/…) and doc-evidence
+      // boolean flags are metadata, and points fields are collected
+      // for the document-source check below, never blanket-exempt.
+      const labelKeys15 = ['key', 'evidence', 'why', 'label', 'name', 'title', 'axis', 'bucket', 'kind', 'id', 'topic', 'reason'];
+      const walk14 = (o, depth, inEvidence) => {
+        if (!o || typeof o !== 'object') return;
+        if (depth > 12) { if (Object.keys(o).length) out.unknownNum.push('__deep__'); return; }
+        if (Array.isArray(o)) {
+          o.forEach((item) => {
+            if (item && typeof item === 'object') walk14(item, depth + 1, inEvidence);
+            else if (item !== undefined) out.unknownNum.push(item);
+          });
+          return;
+        }
+        Object.keys(o).forEach((key) => {
+          const v = o[key];
+          if (v === undefined) return;
+          const k14 = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+                    if (['earned', 'max', 'points', 'maxpoints'].includes(k14) || /(points|earned)/.test(k14) || k14 === 'maxscore') { out.points15.push({ k: k14, v, ev: !!inEvidence }); return; } // v107-fix17 (1): scorePoints/totalPoints/pointsEarned/maxScore are points too — outside a consistent document source they fail closed (specialtyScorePoints)
+          const cat = fieldCat12(key);
+          if (v && typeof v === 'object') {
+            if (k14 === 'evidence') { walk14(v, depth + 1, true); return; }
+            if (cat !== 'unknownNum') { out[cat].push('__obj__'); return; }
+            if (!Object.keys(v).length) { out.unknownNum.push('__empty__'); return; }
+            walk14(v, depth + 1, inEvidence);
+            return;
+          }
+          if (inEvidence && typeof v === 'boolean' && (k14 === 'correct' || k14 === 'timedout')) return;
+          if (inEvidence && k14 === 'key') return; // v107-fix16 (3): evidence key identity, uniqueness checked below
+          if (typeof v === 'string' && labelKeys15.includes(k14)) return;
+          out[cat].push(v);
+        });
+      };
+      walk14(obj, 0, false);
+      return out;
+    };
+    const bucketKeys12 = { core: ['core'], specialty: ['specialty', 'sector', 'criteria'], claims: ['ai', 'claims'], doc: ['doc'], extra: ['extra', 'verify'], english: ['english'], unknown: ['unknown'] };
+      const answersCounts12 = (canon) => {
+        const list = answers.filter((a) => (bucketKeys12[canon] || []).includes(bucketOfPdf(a)));
+        return list.length ? { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length, timeouts: list.filter((a) => a.timedOut).length } : null;
+      };
+      const expected12 = (canon) => {
+        const out = [];
+        if (canon === 'core' && axesSum) out.push(axesSum);
+        if (summaryCountsPdf[canon]) out.push(summaryCountsPdf[canon]);
+        const ac = answersCounts12(canon);
+        if (ac) out.push(ac);
+        return out;
+      };
+      const implicit12 = (canon, own) => {
+        const out = [];
+        expected12(canon).forEach((c) => {
+          const pl = c.planned === undefined ? null : intOrNull(c.planned);
+          const rs = c.resolved === undefined ? null : intOrNull(c.resolved);
+          if (pl !== null && rs !== null && pl >= rs) out.push(pl - rs);
+          if (c.timeouts !== undefined && intOrNull(c.timeouts) !== null) out.push(intOrNull(c.timeouts));
+        });
+        if (own) {
+          const pl = own.planned.length ? intOrNull(own.planned[0]) : null;
+          const rs = own.resolved.length ? intOrNull(own.resolved[0]) : null;
+          if (pl !== null && rs !== null && pl >= rs) out.push(pl - rs);
+        }
+        return out;
+      };
+      const checkAliasObj12 = (label, canon, obj, isSummary, force15) => {
+        const f = fieldsOf12(obj);
+        const hasAlias = Object.keys(obj || {}).some((key) => fieldCat12(key)
+          && !['correct', 'resolved', 'planned', 'total', 'timeouts'].includes(key));
+        if (!hasAlias && canon !== 'unknown' && !force15) return;
+        ['correct', 'resolved', 'planned', 'timeouts', 'wrong', 'totalAmb'].forEach((cat) => {
+          const vals = f[cat].map((v) => intOrNull(v));
+          if (vals.some((v) => v === null)) reasons.push(label + ' بعدّاد بديل فاسد');
+          if (new Set(vals.filter((v) => v !== null)).size > 1) reasons.push(label + ' عدّاداتها البديلة تناقض بعضها');
+        });
+        const exp = expected12(canon);
+        if (isSummary) {
+          qpEntriesPdf.filter((e) => e.canon === canon && e.part).forEach((e) => {
+            const qf = fieldsOf12(e.part);
+            const qc = { correct: qf.correct[0], resolved: qf.resolved[0], planned: qf.planned[0] };
+            if (qc.correct !== undefined || qc.resolved !== undefined || qc.planned !== undefined) exp.push(qc);
+          });
+        }
+        ['correct', 'resolved', 'planned'].forEach((cat) => {
+          if (!f[cat].length) return;
+          const v = intOrNull(f[cat][0]);
+          if (v === null) return;
+          if (canon === 'unknown' && !answersCounts12('unknown') && v > 0
+            && !(f.planned.length && f.resolved.length)) {
+            reasons.push(label + ' بعدّادات بديلة غير مدعومة'); return;
+          }
+          exp.forEach((c) => {
+            if (c[cat] === undefined) return;
+            const ev = intOrNull(c[cat]);
+            if (ev === null || ev !== v) reasons.push(label + ' عدّادها البديل يناقض مصدرها الصريح');
+          });
+        });
+        // v107-fix13 (2): wrong counters must equal resolved-correct or
+        // planned-correct of their source; an unknown counter-like
+        // field must equal one of its source counters — otherwise it
+        // contradicts its source and fails closed.
+        const ownCounts13 = { correct: f.correct[0], resolved: f.resolved[0], planned: f.planned[0] };
+        if (f.wrong.length) {
+          const v = intOrNull(f.wrong[0]);
+          if (v !== null) {
+            const derivations13 = [];
+            exp.concat([ownCounts13]).forEach((c) => {
+              const cor = c.correct === undefined ? null : intOrNull(c.correct);
+              const rs = c.resolved === undefined ? null : intOrNull(c.resolved);
+              const pl = c.planned === undefined ? null : intOrNull(c.planned);
+              if (cor !== null && rs !== null) derivations13.push(rs - cor);
+              if (cor !== null && pl !== null) derivations13.push(pl - cor);
+            });
+            if (!derivations13.length) { if (v > 0) reasons.push(label + ' بعدّاد خطأ بديل غير مدعوم'); }
+            else if (!derivations13.includes(v)) reasons.push(label + ' عدّاد خطئها البديل يناقض مصدرها الصريح');
+          }
+        }
+        if (f.totalAmb.length) {
+          const v = intOrNull(f.totalAmb[0]);
+          if (v !== null) {
+                      const sourceCounts13 = [];
+          exp.concat([ownCounts13]).forEach((c) => {
+            ['resolved', 'planned'].forEach((cat) => { // v107-fix17 (1): a total/denominator alias matches resolved/planned only, never the correct counter
+                if (c[cat] !== undefined && intOrNull(c[cat]) !== null) sourceCounts13.push(intOrNull(c[cat]));
+              });
+            });
+            if (!sourceCounts13.length) { if (v > 0) reasons.push(label + ' بعدّاد مجهول غير مدعوم'); }
+            else if (!sourceCounts13.includes(v)) reasons.push(label + ' عدّادها المجهول يناقض مصدرها الصريح');
+          }
+        }
+        // v107-fix14 (1): a bare unknown field with a count-like
+        // value (mystery:99) in a known part fails closed unless it
+        // equals one of its source counters (correct/resolved/
+        // planned, the implicit timeouts, or a wrong derivation).
+              if (f.unknownNum.length) {
+        // v107-fix17 (1) STRICT ALLOWLIST: an unknown key with a
+        // counter value is rescued ONLY by matching the implicit
+        // planned-resolved (zero claims nothing when no implicit
+        // source exists) — matching a correct/resolved/planned
+        // counter, or a wrong-answer derivation, never rescues it.
+        const sourceCounts14 = implicit12(canon, f);
+          f.unknownNum.forEach((raw14) => {
+            const v = intOrNull(raw14);
+            if (v === null) { reasons.push(label + ' بعدّاد مجهول فاسد'); return; }
+            if (!sourceCounts14.length) { if (v > 0) reasons.push(label + ' بعدّاد مجهول غير مدعوم'); }
+            else if (!sourceCounts14.includes(v)) reasons.push(label + ' عدّادها المجهول يناقض مصدرها الصريح');
+          });
+        }
+              // v107-fix16 (3) + v107-fix17 (2): document evidence entries
+      // must match the planned/resolved/correct counters, carry
+      // semantically unique present keys (1/01, 1/١, a/a+ZWSP, أ/ا
+      // are the SAME key), never correct+timedOut together, and the
+      // correct/timedOut distribution across keys must agree
+      // between questionParts.doc, docTask and any nested evidence
+      // (docTask.details.evidence is checked for count and keys
+      // too) — any mismatch is contradictory/unmeasured, never a
+      // score beside evidence that does not add up. Evidence
+      // outside a document part is not an allowlisted shape.
+      {
+        const collectEv17 = (root) => {
+          const arrs = []; const seen17 = new Set();
+          const walk17 = (o, d) => {
+            if (!o || typeof o !== 'object' || d > 12 || seen17.has(o)) return;
+            seen17.add(o);
+            if (Array.isArray(o)) { o.forEach((it) => walk17(it, d + 1)); return; }
+            Object.keys(o).forEach((k) => {
+              const v = o[k];
+              if (String(k).toLowerCase().replace(/[^a-z0-9]/g, '') === 'evidence' && v !== undefined) arrs.push(v);
+              else walk17(v, d + 1);
+            });
+          };
+          walk17(root, 0);
+          return arrs;
+        };
+        const ownEv17 = obj && typeof obj === 'object' ? collectEv17(obj) : [];
+        if (canon !== 'doc' && ownEv17.length) {
+          reasons.push(label + ' بدليل مستندات خارج جزء مستندات');
+        }
+        if (canon === 'doc' && ownEv17.length) {
+          const counts16 = exp.concat([ownCounts13]);
+          const cnt16 = (cat) => { for (const c of counts16) { if (c[cat] !== undefined && intOrNull(c[cat]) !== null) return intOrNull(c[cat]); } return null; };
+          const cor16 = cnt16('correct'); const rs16 = cnt16('resolved'); const pl16 = cnt16('planned');
+          const canonKey17 = (key) => {
+            if (typeof key !== 'string' && typeof key !== 'number') return '';
+            // v107-fix19 (3) + v107-fix20 (3): semantic key folding,
+            // general rules only — Persian-equivalent letters, Latin
+            // diacritic folding, soft hyphen/invisibles dropped, roman
+            // numerals, fractions/percents/unicode fractions, thousands
+            // separators, compound number names (twenty-one/a hundred/
+            // واحد وعشرون/مائتان), ordinals (first/1st/الأول), mixed
+            // fractions (1 1/2, 1½), division (1÷2), per-mille (50‰),
+            // percent prefix/word forms (٪٥٠, 50 بالمئة, fifty percent),
+            // unit conversions (1km=1000m, 1h=60min, 10SAR=10 ريال=10),
+            // powers/roots (2^3, 2³, √4, sqrt(4), 2**3), Cyrillic/Greek
+            // homoglyphs (а=a, α=a) and dropped separators are the SAME
+            // key. Different words/values stay different (strict roman
+            // syntax: civil/dim are not numerals; 1/2 != 1/3, a bare
+            // 'a' is not 1, 1/3 is not folded to 33.333%).
+            let raw20 = String(key).trim();
+            // Superscript powers and vulgar fractions BEFORE NFKC
+            // (2³ would fold to 23, 1½ to 11⁄2).
+            const sup20 = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+            raw20 = raw20.replace(/([0-9٠-٩۰-۹])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (m0, b0, e0) => b0 + '^' + [...e0].map((c0) => sup20[c0]).join(''));
+            const vulg20 = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅐': '1/7', '⅑': '1/9', '⅒': '1/10' };
+            raw20 = raw20.replace(/([0-9٠-٩۰-۹])\s*([½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒])/g, (m0, b0, f0) => b0 + ' ' + vulg20[f0])
+              .replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒]/g, (f0) => vulg20[f0]);
+            let t = raw20.normalize('NFKC').trim()
+              .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u0640\u064B-\u065F\u0670\u0674\u06D6-\u06ED]/g, '')
+              .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+              .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+              .replace(/٫/g, '.') // v107-fix21 (3): Arabic decimal separator ٫ (١٫٥ = 1.5)
+              .replace(/[إأآٱٵٲٳ]/g, 'ا').replace(/[ةۀھہە]/g, 'ه').replace(/[ىیے]/g, 'ي')
+              .replace(/[ؤٶٷ]/g, 'و').replace(/[ئٸ]/g, 'ي').replace(/ء/g, '')
+              .replace(/[کگڭ]/g, 'ك')
+              .replace(/[АаΑαɑ]/g, 'a').replace(/[ВΒ]/g, 'b').replace(/[СсϹϲ]/g, 'c')
+              .replace(/[ЕеΕε]/g, 'e').replace(/[НһΗ]/g, 'h').replace(/[ІіЇїΙι]/g, 'i')
+              .replace(/[Јј]/g, 'j').replace(/[КΚκ]/g, 'k').replace(/[МΜ]/g, 'm')
+              .replace(/[Νηŋ]/g, 'n').replace(/[ОоΟο]/g, 'o').replace(/[РрΡρ]/g, 'p')
+              .replace(/[Ѕѕ]/g, 's').replace(/[ТΤτ]/g, 't').replace(/[μυ]/g, 'u')
+              .replace(/ν/g, 'v').replace(/[ХхΧχ]/g, 'x').replace(/[УуΥ]/g, 'y')
+              .replace(/Ζ/g, 'z').replace(/ω/g, 'w')
+              .replace(/[ßẞ]/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+              .replace(/[øØ]/g, 'o').replace(/[đĐðÐ]/g, 'd').replace(/[þÞ]/g, 'th')
+              .replace(/[łŁ]/g, 'l').replace(/ı/g, 'i')
+              .normalize('NFKD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g, '')
+              .replace(/\s+/g, ' ').trim().toLowerCase(); // v107-fix18 (2): case folding (A=a) + hamza-on-waw/ya folding
+            const fmt20 = (v) => String(Math.round(v * 1e12) / 1e12);
+            const numNames19 = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1000000, 'صفر': 0, 'واحد': 1, 'واحده': 1, 'احد': 1, 'احدي': 1, 'حادي': 1, 'اثنان': 2, 'اثنين': 2, 'اتنين': 2, 'ثلاثه': 3, 'اربعه': 4, 'خمسه': 5, 'سته': 6, 'سبعه': 7, 'ثمانيه': 8, 'تسعه': 9, 'عشره': 10, 'عشر': 10, 'احدعشر': 11, 'عشرون': 20, 'عشرين': 20, 'ثلاثون': 30, 'ثلاثين': 30, 'اربعون': 40, 'اربعين': 40, 'خمسون': 50, 'خمسين': 50, 'ستون': 60, 'ستين': 60, 'سبعون': 70, 'سبعين': 70, 'ثمانون': 80, 'ثمانين': 80, 'تسعون': 90, 'تسعين': 90, 'ميه': 100, 'مايه': 100, 'مايتان': 200, 'ميتان': 200, 'ثلاثمايه': 300, 'اربعمايه': 400, 'خمسمايه': 500, 'ستمايه': 600, 'سبعمايه': 700, 'ثمانمايه': 800, 'تسعمايه': 900, 'الف': 1000, 'الفان': 2000, 'الاف': 1000, 'مليون': 1000000, 'سنتان': 2, 'سنتين': 2, 'شهران': 2, 'شهرين': 2, 'يومان': 2 }; // v107-fix21 (3): ثلاثة آلاف = 3000
+            const ord20 = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30, fortieth: 40, fiftieth: 50, sixtieth: 60, seventieth: 70, eightieth: 80, ninetieth: 90, 'اول': 1, 'الاول': 1, 'ثاني': 2, 'الثاني': 2, 'ثالث': 3, 'الثالث': 3, 'رابع': 4, 'الرابع': 4, 'خامس': 5, 'الخامس': 5, 'سادس': 6, 'السادس': 6, 'سابع': 7, 'السابع': 7, 'ثامن': 8, 'الثامن': 8, 'تاسع': 9, 'التاسع': 9, 'عاشر': 10, 'العاشر': 10 };
+            if (Object.prototype.hasOwnProperty.call(ord20, t)) return String(ord20[t]);
+            const parseWords20 = (str) => {
+              const toks = String(str).replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+              if (!toks.length) return null;
+              if (toks.length === 1 && (toks[0] === 'a' || toks[0] === 'an')) return null; // bare a is not 1
+              let list = toks;
+              if (toks.length === 1 && !Object.prototype.hasOwnProperty.call(numNames19, toks[0])) {
+                const vocab20 = Object.keys(numNames19).filter((k) => /^[a-z]+$/.test(k) && k.length >= 3).sort((a, b) => b.length - a.length);
+                const seg20 = []; let rest = toks[0];
+                while (rest) { const hit = vocab20.find((k) => rest.startsWith(k)); if (!hit) break; seg20.push(hit); rest = rest.slice(hit.length); }
+                if (!rest && seg20.length >= 2) list = seg20; // twentyone / onehundred
+              }
+              let total = 0; let cur = 0; let seen = false;
+              for (const tok of list) {
+                if (tok === 'and') continue;
+                if (tok === 'a' || tok === 'an') { if (cur !== 0) return null; cur = 1; seen = true; continue; }
+                let v = numNames19[tok];
+                if (v === undefined) { // v107-fix21 (3): وال/ال/و prefixes (والعشرون/الحادي/وعشرون)
+                  for (const cand21 of [tok.replace(/^وال/, ''), tok.replace(/^ال/, ''), tok.replace(/^و/, '')]) {
+                    if (cand21 !== tok && numNames19[cand21] !== undefined) { v = numNames19[cand21]; break; }
+                  }
+                }
+                if (v === undefined) return null;
+                seen = true;
+                if (v === 100) cur = (cur || 1) * 100;
+                else if (v >= 1000) { total += (cur || 1) * v; cur = 0; }
+                else cur += v;
+              }
+              return seen ? total + cur : null;
+            };
+            const operand20 = (str) => {
+              const s0 = String(str).trim();
+              return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s0) ? Number(s0) : parseWords20(s0);
+            };
+            let m20 = t.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)|[a-z\u0627-\u064A][a-z\u0627-\u064A\s-]*?)\s*(?:%|٪|percent|per\s+cent|بالمايه|بالميه|في\s+المايه|في\s+الميه)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+            m20 = t.match(/^(?:%|٪)\s*(.+)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+            m20 = t.match(/^(.+?)\s*(?:‰|؉)$/);
+            if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 1000); }
+                        // v107-fix21 (3): fraction words (half/نصف/ربع), compound
+            // ordinals (twenty-first, الثاني عشر, الحادي والعشرون).
+            const fracWords21 = { half: 0.5, quarter: 0.25, 'نصف': 0.5, 'ربع': 0.25, 'ثلث': 1 / 3, 'ثلثان': 2 / 3, 'ثلثين': 2 / 3, 'سدس': 1 / 6, 'سدسان': 1 / 3, 'سدسين': 1 / 3, 'سبع': 1 / 7, 'سبعان': 2 / 7, 'خمس': 0.2, 'خمسان': 0.4, 'ثمن': 1 / 8, 'تسع': 1 / 9, 'نصفان': 1, 'نصفين': 1, 'ربعان': 0.5, 'ربعين': 0.5 };
+            if (Object.prototype.hasOwnProperty.call(fracWords21, t)) return fmt20(fracWords21[t]);
+            m20 = t.match(/^(?:one|a|an)\s+(half|quarter)$/);
+            if (m20) return fmt20(fracWords21[m20[1]]);
+            // v107-fix22 (3): fraction words in both languages
+            // (one/a third, two thirds, three quarters, ثلاثة أرباع,
+            // ثلاثة أخماس) and hundredth ordinals (one-hundredth =
+            // hundredth = 100, two-hundredth = 200) are the same key
+            // as their value; ثلث is never rounded to 0.333.
+            m20 = t.match(/^(one|a|an|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(half|halves|quarter|quarters|third|thirds|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)$/);
+            if (m20) { const den22 = { half: 2, halves: 2, quarter: 4, quarters: 4, third: 3, thirds: 3, fourth: 4, fourths: 4, fifth: 5, fifths: 5, sixth: 6, sixths: 6, seventh: 7, sevenths: 7, eighth: 8, eighths: 8, ninth: 9, ninths: 9, tenth: 10, tenths: 10 }; const num22 = /^\d+$/.test(m20[1]) ? Number(m20[1]) : (m20[1] === 'a' || m20[1] === 'an' ? 1 : numNames19[m20[1]]); return fmt20(num22 / den22[m20[2]]); }
+            m20 = t.match(/^(.+?)\s+(ارباع|اخماس|اسداس|اسباع|اثمان|اتساع|اعشار|اثلاث|انصاف)$/);
+            if (m20) { const denAr22 = { 'ارباع': 4, 'اخماس': 5, 'اسداس': 6, 'اسباع': 7, 'اثمان': 8, 'اتساع': 9, 'اعشار': 10, 'اثلاث': 3, 'انصاف': 2 }; const numAr22 = operand20(m20[1]); if (numAr22 !== null) return fmt20(numAr22 / denAr22[m20[2]]); }
+            m20 = t.match(/^(?:(one|two|three|four|five|six|seven|eight|nine|ten|\d+)[-\s])?(hundredth|thousandth)$/);
+            if (m20) { const numH22 = !m20[1] ? 1 : /^\d+$/.test(m20[1]) ? Number(m20[1]) : numNames19[m20[1]]; return String(numH22 * (m20[2] === 'hundredth' ? 100 : 1000)); }
+            m20 = t.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)$/);
+            if (m20) return String(numNames19[m20[1]] + ord20[m20[2]]);
+            // v107-fix23 (3): compound hundred ordinals (one-hundred-
+            // and-first = hundred-and-first = 101) are the same key.
+            m20 = t.match(/^(.+?)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/);
+            if (m20) { const vOrd23 = parseWords20(m20[1]); if (vOrd23 !== null && vOrd23 >= 100) return String(vOrd23 + ord20[m20[2]]); }
+            // v107-fix23 (3): count words are bare counts (dozen/
+            // دزينة = 12, gross = 144, pair/زوج = 2, half dozen/
+            // نصف دزينة = 6, زوجان = 4) — the same key as the number.
+            const countWords23 = { dozen: 12, gross: 144, pair: 2, 'دزينه': 12, 'زوج': 2 };
+            if (Object.prototype.hasOwnProperty.call(countWords23, t)) return String(countWords23[t]);
+            if (t === 'دزينتان' || t === 'دزينتين') return '24';
+            if (t === 'زوجان' || t === 'زوجين') return '4';
+            m20 = t.match(/^(.+?)\s*(dozen|gross|pair|دزينه|زوج)$/);
+            if (m20) { const vCnt23 = (m20[1] === 'a' || m20[1] === 'an') ? 1 : (fracWords21[m20[1]] !== undefined ? fracWords21[m20[1]] : operand20(m20[1])); if (vCnt23 !== null && vCnt23 !== undefined) return fmt20(vCnt23 * countWords23[m20[2]]); }
+            m20 = t.match(/^(?:ال)?(حادي|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر)\s+(عشر|والعشرون|والثلاثون|والاربعون|والخمسون|والستون|والسبعون|والثمانون|والتسعون)$/);
+            if (m20) return String((m20[1] === 'حادي' ? 1 : (ord20['ال' + m20[1]] || ord20[m20[1]])) + (m20[2] === 'عشر' ? 10 : numNames19[m20[2].replace(/^وال/, '')]));
+m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
+            if (m20) return String(Number(m20[1]));
+            m20 = t.match(/^\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?\s*(?:\^|\*\*)\s*\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?$/); // v107-fix21 (3): (-2)^2 = 4; v107-fix22 (3): parenthesised fractional powers 4^(1/2) = 2, (2/3)^2 = 4/9
+            if (m20) { const ev22 = (x22) => { const p22 = x22.split(/[/÷]/); return p22.length === 2 ? Number(p22[0]) / Number(p22[1]) : Number(x22); }; return fmt20(Math.pow(ev22(m20[1]), ev22(m20[2]))); }
+            m20 = t.match(/^(?:√|sqrt\s*\(?)\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\)?$/);
+            if (m20) return fmt20(Math.sqrt(Number(m20[1])));
+            m20 = t.match(/^∛\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+            if (m20) return fmt20(Math.cbrt(Number(m20[1])));
+            m20 = t.match(/^([+-]?\d+)\s+(\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+            if (m20 && Number(m20[3]) !== 0) return fmt20((m20[1].startsWith('-') ? -1 : 1) * (Math.abs(Number(m20[1])) + Number(m20[2]) / Number(m20[3])));
+                        // v107-fix21 (3): units convert ONLY within one dimension
+            // (length/mass/time/volume/one currency) and the dimension
+            // stays in the key — a unit key vs a bare number is a
+            // DIFFERENT key (1km != 1000, 10kg != 10, 1h != 60), while
+            // 1km = 1000m, 1L = 1000ml, 24h = 1day, 1 week = 7 days,
+            // 100 halalas = 1 SAR, ١٠٠ هللة = 1 ريال, 10 dollars =
+            // 10 USD stay the same key. Different currencies differ.
+            const units21 = { km: [1000, 'len'], m: [1, 'len'], cm: [0.01, 'len'], mm: [0.001, 'len'], kg: [1, 'mass'], g: [0.001, 'mass'], h: [60, 'time'], hr: [60, 'time'], hour: [60, 'time'], hours: [60, 'time'], min: [1, 'time'], minute: [1, 'time'], minutes: [1, 'time'], s: [1 / 60, 'time'], sec: [1 / 60, 'time'], second: [1 / 60, 'time'], seconds: [1 / 60, 'time'], day: [1440, 'time'], days: [1440, 'time'], week: [10080, 'time'], weeks: [10080, 'time'], l: [1000, 'vol'], liter: [1000, 'vol'], liters: [1000, 'vol'], litre: [1000, 'vol'], litres: [1000, 'vol'], ml: [1, 'vol'], sar: [1, 'sar'], 'ريال': [1, 'sar'], 'ريالات': [1, 'sar'], halala: [0.01, 'sar'], halalas: [0.01, 'sar'], 'هلله': [0.01, 'sar'], 'هللات': [0.01, 'sar'], usd: [1, 'usd'], dollar: [1, 'usd'], dollars: [1, 'usd'], 'دولار': [1, 'usd'], 'دولارات': [1, 'usd'], 'لتر': [1000, 'vol'], 'مل': [1, 'vol'], 'يوم': [1440, 'time'], 'ايام': [1440, 'time'], 'اسبوع': [10080, 'time'], 'اسابيع': [10080, 'time'], 'ساعه': [60, 'time'], 'ساعات': [60, 'time'], 'دقيقه': [1, 'time'], 'دقايق': [1, 'time'], tonne: [1000, 'mass'], tonnes: [1000, 'mass'], t: [1000, 'mass'], ton: [1, 'ton'], tons: [1, 'ton'], kilogram: [1, 'mass'], kilograms: [1, 'mass'], gram: [0.001, 'mass'], grams: [0.001, 'mass'], year: [12, 'cal'], years: [12, 'cal'], month: [1, 'cal'], months: [1, 'cal'], 'سنه': [12, 'cal'], 'سنوات': [12, 'cal'], 'عام': [12, 'cal'], 'اعوام': [12, 'cal'], 'شهر': [1, 'cal'], 'اشهر': [1, 'cal'], 'شهور': [1, 'cal'], 'سنتان': [24, 'cal'], 'سنتين': [24, 'cal'], 'شهران': [2, 'cal'], 'شهرين': [2, 'cal'], millilitre: [1, 'vol'], millilitres: [1, 'vol'], milliliter: [1, 'vol'], milliliters: [1, 'vol'], riyal: [1, 'sar'], riyals: [1, 'sar'], cent: [0.01, 'usd'], cents: [0.01, 'usd'], foot: [0.3048, 'len'], feet: [0.3048, 'len'], inch: [0.0254, 'len'], inches: [0.0254, 'len'], yard: [0.9144, 'len'], yards: [0.9144, 'len'], mile: [1609.344, 'len'], miles: [1609.344, 'len'], fortnight: [20160, 'time'], fortnights: [20160, 'time'], decade: [120, 'cal'], decades: [120, 'cal'], century: [1200, 'cal'], centuries: [1200, 'cal'], lb: [0.453592, 'mass'], lbs: [0.453592, 'mass'], oz: [0.0283495, 'mass'], gallon: [3785, 'vol'], gallons: [3785, 'vol'], stone: [6.350288, 'mass'], stones: [6.350288, 'mass'], 'ثانيه': [1 / 60, 'time'], 'ثواني': [1 / 60, 'time'], 'دقيقتان': [2, 'time'], 'دقيقتين': [2, 'time'], 'ثانيتان': [2 / 60, 'time'] }; // v107-fix23 (3): fortnight/decade/century, دقيقة/ثانية, lb/oz/gallon/stone convert inside one dimension only (unit-vs-bare stays different; 1 month is never 30 days, 1 ton never 1000kg) // v107-fix22 (3): tonne/kg, year/months (سنة = 12 شهر; a month is never 30 days), litre/millilitres, riyals/SAR/halalas, dollar/cents/USD, foot/inches, yard/feet, mile/m, inch/cm convert inside one dimension only; 1 ton is not 1000kg
+            if (units21[t] && (t.length >= 3 || /[\u0627-\u064A]/.test(t))) return fmt20(units21[t][0]) + '@' + units21[t][1]; // v107-fix22 (3): a bare unit word is one unit (سنة = 1 year = 12 شهر)
+            m20 = t.match(/^(half|quarter|نصف|ربع)\s+(.+)$/); // v107-fix23 (3): half/quarter hour, نصف/ربع ساعة are the same key as 30/15 minutes
+            if (m20 && units21[m20[2]]) return fmt20(fracWords21[m20[1]] * units21[m20[2]][0]) + '@' + units21[m20[2]][1];
+            m20 = t.match(/^(.+?)\s*(fortnights|fortnight|decades|decade|centuries|century|gallons|gallon|stones|stone|lbs|lb|oz|ثانيتان|ثانيه|ثواني|دقيقتان|دقيقتين|millilitres|millilitre|milliliters|milliliter|kilograms|kilogram|tonnes|tonne|tons|ton|grams|gram|years|year|months|month|riyals|riyal|cents|cent|inches|inch|feet|foot|yards|yard|miles|mile|km|cm|mm|kg|hours|hour|hr|minutes|minute|min|seconds|second|sec|days|day|weeks|week|liters|liter|litres|litre|ml|halalas|halala|sar|usd|dollars|dollar|ريالات|ريال|هللات|هلله|دولارات|دولار|اسابيع|اسبوع|ساعات|ساعه|دقايق|دقيقه|ايام|يوم|سنتان|سنتين|شهران|شهرين|سنوات|سنه|اعوام|عام|اشهر|شهور|شهر|لتر|مل|m|g|h|s|l|t)$/);
+            if (m20) { const v21 = operand20(m20[1]); if (v21 !== null) return fmt20(v21 * units21[m20[2]][0]) + '@' + units21[m20[2]][1]; }
+            const wordsVal20 = parseWords20(t);
+            if (wordsVal20 !== null) return String(wordsVal20);
+            const fracKey19 = t.match(/^([+-]?\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+            if (fracKey19 && Number(fracKey19[2]) !== 0) return fmt20(Number(fracKey19[1]) / Number(fracKey19[2])); // v107-fix22 (3): same rounding as fraction words/powers ((2/3)^2 = 4/9)
+            if (/^[+-]?\d{1,3}(?:[,_'’٬ ]\d{3})+(?:\.\d+)?$/.test(t)) t = t.replace(/[,_'’٬ ]/g, '');
+            // v107-fix18 (2): numeric key forms are the same key —
+            // decimal/scientific (1e1 = 10) and hex/octal/binary
+            // (0x10 = 16, 0o10 = 8, 0b10 = 2), sign included.
+            const numKey18 = t.match(/^([+-]?)(?:0x([0-9a-f]+)|0o([0-7]+)|0b([01]+)|(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)$/);
+            if (numKey18) {
+              const mag18 = numKey18[2] !== undefined ? parseInt(numKey18[2], 16)
+                : numKey18[3] !== undefined ? parseInt(numKey18[3], 8)
+                : numKey18[4] !== undefined ? parseInt(numKey18[4], 2)
+                : Number(t);
+              if (isFinite(mag18)) return String(numKey18[1] === '-' && numKey18[5] === undefined ? -mag18 : mag18);
+            }
+            if (/[ivxlcdm]/.test(t) && /^[+-]?m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/.test(t)) {
+              const romanVals19 = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+              const romanStr19 = t.replace(/^[+-]/, '');
+              let romanVal19 = 0;
+              for (let k19 = 0; k19 < romanStr19.length; k19++) {
+                const cur19 = romanVals19[romanStr19[k19]];
+                const nxt19 = romanVals19[romanStr19[k19 + 1]] || 0;
+                romanVal19 += cur19 < nxt19 ? -cur19 : cur19;
+              }
+              return String((t.startsWith('-') ? -1 : 1) * romanVal19);
+            }
+            return t.replace(/[\s\-_./\\]+/g, '');
+          };
+          const evMap17 = (arr) => {
+            const map = {};
+            if (!Array.isArray(arr)) return null;
+            for (const it of arr) {
+              if (!it || typeof it !== 'object' || Array.isArray(it)) return null;
+              const kk = canonKey17(it.key);
+              if (!kk || kk in map) return null;
+              map[kk] = { correct: it.correct === true, timedOut: it.timedOut === true,
+                points: typeof it.points === 'number' ? it.points : null,
+                maxPoints: typeof it.maxPoints === 'number' ? it.maxPoints : null };
+            }
+            return map;
+          };
+          let evBad16 = pl16 === null || rs16 === null || cor16 === null;
+          ownEv17.forEach((evArr16) => {
+            if (!Array.isArray(evArr16)) { evBad16 = true; return; }
+            if (pl16 !== null && evArr16.length !== pl16) evBad16 = true;
+            if (!evMap17(evArr16)) evBad16 = true;
+            if (evArr16.some((it) => !it || typeof it !== 'object' || Array.isArray(it)
+              || typeof it.correct !== 'boolean' || typeof it.timedOut !== 'boolean'
+              || (it.correct === true && it.timedOut === true))) evBad16 = true;
+            else {
+              if (rs16 !== null && evArr16.filter((it) => !it.timedOut).length !== rs16) evBad16 = true;
+              if (cor16 !== null && evArr16.filter((it) => !it.timedOut && it.correct === true).length !== cor16) evBad16 = true;
+            }
+          });
+          // Distribution across keys must agree with every other
+          // document evidence source in the record (docTask,
+          // questionParts.doc entries, nested evidence included).
+          const extRoots17 = [];
+          const docRoot17 = (typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null;
+          if (docRoot17 && docRoot17 !== obj) extRoots17.push(docRoot17);
+          const qpDocEntries17 = (typeof qpEntriesFor === 'function' ? qpEntriesFor('doc')
+            : (typeof qpEntriesForPdf === 'function' ? qpEntriesForPdf('doc') : []));
+          qpDocEntries17.forEach((e) => { if (e.part && e.part !== obj) extRoots17.push(e.part); });
+          const allEv17 = ownEv17.concat(...extRoots17.map((root) => collectEv17(root)));
+          const maps17 = allEv17.map(evMap17).filter(Boolean);
+          for (let i = 0; i < maps17.length; i++) {
+            for (let j = i + 1; j < maps17.length; j++) {
+              const a = maps17[i]; const b = maps17[j];
+              const keysA = Object.keys(a); const keysB = Object.keys(b);
+              if (keysA.length !== keysB.length || keysA.some((kk) => !(kk in b)
+                || a[kk].correct !== b[kk].correct || a[kk].timedOut !== b[kk].timedOut
+                || (a[kk].points !== null && b[kk].points !== null && a[kk].points !== b[kk].points)
+                || (a[kk].maxPoints !== null && b[kk].maxPoints !== null && a[kk].maxPoints !== b[kk].maxPoints))) evBad16 = true;
+            }
+          }
+          if (evBad16) reasons.push(label + ' دليل مستنداتها لا يطابق مخططها/محسومها/صحيحها أو مفاتيحه غير فريدة دلالياً أو توزيع الصواب على مفاتيحه يناقض مصدره الآخر');
+        }
+      }
+
+if (f.timeouts.length) {
+          const v = intOrNull(f.timeouts[0]);
+          if (v !== null) {
+            const imp = implicit12(canon, f);
+            if (imp.some((iv) => iv !== v)) reasons.push(label + ' عدّاد انتهاء وقته البديل يناقض صفراً ضمنياً/مصدره');
+            else if (!imp.length && v > 0) reasons.push(label + ' بعدّاد انتهاء وقت بديل بلا مخطط/محسوم يدعمه');
+          }
+        }
+        // v107-fix15 (1): points (earned/max/points/maxPoints) are
+              // exempt ONLY inside a truly consistent document source:
+              // doc canon, paired earned+max (or points+maxPoints), finite
+              // 0<=earned<=max<=1000, matching the docTask source when this
+              // is a questionParts doc entry, pct = earned/max when fully
+              // resolved, evidence items paired with correct/timedOut
+              // semantics and complete evidence summing to earned/max.
+              if (f.points15.length) {
+                const badPoints15 = () => reasons.push(label + ' بنقاط خارج مصدر مستندات متسق');
+                if (canon !== 'doc') badPoints15();
+                else {
+                  const top15 = f.points15.filter((x) => !x.ev);
+                  const ev15 = f.points15.filter((x) => x.ev);
+                  const vals15 = (k) => top15.filter((x) => x.k === k).map((x) => x.v);
+                  const pair15 = (a, b) => {
+                    const av = vals15(a); const bv = vals15(b);
+                    if (!av.length && !bv.length) return null;
+                    if (av.length !== 1 || bv.length !== 1
+                      || !(typeof av[0] === 'number' && isFinite(av[0]) && av[0] >= 0)
+                      || !(typeof bv[0] === 'number' && isFinite(bv[0]) && bv[0] > 0 && bv[0] <= 1000)
+                      || av[0] > bv[0]) { badPoints15(); return null; }
+                    return [av[0], bv[0]];
+                  };
+                  const earnedPair15 = pair15('earned', 'max');
+                  const pointsPair15 = pair15('points', 'maxpoints');
+                  const pair = earnedPair15 || pointsPair15;
+                  if (earnedPair15 && pointsPair15
+                    && (earnedPair15[0] !== pointsPair15[0] || earnedPair15[1] !== pointsPair15[1])) badPoints15();
+                  const counts15 = exp.concat([ownCounts13]);
+                  const cnt15 = (cat) => { for (const c of counts15) { if (c[cat] !== undefined && intOrNull(c[cat]) !== null) return intOrNull(c[cat]); } return null; };
+                  const cor15 = cnt15('correct'); const rs15 = cnt15('resolved'); const pl15 = cnt15('planned');
+                  if (pair) {
+                    if (cor15 === 0 && pair[0] !== 0) badPoints15();
+                    if (cor15 !== null && pl15 !== null && rs15 !== null && cor15 === pl15 && rs15 === pl15 && pair[0] !== pair[1]) badPoints15();
+                    if (!isSummary) {
+                      const src15 = docTaskObjPdf;
+                      if (!src15 || src15.earned !== pair[0] || src15.max !== pair[1]) badPoints15();
+                    }
+                    if (obj && typeof obj.pct === 'number' && rs15 !== null && pl15 !== null && rs15 === pl15
+                      && Math.abs(obj.pct - Math.round(pair[0] / pair[1] * 100)) > 1) badPoints15();
+                  }
+                                  // v107-fix17 (1): extra points keys (scorePoints/
+                // totalPoints/pointsEarned/maxScore…) inside a
+                // document part must equal the explicit docTask
+                // earned/max source (or the paired earned/max);
+                // inside evidence entries they are not a real shape.
+                top15.filter((x) => !['earned', 'max', 'points', 'maxpoints'].includes(x.k)).forEach((x) => {
+                  const srcDoc17 = (typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null;
+                  const expect17 = /max/.test(x.k)
+                    ? (pair ? pair[1] : (srcDoc17 ? srcDoc17.max : undefined))
+                    : (pair ? pair[0] : (srcDoc17 ? srcDoc17.earned : undefined));
+                  if (typeof x.v !== 'number' || !isFinite(x.v) || expect17 === undefined || x.v !== expect17) badPoints15();
+                });
+                if (ev15.some((x) => !['points', 'maxpoints'].includes(x.k))) badPoints15();
+                if (ev15.length) {
+                    const evArr15 = obj && Array.isArray(obj.evidence) ? obj.evidence : null;
+                    if (!evArr15) badPoints15();
+                    else {
+                      let sumP15 = 0; let sumM15 = 0; let evBad15 = false;
+                      evArr15.forEach((item) => {
+                        const it = item && typeof item === 'object' && !Array.isArray(item) ? item : null;
+                        if (!it || typeof it.points !== 'number' || !isFinite(it.points) || it.points < 0
+                          || typeof it.maxPoints !== 'number' || !isFinite(it.maxPoints) || it.maxPoints < 0 || it.maxPoints > 1000
+                          || it.points > it.maxPoints
+                          || (it.correct === true && it.timedOut !== true && it.points !== it.maxPoints)
+                          || ((it.correct !== true || it.timedOut === true) && it.points !== 0)) evBad15 = true;
+                        else { sumP15 += it.points; sumM15 += it.maxPoints; }
+                      });
+                      if (evBad15) badPoints15();
+                      else if (pair && pl15 !== null && evArr15.length === pl15
+                        && (sumP15 !== pair[0] || sumM15 !== pair[1])) badPoints15();
+                    }
+                  }
+                }
+              }
+      
+        const pctSources12 = [];
+        exp.concat([{ correct: f.correct[0], resolved: f.resolved[0], planned: f.planned[0] }]).forEach((c) => {
+          const cor = c.correct === undefined ? null : intOrNull(c.correct);
+          [c.planned, c.resolved].forEach((d0) => {
+            const d = d0 === undefined ? null : intOrNull(d0);
+            if (cor !== null && d !== null && d > 0) pctSources12.push(cor / d * 100);
+          });
+        });
+        const pctMatches13 = (v) => pctSources12.some((pv) => Math.abs(v - pv) <= 6
+          || (v <= 1 && Math.abs(v * 100 - pv) <= 6));
+        f.pct.forEach((v) => {
+          if (v === null && implicit12(canon, f).some((iv) => iv > 0)) return; // docTask pct:null while unresolved is its real shape
+          if (!(typeof v === 'number' && isFinite(v) && v >= 0 && v <= 100)) { reasons.push(label + ' درجتها البديلة فاسدة'); return; }
+          if (!pctSources12.length) { if (v > 0) reasons.push(label + ' بدرجة بديلة غير مدعومة'); return; }
+          if (!pctMatches13(v)) reasons.push(label + ' درجتها البديلة تناقض عدّادات مصدرها');
+        });
+        f.score.forEach((v) => {
+          if (!(typeof v === 'number' && isFinite(v) && v >= 0)) { reasons.push(label + ' درجتها البديلة فاسدة'); return; }
+          const correctSources12 = exp.map((c) => intOrNull(c.correct)).filter((x) => x !== null)
+            .concat(f.correct.map((x) => intOrNull(x)).filter((x) => x !== null));
+          if (!correctSources12.length && !pctSources12.length) { if (v > 0) reasons.push(label + ' بدرجة بديلة غير مدعومة'); return; }
+          if (!correctSources12.includes(v) && !pctMatches13(v)) reasons.push(label + ' درجتها البديلة تناقض عدّادات مصدرها');
+        });
+      };
+      ['questionParts', 'specialty', 'extraVerify', 'docTask'].forEach((key) => {
+        if (key in result && result[key] !== undefined && result[key] !== null
+          && (typeof result[key] !== 'object' || Array.isArray(result[key]))) {
+          reasons.push('حاوية ' + key + ' فاسدة الشكل');
+        }
+      });
+      qpEntriesPdf.forEach((e) => { if (e.part) checkAliasObj12(qpCanonLabelPdf(e.canon), e.canon, e.part, false); });
+      [['specialty', result.specialty], ['extra', result.extraVerify], ['doc', result.docTask]]
+        .forEach(([canon, obj]) => {
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) checkAliasObj12(partLabelsPdf[canon], canon, obj, true);
+        });
+      const topTimeoutCanon12 = (key) => {
+        // v107-fix16 (1): Arabic top-level counterpart (specialtyمتبقي/
+        // specialty_غير_محسوم/docTaskبدون_إجابة) is the same counter.
+        const kAr16 = String(key).normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\u0627-\u064A]/g, '');
+        const mAr16 = String(key).match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)/i);
+        if (mAr16 && /(متبقي|غير(ال)?محسوم|لميجب|بدوناجابه|بلااجابه|غيرمجاب|لميجاب|مؤجل|غيرمنجز|لمينجز|غيرمكتمل|لميكتمل|بانتظار|قيدالانتظار|معلق|لميسلم|غيرمسلم|لميتمالرد|بدونرد|بلارد|غائب|متاخر|لميبدا|غيرمبدوء|غيرمردود|لميرد)/.test(kAr16)) { // v107-fix17 (1): Arabic top-level unresolved counterparts, implicit only
+          return { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[mAr16[1].toLowerCase()];
+        }
+        const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+        const m = k.match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)(num)?(timeouts|timeout|timedout|unresolved|notanswered|unanswered|expired|skipped|missed|tardy|nonresponse|nonresponded|unresponded|abandoned|unfinished|remaining|outstanding|deferred|voided|discarded|dropped|absent|unseen|notseen|incomplete|leftover|noresponse|didnotanswer|noanswer|emptyanswers|unfilled|leftblank|overtime|blank|omitted|pending|notattempted|unattempted|noanswers|overdue|delayed|late|unsubmitted|notsubmitted|neveranswered|neveranswer|noattempt|zeroresponse|awaitinganswer|openitem|nonattempt|withoutanswer|nosubmission)(count|total)?$/); // v107-fix14 (1) + v107-fix16 (1): specialtyOvertime/docBlankCount and specialtyUnsubmitted/specialtyNeverAnswered counterparts — implicit only
+        if (!m) return null;
+        return { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+      };
+      Object.keys(result).forEach((key) => {
+        const canon = topTimeoutCanon12(key);
+        if (!canon || result[key] === undefined) return;
+        const label = qpCanonLabelPdf(canon);
+        const v = intOrNull(result[key]);
+        if (v === null) { reasons.push(label + ' بعدّاد انتهاء وقت علوي فاسد'); return; }
+        const imp = implicit12(canon, null);
+        qpEntriesPdf.filter((e) => e.canon === canon && e.part).forEach((e) => {
+          const qf = fieldsOf12(e.part);
+          const pl = qf.planned.length ? intOrNull(qf.planned[0]) : null;
+          const rs = qf.resolved.length ? intOrNull(qf.resolved[0]) : null;
+          if (pl !== null && rs !== null && pl >= rs) imp.push(pl - rs);
+          if (qf.timeouts.length && intOrNull(qf.timeouts[0]) !== null) imp.push(intOrNull(qf.timeouts[0]));
+        });
+        if (imp.some((iv) => iv !== v)) reasons.push(label + ' عدّاد انتهاء وقته العلوي يناقض صفراً ضمنياً/مصدره');
+        else if (!imp.length && v > 0) reasons.push(label + ' بعدّاد انتهاء وقت علوي بلا مخطط/محسوم يدعمه');
+      });
+      // v107-fix17 (1): Arabic top-level counterparts
+    // (specialty<arabic-unknown>, تخصص<...>, تخصصنقاط) are the same
+    // counters — unknown/unresolved matches the implicit only, and
+    // Arabic points outside documents fail closed.
+    Object.keys(result).forEach((key) => {
+      const val17 = result[key];
+      if (val17 === undefined || typeof val17 !== 'number') return;
+      if (topTimeoutCanon12(key)) return;
+      const map17 = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' };
+      let canonAr17 = null; let restAr17 = '';
+      const mArTop17 = String(key).match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|claims|core|english|specialty|ai|extra|doc)(.+)$/i);
+      if (mArTop17 && /[\u0627-\u064A]/.test(mArTop17[2])) { canonAr17 = map17[mArTop17[1].toLowerCase()]; restAr17 = mArTop17[2]; }
+      else {
+        const mArPre17 = String(key).match(/^(تخصص|نواة|مستندات|ادعاءات|تحقق|إنجليزية|انجليزية)(.+)$/);
+        if (mArPre17) { canonAr17 = { 'تخصص': 'specialty', 'نواة': 'core', 'مستندات': 'doc', 'ادعاءات': 'claims', 'تحقق': 'extra', 'إنجليزية': 'english', 'انجليزية': 'english' }[mArPre17[1]]; restAr17 = mArPre17[2]; }
+      }
+      if (!canonAr17) return;
+      const label17 = qpCanonLabelPdf(canonAr17);
+      if (/نقاط/.test(restAr17)) {
+        const srcDoc17 = canonAr17 === 'doc'
+          ? ((typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null) : null;
+        if (canonAr17 !== 'doc' || !srcDoc17 || val17 !== srcDoc17.earned) {
+          reasons.push(label17 + ' بنقاط علوية خارج مصدر مستندات متسق');
+        }
+        return;
+      }
+      const v17 = intOrNull(val17);
+      if (v17 === null) { reasons.push(label17 + ' بعدّاد علوي مجهول فاسد'); return; }
+      const imp17 = implicit12(canonAr17, null);
+      if (!imp17.length) { if (v17 > 0) reasons.push(label17 + ' بعدّاد علوي مجهول غير مدعوم'); }
+      else if (!imp17.includes(v17)) reasons.push(label17 + ' عدّادها العلوي المجهول يناقض صفراً ضمنياً/مصدره');
+    });
+    // v107-fix14 (1): any other numeric top-level counterpart of
+      // a known part (specialtyMystery/docFooCount/coreWrongCount)
+      // fails closed unless it matches its source counters; the
+      // known legit rests (correct/total/planned/resolved/pct/
+      // required) keep their own checks elsewhere.
+      Object.keys(result).forEach((key) => {
+        if (topTimeoutCanon12(key) || result[key] === undefined) return;
+        const k = String(key).toLowerCase().replace(/[^a-z0-9]/g, '');
+        const m = k.match(/^(doctask|documents|document|docs|extraverify|verify|sector|criteria|specialty|claims|english|core|extra|doc|ai)(.+)$/); // v107-fix15 (1): sector/verify/criteria/documents/docTask prefixes are the same parts
+        if (!m) return;
+        const rest14 = m[2];
+        const canon15 = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+        const topVal15 = result[key];
+
+        // v107-fix16 (1): top-level points (specialtyEarned/coreEarned/
+
+        // claimsPoints…) fail closed outside a document source; a doc
+
+        // counterpart must equal the docTask earned/max source exactly.
+
+              if (['earned', 'max', 'points', 'maxpoints'].includes(rest14) || /(points|earned)/.test(rest14) || rest14 === 'maxscore') { // v107-fix17 (1): specialtyScorePoints & friends are points — outside documents they fail closed
+
+          const srcDoc16 = canon15 === 'doc'
+
+            ? ((typeof docTaskObj !== 'undefined' && docTaskObj) || (typeof docTaskObjPdf !== 'undefined' && docTaskObjPdf) || null) : null;
+
+                  const expect16 = srcDoc16 ? (/max/.test(rest14) ? srcDoc16.max : srcDoc16.earned) : undefined;
+
+          if (canon15 !== 'doc' || typeof topVal15 !== 'number' || expect16 === undefined || topVal15 !== expect16) {
+
+            reasons.push((typeof qpCanonLabel === 'function' ? qpCanonLabel(canon15) : qpCanonLabelPdf(canon15)) + ' بنقاط علوية خارج مصدر مستندات متسق');
+
+          }
+
+          return;
+
+        }
+        // v107-fix15 (1): top-level Details/Meta/Info analogues and any
+        // nested/typed counterpart validate like the part itself;
+        // numeric text and other non-number counters fail closed.
+        // Legit record shapes keep their own checks: aiByClaim/
+        // criteriaByItem/verifyDetailed objects, label strings.
+        if (topVal15 && typeof topVal15 === 'object') {
+          if (['byitem', 'byclaim', 'detailed'].includes(rest14)) return;
+          checkAliasObj12(qpCanonLabelPdf(canon15), canon15, Array.isArray(topVal15) ? { details: topVal15 } : topVal15, false, true);
+          return;
+        }
+        if (typeof topVal15 !== 'number') {
+          if (typeof topVal15 === 'string' && ['name', 'label', 'topic', 'key', 'type', 'reason', 'unmeasuredreason', 'requirementnote', 'note', 'documentedreason'].includes(rest14)) return;
+          if (['correct', 'total', 'planned', 'resolved', 'pct', 'percent', 'required', 'verify', 'task'].includes(rest14)) return;
+          reasons.push(qpCanonLabelPdf(canon15) + ' بعدّاد علوي مجهول فاسد');
+          return;
+        }
+        if (['correct', 'total', 'planned', 'resolved', 'pct', 'percent', 'required', 'verify', 'task'].includes(rest14)) return;
+        const canon = { doc: 'doc', doctask: 'doc', documents: 'doc', document: 'doc', docs: 'doc', extraverify: 'extra', verify: 'extra', extra: 'extra', claims: 'claims', ai: 'claims', core: 'core', english: 'english', specialty: 'specialty', sector: 'specialty', criteria: 'specialty' }[m[1]];
+        const label = qpCanonLabelPdf(canon);
+        const v = intOrNull(result[key]);
+        if (v === null) { reasons.push(label + ' بعدّاد علوي مجهول فاسد'); return; }
+              // v107-fix17 (1) STRICT ALLOWLIST top-level dispatch: a known
+      // semantic alias matches ONLY its own explicit source (correct
+      // alias = correct, total = resolved/planned, wrong = the
+      // wrong derivation, score = correct/pct); an unknown or
+      // unresolved counterpart matches ONLY the implicit
+      // planned-resolved — a counter match never rescues it.
+      const catTop17 = fieldCat12(rest14);
+      const sourceCounts14 = [];
+      const pushSrc17 = (cats) => expected12(canon).forEach((c) => {
+        cats.forEach((cat) => {
+          if (c[cat] !== undefined && intOrNull(c[cat]) !== null) sourceCounts14.push(intOrNull(c[cat]));
+        });
+      });
+      if (catTop17 === 'correct') pushSrc17(['correct']);
+      else if (catTop17 === 'resolved') pushSrc17(['resolved']);
+      else if (catTop17 === 'planned') pushSrc17(['planned']);
+      else if (catTop17 === 'totalAmb') pushSrc17(['resolved', 'planned']);
+      else if (catTop17 === 'wrong') expected12(canon).forEach((c) => {
+        const cor17 = c.correct === undefined ? null : intOrNull(c.correct);
+        const rs17 = c.resolved === undefined ? null : intOrNull(c.resolved);
+        const pl17 = c.planned === undefined ? null : intOrNull(c.planned);
+        if (cor17 !== null && rs17 !== null) sourceCounts14.push(rs17 - cor17);
+        if (cor17 !== null && pl17 !== null) sourceCounts14.push(pl17 - cor17);
+      });
+      else if (catTop17 === 'score') {
+        pushSrc17(['correct']);
+        expected12(canon).forEach((c) => {
+          const cor17 = c.correct === undefined ? null : intOrNull(c.correct);
+          [c.planned, c.resolved].forEach((d0) => {
+            const d17 = d0 === undefined ? null : intOrNull(d0);
+            if (cor17 !== null && d17 !== null && d17 > 0) sourceCounts14.push(Math.round(cor17 / d17 * 100));
+          });
+        });
+      } else implicit12(canon, null).forEach((iv) => sourceCounts14.push(iv));
+        if (/(pct|percent|accuracy|rate|ratio)/.test(rest14)) {
+          const pctSrc14 = [];
+          expected12(canon).forEach((c) => {
+            const cor14 = c.correct === undefined ? null : intOrNull(c.correct);
+            [c.planned, c.resolved].forEach((d0) => {
+              const d14 = d0 === undefined ? null : intOrNull(d0);
+              if (cor14 !== null && d14 !== null && d14 > 0) pctSrc14.push(cor14 / d14 * 100);
+            });
+          });
+          if (!pctSrc14.length) { if (v > 0) reasons.push(label + ' بدرجة علوية مجهولة غير مدعومة'); }
+          else if (!pctSrc14.some((pv) => Math.abs(v - pv) <= 6)) reasons.push(label + ' درجتها العلوية المجهولة تناقض عدّادات مصدرها');
+          return;
+        }
+        if (!sourceCounts14.length) { if (v > 0) reasons.push(label + ' بعدّاد علوي مجهول غير مدعوم'); }
+        else if (!sourceCounts14.includes(v)) reasons.push(label + ' عدّادها العلوي المجهول يناقض صفراً ضمنياً/مصدره');
+      });
+    }
+    return [...new Set(reasons)];
+  })();
+  const contradictoryPdf = contradictionReasonsPdf.length > 0;
+  if (contradictoryPdf && !result.exited) {
+    insufficientMsg = 'أدلة غير كافية — سجل متناقض غير مقاس: ' + contradictionReasonsPdf.join('؛ ') + ' — فلا نسبة عنوان ولا أقوى/أضعف ولا أجزاء ولا توصية حتى يتسق المصدر ويُصحح السجل أو يُعاد القياس.';
+  }
+  const invalidPdf = invalid || contradictoryPdf;
+  // v107-fix4: the PDF fallback (builder unavailable) proves its gates
+  // from the RECORD itself, never from a stale rep's gate flags. «يصلح
+  // الآن»/«تغطية كاملة» print only with a named qualified independent
+  // backup at plausible full capacity (60h cap, like the supervisor), a
+  // real complete supervisor, complete coverage, a measured strong
+  // declared department and a sufficient core — all re-derived here.
+  // Otherwise the recommendation is stripped/downgraded with an explicit
+  // caveat consistent with the guarantees section in the same document.
+  const rawPlanPdf = reportSafeObj(result.humanPlan);
+  // v107-fix6: strict numeric-text hours, same hgStrictNum rule as the
+  // builder/hg — '10'/'١٠' accepted uniformly, '10abc' fails closed.
+  const numPdf = (v) => {
+    if (typeof hgStrictNum === 'function') return hgStrictNum(v);
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    const t = v.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(',', '.');
+    return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t) ? parseFloat(t) : null;
+  };
+  const validNamePdf = (n) => (typeof hgValidPersonName === 'function'
+    ? hgValidPersonName(n)
+    : !!(typeof n === 'string' && n.trim().split(/\s+/).filter(Boolean).length >= 2));
+  // v107-fix22 (5): fallback PDF folds person names exactly as hg
+  // (homoglyph/tatweel/diacritics/ة-ه/spaces + Franco skeleton).
+  // v107-fix23 (5): equivalent person spellings are the SAME person on
+  // every surface — honorific title (السيد/الأستاذ), a leading initial
+  // (أ. / a.), a repeated word, reversed word order, definite ال /
+  // Franco al-/el- prefix, Franco transliteration (incl. a digit
+  // initial, which proves no independence) — while a genuinely
+  // different backup (different initial included) stays independent.
+  const pdfCanonPersonWords23 = (v) => {
+    let words23 = normNamePdf(v).split(' ').filter(Boolean);
+    const honor23 = new Set(['السيد', 'السيده', 'سيد', 'سيده', 'الاستاذ', 'استاذ', 'الاستاذه', 'استاذه', 'الدكتور', 'دكتور', 'الدكتوره', 'دكتوره', 'المهندس', 'مهندس', 'mr', 'mrs', 'ms', 'miss', 'dr', 'eng', 'professor', 'sir', 'madam']);
+    while (words23.length > 2 && honor23.has(words23[0])) words23 = words23.slice(1);
+    if (words23.length > 3 && words23[0].length === 1) words23 = words23.slice(1); // leading initial only
+    words23 = words23.filter((w23, i23) => i23 === 0 || w23 !== words23[i23 - 1]); // repeated word
+    return words23.map((w23) => {
+      if (/^[\u0627-\u064A]+$/.test(w23) && w23.startsWith('ال') && w23.length >= 5) return w23.slice(2);
+      if (/^[a-z]+$/.test(w23) && /^(al|el)/.test(w23) && w23.length >= 8) return w23.slice(2);
+      return w23;
+    });
+  };
+  const pdfFrancoSkeletonWords23 = (v) => {
+    const mapAr23 = { 'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'g', 'ح': 'h', 'خ': 'x', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'C', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': '3', 'غ': 'G', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w' };
+    return pdfCanonPersonWords23(v).map((w23) => {
+      if (/^[0-9]$/.test(w23)) return '?'; // digit initial proves no independence
+      let sk23;
+      if (/^[\u0627-\u064A]+$/.test(w23)) sk23 = [...w23.replace(/ه$/, '')].map((ch23) => mapAr23[ch23] || '').join('');
+      else if (/^[a-z0-9]+$/.test(w23)) sk23 = w23.replace(/h$/, '')
+        .replace(/sh/g, 'C').replace(/kh/g, 'x').replace(/gh/g, 'G').replace(/th/g, 's').replace(/ch/g, 'C').replace(/ph/g, 'f')
+        .replace(/5/g, 'x').replace(/7/g, 'h').replace(/8/g, 'G').replace(/2/g, '')
+        .replace(/[aeiouy]/g, '').replace(/j/g, 'g').replace(/q/g, 'k').replace(/c/g, 'k').replace(/p/g, 'b').replace(/v/g, 'f')
+        .replace(/[^a-z0-9C]/g, '');
+      else sk23 = w23;
+      return [...sk23].sort().join(''); // transposed Franco letters are the same name
+    }).filter(Boolean);
+  };
+  const sameNamePdf = (a, b) => {
+      if (typeof hgSameName === 'function') return hgSameName(a, b);
+    const wa23 = pdfCanonPersonWords23(a), wb23 = pdfCanonPersonWords23(b);
+    if (!wa23.length || !wb23.length) return false;
+    if (wa23.join('') === wb23.join('')) return true;
+    if (wa23.slice().sort().join('|') === wb23.slice().sort().join('|')) return true; // reversed word order
+    const sa23 = pdfFrancoSkeletonWords23(a), sb23 = pdfFrancoSkeletonWords23(b);
+    if (!sa23.length || sa23.length !== sb23.length) return false;
+    const ja23 = wa23.join(''), jb23 = wb23.join('');
+    const cross23 = ((/[\u0627-\u064A]/.test(ja23) && /[a-z]/.test(jb23)) || (/[a-z]/.test(ja23) && /[\u0627-\u064A]/.test(jb23))
+      || sa23.includes('?') || sb23.includes('?'));
+    if (!cross23) return false; // same-script names never merge on vowels alone
+    const rest23 = sb23.slice();
+    return sa23.every((x23) => {
+      let idx23 = rest23.indexOf(x23);
+      if (idx23 < 0 && x23 === '?') idx23 = rest23.findIndex((y23) => y23.length === 1);
+      if (idx23 < 0) idx23 = rest23.indexOf('?');
+      if (idx23 < 0) return false;
+      rest23.splice(idx23, 1);
+      return true;
+    });
+  };
+  const requiredPdf = numPdf(rawPlanPdf.requiredHours);
+  const supCapPdf = numPdf(rawPlanPdf.capacityHours);
+  const backupCapPdf = numPdf(rawPlanPdf.backupCapacityHours);
+  const requiredPlausiblePdf = requiredPdf !== null && requiredPdf >= 0.5 && requiredPdf <= 20;
+  const backupCapImplausiblePdf = backupCapPdf !== null && backupCapPdf > 60;
+  const supCapImplausiblePdf = supCapPdf !== null && supCapPdf > 60;
+  const supNamePdf = capStr(rawPlanPdf.supervisorName, 80).trim();
+  const backupNamePdf = capStr(rawPlanPdf.backupName, 80).trim();
+  const managerNamePdf = capStr(rawPlanPdf.managerName, 80).trim();
+  const planDeptNamePdf = capStr(rawPlanPdf.departmentName, 80).trim();
+  const planDeptMatchedPdf = validDeclaredDeptsPdf && planDeptNamePdf
+    ? validDeclaredDeptsPdf.find((e) => normKeyPdf(e.name) === normKeyPdf(planDeptNamePdf)) || null : null;
+  const planDeptOutsideListPdf = !!(validDeclaredDeptsPdf && validDeclaredDeptsPdf.length && planDeptNamePdf
+    && deptEntryValidPdf(planDeptNamePdf) && !planDeptMatchedPdf);
+  // v107-fix6: without an explicit company list, a rep/plan department
+  // is an UNPROVEN source — it displays supervised only and never
+  // becomes «الآن» in PDF (main or fallback). A plan department outside
+  // the rep list is stripped from suitable/guarantees so the
+  // recommendation and guarantees can never contradict.
+  const repDeclaredDeptsPdf = validDeptEntriesPdf(reportSafeArr(reportSafeObj(rep.v2).departments));
+  const deptSourceUnprovenPdf = !hasExplicitDeptListPdf;
+  const planDeptOutsideRepListPdf = !!(!hasExplicitDeptListPdf && repDeclaredDeptsPdf.length && planDeptNamePdf
+    && deptEntryValidPdf(planDeptNamePdf)
+    && !repDeclaredDeptsPdf.some((e) => normKeyPdf(e.name) === normKeyPdf(planDeptNamePdf)));
+  const supervisorCompleteRecord = !supFlagFalsePdf && validNamePdf(supNamePdf)
+    && rawPlanPdf.supervisorQualified === true && rawPlanPdf.supervisorIndependent === true
+    && !sameNamePdf(supNamePdf, result.employeeName)
+    && validNamePdf(managerNamePdf) && !sameNamePdf(supNamePdf, managerNamePdf)
+    && !sameNamePdf(managerNamePdf, result.employeeName)
+    && requiredPlausiblePdf && supCapPdf !== null && supCapPdf >= 0.5 && !supCapImplausiblePdf
+    && supCapPdf >= requiredPdf - 1e-9
+    && numPdf(rawPlanPdf.supervisorLoadRatio) !== null
+    && numPdf(rawPlanPdf.supervisorLoadRatio) >= 0 && numPdf(rawPlanPdf.supervisorLoadRatio) < 0.99
+    && rawPlanPdf.overlapConfirmed === true && rawPlanPdf.reviewConfirmed === true
+    && rawPlanPdf.partialCoverage !== true && rawPlanPdf.coverageComplete !== false;
+  // v107-fix7 (note): nested supervision.backupQualified:false (record
+  // or plan container) blocks the backup gate in print too.
+  const nestedBackupUnqualifiedPdf = typeof hgRecordBackupUnqualifiedFlag === 'function'
+    ? hgRecordBackupUnqualifiedFlag(result)
+    : [result.supervision, rawPlanPdf.supervision].some((c) => !!(c && typeof c === 'object' && !Array.isArray(c)
+      && 'backupQualified' in c && c.backupQualified !== undefined && c.backupQualified !== true));
+  const backupQualifiedIndependentRecord = validNamePdf(backupNamePdf)
+    && !nestedBackupUnqualifiedPdf
+    && rawPlanPdf.backupQualified === true
+    && !sameNamePdf(backupNamePdf, supNamePdf)
+    && !sameNamePdf(backupNamePdf, result.employeeName)
+    && !(managerNamePdf && sameNamePdf(backupNamePdf, managerNamePdf));
+  const backupItselfCompleteRecord = backupQualifiedIndependentRecord && requiredPlausiblePdf
+    && backupCapPdf !== null && !backupCapImplausiblePdf && backupCapPdf >= requiredPdf - 1e-9
+    && rawPlanPdf.backupPartialCoverage !== true;
+  const backupCompleteRecord = backupItselfCompleteRecord && supervisorCompleteRecord;
+  const coverageCompleteRecord = supervisorCompleteRecord && backupCompleteRecord
+    && rawPlanPdf.coverageComplete !== false && rawPlanPdf.partialCoverage !== true
+    && rawPlanPdf.backupPartialCoverage !== true
+    && !coverageFlagPartialPdf && !planDeptOutsideRepListPdf
+    && !planDeptOutsideListPdf && !explicitNoDepartmentsPdf && !contradictoryPdf;
+  const backupCaveatRecord = planDeptOutsideListPdf ? 'تحفظ صريح: قسم الخطة خارج قائمة الشركة الصريحة — لا إشراف مثبت لقسم من القائمة، وتغطية غير مكتملة حتى تُصالح الخطة مع القائمة'
+    : planDeptOutsideRepListPdf ? 'تحفظ صريح: قسم الخطة خارج قائمة التقرير المعلنة — لا يقدم كقسم مناسب، وتغطية غير مكتملة حتى تُصالح الخطة مع قائمة شركة صريحة'
+    : coverageFlagPartialPdf ? 'تحفظ صريح: أعلام تغطية جزئية/فاسدة معلنة في السجل أو الخطة — تغطية غير مكتملة حتى تُصحح الأعلام ويثبت اكتمال التغطية'
+    : coverageCompleteRecord && nearFlagPdf ? 'تحفظ صريح: قريب من الحد — غير محسوم'
+    : coverageCompleteRecord ? ''
+    : !backupNamePdf ? 'تحفظ صريح: بلا بديل مسمى بعد — تغطية غير مكتملة'
+    : !backupQualifiedIndependentRecord ? 'تحفظ صريح: البديل المسمى (' + backupNamePdf + ') غير مؤهل/غير مستقل بعد — تغطية غير مكتملة'
+    : backupCapImplausiblePdf ? 'تحفظ صريح: سعة البديل المعلنة غير معقولة (فوق 60 ساعة أسبوعياً) وغير معتمدة — تغطية غير مكتملة'
+    : !backupItselfCompleteRecord ? 'تحفظ صريح: سعة البديل المسمى المؤهل دون المطلوب/غير معلنة — تغطية غير مكتملة'
+    : 'تحفظ صريح: لا إشراف حقيقي مؤكد وكامل بعد — تغطية غير مكتملة';
+  let hgPlanPdf = null;
+  try { hgPlanPdf = typeof hgEmployeePlan === 'function' ? hgEmployeePlan(result, READY_AXES) : null; } catch (e) { hgPlanPdf = null; }
+  const hgGatesOkPdf = !supFlagFalsePdf && !nearFlagPdf && !coverageFlagPartialPdf && !planDeptOutsideListPdf && !planDeptOutsideRepListPdf && !explicitNoDepartmentsPdf && !contradictoryPdf
+    && (!hgPlanPdf || !!(hgPlanPdf.supervision && hgPlanPdf.supervision.real
+    && hgPlanPdf.supervision.coverageComplete === true && hgPlanPdf.supervision.backupComplete === true
+    && !(hgPlanPdf.nearThreshold && hgPlanPdf.nearThreshold.near)));
+  // Core re-derived from the record (answers outrank axes/questionParts).
+  const axesObjRecordPdf = result.axes && typeof result.axes === 'object' && !Array.isArray(result.axes) ? result.axes : {};
+  const axisKeysRecordPdf = (Array.isArray(READY_AXES) ? READY_AXES : []).map((a) => a && a.key).filter((k) => k && k !== 'english');
+  // v107-fix6: one bucket classification for the derived core and the
+  // fallback parts — document/doc (kind or bucket), claims, specialty,
+  // extra and english answers are NEVER core, whatever axis they carry.
+  const recordBucketPdf = (a) => {
+    if (!a || typeof a !== 'object') return 'unknown';
+    const bucket = typeof a.bucket === 'string' ? a.bucket.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+    const kind = typeof a.kind === 'string' ? a.kind.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
+    if (a.axis === 'english' || bucket === 'english') return 'english';
+    if (kind === 'ai') return 'ai';
+    if (['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(kind) || ['doc', 'docs', 'document', 'documents', 'document-task', 'document-tasks', 'doc-task'].includes(bucket)) return 'doc'; // v107-fix8: documents/document-task/docs = document task, never unknown
+    if (bucket) return ['core', 'specialty', 'sector', 'criteria', 'ai', 'claims', 'doc', 'extra', 'verify', 'english'].includes(bucket) ? bucket : 'unknown';
+    if (a.axis) return 'core';
+    if (['chain', 'trap', 'practical', 'lower', 'consistency', 'scenario'].includes(kind)) return 'core';
+    return 'unknown';
+  };
+  let derivedCorePdf = null;
+  const answersRecordPdf = reportSafeArr(result.answers).filter((a) => a && typeof a === 'object');
+  if (answersRecordPdf.length) {
+    const coreAnsPdf = answersRecordPdf.filter((a) => recordBucketPdf(a) === 'core');
+    derivedCorePdf = { correct: coreAnsPdf.filter((a) => !a.timedOut && a.correct === true).length, resolved: coreAnsPdf.filter((a) => !a.timedOut).length, planned: coreAnsPdf.length };
+  } else if (axisKeysRecordPdf.some((k) => axesObjRecordPdf[k] && typeof axesObjRecordPdf[k] === 'object' && intOk(axesObjRecordPdf[k].total, 60))) {
+    derivedCorePdf = { correct: axisKeysRecordPdf.reduce((sum, k) => sum + (intOk(axesObjRecordPdf[k] && axesObjRecordPdf[k].correct, 60) ? axesObjRecordPdf[k].correct : 0), 0),
+      resolved: axisKeysRecordPdf.reduce((sum, k) => sum + (intOk(axesObjRecordPdf[k] && axesObjRecordPdf[k].total, 60) ? axesObjRecordPdf[k].total : 0), 0) };
+    derivedCorePdf.planned = derivedCorePdf.resolved + axisKeysRecordPdf.reduce((sum, k) => sum + (intOk(axesObjRecordPdf[k] && axesObjRecordPdf[k].timeouts, 60) ? axesObjRecordPdf[k].timeouts : 0), 0);
+  } else if (result.questionParts && typeof result.questionParts === 'object' && result.questionParts.core) {
+    const qcPdf = reportSafeObj(result.questionParts.core);
+    derivedCorePdf = { correct: qcPdf.correct, resolved: qcPdf.resolved, planned: qcPdf.planned };
+  }
+  // v107-fix6: resolvedCount is bounded above by coreResolved +
+  // extrasResolved exactly as in the builder — an inflated counter is
+  // rejected (insufficient evidence), never a bigger headline.
+  const extrasResolvedPdf = (() => {
+    if (answersRecordPdf.length) {
+      return answersRecordPdf.filter((a) => recordBucketPdf(a) !== 'core' && !a.timedOut).length;
+    }
+    const qpPdf = result.questionParts && typeof result.questionParts === 'object' && !Array.isArray(result.questionParts) ? result.questionParts : {};
+    const partResolvedPdf = (key, counts) => {
+      const cap = key === 'english' ? 12 : 30;
+      const c = counts && intOk(counts.correct, cap) ? counts.correct : null;
+      const resolved = counts && intOk(counts.resolved, cap) ? counts.resolved : null;
+      const planned = counts && intOk(counts.planned, cap) ? counts.planned : null;
+      const denom = planned !== null && planned > 0 ? planned : resolved !== null && resolved > 0 ? resolved : null;
+      return c !== null && denom !== null && c <= denom && resolved !== null && resolved <= denom && c <= resolved ? resolved : 0;
+    };
+    const pickCountsPdf = (key, summary) => {
+      const qp = qpPdf[key] && typeof qpPdf[key] === 'object' && !Array.isArray(qpPdf[key]) ? qpPdf[key] : null;
+      return qp || summary || null;
+    };
+    const specialtyPdf = result.specialty && typeof result.specialty === 'object' && !Array.isArray(result.specialty) ? result.specialty
+      : typeof result.specialtyCorrect === 'number' ? { correct: result.specialtyCorrect, resolved: result.specialtyTotal, planned: result.specialtyPlanned } : null;
+    const claimsPdf = typeof result.aiCorrect === 'number' ? { correct: result.aiCorrect, resolved: result.aiTotal, planned: result.aiPlanned || ((result.aiTotal || 0) + (intOk(result.aiTimeouts, 60) ? result.aiTimeouts : 0)) } : null;
+    const docPdf = result.docTask && typeof result.docTask === 'object' && !Array.isArray(result.docTask)
+      ? { correct: result.docTask.correct, resolved: result.docTask.resolved !== undefined ? result.docTask.resolved : result.docTask.total, planned: result.docTask.planned || result.docTask.total } : null;
+    const extraPdf = result.extraVerify && typeof result.extraVerify === 'object' && !Array.isArray(result.extraVerify) ? result.extraVerify
+      : typeof result.extraCorrect === 'number' ? { correct: result.extraCorrect, resolved: result.extraTotal, planned: result.extraPlanned } : null;
+    const enAxisPdf = axesObjRecordPdf.english && typeof axesObjRecordPdf.english === 'object' ? axesObjRecordPdf.english : null;
+    const englishPdf = enAxisPdf && intOk(enAxisPdf.total, 60) && enAxisPdf.total > 0
+      ? { correct: enAxisPdf.correct, resolved: enAxisPdf.total, planned: enAxisPdf.total + (intOk(enAxisPdf.timeouts, 60) ? enAxisPdf.timeouts : 0) } : null;
+    let sum = partResolvedPdf('specialty', pickCountsPdf('specialty', specialtyPdf))
+      + partResolvedPdf('claims', pickCountsPdf('claims', claimsPdf))
+      + partResolvedPdf('doc', pickCountsPdf('doc', docPdf))
+      + partResolvedPdf('extra', pickCountsPdf('extra', extraPdf))
+      + partResolvedPdf('english', pickCountsPdf('english', englishPdf));
+    if (!englishPdf && !qpPdf.english && pctOk(result.englishPct)) sum += 6; // english pct-only part, as the builder bounds it
+    return sum;
+  })();
+  const derivedCoreOkPdf = !!(derivedCorePdf && intOk(derivedCorePdf.correct, 30) && intOk(derivedCorePdf.resolved, 30) && intOk(derivedCorePdf.planned, 30)
+    && derivedCorePdf.planned >= 24 && derivedCorePdf.resolved >= 18 && derivedCorePdf.correct <= derivedCorePdf.resolved && derivedCorePdf.resolved <= derivedCorePdf.planned
+    && intOk(result.resolvedCount, 200) && derivedCorePdf.resolved <= result.resolvedCount
+    && result.resolvedCount <= derivedCorePdf.resolved + extrasResolvedPdf);
+  // v107-fix6: core evidence that fails the builder's own bounds
+  // (thin planned denominator, counters inconsistent with
+  // resolvedCount incl. its upper bound) is insufficient evidence in
+  // print too — main and fallback alike, never a headline.
+  // v107-fix6: full planned core denominator (30) in print too — a
+  // shrunken declared plan never inflates the printed solve-rate.
+  const derivedCoreDenominatorPdf = derivedCorePdf && intOk(derivedCorePdf.planned, 30)
+    ? Math.max(derivedCorePdf.planned, 30) : null;
+  // v107-fix16 (2): an incomplete stored questionParts core
+  // (core:{}/correct-only/unsubmitted-only/mystery-only) is
+  // unmeasured in print exactly as in the builder — the axes never
+  // resurrect a core the stored part left incomplete (answers, when
+  // present, outrank the stored part in both).
+  const qpCoreEntryPdf = (() => {
+    const qp = result.questionParts && typeof result.questionParts === 'object' && !Array.isArray(result.questionParts) ? result.questionParts : null;
+    if (!qp) return null;
+    const key = Object.keys(qp).find((k) => String(k).trim().toLowerCase().replace(/[\s_]+/g, '-') === 'core');
+    return key ? qp[key] : null;
+  })();
+  const qpCoreIncompletePdf = !answersRecordPdf.length && qpCoreEntryPdf
+    && typeof qpCoreEntryPdf === 'object' && !Array.isArray(qpCoreEntryPdf)
+    && !(intOk(qpCoreEntryPdf.correct, 30) && intOk(qpCoreEntryPdf.resolved, 30) && intOk(qpCoreEntryPdf.planned, 30));
+  const coreEvidenceInvalidPdf = !derivedCoreOkPdf || !!qpCoreIncompletePdf;
+  if (coreEvidenceInvalidPdf && !contradictoryPdf && !result.exited) {
+    insufficientMsg = 'أدلة غير كافية — مقام النواة دون الحد المعلن (24 مخططة و18 محسومة على الأقل من 30 الطبيعية) أو عدّادات النواة لا تتسق مع عدّادات الأدلة، فلا نسبة عنوان ولا أقوى/أضعف ولا توصية من هذا القياس — غير مقاس حتى قياس كامل.';
+  }
+  // v107-fix4: explicit empty/non-array departments — every department
+  // name the stale rep/record/plan invented is banned from EVERY printed
+  // section (not-fit, training, reason, condition, title, lists, plan).
+  const validDeptNormKeysPdf = new Set((validDeclaredDeptsPdf || []).map((e) => normKeyPdf(e.name)));
+  const bannedDeptNamesPdf = planDeptOutsideRepListPdf && !hasExplicitDeptListPdf ? [planDeptNamePdf]
+    : hasExplicitDeptListPdf ? [...new Set([
+    ...reportSafeArr(reportSafeObj(rep.v2).departments).map((d0) => { const d = reportSafeObj(d0); return capStr(d.name || d.nameAr, 80).trim(); }),
+    capStr(reportSafeObj(reportSafeObj(rep.v2).recommendation).deptName, 80).trim(),
+    ...reportSafeArr(result.companyDepartments).map((d0) => { const d = typeof d0 === 'string' ? { name: d0 } : reportSafeObj(d0); return capStr(d.name || d.nameAr, 80).trim(); }),
+    capStr(rawPlanPdf.departmentName, 80).trim(),
+    departmentsDeclaredPdf && typeof opts.departments === 'string' ? opts.departments.trim()
+      : departmentsDeclaredPdf ? capStr(reportSafeObj(opts.departments).name || reportSafeObj(opts.departments).nameAr, 80).trim() : '',
+    ...reportSafeArr(explicitDeptListPdf).map((d0) => deptEntryNamePdf(typeof d0 === 'string' ? d0 : reportSafeObj(d0))),
+  ].filter((n) => n && n.length >= 2 && !validDeptNormKeysPdf.has(normKeyPdf(n))))].sort((a, b) => b.length - a.length) : [];
+  // v107-fix5 (6): semantic, not literal, scrubbing. Name variants that
+  // are equivalent under hgNormName (tatweel, diacritics, extra spaces,
+  // punctuation, attached prefix) never print; complete-coverage and
+  // immediacy phrasings (فوراً/حالاً/مباشرة/تغطية مكتملة…) never print
+  // from a stale rep when the gates are unproven.
+  const pdfTokens = (txt) => {
+    const out = []; const re = /\S+/g; let m;
+    while ((m = re.exec(txt)) !== null) out.push({ text: m[0], start: m.index, end: m.index + m[0].length, norm: normNamePdf(m[0]) });
+    return out;
+  };
+  // v107-fix6: attached-ال equivalence — 'للقسم المخترع' / 'بالقسم
+  // المخترع' / 'القسم المخترع' are the banned 'قسم مخترع'. Each word is
+  // canonicalized by stripping an attached conjunction/preposition +
+  // ال (وال/فال/بال/كال/لل/ال) or a single attached prefix, on both the
+  // banned name and the printed text, before comparing.
+  const canonDeptWordPdf = (w0) => { if (canonDeptWordCache23.has(w0)) return canonDeptWordCache23.get(w0); const r23 = canonDeptWordPdfInner23(w0); if (canonDeptWordCache23.size < 50000) canonDeptWordCache23.set(w0, r23); return r23; }; // v107-fix23: pure stem memoized
+  const canonDeptWordPdfInner23 = (w0) => {
+    // v107-fix10 (1) + v107-fix12 (1): compound attached prefixes
+    // strip by a recursive grammar, never a list of surface forms —
+    // [وف]?س?[بلك]+ال / [وف]?س?ال / [وف]س[بلك] / [وف][بلك]{2} /
+    // وب/فب/لل, applied repeatedly (وسكال/فسكال/وسبال/فسبال/وبكال/
+    // فبكال/ولكال/فلكال/للكال and any deeper stacking all strip to
+    // the banned word), plus a single attached prefix. A remainder
+    // of at least 3 letters is required at every strip; a token
+    // that IS only a compound prefix stems to nothing.
+    let w = w0;
+    if (/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل)$/.test(w)) return '';
+    for (let i = 0; i < 8; i++) {
+      const pre12 = w.match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل)/);
+      if (pre12 && w.length - pre12[0].length >= 3) { w = w.slice(pre12[0].length); continue; }
+      if (/^[لبوفك]/.test(w) && w.length - 1 >= 3) { w = w.slice(1); continue; }
+      break;
+    }
+    return w;
+  };
+  // v107-fix7: morphological equivalence too — with departments:[]
+  // and a banned name, its Arabic inflected forms never print in the
+  // main or fallback PDF: accusative (قسماً مخترعاً), dual (قسمين
+  // مخترعين), definite broken plural (الأقسام المخترعة), possessive
+  // pronouns (قسمنا المخترع / قسم مخترعنا / قسمه المخترع), attached
+  // preposition+ال, and a definite reference to its distinctive word
+  // alone (للمخترع). Each word is stemmed by stripping attached
+  // prefixes (canonDeptWordPdf), pronoun/dual/plural/feminine suffixes
+  // and internal ا (broken plural أقسام -> قسم), on BOTH the banned
+  // name and the printed text (after hgNormName folding), before
+  // comparing. Generic department words (قسم/إدارة…) alone never scrub.
+  const stemDeptWordPdf = (w0) => { if (stemDeptWordCache23.has(w0)) return stemDeptWordCache23.get(w0); const r23 = stemDeptWordPdfInner23(w0); if (stemDeptWordCache23.size < 50000) stemDeptWordCache23.set(w0, r23); return r23; }; // v107-fix23: pure stem memoized
+  const stemDeptWordPdfInner23 = (w0) => {
+    // v107-fix8 (1): Latin stemming too — 'departments' is the banned
+    // 'Invented Department' (plural/ies/-ing/-ed stripped on both the
+    // banned name and the printed text).
+    if (/^[a-z0-9]+$/.test(w0)) {
+      // v107-fix12 (1): a numeric suffix never saves the banned name
+      // (inventedDepartment123 / inventedDept007), and dept is the
+      // banned department in spaced forms too.
+      // v107-fix22 (4): leet digits inside/leading a Latin word are
+      // letters (inv3nted / 1nvented / inv3nt3d = invented); a
+      // trailing numeric suffix still drops (invented123).
+      let lw = w0.replace(/([0-9])(?=[a-z])/g, (m22, d22) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' }[d22] || '')).replace(/[0-9]+/g, '');
+      if (!lw) return '';
+      if (lw === 'dept' || lw === 'depts') return 'department';
+      if (lw.length > 4 && lw.endsWith('ies')) lw = lw.slice(0, -3) + 'y';
+      else if (lw.length > 4 && /(ses|xes|zes|ches|shes)$/.test(lw)) lw = lw.slice(0, -2);
+      else if (lw.length > 3 && lw.endsWith('s') && !lw.endsWith('ss')) lw = lw.slice(0, -1);
+      if (lw.length > 5 && lw.endsWith('ing')) lw = lw.slice(0, -3);
+      else if (lw.length > 4 && lw.endsWith('ed')) lw = lw.slice(0, -2);
+      return lw;
+    }
+    let w = canonDeptWordPdf(w0);
+    for (let i = 0; i < 5; i++) {
+      const before = w;
+      for (const suf of ['هما', 'تين', 'تان', 'هم', 'هن', 'ها', 'نا', 'كم', 'كن', 'ك', 'ه', 'ي', 'ت']) {
+        if (w.length - suf.length >= 3 && w.endsWith(suf)) { w = w.slice(0, -suf.length); break; }
+      }
+      if (w !== before) continue;
+      for (const suf of ['ين', 'ان', 'ون', 'ات']) {
+        const minStem = (suf === 'ون' || suf === 'ات') ? 4 : 3;
+        if (w.length - suf.length >= minStem && w.endsWith(suf)) { w = w.slice(0, -suf.length); break; }
+      }
+      if (w !== before) continue;
+      if (w.length >= 4 && (w.endsWith('ا') || w.endsWith('ه'))) { w = w.slice(0, -1); continue; }
+      break;
+    }
+    return w.replace(/ا/g, '');
+  };
+  const canonDeptKeyPdf = (txt) => normNamePdf(txt).split(' ').filter(Boolean).map(stemDeptWordPdf).join('');
+  const GENERIC_DEPT_STEMS_PDF = new Set(['قسم', 'ادر', 'شعب', 'وحد', 'فرع', 'مكتب', 'مركز', 'قطع', 'مجموع', 'شرك', 'منطقه', 'لجنه', 'department', 'division', 'section', 'unit', 'branch', 'office', 'center', 'centre', 'group', 'company', 'team']);
+  const dotFold20 = (w) => { if (dotFoldCache23.has(w)) return dotFoldCache23.get(w); const r23 = w.replace(/[بتثن]/g, 'ب').replace(/[جحخ]/g, 'خ')
+    .replace(/[دذ]/g, 'د').replace(/[رز]/g, 'ر').replace(/[سش]/g, 'س')
+    .replace(/[صض]/g, 'ص').replace(/[طظ]/g, 'ط').replace(/[عغ]/g, 'ع')
+    .replace(/[فق]/g, 'ف'); if (dotFoldCache23.size < 50000) dotFoldCache23.set(w, r23); return r23; }; // v107-fix23: pure fold memoized
+  const reversedStem20 = (w) => dotFold20(stemDeptWordPdf([...w].reverse().join('')));
+  const tokenOptionsCache20 = tokenStemOptionsCache23; // v107-fix23: pure per-token options memoized across prints
+  const tokenStemOptionsPdf = (tk) => {
+    const cacheKey20 = tk.text + '\u0001' + tk.norm;
+    if (tokenOptionsCache20.has(cacheKey20)) return tokenOptionsCache20.get(cacheKey20);
+    const deleted = tk.norm.split(' ').filter(Boolean).map(stemDeptWordPdf).filter(Boolean);
+    // v107-fix13 (1): a mixed numeric token spaced around the banned
+    // phrase (123abc / abc123 invented department) carries an empty
+    // reading too, so the phrase window scrubs whole.
+    const digitMixed13 = /[0-9\u0660-\u0669\u06F0-\u06F9]/.test(tk.norm) && /[a-z\u0627-\u064A]/.test(tk.norm);
+    let opts20;
+    if (!tk.text.includes('ـ')) opts20 = digitMixed13 ? [deleted, []] : [deleted];
+    else {
+      const separated = tk.text.split(/ـ+/).filter(Boolean)
+        .flatMap((part) => normNamePdf(part).split(' ').filter(Boolean)).map(stemDeptWordPdf).filter(Boolean);
+      const opts13 = separated.join('|') === deleted.join('|') ? [deleted] : [deleted, separated];
+      opts20 = digitMixed13 ? opts13.concat([[]]) : opts13;
+    }
+    // v107-fix21 (4): separator-joined letters/pieces in ONE token
+    // (ع.ر.ت.خ.م / ع-ر-ت-خ-م / ع/ر/ت/خ/م / det-nevni /
+    // d.e.t.n.e.v.n.i) carry their joined reading too, so the
+    // reversed distinctive word scrubs exactly as spaced letters do.
+    if (deleted.length >= 2) opts20.push([deleted.join('')]);
+    const extra20 = [];
+    opts20.forEach((seq) => {
+      if (!seq.length) return;
+      extra20.push(seq.map(dotFold20));
+      extra20.push(seq.map(reversedStem20));
+    });
+    const seen20 = new Set();
+    const result20 = opts20.concat(extra20).filter((seq) => {
+      const k = seq.join('|');
+      if (seen20.has(k)) return false;
+      seen20.add(k);
+      return true;
+    });
+    if (tokenOptionsCache20.size < 50000) tokenOptionsCache20.set(cacheKey20, result20);
+    return result20;
+  };
+  const concatPermutationsPdf = (stems) => {
+    if (stems.length > 4) return new Set([stems.join(''), stems.slice().reverse().join('')]);
+    const out = new Set();
+    const walk = (rest, acc) => {
+      if (!rest.length) { out.add(acc.join('')); return; }
+      rest.forEach((w, idx) => walk(rest.filter((_, k) => k !== idx), acc.concat(w)));
+    };
+    walk(stems, []);
+    return out;
+  };
+  const francoSkeleton21 = (tok) => {
+    const x21 = String(tok).toLowerCase()
+      .replace(/kh/g, 'خ').replace(/sh/g, 'ش').replace(/gh/g, 'غ').replace(/th/g, 'ث').replace(/dh/g, 'ذ')
+      .replace(/5/g, 'خ').replace(/3/g, 'ع').replace(/7/g, 'ح').replace(/9/g, 'ص').replace(/6/g, 'ط').replace(/8/g, 'غ').replace(/2/g, 'ء');
+    const map21 = { b: 'ب', t: 'ت', j: 'ج', d: 'د', r: 'ر', z: 'ز', s: 'س', f: 'ف', q: 'ق', k: 'ك', l: 'ل', m: 'م', n: 'ن', h: 'ه', w: 'و', y: 'ي', p: 'ب', v: 'ف', g: 'ج', x: 'كس', c: 'ك' };
+    return [...x21].map((ch) => map21[ch] || (/[\u0627-\u064A]/.test(ch) ? ch : '')).join('');
+  };
+  // v107-fix23: banned-name scrub structures are fixed per print —
+  // computed once per banned name, not once per scrubbed string.
+  const bannedStructCache23 = new Map();
+  const getBannedStruct23 = (banned) => {
+    if (bannedStructCache23.has(banned)) return bannedStructCache23.get(banned);
+    const build23 = () => {
+      const bannedDeleted = normNamePdf(banned).split(' ').filter(Boolean).map(stemDeptWordPdf).filter(Boolean);
+      const bannedSeparated = banned.split(/ـ+/).filter(Boolean)
+        .flatMap((part) => normNamePdf(part).split(' ').filter(Boolean)).map(stemDeptWordPdf).filter(Boolean);
+      const bannedVariants = [bannedDeleted];
+      if (bannedSeparated.join('|') !== bannedDeleted.join('|')) bannedVariants.push(bannedSeparated);
+      if (!bannedDeleted.join('') || bannedDeleted.join('') === canonDeptKeyPdf('قسم غير مسجل')) return null;
+      // v107-fix8 (1): word order is rooted too — the reversed form
+      // (مخترع قسم / مخترع القسم) is the banned name (قسم مخترع): a
+      // window whose stem multiset equals the banned stems scrubs in
+      // any order, and a joined window (مخترعقسم) equals a
+      // concatenation permutation of the banned stems.
+      const variantKeys = bannedVariants.flatMap((stems) => [stems, stems.map(dotFold20)]).map((stems) => ({
+        multiset: stems.slice().sort().join('|'),
+        concats: concatPermutationsPdf(stems),
+        count: stems.length,
+      }));
+      const genericDotFold20 = new Set([...GENERIC_DEPT_STEMS_PDF].map(dotFold20));
+      const distinctiveStems = new Set(bannedVariants.flatMap((stems) => stems.concat(stems.map(dotFold20)))
+        .filter((w) => w.length >= 3 && !GENERIC_DEPT_STEMS_PDF.has(w) && !genericDotFold20.has(w)
+          && !GENERIC_DEPT_STEMS_PDF.has(dotFold20(w)) && !genericDotFold20.has(dotFold20(w))));
+      // v107-fix19 (4): a short distinctive stem (كمال -> مل after
+      // prefix/ا stemming, شيء -> شي after hamza drop) still scrubs as
+      // part of the banned PHRASE (قسم کمال / قسم شي) in both PDFs;
+      // only the bare-alone reference keeps the >=3 floor, so a common
+      // short word alone is never scrubbed.
+      // v107-fix21 (4): a short distinctive word scrubs bare by its
+      // exact surface or letter-reversed surface (كمال / لامك vs
+      // banned قسم كمال; مال alone stays), and Franco transliteration
+      // of an Arabic distinctive stem scrubs by consonant skeleton
+      // (mukhtaraa / mo5tara3 vs banned قسم مخترع; 5=خ, 3=ع, 7=ح…).
+      const bannedSurfaces21 = normNamePdf(banned).split(' ').filter(Boolean)
+        .filter((w) => w.length >= 3 && stemDeptWordPdf(w).length < 3
+          && !GENERIC_DEPT_STEMS_PDF.has(stemDeptWordPdf(w))); // short-stem distinctive only (كمال/لامك); لا/يوجد never bare-scrub
+      const bannedSkeletons21 = new Set();
+      distinctiveStems.forEach((stem) => {
+        if (/^[\u0627-\u064A]+$/.test(stem)) { bannedSkeletons21.add(stem); bannedSkeletons21.add(stem.replace(/ع/g, '')); }
+      });
+      // v107-fix22 (4): a short distinctive surface scrubs in Franco
+      // too (kamal/kamaal vs banned قسم كمال, skeleton كمل).
+      bannedSurfaces21.forEach((surf22) => { bannedSkeletons21.add(surf22.replace(/ا/g, '')); });
+      const phraseStemsPdf = new Set(bannedVariants.flatMap((stems) => stems.concat(stems.map(dotFold20)))
+        .filter((w) => w.length >= 2 && !GENERIC_DEPT_STEMS_PDF.has(w) && !genericDotFold20.has(w)
+          && !GENERIC_DEPT_STEMS_PDF.has(dotFold20(w)) && !genericDotFold20.has(dotFold20(w))));
+      // v107-fix12 (3): a banned name with no distinctive stem
+      // (numeric+generic, 'قسم 123') never scrubs — its generic
+      // word alone is ordinary text, not the invented department.
+      if (!phraseStemsPdf.size) return null;
+      const maxWindow = Math.max.apply(null, bannedVariants.map((stems) => stems.length)) + 3;
+      // v107-fix10 (1): a JOINED token is the banned phrase too —
+      // Latin joined (inventeddepartment / InventedDepartment /
+      // INVENTEDDEPARTMENT / inventeddepartments /
+      // departmentsinvented) and a three-word banned name joined
+      // with no tatweel in ANY order segment into the banned words
+      // (surface/canon/stem/plural/prefix forms of each). A joined
+      // token segmenting into banned words including at least one
+      // distinctive word scrubs whole; generic words alone never do.
+      const bannedWordFormsPdf = bannedVariants[0].map((stem, idx) => {
+        const surface = normNamePdf(banned).split(' ').filter(Boolean)[idx] || stem;
+        const bases = [...new Set([surface, canonDeptWordPdf(surface), stem])].filter((b) => b && b.length >= 2);
+        const forms = new Set();
+        bases.forEach((base) => {
+          forms.add(base);
+          if (/^[a-z]+$/.test(base)) {
+            // v107-fix11 (1): 'dept' is the banned 'department' joined.
+            const latinBases11 = [base].concat(base === 'department' ? ['dept'] : base === 'dept' ? ['department'] : []);
+            latinBases11.forEach((lb) => {
+              forms.add(lb); forms.add(lb + 's'); forms.add(lb + 'es');
+              if (lb.endsWith('y')) forms.add(lb.slice(0, -1) + 'ies');
+              forms.add(lb + 'ed'); forms.add(lb + 'ing');
+            });
+          } else {
+            // v107-fix11 (1) + v107-fix12 (1): suffix/plural forms of
+            // the banned word joined (ون/ات plurals, broken plural
+            // أقسام from قسم); attached prefixes are NOT enumerated
+            // here — the joined walk consumes them by the recursive
+            // compound-prefix grammar, so وسكال/فبكال/للكال… joined,
+            // triple and plural forms are the banned phrase too.
+            ['', 'ا', 'ه', 'ات', 'ين', 'ان', 'ون', 'نا', 'هم', 'ها'].forEach((suf) => {
+              forms.add(base + suf);
+              forms.add('ا' + base + suf);
+              forms.add(base.slice(0, -1) + 'ا' + base.slice(-1) + suf);
+              forms.add('ا' + base.slice(0, -1) + 'ا' + base.slice(-1) + suf);
+            });
+          }
+        });
+        return [...forms].filter((f) => f.length >= 2).sort((a, b) => b.length - a.length);
+      });
+      // v107-fix23 (4): a joined distinctive + generic department
+      // word in the OTHER language (inventeddepartment /
+      // departmentinvented / inventedsection vs banned قسم
+      // Invented) scrubs whole; a short distinctive surface
+      // (كمال) joined only scrubs exact (كمال/للكمال/قسمكمال) —
+      // الكماليات/كمالة/كماليات/الكمالية/كامل/الإكمال are sound
+      // words and stay.
+      const genericJoined23 = ['departments', 'department', 'sections', 'section', 'divisions', 'division', 'units', 'unit', 'branches', 'branch', 'offices', 'office', 'centers', 'center', 'centres', 'centre', 'groups', 'group', 'teams', 'team', 'companies', 'company', 'dept', 'اقسام', 'ادارات', 'قسم', 'اداره', 'شعبه', 'وحده', 'فرع', 'مكتب', 'مركز', 'قطاع', 'مجموعه', 'شركه', 'لجنه', 'شعب', 'وحدات', 'فروع', 'مكاتب', 'مراكز', 'قطاعات', 'مجموعات', 'شركات', 'لجان'];
+      const bannedSurfacesByIdx23 = bannedVariants[0].map((stem23, idx23) => normNamePdf(banned).split(' ').filter(Boolean)[idx23] || stem23);
+      const relevantStems20 = new Set(variantKeys.flatMap((v) => v.multiset.split('|')));
+      const bannedConcats20 = variantKeys.flatMap((v) => [...v.concats]);
+      const maxCount20 = Math.max.apply(null, variantKeys.map((v) => v.count));
+      const maxConcatLen20 = Math.max.apply(null, bannedConcats20.map((c) => c.length));
+      const filterable20 = new Set(['the', 'a', 'an', 'i', 'me', 'my', 'mine', 'myself', 'you', 'your', 'yours', 'yourself', 'yourselves', 'yourselve', 'he', 'him', 'his', 'hi', 'himself', 'she', 'her', 'hers', 'herself', 'it', 'its', 'itself', 'we', 'us', 'our', 'ours', 'ourselves', 'ourselve', 'they', 'them', 'their', 'theirs', 'themselves', 'themselve', 'this', 'thi', 'that', 'these', 'those', 'one', 'ones', 'another', 'other', 'others', 'each', 'every', 'any', 'some', 'all', 'both', 'either', 'neither', 'name', 'names', 'ال']);
+      return { bannedVariants, variantKeys, distinctiveStems, bannedSurfaces21, bannedSkeletons21, phraseStemsPdf, maxWindow, bannedWordFormsPdf, genericJoined23, bannedSurfacesByIdx23, relevantStems20, bannedConcats20, maxCount20, filterable20, joinedCache20: new Map(), seqRelCache23: new Map(), distinctiveForms20: bannedWordFormsPdf.filter((forms, idx) => distinctiveStems.has(bannedVariants[0][idx])).flat(),
+        needles23: (() => { const base23 = [...new Set([...distinctiveStems, ...phraseStemsPdf, ...bannedSurfaces21, ...bannedSurfacesByIdx23.filter((surf23, idx23) => distinctiveStems.has(bannedVariants[0][idx23]))].filter((n23) => n23 && n23.length >= 3))];
+          const all23 = [...new Set(base23.flatMap((n23) => [n23, dotFold20(n23), [...n23].reverse().join(''), dotFold20([...n23].reverse().join(''))]))];
+          return all23.length ? new RegExp(all23.map((n23) => n23.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')) : null; })() }; // v107-fix23: quick-relevance needle regex (distinctive only)
+    };
+    const struct23 = build23();
+    if (bannedStructCache23.size < 200) bannedStructCache23.set(banned, struct23);
+    return struct23;
+  };
+  const scrubBannedNamesPdf = (txt) => {
+    let out = txt;
+    if (!bannedDeptNamesPdf.length) return out; // v107-fix23: nothing banned, nothing to scrub
+    // v107-fix9 (1): tatweel is a separator AND its deletion is
+    // equivalent in phrase stemming — a banned name joined by tatweel
+    // (مخترعـقسم / مخترعـــقسم) or joined outright (مخترعقسم) is the
+    // banned phrase (قسم مخترع), while tatweel inside a word
+    // (قســم مختــرع) still stems by deletion. Every token therefore
+    // carries both stem sequences (tatweel deleted / tatweel as
+    // separator) and a window matches on either reading.
+    // v107-fix20 (4): letter-reversed banned names scrub too — spaced
+    // reversed (ع ر ت خ م / d e t n e v n i), joined reversed
+    // (عرتحم / detnevni), each word reversed (مسق عرتحم), and a
+    // prefix-attached first letter (للـم خ ت ر ع). Reversed matching
+    // folds Arabic dotted-letter groups (ح/خ in عرتحم vs مخترع) on
+    // both the banned name and the printed text; generic words alone
+    // still never scrub and a sound note stays.
+    for (const banned of bannedDeptNamesPdf) {
+      const struct23 = getBannedStruct23(banned);
+      if (!struct23) continue;
+      const { bannedVariants, variantKeys, distinctiveStems, bannedSurfaces21, bannedSkeletons21, phraseStemsPdf, maxWindow, bannedWordFormsPdf, genericJoined23, bannedSurfacesByIdx23, relevantStems20, bannedConcats20, maxCount20, filterable20, joinedCache20, seqRelCache23, distinctiveForms20, needles23 } = struct23;
+      const joinedTokenMatchesPdf = (tk) => {
+        const jKey20 = tk.text + '\u0001' + tk.norm;
+        if (joinedCache20.has(jKey20)) return joinedCache20.get(jKey20);
+        const strs = [...new Set([tk.norm.replace(/ /g, ''), normNamePdf(tk.text.replace(/ـ+/g, '')).replace(/ /g, '')])].filter(Boolean);
+        const resultJ20 = strs.some((str) => distinctiveForms20.some((form) => str.includes(form))) && strs.some((str) => {
+          // v107-fix13 (1): positions where a banned word form starts
+          // (plus the token end) are the only chunk boundaries the
+          // joined walk needs — digits / mixed numeric chunks and
+          // extra joined word pieces around or between the banned
+          // words are skipped as one chunk to the next form.
+          const formStarts13 = new Set([str.length]);
+          bannedWordFormsPdf.forEach((forms) => forms.forEach((form) => {
+            let at13 = str.indexOf(form);
+            while (at13 >= 0) { formStarts13.add(at13); at13 = str.indexOf(form, at13 + 1); }
+          }));
+          const memo = new Map();
+          // v107-fix21 (4): an arbitrary letter chunk around ONLY the
+          // distinctive word is a different real word, not the banned
+          // name (Inventory/Invention vs banned قسم Invented stay);
+          // extra chunks scrub only with the whole banned phrase.
+          const fullMask21 = (1 << bannedWordFormsPdf.length) - 1;
+          const walk = (pos, usedMask, usedDistinctive, usedExtra21, usedGeneric23, usedExtraAny23, exactShort23) => {
+            if (pos === str.length) {
+              if (usedMask === 0 || !usedDistinctive) return false;
+              if (usedMask === fullMask21) return true;
+              if (bannedSurfaces21.length) return exactShort23 && !usedExtraAny23; // v107-fix23 (4): short surface exact only
+              return usedGeneric23 || !usedExtra21; // v107-fix23 (4): distinctive + other-language generic
+            }
+            const key = pos + ':' + usedMask + ':' + (usedDistinctive ? 1 : 0) + ':' + (usedExtra21 ? 1 : 0) + ':' + (usedGeneric23 ? 1 : 0) + ':' + (usedExtraAny23 ? 1 : 0) + ':' + (exactShort23 ? 1 : 0);
+            if (memo.has(key)) return memo.get(key);
+            let ok = false;
+            // v107-fix11 (1) + v107-fix12 (1): joined latin article/
+            // possessive/name pieces around the banned words
+            // ('theInventedDepartment'/'yourInventedDept'/
+            // 'hisInventedDepartment42'/'aInventedDepartment1') and
+            // a numeric suffix scrub with them; generic words alone
+            // still never scrub.
+            for (const extra11 of ['the', 'a', 'an', 'i', 'me', 'my', 'mine', 'myself', 'you', 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', 'her', 'hers', 'herself', 'it', 'its', 'itself', 'we', 'us', 'our', 'ours', 'ourselves', 'they', 'them', 'their', 'theirs', 'themselves', 'this', 'that', 'these', 'those', 'one', 'ones', 'another', 'other', 'others', 'each', 'every', 'any', 'some', 'all', 'both', 'either', 'neither', 'name', 'names']) { // v107-fix13 (1): every pronoun/demonstrative piece around the banned name (mine/yours/hers/ours/that/these/those/one…), joined or spaced, scrubs with it
+              if (str.startsWith(extra11, pos)
+                && (usedMask !== 0 || extra11 !== 'name' && extra11 !== 'names')
+                && walk(pos + extra11.length, usedMask, usedDistinctive, usedExtra21, usedGeneric23, usedExtraAny23, exactShort23)) { ok = true; break; }
+            }
+            if (!ok) {
+              // v107-fix13 (1): digits and extra joined pieces around
+              // or between the banned words scrub with them — numeric
+              // prefix/suffix and mixed chunks (123inventedDepartment
+              // / inventedDepartment123abc) and an extra topical word
+              // joined inside the banned phrase
+              // (وسكالاقسامالحساباتالمخترعة /
+              // ولكالالمخترعونللحسابات vs banned قسم مخترع). A
+              // distinctive banned word form is still required;
+              // generic words alone never scrub.
+              for (const end13 of formStarts13) {
+                // Latin chunk only: Arabic joined topical (ولكالالمخترعونللحسابات) still scrubs
+                if (end13 > pos && walk(end13, usedMask, usedDistinctive, usedExtra21 || /[a-z]/.test(str.slice(pos, end13)), usedGeneric23, true, exactShort23)) { ok = true; break; }
+              }
+              if (!ok && !usedGeneric23) {
+                for (const gen23 of genericJoined23) {
+                  if (str.startsWith(gen23, pos) && walk(pos + gen23.length, usedMask, usedDistinctive, usedExtra21, true, usedExtraAny23, exactShort23)) { ok = true; break; }
+                }
+              }
+            }
+            if (!ok) {
+              // Recursive compound-prefix grammar consumed inside a
+              // joined token (وسكالقسمالمخترع / للكالاقسامالمخترعه).
+              const pre12 = str.slice(pos).match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل|[لبوفك])/);
+              if (pre12 && walk(pos + pre12[0].length, usedMask, usedDistinctive, usedExtra21, usedGeneric23, usedExtraAny23, exactShort23)) ok = true;
+            }
+            for (let idx = 0; idx < bannedWordFormsPdf.length && !ok; idx++) {
+              if (usedMask & (1 << idx)) continue;
+              for (const form of bannedWordFormsPdf[idx]) {
+                if (str.startsWith(form, pos)
+                  // v107-fix19 (4): joined-token distinctive stays >=3
+                  // (سم inside قسم must not scrub قسم alone); short stems
+                  // scrub only as a spaced phrase/spaced letters.
+                  && walk(pos + form.length, usedMask | (1 << idx), usedDistinctive || distinctiveStems.has(bannedVariants[0][idx]), usedExtra21, usedGeneric23, usedExtraAny23, exactShort23 || form === bannedSurfacesByIdx23[idx])) { ok = true; break; }
+              }
+            }
+            memo.set(key, ok);
+            return ok;
+          };
+          return walk(0, 0, false, false, false, false, false);
+        });
+        joinedCache20.set(jKey20, resultJ20);
+        return resultJ20;
+      };
+      const seqRelevant20 = (seq) => { const k23 = seq.join('|'); if (seqRelCache23.has(k23)) return seqRelCache23.get(k23); const r23 = seq.every((w) => relevantStems20.has(w) || filterable20.has(w)
+        || /^[0-9\u0660-\u0669\u06F0-\u06F9]+$/.test(w)
+        || (w.length >= 2 && bannedConcats20.some((c) => c.includes(w)))); if (seqRelCache23.size < 50000) seqRelCache23.set(k23, r23); return r23; }; // v107-fix23: pure relevance memoized per banned name
+      const windowMatchesPdf = (options) => { // v107-fix23: per-token options precomputed once per scan
+        if (options.some((opts) => !opts.length)) return false;
+        const walk = (idx, acc) => {
+          if (acc.length > maxCount20 + options.length) return false;
+          if (idx === options.length) {
+            // v107-fix12 (1): spaced article/possessive/numeric
+            // pieces around the banned phrase (your invented
+            // department / invented department 123) scrub with it.
+            const filtered12 = acc.filter((w) => !['the', 'a', 'an', 'i', 'me', 'my', 'mine', 'myself', 'you', 'your', 'yours', 'yourself', 'yourselves', 'yourselve', 'he', 'him', 'his', 'hi', 'himself', 'she', 'her', 'hers', 'herself', 'it', 'its', 'itself', 'we', 'us', 'our', 'ours', 'ourselves', 'ourselve', 'they', 'them', 'their', 'theirs', 'themselves', 'themselve', 'this', 'thi', 'that', 'these', 'those', 'one', 'ones', 'another', 'other', 'others', 'each', 'every', 'any', 'some', 'all', 'both', 'either', 'neither', 'name', 'names', 'ال'].includes(w) // v107-fix13 (1): spaced pronoun/demonstrative pieces (mine/yours/hers/ours/that/these/those/one…) scrub with the banned phrase
+              && !/^[0-9\u0660-\u0669\u06F0-\u06F9]+$/.test(w));
+            return variantKeys.some((v) => (filtered12.length === v.count
+              && filtered12.slice().sort().join('|') === v.multiset) || v.concats.has(filtered12.join('')) || v.concats.has(acc.join('')));
+          }
+          return options[idx].some((seq) => walk(idx + 1, acc.concat(seq)));
+        };
+        return walk(0, []);
+      };
+      for (let guard = 0; guard < 24; guard++) {
+        const tokens = pdfTokens(out);
+        if (guard === 0 && needles23) {
+          // v107-fix23: no distinctive needle (surface/stem/form/
+          // reversed/dot-folded/leet/Franco skeleton, doubled-letter
+          // collapsed) in the text — no scrub possible for this name.
+          const hay23 = tokens.map((tk) => tk.norm).join('').replace(/ /g, '');
+          const collapsedHay23 = hay23.replace(/(.)\1+/g, '$1');
+          let relevant23 = needles23.test(hay23) || needles23.test(collapsedHay23);
+          if (!relevant23) {
+            const dotHay23 = dotFold20(hay23);
+            const leetHay23 = hay23.replace(/([0-9])(?=[a-z])/g, (m23, d23) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' }[d23] || ''));
+            relevant23 = needles23.test(dotHay23) || needles23.test(leetHay23);
+          }
+          if (!relevant23 && bannedSkeletons21.size) {
+            const francoHay23 = francoSkeleton21(collapsedHay23);
+            relevant23 = [...bannedSkeletons21].some((sk23) => sk23 && francoHay23.includes(sk23));
+          }
+          if (!relevant23) break;
+        }
+        const tokenOpts23 = tokens.map((tk) => tokenStemOptionsPdf(tk).filter(seqRelevant20)); // v107-fix23: once per scan, not per window
+        // v107-fix20 (2): a valid declared department name is protected
+        // whole — a banned stale name that is merely a word inside it
+        // (الضرائب inside قسم الضرائب المعلقة) never scrubs the valid
+        // name out of the recommendation.
+        const protectedIdx20 = new Set();
+        (validDeclaredDeptsPdf || []).forEach((e) => {
+          const seq20 = normNamePdf(e.name).split(' ').filter(Boolean);
+          if (!seq20.length) return;
+          for (let i0 = 0; i0 + seq20.length <= tokens.length; i0++) {
+            if (seq20.every((w, k) => tokens[i0 + k].norm === w
+              || (k === 0 && (tokens[i0].norm === 'ل' + w || tokens[i0].norm === 'لل' + w)))) {
+              for (let k = 0; k < seq20.length; k++) protectedIdx20.add(i0 + k);
+            }
+          }
+        });
+        // v107-fix22 (4): «كمال الدين» is a compound proper name, not
+        // the banned قسم كمال — the surface + الدين sequence is
+        // protected whole (bare كمال still scrubs).
+        bannedSurfaces21.forEach((surf22) => {
+          for (let i0 = 0; i0 + 1 < tokens.length; i0++) {
+            if (tokens[i0].norm === surf22 && tokens[i0 + 1].norm === 'الدين') { protectedIdx20.add(i0); protectedIdx20.add(i0 + 1); }
+          }
+        });
+        const spanProtected20 = (a, b) => { if (!protectedIdx20.size) return false; for (let k = a; k <= b; k++) if (protectedIdx20.has(k)) return true; return false; }; // v107-fix23: fast path
+        let span = null;
+        // v107-fix19 (4): space-separated letters of the banned name
+        // (قسم م خ ت ر ع, or the distinctive word alone م خ ت ر ع) are
+        // the banned name in both PDFs — a run of single-letter tokens
+        // whose joined stem is a banned distinctive stem (or the whole
+        // banned phrase concatenation) scrubs whole, with an adjacent
+        // generic department word included in the span.
+        for (let i = 0; i < tokens.length && !span; i++) {
+          // v107-fix22 (4): spaced Franco digits are letters too
+          // (m o 5 t a r a 3 = مخترع; 5=خ, 3=ع).
+          // v107-fix23 (4): a doubled letter is one spaced letter
+          // (k a m aa l / ك م ا ا ل / k aa m a l = كمال).
+          const spacedLetter23 = (n23) => /^[a-z0-9\u0627-\u064A]$/.test(n23) || /^([a-z0-9\u0627-\u064A])\1+$/.test(n23);
+          if (!spacedLetter23(tokens[i].norm)) continue;
+          let j = i;
+          while (j < tokens.length && spacedLetter23(tokens[j].norm)) j++;
+          if (j - i < 3) { i = j - 1; continue; }
+          const joined19 = tokens.slice(i, j).map((tk) => tk.norm).join('');
+          // v107-fix20 (4): reversed spaced letters and a prefix-
+          // attached first letter (للـم خ ت ر ع) are the banned name.
+          const candidates20 = [joined19, tokens.slice(i, j).map((tk) => tk.norm[0]).join('')]; // v107-fix23 (4): doubled-letter collapsed reading
+          let prefixAttached20 = false;
+          if (i > 0) {
+            const pm20 = tokens[i - 1].norm.match(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل|[لبوفك])([a-z\u0627-\u064A])$/);
+            if (pm20) { candidates20.push(pm20[1] + joined19); prefixAttached20 = true; }
+          }
+          const hit20 = candidates20.some((cand20) => {
+            const stem20 = stemDeptWordPdf(cand20);
+            const rev20 = reversedStem20(cand20);
+            return phraseStemsPdf.has(stem20) || distinctiveStems.has(stem20)
+              || phraseStemsPdf.has(rev20) || distinctiveStems.has(rev20)
+              || bannedSkeletons21.has(francoSkeleton21(cand20)) // v107-fix22 (4): spaced Franco letters (m u k h t a r a a / m o 5 t a r a 3) are the banned name
+              || variantKeys.some((v) => v.concats.has(cand20) || v.concats.has(stem20)
+                || v.concats.has(dotFold20(cand20)) || v.concats.has([...cand20].reverse().join(''))
+                || v.concats.has(rev20));
+          });
+          if (hit20 && !spanProtected20(i, j - 1)) {
+            let start19 = i;
+            if (prefixAttached20) start19 = i - 1;
+            else if (i > 0 && tokenStemOptionsPdf(tokens[i - 1]).some((seq) => seq.length === 1 && GENERIC_DEPT_STEMS_PDF.has(seq[0]))) start19 = i - 1;
+            span = [tokens[start19].start, tokens[j - 1].end];
+          }
+          i = j - 1;
+        }
+        for (let i = 0; i < tokens.length && !span; i++) {
+          // Whole-phrase window first (any word order), so 'invented
+          // departments' scrubs as one phrase, not just its distinctive
+          // word leaving 'departments' behind.
+          for (let j = i; j < Math.min(tokens.length, i + maxWindow); j++) {
+            if (!tokenOpts23[j].length) break; // v107-fix23: a window through an irrelevant token never matches
+            // v107-fix22 (4): a short distinctive stem (كمال -> مل)
+            // matches a phrase window only with surface evidence in
+            // the window (كمال/لامك/spaced letters) — المال (money)
+            // sharing the short stem مل is a sound note and stays.
+            const shortSurfaceOk22 = !bannedSurfaces21.length || bannedSurfaces21.some((surf22) => {
+              // v107-fix23 (4): surface evidence is exact — a sound
+              // longer word containing the surface (الكماليات/كمالة/
+              // كماليات/الكمالية/كامل/الإكمال/مالك) is not the banned
+              // short name; exact/definite/prefixed/spaced surface is.
+              const toks23 = tokens.slice(i, j + 1);
+              const joinedNorm22 = toks23.map((tk22) => tk22.norm).join('').replace(/ /g, '');
+              const rev23 = [...surf22].reverse().join('');
+              return joinedNorm22 === surf22 || joinedNorm22 === rev23
+                || toks23.some((tk22) => tk22.norm === surf22 || tk22.norm === rev23
+                  || tk22.norm.replace(/^(?:[وف]?س?[بلك]+ال|[وف]?س?ال|[وف]س[بلك]|[وف][بلك]{2}|وب|فب|لل|ال|[لبوفك])/, '') === surf22);
+            });
+            if (!spanProtected20(i, j) && shortSurfaceOk22 && windowMatchesPdf(tokenOpts23.slice(i, j + 1))) { span = [tokens[i].start, tokens[j].end]; break; }
+          }
+          // v107-fix8 (1): a reference to the distinctive word alone
+          // scrubs bare too (مخترع / invented), not only definite or
+          // possessive forms (للمخترع / مخترعنا). Generic department
+          // words alone still never scrub.
+          if (!span && !protectedIdx20.has(i) && tokenStemOptionsPdf(tokens[i]).some((seq) => seq.length === 1 && distinctiveStems.has(seq[0]))) {
+            span = [tokens[i].start, tokens[i].end];
+          }
+          if (!span && !protectedIdx20.has(i) && (bannedSurfaces21.includes(tokens[i].norm)
+            || bannedSurfaces21.some((w) => [...w].reverse().join('') === tokens[i].norm)
+            || bannedSurfaces21.some((w) => w === tokens[i].norm.replace(/ /g, '') || [...w].reverse().join('') === tokens[i].norm.replace(/ /g, '')) // v107-fix22 (4): dotted/hyphenated short surface (ك.م.ا.ل / ك-م-ا-ل)
+            || (/^[a-z0-9]+$/.test(tokens[i].norm) && tokens[i].norm.length >= 5 && bannedSkeletons21.has(francoSkeleton21(tokens[i].norm))))) {
+            span = [tokens[i].start, tokens[i].end];
+          }
+          // v107-fix22 (4): one token carrying the distinctive word
+          // plus only a generic department word in the other language
+          // (invented-department vs banned قسم Invented) scrubs whole;
+          // Inventory/Invention (distinctive + real word piece) stay.
+          if (!span && !protectedIdx20.has(i) && tokenStemOptionsPdf(tokens[i]).some((seq) => seq.length >= 2
+            && seq.some((w) => distinctiveStems.has(w))
+            && seq.every((w) => distinctiveStems.has(w) || GENERIC_DEPT_STEMS_PDF.has(w)))) {
+            span = [tokens[i].start, tokens[i].end];
+          }
+          if (!span && !protectedIdx20.has(i) && joinedTokenMatchesPdf(tokens[i])) {
+            span = [tokens[i].start, tokens[i].end];
+          }
+        }
+        if (!span) break;
+        out = out.slice(0, span[0]) + 'قسم غير مسجل' + out.slice(span[1]);
+      }
+    }
+    return out;
+  };
+  // v107-fix6: every ال-variant and word order of a complete-coverage
+  // claim, incl. 'اكتملت تغطية' / 'تغطية اكتملت'.
+  const COVERAGE_CLAIM_SEQS_PDF = (() => {
+    const seqs = [];
+    ['تغطيه', 'التغطيه'].forEach((cov) => {
+      ['كامله', 'الكاملة'.replace('ة', 'ه'), 'مكتمله', 'المكتمله', 'تامه', 'التامه', 'شامله', 'الشامله', 'اكتملت'].forEach((adj) => {
+        seqs.push([cov, adj]); seqs.push([adj, cov]);
+      });
+    });
+    return seqs;
+  })();
+  const scrubCoverageClaimsPdf = (txt) => {
+    let out = txt;
+    for (let guard = 0; guard < 24; guard++) {
+      const tokens = pdfTokens(out);
+      let span = null;
+      for (let i = 0; i < tokens.length && !span; i++) {
+        for (const seq of COVERAGE_CLAIM_SEQS_PDF) {
+          // v107-fix6: attached و/ف on the first word ('واكتملت تغطية') still matches
+          if (seq.every((w, k) => tokens[i + k] && (tokens[i + k].norm === w
+            || (k === 0 && /^[وف]/.test(tokens[i + k].norm) && tokens[i + k].norm.slice(1) === w)))) { span = [tokens[i].start, tokens[i + seq.length - 1].end]; break; }
+        }
+      }
+      if (!span) break;
+      out = out.slice(0, span[0]) + 'تغطية غير مكتملة' + out.slice(span[1]);
+    }
+    return out;
+  };
+  // v107-fix6: حالياً and على الفور are immediacy claims too.
+  const IMMEDIACY_NORMS_PDF = new Set(['الان', 'فورا', 'حالا', 'حاليا', 'مباشره', 'فوري', 'فوريه', 'عاجلا', 'توا']);
+  const IMMEDIACY_SEQS_PDF = [['علي', 'الفور'], ['علي', 'فور']];
+  const immediacySpanPdf = (txt) => {
+    const tokens = pdfTokens(typeof txt === 'string' ? txt : '');
+    for (let i = 0; i < tokens.length; i++) {
+      for (const seq of IMMEDIACY_SEQS_PDF) {
+        if (seq.every((w, k) => tokens[i + k] && tokens[i + k].norm === w)) return [tokens[i].start, tokens[i + seq.length - 1].end];
+      }
+      if (IMMEDIACY_NORMS_PDF.has(tokens[i].norm)) return [tokens[i].start, tokens[i].end];
+    }
+    return null;
+  };
+  const hasImmediacyPdf = (txt) => !!immediacySpanPdf(txt);
+  const scrubImmediacyPdf = (txt) => {
+    let out = txt;
+    for (let guard = 0; guard < 24; guard++) {
+      const span = immediacySpanPdf(out);
+      if (!span) break;
+      out = out.slice(0, span[0]) + 'بعد تحقق قصير بإشراف' + out.slice(span[1]);
+    }
+    return out;
+  };
+  const scrubPdfTextCache23 = new Map(); // v107-fix23: banned/coverage state is fixed per print — pure memoization
+  const scrubPdfText = (txt, semantic) => {
+    const cacheKey23 = (semantic ? '1' : '0') + '\u0001' + (typeof txt === 'string' ? txt : '');
+    if (scrubPdfTextCache23.has(cacheKey23)) return scrubPdfTextCache23.get(cacheKey23);
+    let out = typeof txt === 'string' ? txt : '';
+    out = scrubBannedNamesPdf(out);
+    if (!coverageCompleteRecord) out = scrubCoverageClaimsPdf(out);
+    if (semantic) out = scrubImmediacyPdf(out);
+    if (backupCapImplausiblePdf) out = out.replace(new RegExp('(^|[^0-9])' + backupCapPdf + '(?![0-9])', 'g'), '$1سعة غير معقولة غير معتمدة');
+    if (supCapImplausiblePdf) out = out.replace(new RegExp('(^|[^0-9])' + supCapPdf + '(?![0-9])', 'g'), '$1سعة غير معقولة غير معتمدة');
+    if (scrubPdfTextCache23.size < 5000) scrubPdfTextCache23.set(cacheKey23, out);
+    return out;
+  };
+  const scrubPdfDeep = (value, key, semantic) => {
+    // v107-fix6: semantic immediacy scrubbing targets note fields (the
+    // manager-decision note above all) when gates are unproven; banned
+    // names and complete-coverage claims scrub everywhere as before.
+    if (typeof value === 'string') return key === 'employeeName' ? value : scrubPdfText(value, semantic && key === 'note');
+    if (Array.isArray(value)) return value.map((item) => scrubPdfDeep(item, key, semantic));
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const k of Object.keys(value)) out[k] = scrubPdfDeep(value[k], k, semantic);
+      return out;
+    }
+    return value;
+  };
+  let repFromFallbackPdf = false;
+  let rebuiltRep = null;
+  try {
+    if (typeof buildEmployeeReport === 'function' && result && typeof result === 'object' && !Array.isArray(result)) {
+      const declaredDepts = hasExplicitDeptListPdf ? validDeclaredDeptsPdf : repDeclaredDeptsPdf;
+      // v107-fix6: a rep-declared department list without an explicit
+      // company list is unproven — supervised display only, never
+      // «الآن». The caller's prev (if any) is re-validated by the
+      // builder (same employee, same basis) before any delta prints.
+      rebuiltRep = buildEmployeeReport(result, READY_AXES,
+        hasExplicitDeptListPdf ? { departments: declaredDepts, prev: opts && opts.prev }
+          : declaredDepts.length ? { departments: declaredDepts, departmentsUnproven: true, prev: opts && opts.prev }
+          : { departmentsUnproven: true, prev: opts && opts.prev });
+    }
+  } catch (e) { rebuiltRep = null; }
+  const rebuiltInsufficient = !!(rebuiltRep && rebuiltRep.status !== 'measured');
+  if (rebuiltRep && !rebuiltInsufficient) {
+    // v107-fix6: a stale rep delta is NEVER copied into print — the
+    // delta exists only when the builder re-proved the prev basis
+    // (same employee, same score version/english/measured axes) from a
+    // caller-supplied prev record. An invented delta never prints.
+    rep = rebuiltRep;
+  } else if (!rebuiltRep && !invalidPdf && !coreEvidenceInvalidPdf) {
+    // v107-fix5 (6): fallback (builder unavailable in an extracted
+    // context) rebuilds EVERY printed section from the record itself —
+    // mastery, strengths, plan, parts, departments and recommendation
+    // are re-derived, so stale rep sections never print over a weak
+    // record and semantic immediacy/coverage claims have no source.
+    repFromFallbackPdf = true;
+    const axisMeasuredPctFb = (key) => {
+      const raw = axesObjRecordPdf[key];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !pctOk(raw.pct)) return null;
+      if (!intOk(raw.total, 60) || raw.total < 3 || !intOk(raw.correct, 60) || raw.correct > raw.total) return null;
+      if (Math.abs(raw.pct - raw.correct / raw.total * 100) > 35) return null;
+      return raw.pct;
+    };
+    const axisStateFb = (pct) => pct === null ? 'غير مقاس'
+      : pct >= 75 ? 'جاهز بمراجعة دورية (مؤشر تشخيصي)'
+      : pct >= 60 ? 'يحتاج تطوير — بإشراف'
+      : pct >= 45 ? 'يحتاج إشرافاً قريباً — تحضير فقط' : 'لا يُسند وحده حالياً — خطة ومتابعة';
+    const acctAxesFb = (Array.isArray(READY_AXES) ? READY_AXES : []).filter((a) => a && a.key && a.key !== 'english').map((a) => {
+      const raw = reportSafeObj(axesObjRecordPdf[a.key]);
+      const pct = axisMeasuredPctFb(a.key);
+      return { key: a.key, name: capStr(a.name, 80) || a.key, pct,
+        correct: intOk(raw.correct, 60) ? raw.correct : null, total: intOk(raw.total, 60) ? raw.total : null,
+        state: { label: axisStateFb(pct) } };
+    });
+    const englishAxisFb = (() => {
+      const def = (Array.isArray(READY_AXES) ? READY_AXES : []).find((a) => a && a.key === 'english');
+      const raw = reportSafeObj(axesObjRecordPdf.english);
+      const pct = axisMeasuredPctFb('english');
+      return { key: 'english', name: capStr(def && def.name, 80) || 'إنجليزي مقابلات', pct,
+        correct: intOk(raw.correct, 60) ? raw.correct : null, total: intOk(raw.total, 60) ? raw.total : null,
+        state: { label: axisStateFb(pct) } };
+    })();
+    const measuredFb = acctAxesFb.filter((a) => pctOk(a.pct));
+    const strongestFb = measuredFb.length ? measuredFb.slice().sort((x, y) => y.pct - x.pct)[0] : null;
+    const weakestFb = measuredFb.length ? measuredFb.slice().sort((x, y) => x.pct - y.pct)[0] : null;
+    const coreOkFb = derivedCoreOkPdf;
+    const corePctFb = coreOkFb ? Math.round(derivedCorePdf.correct / derivedCoreDenominatorPdf * 100) : null;
+    const corePartFb = coreOkFb
+      ? { key: 'core', label: 'نواة محاسبية', present: true, correct: derivedCorePdf.correct, resolved: derivedCorePdf.resolved, planned: derivedCoreDenominatorPdf, denominator: derivedCoreDenominatorPdf, pct: corePctFb, entersCore: true, note: 'الثلاثون وحدها درجة المقارنة والمعايرة' }
+      : { key: 'core', label: 'نواة محاسبية', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: true, note: 'أدلة نواة غير كافية — لا نسبة عنوان' };
+    const bucketOfFb = recordBucketPdf; // v107-fix6: same classification as the derived core
+    const partCapsFb = { core: 30, specialty: 30, claims: 30, doc: 30, extra: 30, english: 12, unknown: 60 };
+    const makePartFb = (key, label, counts, note) => {
+      const c = counts && intOk(counts.correct, partCapsFb[key]) ? counts.correct : null;
+      const resolved = counts && intOk(counts.resolved, partCapsFb[key]) ? counts.resolved : null;
+      const planned = counts && intOk(counts.planned, partCapsFb[key]) ? counts.planned : null;
+      const denom = planned !== null && planned > 0 ? planned : resolved !== null && resolved > 0 ? resolved : null;
+      if (c === null || denom === null || c > denom || (resolved !== null && (resolved > denom || c > resolved))) {
+        return { key, label, present: false, correct: null, resolved, planned, denominator: null, pct: null, entersCore: key === 'core', note: note || 'منفصل — لا يدخل درجة النواة' };
+      }
+      return { key, label, present: true, correct: c, resolved, planned, denominator: denom, pct: Math.round(c / denom * 100), entersCore: key === 'core', note: note || 'منفصل — لا يدخل درجة النواة' };
+    };
+    const qpFb = result.questionParts && typeof result.questionParts === 'object' && !Array.isArray(result.questionParts) ? result.questionParts : {};
+    const summaryCountsFb = (key) => {
+      if (key === 'specialty') {
+        const o = reportSafeObj(result.specialty);
+        if (result.specialty && typeof result.specialty === 'object') return o;
+        if (typeof result.specialtyCorrect === 'number') return { correct: result.specialtyCorrect, resolved: result.specialtyTotal, planned: result.specialtyPlanned || result.specialtyTotal };
+        return reportSafeObj(qpFb.specialty).correct !== undefined ? qpFb.specialty : null;
+      }
+      if (key === 'claims') {
+        if (typeof result.aiCorrect === 'number' && (result.aiTotal || result.aiPlanned)) return { correct: result.aiCorrect, resolved: result.aiTotal, planned: result.aiPlanned || ((result.aiTotal || 0) + (intOk(result.aiTimeouts, 60) ? result.aiTimeouts : 0)) };
+        return reportSafeObj(qpFb.claims).correct !== undefined ? qpFb.claims : null;
+      }
+      if (key === 'doc') {
+        const o = reportSafeObj(result.docTask);
+        if (result.docTask && typeof result.docTask === 'object') return { correct: o.correct, resolved: o.resolved !== undefined ? o.resolved : o.total, planned: o.planned || o.total };
+        return reportSafeObj(qpFb.doc).correct !== undefined ? qpFb.doc : null;
+      }
+      if (key === 'extra') {
+        const o = reportSafeObj(result.extraVerify);
+        if (result.extraVerify && typeof result.extraVerify === 'object') return o;
+        if (typeof result.extraCorrect === 'number') return { correct: result.extraCorrect, resolved: result.extraTotal, planned: result.extraPlanned || result.extraTotal };
+        return reportSafeObj(qpFb.extra).correct !== undefined ? qpFb.extra : null;
+      }
+      if (key === 'english') {
+        const raw = reportSafeObj(axesObjRecordPdf.english);
+        if (intOk(raw.total, 60) && raw.total > 0) return { correct: raw.correct, resolved: raw.total, planned: raw.total + (intOk(raw.timeouts, 60) ? raw.timeouts : 0) };
+        return reportSafeObj(qpFb.english).correct !== undefined ? qpFb.english : null;
+      }
+      return null;
+    };
+    let partsFb;
+    if (answersRecordPdf.length) {
+      const countFb = (keys) => {
+        const list = answersRecordPdf.filter((a) => keys.includes(bucketOfFb(a)));
+        return list.length ? { correct: list.filter((a) => !a.timedOut && a.correct === true).length, resolved: list.filter((a) => !a.timedOut).length, planned: list.length } : null;
+      };
+      partsFb = [corePartFb,
+        makePartFb('specialty', 'زائد تخصص', countFb(['specialty', 'sector', 'criteria'])),
+        makePartFb('claims', 'زائد ادعاءات سيرته', countFb(['ai', 'claims'])),
+        makePartFb('doc', 'زائد مهمة مستندات', countFb(['doc'])),
+        makePartFb('extra', 'زائد تحقق إضافي عند الشك', countFb(['extra', 'verify']), 'لا يدخل درجة الثلاثين أبداً')];
+      const enCounts = countFb(['english']);
+      partsFb.push(enCounts ? makePartFb('english', 'زائد إنجليزية بطلب موثق', enCounts, 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة')
+        : { key: 'english', label: 'زائد إنجليزية بطلب موثق', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: false, note: 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة' });
+      const unknownCounts = countFb(['unknown']);
+      if (unknownCounts) partsFb.push(makePartFb('unknown', 'أسئلة بنوع غير معروف', unknownCounts, 'نوع غير مصنف — لا يدخل درجة النواة ويحتاج تصنيفاً قبل أي حكم منه'));
+    } else {
+      partsFb = [corePartFb,
+        makePartFb('specialty', 'زائد تخصص', summaryCountsFb('specialty')),
+        makePartFb('claims', 'زائد ادعاءات سيرته', summaryCountsFb('claims')),
+        makePartFb('doc', 'زائد مهمة مستندات', summaryCountsFb('doc')),
+        makePartFb('extra', 'زائد تحقق إضافي عند الشك', summaryCountsFb('extra'), 'لا يدخل درجة الثلاثين أبداً')];
+      const enCounts = summaryCountsFb('english');
+      const enPart = enCounts ? makePartFb('english', 'زائد إنجليزية بطلب موثق', enCounts, 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة') : null;
+      if (enPart && enPart.present) partsFb.push(enPart);
+      else {
+        const enPctOnly = pctOk(englishAxisFb.pct) ? englishAxisFb.pct
+          : reportSafeObj(axesObjRecordPdf.english).pct !== undefined && pctOk(reportSafeObj(axesObjRecordPdf.english).pct) ? reportSafeObj(axesObjRecordPdf.english).pct
+          : pctOk(result.englishPct) ? result.englishPct : null;
+        partsFb.push(enPctOnly !== null
+          ? { key: 'english', label: 'زائد إنجليزية بطلب موثق', present: true, correct: null, resolved: null, planned: null, denominator: null, pct: Math.round(enPctOnly), entersCore: false, note: 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة' }
+          : { key: 'english', label: 'زائد إنجليزية بطلب موثق', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: false, note: 'منفصلة — لا تدخل درجة النواة ولا توصية المحاسبة' });
+      }
+    }
+    const deptEntriesFb = hasExplicitDeptListPdf ? validDeclaredDeptsPdf
+      : repDeclaredDeptsPdf.length ? repDeclaredDeptsPdf
+      : planDeptNamePdf && deptEntryValidPdf(planDeptNamePdf) ? [{ name: planDeptNamePdf, axisKeys: [] }] : [];
+    // v107-fix6: «الآن» in the fallback requires an explicit company
+    // department list — a rep/plan department alone never upgrades.
+    const gatesBaseFb = coverageCompleteRecord && hgGatesOkPdf && coreOkFb && corePctFb >= 60
+      && hasExplicitDeptListPdf
+      && !planDeptOutsideListPdf && !planDeptOutsideRepListPdf && !explicitNoDepartmentsPdf && !supFlagFalsePdf && !nearFlagPdf && !coverageFlagPartialPdf;
+    const departmentsFb = deptEntriesFb.map((entry) => {
+      const rawKeys = [...new Set(entry.axisKeys || [])];
+      const keys = rawKeys.filter((k) => k !== 'english');
+      const declaredEnglish = rawKeys.includes('english');
+      const englishPct = axisMeasuredPctFb('english');
+      const englishWeak = declaredEnglish && (englishPct === null || englishPct < 60);
+      const mapped = keys.map((k) => acctAxesFb.find((a) => a.key === k)).filter((a) => a && pctOk(a.pct));
+      const unmeasuredAxes = keys.filter((k) => !mapped.some((a) => a.key === k)).map((k) => {
+        const def = acctAxesFb.find((a) => a.key === k);
+        return { key: k, name: def ? def.name : 'محور غير معروف (' + k + ')' };
+      });
+      const completeAxes = keys.length > 0 && unmeasuredAxes.length === 0;
+      const scoreRaw = mapped.length ? mapped.reduce((sum, a) => sum + a.pct, 0) / mapped.length : null;
+      const score = scoreRaw === null ? null : Math.round(scoreRaw * 10) / 10;
+      const minAxisPct = mapped.length ? Math.min.apply(null, mapped.map((a) => a.pct)) : null;
+      const deptNear = scoreRaw !== null && scoreRaw >= 73 && scoreRaw < 77;
+      const fitsNow = gatesBaseFb && completeAxes && scoreRaw !== null && scoreRaw >= 77
+        && minAxisPct !== null && minAxisPct >= 60 && !deptNear && !englishWeak;
+      let timing = fitsNow ? 'الآن، بمراجعة دورية'
+        : scoreRaw === null ? 'بعد تحقق قصير، بإشراف أولاً'
+        : scoreRaw >= 60 && coreOkFb && corePctFb >= 60 ? 'بعد تحقق قصير، بإشراف أولاً'
+        : 'بعد تدريب محدد وإعادة قياس';
+      if (!fitsNow && unmeasuredAxes.length) timing += ' — محاور معلنة غير مقاسة: ' + unmeasuredAxes.map((a) => a.name).join('، ');
+      if (declaredEnglish) {
+        timing += englishWeak
+          ? ' — إنجليزية معلنة في القسم ' + (englishPct === null ? 'غير مقاسة' : 'ضعيفة (' + englishPct + '٪)') + ' ومنفصلة عن توصية المحاسبة: لا توصية كاملة صامتة حتى تثبت الإنجليزية أو يُعاد تعريف القسم'
+          : ' — إنجليزية معلنة في القسم منفصلة ومقاسة ' + englishPct + '٪، لا تدخل متوسط المحاسبة ولا توصيتها';
+      }
+      if (!fitsNow && scoreRaw !== null && scoreRaw >= 75 && backupCaveatRecord) timing += ' — ' + backupCaveatRecord.replace('تحفظ صريح: ', '');
+      if (!fitsNow && scoreRaw !== null && scoreRaw >= 75 && deptSourceUnprovenPdf) timing += ' — مصدر القسم غير مثبت بقائمة شركة صريحة: لا توصية كاملة حتى تثبت قائمة الشركة الفعلية';
+      return { name: entry.name, axisKeys: keys, declaredEnglish, englishPct, englishWeak,
+        mappedAxes: mapped.map((a) => ({ key: a.key, name: a.name, pct: a.pct })),
+        score, scoreRaw, timing, fitsNow, completeAxes, unmeasuredAxes, minAxisPct, nearThreshold: deptNear };
+    }).sort((x, y) => (y.score === null ? -1 : y.score) - (x.score === null ? -1 : x.score));
+    const nowDeptFb = departmentsFb.find((d) => d.fitsNow) || null;
+    const supervisedDeptFb = !nowDeptFb && coreOkFb && corePctFb >= 60
+      ? departmentsFb.filter((d) => d.score === null || d.score >= 60)
+          .sort((x, y) => (y.completeAxes ? 1 : 0) - (x.completeAxes ? 1 : 0) || (y.score === null ? -1 : y.score) - (x.score === null ? -1 : x.score))[0] || null : null;
+    const recDeptFb = nowDeptFb || supervisedDeptFb;
+    const deptEvidenceFb = (d) => (d.mappedAxes.length
+      ? 'محاور القسم المقاسة: ' + d.mappedAxes.map((a) => a.name + ' ' + a.pct + '٪').join('، ') + ' (متوسط القسم ' + d.score + '٪ قبل أي تقريب للمرور)'
+      : 'هذا القسم غير مقاس في هذا القياس — لا دليل مقاس عليه بعد، والتحقق القصير بإشراف هو الدليل المطلوب قبل أي إسناد')
+      + (d.unmeasuredAxes.length ? '؛ محاور معلنة في القسم غير مقاسة: ' + d.unmeasuredAxes.map((a) => a.name).join('، ') : '')
+      + (d.declaredEnglish ? d.englishWeak
+          ? '؛ إنجليزية معلنة في القسم ' + (d.englishPct === null ? 'غير مقاسة' : 'ضعيفة (' + d.englishPct + '٪)') + ' ومنفصلة عن توصية المحاسبة — لا توصية كاملة صامتة حتى تثبت الإنجليزية أو يُعاد تعريف القسم'
+          : '؛ إنجليزية معلنة في القسم منفصلة ومقاسة ' + d.englishPct + '٪، لا تدخل متوسط المحاسبة ولا توصيتها' : '');
+    const coreEvidenceFb = coreOkFb ? 'نسبة حل النواة ' + corePctFb + '٪ (' + derivedCorePdf.correct + ' من ' + derivedCoreDenominatorPdf + ')' : 'لا نسبة نواة صالحة في هذا السجل';
+    const caveatsFb = [];
+    if (explicitNoDepartmentsPdf) caveatsFb.push('تحفظ صريح: لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع');
+    if (deptSourceUnprovenPdf && !explicitNoDepartmentsPdf) caveatsFb.push('تحفظ صريح: مصدر الأقسام غير مثبت بقائمة شركة صريحة');
+    if (backupCaveatRecord) caveatsFb.push(backupCaveatRecord);
+    if (nearFlagPdf && !backupCaveatRecord.includes('قريب من الحد')) caveatsFb.push('تحفظ صريح: قريب من الحد — غير محسوم');
+    if (recDeptFb && recDeptFb.englishWeak) caveatsFb.push('تحفظ صريح: إنجليزية معلنة في القسم ضعيفة/غير مقاسة ومنفصلة عن توصية المحاسبة');
+    if (recDeptFb && recDeptFb.unmeasuredAxes.length) caveatsFb.push('تحفظ صريح: محاور قسم غير مقاسة (' + recDeptFb.unmeasuredAxes.map((a) => a.name).join('، ') + ')');
+    const recGatesFb = { supervisionReal: supervisorCompleteRecord, nearThreshold: nearFlagPdf || !!(recDeptFb && recDeptFb.nearThreshold),
+      coverageComplete: coverageCompleteRecord, partialCoverage: !coverageCompleteRecord,
+      supervisorComplete: supervisorCompleteRecord,
+      backupComplete: backupCompleteRecord && !planDeptOutsideListPdf && !explicitNoDepartmentsPdf,
+      backupCaveat: backupCaveatRecord, departmentsUnproven: deptSourceUnprovenPdf, coverageFlagPartial: coverageFlagPartialPdf,
+      completeAxes: recDeptFb ? !!recDeptFb.completeAxes : false,
+      unmeasuredAxes: recDeptFb ? recDeptFb.unmeasuredAxes : [], minAxisPct: recDeptFb ? recDeptFb.minAxisPct : null,
+      coreDenominator: coreOkFb ? derivedCoreDenominatorPdf : null };
+    const recommendationFb = nowDeptFb
+      ? { title: 'يصلح لـ' + nowDeptFb.name + ' الآن',
+          reason: 'بسبب ' + deptEvidenceFb(nowDeptFb) + ' و' + coreEvidenceFb + '، وبإشراف حقيقي مؤكد وتغطية كاملة (المشرف ' + supCapPdf + ' من ' + requiredPdf + ' ساعات مطلوبة، والبديل المسمى المؤهل المستقل ' + backupNamePdf + ' بسعة ' + backupCapPdf + ' من ' + requiredPdf + ').',
+          condition: 'بشرط مراجعة عينة قبل الاعتماد' + (weakestFb && weakestFb.pct < 60 ? '، ولا يُترك وحده في ' + weakestFb.name + ' حتى التدريب وإعادة القياس' : '') + '.',
+          finalLine: 'القرار النهائي للمدير.', fitsNow: true, ...recGatesFb, corePct: corePctFb, deptScore: nowDeptFb.score, deptName: nowDeptFb.name }
+      : recDeptFb
+        ? { title: (caveatsFb.length ? caveatsFb.join(' — ') + ': ' : '') + 'يصلح لـ' + recDeptFb.name + ' بعد تحقق قصير بإشراف' + (!coverageCompleteRecord ? ' مشروط باكتمال التغطية' : ''),
+            reason: deptEvidenceFb(recDeptFb) + '؛ ' + coreEvidenceFb + (caveatsFb.length ? '؛ موانع التوصية الكاملة: ' + caveatsFb.join('؛ ') : '') + '.',
+            condition: 'تحقق قصير بإشراف حقيقي ومراجعة عينة قبل الاعتماد'
+              + (!backupItselfCompleteRecord ? '، وتسمية بديل مسمى مؤهل مستقل عن الشخص والمشرف بسعة معقولة تغطي 100٪ من الساعات المطلوبة' : '')
+              + (!coverageCompleteRecord ? '، واكتمال تغطية المشرف والبديل إلى 100٪ من الساعات المطلوبة قبل أي اعتماد (حالة مشروطة — تحقق مطلوب)' : '')
+              + (recDeptFb.englishWeak ? '، وإثبات الإنجليزية المعلنة في القسم أو إعادة تعريف القسم بلا إنجليزية معلنة' : '')
+              + (weakestFb && weakestFb.pct < 60 ? '، ولا يُترك وحده في ' + weakestFb.name + ' حتى التدريب وإعادة القياس' : '') + '.',
+            finalLine: 'القرار النهائي للمدير.', fitsNow: false, ...recGatesFb, corePct: corePctFb, deptScore: recDeptFb.score, deptName: recDeptFb.name }
+        : { title: (caveatsFb.length ? caveatsFb.join(' — ') + ': ' : '') + 'يصلح بتدريب وإشراف أولاً',
+            reason: (!departmentsFb.length ? 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع، واسم المحور لا يقدم كقسم. ' : 'لا قسم فعلي مقاس ثبت جاهزاً في هذا القياس. ') + coreEvidenceFb + (caveatsFb.length ? '؛ موانع التوصية الكاملة: ' + caveatsFb.join('؛ ') : '') + '.',
+            condition: 'تدريب محدد وإعادة قياس قبل أي توسيع' + (!backupItselfCompleteRecord ? '، وتسمية بديل مسمى مؤهل مستقل عن الشخص والمشرف بسعة معقولة تغطي الساعات المطلوبة' : '') + (!coverageCompleteRecord ? '، واكتمال تغطية المشرف والبديل قبل أي اعتماد' : '') + '.',
+            finalLine: 'القرار النهائي للمدير.', fitsNow: false, ...recGatesFb, corePct: corePctFb, deptScore: null };
+    const weakFb = measuredFb.filter((a) => a.pct < 60).sort((x, y) => x.pct - y.pct);
+    const unmeasuredFb = acctAxesFb.filter((a) => !pctOk(a.pct));
+    const findingFb = (a, note) => ({ axisName: a.name, pct: a.pct,
+      evidenceLine: a.total ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة في هذا المحور' : 'لا تفاصيل إجابات محفوظة لهذا المحور',
+      evidence: [], note: note || '' });
+    const strengthsFb = measuredFb.filter((a) => a.pct >= 75).sort((x, y) => y.pct - x.pct).map((a) => findingFb(a));
+    const weaknessesFb = weakFb.map((a) => findingFb(a));
+    const verificationFb = unmeasuredFb.map((a) => findingFb(a, 'غير مقاس — منطقة تحقق قبل أي إسناد، لا ضعف مثبت.'));
+    if (!strengthsFb.length && strongestFb) verificationFb.unshift(findingFb(strongestFb, 'لا محور مؤشره 75 فأعلى بعد؛ أقرب محور — يُتحقق منه بأسئلة متابعة، لا يُعلن قوة.'));
+    const trainingFb = weakestFb && weakestFb.pct < 75
+      ? { title: 'مهمة مستندات وتدريب محدد في ' + weakestFb.name, line: '30 يوماً تحت مراجعة ثم إعادة قياس بنفس الأساس قبل توسيع المسؤولية.' }
+      : { title: 'تحقق قصير وتوسيع مشروط', line: 'مراجعة عينة عمل حقيقية ثم توسيع تدريجي بمراجعة دورية وإعادة قياس.' };
+    // v107-fix20 (5): fallback delta proves the same prev basis as the
+    // builder/main PDF — identity with NO conflict under the same name
+    // normalization (tatweel/ة-ه/ى-ي/diacritics/tanwin equivalents are
+    // the same employee), earlier non-future date/completedAt, valid
+    // consistent measured prev (counters, axes, overall-vs-axes,
+    // questionParts/summaries with no unknown numeric fields, document
+    // evidence keys unique under the same canonKey folding), same
+    // score version/english/measured axes. Anything else: no delta,
+    // exactly as the builder. A truly consistent prev prints +delta
+    // in the fallback too.
+    const prevDeltaFb = (() => {
+      const noneFb = { delta: null, prevOverall: null, prevDate: null, deltaNote: null };
+      const pr = opts && opts.prev && typeof opts.prev === 'object' && !Array.isArray(opts.prev) ? opts.prev : null;
+      if (!pr || !pctOk(result.overall)) return noneFb;
+      const noteFb = { ...noneFb, deltaNote: 'لا دلتا — القياس السابق غير مثبت كقياس صالح متسق لنفس الموظف وبنفس الأساس (هوية بلا تعارض، تاريخ غير مستقبلي، عدّادات ومحاور متسقة) حتى يثبت سجل سابق مقاس متسق' };
+      if (pr.exited || !pctOk(pr.overall) || pr.measurementCorrupt === true
+        || pr.measurementComplete === false || pr.measured === false || pr.decision === 'insufficient') return noteFb;
+      if (!intOk(pr.resolvedCount, 200) || !intOk(pr.minResolved, 80)
+        || pr.minResolved < 9 || pr.resolvedCount < pr.minResolved) return noteFb;
+      if (result.id && pr.id && String(result.id) === String(pr.id)) return noteFb;
+      const idValFb = (v) => (v === undefined || v === null || String(v).trim() === '' ? null : String(v).trim());
+      const idPairsFb = [['employeeId'], ['inviteCode'], ['employeeCode']].map(([k]) => [idValFb(result[k]), idValFb(pr[k])]);
+      const curNameFb = normKeyPdf(result.employeeName); const prevNameFb = normKeyPdf(pr.employeeName);
+      if (idPairsFb.some(([a, b]) => a && b && a !== b)) return noteFb;
+      if (curNameFb && prevNameFb && curNameFb !== prevNameFb) return noteFb;
+      if (!idPairsFb.some(([a, b]) => a && b && a === b) && !(curNameFb && curNameFb === prevNameFb)) return noteFb;
+      const parseDateFb = (v) => {
+        if (typeof v !== 'string' || !v.trim()) return null;
+        const t0 = v.trim(); const mm = t0.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (mm) {
+          const d0 = new Date(Date.UTC(+mm[1], +mm[2] - 1, +mm[3]));
+          if (d0.getUTCFullYear() !== +mm[1] || d0.getUTCMonth() !== +mm[2] - 1 || d0.getUTCDate() !== +mm[3]) return null;
+          return { time: d0.getTime(), day: t0.slice(0, 10), dateOnly: t0.length === 10 };
+        }
+        const ms = Date.parse(t0);
+        return isFinite(ms) ? { time: ms, day: null, dateOnly: false } : null;
+      };
+      const pdFb = parseDateFb(pr.date); const rdFb = parseDateFb(result.date);
+      if (!pdFb) return noteFb;
+      const nowFb = new Date();
+      const todayFb = nowFb.getFullYear() + '-' + String(nowFb.getMonth() + 1).padStart(2, '0') + '-' + String(nowFb.getDate()).padStart(2, '0');
+      if (pdFb.day && pdFb.day > todayFb) return noteFb;
+      if (!pdFb.day && pdFb.time > Date.now() + 5 * 60 * 1000) return noteFb;
+      if (rdFb) {
+        if (pdFb.day && rdFb.day) { if (pdFb.day > rdFb.day) return noteFb; }
+        else if (pdFb.time > rdFb.time + (rdFb.dateOnly ? 24 * 60 * 60 * 1000 : 0)) return noteFb;
+      }
+      const parseCompletedFb = (v) => {
+        if (v === undefined || v === null || v === '') return { present: false, time: null };
+        if (typeof v !== 'string' || !v.trim()) return { present: true, time: null };
+        const ms = Date.parse(v.trim());
+        return { present: true, time: isFinite(ms) ? ms : null };
+      };
+      const prevCompFb = parseCompletedFb(pr.completedAt); const curCompFb = parseCompletedFb(result.completedAt);
+      if ((prevCompFb.present && prevCompFb.time === null) || (curCompFb.present && curCompFb.time === null)) return noteFb;
+      if (prevCompFb.time !== null && prevCompFb.time > Date.now() + 5 * 60 * 1000) return noteFb;
+      if (prevCompFb.time !== null && curCompFb.time !== null && prevCompFb.time >= curCompFb.time) return noteFb;
+      if ((pr.scoreVersion || 1) !== (result.scoreVersion || 1)) return noteFb;
+      const engFb = (r0) => typeof englishRequiredEffective === 'function' && englishRequiredEffective(r0);
+      if (!!engFb(pr) !== !!engFb(result)) return noteFb;
+      const acctKeysFb = (Array.isArray(READY_AXES) ? READY_AXES : []).filter((a) => a && a.key && a.key !== 'english').map((a) => a.key);
+      const axisPctFb = (rec, key) => {
+        const raw = rec && rec.axes && typeof rec.axes === 'object' && !Array.isArray(rec.axes) ? rec.axes[key] : null;
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !pctOk(raw.pct)) return null;
+        if (!intOk(raw.total, 60) || raw.total < 3 || !intOk(raw.correct, 60) || raw.correct > raw.total) return null;
+        if (Math.abs(raw.pct - raw.correct / raw.total * 100) > 35) return null;
+        return raw.pct;
+      };
+      const measuredSetFb = (rec) => acctKeysFb.filter((k) => axisPctFb(rec, k) !== null).sort().join(',');
+      if (!measuredSetFb(pr) || measuredSetFb(pr) !== measuredSetFb(result)) return noteFb;
+      const prevPctsFb = acctKeysFb.map((k) => axisPctFb(pr, k)).filter((v) => v !== null);
+      if (engFb(pr)) { const en = axisPctFb(pr, 'english'); if (en !== null) prevPctsFb.push(en); }
+      if (!prevPctsFb.length || Math.abs(pr.overall - prevPctsFb.reduce((a, b) => a + b, 0) / prevPctsFb.length) > 5) return noteFb;
+      let coreCorrectFb = 0; let coreResolvedFb = 0; let corePlannedFb = 0; let axesOkFb = true;
+      acctKeysFb.forEach((k) => {
+        const raw = pr.axes && typeof pr.axes === 'object' ? pr.axes[k] : null;
+        if (!raw || typeof raw !== 'object') { axesOkFb = false; return; }
+        const to = raw.timeouts === undefined ? 0 : raw.timeouts;
+        if (!intOk(raw.correct, 60) || !intOk(raw.total, 60) || !intOk(to, 60)) { axesOkFb = false; return; }
+        coreCorrectFb += raw.correct; coreResolvedFb += raw.total; corePlannedFb += raw.total + to;
+      });
+      if (!axesOkFb || corePlannedFb < 24 || coreResolvedFb < 18) return noteFb;
+      if (coreResolvedFb > pr.resolvedCount) return noteFb;
+      const extrasResolvedFb = [pr.specialty && pr.specialty.resolved, pr.aiTotal,
+        pr.docTask && pr.docTask.resolved, pr.extraVerify && pr.extraVerify.resolved,
+        pr.axes && pr.axes.english && pr.axes.english.total]
+        .reduce((sum, v) => sum + (intOk(v, 200) ? v : 0), 0);
+      if (pr.resolvedCount > coreResolvedFb + extrasResolvedFb) return noteFb;
+      const partOkFb = (part) => {
+        if (part === undefined || part === null) return true;
+        if (typeof part !== 'object' || Array.isArray(part)) return false;
+        for (const k of Object.keys(part)) {
+          if (['correct', 'resolved', 'planned', 'timeouts', 'pct', 'earned', 'max', 'points', 'maxPoints', 'evidence', 'label', 'kind', 'bucket', 'entersCore'].includes(k)) continue;
+          const v = part[k];
+          if (typeof v !== 'number') {
+            if (typeof v === 'string' && v.trim() && isFinite(Number(v))) return false;
+            continue;
+          }
+          const lk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (/(timeout|unresolved|expired|skipped|missed|pending|blank|incomplete|remaining|outstanding|deferred|abandoned|unfinished|notanswered|noanswer)/.test(lk)) {
+            if (!intOk(part.planned, 200) || !intOk(part.resolved, 200) || v !== part.planned - part.resolved) return false;
+          } else if (/correct/.test(lk)) { if (v !== part.correct) return false; }
+          else if (/resolved|answered/.test(lk)) { if (v !== part.resolved) return false; }
+          else if (/planned|totalquestions|questionscount/.test(lk)) { if (v !== part.planned) return false; }
+          else if (lk === 'total' || lk === 'score') { if (v !== part.resolved && v !== part.planned && v !== part.correct) return false; }
+          else if (/(pct|percent|accuracy|rate)$/.test(lk)) { /* percent alias, bounded by pct checks elsewhere */ }
+          else return false; // unknown numeric field fails closed, as the builder
+        }
+        return true;
+      };
+      const qpFb2 = pr.questionParts && typeof pr.questionParts === 'object' && !Array.isArray(pr.questionParts) ? pr.questionParts : null;
+      if (pr.questionParts !== undefined && pr.questionParts !== null && !qpFb2) return noteFb;
+      if (qpFb2) {
+        for (const k of Object.keys(qpFb2)) if (!partOkFb(qpFb2[k])) return noteFb;
+        const qc = qpFb2.core;
+        if (qc && typeof qc === 'object' && (qc.correct !== undefined || qc.resolved !== undefined || qc.planned !== undefined)) {
+          if (qc.correct !== coreCorrectFb || qc.resolved !== coreResolvedFb || qc.planned !== corePlannedFb) return noteFb;
+        }
+      }
+      if (!partOkFb(pr.specialty) || !partOkFb(pr.docTask) || !partOkFb(pr.extraVerify)) return noteFb;
+      if (Array.isArray(pr.answers) && pr.answers.length) {
+        const coreAnsFb = pr.answers.filter((a) => a && typeof a === 'object'
+          && acctKeysFb.includes(a.axis)
+          && !/ai|claim|doc|extra|verify/.test(String(a.kind || a.bucket || '').toLowerCase()));
+        if (coreAnsFb.length && (coreAnsFb.length !== corePlannedFb
+          || coreAnsFb.filter((a) => !a.timedOut).length !== coreResolvedFb
+          || coreAnsFb.filter((a) => !a.timedOut && a.correct === true).length !== coreCorrectFb)) return noteFb;
+      }
+      const canonKeyFb20 = (key) => {
+        if (typeof key !== 'string' && typeof key !== 'number') return '';
+        // v107-fix19 (3) + v107-fix20 (3): semantic key folding,
+        // general rules only — Persian-equivalent letters, Latin
+        // diacritic folding, soft hyphen/invisibles dropped, roman
+        // numerals, fractions/percents/unicode fractions, thousands
+        // separators, compound number names (twenty-one/a hundred/
+        // واحد وعشرون/مائتان), ordinals (first/1st/الأول), mixed
+        // fractions (1 1/2, 1½), division (1÷2), per-mille (50‰),
+        // percent prefix/word forms (٪٥٠, 50 بالمئة, fifty percent),
+        // unit conversions (1km=1000m, 1h=60min, 10SAR=10 ريال=10),
+        // powers/roots (2^3, 2³, √4, sqrt(4), 2**3), Cyrillic/Greek
+        // homoglyphs (а=a, α=a) and dropped separators are the SAME
+        // key. Different words/values stay different (strict roman
+        // syntax: civil/dim are not numerals; 1/2 != 1/3, a bare
+        // 'a' is not 1, 1/3 is not folded to 33.333%).
+        let raw20 = String(key).trim();
+        // Superscript powers and vulgar fractions BEFORE NFKC
+        // (2³ would fold to 23, 1½ to 11⁄2).
+        const sup20 = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+        raw20 = raw20.replace(/([0-9٠-٩۰-۹])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (m0, b0, e0) => b0 + '^' + [...e0].map((c0) => sup20[c0]).join(''));
+        const vulg20 = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅐': '1/7', '⅑': '1/9', '⅒': '1/10' };
+        raw20 = raw20.replace(/([0-9٠-٩۰-۹])\s*([½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒])/g, (m0, b0, f0) => b0 + ' ' + vulg20[f0])
+          .replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚⅐⅑⅒]/g, (f0) => vulg20[f0]);
+        let t = raw20.normalize('NFKC').trim()
+          .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFE0F\u0640\u064B-\u065F\u0670\u0674\u06D6-\u06ED]/g, '')
+          .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+          .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+          .replace(/٫/g, '.') // v107-fix21 (3): Arabic decimal separator ٫ (١٫٥ = 1.5)
+          .replace(/[إأآٱٵٲٳ]/g, 'ا').replace(/[ةۀھہە]/g, 'ه').replace(/[ىیے]/g, 'ي')
+          .replace(/[ؤٶٷ]/g, 'و').replace(/[ئٸ]/g, 'ي').replace(/ء/g, '')
+          .replace(/[کگڭ]/g, 'ك')
+          .replace(/[АаΑαɑ]/g, 'a').replace(/[ВΒ]/g, 'b').replace(/[СсϹϲ]/g, 'c')
+          .replace(/[ЕеΕε]/g, 'e').replace(/[НһΗ]/g, 'h').replace(/[ІіЇїΙι]/g, 'i')
+          .replace(/[Јј]/g, 'j').replace(/[КΚκ]/g, 'k').replace(/[МΜ]/g, 'm')
+          .replace(/[Νηŋ]/g, 'n').replace(/[ОоΟο]/g, 'o').replace(/[РрΡρ]/g, 'p')
+          .replace(/[Ѕѕ]/g, 's').replace(/[ТΤτ]/g, 't').replace(/[μυ]/g, 'u')
+          .replace(/ν/g, 'v').replace(/[ХхΧχ]/g, 'x').replace(/[УуΥ]/g, 'y')
+          .replace(/Ζ/g, 'z').replace(/ω/g, 'w')
+          .replace(/[ßẞ]/g, 'ss').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+          .replace(/[øØ]/g, 'o').replace(/[đĐðÐ]/g, 'd').replace(/[þÞ]/g, 'th')
+          .replace(/[łŁ]/g, 'l').replace(/ı/g, 'i')
+          .normalize('NFKD').replace(/[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/g, '')
+          .replace(/\s+/g, ' ').trim().toLowerCase(); // v107-fix18 (2): case folding (A=a) + hamza-on-waw/ya folding
+        const fmt20 = (v) => String(Math.round(v * 1e12) / 1e12);
+        const numNames19 = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000, million: 1000000, 'صفر': 0, 'واحد': 1, 'واحده': 1, 'احد': 1, 'احدي': 1, 'حادي': 1, 'اثنان': 2, 'اثنين': 2, 'اتنين': 2, 'ثلاثه': 3, 'اربعه': 4, 'خمسه': 5, 'سته': 6, 'سبعه': 7, 'ثمانيه': 8, 'تسعه': 9, 'عشره': 10, 'عشر': 10, 'احدعشر': 11, 'عشرون': 20, 'عشرين': 20, 'ثلاثون': 30, 'ثلاثين': 30, 'اربعون': 40, 'اربعين': 40, 'خمسون': 50, 'خمسين': 50, 'ستون': 60, 'ستين': 60, 'سبعون': 70, 'سبعين': 70, 'ثمانون': 80, 'ثمانين': 80, 'تسعون': 90, 'تسعين': 90, 'ميه': 100, 'مايه': 100, 'مايتان': 200, 'ميتان': 200, 'ثلاثمايه': 300, 'اربعمايه': 400, 'خمسمايه': 500, 'ستمايه': 600, 'سبعمايه': 700, 'ثمانمايه': 800, 'تسعمايه': 900, 'الف': 1000, 'الفان': 2000, 'الاف': 1000, 'مليون': 1000000, 'سنتان': 2, 'سنتين': 2, 'شهران': 2, 'شهرين': 2, 'يومان': 2 }; // v107-fix21 (3): ثلاثة آلاف = 3000
+        const ord20 = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30, fortieth: 40, fiftieth: 50, sixtieth: 60, seventieth: 70, eightieth: 80, ninetieth: 90, 'اول': 1, 'الاول': 1, 'ثاني': 2, 'الثاني': 2, 'ثالث': 3, 'الثالث': 3, 'رابع': 4, 'الرابع': 4, 'خامس': 5, 'الخامس': 5, 'سادس': 6, 'السادس': 6, 'سابع': 7, 'السابع': 7, 'ثامن': 8, 'الثامن': 8, 'تاسع': 9, 'التاسع': 9, 'عاشر': 10, 'العاشر': 10 };
+        if (Object.prototype.hasOwnProperty.call(ord20, t)) return String(ord20[t]);
+        const parseWords20 = (str) => {
+          const toks = String(str).replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+          if (!toks.length) return null;
+          if (toks.length === 1 && (toks[0] === 'a' || toks[0] === 'an')) return null; // bare a is not 1
+          let list = toks;
+          if (toks.length === 1 && !Object.prototype.hasOwnProperty.call(numNames19, toks[0])) {
+            const vocab20 = Object.keys(numNames19).filter((k) => /^[a-z]+$/.test(k) && k.length >= 3).sort((a, b) => b.length - a.length);
+            const seg20 = []; let rest = toks[0];
+            while (rest) { const hit = vocab20.find((k) => rest.startsWith(k)); if (!hit) break; seg20.push(hit); rest = rest.slice(hit.length); }
+            if (!rest && seg20.length >= 2) list = seg20; // twentyone / onehundred
+          }
+          let total = 0; let cur = 0; let seen = false;
+          for (const tok of list) {
+            if (tok === 'and') continue;
+            if (tok === 'a' || tok === 'an') { if (cur !== 0) return null; cur = 1; seen = true; continue; }
+            let v = numNames19[tok];
+                if (v === undefined) { // v107-fix21 (3): وال/ال/و prefixes (والعشرون/الحادي/وعشرون)
+                  for (const cand21 of [tok.replace(/^وال/, ''), tok.replace(/^ال/, ''), tok.replace(/^و/, '')]) {
+                    if (cand21 !== tok && numNames19[cand21] !== undefined) { v = numNames19[cand21]; break; }
+                  }
+                }
+            if (v === undefined) return null;
+            seen = true;
+            if (v === 100) cur = (cur || 1) * 100;
+            else if (v >= 1000) { total += (cur || 1) * v; cur = 0; }
+            else cur += v;
+          }
+          return seen ? total + cur : null;
+        };
+        const operand20 = (str) => {
+          const s0 = String(str).trim();
+          return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s0) ? Number(s0) : parseWords20(s0);
+        };
+        let m20 = t.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)|[a-z\u0627-\u064A][a-z\u0627-\u064A\s-]*?)\s*(?:%|٪|percent|per\s+cent|بالمايه|بالميه|في\s+المايه|في\s+الميه)$/);
+        if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+        m20 = t.match(/^(?:%|٪)\s*(.+)$/);
+        if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 100); }
+        m20 = t.match(/^(.+?)\s*(?:‰|؉)$/);
+        if (m20) { const v = operand20(m20[1]); if (v !== null) return fmt20(v / 1000); }
+                    // v107-fix21 (3): fraction words (half/نصف/ربع), compound
+            // ordinals (twenty-first, الثاني عشر, الحادي والعشرون).
+            const fracWords21 = { half: 0.5, quarter: 0.25, 'نصف': 0.5, 'ربع': 0.25, 'ثلث': 1 / 3, 'ثلثان': 2 / 3, 'ثلثين': 2 / 3, 'سدس': 1 / 6, 'سدسان': 1 / 3, 'سدسين': 1 / 3, 'سبع': 1 / 7, 'سبعان': 2 / 7, 'خمس': 0.2, 'خمسان': 0.4, 'ثمن': 1 / 8, 'تسع': 1 / 9, 'نصفان': 1, 'نصفين': 1, 'ربعان': 0.5, 'ربعين': 0.5 };
+            if (Object.prototype.hasOwnProperty.call(fracWords21, t)) return fmt20(fracWords21[t]);
+            m20 = t.match(/^(?:one|a|an)\s+(half|quarter)$/);
+            if (m20) return fmt20(fracWords21[m20[1]]);
+            // v107-fix22 (3): fraction words in both languages
+            // (one/a third, two thirds, three quarters, ثلاثة أرباع,
+            // ثلاثة أخماس) and hundredth ordinals (one-hundredth =
+            // hundredth = 100, two-hundredth = 200) are the same key
+            // as their value; ثلث is never rounded to 0.333.
+            m20 = t.match(/^(one|a|an|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(half|halves|quarter|quarters|third|thirds|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths)$/);
+            if (m20) { const den22 = { half: 2, halves: 2, quarter: 4, quarters: 4, third: 3, thirds: 3, fourth: 4, fourths: 4, fifth: 5, fifths: 5, sixth: 6, sixths: 6, seventh: 7, sevenths: 7, eighth: 8, eighths: 8, ninth: 9, ninths: 9, tenth: 10, tenths: 10 }; const num22 = /^\d+$/.test(m20[1]) ? Number(m20[1]) : (m20[1] === 'a' || m20[1] === 'an' ? 1 : numNames19[m20[1]]); return fmt20(num22 / den22[m20[2]]); }
+            m20 = t.match(/^(.+?)\s+(ارباع|اخماس|اسداس|اسباع|اثمان|اتساع|اعشار|اثلاث|انصاف)$/);
+            if (m20) { const denAr22 = { 'ارباع': 4, 'اخماس': 5, 'اسداس': 6, 'اسباع': 7, 'اثمان': 8, 'اتساع': 9, 'اعشار': 10, 'اثلاث': 3, 'انصاف': 2 }; const numAr22 = operand20(m20[1]); if (numAr22 !== null) return fmt20(numAr22 / denAr22[m20[2]]); }
+            m20 = t.match(/^(?:(one|two|three|four|five|six|seven|eight|nine|ten|\d+)[-\s])?(hundredth|thousandth)$/);
+            if (m20) { const numH22 = !m20[1] ? 1 : /^\d+$/.test(m20[1]) ? Number(m20[1]) : numNames19[m20[1]]; return String(numH22 * (m20[2] === 'hundredth' ? 100 : 1000)); }
+            m20 = t.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)$/);
+            if (m20) return String(numNames19[m20[1]] + ord20[m20[2]]);
+            // v107-fix23 (3): compound hundred ordinals (one-hundred-
+            // and-first = hundred-and-first = 101) are the same key.
+            m20 = t.match(/^(.+?)[-\s](first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)$/);
+            if (m20) { const vOrd23 = parseWords20(m20[1]); if (vOrd23 !== null && vOrd23 >= 100) return String(vOrd23 + ord20[m20[2]]); }
+            // v107-fix23 (3): count words are bare counts (dozen/
+            // دزينة = 12, gross = 144, pair/زوج = 2, half dozen/
+            // نصف دزينة = 6, زوجان = 4) — the same key as the number.
+            const countWords23 = { dozen: 12, gross: 144, pair: 2, 'دزينه': 12, 'زوج': 2 };
+            if (Object.prototype.hasOwnProperty.call(countWords23, t)) return String(countWords23[t]);
+            if (t === 'دزينتان' || t === 'دزينتين') return '24';
+            if (t === 'زوجان' || t === 'زوجين') return '4';
+            m20 = t.match(/^(.+?)\s*(dozen|gross|pair|دزينه|زوج)$/);
+            if (m20) { const vCnt23 = (m20[1] === 'a' || m20[1] === 'an') ? 1 : (fracWords21[m20[1]] !== undefined ? fracWords21[m20[1]] : operand20(m20[1])); if (vCnt23 !== null && vCnt23 !== undefined) return fmt20(vCnt23 * countWords23[m20[2]]); }
+            m20 = t.match(/^(?:ال)?(حادي|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر)\s+(عشر|والعشرون|والثلاثون|والاربعون|والخمسون|والستون|والسبعون|والثمانون|والتسعون)$/);
+            if (m20) return String((m20[1] === 'حادي' ? 1 : (ord20['ال' + m20[1]] || ord20[m20[1]])) + (m20[2] === 'عشر' ? 10 : numNames19[m20[2].replace(/^وال/, '')]));
+m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
+        if (m20) return String(Number(m20[1]));
+        m20 = t.match(/^\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?\s*(?:\^|\*\*)\s*\(?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\s*[/÷]\s*\d+(?:\.\d*)?)?)\)?$/); // v107-fix21 (3): (-2)^2 = 4; v107-fix22 (3): parenthesised fractional powers 4^(1/2) = 2, (2/3)^2 = 4/9
+        if (m20) { const ev22 = (x22) => { const p22 = x22.split(/[/÷]/); return p22.length === 2 ? Number(p22[0]) / Number(p22[1]) : Number(x22); }; return fmt20(Math.pow(ev22(m20[1]), ev22(m20[2]))); }
+        m20 = t.match(/^(?:√|sqrt\s*\(?)\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\)?$/);
+        if (m20) return fmt20(Math.sqrt(Number(m20[1])));
+        m20 = t.match(/^∛\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/);
+        if (m20) return fmt20(Math.cbrt(Number(m20[1])));
+        m20 = t.match(/^([+-]?\d+)\s+(\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+        if (m20 && Number(m20[3]) !== 0) return fmt20((m20[1].startsWith('-') ? -1 : 1) * (Math.abs(Number(m20[1])) + Number(m20[2]) / Number(m20[3])));
+                    // v107-fix21 (3): units convert ONLY within one dimension
+            // (length/mass/time/volume/one currency) and the dimension
+            // stays in the key — a unit key vs a bare number is a
+            // DIFFERENT key (1km != 1000, 10kg != 10, 1h != 60), while
+            // 1km = 1000m, 1L = 1000ml, 24h = 1day, 1 week = 7 days,
+            // 100 halalas = 1 SAR, ١٠٠ هللة = 1 ريال, 10 dollars =
+            // 10 USD stay the same key. Different currencies differ.
+            const units21 = { km: [1000, 'len'], m: [1, 'len'], cm: [0.01, 'len'], mm: [0.001, 'len'], kg: [1, 'mass'], g: [0.001, 'mass'], h: [60, 'time'], hr: [60, 'time'], hour: [60, 'time'], hours: [60, 'time'], min: [1, 'time'], minute: [1, 'time'], minutes: [1, 'time'], s: [1 / 60, 'time'], sec: [1 / 60, 'time'], second: [1 / 60, 'time'], seconds: [1 / 60, 'time'], day: [1440, 'time'], days: [1440, 'time'], week: [10080, 'time'], weeks: [10080, 'time'], l: [1000, 'vol'], liter: [1000, 'vol'], liters: [1000, 'vol'], litre: [1000, 'vol'], litres: [1000, 'vol'], ml: [1, 'vol'], sar: [1, 'sar'], 'ريال': [1, 'sar'], 'ريالات': [1, 'sar'], halala: [0.01, 'sar'], halalas: [0.01, 'sar'], 'هلله': [0.01, 'sar'], 'هللات': [0.01, 'sar'], usd: [1, 'usd'], dollar: [1, 'usd'], dollars: [1, 'usd'], 'دولار': [1, 'usd'], 'دولارات': [1, 'usd'], 'لتر': [1000, 'vol'], 'مل': [1, 'vol'], 'يوم': [1440, 'time'], 'ايام': [1440, 'time'], 'اسبوع': [10080, 'time'], 'اسابيع': [10080, 'time'], 'ساعه': [60, 'time'], 'ساعات': [60, 'time'], 'دقيقه': [1, 'time'], 'دقايق': [1, 'time'], tonne: [1000, 'mass'], tonnes: [1000, 'mass'], t: [1000, 'mass'], ton: [1, 'ton'], tons: [1, 'ton'], kilogram: [1, 'mass'], kilograms: [1, 'mass'], gram: [0.001, 'mass'], grams: [0.001, 'mass'], year: [12, 'cal'], years: [12, 'cal'], month: [1, 'cal'], months: [1, 'cal'], 'سنه': [12, 'cal'], 'سنوات': [12, 'cal'], 'عام': [12, 'cal'], 'اعوام': [12, 'cal'], 'شهر': [1, 'cal'], 'اشهر': [1, 'cal'], 'شهور': [1, 'cal'], 'سنتان': [24, 'cal'], 'سنتين': [24, 'cal'], 'شهران': [2, 'cal'], 'شهرين': [2, 'cal'], millilitre: [1, 'vol'], millilitres: [1, 'vol'], milliliter: [1, 'vol'], milliliters: [1, 'vol'], riyal: [1, 'sar'], riyals: [1, 'sar'], cent: [0.01, 'usd'], cents: [0.01, 'usd'], foot: [0.3048, 'len'], feet: [0.3048, 'len'], inch: [0.0254, 'len'], inches: [0.0254, 'len'], yard: [0.9144, 'len'], yards: [0.9144, 'len'], mile: [1609.344, 'len'], miles: [1609.344, 'len'], fortnight: [20160, 'time'], fortnights: [20160, 'time'], decade: [120, 'cal'], decades: [120, 'cal'], century: [1200, 'cal'], centuries: [1200, 'cal'], lb: [0.453592, 'mass'], lbs: [0.453592, 'mass'], oz: [0.0283495, 'mass'], gallon: [3785, 'vol'], gallons: [3785, 'vol'], stone: [6.350288, 'mass'], stones: [6.350288, 'mass'], 'ثانيه': [1 / 60, 'time'], 'ثواني': [1 / 60, 'time'], 'دقيقتان': [2, 'time'], 'دقيقتين': [2, 'time'], 'ثانيتان': [2 / 60, 'time'] }; // v107-fix23 (3): fortnight/decade/century, دقيقة/ثانية, lb/oz/gallon/stone convert inside one dimension only (unit-vs-bare stays different; 1 month is never 30 days, 1 ton never 1000kg) // v107-fix22 (3): tonne/kg, year/months (سنة = 12 شهر; a month is never 30 days), litre/millilitres, riyals/SAR/halalas, dollar/cents/USD, foot/inches, yard/feet, mile/m, inch/cm convert inside one dimension only; 1 ton is not 1000kg
+            if (units21[t] && (t.length >= 3 || /[\u0627-\u064A]/.test(t))) return fmt20(units21[t][0]) + '@' + units21[t][1]; // v107-fix22 (3): a bare unit word is one unit (سنة = 1 year = 12 شهر)
+            m20 = t.match(/^(half|quarter|نصف|ربع)\s+(.+)$/); // v107-fix23 (3): half/quarter hour, نصف/ربع ساعة are the same key as 30/15 minutes
+            if (m20 && units21[m20[2]]) return fmt20(fracWords21[m20[1]] * units21[m20[2]][0]) + '@' + units21[m20[2]][1];
+            m20 = t.match(/^(.+?)\s*(fortnights|fortnight|decades|decade|centuries|century|gallons|gallon|stones|stone|lbs|lb|oz|ثانيتان|ثانيه|ثواني|دقيقتان|دقيقتين|millilitres|millilitre|milliliters|milliliter|kilograms|kilogram|tonnes|tonne|tons|ton|grams|gram|years|year|months|month|riyals|riyal|cents|cent|inches|inch|feet|foot|yards|yard|miles|mile|km|cm|mm|kg|hours|hour|hr|minutes|minute|min|seconds|second|sec|days|day|weeks|week|liters|liter|litres|litre|ml|halalas|halala|sar|usd|dollars|dollar|ريالات|ريال|هللات|هلله|دولارات|دولار|اسابيع|اسبوع|ساعات|ساعه|دقايق|دقيقه|ايام|يوم|سنتان|سنتين|شهران|شهرين|سنوات|سنه|اعوام|عام|اشهر|شهور|شهر|لتر|مل|m|g|h|s|l|t)$/);
+            if (m20) { const v21 = operand20(m20[1]); if (v21 !== null) return fmt20(v21 * units21[m20[2]][0]) + '@' + units21[m20[2]][1]; }
+        const wordsVal20 = parseWords20(t);
+        if (wordsVal20 !== null) return String(wordsVal20);
+        const fracKey19 = t.match(/^([+-]?\d+)\s*[/⁄÷∕]\s*(\d+)$/);
+        if (fracKey19 && Number(fracKey19[2]) !== 0) return fmt20(Number(fracKey19[1]) / Number(fracKey19[2])); // v107-fix22 (3): same rounding as fraction words/powers ((2/3)^2 = 4/9)
+        if (/^[+-]?\d{1,3}(?:[,_'’٬ ]\d{3})+(?:\.\d+)?$/.test(t)) t = t.replace(/[,_'’٬ ]/g, '');
+        // v107-fix18 (2): numeric key forms are the same key —
+        // decimal/scientific (1e1 = 10) and hex/octal/binary
+        // (0x10 = 16, 0o10 = 8, 0b10 = 2), sign included.
+        const numKey18 = t.match(/^([+-]?)(?:0x([0-9a-f]+)|0o([0-7]+)|0b([01]+)|(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)$/);
+        if (numKey18) {
+          const mag18 = numKey18[2] !== undefined ? parseInt(numKey18[2], 16)
+            : numKey18[3] !== undefined ? parseInt(numKey18[3], 8)
+            : numKey18[4] !== undefined ? parseInt(numKey18[4], 2)
+            : Number(t);
+          if (isFinite(mag18)) return String(numKey18[1] === '-' && numKey18[5] === undefined ? -mag18 : mag18);
+        }
+        if (/[ivxlcdm]/.test(t) && /^[+-]?m{0,4}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/.test(t)) {
+          const romanVals19 = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+          const romanStr19 = t.replace(/^[+-]/, '');
+          let romanVal19 = 0;
+          for (let k19 = 0; k19 < romanStr19.length; k19++) {
+            const cur19 = romanVals19[romanStr19[k19]];
+            const nxt19 = romanVals19[romanStr19[k19 + 1]] || 0;
+            romanVal19 += cur19 < nxt19 ? -cur19 : cur19;
+          }
+          return String((t.startsWith('-') ? -1 : 1) * romanVal19);
+        }
+        return t.replace(/[\s\-_./\\]+/g, '');
+      };
+      const evArraysFb = [];
+      const seenFb = new Set();
+      const walkFb = (o, d) => {
+        if (!o || typeof o !== 'object' || d > 12 || seenFb.has(o)) return;
+        seenFb.add(o);
+        if (Array.isArray(o)) { o.forEach((it) => walkFb(it, d + 1)); return; }
+        Object.keys(o).forEach((k) => {
+          if (String(k).toLowerCase().replace(/[^a-z0-9]/g, '') === 'evidence' && o[k] !== undefined) evArraysFb.push(o[k]);
+          else walkFb(o[k], d + 1);
+        });
+      };
+      walkFb(pr, 0);
+      const evSeenFb = {};
+      for (const arr of evArraysFb) {
+        if (!Array.isArray(arr)) return noteFb;
+        const localFb = new Set();
+        for (const it of arr) {
+          if (!it || typeof it !== 'object' || Array.isArray(it)
+            || typeof it.correct !== 'boolean' || typeof it.timedOut !== 'boolean'
+            || (it.correct === true && it.timedOut === true)) return noteFb;
+          const kk = canonKeyFb20(it.key);
+          if (!kk || localFb.has(kk)) return noteFb; // semantically duplicate key: no delta
+          localFb.add(kk);
+          const sig = (it.correct ? '1' : '0') + (it.timedOut ? '1' : '0');
+          if (evSeenFb[kk] !== undefined && evSeenFb[kk] !== sig) return noteFb;
+          evSeenFb[kk] = sig;
+        }
+        const dt = pr.docTask && typeof pr.docTask === 'object' ? pr.docTask : null;
+        if (dt && intOk(dt.planned, 200) && arr.length !== dt.planned) return noteFb;
+        if (dt && intOk(dt.resolved, 200) && arr.filter((it) => !it.timedOut).length !== dt.resolved) return noteFb;
+        if (dt && intOk(dt.correct, 200) && arr.filter((it) => !it.timedOut && it.correct === true).length !== dt.correct) return noteFb;
+      }
+      return { delta: result.overall - pr.overall, prevOverall: pr.overall, prevDate: pr.date, deltaNote: null };
+    })();
+    rep = {
+      employeeName: capStr(result.employeeName || rep.employeeName || 'موظف بدون اسم', 80),
+      date: result.date || rep.date || '',
+      mastery: { overall: pctOk(result.overall) ? result.overall : null,
+        label: 'مؤشر القدرة التشخيصي الحالي: ' + (pctOk(result.overall) ? result.overall : 'غير مقاس') + ' (ليس نسبة صواب؛ صح/محسوم لكل محور بالأسفل، وحدوده غير معايرة، قياس واحد)',
+        delta: prevDeltaFb.delta, prevOverall: prevDeltaFb.prevOverall, prevDate: prevDeltaFb.prevDate, deltaNote: prevDeltaFb.deltaNote,
+        axes: englishOkPdf || pctOk(englishAxisFb.pct) ? acctAxesFb.concat([englishAxisFb]) : acctAxesFb },
+      transferability: strengthsFb.length >= 3 && !weakFb.length && !unmeasuredFb.length && coverageCompleteRecord && !nearFlagPdf
+        ? { level: 'high', label: 'قابلية نقل عالية — لأعمال مشابهة داخل المحاور المقاسة' }
+        : strengthsFb.length >= 1 && weakFb.length <= 1
+          ? { level: 'conditional', label: 'قابلية نقل مشروطة — بإشراف في المحاور المتوسطة' }
+          : { level: 'low', label: 'قابلية نقل منخفضة حالياً — ثبّت الأساس أولاً' },
+      strengths: strengthsFb, weaknesses: weaknessesFb, verificationAreas: verificationFb,
+      supervision: acctAxesFb.map((a) => ({ axisName: a.name, pct: a.pct,
+        action: a.pct === null ? 'لا حكم ولا إسناد بناءً على هذا المحور حتى يُقاس'
+          : a.pct >= 75 ? 'مراجعة دورية؛ لا استقلال كامل من قياس واحد'
+          : a.pct >= 60 ? 'مراجعة قبل الاعتماد من المشرف المباشر'
+          : a.pct >= 45 ? 'يحضّر العمل فقط، والاعتماد والترحيل للمشرف'
+          : 'لا يُترك وحده في هذا العمل حتى خطة وقياس متابعة' })),
+      plan: { d30: weakFb.length ? weakFb.slice(0, 2).map((a) => a.name + ' (' + a.pct + '%): درس + تطبيق عملي تحت مراجعة + مهمة مستندية') : ['الحفاظ على المستوى: توثيق طريقة العمل في المحاور الجاهزة بمراجعة دورية ومشاركتها مع الفريق'],
+        d60: weakFb.length > 2 ? weakFb.slice(2).map((a) => a.name + ' (' + a.pct + '%): تطبيق أوسع بمراجعة قبل الاعتماد، وقياس متابعة للمحاور الحرجة') : ['تغطية وبديل مسمى لزميل في محور جاهز بمراجعة دورية، بمراجعة دورية'],
+        d90: ['قياس متابعة كامل؛ توسيع المسؤولية مشروط بثبات المستوى واعتماد المدير'],
+        gates: ['لا توسيع صلاحيات أو استقلال في محور قبل قياس المتابعة واعتماد المدير', 'قياس المتابعة بعد 30 يوماً من بدء الخطة، والمقارنة بنفس نسخة الدرجة فقط', 'الخطة تطويرية في الدورة الأولى — لا قرار مصيري من درجة واحدة'] },
+      managerDecision: { current: ['اعتماد خطة التطوير', 'اعتماد بإشراف محدد', 'إعادة قياس قبل التوسيع', 'لا توسيع مسؤوليات حالياً'].includes(result.employeeManagerDecision) ? result.employeeManagerDecision : null,
+        note: capStr(result.employeeManagerNote, 300),
+        line: 'توصية البرنامج منفصلة عن قرار المدير النهائي؛ القرار يُحفظ باسم المدير ولا يغيّر الدرجة.' },
+      decisionFirst: {},
+      honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 10 حالات فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
+      v2: { status: 'measured', contradictory: false, contradictionReasons: [], insufficient: false, insufficientMsg: '',
+        core: { ...corePartFb, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 10 حالات',
+          line: coreOkFb ? corePctFb + '٪ — ' + derivedCorePdf.correct + ' من ' + derivedCoreDenominatorPdf + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل' },
+        questionParts: partsFb,
+        strongest: strongestFb ? strongestFb.name : 'غير مقاس — أدلة غير كافية',
+        weakest: weakestFb ? weakestFb.name : 'غير مقاس — أدلة غير كافية',
+        departments: departmentsFb,
+        departmentsLine: departmentsFb.length ? '' : 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع من اسم الدور أو الفرع.',
+        notFitNow: weakFb.slice(0, 3).map((a) => ({ name: a.name + ' منفرداً', reason: a.pct < 45 ? 'يحتاج إشرافاً قريباً وتأكيداً قبل أي اعتماد منفرد' : 'يحتاج تأكيداً وإشرافاً قبل الاعتماد المنفرد' }))
+          .concat(unmeasuredFb.slice(0, Math.max(0, 3 - weakFb.length)).map((a) => ({ name: a.name + ' منفرداً', reason: 'غير مقاس في هذا القياس — لا حكم ولا إسناد بناءً عليه' }))),
+        trainingFit: trainingFb, recommendation: recommendationFb },
+    };
+  }
+  const recBox = (title, reason, condition, finalLine) => '<div style="background:#4c1d95;color:#fff;border-radius:8px;padding:20px;margin-top:18px;break-inside:avoid;page-break-inside:avoid"><small>التوصية</small><div style="font-size:30px;font-weight:900;line-height:1.5">' + escReportHtml(title) + '</div><div>' + escReportHtml((reason || '') + ' ' + (condition || '')) + '</div><b>' + escReportHtml(finalLine || 'القرار النهائي للمدير.') + '</b></div>';
+  if (invalidPdf || coreEvidenceInvalidPdf || rebuiltInsufficient) {
+    return reportShellHtml({
+      kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + capStr(rep.employeeName || result.employeeName || 'موظف بدون اسم', 80),
+      who: capStr(rep.employeeName || result.employeeName || 'موظف بدون اسم', 80),
+      meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين)', metaSide: 'أدلة غير كافية — لا توصية', date: rep.date || result.date,
+      decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: insufficientMsg, decisionColor: '#b45309',
+      bodyHtml: '<div class="box risk"><h2>أدلة غير كافية</h2><div>' + escReportHtml(insufficientMsg) + '</div></div>'
+        + recBox('لا توصية إسناد من هذا القياس', insufficientMsg, 'إعادة قياس كاملة باعتماد المدير أولاً.', 'القرار النهائي للمدير.'),
+      noteExtra: 'سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على الموظف صاحب التقرير.',
+      noteBeforeBody: true, hideFooter: true,
+    });
+  }
   rep = { ...rep, mastery: { axes: [], ...reportSafeObj(rep.mastery) }, transferability: reportSafeObj(rep.transferability),
     strengths: reportSafeArr(rep.strengths).map(reportSafeObj), weaknesses: reportSafeArr(rep.weaknesses).map(reportSafeObj),
     verificationAreas: reportSafeArr(rep.verificationAreas).map(reportSafeObj), supervision: reportSafeArr(rep.supervision).map(reportSafeObj),
     plan: { d30: [], d60: [], d90: [], gates: [], ...reportSafeObj(rep.plan) },
     managerDecision: reportSafeObj(rep.managerDecision), decisionFirst: reportSafeObj(rep.decisionFirst) };
-  const exitedHtml = !!(result && result.exited); // legacy exited: no 0%, no partial axis, even from a stale rep
-  const overallHtml = exitedHtml ? null : rep.mastery.overall;
-  const axes = reportSafeArr(rep.mastery.axes).map(a0 => { const a = { state: {}, ...reportSafeObj(a0) }; return exitedHtml ? { ...a, pct: null } : a; });
-  const finding = (f0) => { const f = reportSafeObj(f0); const ev = reportSafeArr(f.evidence).map(reportSafeObj); return (f.axisName || '') + ' (' + (!exitedHtml && isFinitePct(f.pct) ? pctText(f.pct) : 'غير مقاس — ليس صفراً') + ') — ' + (f.evidenceLine || '') + (ev.length ? ' | ' + ev.map(e => (e.skill || '') + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : ''); };
+  // v107-fix4: banned invented-department names (explicit empty/non-array
+  // departments), unproven «تغطية كاملة» claims and implausible capacity
+  // numbers are scrubbed from EVERY rep-derived printed section.
+  // v107-fix6: semantic note scrubbing whenever gates are unproven —
+  // main and fallback alike (departments:[] included).
+  const semanticScrubPdf = !coverageCompleteRecord || nearFlagPdf || supFlagFalsePdf || coverageFlagPartialPdf
+    || planDeptOutsideListPdf || planDeptOutsideRepListPdf || explicitNoDepartmentsPdf || deptSourceUnprovenPdf;
+  rep = scrubPdfDeep(rep, null, semanticScrubPdf);
+  const overallHtml = pctOk(result.overall) ? result.overall : null; // v107-fix5: record overall only, never a stale rep mastery overall
+  const axes = reportSafeArr(rep.mastery.axes).map(a0 => {
+    const a = { state: {}, ...reportSafeObj(a0) };
+    const total = intOk(a.total, 60) ? a.total : null;
+    const correct = intOk(a.correct, 60) && (total === null || a.correct <= total) ? a.correct : null;
+    const pct = pctOk(a.pct) && total !== null && total >= 3 && correct !== null && Math.abs(a.pct - correct / total * 100) <= 35 ? a.pct : null; // v107-fix2: pct without denominator or contradicting counters = unmeasured
+    return { ...a, name: capStr(a.name, 80), pct, total, correct };
+  });
+  const finding = (f0) => { const f = reportSafeObj(f0); const ev = reportSafeArr(f.evidence).map(reportSafeObj); return capStr(f.axisName, 80) + ' (' + (pctOk(f.pct) ? pctText(f.pct) : 'غير مقاس — ليس صفراً') + ') — ' + capStr(f.evidenceLine, 200) + (ev.length ? ' | ' + ev.map(e => capStr(e.skill, 60) + ' ' + (intOk(e.correct, 60) ? e.correct : '؟') + '/' + (intOk(e.total, 60) ? e.total : '؟')).join('، ') : '') + (f.note ? ' — ' + capStr(f.note, 200) : ''); };
   const axisRows = axes.map(a => {
-    const denom = a.total ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة' : (reportSafeArr(a.evidence).length ? reportSafeArr(a.evidence).map(e0 => { const e = reportSafeObj(e0); return (e.skill || '') + ' ' + e.correct + '/' + e.total; }).join('، ') : 'لا تفاصيل إجابات محفوظة');
-    const why = isFinitePct(a.pct) ? denom + ' — الرقم مؤشر قدرة تشخيصي لا نسبة صواب' : 'غير مقاس — ليس صفراً: أدلة محسومة غير كافية في هذا المحور، فلا حكم عليه';
-    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (isFinitePct(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(reportSafeObj(a.state).label || '') + '</td><td>' + escReportHtml(why) + '</td></tr>';
+    const denom = a.total && a.correct !== null ? 'صح ' + a.correct + '/' + a.total + ' إجابة محسومة' : 'لا تفاصيل إجابات محفوظة';
+    const why = pctOk(a.pct) ? denom + ' — الرقم مؤشر قدرة تشخيصي لا نسبة صواب' : 'غير مقاس — ليس صفراً: أدلة محسومة غير كافية في هذا المحور، فلا حكم عليه';
+    return '<tr><td><b>' + escReportHtml(a.name) + '</b></td><td><b>' + (pctOk(a.pct) ? pctText(a.pct) : 'غير مقاس') + '</b></td><td>' + escReportHtml(capStr(reportSafeObj(a.state).label, 120)) + '</td><td>' + escReportHtml(why) + '</td></tr>';
   }).join('');
-  const planCol = (title, lines) => '<div class="box info"><h2>' + escReportHtml(title) + '</h2>' + reportListHtml(lines, 'لا خطوة من هذا القياس') + '</div>';
-  const body = '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(rep.humanPlan || hgEmployeePlan(result, READY_AXES), 'employee').slice(1), '') + '</div>'
+  const planCol = (title, lines) => '<div class="box info"><h2>' + escReportHtml(title) + '</h2>' + reportListHtml(reportSafeArr(lines).map(x => capStr(x, 300)), 'لا خطوة من هذا القياس') + '</div>';
+  const v2raw = { core: {}, questionParts: [], departments: [], notFitNow: [], trainingFit: {}, recommendation: {}, ...reportSafeObj(rep.v2) };
+  const partCaps = { core: 30, specialty: 30, claims: 30, doc: 30, extra: 30, english: 12, unknown: 60 };
+  const cleanPart = (part0) => {
+    const part = reportSafeObj(part0);
+    const key = typeof part.key === 'string' && partCaps[part.key] ? part.key : 'unknown';
+    const label = capStr(part.label, 80) || key;
+    const note = capStr(part.note, 160) || (key === 'core' ? 'الثلاثون وحدها درجة المقارنة والمعايرة' : 'منفصل — لا يدخل درجة النواة');
+    if (key === 'english' && part.present && (part.denominator === null || part.denominator === undefined) && pctOk(part.pct)) {
+      return { key, label, present: true, correct: null, denominator: null, pct: Math.round(part.pct), note };
+    }
+    const denom = intOk(part.denominator, partCaps[key]) && part.denominator > 0 ? part.denominator : null;
+    const correct = intOk(part.correct, partCaps[key]) ? part.correct : null;
+    if (!part.present || denom === null || correct === null || correct > denom || (key === 'core' && denom < 24)) { // v107-fix2: thin core denominator never prints a headline pct
+      return { key, label, present: false, correct: null, denominator: null, pct: null, note };
+    }
+    return { key, label, present: true, correct, denominator: denom, pct: Math.round(correct / denom * 100), note };
+  };
+  const parts = reportSafeArr(v2raw.questionParts).slice(0, 8).map(cleanPart);
+  const core = parts.find(x => x.key === 'core') || { present: false, pct: null, correct: null, denominator: null };
+  const recRaw = reportSafeObj(v2raw.recommendation);
+  // v107-fix4: department + core gates are also re-proven from the record:
+  // the recommended department must be declared (company list when passed,
+  // else rep's declared list), every declared accounting axis measured
+  // with a real denominator, unrounded average clear of the near band
+  // (>=77, as in buildEmployeeReport), weakest axis >=60, core >=60.
+  const declaredDeptsGatePdf = hasExplicitDeptListPdf ? validDeclaredDeptsPdf : []; // v107-fix6: no explicit list, no proven department gate
+  const recDeptDeclPdf = declaredDeptsGatePdf
+    .find((d) => normKeyPdf(d.name) && normKeyPdf(d.name) === normKeyPdf(capStr(recRaw.deptName, 80)));
+  const recDeptRawKeysPdf = recDeptDeclPdf ? [...new Set(recDeptDeclPdf.axisKeys || [])] : [];
+  const recDeptKeysPdf = recDeptRawKeysPdf.filter((k) => k !== 'english');
+  const recDeptEnglishWeakPdf = recDeptRawKeysPdf.includes('english') && (() => {
+    const raw = axesObjRecordPdf.english;
+    if (!raw || typeof raw !== 'object' || !pctOk(raw.pct) || !intOk(raw.total, 60) || raw.total < 3
+      || !intOk(raw.correct, 60) || raw.correct > raw.total
+      || Math.abs(raw.pct - raw.correct / raw.total * 100) > 35) return true;
+    return raw.pct < 60;
+  })();
+  const recDeptAxisPctsPdf = recDeptKeysPdf.map((k) => {
+    const raw = axesObjRecordPdf[k];
+    if (!raw || typeof raw !== 'object' || !pctOk(raw.pct) || !intOk(raw.total, 60) || raw.total < 3
+      || !intOk(raw.correct, 60) || raw.correct > raw.total
+      || Math.abs(raw.pct - raw.correct / raw.total * 100) > 35) return null;
+    return raw.pct;
+  });
+  const deptGateRecordPdf = !!recDeptDeclPdf && recDeptKeysPdf.length > 0 && !recDeptEnglishWeakPdf
+    && recDeptAxisPctsPdf.every((v) => v !== null)
+    && recDeptAxisPctsPdf.reduce((sum, v) => sum + v, 0) / recDeptAxisPctsPdf.length >= 77
+    && Math.min.apply(null, recDeptAxisPctsPdf) >= 60;
+  const coreGateRecordPdf = derivedCoreOkPdf && derivedCorePdf.correct / derivedCoreDenominatorPdf * 100 >= 60;
+  const recordGatesProvenPdf = coverageCompleteRecord && hgGatesOkPdf && deptGateRecordPdf
+    && coreGateRecordPdf && hasExplicitDeptListPdf && !explicitNoDepartmentsPdf && !planDeptOutsideListPdf && !planDeptOutsideRepListPdf
+    && !supFlagFalsePdf && !nearFlagPdf && !coverageFlagPartialPdf && !contradictoryPdf;
+  // v107-fix3/4: «الآن»/«تغطية كاملة» in print require supervisor AND a
+  // named qualified independent backup actually complete — proven from
+  // the record itself, never merely claimed by a stale rep's flags.
+  const gatesOk = recRaw.fitsNow === true && recRaw.supervisionReal === true && recRaw.nearThreshold !== true
+    && recRaw.coverageComplete === true && recRaw.partialCoverage !== true
+    && recRaw.supervisorComplete === true && recRaw.backupComplete === true
+    && recRaw.completeAxes === true && !(reportSafeArr(recRaw.unmeasuredAxes).length)
+    && pctOk(recRaw.minAxisPct) && recRaw.minAxisPct >= 60
+    && pctOk(recRaw.corePct) && recRaw.corePct >= 60 && pctOk(recRaw.deptScore) && recRaw.deptScore >= 75
+    && core.present && core.denominator >= 24 && core.pct >= 60
+    && recordGatesProvenPdf;
+  let recTitle = capStr(recRaw.title, 260) || 'لا توصية من هذا السجل';
+  let recReason = capStr(recRaw.reason, 700);
+  let recCondition = capStr(recRaw.condition, 500);
+  recTitle = scrubPdfText(recTitle); recReason = scrubPdfText(recReason); recCondition = scrubPdfText(recCondition);
+  if (!gatesOk) {
+    recReason = recReason.replace(/تغطية كاملة/g, 'تغطية غير مكتملة');
+    recCondition = recCondition.replace(/تغطية كاملة/g, 'تغطية غير مكتملة');
+    if (backupCaveatRecord && !recReason.includes(backupCaveatRecord.replace('تحفظ صريح: ', ''))) {
+      recReason = backupCaveatRecord + ' — الخطة مشروطة لا موصى بها حتى يكتمل المشرف الحقيقي والبديل المسمى المؤهل المستقل بسعة معقولة تغطي المطلوب. ' + recReason;
+    }
+    if (!backupItselfCompleteRecord && !recCondition.includes('بديل مسمى مؤهل مستقل')) {
+      recCondition = (recCondition ? recCondition + ' ' : '') + 'وتسمية بديل مسمى مؤهل مستقل عن الشخص والمشرف بسعة معقولة تغطي 100٪ من الساعات المطلوبة قبل أي اعتماد.';
+    } else if (backupItselfCompleteRecord && !supervisorCompleteRecord && !recCondition.includes('إشراف حقيقي')) {
+      recCondition = (recCondition ? recCondition + ' ' : '') + 'واكتمال إشراف حقيقي مؤكد بسعة كافية قبل أي اعتماد.';
+    }
+  }
+  if (hasImmediacyPdf(recTitle) && !gatesOk) {
+    recTitle = (backupCaveatRecord ? backupCaveatRecord + ': '
+      : capStr(recRaw.backupCaveat, 200) ? scrubPdfText(capStr(recRaw.backupCaveat, 200)) + ': ' : 'تحفظ صريح: تغطية غير مكتملة: ')
+      + 'يصلح' + (!explicitNoDepartmentsPdf && capStr(recRaw.deptName, 80) ? ' لـ' + scrubPdfText(capStr(recRaw.deptName, 80)) : '') + ' بعد تحقق قصير بإشراف مشروط باكتمال التغطية';
+    recReason = 'تحفظ صريح: شروط «الآن» غير مثبتة في هذا السجل (قسم فعلي مقاس قوي + نواة كافية + إشراف حقيقي + بديل مسمى مؤهل مستقل بسعة معقولة كاملة + لا قرب حد). ' + recReason;
+  }
+  const acctAxesPdf = axes.filter(a => a.key !== 'english' && !String(a.name).includes('إنجليز') && pctOk(a.pct));
+  const strongestPdf = acctAxesPdf.length ? acctAxesPdf.slice().sort((x, y) => y.pct - x.pct)[0].name
+    : (capStr(v2raw.strongest, 80) && !capStr(v2raw.strongest, 80).includes('إنجليز') ? capStr(v2raw.strongest, 80) : 'غير مقاس — أدلة غير كافية');
+  const weakestPdf = acctAxesPdf.length ? acctAxesPdf.slice().sort((x, y) => x.pct - y.pct)[0].name
+    : (capStr(v2raw.weakest, 80) && !capStr(v2raw.weakest, 80).includes('إنجليز') ? capStr(v2raw.weakest, 80) : 'غير مقاس — أدلة غير كافية');
+  const departmentsPdf = explicitNoDepartmentsPdf ? [] : reportSafeArr(v2raw.departments).slice(0, 12).map(d0 => {
+    const d = reportSafeObj(d0);
+    const name = capStr(d.name, 80);
+    if (hasExplicitDeptListPdf && !validDeptNormKeysPdf.has(normKeyPdf(name))) return null;
+    const score = pctOk(d.score) ? d.score : null;
+    let timing = capStr(d.timing, 300);
+    const deptGateProvenPdf = gatesOk && d.fitsNow === true && d.completeAxes === true && score !== null && score >= 75
+      && normKeyPdf(name) === normKeyPdf(capStr(recRaw.deptName, 80));
+    if (hasImmediacyPdf(timing) && !deptGateProvenPdf) timing = scrubImmediacyPdf(timing);
+    if (d.declaredEnglish === true && !timing.includes('إنجليزية')) {
+      timing += d.englishWeak === true
+        ? ' — إنجليزية معلنة في القسم ضعيفة/غير مقاسة ومنفصلة عن توصية المحاسبة'
+        : ' — إنجليزية معلنة في القسم منفصلة ومقاسة، لا تدخل متوسط المحاسبة';
+    }
+    return { name, timing };
+  }).filter(d => d && d.name);
+  const partRows = parts.map(part => '<tr><td><b>' + escReportHtml(part.label) + '</b></td><td><b>' + (part.present ? escReportHtml(part.denominator ? part.correct + ' من ' + part.denominator + '، ' + part.pct + '٪' : part.pct + '٪ — درجة منفصلة بلا مقام محفوظ') : 'لم تُسأل في هذا القياس — لا درجة') + '</b></td><td>' + escReportHtml(part.note) + '</td></tr>').join('');
+  const v2Html = '<div class="box info"><h2>نسبة حل أسئلة النواة</h2><div style="font-size:44px;font-weight:900;color:#4c1d95;line-height:1.3">' + escReportHtml(core.present ? core.pct + '٪' : 'غير مقاسة') + '</div><div>' + escReportHtml(core.present ? core.pct + '٪ — ' + core.correct + ' من ' + core.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل') + '</div><div>الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي — المعايرة الحالية 10 حالات.</div></div>'
+    + '<h2 class="sec">نوع الأسئلة اللي اتسألها — كل جزء بدرجته ومقامه</h2><table><tr><th>النوع</th><th>الدرجة</th><th>الحد</th></tr>' + (partRows || '<tr><td colspan="3">لا أنواع مسجلة في هذا السجل — غير مقاسة.</td></tr>') + '</table>'
+    + '<div class="cols"><div class="box ev"><h2>أقوى في</h2><b>' + escReportHtml(strongestPdf) + '</b></div><div class="box risk"><h2>أضعف في</h2><b>' + escReportHtml(weakestPdf) + '</b></div></div>'
+    + '<h2 class="sec">أقسام يقدم فيها أكبر استفادة</h2>' + reportListHtml(departmentsPdf.map(d => d.name + ' — ' + d.timing), capStr(v2raw.departmentsLine, 200) || 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع.')
+    + '<h2 class="sec">لا يصلح حالياً</h2>' + reportListHtml(reportSafeArr(v2raw.notFitNow).slice(0, 6).map(x0 => { const x = reportSafeObj(x0); return capStr(x.name, 80) + ' — ' + capStr(x.reason, 240); }), 'لم يظهر ما يمنع الإسناد بمراجعة دورية في هذا القياس — لا يعني غياب المخاطر.')
+    + '<h2 class="sec">يصلح بتدريب محدد</h2><div class="box info"><b>' + escReportHtml(capStr(reportSafeObj(v2raw.trainingFit).title, 160)) + '</b><br>' + escReportHtml(capStr(reportSafeObj(v2raw.trainingFit).line, 300)) + '</div>'
+    + '<p>الدليل والتفاصيل في الأقسام التالية من هذا التقرير.</p>';
+  const recHtml = recBox(recTitle, recReason, recCondition, capStr(recRaw.finalLine, 80));
+  // Guarantees are recomputed from the RECORD (never a stale rep plan), so
+  // «بلا بديل مسمى بعد» there and the recommendation caveat always agree;
+  // with an explicit empty department list no invented plan department is
+  // presented as suitable either.
+  const guaranteesPlanRaw = (typeof hgEmployeePlan === 'function' ? hgEmployeePlan(result, READY_AXES) : null) || rep.humanPlan;
+  const guaranteesPlan = guaranteesPlanRaw && (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || nearFlagPdf || coverageFlagPartialPdf || contradictoryPdf || planDeptMatchedPdf)
+    ? { ...guaranteesPlanRaw,
+        departmentName: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf) ? '' : planDeptMatchedPdf ? planDeptMatchedPdf.name : guaranteesPlanRaw.departmentName,
+        recommendedDepartment: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf) ? null
+          : planDeptMatchedPdf && guaranteesPlanRaw.recommendedDepartment
+            ? { ...guaranteesPlanRaw.recommendedDepartment, nameAr: planDeptMatchedPdf.name }
+            : guaranteesPlanRaw.recommendedDepartment,
+        status: guaranteesPlanRaw.status === 'plan_recommended' && (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || nearFlagPdf || coverageFlagPartialPdf || contradictoryPdf)
+          ? 'verification_required' : guaranteesPlanRaw.status,
+        statusAr: guaranteesPlanRaw.status === 'plan_recommended' && (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || nearFlagPdf || coverageFlagPartialPdf || contradictoryPdf)
+          ? 'يحتاج تحققاً إضافياً قبل الحسم' : guaranteesPlanRaw.statusAr,
+        partialCoverage: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || coverageFlagPartialPdf || contradictoryPdf) ? true : guaranteesPlanRaw.partialCoverage,
+        nearThreshold: nearFlagPdf ? { ...(guaranteesPlanRaw.nearThreshold || {}), near: true, recordFlag: true } : guaranteesPlanRaw.nearThreshold,
+        supervision: guaranteesPlanRaw.supervision ? { ...guaranteesPlanRaw.supervision,
+          real: supFlagFalsePdf ? false : guaranteesPlanRaw.supervision.real,
+          coverageComplete: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || coverageFlagPartialPdf || contradictoryPdf) ? false : guaranteesPlanRaw.supervision.coverageComplete,
+          backupComplete: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || coverageFlagPartialPdf || contradictoryPdf) ? false : guaranteesPlanRaw.supervision.backupComplete,
+          partialCoverage: (explicitNoDepartmentsPdf || planDeptOutsideListPdf || planDeptOutsideRepListPdf || supFlagFalsePdf || coverageFlagPartialPdf || contradictoryPdf) ? true : guaranteesPlanRaw.supervision.partialCoverage } : guaranteesPlanRaw.supervision,
+        scopeAr: explicitNoDepartmentsPdf
+          ? 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع من السجل أو الخطة، ولا نطاق قسم مثبت حتى تُسجل أقسام فعلية'
+          : planDeptOutsideListPdf
+            ? 'قسم الخطة خارج قائمة الشركة الصريحة — لا يقدم كقسم مناسب ولا نطاق مثبت له، ولا إشراف مثبت لقسم من القائمة حتى تُصالح الخطة مع القائمة'
+            : planDeptOutsideRepListPdf
+              ? 'قسم الخطة خارج قائمة التقرير المعلنة — لا يقدم كقسم مناسب ولا نطاق مثبت له حتى تُصالح الخطة مع قائمة شركة صريحة'
+              : coverageFlagPartialPdf
+                ? 'أعلام تغطية جزئية/فاسدة معلنة — تغطية غير مكتملة، فلا نطاق مثبت ولا خطة موصى بها حتى تُصحح الأعلام وتكتمل التغطية'
+                : contradictoryPdf
+              ? 'سجل متناقض غير مقاس — لا نطاق مثبت ولا خطة موصى بها حتى يتسق المصدر'
+              : guaranteesPlanRaw.scopeAr }
+    : guaranteesPlanRaw;
+  const body = v2Html + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(guaranteesPlan, 'employee').slice(1).map((line) => scrubPdfText(line)), '') + '</div>'
     + '<div class="scores">'
-    + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + (rep.mastery.prevDate || '') + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (rep.mastery.deltaNote || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0f766e')
-    + reportScoreCard('محاور مقاسة', exitedHtml ? null : axes.length ? Math.round(100 * axes.filter(a => isFinitePct(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => isFinitePct(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
-    + reportScoreCard('قابلية النقل', rep.transferability.level === 'high' ? 'عالية' : rep.transferability.level === 'conditional' ? 'مشروطة بإشراف' : rep.transferability.level === 'low' ? 'منخفضة حالياً' : 'غير مقاس', rep.transferability.label, '#b45309')
+    + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined && pctOk(rep.mastery.prevOverall) ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + capStr(rep.mastery.prevDate, 20) + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + Math.max(-100, Math.min(100, Number(rep.mastery.delta) || 0)) + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (capStr(rep.mastery.deltaNote, 240) || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0f766e')
+    + reportScoreCard('محاور مقاسة', axes.length ? Math.round(100 * axes.filter(a => pctOk(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => pctOk(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
+    + reportScoreCard('قابلية النقل', rep.transferability.level === 'high' ? 'عالية' : rep.transferability.level === 'conditional' ? 'مشروطة بإشراف' : rep.transferability.level === 'low' ? 'منخفضة حالياً' : 'غير مقاس', capStr(rep.transferability.label, 240), '#b45309')
     + '</div>'
     + '<h2 class="sec">المحاور بالأدلة والمقامات</h2><table><tr><th>المحور</th><th>الدرجة</th><th>الحالة</th><th>الدليل</th></tr>' + axisRows + '</table>'
     + '<div class="cols"><div class="box ev"><h2>نقاط القوة (بأدلة)</h2>' + reportListHtml(rep.strengths.map(finding), 'لا قوة مثبتة في هذا القياس وحده.') + '</div>'
     + '<div class="box risk"><h2>نقاط الضعف ومناطق التحقق</h2>' + reportListHtml(rep.weaknesses.concat(rep.verificationAreas).map(finding), 'لا فجوة واضحة مقاسة.') + '</div></div>'
-    + '<h2 class="sec">الإشراف حسب المحور</h2>' + reportListHtml(rep.supervision.map(s => s.axisName + ': ' + s.action), 'لا إشراف يُبنى على قياس غير مكتمل.')
+    + '<h2 class="sec">الإشراف حسب المحور</h2>' + reportListHtml(rep.supervision.map(s0 => { const s = reportSafeObj(s0); return capStr(s.axisName, 80) + ': ' + capStr(s.action, 240); }), 'لا إشراف يُبنى على قياس غير مكتمل.')
     + '<h2 class="sec">خطة 30/60/90</h2><div class="cols">' + planCol('أول 30 يوماً', rep.plan.d30) + planCol('حتى 60 يوماً', rep.plan.d60) + '</div><div class="cols">' + planCol('حتى 90 يوماً', rep.plan.d90) + planCol('بوابات الخطة', rep.plan.gates) + '</div>'
-    + '<div class="box info"><h2>مؤشر القدرة (بعد القرار العملي والضمانات والأدلة)</h2>' + escReportHtml(rep.mastery.label) + '</div>'
-    + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml((rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '') + '. ' + rep.managerDecision.line) + hgOverrideLines(result).map(l => '<br>' + escReportHtml(l)).join('') + hgAppealLines(result).map(l => '<br>' + escReportHtml(l)).join('') + '</div>';
+    + '<div class="box info"><h2>مؤشر القدرة (بعد القرار العملي والضمانات والأدلة)</h2>' + escReportHtml(capStr(rep.mastery.label, 300)) + '</div>'
+    + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml(scrubPdfText((rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + capStr(hgMaskNegativeText(result, rep.managerDecision.note), 300) : '') + '. ' + capStr(rep.managerDecision.line, 240))) + hgOverrideLines(result).map(l => '<br>' + escReportHtml(scrubPdfText(l))).join('') + hgAppealLines(result).map(l => '<br>' + escReportHtml(scrubPdfText(l))).join('') + '</div>'
+    + recHtml;
   return reportShellHtml({
-    kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + rep.employeeName, who: rep.employeeName,
-    meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + (result.employeeRole || 'الدور غير مذكور') + (result.branch ? ' • فرع ' + result.branch : ''),
-    metaSide: 'قرار عملي وضمانات أولاً — الدرجة بعد الأدلة', date: rep.date, // v93-fix2 (M2): no numeric score in report header/banner
-    decision: rep.decisionFirst.title, decisionSub: rep.decisionFirst.line,
-    decisionColor: rep.status === 'measured' ? '#0f766e' : '#b45309',
-    bodyHtml: body, noteExtra: rep.honesty,
+    kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + capStr(rep.employeeName, 80), who: capStr(rep.employeeName, 80),
+    meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + scrubPdfText(capStr(result.employeeRole || 'الدور غير مذكور', 80)) + (result.branch ? ' • فرع ' + scrubPdfText(capStr(result.branch, 80)) : ''),
+    metaSide: 'تقرير بسيط — التوصية في النهاية', date: rep.date,
+    decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: 'نسبة حل النواة أولاً بمقامها، وكل نوع أسئلة منفصل — التوصية في النهاية.', // v93-fix2 (M2): no numeric score in report header/banner
+    decisionColor: '#4c1d95',
+    bodyHtml: body, noteExtra: capStr(rep.honesty, 400) + ' سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على الموظف صاحب التقرير.',
+    noteBeforeBody: true, hideFooter: true, // v107-fix: recommendation is the last content element
   });
 }
 function teamReportHtml(heat, axesDef, englishRequired) {
@@ -12750,10 +18916,10 @@ function makeExitedExpResult(o){
     bandPct:{1:null,3:null,5:null,10:null},bandCount:{},bandCorrect:{},bandTimeouts:{},estimated:0,meetsClaimed:false,gapSteps:null,
     timeouts:answers.filter(x=>x.timedOut).length,avgTime:0,resolvedCount:0,coreResolved:0,coreCorrect:0,
     estimatedLabel:'لم تُقَس — خرج قبل الانتهاء',verdict:'محاولة منتهية بالخروج من التقييم قبل الانتهاء — غير مقاس، ليس صفراً',decision:'insufficient',
-    decisionLabel:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). غير مقاس — لا اعتماد ولا رفض من هذه المحاولة؛ إعادة التقييم باعتماد لاحق فقط.',
+    decisionLabel:'محاولة منتهية بالخروج من التقييم قبل الانتهاء ('+exitInfo.reason+'). غير مقاس — لا اعتماد ولا رفض من هذه المحاولة؛ إعادة التقييم باعتماد لاحق فقط.',
     gapLabel:'لم يكتمل القياس بسبب الخروج، فلا مقارنة بالخبرة المعلنة من هذه المحاولة.',
     fitUnmeasuredReason:'المحاولة انتهت بالخروج قبل الانتهاء',docUnmeasuredReason:'المحاولة انتهت بالخروج قبل الانتهاء',
-    flags:['خروج مسجل: '+exitInfo.reason+' عند سؤال '+exitInfo.atQuestion+'/'+exitInfo.total+' — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'],
+    flags:['خروج مسجل: '+exitInfo.reason+' — محاولة منتهية بالخروج، وإعادة التقييم باعتماد مسؤول التوظيف'],
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null,completedAt:exitInfo.at,incidentReports:o.incidentReports||[],reviewPhase:hgPhaseInitial('candidate',exitInfo.at,{id:'',candidateName:o.candidateName||'',completedAt:exitInfo.at})};
 }
 function makeExitedReadyResult(o){
@@ -12761,7 +18927,7 @@ function makeExitedReadyResult(o){
   const axes={}; READY_AXES.forEach(a=>{axes[a.key]={name:a.name,icon:a.icon,pct:null,correct:0,total:0,timeouts:0};});
   const exitInfo={reason:o.reason||'خرج من الاختبار قبل الانتهاء',atQuestion:(o.idx||0)+1,total:o.total||30,answered:answers.length,at:new Date().toISOString()};
   return {track:'employee',firstMeasurement:o.firstMeasurement===true,humanCharterAck:hgSanitizeCharter(o.humanCharterAck, { purpose: 'team', who: 'employee' }),id:'ready-'+Date.now()+'-'+Math.floor(Math.random()*100000),employeeName:o.employeeName||'موظف بدون اسم',employeeId:o.employeeId||null,inviteCode:o.inviteCode||null,employeeCode:o.employeeCode||'',employeeRole:o.employeeRole||'',branch:o.branch||'',scoreVersion:READY_SCORE_VERSION,appVersion:APP_VERSION,date:new Date().toISOString().slice(0,10),completedAt:new Date().toISOString(),overall:null,measured:false,englishRequired:!!o.englishRequired,englishRequirementNote:o.englishRequired?(o.englishRequirementNote||''):'',englishPct:null,resolvedCount:0,minResolved:12,timeouts:answers.filter(x=>x.timedOut).length,axes,weak:[],sortedKeys:[],
-    confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء عند سؤال '+exitInfo.atQuestion+' من '+exitInfo.total+' ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد لاحق فقط.',
+    confidence:'محاولة منتهية بالخروج من التقييم قبل الانتهاء ('+exitInfo.reason+'). لا خطة تطوير من محاولة غير مكتملة؛ إعادة التقييم باعتماد لاحق فقط.',
     exited:true,exitInfo,retestAllowed:false,retestAllowedAt:null,incidentReports:o.incidentReports||[],reviewPhase:hgPhaseInitial('employee',exitInfo.at,{id:'',employeeName:o.employeeName||'',completedAt:exitInfo.at})};
 }
 
@@ -12918,15 +19084,29 @@ function pdfItemsToText(items) {
 // Negated / aspirational / job-ad clauses are not facts: "لا أعرف SAP",
 // "أبحث عن وظيفة محاسب", "مطلوب خبرة..." must never produce role/ERP/years.
 function stripNonFactClauses(text) {
-  return String(text || '').split('\n').map(line => line.split(/(?<=[.،؛])\s+/).filter(clause => {
+  let listPoison = 0; // v108: negation/aspiration list header poisons following list lines
+  return String(text || '').split('\n').map(line => {
+    const whole = line.trim();
+    if (/(لا أعرف|لا اعرف|ما بعرف|مش بعرف|أنظمة لا|انظمة لا|مهارات أطمح|أتمنى أتعلم|اتمنى اتعلم|أطمح لتعلم|اطمح لتعلم|systems? (i )?(lack|don'?t know)|skills? (i )?(want|hope) to learn)/i.test(whole) && /[:：]\s*$|التالية|التاليه/.test(whole)) { listPoison = 6; return ''; }
+    if (listPoison > 0) { if (!whole) { listPoison = 0; return line; } if (/^[-•*]?\s*(SAP|Odoo|Oracle|QuickBooks|Excel|Tally|Sage|Zoho|Dynamics|NetSuite|محاسب|جرد|مخزون|رواتب|ضريبة)/i.test(whole) && whole.length < 60) { listPoison--; return ''; } listPoison = 0; }
+    return line.split(/(?<=[.؛])\s+/).filter(clause => {
     const c = clause.trim(); if (!c) return false;
     if (/أبحث عن|ابحث عن|أرغب|ارغب|أطمح|اطمح|هدفي أن|هدفى أن|أريد أن أتعلم|اريد ان اتعلم|أرغب في تعلم|مهتم بتعلم|أتعلم حالياً|دورة تدريبية في|seeking|looking for|aspiring|want to learn|interested in learning|currently learning/i.test(c)) return false;
     if (/مطلوب|يُشترط|يشترط|تتطلب|يتطلب|تتطلّب|شروط الوظيفة|متطلبات الوظيفة|المهام المطلوبة|وصف وظيفي|وظيفة شاغرة|الإعلان يطلب|يطلب الإعلان|required|requirements|job (?:description|requirements)|must have/i.test(c)) return false;
     if (/(ليست لدي|ليس لدي|ليست عندي|ليس عندي|لا توجد لدي|لا أملك|لا املك|ما عندي|معنديش|ليست لي|لا خبرة|بدون خبرة|لم أعمل|لم اعمل|لم يسبق لي|لا أعرف|لا اعرف|لا أجيد|لا اجيد|لم أستخدم|لم استخدم|ما اشتغلتش|لا أستخدم|لا استخدم|no experience (?:with|in)|never used|not familiar with)/i.test(c)) return false;
     if (/(^|\s)(لا|لست|ليس|ليست|لم|لن|بدون|غير)\s+[^.،؛]{0,60}(محاسب|محاسبة|خبرة|قيود|تسويات|ضريبة|مخزون|رواتب|SAP|Odoo|Oracle|Excel)/i.test(c)) return false;
     if (/\b(no|not|never|without|don'?t have|do not have|haven'?t)\b[^.]{0,60}\b(accountant|accounting|experience|SAP|Odoo|Oracle)\b/i.test(c)) return false;
+    // v108: dialect negation / unfamiliar / experience:none are not facts
+    if (/عمري ما|ما\s+\S*ش(?:\s|$)|مش\s+\S*(?:استخدم|اشتغل|عمل|عرف|جيد)|مو\s+\S*(?:استخدم|اشتغل)|unfamiliar|not experienced|no knowledge|zero experience|experience\s*:\s*(?:none|n\/?a|nil)/i.test(c)) return false;
+    // v108: aspiration/future tied to a system/role/accounting verb
+    if (/(أتمنى|اتمنى|طموحي|ناوي|ناوية|أخطط|اخطط|سأ|سوف|مستقبلاً|مستقبلا|العام القادم|السنة الجاية|eager to|hoping to|plan(?:ning)? to|interested in|will (?:work|learn|use|be)|next year|in the future)/i.test(c) && /(SAP|Odoo|Oracle|QuickBooks|Excel|محاسب|مخزون|جرد|ضريبة|تسويات|قيود|رواتب|تكاليف|accountant|accounting|inventory|tax|payroll)/i.test(c)) return false;
+    // v108: someone else's experience is not the candidate's fact
+    if (/(خبرة|مهام|شغل)\s+(زميلي|أخي|اخي|أختي|اختي|مديري|مشرفي|صديقي|زوجي|زوجتي|والدي|والدتي|ابني|ابنتي)|(^|\s)(أخي|اخي|أختي|اختي|زميلي|مديري|مشرفي|صديقي|والدي|والدتي|ابني|ابنتي|زوجتي|زوجي|شريكي|فريقي)\s+(محاسب|محاسبة|يعمل|تعمل|مسؤول|مسؤولة|يجيد|تجيد|يعد|يتولى|خبرته|يستخدم|تستخدم|يشتغل|تشتغل)|(^|\s)(الشركة|قسم المحاسبة عندنا|فريقنا)\s+(تستخدم|يستخدم|يعمل|تعمل)|\bmy (manager|colleague|brother|sister|boss|supervisor|friend|husband|wife|father|mother|son|daughter)\b|\bour (cfo|team|company|manager)\b/i.test(c)) return false;
+    // v108 round2: wider negation/aspiration/reversed-scope forms
+    if (/ما بعرف|مش بعرف|خبرتي[^.]{0,20}صفر|صفر خبرة|خبرة[^.]{0,20}معدومة|أجهل|اجهل|ما لي في|مو شغلتي|مش شغلتي|مش تخصصي|مو تخصصي|never touched|systems? i lack|untrained in|مش مسؤوليتي|مو مسؤوليتي|بعيد عني|عند زميلي|شغلانة غيري|شغل غيري/i.test(c)) return false;
+    if (/(حلمي|نفسي|ودي|هتعلم|هشتغل|هدف قادم|قريباً هشتغل|قريبا هشتغل|aiming to|keen to|wish to|would love to|starting a|enrolled in|wishlist)/i.test(c) && /(SAP|Odoo|Oracle|QuickBooks|Excel|محاسب|مخزون|جرد|ضريبة|تسويات|قيود|رواتب|تكاليف|accountant|accounting|inventory|tax|payroll|course)/i.test(c)) return false;
     return true;
-  }).join(' ')).join('\n');
+  }).join(' '); }).join('\n');
 }
 function classifyCvDomain(raw) {
   const text = normalizeExtractedText(raw || '');
@@ -12974,6 +19154,23 @@ function classifyCvDomain(raw) {
     });
     return { score, evidence };
   };
+  // v108: head attributing the role to someone else / the future / a
+  // negation is never the candidate's accounting fact — manager review.
+  const rawHead = text.split('\n').slice(0, 3).join('\n');
+  if (/(أخي|اخي|أختي|اختي|زميلي|مديري|مشرفي|صديقي|والدي|والدتي|زوجتي|زوجي|ابني)\s+(محاسب|محاسبة|يعمل|تعمل|مسؤول|مسؤولة|خبرة)|\bmy (manager|colleague|brother|sister|boss|supervisor|father|mother|wife|husband)\b[^\n]{0,80}(accountant|accounting|years)|will work as an? (financial )?accountant|aim to become an? (financial )?accountant|financial accountant from next month|عمري ما اشتغلت محاسب|سأعمل محاسب|سوف أعمل محاسب|هبقى محاسب|هبقي محاسب/i.test(rawHead)) {
+    return { status: 'needs_manager_review', domain: null, confidence: 'low', accountingScore: 0, otherScore: 0,
+      facts: { explicitAccountingRole: null, explicitOtherRole: null, accountingEvidence: [], otherEvidence: [] },
+      inference: { isAccounting: null, reason: 'رأس المستند ينسب الدور لغير المرشح أو للمستقبل أو ينفيه' },
+      message: 'توقفنا للمراجعة: رأس السيرة ينسب الخبرة لشخص آخر أو للمستقبل أو ينفيها، فلا ننسبها للمرشح. يحتاج المدير مراجعة السيرة وتأكيد خبرة المرشح نفسه.' };
+  }
+  // v108: a job-ad document is never a candidate CV, however factual
+  // its requirement lines read — manager review, no role/years attributed.
+  if (/إعلان وظيفة|اعلان وظيفة|فرصة عمل|نبحث عن|تعلن الشركة|مطلوب للعمل|انضم لفريقنا|انضم إلى فريقنا|job opening|vacancy|we are hiring|now hiring|^\s*hiring\b|join our team|wanted\s*[:：]|الوظيفة\s*[:：]\s*محاسب/im.test(text)) {
+    return { status: 'needs_manager_review', domain: null, confidence: 'low', accountingScore: 0, otherScore: 0,
+      facts: { explicitAccountingRole: null, explicitOtherRole: null, accountingEvidence: [], otherEvidence: [] },
+      inference: { isAccounting: null, reason: 'المستند يبدو إعلان وظيفة لا سيرة مرشح' },
+      message: 'توقفنا للمراجعة: المستند يبدو إعلان وظيفة لا سيرة ذاتية، فلا ننسب متطلباته لمرشح. ارفع سيرة المرشح نفسه.' };
+  }
   const acct = scoreDefs(acctDefs);
   const other = scoreDefs(otherDefs);
   const explicitAccountingRole = acct.evidence.includes('دور محاسبي صريح');
@@ -13235,13 +19432,12 @@ function jobCvExtract(text, extractFn) {
   const missing = 'غير مذكورة';
   const systems = [];
   const factText = (typeof stripNonFactClauses === 'function' ? stripNonFactClauses(String(text || '')) : String(text || '')); // v106: negation/aspiration never become systems or claims
-  JOB_SYSTEMS.forEach(s => { if (new RegExp('\\b' + s + '\\b', 'i').test(factText)) systems.push(s); });
-  if (det && det.erp && !systems.includes(det.erp)) systems.push(det.erp);
+  if (gate.status === 'accounting') { JOB_SYSTEMS.forEach(s => { if (new RegExp('\\b' + s + '\\b', 'i').test(factText)) systems.push(s); }); if (det && det.erp && !systems.includes(det.erp)) systems.push(det.erp); } // v108: systems never attributed when gate stops the CV
   const claims = [];
   const claimDefs = [['جرد', 'جرد ومخزون'], ['مخزون', 'مخزون ومراقبة مستودعات'], ['تسويات بنكية', 'تسويات بنكية'], ['مطابقة الموردين', 'مطابقة موردين وعملاء'], ['مطابقة العملاء', 'مطابقة موردين وعملاء'], ['خزينة', 'خزينة وسيولة'], ['تكاليف', 'محاسبة تكاليف وانحرافات'], ['ZATCA', 'فاتورة إلكترونية ZATCA'], ['ضريبة', 'ضرائب وقيمة مضافة'], ['فروع', 'فروع ونقاط بيع'], ['إقفال', 'إقفال شهري/سنوي'], ['رواتب', 'رواتب وأجور'], ['ميزان مراجعة', 'ميزان مراجعة وقيود'], ['قوائم مالية', 'قوائم وتقارير مالية']];
   if (gate.status === 'accounting') {
     claimDefs.forEach(([k, label]) => {
-      const clause = factText.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت|أجيد|يجيد/.test(c));
+      const clause = factText.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت|أجيد/.test(c));
       if (clause && !claims.some(c => c.includes(label))) claims.push('مهارة معلنة: ' + label);
     });
     systems.forEach(s => { if (!claims.some(c => c.includes(s))) claims.push('نظام مذكور في السيرة: ' + s); });
@@ -13641,7 +19837,7 @@ function AppInner() {
   // load/sync/export. Returns true when data may be used by uid.
   const exportLocalBackupBeforeWipe = async () => {
     try {
-      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaPendingEmailCode', 'mohasabaPendingJoin'];
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaPendingEmailCode', 'mohasabaPendingJoin', 'mohasabaJobLinks', 'mohasabaJobReviewQueue', 'mohasabaExpVerify', 'mohasabaTeamResults', 'mohasabaTeamRoster', 'mohasabaReadiness', 'mohasabaCalibration', 'mohasabaOrDecision', 'mohasabaCompanyProfile', 'mohasabaSmartCompany', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaHandoverLock']; // v108: pre-wipe backup never exports candidate/team/company records or their emails
       const pairs = await AsyncStorage.multiGet(USER_DATA_KEYS.filter(k => !skip.includes(k)));
       const data = { app: 'Mohasabak', kind: 'local-backup-before-owner-wipe', exportedAt: new Date().toISOString(), localData: {} };
       pairs.forEach(([k, v]) => { try { data.localData[k] = scrubExportValue(JSON.parse(v)); } catch (e) { data.localData[k] = '[قيمة غير JSON لم تُصدَّر]'; } });
@@ -13666,7 +19862,7 @@ function AppInner() {
       // owner, and never destroy anything under an invite/handover.
       // Block entry; the person present may export a local backup and
       // explicitly confirm the wipe, or cancel and sign in as the owner.
-      const sensitiveKeys = ['mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaExpVerify', 'mohasabaReadiness', 'mohasabaCompanyProfile', 'mohasabaCalibration'];
+      const sensitiveKeys = ['mohasabaTeamRoster', 'mohasabaTeamResults', 'mohasabaExpVerify', 'mohasabaReadiness', 'mohasabaCompanyProfile', 'mohasabaCalibration', 'mohasabaJobLinks', 'mohasabaJobReviewQueue'];
       const pairs = await AsyncStorage.multiGet(sensitiveKeys.concat(['mohasabaPendingInvite', 'mohasabaHandoverLock', 'mohasabaActiveTest']));
       const hasSensitive = pairs.slice(0, sensitiveKeys.length).some(([k, v]) => { if (!v || v === '[]' || v === '{}' || v === 'null') return false; try { const d = JSON.parse(v); if (Array.isArray(d)) return d.length > 0; if (d && typeof d === 'object') return Object.keys(d).some(key => { const val = d[key]; return Array.isArray(val) ? val.length > 0 : !!(val && val !== false); }); return !!d; } catch (e) { return true; } }); // v98 QA: any real content in a sensitive key blocks silent wipe, not only name/onboarded/activities
       const underInvite = pairs.slice(sensitiveKeys.length).some(([, v]) => !!v) || !!handoverRef.current;
@@ -13687,7 +19883,7 @@ function AppInner() {
       setDone({}); setFavs({}); setMistakes([]); setExpHistory([]); setReadyHistory([]); setIntHistory([]);
       setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null); setTeamRoster([]); setTeamResults([]); setOrDecision(null); setOrSource('dummy');
       setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' });
-      setManagerUnlocked(false); clearHandover(); setCandidateCvMode(false); setExpTest(null); setReadyTest(null); try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
+      setManagerUnlocked(false); clearHandover(); setCandidateCvMode(false); setJobReviewQueue([]); setJobLinks([]); setExpTest(null); setReadyTest(null); try { const sd = seedSmartTasks(); setSmart({ seeded: true, mohasabak: { goal: 'نبني محاسبك يبقى مرجع المحاسب العربي الأول', budgets: {}, tasks: sd.mohasabak }, jisr: { goal: 'نوصل أول 100 عميل لجسر الشحن', budgets: {}, tasks: sd.jisr } }); } catch (e) {}
       await AsyncStorage.setItem(DATA_OWNER_KEY, uid);
       return true;
     } catch (e) { return false; }
@@ -14227,7 +20423,7 @@ function AppInner() {
       const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
       if (!user || stamp !== user.id) { setDataMsg('التصدير متوقف: بيانات الجهاز ليست مختومة لحسابك الحالي. أعد تسجيل الدخول أولاً.'); return; }
       const keys = USER_DATA_KEYS.concat(['user']);
-      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode', 'mohasabaExpVerify', 'mohasabaTeamResults', 'mohasabaTeamRoster', 'mohasabaOrDecision', 'mohasabaReadiness', 'mohasabaCalibration', 'mohasabaCompanyProfile', 'mohasabaSmartCompany']; // candidate/employee/team/calibration/company records are company records, never in a personal export
+      const skip = [SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaManagerPin', 'mohasabaPinAttempts', 'mohasabaActiveTest', 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode', 'mohasabaExpVerify', 'mohasabaTeamResults', 'mohasabaTeamRoster', 'mohasabaOrDecision', 'mohasabaReadiness', 'mohasabaCalibration', 'mohasabaCompanyProfile', 'mohasabaSmartCompany', 'mohasabaJobLinks', 'mohasabaJobReviewQueue']; // candidate/employee/team/calibration/company records are company records, never in a personal export
       const pairs = await AsyncStorage.multiGet(keys.filter(k => !skip.includes(k) && !EXPORT_SECRET_KEY.test(k)));
       const scrubSecrets = scrubExportValue;
       const data = { app: 'Mohasabak', exportedAt: new Date().toISOString(), account: user ? { name: user.name, email: user.email, phone: user.phone } : null, localData: {} };
@@ -14267,7 +20463,7 @@ function AppInner() {
           } else serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.';
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode'])); clearHandover(); setPendingInvite(null); setPendingJoin(null); setCandidateCvMode(false); } catch (e) {}
-        setTrialIdentity(null); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
+        setTrialIdentity(null); setJobReviewQueue([]); setJobLinks([]); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
         setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
@@ -14932,7 +21128,7 @@ function AppInner() {
       { text: 'احذف من القائمة', style: 'destructive', onPress: () => { saveTeamRoster(teamRoster.filter(e => e.id !== emp.id)); setTeamMsg('اتشال ' + emp.name + ' من القائمة.'); } },
     ]);
   };
-  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nتمت دعوتك لقياس كفاءة فردي (' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً على 6 محاور' : '30 سؤالاً على 5 محاور محاسبية') + '، 45 ثانية للسؤال) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده على جهاز المكتب اللي عليه قائمة الفريق، وهيفتح القياس باسمك مباشرة. الرابط الحالي لا يعمل من جهاز جديد ولا يرسل النتيجة لحساب آخر:\n' + buildInviteLink(emp) + '\nالدعوة تنتهي خلال ' + LOCAL_INVITE_DAYS + ' أيام وتُستهلك بعد قياس مقاس واحد.\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
+  const inviteMessage = (emp) => 'دعوة قياس كفاءة — محاسبك\nأهلاً ' + emp.name + '،\nتمت دعوتك لقياس كفاءة فردي (' + (englishRequiredEffective(companyProfile) ? '30 سؤال نواة على 5 محاور محاسبية + 6 إنجليزية منفصلة بطلب موثق' : '30 سؤال نواة على 5 محاور محاسبية') + '، 45 ثانية للسؤال) وخطة تطوير شخصية. الدورة الأولى للتطوير فقط، ونتيجتك وخطتك ليك إنت، ومفيش ترتيب علني بين الزملاء.\nافتح الرابط ده على جهاز المكتب اللي عليه قائمة الفريق، وهيفتح القياس باسمك مباشرة. الرابط الحالي لا يعمل من جهاز جديد ولا يرسل النتيجة لحساب آخر:\n' + buildInviteLink(emp) + '\nالدعوة تنتهي خلال ' + LOCAL_INVITE_DAYS + ' أيام وتُستهلك بعد قياس مقاس واحد.\nالقياس في المكتب فقط وبحضور المشرف، والاختبار مقفل: الخروج قبل الانتهاء بيسجل محاولة منتهية بالخروج.';
   const reissueInvite = (emp) => {
     if (!provenManager()) { setTeamMsg('إعادة إصدار الدعوة للمدير الفعلي فقط.'); return; }
     const fresh = { inviteCode: makeInviteCode(teamRoster), inviteExpiresAt: new Date(Date.now() + LOCAL_INVITE_DAYS * 86400000).toISOString(), inviteUsedAt: null, invitedAt: null, inviteOpenedAt: null, startedAt: null };
@@ -15091,7 +21287,7 @@ function AppInner() {
       const sc = readyScore(answers, { englishRequired: !!readyTest.englishRequired });
       const weakSeen = new Set(); const weak = answers.filter(x => !x.correct && !x.timedOut && !weakSeen.has(x.axis + '/' + x.skill) && weakSeen.add(x.axis + '/' + x.skill));
       const sortedAxes = READY_AXES.slice().sort((a, b) => (sc.axes[a.key].pct===null?101:sc.axes[a.key].pct) - (sc.axes[b.key].pct===null?101:sc.axes[b.key].pct));
-      const result = { track: 'employee', humanCharterAck: hgSanitizeCharter(readyTest.humanCharterAck, { purpose: 'team', who: 'employee' }), firstMeasurement: readyTest.firstMeasurement === true, measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (' + answers.length + ' سؤالاً تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
+      const result = { track: 'employee', humanCharterAck: hgSanitizeCharter(readyTest.humanCharterAck, { purpose: 'team', who: 'employee' }), firstMeasurement: readyTest.firstMeasurement === true, measured: sc.measured, appVersion: APP_VERSION, resolvedCount: sc.resolvedCount, minResolved: sc.minResolved, id: 'ready-' + Date.now() + '-' + Math.floor(Math.random() * 100000), employeeName: readyTest.employeeName || 'موظف بدون اسم', employeeId: readyTest.employeeId || null, inviteCode: readyTest.inviteCode || null, employeeCode: readyTest.employeeCode || '', employeeRole: readyTest.employeeRole || '', branch: readyTest.branch || '', completedAt: new Date().toISOString(), scoreVersion: READY_SCORE_VERSION, englishRequired: !!readyTest.englishRequired, englishRequirementNote: readyTest.englishRequired ? (readyTest.englishRequirementNote || '') : '', englishPct: sc.englishPct, timeouts: sc.timeouts, totalQuestions: readyTest.order.length, durationSec: readyTest.startedAt ? Math.round((Date.now() - readyTest.startedAt) / 1000) : null, date: new Date().toISOString().slice(0, 10), overall: sc.overall, axes: sc.axes, weak: isFinitePct(sc.overall) ? weak : [], sortedKeys: sortedAxes.map(a => a.key), confidence: isFinitePct(sc.overall) ?  'تشخيص أولي (30 سؤال نواة' + (readyTest.englishRequired ? ' + 6 إنجليزية منفصلة' : '') + ' تكيفياً بوقت 45 ثانية للسؤال، درجة تقدير قدرة v' + READY_SCORE_VERSION + (sc.timeouts ? '، وانتهى الوقت في ' + sc.timeouts + ' سؤالاً فاعتُبر غير محسوم ولم يدخل الدرجة' : '') + (!readyTest.englishRequired ? '، والإنجليزية خارج الدرجة لعدم وجود طلب شركة موثق' : '') + ') — مؤشر اتجاه، وليس مقياساً كاملاً للكفاءة' : 'غير مقاس — أدلة غير كافية (' + sc.resolvedCount + ' إجابة محسومة من حد أدنى ' + sc.minResolved + ')، فلا درجة ولا حكم ولا خطة من هذه الجلسة' };
       result.reviewPhase = hgPhaseInitial('employee', result.completedAt, result); result.incidentReports = readyTest.incidentReports || [];
       const hist = readyHistory.concat([result]).slice(-100);
       setReadyHistory(hist);
@@ -15128,10 +21324,16 @@ function AppInner() {
     // v85: before/after delta only vs the SAME employee (identity-resolved;
     // mixed identity or name alone never links two people).
     const prev = isMeasuredTeamResult(result) ? pickLatestByDate(employeeResults, h => isMeasuredTeamResult(h) && h !== result && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster), { time: teamResultTime(result), index: employeeResults.indexOf(result) }) : null; // v87: prev by date
-    const rep = buildEmployeeReport(result, READY_AXES, { prev });
+    const rep = buildEmployeeReport(result, READY_AXES, { prev, ...companyDepartmentsOption(companyProfile) });
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
     const summary = 'تقرير كفاءة موظف — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + rep.employeeName + '\nالتاريخ: ' + rep.date
+      + '\n\nنسبة حل أسئلة النواة: ' + rep.v2.core.line + ' — تشخيصي، المعايرة الحالية 10 حالات'
+      + '\nنوع الأسئلة: ' + rep.v2.questionParts.map(part => part.label + ' ' + (part.present ? (part.denominator ? part.correct + ' من ' + part.denominator + ' (' + part.pct + '٪)' : part.pct + '٪ منفصلة بلا مقام محفوظ') : 'لم تُسأل هنا')).join('؛ ')
+      + '\nأقوى في: ' + rep.v2.strongest + ' • أضعف في: ' + rep.v2.weakest
+      + '\nأقسام أكبر استفادة: ' + (rep.v2.departments.length ? rep.v2.departments.map(d => d.name + ' (' + d.timing + ')').join('؛ ') : rep.v2.departmentsLine)
+      + '\nلا يصلح حالياً: ' + (rep.v2.notFitNow.length ? rep.v2.notFitNow.map(x => x.name + ' — ' + x.reason).join('؛ ') : 'لا مانع مقاس بمراجعة دورية')
+      + '\nيصلح بتدريب محدد: ' + rep.v2.trainingFit.title + ' — ' + rep.v2.trainingFit.line
       + '\n\nالقرار أولاً: ' + rep.decisionFirst.title + '\n' + rep.decisionFirst.line + '\n' + hgPracticalLines(rep.humanPlan || hgEmployeePlan(result, READY_AXES), 'employee').join('\n')
       + '\n\n' + rep.mastery.label + (rep.mastery.delta !== null ? ' (السابق ' + pctText(rep.mastery.prevOverall) + ' ' + (rep.mastery.prevDate || '') + '، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة بنفس أساس القياس — فرق صغير قد يكون من اختلاف الأسئلة)' : rep.mastery.deltaNote ? ' (' + rep.mastery.deltaNote + ')' : '')
       + '\n' + rep.mastery.axes.map(a => a.name + ': ' + (a.pct === null ? 'غير مقاس' : pctText(a.pct)) + ' — ' + a.state.label).join('\n')
@@ -15143,8 +21345,9 @@ function AppInner() {
       + '\n\nخطة 30/60/90\n' + planLines('أول 30 يوماً', rep.plan.d30) + '\n' + planLines('حتى 60 يوماً', rep.plan.d60) + '\n' + planLines('حتى 90 يوماً', rep.plan.d90)
       + '\nبوابات الخطة:\n' + rep.plan.gates.map(g => '- ' + g).join('\n')
       + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '')
-      + '\n' + rep.honesty;
-    shareReportPdf(safeReportHtml(() => employeeReportHtml(result, rep), 'تقرير كفاءة موظف'), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
+      + '\n' + rep.honesty
+      + '\n\nالتوصية: ' + rep.v2.recommendation.title + ' — ' + rep.v2.recommendation.reason + ' ' + rep.v2.recommendation.condition + ' ' + rep.v2.recommendation.finalLine;
+    shareReportPdf(safeReportHtml(() => employeeReportHtml(result, rep, { prev, ...companyDepartmentsOption(companyProfile) }), 'تقرير كفاءة موظف'), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
   };
 
 
@@ -15765,10 +21968,10 @@ function AppInner() {
     const verifyLines = result.exited ? '- لا نقاط تحقق من محاولة غير مكتملة' : result.verify.length ? result.verify.map(v => '- سؤال يستحق السؤال عنه في المقابلة: ' + hgMaskNegativeText(result, v)).join('\n') : '- لم يظهر ما يستدعي سؤالاً إضافياً في هذه الجلسة — لا يعني غياب المخاطر';
     const summary = safeReportText(() => (' تقرير التحقق من خبرة الدور — محاسبك\nالمرشح: ' + (result.candidateName || 'مرشح بدون اسم') + '\n' + (result.exited ? 'المحاولة انتهت بالخروج — لا قرار منها.' : hgPracticalLines(hgCandidatePlan(result), 'candidate').join('\n')) + '\nالتاريخ: ' + result.date + '\nالدور المعلن: ' + result.roleName + ' • دولة: ' + ((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة: ' + result.profile.years + ' • شركة: ' + (result.profile.size || 'غير مذكور') + ' • فريق: ' + (result.profile.team || 'غير مذكور')
       + (hgFingerprintText(result.fingerprint) ? '\n مرجع معايير التقييم المقفل: ' + hgMaskNegativeText(result, hgFingerprintText(result.fingerprint)) + '\nلا تُقارن النتائج إلا بين مرشحين بنفس مرجع المعايير.' : '')
-      + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء' + (result.exitInfo ? ' عند سؤال ' + result.exitInfo.atQuestion + '/20 (' + result.exitInfo.reason + ')' : '') + ' • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
+      + (result.exited ? '\n النتيجة: محاولة منتهية بالخروج قبل الانتهاء' + (result.exitInfo ? ' قبل الإكمال (أجاب ' + result.exitInfo.answered + ' سؤالاً منفصل الأنواع) (' + result.exitInfo.reason + ')' : '') + ' • الإعادة: ' + (result.retestAllowed ? 'اعتمدها مسؤول التوظيف' : 'باعتماد مسؤول التوظيف فقط') : '')
       + '\n نتيجة الفرز التشخيصي (قبل المعايرة الميدانية): ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || '')
       + '\n① درجة النواة الإلزامية (درجة منفصلة لا تُجمع بوزن مركب): ' + (result.exited ? 'غير مقاس — خرج قبل الانتهاء' : pctText(result.experienceScore !== undefined ? result.experienceScore : result.overall) + (result.coreCorrect !== undefined ? ' (أصاب ' + result.coreCorrect + ' من ' + result.coreResolved + ' محسوم)' : '')) + ' — ' + hgMaskNegativeText(result, result.verdict || '')
-      + (result.aiTotal && !result.exited ? '\n③ أسئلة ادعاءات السيرة (تشخيصية منفصلة لا تدخل حكم الخبرة ولا المقارنة): أصاب ' + result.aiCorrect + ' من ' + result.aiTotal + ' محسوم' + (result.aiTimeouts ? ' وبقي ' + result.aiTimeouts + ' غير محسوم' : '') + ' — دعم أولي يحتاج تحققاً' : '')
+      + (claimsPlannedCounts(result) && !result.exited ? '\n③ أسئلة ادعاءات السيرة (تشخيصية منفصلة لا تدخل حكم الخبرة ولا المقارنة): أصاب ' + claimsCountsLabel(result) + ' — المقام مخطط شامل غير المحسوم كالنواة، ودعم أولي يحتاج تحققاً' : '')
       + (!result.exited && result.fitScore !== null && result.fitScore !== undefined ? '\n② درجة الملاءمة للشركة (قطاع ' + pctText(result.sectorPct) + '' + (result.criteriaPct !== null && result.criteriaPct !== undefined ? ' + معايير مدير ' + pctText(result.criteriaPct) + '' : '') + '): ' + pctText(result.fitScore) + '' : '')
       + (result.estimatedLabel && !result.exited ? '\n أداء شرائح الأسئلة: ' + result.estimatedLabel + ' — مقابل خبرة معلنة: ' + result.claimedLabel + ' (لا سنوات خبرة مقاسة ولا حد نجاح معاير)\n' + result.gapLabel : '')
       + (result.profile && result.profile.company ? '\n الشركة: ' + ((result.profile.company.name || 'بدون اسم') + ' • أنشطة: ' + companyIndustryLabel(result.profile.company) + ' • ' + result.profile.company.size + ' • أنظمة: ' + ((result.profile.company.systems || []).filter(x => x !== 'Excel').join(' + '))) : '')
@@ -16609,30 +22812,104 @@ function AppInner() {
   // مدير منفصل بمفردات الموظفين فقط (لا قبول/رفض توظيف هنا أبداً).
   // v93-fix: the employee sees their own developmental result, plan and
   // appeal path — no colleagues, no ranking, no manager decision tools.
+  // v107 simple employee report v2 (Ahmed-approved): core solve-rate with
+  // denominator, separated question types, strongest/weakest names only,
+  // actual departments only, not-fit/training, evidence on tap, and the
+  // recommendation last in big purple type. Self version: developmental,
+  // no colleague ranking, no coverage risk, no manager decision.
+  const EmpRecommendation = stableComp('EmpRecommendation', ({ rep, self }) => {
+    const rec = self ? rep.v2.employee.recommendation : rep.v2.recommendation;
+    return (
+      <View style={{ backgroundColor: '#4c1d95', borderRadius: 8, borderWidth: 1, borderColor: '#4c1d95', padding: 18, marginBottom: 14 }}>
+        <Text style={{ color: '#ddd6fe', fontSize: 13, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{'التوصية'}</Text>
+        <Text style={{ color: '#ffffff', fontSize: 30, fontWeight: '900', lineHeight: 42, textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{rec.title}</Text>
+        <Text style={{ color: '#ede9fe', fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{rec.reason + (rec.condition ? ' ' + rec.condition : '')}</Text>
+        {!self && <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', marginTop: 8 }}>{rep.v2.recommendation.finalLine}</Text>}
+      </View>
+    );
+  });
+  const EmpReportV2View = stableComp('EmpReportV2View', ({ rep, self }) => {
+    const v2 = rep.v2;
+    const row = (label, value, bold) => (
+      <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: dark ? '#312e81' : '#ececf4' }}>
+        <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{label}</Text>
+        <Text style={[styles.body, { marginTop: 0, fontWeight: bold ? '900' : '700', fontVariant: ['tabular-nums'] }]}>{value}</Text>
+      </View>
+    );
+    if (v2.insufficient) {
+      return (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{'أدلة غير كافية'}</Text>
+          <Text style={styles.body}>{v2.insufficientMsg}</Text>
+        </View>
+      );
+    }
+    return (
+      <View>
+        <View style={styles.card}>
+          <Text style={styles.meta}>{'نسبة حل أسئلة النواة، للمقارنة والمعايرة'}</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 }}>
+            <Text style={{ fontSize: 52, fontWeight: '900', color: '#4c1d95', fontVariant: ['tabular-nums'], lineHeight: 60 }}>{v2.core.present ? v2.core.pct + '٪' : 'غير مقاسة'}</Text>
+            <Text style={[styles.body, { fontWeight: '800', fontVariant: ['tabular-nums'] }]}>{v2.core.present ? v2.core.correct + ' من ' + v2.core.denominator + ' سؤال نواة' : 'لا نسبة من قياس غير مكتمل'}</Text>
+          </View>
+          <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#ede9fe', borderRadius: 8, overflow: 'hidden', marginTop: 6 }}><View style={{ height: 10, width: barWidth(v2.core.pct) + '%', backgroundColor: '#6d28d9', borderRadius: 8 }} /></View>
+          <Text style={styles.meta}>{'الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي، المعايرة الحالية 10 حالات.'}</Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{self ? 'نوع الأسئلة اللي اتسألتها' : 'نوع الأسئلة اللي اتسألها'}</Text>
+          {v2.questionParts.map((part) => row(part.label, part.present ? (part.denominator ? part.correct + ' من ' + part.denominator + '، ' + part.pct + '٪' : part.pct + '٪ — منفصلة') : 'لم تُسأل هنا', true))}
+          <Text style={styles.meta}>{v2.compositionLabel}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={[styles.card, { flex: 1 }]}>
+            <Text style={styles.meta}>{'أقوى في'}</Text>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#15803d', textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{v2.strongest}</Text>
+          </View>
+          <View style={[styles.card, { flex: 1 }]}>
+            <Text style={styles.meta}>{self ? 'محتاج تقوية في' : 'أضعف في'}</Text>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#b45309', textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{v2.weakest}</Text>
+          </View>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{self ? 'تقدر تقدم أكبر استفادة في' : 'أقسام يقدم فيها أكبر استفادة'}</Text>
+          {v2.departments.length ? v2.departments.map((d) => row(d.name, d.timing, true)) : <Text style={styles.body}>{v2.departmentsLine}</Text>}
+        </View>
+        {!self && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{'لا يصلح حالياً'}</Text>
+            {v2.notFitNow.length ? v2.notFitNow.map((x) => row(x.name, x.reason, true)) : <Text style={styles.body}>{'لم يظهر ما يمنع الإسناد بمراجعة دورية في هذا القياس — لا يعني غياب المخاطر.'}</Text>}
+          </View>
+        )}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{self ? 'خطوتك الجاية' : 'يصلح بتدريب محدد'}</Text>
+          {row(v2.trainingFit.title, v2.trainingFit.line, true)}
+        </View>
+      </View>
+    );
+  });
   const EmployeeSelfView = stableComp('EmployeeSelfView', ({ result }) => {
     if (!result) return null;
     if (!hgPhaseInfo(result).receipted) return <NeutralReceiptCard record={result} kind='employee' onIncident={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onReceipt={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} onAppeal={(d) => hgAppealAction('employee', result, resolveEmployeeResultId(result), d, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />;
-    const rep = buildEmployeeReport(result, READY_AXES, {});
+    const rep = buildEmployeeReport(result, READY_AXES, { ...companyDepartmentsOption(companyProfile) });
+    const evKey = 'emp-self-evidence-' + (result.id || result.employeeName);
     return (
       <View>
-        <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
-          <Text style={styles.meta}>{'نتيجتك التطويرية — لك أنت فقط، بلا ترتيب بين الزملاء'}</Text>
-          <Text style={[styles.cardTitle, { fontSize: 21 }]}>{rep.decisionFirst.title}</Text>
-          <Text style={styles.body}>{rep.decisionFirst.line}</Text>
-          <Text style={styles.meta}>{rep.honesty}</Text>
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{'نقاط قوتك المقاسة'}</Text>
-          {rep.strengths.length ? rep.strengths.map((f, i) => <Text key={i} style={styles.body}>{'• ' + f.axisName + ' — ' + f.state}</Text>) : <Text style={styles.body}>{'لا قوة مثبتة بعد في هذا القياس — لا تُخترع قوة بلا دليل.'}</Text>}
-          <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'ما يحتاج تطويراً وإشرافاً'}</Text>
-          {rep.weaknesses.concat(rep.verificationAreas).length ? rep.weaknesses.concat(rep.verificationAreas).map((f, i) => <Text key={i} style={styles.body}>{'• ' + f.axisName + ' — ' + f.state}</Text>) : <Text style={styles.body}>{'لا فجوة واضحة مقاسة.'}</Text>}
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{'خطتك — أول 30 يوماً'}</Text>
-          {rep.plan.d30.length ? rep.plan.d30.map((l, i) => <Text key={i} style={styles.body}>{'• ' + l}</Text>) : <Text style={styles.body}>{'لا خطة من قياس غير مكتمل — إعادة قياس باعتماد المدير.'}</Text>}
-          <Text style={styles.meta}>{'أول قياس تطويري: لا عقاب ولا أثر على الراتب ولا ترتيب علني من قياس واحد. قياس متابعة بعد 30 يوماً بنفس الأساس.'}</Text>
-        </View>
+        <Text style={styles.meta}>{'نسخة الموظف — نتيجتك التطويرية — لك أنت فقط، بلا ترتيب بين الزملاء'}</Text>
+        <Text style={[styles.cardTitle, { fontSize: 24, marginBottom: 10 }]}>{rep.v2.employee.title}</Text>
+        <EmpReportV2View rep={rep} self={true} />
+        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء دليلك ▲' : 'شوف دليلك ‹'}</Text>
+        </TouchableOpacity>
+        {!!detailsOpen[evKey] && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{'دليلك — محاورك بمقاماتها'}</Text>
+            {rep.mastery.axes.map(a => <Text key={a.key} style={styles.body}>{a.name + ' — ' + (a.pct === null ? 'غير مقاس' : pctText(a.pct)) + (a.total ? ' (صح ' + a.correct + '/' + a.total + ' محسوم)' : '')}</Text>)}
+            <Text style={styles.meta}>{rep.honesty}</Text>
+            <Text style={styles.meta}>{'أول قياس تطويري: لا عقاب ولا أثر على الراتب ولا ترتيب علني من قياس واحد. قياس متابعة بعد 30 يوماً بنفس الأساس.'}</Text>
+          </View>
+        )}
         <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-self-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-self-' + (result.id || result.employeeName) + '-appeal')} />
+        <EmpRecommendation rep={rep} self={true} />
       </View>
     );
   });
@@ -16641,7 +22918,8 @@ function AppInner() {
     // v85: before/after delta only vs the SAME employee (identity-resolved;
     // mixed identity or name alone never links two people).
     const prev = isMeasuredTeamResult(result) ? pickLatestByDate(employeeResults, h => isMeasuredTeamResult(h) && h !== result && h.id !== result.id && (h.scoreVersion || 1) === (result.scoreVersion || 1) && sameEmployeeResults(h, result, teamRoster), { time: teamResultTime(result), index: employeeResults.indexOf(result) }) : null; // v87: prev by date
-    const rep = buildEmployeeReport(result, READY_AXES, { prev });
+    const rep = buildEmployeeReport(result, READY_AXES, { prev, ...companyDepartmentsOption(companyProfile) });
+    const evKey = 'emp-evidence-v2-' + (result.id || result.employeeName);
     const Finding = stableComp('Finding', ({ f }) => (
       <View style={{ marginBottom: 6 }}>
         <TouchableOpacity onPress={() => toggleDetails(f.evidenceId)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
@@ -16658,12 +22936,9 @@ function AppInner() {
     ));
     return (
       <View>
-        <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
-          <Text style={styles.meta}>{'قسم الموظفين الحاليين — القرار أولاً'}</Text>
-          <Text style={[styles.cardTitle, { fontSize: 21 }]}>{rep.decisionFirst.title}</Text>
-          <Text style={styles.body}>{rep.decisionFirst.line}</Text>
-          <Text style={styles.meta}>{rep.honesty}</Text>
-        </View>
+        <Text style={styles.meta}>{'نسخة المدير — قسم الموظفين الحاليين'}</Text>
+        <Text style={[styles.meta, { marginBottom: 10 }]}>{(result.employeeRole || 'محاسب') + (rep.date ? ' • قياس ' + rep.date : '')}</Text>
+        <EmpReportV2View rep={rep} self={false} />
         {!!canPrintManagerReport && (<View>
           <TouchableOpacity onPress={() => toggleDetails('emp-tools-' + (result.id || result.employeeName))} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
             <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['emp-tools-' + (result.id || result.employeeName)] ? 'إخفاء خطة الإشراف والمراجعة ▲' : 'خطة الإشراف ومراجعة الإجراء ‹'}</Text>
@@ -16674,6 +22949,10 @@ function AppInner() {
           </View>)}
         </View>)}
         {!canPrintManagerReport && <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-' + (result.id || result.employeeName) + '-appeal')} />}
+        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء الدليل والتفاصيل ▲' : 'الدليل والتفاصيل ‹'}</Text>
+        </TouchableOpacity>
+        {!!detailsOpen[evKey] && (<View>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{rep.mastery.label}</Text>
           {rep.mastery.delta !== null && <Text style={styles.body}>{'المقارنة بالقياس السابق لنفس الموظف وبنفس أساس القياس (' + (rep.mastery.prevDate || '') + '): ' + pctText(rep.mastery.prevOverall) + ' ← ' + pctText(rep.mastery.overall) + ' (' + (rep.mastery.delta >= 0 ? '+' : '') + rep.mastery.delta + ' نقطة) — فرق صغير قد يكون من اختلاف الأسئلة، فلا يُقرأ تحسناً مؤكداً'}</Text>}
@@ -16712,6 +22991,7 @@ function AppInner() {
           {rep.plan.d90.map((l, i) => <Text key={i} style={styles.body}>{'• ' + l}</Text>)}
           {rep.plan.gates.map((g, i) => <Text key={i} style={styles.meta}>{'بوابة: ' + g}</Text>)}
         </View>
+        </View>)}
         {canPrintManagerReport && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'قرار المدير النهائي — للموظف الحالي'}</Text>
@@ -16735,6 +23015,7 @@ function AppInner() {
             </TouchableOpacity>
           </View>
         )}
+        <EmpRecommendation rep={rep} self={false} />
       </View>
     );
   });
@@ -17184,7 +23465,7 @@ function AppInner() {
                   <View key={id} style={[styles.card, h.archived === true && { opacity: 0.55 }]}>
                     <TouchableOpacity onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); setTab('candidateDetail'); }}>
                       <Text style={styles.cardTitle}>{candidateDecisionLabel(h) + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived === true ? ' (مؤرشف)' : '')}</Text>
-                      {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم')}</Text>}
+                      {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج قبل الإكمال — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم')}</Text>}
                       <Text style={styles.meta}>{h.date + ' • اتساق ' + pctText(h.overall) + '' + (h.estimatedLabel ? ' • مُقاس: ' + h.estimatedLabel + ' / معلنة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + pctText(h.companyFit.fit) + '' : '') + (hgFingerprintCode(h.fingerprint) ? ' • ' + hgFingerprintCode(h.fingerprint) : '') + (h.managerDecision ? ' • قرار مسؤول التوظيف: ' + hgMaskedManagerDecision(h, MANAGER_DECISION_LABEL(h.managerDecision)) : ' • قرار مسؤول التوظيف: لم يُحفظ')}</Text>
                       <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'افتح ملف المرشح ‹'}</Text>
                     </TouchableOpacity>
@@ -17692,7 +23973,7 @@ function AppInner() {
           {!!detailsOpen['cand-evidence-' + id] && (<View>
           <View style={[styles.card, { alignItems: 'center' }]}>
             <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? ' خروج' : pctText(h.overall) + ''}</Text>
-            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + h.exitInfo.atQuestion + '/20 — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد لاحق فقط')}</Text>}
+            {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج قبل الإكمال — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد لاحق فقط')}</Text>}
             <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{hgMaskedDecisionLabel(h, h.decisionLabel || h.verdict || '')}</Text>
             <Text style={styles.body}>{'② ملاءمة الشركة: ' + (h.fitScore !== null && h.fitScore !== undefined && !h.exited ? pctText(h.fitScore) + ' (دعم أولي يحتاج تحققاً)' : 'غير مقاس — ' + (h.exited ? 'خرج قبل الانتهاء' : (h.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة'))) + (h.docTask && !h.exited ? ' • مهمة المستندات: ' + (h.docTask.pct === null ? 'غير محسوم بالكامل (' + h.docTask.resolved + '/' + h.docTask.planned + ' محسوم)' : pctText(h.docTask.pct)) : '')}</Text>
@@ -18107,7 +24388,7 @@ function AppInner() {
           </View>)}
           {jobStage === 'examStart' && (<View style={styles.card}>
             <Text style={styles.cardTitle}>{'الخطوة الأخيرة — الاختبار'}</Text>
-            <HeroFact kicker={'الاختبار'} hero={'45 ثانية'} sub={'لكل سؤال • نواة ثابتة + جزء من تخصصك وادعاءات سيرتك'} />
+            <HeroFact kicker={'الاختبار'} hero={'45 ثانية'} sub={'لكل سؤال • نواة ثابتة + تخصص وادعاءات سيرة ومهمة مستندات — كل جزء منفصل بدرجته ومقامه'} />
             <FactRows rows={[['الإشعار بعد الإتمام', 'إشعار موحد خلال 3–5 أيام'], ['مراجعة الإجراء', 'اختيارية بعد الإشعار']]} />
             <Text style={styles.body}>{'الاختبار مقفل حتى الانتهاء، والخروج منه ينهي المحاولة. ابدأ لما تكون جاهزاً في مكان هادئ.'}</Text>
             {!!jobCvMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobCvMsg}</Text>}
@@ -18191,7 +24472,7 @@ function AppInner() {
               const clauseFor = (k) => (factCv.split(/[\n.،؛]/).find(c => c.includes(k)) || '').trim().slice(0, 220);
               const addClaim = (claim, key) => { if (!claims.includes(claim)) { claims.push(claim); const src = key ? clauseFor(key) : ''; if (src) claimSources[claim] = src; } };
               [['جرد','جرد ومخزون'],['مخزون','مخزون ومراقبة مستودعات'],['تسويات بنكية','تسويات بنكية'],['مطابقة الموردين','مطابقة موردين وعملاء'],['مطابقة العملاء','مطابقة موردين وعملاء'],['خزينة','خزينة وسيولة'],['تكاليف','محاسبة تكاليف وانحرافات'],['ZATCA','فاتورة إلكترونية ZATCA'],['ضريبة','ضرائب وقيمة مضافة'],['فروع','فروع ونقاط بيع'],['إقفال','إقفال شهري/سنوي'],['رواتب','رواتب وأجور'],['قيود يومية','قيود يومية وإقفال'],['قوائم مالية','قوائم مالية وإقفال'],['أصول ثابتة','أصول ثابتة وإهلاك']].forEach(([k,label]) => {
-                const clause = factCv.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت|أجيد|يجيد/.test(c));
+                const clause = factCv.split(/[\n.،؛]/).find(c => c.includes(k) && /مسؤول|إعداد|تنفيذ|متابعة|مراجعة|احتساب|إدارة|عملت|أعمل|خبرة في|قمت|أجيد/.test(c));
                 if (clause && !claims.some(c => c.includes(label))) { claims.push('مهارة معلنة: ' + label); claimSources['مهارة معلنة: ' + label] = clause.trim().slice(0, 220); }
               });
               systemsFound.forEach(x => { if (!claims.some(c => c.includes(x))) addClaim('نظام مذكور في السيرة: ' + x, x.replace(' متقدم', '')); });
@@ -18261,7 +24542,7 @@ function AppInner() {
             <View style={[styles.card, { borderWidth: 1, borderColor: '#16a34a', alignItems: 'center' }]}>
               <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم استلام سيرتك بنجاح'}</Text>
-              <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار بوقت (20 سؤالاً، و30 لرئيس الحسابات فأعلى)، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
+              <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار بوقت — نواة وتخصص منفصلان، وزائد ادعاءات سيرتك ومهمة مستندات منفصلة إن وُجدت، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a', alignSelf: 'stretch' }]} onPress={() => { setCandidateCvMode(true); if (requireCompany('expVerify')) startExp(true); }}><Text style={styles.btnTxt}>{'ابدأ الاختبار ‹'}</Text></TouchableOpacity>
             </View>
           )}
@@ -18273,7 +24554,7 @@ function AppInner() {
 {!readyTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'قبل ما تبدأ'}</Text>
           <PreTestExitButton />
-          <HeroFact kicker={'القياس'} hero={(englishRequiredEffective(companyProfile) ? '36' : '30') + ' سؤالاً — 45 ثانية'} sub={'لكل سؤال • بلا نتيجة فورية'} />
+          <HeroFact kicker={'القياس'} hero={'30 سؤال نواة'} sub={englishRequiredEffective(companyProfile) ? '45 ثانية لكل سؤال • زائد 6 إنجليزية منفصلة بطلب موثق • بلا نتيجة فورية' : '45 ثانية لكل سؤال • بلا نتيجة فورية'} />
           <FactRows rows={[['الإشعار بعد الإتمام', 'إشعار خاص لاحق'], ['مراجعة الإجراء', 'اختيارية بعد الإشعار'], ['المحاور', englishRequiredEffective(companyProfile) ? '6 محاور' : '5 محاور محاسبية']]} />
           </View>)}
           {!!pendingInvite && !readyTest && (
@@ -18292,14 +24573,14 @@ function AppInner() {
               {!!detailsOpen['ready-how'] && (
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بيشتغل؟'}</Text>
-                <Text style={styles.body}>{'قياس فردي لكل موظف على حدة (مش نتيجة جماعية للفريق): ' + (englishRequiredEffective(companyProfile) ? '36 سؤالاً تكيفياً على 6 محاور' : '30 سؤالاً تكيفياً على 5 محاور محاسبية — الإنجليزية خارج القياس والدرجة لعدم وجود طلب شركة موثق') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ السؤال غير محسوم ولا يدخل الدرجة، لا اتهام. تجاوب صح يصعب اللي بعده في نفس المحور وتغلط يسهل. النتيجة تشخيص أولي يوجه التدريب، وليست مقياساً كاملاً للكفاءة، والمقارنة قبل/بعد لنفس الموظف فقط.'}</Text>
+                <Text style={styles.body}>{'قياس فردي لكل موظف على حدة (مش نتيجة جماعية للفريق): ' + (englishRequiredEffective(companyProfile) ? '30 سؤال نواة تكيفياً على 5 محاور محاسبية + 6 إنجليزية منفصلة بطلب شركة موثق لا تدخل درجة النواة' : '30 سؤال نواة تكيفياً على 5 محاور محاسبية — الإنجليزية خارج القياس والدرجة لعدم وجود طلب شركة موثق') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ السؤال غير محسوم ولا يدخل الدرجة، لا اتهام. تجاوب صح يصعب اللي بعده في نفس المحور وتغلط يسهل. النتيجة تشخيص أولي يوجه التدريب، وليست مقياساً كاملاً للكفاءة، والمقارنة قبل/بعد لنفس الموظف فقط.'}</Text>
                 {READY_AXES.filter(a => englishRequiredEffective(companyProfile) || a.key !== 'english').map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name + ': ' + a.skills.map(x => x[0]).join(' • ')}</Text>)}
                 {!englishRequiredEffective(companyProfile) && <Text style={styles.meta}>{'إنجليزي مقابلات: غير مقاس هنا — يدخل فقط لو الشركة فعّلت طلباً موثقاً من ملف الشركة. اختبار الإنجليزية الشخصي التطوعي موجود لوحده.'}</Text>}
               </View>)}
               {isManager && readyHistory.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>{'خط الأساس ← قياس المتابعة'}</Text>
-                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h) + ' • ' + h.date + (h.exited ? ' — محاولة منتهية بالخروج عند سؤال ' + h.exitInfo.atQuestion + '/' + (h.exitInfo.total || 30) + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' • الجاهزية (بعد القرار): ' + pctText(h.overall) + '')}</Text>)}
+                  {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h) + ' • ' + h.date + (h.exited ? ' — محاولة منتهية بالخروج قبل الإكمال' + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' • الجاهزية (بعد القرار): ' + pctText(h.overall) + '')}</Text>)}
                   {readyHistory.map((h, hi) => h.exited && !h.retestAllowed ? (
                     <TouchableOpacity key={'retest-' + hi} style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((x, i) => i === hi ? { ...x, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : x); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة قياس ' + (h.employeeName || 'الموظف') + '. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة قياس ' + (h.employeeName || 'الموظف')}</Text></TouchableOpacity>
                   ) : null)}
@@ -18325,7 +24606,7 @@ function AppInner() {
           {readyTest && !readyTest.done && (
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (readyTest.idx + 1) + ' من ' + readyTest.order.length}</Text>
+                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (readyTest.idx + 1) + ' — ' + examCompositionLabel(readyTest.order)}</Text>
                 <View style={{ backgroundColor: readyTest.timeLeft <= 10 ? '#dc2626' : '#7c3aed', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{readyTest.timeLeft + ' ثانية'}</Text></View>
               </View>
               <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(readyTest.order.length ? readyTest.idx / readyTest.order.length * 100 : null) + '%', backgroundColor: '#7c3aed' }} /></View>
@@ -18344,11 +24625,8 @@ function AppInner() {
           {readyTest && readyTest.done && readyTest.result && serverRole === 'candidate' && (
             <NeutralReceiptCard record={readyTest.result} kind='candidate' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
           )}
-          {readyTest && readyTest.done && readyTest.result && serverRole !== 'candidate' && (candidateCvMode || readyTest.result.candidateMode === true) && (
-            <NeutralReceiptCard record={readyTest.result} kind='employee' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
-          )}
-          {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && !isManager && (
-            <NeutralReceiptCard record={readyTest.result} kind='employee' onIncident={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onReceipt={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} onAppeal={(d) => hgAppealAction('employee', readyTest.result, resolveEmployeeResultId(readyTest.result), d, 'ready-receipt-appeal')} />
+          {readyTest && readyTest.done && readyTest.result && serverRole !== 'candidate' && !isManager && (
+            <EmployeeSelfView result={readyTest.result} />
           )}
           {readyTest && readyTest.done && readyTest.result && !candidateCvMode && serverRole !== 'candidate' && readyTest.result.candidateMode !== true && isManager && (
             <View>
@@ -18383,7 +24661,7 @@ function AppInner() {
             <View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'إزاي بتشتغل؟'}</Text>
-                <Text style={styles.body}>{(englishRequiredEffective(companyProfile) ? '24 سؤالاً تكيفياً على 4 محاور' : '18 سؤالاً تكيفياً على 3 محاور — الإنجليزية غير مقاسة هنا لعدم وجود طلب شركة موثق، واختبارها الشخصي التطوعي لوحده') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ غير محسوم ولا يدخل الدرجة. بعد كل إجابة تشوف الصح والإرشاد النموذجي، وفي النهاية نسبة لكل محور وخطة 14 يوماً. النتيجة تشخيص أولي، لا ضمان قبول ولا حكم نهائي.'}</Text>
+                <Text style={styles.body}>{(englishRequiredEffective(companyProfile) ? '18 سؤالاً تكيفياً على 3 محاور + 6 إنجليزية منفصلة بطلب شركة موثق' : '18 سؤالاً تكيفياً على 3 محاور — الإنجليزية غير مقاسة هنا لعدم وجود طلب شركة موثق، واختبارها الشخصي التطوعي لوحده') + '، لكل سؤال 45 ثانية. انتهى الوقت من غير اختيار؟ غير محسوم ولا يدخل الدرجة. بعد كل إجابة تشوف الصح والإرشاد النموذجي، وفي النهاية نسبة لكل محور وخطة 14 يوماً. النتيجة تشخيص أولي، لا ضمان قبول ولا حكم نهائي.'}</Text>
                 {INT_AXES.filter(a => englishRequiredEffective(companyProfile) || a.key !== 'english').map(a => <Text key={a.key} style={styles.body}>{a.icon + ' ' + a.name}</Text>)}
                 <Text style={styles.meta}>{'نصيحة: جاوب كأنك قاعد قدام المدير، وبعد النتيجة تدرب على الإجابات بصوت عالٍ.'}</Text>
               </View>
@@ -18400,7 +24678,7 @@ function AppInner() {
           {intTest && !intTest.done && (
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (intTest.idx + 1) + ' من ' + intTest.order.length}</Text>
+                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (intTest.idx + 1) + ' — ' + examCompositionLabel(intTest.order)}</Text>
                 {!intTest.feedback && <View style={{ backgroundColor: intTest.timeLeft <= 10 ? '#dc2626' : '#db2777', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{intTest.timeLeft + ' ثانية'}</Text></View>}
               </View>
               <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(intTest.order.length ? intTest.idx / intTest.order.length * 100 : null) + '%', backgroundColor: '#db2777' }} /></View>
@@ -18500,7 +24778,7 @@ function AppInner() {
           )}
 {!expTest && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'قبل ما تبدأ'}</Text>
-          <HeroFact kicker={'القياس'} hero={expQuestionCount(expRole) + ' سؤالاً — 45 ثانية'} sub={'لكل سؤال • بلا نتيجة فورية وبلا وعد تعيين'} />
+          <HeroFact kicker={'القياس'} hero={'نواة + تخصص منفصلان — 45 ثانية'} sub={'لكل سؤال • زائد ادعاءات سيرة ومهمة مستندات منفصلة إن وُجدت • بلا نتيجة فورية وبلا وعد تعيين'} />
           <FactRows rows={[['الإشعار بعد الإتمام', '3 – 5 أيام عمل'], ['مراجعة الإجراء بعد الإشعار', 'خلال 7 أيام'], ['اسم المرشح', (candidateName || aiName || '').trim() || '—']]} />
           </View>)}
           {!expTest && (<View>
@@ -18618,7 +24896,7 @@ function AppInner() {
                 </View> ); })()}
               <HumanCharterCard who='candidate' personName={(candidateName || aiName || '').trim()} />
               {(() => { const ackOk = !!(hgCharterAck.candidate && hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())); return (
-              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { const __bt = (typeof document !== 'undefined' && document.body) ? document.body.innerText : ''; if (!activeTestRef.current && Date.now() - __t0 >= 2900 && !__bt.includes('إعادة التقييم محظورة') && !__bt.includes('اعتماد إعادة التقييم')) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — ' + expQuestionCount(expRole) + ' سؤالاً' + (expProfile.docTask ? ' + مهمة مستندات' : '')}</Text></TouchableOpacity> ); })()}
+              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { const __bt = (typeof document !== 'undefined' && document.body) ? document.body.innerText : ''; if (!activeTestRef.current && Date.now() - __t0 >= 2900 && !__bt.includes('إعادة التقييم محظورة') && !__bt.includes('اعتماد إعادة التقييم')) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — نواة + تخصص/معايير منفصلة' + ((Array.isArray(aiMcqs) && aiMcqs.length) ? ' + ادعاءات سيرة ' + aiMcqs.length + ' منفصلة' : '') + (expProfile.docTask ? ' + مهمة مستندات منفصلة' : '')}</Text></TouchableOpacity> ); })()}
               <PreTestExitButton />
             </View>
           )}
@@ -18632,7 +24910,7 @@ function AppInner() {
             return (
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (expTest.idx + 1) + ' من ' + expTest.qs.length}</Text>
+                <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (expTest.idx + 1) + ' — ' + examCompositionLabel(expTest.qs)}</Text>
                 <View style={{ backgroundColor: danger ? '#dc2626' : '#b45309', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{expTest.timeLeft + ' ثانية'}</Text></View>
               </View>
               <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(expTest.qs.length ? expTest.idx / expTest.qs.length * 100 : null) + '%', backgroundColor: '#b45309' }} /></View>
@@ -18734,7 +25012,7 @@ function AppInner() {
               {!!detailsOpen['exp-evidence-' + expTest.result.id] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
                 <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? ' خروج' : pctText(expTest.result.overall) + ''}</Text>
-                {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج عند سؤال ' + expTest.result.exitInfo.atQuestion + '/20 — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد لاحق فقط.'}</Text>}
+                {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج قبل الإكمال — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد لاحق فقط.'}</Text>}
                 <Text style={styles.cardTitle}>{'درجة اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{hgMaskedDecisionLabel(expTest.result, expTest.result.verdict || '')}</Text>
                 <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:hgAppealOpen(expTest.result)?'#b45309':expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + hgMaskedDecisionLabel(expTest.result, expTest.result.decisionLabel || expTest.result.verdict || '')}</Text>
@@ -18747,7 +25025,7 @@ function AppInner() {
               {expTest.result.aiTotal > 0 && (
                 <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
                   <Text style={styles.cardTitle}>{' ③ أسئلة ادعاءات السيرة (تشخيصية منفصلة)'}</Text>
-                  <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.aiPct >= 65 ? '#16a34a' : expTest.result.aiPct >= 45 ? '#d97706' : '#dc2626' }}>{pctText(expTest.result.aiPct) + ' (' + expTest.result.aiCorrect + '/' + expTest.result.aiTotal + ')'}</Text>
+                  <Text style={{ fontSize: 34, fontWeight: '900', color: ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 65 ? '#16a34a' : ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 45 ? '#d97706' : '#dc2626' }}>{pctText((claimsPlannedCounts(expTest.result) || {}).pct) + ' (' + claimsCountsLabel(expTest.result) + ')'}</Text>
                   <Text style={styles.body}>{'دعم أولي تشخيصي منفصل يحتاج تحققاً: لا يدخل حكم الخبرة ولا مقارنة المرشحين، لأن أسئلته تختلف من سيرة لأخرى.' + (expTest.result.aiTimeouts ? ' بقي ' + expTest.result.aiTimeouts + ' سؤالاً غير محسوم (انتهى الوقت) لا خطأ ولا ضعف.' : '')}</Text>
                   {Object.keys(expTest.result.aiByClaim || {}).map(k => <Text key={k} style={styles.body}>{'• ' + k + ': ' + pctText(expTest.result.aiByClaim[k].pct) + ' (' + expTest.result.aiByClaim[k].correct + '/' + expTest.result.aiByClaim[k].total + ')'}</Text>)}
                 </View>
