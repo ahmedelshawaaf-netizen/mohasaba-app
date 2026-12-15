@@ -182,7 +182,7 @@ check('active test flag set synchronously at ready/exp/interview start',
 
 /* --- Version stamps --- */
 check('APP_VERSION v85+ and invite/join links follow APP_VERSION',
-  /const APP_VERSION = 'v(8[5-9]|9\d)'/.test(src) && src.includes("'?v=' + APP_VERSION.slice(1) + '#join='") && src.includes("'?v=' + APP_VERSION.slice(1) + '#'"));
+  /const APP_VERSION = 'v(8[5-9]|9\d|10[0-9])'/.test(src) && src.includes("'?v=' + APP_VERSION.slice(1) + '#join='") && src.includes("'?v=' + APP_VERSION.slice(1) + '#'"));
 check('new ready/exp/team-summary results stamped appVersion',
   src.includes('measured: sc.measured, appVersion: APP_VERSION')
   && src.includes('appVersion: result.appVersion || APP_VERSION'));

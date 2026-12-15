@@ -221,7 +221,7 @@ check('isMeasured english axis counts only with documented snapshot',
 }
 
 /* --- Source guards --- */
-check('source APP_VERSION v99', /const APP_VERSION = 'v105'/.test(src));
+check('source APP_VERSION v99', /const APP_VERSION = 'v106'/.test(src));
 check('source KPI fallback requires attributed owner',
   src.includes('isMeasuredTeamResult(h) && teamResultOwnerIndex(h, employees) >= 0'));
 check('source no measuredHist array-order fallback',

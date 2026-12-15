@@ -174,7 +174,7 @@ check('sameEmployee: same owner links; name-only new does not',
 
 /* --- 4. Version + race guards in source --- */
 check('APP_VERSION v85+ (v86 after parallel publish), invite/join links follow APP_VERSION, displayed version uses APP_VERSION',
-  /const APP_VERSION = 'v(8[5-9]|9\d)'/.test(src)
+  /const APP_VERSION = 'v(8[5-9]|9\d|10[0-9])'/.test(src)
   && src.includes("'?v=' + APP_VERSION.slice(1) + '#join='")
   && src.includes("'?v=' + APP_VERSION.slice(1) + '#'")
   && src.includes("'محاسبك • الإصدار 1.0 (' + APP_VERSION + ')'")

@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
-t('version v104',s.includes("APP_VERSION = 'v105'"));
+t('version v104',s.includes("APP_VERSION = 'v106'"));
 t('inline pin card',s.includes('عيّن رقم المدير هنا')&&s.includes('حفظ رقم المدير')&&s.includes('اكتب الرقم تاني للتأكيد'));
 t('enter manager button after setup',s.includes("doneLabel: 'دخول وضع المدير'")&&s.includes('pinSetup.doneLabel'));
 t('handover setup inline then begin',s.includes("openPinSetup({ context: 'handover', doneLabel: 'ابدأ الاختبار', onDone: begin })"));

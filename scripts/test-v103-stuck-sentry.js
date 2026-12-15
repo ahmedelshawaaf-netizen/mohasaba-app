@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
-t('version v103',s.includes("APP_VERSION = 'v105'"));
+t('version v103',s.includes("APP_VERSION = 'v106'"));
 t('stuck kinds allowlist',s.includes("SENTRY_STUCK_KINDS = ['pretest_exited_screen','impossible_navigation','dead_button_no_result','screen_no_exit','test_start_not_shown','blocked_retest_loop']"));
 t('exited screen reports live',s.includes("reportStuckState('pretest_exited_screen', tab)"));
 t('dead button watchdog',s.includes("reportStuckState('dead_button_no_result', tab)"));

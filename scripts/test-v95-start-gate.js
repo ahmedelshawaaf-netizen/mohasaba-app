@@ -16,7 +16,7 @@ t('required markers', ['دولة الخبرة *','الوظيفة المتقدم 
 t('CV domain gate specific', s.includes('السيرة لم تُعتمد محاسبية بعد'));
 t('claims gate specific', s.includes('تحليل السيرة لم يكتمل بعد'));
 t('blocked exit specific', s.includes('إعادة التقييم تحتاج اعتماداً أولاً'));
-t('version v99', s.includes("APP_VERSION = 'v105'"));
+t('version v99', s.includes("APP_VERSION = 'v106'"));
 t('checklist above start button', s.indexOf('قبل البدء لسه ناقص') < s.indexOf("ابدأ القياس"));
 t('test entrant defined', s.includes('const testEntrant = !!'));
 t('bottom nav hidden for test entrant', s.includes('!testLocked && !testEntrant'));

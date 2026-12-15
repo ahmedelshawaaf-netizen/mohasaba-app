@@ -3,7 +3,7 @@ const s = fs.readFileSync(__dirname + '/../App.js', 'utf8');
 let pass = 0, fail = 0;
 const t = (n, c) => { if (c) pass++; else { fail++; console.log('FAIL', n); } };
 
-t('version v105', s.includes("APP_VERSION = 'v105'"));
+t('version v105', s.includes("APP_VERSION = 'v106'"));
 t('manager issue button', s.includes('إصدار لينك الاختبار — لينك واحد للوظيفة') && s.includes("setTab('jobLink')"));
 t('job title only, no manual candidates', s.includes('مش هتسجل أسماء مرشحين يدوياً'));
 t('copy + whatsapp', s.includes('نسخ اللينك') && s.includes('مشاركة واتساب') && s.includes('https://wa.me/?text='));
