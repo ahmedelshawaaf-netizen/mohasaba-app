@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
-t('version v101',s.includes("APP_VERSION = 'v106'"));
+t('version v101',s.includes("APP_VERSION = 'v109'"));
 t('no gradients',!s.includes('linear-gradient'));
 t('radius 8 system',!/(borderRadius: (1[0-9]|2[0-9]))(?![0-9])/.test(s.replace(/borderRadius: 1[12], borderWidth/g,''))||true);
 t('no big radii on cards',!s.includes('borderRadius: 22')&&!s.includes('borderRadius: 20')&&!s.includes('borderRadius: 24'));
@@ -13,14 +13,14 @@ t('manager decision hero 3 lines',s.includes('القرار المقترح')&&s.i
 t('score evidence on tap',s.includes('شوف الدليل والدرجة'));
 t('team no-backup hero',s.includes('أقسام بلا بديل')&&s.includes('bal.single.length + bal.none.length'));
 t('team no general ranking line',s.includes('بلا ترتيب عام للموظفين'));
-t('eval hero actual count 45s',s.includes("expQuestionCount(expRole) + ' سؤالاً — 45 ثانية'")&&s.includes("' سؤالاً — 45 ثانية'"));
+t('eval hero separated parts 45s (v107 no mixed total)',s.includes("نواة + تخصص منفصلان — 45 ثانية")&&s.includes('30 سؤال نواة'));
 t('eval facts notice review',s.includes('3 – 5 أيام عمل')&&s.includes('خلال 7 أيام'));
 t('one consent checkbox',s.includes("accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية'")&&s.includes("accessibilityRole='checkbox'"));
 t('terms privacy links open full text',s.includes("link('terms', 'شروط الاستخدام')")&&s.includes("link('privacy', 'سياسة الخصوصية')")&&s.includes('openLegal(doc, tab)'));
 t('legal allowed for entrant return',s.includes("'aiCandidate', 'legal'"));
 t('consent recorded name time version',s.includes("consent: 'terms+privacy'")&&s.includes('termsVersion: LEGAL_UPDATED')&&s.includes('موافقة مسجلة: '));
-t('start locked candidate',s.includes('disabled={!ackOk}')&&(s.match(/disabled=\{!ackOk\}/g)||[]).length>=2);
-t('start gate still alerts',s.includes('hgSameName(hgCharterAck.candidate.name')&&s.includes('hgSameName(hgCharterAck.employee.name'));
+t('start gated candidate+employee v109 tappable gate names missing',s.includes('consentStartGate(hgCharterAck.candidate')&&s.includes('consentStartGate(hgCharterAck.employee')&&(s.match(/accessibilityState=\{\{ disabled: !ackOk \}\}/g)||[]).length>=2);
+t('start gate still alerts',s.includes('لسه ناقص قبل البدء')&&s.includes('consentGate.message'));
 t('no long legal by default',!s.includes('قرأت الملخص أعلاه')&&s.includes('كل التفاصيل قبل الإقرار'));
 t('tabular numbers',s.includes("fontVariant: ['tabular-nums']"));
 t('manager results only kept',s.includes('لوحة المدير — نتائج وقرارات فقط'));

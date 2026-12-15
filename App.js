@@ -14,7 +14,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v108'; // v107 (Ahmed-approved employee report v2): simple employee-efficiency report — core solve-rate with denominator (diagnostic, calibration 10), question types separated (core/specialty/CV-claims/document-task/extra verification never in core-30), strongest/weakest names only, biggest-benefit departments from actual company departments only, not-fit-now with reason, fits-with-specific-training, evidence on tap only, big purple recommendation last + manager final decision; developmental employee version (no colleague ranking/coverage risk/manager decision); manager PDF same structure; mixed-total display fixed everywhere (30 core + separated extras, never one 39). NO-GO unchanged, internal dummy only. // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v109'; // v109 (Ahmed phone find): every consent checkbox checks instantly on first tap — pending consent with an empty name binds to the name at start, a different name needs fresh consent (never another person's consent), 44pt tap targets + whole consent label tappable except terms/privacy links, start gate names exactly what is missing; employee name big on manager/employee report + explicit employee-name line in PDF body/fallback. Local only, NO-GO unchanged. // v108/v107 (Ahmed-approved employee report v2): simple employee-efficiency report — core solve-rate with denominator (diagnostic, calibration 10), question types separated (core/specialty/CV-claims/document-task/extra verification never in core-30), strongest/weakest names only, biggest-benefit departments from actual company departments only, not-fit-now with reason, fits-with-specific-training, evidence on tap only, big purple recommendation last + manager final decision; developmental employee version (no colleague ranking/coverage risk/manager decision); manager PDF same structure; mixed-total display fixed everywhere (30 core + separated extras, never one 39). NO-GO unchanged, internal dummy only. // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 
 // ---- Sentry (v102: enabled, frontend errors only) ----
 // Ahmed: frontend errors only, release = app version, screen + device
@@ -6332,6 +6332,65 @@ const HG_EVIDENCE_RETENTION_MONTHS = 6; // PROPOSED only, not approved, pending 
 const HG_APPEAL_LOG_RETENTION_MONTHS = 12; // PROPOSED only, not approved, pending legal review
 const HG_RETENTION_PROPOSED_AR = 'الاحتفاظ مقترح غير معتمد بمراجعة قانونية: أدلة القياس/القرار 6 أشهر وسجل مراجعة إجراء القياس 12 شهراً من الإشعار/الحسم ثم حذف/تجهيل مقترح — مقترح غير معتمد بعد، ولا يُنفذ حذف تلقائي ولا ادعاء تنفيذ حذف قبل اعتماد قانوني وإجراء موثق، مع إيقاف عند نزاع/مراجعة قائمة.';
 const HG_CANDIDATE_NOTICE_VERSION = 'candidate-notice-v2-2026-12-14';
+// v109 (Ahmed phone find): a consent checkbox must check INSTANTLY on the
+// first tap, with no name/option below it required first. Tapping with no
+// name yet records a PENDING consent (name:'' + pending:true) that shows
+// checked immediately and binds to the typed name at start; tapping with a
+// name binds to that name. SAFEST RULE for a name change: a consent bound
+// to one name is NEVER accepted for a different name — the start gate
+// blocks and asks for fresh consent under the current name (uncheck, then
+// check again). One person's consent can never start another person's test.
+// CONSENT_V109_START
+// v109-fix2 (error-prover round 2): consent identity is STRICT — only
+// hamza/ة/ى/spaces (and Latin case) fold; word-order swaps and Franco
+// skeletons (hgSameName, kept for independence checks elsewhere) never
+// pass the consent gate, so a different person cannot inherit consent.
+// Start also requires a real person name (hgValidPersonName equivalent:
+// letters only, >=2 words, first two >=2 letters) — '12' or one word
+// never starts, and the missing message is never empty when blocked.
+const consentStrictNormName = (v) => (typeof v === 'string' ? v : '').trim().replace(/\s+/g, ' ').replace(/[إأآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').toLowerCase();
+const consentSameName = (a, b) => { const x = consentStrictNormName(a), y = consentStrictNormName(b); return !!x && x === y; };
+// v109-fix3: symbolic names never pass — a word made of one repeated
+// letter (aa / aaa / اا / مم) anywhere rejects, and a name whose every
+// word is a bare letter sequence (ab cd, abc def, اب تث, cba fed,
+// keyboard runs asdf qwer, pair-doubled aabb ccdd) rejects. Real short
+// names still pass (Li Wei, Al Bo, Ed Jo, طه حسن, علي نور): a sequence
+// word beside a real word, or a repeated real word, is not rejected.
+const consentWordSeq = (w) => { const alphabets = ['abcdefghijklmnopqrstuvwxyz', 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm']; return alphabets.some((a) => { const idx = w.split('').map((c) => a.indexOf(c)); if (idx.some((i) => i < 0)) return false; const asc = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1); const desc = w.length >= 3 && idx.every((v, i) => i === 0 || v === idx[i - 1] - 1); return asc || desc; }); };
+const consentWordPairDoubled = (w) => w.length >= 4 && w.length % 2 === 0 && w.split('').every((c, i) => i % 2 === 1 || c === w[i + 1]);
+const consentValidPersonName = (v) => { const lw = consentStrictNormName(v).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[.,;:!?؟،؛:()[\]{}<>"'«»\-–—_/\\|@#$%^&*+=~`…·•]/g, ' ').split(' ').filter(Boolean); if (!lw.length || lw.some((w) => /[^a-z\u0627-\u064A]/.test(w))) return false; if (!(lw.length >= 2 && lw[0].length >= 2 && lw[1].length >= 2 && lw.join('').length >= 4)) return false; if (lw.some((w) => w.length >= 2 && w.split('').every((c) => c === w[0]))) return false; if (lw.every((w) => consentWordSeq(w) || consentWordPairDoubled(w))) return false; return true; };
+// v109-fix3 RULE (leave = consent dies): a pending OR bound consent lives
+// ONLY on its own track's pre-test screens (candidate: aiCandidate /
+// expVerify / jobApply; employee: ready) plus the terms/privacy detour
+// (tab 'legal' opened FROM that track, returning to that same screen).
+// ANY other tab destination — home, measure hub, manager panel,
+// learning, account, the other track, company setup, login — clears
+// BOTH tracks' pending and bound consents, so leaving and coming back
+// with a manually typed different name can never inherit consent.
+// Same-track moves (aiCandidate <-> expVerify, job stages) keep it.
+const CONSENT_CANDIDATE_TABS = ['aiCandidate', 'expVerify', 'jobApply'];
+const consentAcksAfterTabChange = (acks, toTab, legalReturnTab) => { const keepCandidate = CONSENT_CANDIDATE_TABS.includes(toTab) || (toTab === 'legal' && CONSENT_CANDIDATE_TABS.includes(legalReturnTab)); const keepEmployee = toTab === 'ready' || (toTab === 'legal' && legalReturnTab === 'ready'); return { candidate: keepCandidate ? (acks && acks.candidate) || null : null, employee: keepEmployee ? (acks && acks.employee) || null : null }; };
+const consentAckChecked = (ack) => !!ack; // checked the moment it exists — never gated on a name
+const consentAckPending = (ack) => !!(ack && !(typeof ack.name === 'string' && ack.name.trim()));
+const consentAckBoundTo = (ack, personName) => !!(ack && !consentAckPending(ack) && consentValidPersonName(personName) && consentSameName(ack.name, personName));
+const consentAckToggle = (ack, personName, meta) => ack ? null : { name: consentValidPersonName(personName) ? personName.trim() : '', pending: !consentValidPersonName(personName), at: (meta && meta.at) || new Date().toISOString(), noticeVersion: HG_CANDIDATE_NOTICE_VERSION, reviewWindowDays: HG_REVIEW_WINDOW_DAYS, consent: 'terms+privacy', termsVersion: LEGAL_UPDATED };
+const consentAckBind = (ack, personName) => { if (!ack) return null; const n = typeof personName === 'string' ? personName.trim() : ''; if (!consentValidPersonName(n)) return ack; if (consentAckPending(ack)) return { ...ack, name: n, pending: false, boundAt: new Date().toISOString() }; return ack; };
+const consentStartGate = (ack, personName) => {
+  const name = typeof personName === 'string' ? personName.trim() : '';
+  const nameOk = consentValidPersonName(name);
+  const missing = [];
+  if (!nameOk) missing.push('الاسم');
+  if (!ack) missing.push('الموافقة على شروط الاستخدام وسياسة الخصوصية');
+  else if (nameOk && !consentAckPending(ack) && !consentSameName(ack.name, name)) missing.push('موافقة جديدة باسمك الحالي (الموافقة المسجلة باسم مختلف)');
+  const boundAck = missing.length ? null : consentAckBind(ack, name);
+  const ok = !missing.length && !!boundAck && nameOk && consentSameName(boundAck.name, name);
+  if (!ok && !missing.length) missing.push('الاسم', 'الموافقة على شروط الاستخدام وسياسة الخصوصية');
+  return { ok, missing, boundAck: ok ? boundAck : null, message: missing.length ? 'لسه ناقص قبل البدء: ' + missing.join(' + ') + '.' : '' };
+};
+// v109: employee report name — result first, then rep, never invented;
+// the placeholder 'موظف بدون اسم' in result never hides a real rep name.
+const employeeReportName = (result, rep) => { const n = [result && result.employeeName, rep && rep.employeeName].find((x) => typeof x === 'string' && x.trim() && consentStrictNormName(x).replace(/[.\s]+$/, '') !== 'موظف بدون اسم'); return n ? n.trim().slice(0, 80) : 'موظف بدون اسم'; };
+// CONSENT_V109_END
 const HG_LEGAL_REVIEW_NOTE = 'تنبيه داخلي: مراجعة قانونية سعودية/مصرية لازمة قبل أي تجربة حقيقية، ولا ادعاء حماية قانونية مطلقة. ممنوع قول «نجحت» أو أي حكم نتيجة للمرشح خارج التطبيق — الإشعار الموحد فقط. ' + HG_RETENTION_PROPOSED_AR;
 const HG_REVIEW_BUTTON_AR = 'طلب مراجعة إجراء القياس (اختياري)';
 const HG_CANDIDATE_PRE_TEST_NOTICE_AR = HG_INTERNAL_LABEL + '. قبل أن تبدأ: هذا الاختبار مرحلة تقييم واحدة ضمن مراحل اختيار الشركة، وليس وعداً بقبول ولا تعييناً، ولا نتيجة فورية بعده، ولا ينشئ حقاً في الوظيفة. إتمام الاختبار يعني استلام إجاباتك فقط. القرار بعد مراجعة الشركة وتحقق المستندات وقرار الشركة، وقد تختار الشركة شخصاً آخر أو تغلق الشاغر. المعايير مقفلة قبل الاختبار. سيصلك إشعار موحد الشكل والزر عبر القناة المسجلة خلال 3 أيام عمل وبحد أقصى 5 أيام عمل، بلا درجة وبلا سبب تفصيلي، ولا تختلف الخطوة التالية إلا بعد قرار الشركة وبإشعار لاحق. الانتظار تأخير بموعد جديد وليس إغلاقاً نهائياً ولا يبدأ نافذة مراجعة، وإشعار التأخير مرة واحدة حتى 5 أيام عمل إضافية ويصدر قبل حد الإشعار الأقصى وإلا لا يقنن الخرق رجعياً، وإعادة الإشعار مرة واحدة بحد أقصى، واسترداد نافذة منتهية موثقاً بحد أقصى 7 أيام تقويمية بعد نهايتها لا بعدها. بعد إشعار موثق واستلام موثق يمكنك اختيارياً — إيجابياً كان القرار أو سلبياً أو منسحباً أو غير مكتمل، ودون تجميد أي أثر إيجابي — طلب مراجعة إجراء القياس خلال 7 أيام تقويمية من الاستلام الموثق بزر اختياري داخل التطبيق بمسار ذاتي برمز الإيصال/إقرار الاستلام، ثم استكمال سبب مصنف وشرح قصير أو مساعدة موثقة خلال 72 ساعة من ضغط الزر. بعد حسم المراجعة سترى فئة الحسم وأثره وسبباً إجرائياً مختصراً محايداً، بلا درجة وبلا سبب توظيف وبلا اسم مراجع. ' + HG_RETENTION_PROPOSED_AR;
@@ -15557,6 +15616,7 @@ function employeeReportHtml(result, rep, opts) {
     ? 'أدلة غير كافية — المحاولة انتهت بالخروج قبل الانتهاء، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذه المحاولة.'
     : 'أدلة غير كافية — القياس غير مكتمل أو غير صالح، فلا نسبة ولا أقوى/أضعف ولا أجزاء ولا توصية من هذا القياس.';
   const capStr = (v, n) => typeof v === 'string' ? v.slice(0, n || 300) : '';
+  const empNamePdf = employeeReportName(result, rep); // v109 explicit employee name in title + body
   // v107-fix2: PDF proves its gates from the RECORD itself, never from
   // rep. v2 is rebuilt from result (departments declared by the company
   // profile when the caller passes them, else the names/axisKeys rep
@@ -18594,11 +18654,11 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
   const recBox = (title, reason, condition, finalLine) => '<div style="background:#4c1d95;color:#fff;border-radius:8px;padding:20px;margin-top:18px;break-inside:avoid;page-break-inside:avoid"><small>التوصية</small><div style="font-size:30px;font-weight:900;line-height:1.5">' + escReportHtml(title) + '</div><div>' + escReportHtml((reason || '') + ' ' + (condition || '')) + '</div><b>' + escReportHtml(finalLine || 'القرار النهائي للمدير.') + '</b></div>';
   if (invalidPdf || coreEvidenceInvalidPdf || rebuiltInsufficient) {
     return reportShellHtml({
-      kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + capStr(rep.employeeName || result.employeeName || 'موظف بدون اسم', 80),
-      who: capStr(rep.employeeName || result.employeeName || 'موظف بدون اسم', 80),
+      kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة الموظف: ' + empNamePdf,
+      who: empNamePdf,
       meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين)', metaSide: 'أدلة غير كافية — لا توصية', date: rep.date || result.date,
       decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: insufficientMsg, decisionColor: '#b45309',
-      bodyHtml: '<div class="box risk"><h2>أدلة غير كافية</h2><div>' + escReportHtml(insufficientMsg) + '</div></div>'
+      bodyHtml: '<div class="box info"><h2>الموظف: ' + escReportHtml(empNamePdf) + '</h2></div>' + '<div class="box risk"><h2>أدلة غير كافية</h2><div>' + escReportHtml(insufficientMsg) + '</div></div>'
         + recBox('لا توصية إسناد من هذا القياس', insufficientMsg, 'إعادة قياس كاملة باعتماد المدير أولاً.', 'القرار النهائي للمدير.'),
       noteExtra: 'سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على الموظف صاحب التقرير.',
       noteBeforeBody: true, hideFooter: true,
@@ -18782,7 +18842,7 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
               ? 'سجل متناقض غير مقاس — لا نطاق مثبت ولا خطة موصى بها حتى يتسق المصدر'
               : guaranteesPlanRaw.scopeAr }
     : guaranteesPlanRaw;
-  const body = v2Html + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(guaranteesPlan, 'employee').slice(1).map((line) => scrubPdfText(line)), '') + '</div>'
+  const body = '<div class="box info"><h2>الموظف: ' + escReportHtml(empNamePdf) + '</h2></div>' + v2Html + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(guaranteesPlan, 'employee').slice(1).map((line) => scrubPdfText(line)), '') + '</div>'
     + '<div class="scores">'
     + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined && pctOk(rep.mastery.prevOverall) ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + capStr(rep.mastery.prevDate, 20) + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + Math.max(-100, Math.min(100, Number(rep.mastery.delta) || 0)) + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (capStr(rep.mastery.deltaNote, 240) || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0f766e')
     + reportScoreCard('محاور مقاسة', axes.length ? Math.round(100 * axes.filter(a => pctOk(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => pctOk(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
@@ -18797,7 +18857,7 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
     + '<h2 class="sec">قرار المدير النهائي</h2><div class="box info">' + escReportHtml(scrubPdfText((rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + capStr(hgMaskNegativeText(result, rep.managerDecision.note), 300) : '') + '. ' + capStr(rep.managerDecision.line, 240))) + hgOverrideLines(result).map(l => '<br>' + escReportHtml(scrubPdfText(l))).join('') + hgAppealLines(result).map(l => '<br>' + escReportHtml(scrubPdfText(l))).join('') + '</div>'
     + recHtml;
   return reportShellHtml({
-    kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة موظف — ' + capStr(rep.employeeName, 80), who: capStr(rep.employeeName, 80),
+    kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة الموظف: ' + empNamePdf, who: empNamePdf,
     meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + scrubPdfText(capStr(result.employeeRole || 'الدور غير مذكور', 80)) + (result.branch ? ' • فرع ' + scrubPdfText(capStr(result.branch, 80)) : ''),
     metaSide: 'تقرير بسيط — التوصية في النهاية', date: rep.date,
     decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: 'نسبة حل النواة أولاً بمقامها، وكل نوع أسئلة منفصل — التوصية في النهاية.', // v93-fix2 (M2): no numeric score in report header/banner
@@ -19717,6 +19777,24 @@ function AppInner() {
   const [hgReturnId, setHgReturnId] = useState(null);
   const [hgReturnMsg, setHgReturnMsg] = useState('');
   const [hgCharterAck, setHgCharterAck] = useState({ candidate: null, employee: null }); // per-person ack {name, at, noticeVersion}; resets between candidates/employees
+  // v109-fix2 RULE: any person/CV/invite/account change clears BOTH the
+  // pending and the bound consent for that track — consent never
+  // transfers to another person (error-prover round 2).
+  const clearCandidateCharterAck = () => setHgCharterAck((p) => (p.candidate ? { ...p, candidate: null } : p));
+  const clearEmployeeCharterAck = () => setHgCharterAck((p) => (p.employee ? { ...p, employee: null } : p));
+  const clearAllCharterAcks = () => setHgCharterAck((p) => ((p.candidate || p.employee) ? { candidate: null, employee: null } : p));
+  // v109-fix3: leaving the pre-test screens by ANY navigation (bottom
+  // tabs, home return, search, manager panel) clears pending+bound
+  // consent; only same-track screens and the terms/privacy detour that
+  // returns to the same screen keep it (consentAcksAfterTabChange).
+  // legalReturn is read at the tab-change render, not a dep: opening
+  // legal sets both in one batch, and changing it alone clears nothing.
+  useEffect(() => { setHgCharterAck((p) => { const n = consentAcksAfterTabChange(p, tab, legalReturn); return (n.candidate === p.candidate && n.employee === p.employee) ? p : n; }); }, [tab]);
+  // v109-fix2: a pending consent binds the moment a valid name is typed
+  // manually, so replacing that name afterwards is a bound-name change
+  // (gate blocks, fresh consent) — never a silent transfer. Auto-assigned
+  // names clear the ack in the same batch, so they never bind a pending ack.
+  useEffect(() => { const cn = (candidateName || aiName || '').trim(); const en = readyEmployeeName.trim(); const cBind = !!(hgCharterAck.candidate && consentAckPending(hgCharterAck.candidate) && consentValidPersonName(cn)); const eBind = !!(hgCharterAck.employee && consentAckPending(hgCharterAck.employee) && consentValidPersonName(en)); if (cBind || eBind) setHgCharterAck((p) => ({ ...p, candidate: cBind && p.candidate && consentAckPending(p.candidate) ? consentAckBind(p.candidate, cn) : p.candidate, employee: eBind && p.employee && consentAckPending(p.employee) ? consentAckBind(p.employee, en) : p.employee })); }, [candidateName, aiName, readyEmployeeName, hgCharterAck]);
   // سجل معايرة المدير (v67): تقييم مستقل قبل الاختبار ثم درجة البرنامج بعده — للمدير فقط برقمه السري.
   const [calibRegister, setCalibRegister] = useState([]);
   const [calibForm, setCalibForm] = useState({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' });
@@ -19744,6 +19822,7 @@ function AppInner() {
   const toggleDetails = (k) => setDetailsOpen(prev => ({ ...prev, [k]: !prev[k] }));
   useEffect(() => { setDetailsOpen({}); setHgReturnId(null); setHgReturnCode(''); setHgReturnMsg(''); }, [tab, selectedCandidateId]); // entering a screen/result starts folded
   const lockHandover = (kind, extra) => {
+    clearAllCharterAcks(); // v109-fix2: handover = new person at the device; bound ack already captured by caller
     const lock = { kind, startedAt: Date.now(), ...(extra || {}) };
     handoverRef.current = lock; setHandoverLock(lock); candidateModeRef.current = true;
     setManagerUnlocked(false); setCandidateCvMode(true); setSearchOpen(false); setDetailsOpen({});
@@ -19757,6 +19836,7 @@ function AppInner() {
     AsyncStorage.setItem('mohasabaHandoverLock', JSON.stringify(lock));
   };
   const clearHandover = () => {
+    clearAllCharterAcks(); // v109-fix2: session/person change clears pending+bound consent
     handoverRef.current = null; setHandoverLock(null); candidateModeRef.current = false; setCandidateCvMode(false); setDetailsOpen({});
     AsyncStorage.removeItem('mohasabaHandoverLock');
   };
@@ -19934,7 +20014,7 @@ function AppInner() {
               setCompanyProfile(seed);
             }
           } catch (e) {}
-          await loadAccountState(); setGuestMode(false); setUser(devUser); setAppRole('manager'); if (!handoverRef.current) { setManagerUnlocked(true); setTab('home'); } setAuthReady(true);
+          await loadAccountState(); setGuestMode(false); clearAllCharterAcks(); setUser(devUser); setAppRole('manager'); if (!handoverRef.current) { setManagerUnlocked(true); setTab('home'); } setAuthReady(true);
           return;
         }
         const [sv, uv] = await Promise.all([AsyncStorage.getItem(SUPABASE_SESSION_KEY), AsyncStorage.getItem('user')]);
@@ -19972,10 +20052,10 @@ function AppInner() {
             const u = userFromSupabase(su, local);
             if (!(await ensureDataOwner(u.id, local))) { setAuthReady(true); setTab('login'); return; } await loadAccountState();
             await AsyncStorage.multiSet([[SUPABASE_SESSION_KEY, JSON.stringify(session)], ['user', JSON.stringify(u)]]);
-            setUser(u); setTab('home');
+            clearAllCharterAcks(); setUser(u); setTab('home');
           } else if (!authInvalid && local && local.id && session.refresh_token) {
             const stamp = await AsyncStorage.getItem(DATA_OWNER_KEY);
-            if (stamp === local.id) { await loadAccountState(); setUser(local); setTab('home'); }
+            if (stamp === local.id) { await loadAccountState(); clearAllCharterAcks(); setUser(local); setTab('home'); }
           } else if (authInvalid) { await AsyncStorage.multiRemove([SUPABASE_SESSION_KEY, 'user']); }
         }
       } catch (e) { /* keep saved session on transient startup failure */ }
@@ -20055,8 +20135,8 @@ function AppInner() {
       try { const jobFromUrl = (typeof window !== 'undefined' && window.location) ? jobLinkFromUrlParts(window.location.hash, window.location.search) : null;
         const sessionTainted = (() => { try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mohasabaJobLinkSession') === '1'; } catch (e) { return false; } })();
         if (jobFromUrl && !inviteHashBlocked()) { const resolved = jobResolveEntrant(jobFromUrl, links); markJobLinkSession();
-          setJobEntrant(resolved.entrant); setCandidateCvMode(true); setManagerUnlocked(false); setJobStage(resolved.stage); setTab('jobApply'); }
-        else if (sessionTainted && !jobFromUrl) { jobLinkSessionRef.current = true; setJobEntrant({ code: '', title: 'تقديم للوظيفة', roleKey: '', unverified: false }); setCandidateCvMode(true); setManagerUnlocked(false); setJobStage('exited'); setTab('jobApply'); } } catch (e) {} });
+          clearCandidateCharterAck(); setJobEntrant(resolved.entrant); setCandidateCvMode(true); setManagerUnlocked(false); setJobStage(resolved.stage); setTab('jobApply'); }
+        else if (sessionTainted && !jobFromUrl) { jobLinkSessionRef.current = true; clearCandidateCharterAck(); setJobEntrant({ code: '', title: 'تقديم للوظيفة', roleKey: '', unverified: false }); setCandidateCvMode(true); setManagerUnlocked(false); setJobStage('exited'); setTab('jobApply'); } } catch (e) {} });
     AsyncStorage.getItem('mohasabaMistakes').then(v => { if (v) { try { const d = JSON.parse(v); if (Array.isArray(d)) setMistakes(d.filter(m => m && m.id && m.q)); } catch (e) {} } });
     // Invite link: remember the employee identity on this device, prefill
     // registration + measurement, then strip it from the address bar.
@@ -20076,7 +20156,7 @@ function AppInner() {
         let invite = fromUrl;
         if (fromUrl) { stripInviteFromUrl(); try { await AsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(fromUrl)); } catch (e) {} }
         else { try { const sv = await AsyncStorage.getItem('mohasabaPendingInvite'); invite = sv ? JSON.parse(sv) : null; } catch (e) { invite = null; } }
-        if (invite && invite.inviteCode && invite.name) { hashInviteSeenRef.current = true; pendingInviteSourceRef.current = 'hash'; setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
+        if (invite && invite.inviteCode && invite.name) { hashInviteSeenRef.current = true; pendingInviteSourceRef.current = 'hash'; clearEmployeeCharterAck(); setPendingInvite(invite); setReadyEmployeeName(invite.name); setLoginName(prev => prev || invite.name); }
       }
       // v71 company join link (#join=TOKEN): remember until after login,
       // then accept_invite joins that company with that role server-side.
@@ -20115,6 +20195,7 @@ function AppInner() {
     if (handoverLock || candidateCvMode || (expTest && !expTest.done) || (readyTest && !readyTest.done) || (intTest && !intTest.done)) return; // v83: no ready transfer under lock/test/preview/interview
     if (inviteRoutedRef.current === pendingInvite.inviteCode) return;
     inviteRoutedRef.current = pendingInvite.inviteCode;
+    clearEmployeeCharterAck(); // v109-fix2: invite identity auto-assigned = person change
     setReadyEmployeeName(pendingInvite.name);
     if (!user.developer) { setManagerUnlocked(false); saveSettings({ role: 'accountant' }); }
     setTab('ready');
@@ -20142,7 +20223,7 @@ function AppInner() {
     const text = 'لينك اختبار وظيفة «' + link.title + '» في محاسبك: ' + url;
     Linking.openURL('https://wa.me/?text=' + encodeURIComponent(text)).catch(() => { Share.share({ message: text }).catch(() => {}); });
   };
-  const resetJobApplyState = () => { setJobEmail(''); setJobOtp(null); setJobOtpInput(''); setJobOtpMsg(''); setJobConsent(false); setJobExtracted(null); setJobCvMsg(''); setJobStoppedMsg(''); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); };
+  const resetJobApplyState = () => { clearCandidateCharterAck(); setJobEmail(''); setJobOtp(null); setJobOtpInput(''); setJobOtpMsg(''); setJobConsent(false); setJobExtracted(null); setJobCvMsg(''); setJobStoppedMsg(''); setAiCv(''); setAiClaims(null); setAiMcqs(null); setAiDetected(null); setAiFileMsg(''); };
   const enterJobLink = (entrant, linksNow) => {
     if (testLocked) return;
     setExpTest(null); setPreTestExited(false); resetJobApplyState();
@@ -20161,11 +20242,11 @@ function AppInner() {
     // bottom nav, account or panel. Return to the owner interface is
     // supervisor PIN only (jobSupervisorExit).
     if (testLocked) return;
-    setJobOtp(null); setJobOtpInput(''); setJobConsent(false); setManagerUnlocked(false); setSearchOpen(false); setPreTestExited(false);
+    setJobOtp(null); setJobOtpInput(''); setJobConsent(false); clearCandidateCharterAck(); setManagerUnlocked(false); setSearchOpen(false); setPreTestExited(false);
     setJobStage('exited'); setTab('jobApply');
   };
-  const jobReceiptExit = () => { setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setJobStage('exited'); setTab('jobApply'); };
-  const jobSafeExit = () => requireManagerPin(async () => { clearJobLinkSession(); clearHandover(); setJobEntrant(null); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} }, { neutral: true });
+  const jobReceiptExit = () => { setJobConsent(false); clearCandidateCharterAck(); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setJobStage('exited'); setTab('jobApply'); }; // v109-fix3: receipt exit kills jobConsent + candidate consent
+  const jobSafeExit = () => requireManagerPin(async () => { clearAllCharterAcks(); clearJobLinkSession(); clearHandover(); setJobEntrant(null); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} }, { neutral: true });
   const sendJobOtp = () => {
     const r = jobOtpSimulate(jobEmail, Date.now(), Math.random, jobOtp);
     if (!r.ok) { setJobOtpMsg(r.error); return; }
@@ -20183,6 +20264,7 @@ function AppInner() {
     setJobOtp(r.state); setJobOtpMsg(''); setJobStage('cv');
   };
   const submitJobCv = () => {
+    clearCandidateCharterAck(); // v109-fix2: a submitted CV is a (possibly new) person — no consent carries in
     if (!jobConsent) { setJobCvMsg('فعّل موافقة شروط الاستخدام وسياسة الخصوصية أولاً.'); return; }
     const cleanCv = normalizeExtractedText(aiCv || '');
     if (cleanCv.length < 80) { setJobCvMsg('السيرة قصيرة — ارفع ملف السيرة كاملة أو الصق نصها كاملاً (80 حرفاً على الأقل).'); return; }
@@ -20209,7 +20291,8 @@ function AppInner() {
   };
   const confirmJobCv = () => {
     const name = jobConfirm.name.trim();
-    if (name.length < 2) { setJobCvMsg('اكتب اسمك كما في السيرة عشان الموافقة والاختبار يتسجلوا باسمك.'); return; }
+    if (!jobConsent) { setJobCvMsg('فعّل موافقة شروط الاستخدام وسياسة الخصوصية أولاً من خطوة السيرة (زر «رجوع للسيرة» تحت)، وبعدها أكّد بياناتك.'); return; } // v109-fix2 rechecked at binding; v109-fix3 name/CV/email edits clear it, so guide back to its checkbox
+    if (!consentValidPersonName(name)) { setJobCvMsg('اكتب اسمك الحقيقي كلمتين فأكثر كما في السيرة عشان الموافقة والاختبار يتسجلوا باسمك.'); return; }
     if (!jobConfirm.years) { setJobCvMsg('أكّد سنوات خبرتك من القائمة — مش هنفترضها عنك.'); return; }
     if (!jobConfirm.country || !EXP_COUNTRIES.includes(jobConfirm.country)) { setJobCvMsg('أكّد بلد خبرتك من القائمة — مش هنفترضها عنك.'); return; }
     const roleKey = (jobEntrant && jobEntrant.roleKey) || (jobExtracted && jobExtracted.roleKey) || 'fin';
@@ -20220,15 +20303,15 @@ function AppInner() {
     setExpProfile(prev => ({ ...prev, years: jobConfirm.years, country: jobConfirm.country, erp: finalSystems[0] || '', size: '', team: '', criteriaSystems: [], criteriaTopics: [], docTask: true }));
     const localPlan = buildLocalClaimMcqs(finalClaims);
     setAiClaims(finalClaims); setAiClaimSources({}); setAiQuestions([]); setAiFlags([]); setAiMcqs(localPlan.mcqs); setAiSource('local-only-real-cv');
-    setHgCharterAck((p) => ({ ...p, candidate: { name, at: new Date().toISOString(), noticeVersion: HG_CANDIDATE_NOTICE_VERSION, reviewWindowDays: HG_REVIEW_WINDOW_DAYS, consent: 'terms+privacy', termsVersion: LEGAL_UPDATED } }));
+    if (!consentAckBoundTo(hgCharterAck.candidate, name)) clearCandidateCharterAck(); // v109-fix2: never invent consent here — fresh checkbox in examStart binds to the final confirmed name; a name change already cleared it
     setJobCvMsg(''); setJobStage('examStart');
   };
-  const startJobExam = () => { setCandidateCvMode(true); startExp(true); };
+  const startJobExam = () => { if (!jobConsent) { setJobCvMsg('فعّل موافقة شروط الاستخدام وسياسة الخصوصية أولاً.'); setJobStage('cv'); return; } const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); if (!gate.ok) { setJobCvMsg(gate.message + ' وافق على الشروط والخصوصية باسمك المؤكد في الخطوة الأخيرة أولاً.'); return; } setJobCvMsg(''); setCandidateCvMode(true); startExp(true); }; // v109-fix2: jobConsent + bound consent rechecked at start
   // Same-device preview return: neutral supervisor PIN exit from the
   // receipt (candidate never sees a manager word/panel; PIN is a screen
   // lock, not permission). On the candidate's own device there is no PIN
   // set, so this stays locked and the neutral receipt remains.
-  const jobSupervisorExit = () => requireManagerPin(() => { clearJobLinkSession(); setJobEntrant(null); setCandidateCvMode(false); setExpTest(null); setPreTestExited(false); setManagerUnlocked(true); setTab('jobLink'); }, { neutral: true });
+  const jobSupervisorExit = () => requireManagerPin(() => { clearCandidateCharterAck(); clearJobLinkSession(); setJobEntrant(null); setCandidateCvMode(false); setExpTest(null); setPreTestExited(false); setManagerUnlocked(true); setTab('jobLink'); }, { neutral: true });
   const saveJobSimpleDecision = (result, id, draft) => requireManagerPin(() => {
     const r = jobSimpleDecisionApply(result, draft.decision, draft.reason, { secondApprover: draft.secondApprover, conflictDeclared: draft.conflict === true, managerName: user && user.name });
     if (!r.ok) { setJobMsg(r.error); if (r.sensitive && !detailsOpen['job-guarantees-' + id]) toggleDetails('job-guarantees-' + id); Alert.alert('القرار لم يُحفظ', r.error); return; }
@@ -20240,13 +20323,13 @@ function AppInner() {
   const dataKey = (key) => key; // guest namespacing happens in the AsyncStorage wrapper
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.addEventListener) return undefined;
-    const onHash = async () => { try { const jobFromHash = jobLinkFromUrlParts(window.location.hash, window.location.search); if (jobFromHash && !activeTestRef.current) { let linksNow = []; try { const lv = await AsyncStorage.getItem('mohasabaJobLinks'); const ld = lv ? JSON.parse(lv) : []; if (Array.isArray(ld)) linksNow = ld.filter(l => l && l.code && l.title); } catch (e2) {} setJobLinks(linksNow); const resolved = jobResolveEntrant(jobFromHash, linksNow); markJobLinkSession(); setExpTest(null); setPreTestExited(false); resetJobApplyState(); setJobEntrant(resolved.entrant); setCandidateCvMode(true); setManagerUnlocked(false); setSearchOpen(false); setJobStage(resolved.stage); setTab('jobApply'); return; } } catch (e) {} const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); const blocked = inviteHashBlocked(); if (inv) { hashInviteSeenRef.current = true; stripInviteFromUrl(); if (!blocked) { setManagerUnlocked(false); pendingInviteSourceRef.current = 'hash'; try { await RawAsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } else if (pendingInviteSourceRef.current === 'hash') { pendingInviteSourceRef.current = ''; setPendingInvite(null); try { await RawAsyncStorage.removeItem('mohasabaPendingInvite'); } catch (e) {} } } if (jt) { stripJoinFromUrl(); if (!blocked) { setManagerUnlocked(false); const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } else { setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} } } }; // v83: blocked join clears state + storage
+    const onHash = async () => { try { const jobFromHash = jobLinkFromUrlParts(window.location.hash, window.location.search); if (jobFromHash && !activeTestRef.current) { let linksNow = []; try { const lv = await AsyncStorage.getItem('mohasabaJobLinks'); const ld = lv ? JSON.parse(lv) : []; if (Array.isArray(ld)) linksNow = ld.filter(l => l && l.code && l.title); } catch (e2) {} setJobLinks(linksNow); const resolved = jobResolveEntrant(jobFromHash, linksNow); markJobLinkSession(); setExpTest(null); setPreTestExited(false); resetJobApplyState(); setJobEntrant(resolved.entrant); setCandidateCvMode(true); setManagerUnlocked(false); setSearchOpen(false); setJobStage(resolved.stage); setTab('jobApply'); return; } } catch (e) {} const inv = inviteFromUrl(); const jt = joinTokenFromUrl(); const blocked = inviteHashBlocked(); if (inv) { hashInviteSeenRef.current = true; stripInviteFromUrl(); if (!blocked) { setManagerUnlocked(false); pendingInviteSourceRef.current = 'hash'; try { await RawAsyncStorage.setItem('mohasabaPendingInvite', JSON.stringify(inv)); } catch (e) {} clearEmployeeCharterAck(); setPendingInvite(inv); setReadyEmployeeName(inv.name || ''); } else if (pendingInviteSourceRef.current === 'hash') { pendingInviteSourceRef.current = ''; clearEmployeeCharterAck(); setPendingInvite(null); try { await RawAsyncStorage.removeItem('mohasabaPendingInvite'); } catch (e) {} } } if (jt) { stripJoinFromUrl(); if (!blocked) { setManagerUnlocked(false); const pj = { token: jt, openedAt: new Date().toISOString() }; try { await AsyncStorage.setItem('mohasabaPendingJoin', JSON.stringify(pj)); } catch (e) {} setPendingJoin(pj); } else { setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e) {} } } }; // v83: blocked join clears state + storage
     window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const saveSettings = (patch) => { const safePatch = { ...patch }; Object.keys(safePatch).forEach(k => { if (safePatch[k] === undefined) delete safePatch[k]; }); const next = { dark, lang, notif, extraSections, role: appRole, ...safePatch }; if ('dark' in safePatch) setDark(safePatch.dark); if ('lang' in safePatch) setLang(safePatch.lang); if ('notif' in safePatch) setNotif(safePatch.notif); if ('extraSections' in safePatch) setExtraSections(safePatch.extraSections); if ('role' in safePatch) setAppRole(safePatch.role); AsyncStorage.setItem(dataKey('mohasabaSettings'), JSON.stringify(next)); };
   const purgeLegacyGuestData = async () => { try { const all = await RawAsyncStorage.getAllKeys(); const gk = all.filter(k => String(k).startsWith('mohasabaGuest:')); if (gk.length) await RawAsyncStorage.multiRemove(gk); } catch (e) {} };
-  const enterGuest = async () => { await purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setTab('login'); Alert.alert('التسجيل مطلوب', 'وضع الضيف مقفول. أنشئ حسابك بالاسم والإيميل، وهنبعت لك كود تفعيل من 6 أرقام على إيميلك.'); };
-  const exitGuest = () => { purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode(''); setOtpMsg(''); setTab('welcome'); };
+  const enterGuest = async () => { clearAllCharterAcks(); await purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setTab('login'); Alert.alert('التسجيل مطلوب', 'وضع الضيف مقفول. أنشئ حسابك بالاسم والإيميل، وهنبعت لك كود تفعيل من 6 أرقام على إيميلك.'); };
+  const exitGuest = () => { clearAllCharterAcks(); purgeLegacyGuestData(); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode(''); setOtpMsg(''); setTab('welcome'); };
   const PENDING_EMAIL_CODE_KEY = 'mohasabaPendingEmailCode';
   const savePendingEmailCode = async (patch) => { try { const prevRaw = await RawAsyncStorage.getItem(PENDING_EMAIL_CODE_KEY); const prev = prevRaw ? JSON.parse(prevRaw) : {}; await RawAsyncStorage.setItem(PENDING_EMAIL_CODE_KEY, JSON.stringify({ ...prev, ...patch })); } catch (e) {} };
   const clearPendingEmailCode = async () => { try { await RawAsyncStorage.removeItem(PENDING_EMAIL_CODE_KEY); } catch (e) {} };
@@ -20307,7 +20390,7 @@ function AppInner() {
       // during load, remove only this login's stored session/user (when
       // still the stored one) and stay on the locked screen.
       if (inviteHashBlocked()) { try { const sv = await AsyncStorage.getItem('user'); const stored = sv ? JSON.parse(sv) : null; if (stored && stored.id === u.id) await AsyncStorage.multiRemove([SUPABASE_SESSION_KEY, 'user']); } catch (e2) {} setPendingJoin(null); try { await RawAsyncStorage.multiRemove(['mohasabaPendingJoin', 'mohasabaGuest:mohasabaPendingJoin']); } catch (e2) {} setOtpMsg('الجهاز اتقفل أثناء إكمال تسجيل الدخول، فما اتطبقش الدخول على الجهاز ده ولا اتغيرت الشاشة. بعد انتهاء القفل سجّل دخولك من جديد.'); return; }
-      setManagerUnlocked(false); setAppRole('accountant'); setUser(u); setOtpStep(false); setOtpCode(''); setOtpAttempts(0); setOtpMsg(''); setTab('home');
+      setManagerUnlocked(false); setAppRole('accountant'); clearAllCharterAcks(); setUser(u); setOtpStep(false); setOtpCode(''); setOtpAttempts(0); setOtpMsg(''); setTab('home');
     } catch (e) {
       // v98: only a server rejection of the code itself burns an
       // attempt. Network/abort/5xx/rate-limit/owner-block errors keep
@@ -20464,7 +20547,7 @@ function AppInner() {
         } catch (e) { serverNote = 'اتحذفت البيانات المحلية وتم تسجيل الخروج.'; }
         try { const allKeys = await RawAsyncStorage.getAllKeys(); const guestKeys = allKeys.filter(k => String(k).startsWith('mohasabaGuest:')); await RawAsyncStorage.multiRemove(USER_DATA_KEYS.concat(guestKeys, [SYNC_META_KEY, DATA_OWNER_KEY, 'user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaHandoverLock', 'mohasabaPendingEmailCode'])); clearHandover(); setPendingInvite(null); setPendingJoin(null); setCandidateCvMode(false); } catch (e) {}
         setTrialIdentity(null); setJobReviewQueue([]); setJobLinks([]); setTeamRoster([]); setTeamResults([]); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setTeamForm({ name: '', code: '', role: 'محاسب مالي', branch: '' }); setCalibForm({ code: '', years: '', role: 'محاسب مالي', country: 'السعودية', preLevel: 'متوسط', bandLow: '', bandHigh: '', preNote: '' }); setCompanyMsg(''); setInviteForm({ role: 'employee', label: '', days: 7 }); setLastJoinLink('');
-        setGuestMode(false); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
+        setGuestMode(false); clearAllCharterAcks(); setUser(null); setManagerUnlocked(false); setSearchOpen(false); setOtpStep(false); setOtpCode('');
         setDone({}); setFavs({}); setMistakes([]); setCoachPractice(null); setExpHistory([]); setReadyHistory([]); setIntHistory([]); setExpenses([]); setCalibRegister([]); setEngLast(null); setEngSaved(null);
         setTab('welcome');
         Alert.alert('تم الحذف', serverNote);
@@ -20850,12 +20933,14 @@ function AppInner() {
   // candidate entirely first: focus, consent, claims, identity and profile
   // facts (incl. size/team) never carry across candidates.
   const clearPreviousCandidateForNewCv = () => {
+    clearCandidateCharterAck(); // v109-fix2: new CV = new candidate — pending+bound consent cleared
     setAiFocus(''); setAiConsent(false); setAiClaims(null); setAiQuestions(null); setAiMcqs(null); setAiFlags(null); setAiSource('');
     setAiDomainOverride(false); setAiDetected(null); setAiName(''); setCandidateName(''); setExpRole('');
     setExpProfile(prev => ({ ...prev, years: '', country: '', erp: '', size: '', team: '', criteriaSystems: [], criteriaTopics: [], docTask: false }));
   };
   const applyDetectedCv = (text) => {
     const d = extractCandidateFromCv(text);
+    if (!consentAckBoundTo(hgCharterAck.candidate, d && d.name ? d.name : '')) clearCandidateCharterAck(); // v109-fix2: auto-assigned CV name is a person change unless consent already bound strictly to that exact name
     setAiDetected(d);
     // A new CV wipes the previous candidate's identity/profile first; only
     // facts extracted from THIS CV are written back.
@@ -20873,11 +20958,12 @@ function AppInner() {
     const file = fileList && fileList[0];
     if (inputEl) inputEl.value = '';
     if (!file) return;
+    setJobConsent(false); // v109-fix3: choosing any new file kills jobConsent at once, even if the file is then rejected
     const name = file.name || 'ملف السيرة';
     const ext = name.toLowerCase().split('.').pop();
     if (!['pdf', 'docx', 'txt'].includes(ext)) { setAiFileMsg(' الصيغة دي مش مدعومة. اختر PDF أو DOCX أو TXT.'); return; }
     if (file.size > 10 * 1024 * 1024) { setAiFileMsg(' الملف أكبر من 10 ميجا. اختر نسخة أصغر من السيرة.'); return; }
-    setAiFileBusy(true); clearPreviousCandidateForNewCv(); // new file = new candidate, even if reading then fails
+    setAiFileBusy(true); clearPreviousCandidateForNewCv(); setJobConsent(false); // v109-fix3: new file = new candidate, jobConsent dies too, even if reading then fails
     setAiFileMsg('بنقرأ «' + name + '» على جهازك…');
     try {
       let result;
@@ -21157,6 +21243,7 @@ function AppInner() {
   };
   const startInviteHere = (emp) => {
     if (!inviteUsableOrMsg(emp)) return;
+    clearEmployeeCharterAck(); // v109-fix2: new invitee = new person
     // v98: handing the device over locks the open manager session AND
     // the local role immediately — cancelling later must not reopen it.
     setManagerUnlocked(false); saveSettings({ role: 'accountant' }); setSearchOpen(false); setDetailsOpen({});
@@ -21175,6 +21262,7 @@ function AppInner() {
     // cleared, and hashInviteSeenRef deliberately NOT reset, so retyping
     // the same name afterwards is still name-alone (no roster identity,
     // no own-device evidence).
+    clearEmployeeCharterAck(); // v109-fix2: invite cancelled = person change
     const cancelledName = pendingInvite && pendingInvite.name;
     setManagerUnlocked(false); saveSettings({ role: 'accountant' }); // v98: cancel never reopens a manager session/role
     managerDeviceInviteRef.current = false; pendingInviteSourceRef.current = '';
@@ -21216,16 +21304,18 @@ function AppInner() {
     }
   };
   const startReady = () => {
-    if (!hgCharterAck.employee || !hgSameName(hgCharterAck.employee.name, readyEmployeeName.trim())) { Alert.alert('ميثاق الغرض أولاً', 'لا يبدأ قياس الموظف قبل إقرار هذا الموظف باسمه في أعلى الشاشة — الإقرار يصفّر بين الأشخاص ويُحفظ بوقته ونسخة نصه.'); return; }
+    const consentGate = consentStartGate(hgCharterAck.employee, readyEmployeeName.trim()); // v109: pending consent binds to the name here; a different name never passes
+    if (!consentGate.ok) { Alert.alert('لسه ناقص قبل البدء', consentGate.message + ' دوس على موافقة الشروط والخصوصية (تتعلم فوراً من أول لمسة) واكتب اسم الموظف، وبعدها ابدأ القياس.'); return; }
+    const boundEmployeeAck = consentGate.boundAck;
     if (serverRole === 'candidate') { Alert.alert('للموظفين الحاليين فقط', 'قياس كفاءة الموظفين غير متاح للمرشحين الجدد — مسارك هو اختبار التوظيف من رابط الشركة، ونتيجته عند مسؤول التوظيف.'); return; }
     const employeeName = readyEmployeeName.trim();
-    if (employeeName.length < 2) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الأول — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
+    if (!consentValidPersonName(employeeName)) { Alert.alert('اسم الموظف', 'اكتب اسم الموظف الحقيقي كلمتين فأكثر أولاً — القياس فردي لكل موظف، والنتيجة والتقرير بيتحفظوا باسمه.'); return; }
     if (pendingInvite && !inviteMatchesRoster(pendingInvite, teamRoster)) { const empRow = teamRoster.find(e => e && e.id === pendingInvite.employeeId); const st = empRow ? localInviteState(empRow) : 'missing'; Alert.alert(st === 'used' ? 'الدعوة مستهلكة' : st === 'expired' ? 'الدعوة منتهية' : 'دعوة غير موجودة في قائمة الفريق', st === 'used' ? 'الدعوة دي استُهلكت بعد قياس مقاس، فالقياس مش هيبدأ بيها. اطلب دعوة جديدة من مسؤول الشركة.' : st === 'expired' ? 'الدعوة دي انتهت صلاحيتها، فالقياس مش هيبدأ بيها. اطلب دعوة جديدة من مسؤول الشركة.' : 'الدعوة دي مش موجودة في قائمة فريق الشركة، فالقياس مش هيبدأ بيها. اطلب دعوة صحيحة من مسؤول الشركة من قائمة الفريق.'); return; } // v82: no start, no active-test write
     const identity = readyIdentity(employeeName);
     const blockedExit = latestByDate(readyHistory, h => h.exited && !h.retestAllowed && (sameEmployeeResults(h, { employeeId: identity.employeeId, inviteCode: identity.inviteCode, employeeName }, teamRoster) || (normalizePersonName(h.employeeName) === normalizePersonName(employeeName) && legacyNameAttributionSafe(h, teamRoster)))); // v85: exit blocks only its own employee (mixed identity blocks nobody); name-only legacy only if pre-v83 + unique roster name
     if (blockedExit) { Alert.alert('اعتماد إعادة التقييم', 'الموظف ده آخر محاولة له سُجلت محاولة منتهية بالخروج. اعتمد إعادة التقييم من شاشة قياس كفاءة الفريق أولاً.', [{ text: 'رجوع للرئيسية', onPress: exitPreTest }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
     const handoverKind = handoverKindFor('employee'); // v82: manager device locks even if PIN session closed
-    const humanCharterAck = { ack: true, purpose: 'team', who: 'employee', name: hgCharterAck.employee.name, at: hgCharterAck.employee.at, noticeVersion: hgCharterAck.employee.noticeVersion, reviewWindowDays: hgCharterAck.employee.reviewWindowDays, consent: hgCharterAck.employee.consent || 'terms+privacy', termsVersion: hgCharterAck.employee.termsVersion || LEGAL_UPDATED, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    const humanCharterAck = { ack: true, purpose: 'team', who: 'employee', name: boundEmployeeAck.name, at: boundEmployeeAck.at, boundAt: boundEmployeeAck.boundAt || null, noticeVersion: boundEmployeeAck.noticeVersion, reviewWindowDays: boundEmployeeAck.reviewWindowDays, consent: boundEmployeeAck.consent || 'terms+privacy', termsVersion: boundEmployeeAck.termsVersion || LEGAL_UPDATED, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
     const firstMeasurement = !readyHistory.some((h) => h && h.measured && normalizePersonName(h.employeeName) === normalizePersonName(employeeName));
     confirmTestLock(() => {
       setHgCharterAck((p) => ({ ...p, employee: null }));
@@ -21327,7 +21417,7 @@ function AppInner() {
     const rep = buildEmployeeReport(result, READY_AXES, { prev, ...companyDepartmentsOption(companyProfile) });
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
-    const summary = 'تقرير كفاءة موظف — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + rep.employeeName + '\nالتاريخ: ' + rep.date
+    const summary = 'تقرير كفاءة الموظف: ' + employeeReportName(result, rep) + ' — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + employeeReportName(result, rep) + '\nالتاريخ: ' + rep.date
       + '\n\nنسبة حل أسئلة النواة: ' + rep.v2.core.line + ' — تشخيصي، المعايرة الحالية 10 حالات'
       + '\nنوع الأسئلة: ' + rep.v2.questionParts.map(part => part.label + ' ' + (part.present ? (part.denominator ? part.correct + ' من ' + part.denominator + ' (' + part.pct + '٪)' : part.pct + '٪ منفصلة بلا مقام محفوظ') : 'لم تُسأل هنا')).join('؛ ')
       + '\nأقوى في: ' + rep.v2.strongest + ' • أضعف في: ' + rep.v2.weakest
@@ -21347,7 +21437,7 @@ function AppInner() {
       + '\n\nقرار المدير النهائي: ' + (rep.managerDecision.current ? hgMaskedManagerDecision(result, rep.managerDecision.current) : 'لم يُحفظ بعد') + (rep.managerDecision.note ? ' — ' + hgMaskNegativeText(result, rep.managerDecision.note) : '')
       + '\n' + rep.honesty
       + '\n\nالتوصية: ' + rep.v2.recommendation.title + ' — ' + rep.v2.recommendation.reason + ' ' + rep.v2.recommendation.condition + ' ' + rep.v2.recommendation.finalLine;
-    shareReportPdf(safeReportHtml(() => employeeReportHtml(result, rep, { prev, ...companyDepartmentsOption(companyProfile) }), 'تقرير كفاءة موظف'), 'تقرير كفاءة موظف — ' + rep.employeeName, summary);
+    shareReportPdf(safeReportHtml(() => employeeReportHtml(result, rep, { prev, ...companyDepartmentsOption(companyProfile) }), 'تقرير كفاءة الموظف: ' + employeeReportName(result, rep)), 'تقرير كفاءة الموظف: ' + employeeReportName(result, rep), summary);
   };
 
 
@@ -21490,7 +21580,8 @@ function AppInner() {
   const testLocked = expLocked || readyLocked;
   const requireCompany = (next) => { if (!user) { setTab('login'); return false; } if (!companyReady || !companyProfile.onboarded || !companyActivities(companyProfile).length) { Alert.alert('ملف الشركة ناقص قبل البدء', 'لسه ناقص إعداد ملف الشركة وأنشطتها الفعلية — هنفتح إعداد الشركة دلوقتي، وبعد استكماله ارجع لشاشة التقييم واضغط ابدأ. ده مش قرار توظيف.'); setTab('companySetup'); return false; } if (next) setTab(next); return true; };
   const startExp = (forceCandidate) => { const candMode = forceCandidate === true || candidateCvMode; if (!jobEntrant && !requireCompany()) return; // v105 job-link candidate has no company profile on their device; criteria come from the job link + confirmed CV
-    if (!hgCharterAck.candidate || !hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())) { Alert.alert('قبل الاختبار أولاً', 'لا يبدأ اختبار المرشح قبل قراءة نص مرحلة التقييم والإقرار به باسمه — الإقرار يصفّر بين المرشحين ويُحفظ بوقته ونسخة نصه مع الجلسة والسجل.'); return; }
+    const consentGate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); // v109: pending consent binds to the name here; a different name never passes
+    if (!consentGate.ok) { Alert.alert('لسه ناقص قبل البدء', consentGate.message + ' دوس على موافقة الشروط والخصوصية (تتعلم فوراً من أول لمسة) واكتب الاسم، وبعدها ابدأ الاختبار.'); return; }
     const missingStart = [!expProfile.country && 'دولة الخبرة', !expRole && 'الوظيفة المتقدم لها', !expProfile.years && 'سنوات الخبرة'].filter(Boolean);
     if (missingStart.length) { Alert.alert('لسه ناقص قبل البدء: ' + missingStart.join(' + '), 'اختار ' + missingStart.join(' و') + ' من نفس شاشة إعداد التقييم فوق زر البدء، وبعدها اضغط «ابدأ الاختبار». لا نفترض دوراً أو دولة أو سنوات، وده مش قرار توظيف.'); return; }
     if (aiCv.trim().length >= 80) { const g = classifyCvDomain(aiCv); const mc = g.status === 'needs_manager_review' && aiDomainOverride && isManager && !candMode; if (g.status !== 'accounting' && !mc) { if (isManager && !candMode) Alert.alert('بوابة السيرة', g.message); else Alert.alert('السيرة لم تُعتمد محاسبية بعد', 'راجع نص السيرة أو ارفع نسخة أوضح تظهر خبرتك المحاسبية، ثم قدّمها من جديد قبل بدء الاختبار. ده مش قرار توظيف.'); return; } }
@@ -21500,9 +21591,9 @@ function AppInner() {
     const normName = hgNormName; // v93-fix2: same identity normalization as guards
     const blockedExit = nm && expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed && normName(h.candidateName) === normName(nm));
     if (blockedExit) { reportStuckState('blocked_retest_loop', 'expVerify'); if ((isManager && !candMode) || (user && user.developer)) { if (user && user.developer) { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); } setBlockedRetestCard({ id: candidateIdOf(blockedExit, expHistory.indexOf(blockedExit)), name: blockedExit.candidateName || nm }); jumpTo(0); } else Alert.alert('إعادة التقييم تحتاج اعتماداً أولاً', 'فيه محاولة سابقة لنفس الاسم انتهت بالخروج قبل الإكمال. مسؤول التوظيف لازم يعتمد إعادة التقييم من ملف المرشح أولاً، وبعدها يبدأ الاختبار.', [{ text: 'رجوع', onPress: exitPreTest }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
-    confirmTestLock(() => startExpLocked(handoverKind), handoverKind);
+    confirmTestLock(() => startExpLocked(handoverKind, consentGate.boundAck), handoverKind);
   };
-  const startExpLocked = (handoverKind) => { if (handoverKind) lockHandover('candidate');
+  const startExpLocked = (handoverKind, boundAck) => { if (handoverKind) lockHandover('candidate'); const ackForRecord = boundAck || hgCharterAck.candidate; // v109 bound consent (pending already bound to the name)
     // Criteria lock: deep snapshot + fingerprint at start; nothing in the
     // setup can change this test afterwards, and the same fingerprint must
     // be reused for every candidate for the same job to stay comparable.
@@ -21516,7 +21607,7 @@ function AppInner() {
     const boundPlan = claimsBound ? bindClaimMcqs(aiClaims, Array.isArray(aiMcqs) ? aiMcqs : []) : { mcqs: [], unmeasured: [] };
     const aiBound = claimsBound && boundPlan.mcqs.length >= 2;
     const profileWithCompany = { ...expProfile, jobLink: jobEntrant ? { code: jobEntrant.code, title: jobEntrant.title, roleKey: jobEntrant.roleKey, email: (jobOtp && jobOtp.email) || jobEmail.trim().toLowerCase() } : undefined, candidateEmail: jobEntrant ? ((jobOtp && jobOtp.email) || jobEmail.trim().toLowerCase()) : undefined, cvExtracted: jobEntrant && jobExtracted ? { roleLabel: jobExtracted.roleLabel, yearsLabel: jobConfirm.years || jobExtracted.yearsLabel, country: jobConfirm.country || jobExtracted.country, systemsLabel: jobExtracted.systemsLabel } : undefined, dummyCv: claimsBound && normalizeExtractedText(aiCv || '') === normalizeExtractedText(DUMMY_CV), cvBound: claimsBound, claims: claimsBound ? aiClaims : [], claimSources: claimsBound ? aiClaimSources : {}, claimPlan: { unmeasured: boundPlan.unmeasured }, aiMode: aiBound, aiMcqs: aiBound ? boundPlan.mcqs : [], docTask: claimsBound ? true : !!expProfile.docTask, focus: claimsBound ? aiFocusLabel(aiFocus) : '', aiFlags: claimsBound && Array.isArray(aiFlags) ? aiFlags : [], aiQuestions: claimsBound && Array.isArray(aiQuestions) ? aiQuestions : [], aiSource: claimsBound ? aiSource : '', criteriaSystems: lockedSystems, criteriaTopics: lockedTopics, criteriaLocked: true, criteriaLockedAt: new Date().toISOString(), company: { ...companyProfile, systems: (companyProfile.systems || []).filter(x => x !== 'Excel') } };
-    profileWithCompany.humanCharterAck = { ack: true, purpose: 'hiring', who: 'candidate', name: hgCharterAck.candidate.name, at: hgCharterAck.candidate.at, noticeVersion: hgCharterAck.candidate.noticeVersion, reviewWindowDays: hgCharterAck.candidate.reviewWindowDays, consent: hgCharterAck.candidate.consent || 'terms+privacy', termsVersion: hgCharterAck.candidate.termsVersion || LEGAL_UPDATED, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
+    profileWithCompany.humanCharterAck = { ack: true, purpose: 'hiring', who: 'candidate', name: ackForRecord.name, at: ackForRecord.at, boundAt: ackForRecord.boundAt || null, noticeVersion: ackForRecord.noticeVersion, reviewWindowDays: ackForRecord.reviewWindowDays, consent: ackForRecord.consent || 'terms+privacy', termsVersion: ackForRecord.termsVersion || LEGAL_UPDATED, appealRouteShown: true, confidentialChannelShown: true, respectfulNotice: true, nextStepCommunicated: true };
     setHgCharterAck((p) => ({ ...p, candidate: null }));
     profileWithCompany.fingerprint = expTestFingerprint(expRole, profileWithCompany, expCriteria(profileWithCompany));
     profileWithCompany.sessionSeed = 'form-' + hgFingerprintCode(profileWithCompany.fingerprint); // deterministic parallel form, never unique per candidate
@@ -21708,7 +21799,7 @@ function AppInner() {
       const role = (res && res.role) || (ctx && ctx.membership && ctx.membership.role) || '';
       const coName = (res && res.company && res.company.name) || (ctx && ctx.company && ctx.company.name) || 'شركتك';
       setCompanyMsg('انضممت إلى «' + coName + '» بدور: ' + (COMPANY_ROLE_LABELS[role] || role) + '. دورك جاي من عضويتك على الخادم، وبيانات شركتك بس هي اللي ظاهرة ليك.');
-      if (role === 'employee') { setReadyEmployeeName(user ? user.name : ''); setTab('ready'); }
+      if (role === 'employee') { clearEmployeeCharterAck(); setReadyEmployeeName(user ? user.name : ''); setTab('ready'); }
       else if (role === 'reviewer') setTab('people');
       else setTab('companyAdmin');
       return true;
@@ -21871,11 +21962,11 @@ function AppInner() {
     if (testLocked) return;
     if (jobEntrant || jobLinkSessionRef.current) { exitJobApply(); return; } // v106 job-link session: neutral closed exit only, even for developer preview
     if (handoverLock) { supervisorExit(); return; }
-    if (user && user.developer) { clearPendingInvite(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setBlockedRetestCard(null); setTab('home'); return; } // v103 owner/developer never trapped in candidate path
-    if (candidateCvMode) { setPreTestExited(true); return; }
-    if (pendingInvite) { Alert.alert('إلغاء الدعوة والخروج؟', 'الرجوع هنا يلغي دعوة القياس الحالية نهائياً على هذا الجهاز، ولن تفتح أي نتيجة أو لوحة. لو عاوز تكمل القياس اختر البقاء.', [{ text: 'إلغاء الدعوة والخروج', style: 'destructive', onPress: () => { clearPendingInvite(); setPreTestExited(true); } }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
-    if (serverRole === 'candidate' || serverRole === 'employee') { setPreTestExited(true); return; }
-    setBlockedRetestCard(null); setTab('home'); // v100: manager/developer exit goes straight home, never loops in evaluation
+    if (user && user.developer) { clearPendingInvite(); clearAllCharterAcks(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setBlockedRetestCard(null); setTab('home'); return; } // v103 owner/developer never trapped in candidate path
+    if (candidateCvMode) { clearAllCharterAcks(); setPreTestExited(true); return; } // v109-fix3: pre-test exit kills pending+bound consent
+    if (pendingInvite) { Alert.alert('إلغاء الدعوة والخروج؟', 'الرجوع هنا يلغي دعوة القياس الحالية نهائياً على هذا الجهاز، ولن تفتح أي نتيجة أو لوحة. لو عاوز تكمل القياس اختر البقاء.', [{ text: 'إلغاء الدعوة والخروج', style: 'destructive', onPress: () => { clearPendingInvite(); clearAllCharterAcks(); setPreTestExited(true); } }, { text: 'البقاء هنا', style: 'cancel' }]); return; }
+    if (serverRole === 'candidate' || serverRole === 'employee') { clearAllCharterAcks(); setPreTestExited(true); return; } // v109-fix3
+    clearAllCharterAcks(); setBlockedRetestCard(null); setTab('home'); // v100 manager home exit; v109-fix3: pending+bound consent never survives it
   };
   const PreTestExitButton = () => testLocked ? null : (
     <TouchableOpacity style={[styles.btnGhost, { marginTop: 10, marginBottom: 6, borderWidth: 1, borderColor: '#0f766e' }]} onPress={exitPreTest} accessibilityRole='button' accessibilityLabel='رجوع أو خروج آمن قبل بدء الاختبار'>
@@ -21887,6 +21978,7 @@ function AppInner() {
     Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة اختبار ' + (h.candidateName || 'المرشح') + '. محاولة الخروج فضلت مسجلة للمراجعة، والإعادة اختبار جديد كامل.');
   });
   const startCandidateRetest = (h) => {
+    clearCandidateCharterAck(); // v109-fix2: retest auto-assigns the name — fresh consent required
     const prof = h.profile || {};
     setCandidateName(h.candidateName || ''); setAiName(''); setExpRole(h.role || ''); // retest never invents fin/Saudi/3-years/Odoo defaults
     // Retest: size/team are candidate/company facts, never defaulted.
@@ -22319,9 +22411,17 @@ function AppInner() {
   // Start stays locked until checked; ack recorded with name/time/version.
   const HumanCharterCard = stableComp('HumanCharterCard', ({ who, personName }) => {
     const ack = hgCharterAck[who];
-    const ackForThisPerson = !!(ack && personName && hgSameName(ack.name, personName));
+    // v109: checked instantly on first tap — a pending consent (no name
+    // yet) shows checked now and binds to the name at start; a consent
+    // bound to a different name shows checked but blocks start until a
+    // fresh consent under the current name.
+    const checked = consentAckChecked(ack);
+    const bound = consentAckBoundTo(ack, personName);
+    const pending = consentAckPending(ack);
+    const otherName = !!(ack && !pending && consentValidPersonName(personName) && !consentSameName(ack.name, personName)); // v109-fix2 strict
+    const toggleConsent = () => setHgCharterAck((p) => ({ ...p, [who]: consentAckToggle(p[who], personName) }));
     const link = (doc, label) => (
-      <Text onPress={() => openLegal(doc, tab)} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{label}</Text>
+      <Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal(doc, tab); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{label}</Text>
     );
     return (
     <View style={styles.card}>
@@ -22331,16 +22431,18 @@ function AppInner() {
       <Text style={styles.body}>{who === 'employee'
         ? 'نتيجتك خاصة بك وتظهر بعد إشعار خاص، لا فوراً.'
         : 'إشعار موحد خلال 3–5 أيام عمل بلا درجة، ومراجعة اختيارية خلال 7 أيام بعد الإشعار.'}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
-        <TouchableOpacity onPress={() => setHgCharterAck({ ...hgCharterAck, [who]: ackForThisPerson ? null : { name: (personName || '').trim(), at: new Date().toISOString(), noticeVersion: HG_CANDIDATE_NOTICE_VERSION, reviewWindowDays: HG_REVIEW_WINDOW_DAYS, consent: 'terms+privacy', termsVersion: LEGAL_UPDATED } })} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked: ackForThisPerson }} style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: ackForThisPerson ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{ackForThisPerson ? '✓' : ''}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 }}>
+        <TouchableOpacity onPress={toggleConsent} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: checked ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 20 }}>{checked ? '✓' : ''}</Text>
         </TouchableOpacity>
-        <Text style={{ flex: 1, fontSize: 15, lineHeight: 24, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
+        <Text onPress={toggleConsent} accessibilityRole='checkbox' accessibilityState={{ checked }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 44, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
           {'أوافق على '}{link('terms', 'شروط الاستخدام')}{' و'}{link('privacy', 'سياسة الخصوصية')}
         </Text>
       </View>
-      {!personName && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#b45309', fontWeight: '900' }]}>{'اكتب الاسم الأول عشان الموافقة تتسجل باسمك.'}</Text>}
-      {!!ackForThisPerson && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0 }]}>{'موافقة مسجلة: ' + ack.name + ' • ' + hgAppealLocalTime(ack.at)}</Text>}
+      {!!checked && pending && !(personName && personName.trim()) && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#15803d', fontWeight: '900' }]}>{'✓ الموافقة معلّمة — اكتب الاسم وهتتربط بيه تلقائياً قبل البدء.'}</Text>}
+      {!!checked && pending && !!(personName && personName.trim()) && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#15803d', fontWeight: '900' }]}>{'✓ الموافقة معلّمة وهتتربط باسم: ' + personName.trim() + ' عند البدء.'}</Text>}
+      {!!bound && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0 }]}>{'موافقة مسجلة: ' + ack.name + ' • ' + hgAppealLocalTime(ack.at)}</Text>}
+      {!!otherName && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#b45309', fontWeight: '900' }]}>{'الموافقة المسجلة باسم مختلف: ' + ack.name + ' — دوس على الموافقة لإلغائها ثم وافق من جديد باسمك الحالي قبل البدء.'}</Text>}
       <TouchableOpacity onPress={() => toggleDetails('charter-' + who)} accessibilityRole='button' style={{ marginTop: 10, minHeight: 44, justifyContent: 'center' }}>
         <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['charter-' + who] ? 'إخفاء التفاصيل ▲' : 'كل التفاصيل قبل الإقرار ‹'}</Text>
       </TouchableOpacity>
@@ -22504,7 +22606,7 @@ function AppInner() {
         {!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0f766e' }]} onPress={jobReceiptExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
         {!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12 }]} onPress={jobSupervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
         {!!jobEntrant && <TouchableOpacity style={styles.btnGhost} onPress={jobSafeExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>}
-        {!!(!jobEntrant && !handoverLock) && <TouchableOpacity style={styles.btnGhost} onPress={() => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>}
+        {!!(!jobEntrant && !handoverLock) && <TouchableOpacity style={styles.btnGhost} onPress={() => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearAllCharterAcks(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>}
         {!!(!jobEntrant && !handoverLock && candidateCvMode) && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0f766e' }]} onPress={() => setPreTestExited(true)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
       </View>
     );
@@ -22895,7 +22997,8 @@ function AppInner() {
     return (
       <View>
         <Text style={styles.meta}>{'نسخة الموظف — نتيجتك التطويرية — لك أنت فقط، بلا ترتيب بين الزملاء'}</Text>
-        <Text style={[styles.cardTitle, { fontSize: 24, marginBottom: 10 }]}>{rep.v2.employee.title}</Text>
+        <Text style={[styles.cardTitle, { fontSize: 26, marginBottom: 6 }]}>{'تقرير كفاءة الموظف: ' + employeeReportName(result, rep)}</Text>
+        <Text style={[styles.cardTitle, { fontSize: 20, marginBottom: 10 }]}>{rep.v2.employee.title}</Text>
         <EmpReportV2View rep={rep} self={true} />
         <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء دليلك ▲' : 'شوف دليلك ‹'}</Text>
@@ -22937,6 +23040,7 @@ function AppInner() {
     return (
       <View>
         <Text style={styles.meta}>{'نسخة المدير — قسم الموظفين الحاليين'}</Text>
+        <Text style={[styles.cardTitle, { fontSize: 26, marginBottom: 4 }]}>{'تقرير كفاءة الموظف: ' + employeeReportName(result, rep)}</Text>
         <Text style={[styles.meta, { marginBottom: 10 }]}>{(result.employeeRole || 'محاسب') + (rep.date ? ' • قياس ' + rep.date : '')}</Text>
         <EmpReportV2View rep={rep} self={false} />
         {!!canPrintManagerReport && (<View>
@@ -23203,7 +23307,7 @@ function AppInner() {
               <View key={g.group}>
                 <Text style={{ fontSize: 13, fontWeight: '900', color: '#7c3aed', paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{g.group}</Text>
                 {g.items.map(it => { const x = { name: it[0], sector: it[1] }; const on = acts.some(a => a.industry === x.name); return (
-                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => toggle(x)} accessibilityRole='button'>
+                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => toggle(x)} accessibilityRole='button'>
                     <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
                     <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
                   </TouchableOpacity>); })}
@@ -23232,7 +23336,7 @@ function AppInner() {
             <ScrollView nestedScrollEnabled style={{ maxHeight: 320, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8 }} contentContainerStyle={{ padding: 6 }}>
               {shown.length === 0 && <Text style={[styles.meta, { padding: 12 }]}>{'لا دولة بهذا الاسم — جرّب كتابة مختلفة.'}</Text>}
               {shown.map(o => { const on = o.label === value; return (
-                <TouchableOpacity key={o.value} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { onPick(o.value); setExpDrop(null); setExpCountrySearch(''); }} accessibilityRole='button'>
+                <TouchableOpacity key={o.value} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { onPick(o.value); setExpDrop(null); setExpCountrySearch(''); }} accessibilityRole='button'>
                   <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{o.label}</Text>
                   <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
                 </TouchableOpacity>); })}
@@ -24112,7 +24216,7 @@ function AppInner() {
             {companyDrop === 'size' && (
               <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8, padding: 6 }}>
                 {COMPANY_SIZE_RANGES.map(v => { const on = companySizeRange(companyProfile.size) === v; return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ size: v }); setCompanyDrop(null); }}>
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ size: v }); setCompanyDrop(null); }}>
                     <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
                     {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
                   </TouchableOpacity>); })}
@@ -24128,7 +24232,7 @@ function AppInner() {
             {companyDrop === 'branches' && (
               <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8, padding: 6 }}>
                 {COMPANY_BRANCH_RANGES.map(v => { const on = companyBranchesRange(companyProfile.branches) === v; return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => { saveCompanyProfile({ branches: v }); setCompanyDrop(null); }}>
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ branches: v }); setCompanyDrop(null); }}>
                     <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
                     {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
                   </TouchableOpacity>); })}
@@ -24145,7 +24249,7 @@ function AppInner() {
             {companyDrop === 'systems' && (
               <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8 }} contentContainerStyle={{ padding: 6 }}>
                 {COMPANY_SYSTEMS.concat((companyProfile.systems || []).filter(x => x !== 'Excel' && !COMPANY_SYSTEMS.includes(x))).map(v => { const on = (companyProfile.systems || []).includes(v); return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between' }} onPress={() => saveCompanyProfile({ systems: (on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).filter(x => x !== 'Excel').concat([v])), erp: !on && ['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','ERPNext'].includes(v) ? v : companyProfile.erp })}>
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => saveCompanyProfile({ systems: (on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).filter(x => x !== 'Excel').concat([v])), erp: !on && ['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','ERPNext'].includes(v) ? v : companyProfile.erp })}>
                     <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
                     <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{on ? '✓' : '○'}</Text>
                   </TouchableOpacity>); })}
@@ -24276,8 +24380,8 @@ function AppInner() {
                 {!!detailsOpen['job-guarantees-' + id] && (<View>
                   <Text style={styles.meta}>{'تصنيف داخلي تشخيصي قبل المعايرة — لا قرار مصيري من درجة واحدة. تجاوز حساس لاتجاه الدرجة يحتاج موافقاً ثانياً، وقائمة الانتظار تنتهي بعد 30 يوماً، وكل حفظ يدخل سجل تدقيق داخلي.'}</Text>
                   <TextInput style={styles.input} placeholder={'الموافق الثاني (الاسم كاملاً — عند التجاوز الحساس فقط)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.secondApprover} onChangeText={(t) => setDraft({ secondApprover: t })} accessibilityLabel='الموافق الثاني' />
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }} onPress={() => setDraft({ conflict: !draft.conflict })} accessibilityRole='checkbox' accessibilityState={{ checked: !!draft.conflict }}>
-                    <Text style={{ fontSize: 20 }}>{draft.conflict ? '✓' : '○'}</Text>
+                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: 44 }} onPress={() => setDraft({ conflict: !draft.conflict })} accessibilityRole='checkbox' accessibilityLabel='أؤكد عدم وجود تعارض مصالح مع هذا المرشح' accessibilityState={{ checked: !!draft.conflict }}>
+                    <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: draft.conflict ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: '#fff', fontWeight: '900' }}>{draft.conflict ? '✓' : ''}</Text></View>
                     <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{'أؤكد عدم وجود تعارض مصالح مع هذا المرشح.'}</Text>
                   </TouchableOpacity>
                   {!!(h.simpleDecisionAudit && h.simpleDecisionAudit.length) && <Text style={styles.meta}>{'سجل التدقيق: ' + h.simpleDecisionAudit.map(a => a.decision + ' (' + String(a.at || '').slice(0, 10) + ')').join(' • ')}</Text>}
@@ -24310,7 +24414,7 @@ function AppInner() {
           {jobStage === 'otp' && (<View style={styles.card}>
             <Text style={styles.cardTitle}>{'الخطوة 1 — كود تجريبي داخلي'}</Text>
             <Text style={styles.body}>{'محاكاة داخلية للتجربة: اكتب بريدك وهنعرض كوداً تجريبياً هنا — مش هيتبعت بريد حقيقي.'}</Text>
-            <TextInput style={styles.input} placeholder={'بريدك الإلكتروني'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobEmail} onChangeText={(t) => { setJobEmail(t); setJobOtpMsg(''); }} keyboardType='email-address' autoCapitalize='none' returnKeyType='next' onSubmitEditing={sendJobOtp} accessibilityLabel='البريد الإلكتروني' />
+            <TextInput style={styles.input} placeholder={'بريدك الإلكتروني'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobEmail} onChangeText={(t) => { if (t !== jobEmail) setJobConsent(false); setJobEmail(t); setJobOtpMsg(''); }} keyboardType='email-address' autoCapitalize='none' returnKeyType='next' onSubmitEditing={sendJobOtp} accessibilityLabel='البريد الإلكتروني' />
             <TouchableOpacity style={styles.btn} onPress={sendJobOtp} accessibilityRole='button'><Text style={styles.btnTxt}>{jobOtp ? 'اعرض كوداً تجريبياً جديداً' : 'اعرض الكود التجريبي الداخلي'}</Text></TouchableOpacity>
             {!!jobOtp && (<View>
               <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'محاكاة داخلية للتجربة — لم يُرسل بريد حقيقي. الكود التجريبي: ' + jobOtp.code}</Text>
@@ -24329,14 +24433,14 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile} accessibilityRole='button'><Text style={styles.btnTxt}>{aiFileBusy ? 'بنقرأ الملف…' : 'رفع ملف السيرة PDF'}</Text></TouchableOpacity>
               {!!aiFileMsg && <Text style={styles.body}>{aiFileMsg}</Text>}
               <Text style={[styles.meta, { marginTop: 12 }]}>{'أو الصق نص السيرة كاملاً:'}</Text>
-              <TextInput style={[styles.input, { minHeight: 150, textAlignVertical: 'top' }]} placeholder={'الصق نص سيرتك الذاتية كاملاً هنا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={aiCv} maxLength={60000} onChangeText={(t) => { setAiCv(String(t || '').slice(0, 60000)); setJobCvMsg(''); }} multiline accessibilityLabel='نص السيرة الذاتية' />
+              <TextInput style={[styles.input, { minHeight: 150, textAlignVertical: 'top' }]} placeholder={'الصق نص سيرتك الذاتية كاملاً هنا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={aiCv} maxLength={60000} onChangeText={(t) => { const nt = String(t || '').slice(0, 60000); if (nt !== aiCv) { clearCandidateCharterAck(); setJobConsent(false); } setAiCv(nt); setJobCvMsg(''); }} multiline accessibilityLabel='نص السيرة الذاتية' />
               <FactRows rows={[['الخطوة 1', 'رفع السيرة'], ['الخطوة 2', 'تأكيد بياناتك'], ['الخطوة 3', 'الاختبار']]} />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }}>
-                <TouchableOpacity onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked: !!jobConsent }} style={{ width: 30, height: 30, borderRadius: 8, borderWidth: 2, borderColor: '#7c3aed', backgroundColor: jobConsent ? '#7c3aed' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{jobConsent ? '✓' : ''}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 }}>
+                <TouchableOpacity onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked: !!jobConsent }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 2, borderColor: '#7c3aed', backgroundColor: jobConsent ? '#7c3aed' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 20 }}>{jobConsent ? '✓' : ''}</Text>
                 </TouchableOpacity>
-                <Text style={{ flex: 1, fontSize: 15, lineHeight: 24, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
-                  {'أوافق على '}<Text onPress={() => openLegal('terms', 'jobApply')} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text>{' و'}<Text onPress={() => openLegal('privacy', 'jobApply')} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text>
+                <Text onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityState={{ checked: !!jobConsent }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 44, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
+                  {'أوافق على '}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('terms', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text>{' و'}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('privacy', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text>
                 </Text>
               </View>
               {!!jobCvMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobCvMsg}</Text>}
@@ -24354,7 +24458,7 @@ function AppInner() {
             <Text style={styles.cardTitle}>{'الخطوة 3 — أكّد بياناتك قبل الاختبار'}</Text>
             <Text style={styles.meta}>{'دي البيانات المستخرجة من سيرتك. الناقص مكتوب «غير مذكورة» — صحّحه بنفسك لو غلط، ومش هنخترع حاجة عنك.'}</Text>
             <Text style={[styles.meta, { marginTop: 10 }]}>{'الاسم'}</Text>
-            <TextInput style={styles.input} placeholder={'اسمك كما في السيرة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobConfirm.name} onChangeText={(t) => setJobConfirm({ ...jobConfirm, name: t })} returnKeyType='next' accessibilityLabel='الاسم' />
+            <TextInput style={styles.input} placeholder={'اسمك كما في السيرة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobConfirm.name} onChangeText={(t) => { if (t !== jobConfirm.name) { clearCandidateCharterAck(); setJobConsent(false); } setJobConfirm({ ...jobConfirm, name: t }); }} returnKeyType='next' accessibilityLabel='الاسم' />
             <FactRows rows={[['التخصص المستخرج', jobExtracted.roleLabel], ['سنوات الخبرة', jobExtracted.yearsLabel], ['بلد الخبرة', jobExtracted.country], ['الأنظمة', jobExtracted.systemsLabel]]} />
             <Text style={[styles.meta, { marginTop: 10 }]}>{'الأنظمة (صحّح الأنظمة أو احذفها — دوس على النظام لإضافته أو حذفه)'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -24391,6 +24495,9 @@ function AppInner() {
             <HeroFact kicker={'الاختبار'} hero={'45 ثانية'} sub={'لكل سؤال • نواة ثابتة + تخصص وادعاءات سيرة ومهمة مستندات — كل جزء منفصل بدرجته ومقامه'} />
             <FactRows rows={[['الإشعار بعد الإتمام', 'إشعار موحد خلال 3–5 أيام'], ['مراجعة الإجراء', 'اختيارية بعد الإشعار']]} />
             <Text style={styles.body}>{'الاختبار مقفل حتى الانتهاء، والخروج منه ينهي المحاولة. ابدأ لما تكون جاهزاً في مكان هادئ.'}</Text>
+            <Text style={[styles.body, { fontWeight: '900' }]}>{'الاسم المؤكد للاختبار: ' + (candidateName || aiName || '')}</Text>
+            <HumanCharterCard who='candidate' personName={(candidateName || aiName || '').trim()} />
+            {(() => { const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); return !gate.ok ? <Text style={[styles.meta, { color: '#b45309', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text> : null; })()}
             {!!jobCvMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobCvMsg}</Text>}
             <TouchableOpacity style={styles.btn} onPress={startJobExam} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ الاختبار'}</Text></TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setJobStage('confirm')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع لتأكيد البيانات'}</Text></TouchableOpacity>
@@ -24444,15 +24551,15 @@ function AppInner() {
               <Text style={styles.btnTxt}>{aiFileBusy ? ' بنقرأ الملف…' : ' اختر ملف السيرة (PDF / DOCX / TXT)'}</Text>
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
-            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} maxLength={60000} onChangeText={(t0) => { const t = String(t0 || '').slice(0, 60000); if (t !== aiCv) clearPreviousCandidateForNewCv(); setAiCv(t); if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); if (t.trim().length >= 80) aiCvDetectTimerRef.current = setTimeout(() => applyDetectedCv(t), 350); }} onBlur={() => { if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); const c = normalizeExtractedText(aiCv).slice(0, 60000); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
+            <TextInput style={[styles.input, { minHeight: 140, textAlignVertical: 'top', textAlign: 'right', writingDirection: 'rtl' }]} value={aiCv} maxLength={60000} onChangeText={(t0) => { const t = String(t0 || '').slice(0, 60000); if (t !== aiCv) { clearPreviousCandidateForNewCv(); setJobConsent(false); } setAiCv(t); if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); if (t.trim().length >= 80) aiCvDetectTimerRef.current = setTimeout(() => applyDetectedCv(t), 350); }} onBlur={() => { if (aiCvDetectTimerRef.current) clearTimeout(aiCvDetectTimerRef.current); const c = normalizeExtractedText(aiCv).slice(0, 60000); if (c !== aiCv) setAiCv(c); applyDetectedCv(c); }} placeholder={'نص السيرة هيظهر هنا بعد اختيار الملف، أو الصقه يدوياً…'} multiline />
             {(isManager && !candidateCvMode) && (<View><Text style={[styles.meta, { marginTop: 12 }]}>{'عاوز تركز على حاجة معينة؟ (اختياري — للمدير فقط، لا يظهر للمرشح، اختيار من قائمة ثابتة بلا نص حر)'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               <TouchableOpacity style={[styles.chip, aiFocus === '' && styles.chipActive]} onPress={() => setAiFocus('')}><Text style={[styles.chipTxt, aiFocus === '' && styles.chipTxtActive]}>{'بدون تركيز'}</Text></TouchableOpacity>
               {AI_FOCUS_OPTIONS.map(o => (<TouchableOpacity key={o.key} style={[styles.chip, aiFocus === o.key && styles.chipActive]} onPress={() => setAiFocus(o.key)}><Text style={[styles.chipTxt, aiFocus === o.key && styles.chipTxtActive]}>{o.label}</Text></TouchableOpacity>))}
             </View></View>)}
-            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 }} onPress={() => setAiConsent(!aiConsent)}>
-              <Text style={{ fontSize: 20 }}>{aiConsent ? '✓' : '○'}</Text>
-              <Text style={[styles.body, { flex: 1 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
+            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, minHeight: 44 }} onPress={() => setAiConsent(!aiConsent)} accessibilityRole='checkbox' accessibilityLabel='موافقة تحليل السيرة' accessibilityState={{ checked: !!aiConsent }}>
+              <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: aiConsent ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: aiConsent ? '#fff' : (dark ? '#c4b5fd' : '#6d28d9'), fontWeight: '900' }}>{aiConsent ? '✓' : ''}</Text></View>
+              <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
               if (aiCv.trim().length < 80) { if (isManager && !candidateCvMode) Alert.alert('السيرة قصيرة', 'أدرج ملف سيرة أو الصق نصاً أطول (80 حرفاً على الأقل) عشان نستخرج نقاط تحقق قابلة للتقييم.'); else Alert.alert('تم الاستلام', 'راجع ملف سيرتك وحاول تاني، أو تواصل مع مسؤول التوظيف.'); return; }
@@ -24599,8 +24706,10 @@ function AppInner() {
               </TouchableOpacity>
               {!!detailsOpen['ready-lock'] && <View style={[styles.card, { borderWidth: 1, borderColor: '#dc2626' }]}><Text style={[styles.body, { marginTop: 0, fontWeight: '900', color: '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
               <HumanCharterCard who='employee' personName={readyEmployeeName.trim()} />
-              {(() => { const ackOk = !!(hgCharterAck.employee && hgSameName(hgCharterAck.employee.name, readyEmployeeName.trim())); return (
-              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? 'أعد القياس الآن' : 'ابدأ القياس'}</Text></TouchableOpacity> ); })()}
+              {(() => { const gate = consentStartGate(hgCharterAck.employee, readyEmployeeName.trim()); const ackOk = gate.ok; return (<View>
+              <TouchableOpacity accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? 'أعد القياس الآن' : 'ابدأ القياس'}</Text></TouchableOpacity>
+              {!ackOk && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text>}
+              </View> ); })()}
             </View>
           )}
           {readyTest && !readyTest.done && (
@@ -24741,9 +24850,9 @@ function AppInner() {
           <Text style={styles.cardTitle}>{'خرجت من شاشة الاختبار'}</Text>
           <Text style={styles.body}>{'لم يبدأ اختبار جديد، ولم يتغير أي اعتماد إعادة تقييم. تقدر ترجع لشاشة الاختبار وقت ما تكون جاهز، أو تقفل الصفحة.'}</Text>
           <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { setPreTestExited(false); setTimeout(() => { try { if (typeof document !== 'undefined' && document.body && document.body.innerText && document.body.innerText.includes('خرجت من شاشة الاختبار')) reportStuckState('dead_button_no_result', tab); } catch (e) {} }, 1500); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع لشاشة الاختبار'}</Text></TouchableOpacity>
-          {!!(user && user.developer && !jobEntrant && !jobLinkSessionRef.current) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية واعتماد إعادة التقييم'}</Text></TouchableOpacity>}
-          {!!(!(user && user.developer) || jobEntrant) && <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { clearJobLinkSession(); setJobEntrant(null); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }, { neutral: true })} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
-          <TouchableOpacity style={styles.btnGhost} onPress={jobEntrant || handoverLock ? jobSafeExit : () => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>
+          {!!(user && user.developer && !jobEntrant && !jobLinkSessionRef.current) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { clearCandidateCharterAck(); setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية واعتماد إعادة التقييم'}</Text></TouchableOpacity>}
+          {!!(!(user && user.developer) || jobEntrant) && <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { clearJobLinkSession(); setJobEntrant(null); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { clearCandidateCharterAck(); setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }, { neutral: true })} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
+          <TouchableOpacity style={styles.btnGhost} onPress={jobEntrant || handoverLock ? jobSafeExit : () => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearAllCharterAcks(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>
         </View></FadeIn>
       )}
       {tab === 'expVerify' && !preTestExited && (
@@ -24889,14 +24998,14 @@ function AppInner() {
                 </View>
               )}
               </View>)}
-              {(() => { const ackOk = !!(hgCharterAck.candidate && hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())); const items = [['الموافقة على الشروط والخصوصية باسم المرشح', ackOk], ['دولة الخبرة', !!expProfile.country], ['الوظيفة المتقدم لها', !!expRole], ['سنوات الخبرة', !!expProfile.years]].concat(aiCv.trim().length >= 80 ? [['تحليل السيرة ونقاط التحقق (قدّم السيرة أولاً)', Array.isArray(aiClaims) && aiClaims.length > 0]] : []); const missing = items.filter(x => !x[1]); return (
+              {(() => { const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); const items = [['اسم المرشح', consentValidPersonName((candidateName || aiName || '').trim())], ['الموافقة على الشروط والخصوصية (تتعلم فوراً وتُربط بالاسم)', !!hgCharterAck.candidate && !gate.missing.some((m) => m.includes('موافقة جديدة'))], ['دولة الخبرة', !!expProfile.country], ['الوظيفة المتقدم لها', !!expRole], ['سنوات الخبرة', !!expProfile.years]].concat(aiCv.trim().length >= 80 ? [['تحليل السيرة ونقاط التحقق (قدّم السيرة أولاً)', Array.isArray(aiClaims) && aiClaims.length > 0]] : []); const missing = items.filter(x => !x[1]); return (
                 <View style={[styles.card, { borderWidth: 1, borderColor: missing.length ? '#dc2626' : '#16a34a', backgroundColor: dark ? (missing.length ? '#450a0a' : '#052e16') : (missing.length ? '#fef2f2' : '#f0fdf4') }]}>
                   <Text style={styles.cardTitle}>{missing.length ? 'ناقص قبل البدء (' + missing.length + '):' : 'جاهز للبدء'}</Text>
                   {items.map(([label, ok]) => <Text key={label} style={[styles.body, { fontWeight: ok ? '400' : '900', color: ok ? undefined : '#dc2626' }]}>{(ok ? '✓ ' : '○ ') + label}</Text>)}
                 </View> ); })()}
               <HumanCharterCard who='candidate' personName={(candidateName || aiName || '').trim()} />
-              {(() => { const ackOk = !!(hgCharterAck.candidate && hgSameName(hgCharterAck.candidate.name, (candidateName || aiName || '').trim())); return (
-              <TouchableOpacity disabled={!ackOk} accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { const __bt = (typeof document !== 'undefined' && document.body) ? document.body.innerText : ''; if (!activeTestRef.current && Date.now() - __t0 >= 2900 && !__bt.includes('إعادة التقييم محظورة') && !__bt.includes('اعتماد إعادة التقييم')) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — نواة + تخصص/معايير منفصلة' + ((Array.isArray(aiMcqs) && aiMcqs.length) ? ' + ادعاءات سيرة ' + aiMcqs.length + ' منفصلة' : '') + (expProfile.docTask ? ' + مهمة مستندات منفصلة' : '')}</Text></TouchableOpacity> ); })()}
+              {(() => { const ackOk = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()).ok; return (
+              <TouchableOpacity accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={() => { const __t0 = Date.now(); startExp(); setTimeout(() => { try { const __bt = (typeof document !== 'undefined' && document.body) ? document.body.innerText : ''; if (!activeTestRef.current && Date.now() - __t0 >= 2900 && !__bt.includes('إعادة التقييم محظورة') && !__bt.includes('اعتماد إعادة التقييم')) reportStuckState('test_start_not_shown', 'expVerify'); } catch (e) {} }, 3000); }}><Text style={styles.btnTxt}>{'ابدأ القياس — نواة + تخصص/معايير منفصلة' + ((Array.isArray(aiMcqs) && aiMcqs.length) ? ' + ادعاءات سيرة ' + aiMcqs.length + ' منفصلة' : '') + (expProfile.docTask ? ' + مهمة مستندات منفصلة' : '')}</Text></TouchableOpacity> ); })()}
               <PreTestExitButton />
             </View>
           )}
@@ -25454,7 +25563,7 @@ function AppInner() {
                 <Text style={styles.cardTitle}>{'✓ ' + user.name}</Text>
                 {!!user.email && <Text style={styles.body}>{user.email + (user.emailVerified ? (lang === 'ar' ? ' — إيميل موثّق ✓' : ' — email verified ✓') : (lang === 'ar' ? ' — إيميل غير موثّق بعد' : ' — email not verified yet'))}</Text>}
                 {!!user.phone && <Text style={styles.body}>{user.phone + (user.phoneVerified ? (lang === 'ar' ? ' — رقم تليفون موثّق ✓' : ' — phone verified ✓') : (lang === 'ar' ? ' — رقم التليفون غير موثّق بعد' : ' — phone not verified yet'))}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setPreTestExited(false); setHgReturnId(null); setHgReturnCode(''); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); clearHandover(); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); setDone({}); setFavs({}); setMistakes([]); setCalibRegister([]); setExpenses([]); setEngLast(null); setEngSaved(null); setIntHistory([]); setExpTest(null); setReadyTest(null); setCandidateCvMode(false); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setPendingInvite(null); setPendingJoin(null); await RawAsyncStorage.multiRemove(['mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaPendingEmailCode']); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={async () => { try { const sv = await AsyncStorage.getItem(SUPABASE_SESSION_KEY); const sess = sv ? JSON.parse(sv) : null; if (sess && sess.access_token) await supabaseAuth('/logout', { token: sess.access_token }); } catch (e) {} setGuestMode(false); setUser(null); setPreTestExited(false); setHgReturnId(null); setHgReturnCode(''); setOtpStep(false); setOtpCode(''); setSearchOpen(false); setManagerUnlocked(false); clearHandover(); setLoginEmail(''); setLoginPhone(''); resetCandidateForm(); clearAllCharterAcks(); setCompanyCtx({ status: 'unknown', company: null, membership: null, subscription: null, members: [], invites: [] }); setExpHistory([]); setReadyHistory([]); setTeamRoster([]); setTeamResults([]); setDone({}); setFavs({}); setMistakes([]); setCalibRegister([]); setExpenses([]); setEngLast(null); setEngSaved(null); setIntHistory([]); setExpTest(null); setReadyTest(null); setCandidateCvMode(false); setCompanyProfile({ name: '', industry: '', sector: 'retail', activities: [], onboarded: false, size: '51–200 موظف', erp: 'Odoo', systems: [], branches: '6–10 فروع', englishRequired: false, englishRequirementNote: '' }); setPendingInvite(null); setPendingJoin(null); await RawAsyncStorage.multiRemove(['mohasabaPendingInvite', 'mohasabaPendingJoin', 'mohasabaPendingEmailCode']); await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest']); setTab('welcome'); }}>
                   <Text style={styles.btnTxt}>{lang === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</Text>
                 </TouchableOpacity>
               </View>
@@ -26292,7 +26401,7 @@ const makeStyles = (dark) => StyleSheet.create({
   homeSub: { color: dark ? '#a5b4fc' : '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
   backBtn: { alignSelf: 'flex-start', backgroundColor: '#4c1d95', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18, marginTop: 14, marginBottom: 4 },
   backTxt: { fontWeight: '900', color: '#fff', fontSize: 16 },
-  chip: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: '#7c3aed' },
+  chip: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: '#7c3aed', minHeight: 44, justifyContent: 'center' },
   chipActive: { backgroundColor: '#1e1b4b' },
   chipTxt: { fontWeight: '600', color: dark ? '#cbd5e1' : '#374151' },
   chipTxtActive: { color: '#fff' },
