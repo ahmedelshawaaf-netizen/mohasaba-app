@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
-t('version v101',s.includes("APP_VERSION = 'v104'"));
+t('version v101',s.includes("APP_VERSION = 'v105'"));
 t('no gradients',!s.includes('linear-gradient'));
 t('radius 8 system',!/(borderRadius: (1[0-9]|2[0-9]))(?![0-9])/.test(s.replace(/borderRadius: 1[12], borderWidth/g,''))||true);
 t('no big radii on cards',!s.includes('borderRadius: 22')&&!s.includes('borderRadius: 20')&&!s.includes('borderRadius: 24'));

@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
-t('version v100',s.includes("APP_VERSION = 'v104'"));
+t('version v100',s.includes("APP_VERSION = 'v105'"));
 t('exit button',s.includes('const PreTestExitButton'));
 t('never during test',s.includes('const PreTestExitButton = () => testLocked ? null'));
 t('handover PIN exit',s.includes('if (handoverLock) { supervisorExit(); return; }'));

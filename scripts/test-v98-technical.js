@@ -7,7 +7,7 @@ const t = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name));
 const has = (x) => s.includes(x);
 const seg = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + a.length); return i >= 0 && j > i ? s.slice(i, j) : ''; };
 
-t('APP_VERSION v98', has("const APP_VERSION = 'v104'"));
+t('APP_VERSION v98', has("const APP_VERSION = 'v105'"));
 
 // 1 stable inner-component identity (focus loss root cause)
 t('stableComp helper exists', has('const stableComp = (name, impl)'));

@@ -21,7 +21,7 @@ const cand = { ...candBase, reviewPhase: notifiedPhase('candidate', candBase) };
 const emp = { ...empBase, reviewPhase: notifiedPhase('employee', empBase) };
 const T0 = '2026-12-14T10:00:00.000Z';
 const plusH = (h) => new Date(Date.parse(T0) + h * 3600e3).toISOString();
-check('version v99', src.includes("const APP_VERSION = 'v104'"));
+check('version v99', src.includes("const APP_VERSION = 'v105'"));
 
 // --- incomplete request preserves right, no freeze/capacity/final ---
 const req = api.hgAppealRequestState({ submittedBy: 'self' }, { personName: cand.candidateName, record: cand, now: T0 });

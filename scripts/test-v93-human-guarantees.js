@@ -5,7 +5,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'App.js'), 'utf8');
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name); } };
 
-check('APP_VERSION v98', /const APP_VERSION = 'v104'/.test(src));
+check('APP_VERSION v98', /const APP_VERSION = 'v105'/.test(src));
 check('hg module embedded', src.includes('// HUMAN_GUARANTEES_START') && src.includes('// HUMAN_GUARANTEES_END'));
 check('no banned placement term in hg module', !src.slice(src.indexOf('HUMAN_GUARANTEES_START'), src.indexOf('HUMAN_GUARANTEES_END')).includes('تسكين'));
 check('charter in candidate+employee journeys', (src.match(/<HumanCharterCard /g) || []).length >= 3);

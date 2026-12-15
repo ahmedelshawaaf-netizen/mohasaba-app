@@ -7,7 +7,7 @@ const path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'App.js'), 'utf8');
 let fail = 0;
 const check = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fail++; };
-check('APP_VERSION v89+', /const APP_VERSION = 'v(89|9[0-9]|10[0-4])'/.test(src));
+check('APP_VERSION v89+', /const APP_VERSION = 'v(89|9[0-9]|10[0-5])'/.test(src));
 check('candidate context folded by default', src.includes("const ctxKey = 'exp-context-' + expTest.idx") && src.includes('{ctxOpen && (<View>'));
 check('candidate compact summary + tap label', src.includes('بيانات الشركة والسيناريو ‹') && src.includes('شوف المستندين ‹'));
 check('no giant candidate timer card', !src.includes("fontSize: 44, fontWeight: '900', color: danger"));
