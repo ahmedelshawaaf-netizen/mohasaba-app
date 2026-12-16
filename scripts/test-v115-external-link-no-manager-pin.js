@@ -1,0 +1,10 @@
+const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
+let pass=0,fail=0;const t=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
+t('version v115+',/APP_VERSION = 'v11[567]'/.test(s));
+t('jobLinkEntrant own-device true',/if \(x\.jobLinkEntrant\) return true/.test(s));
+t('ownDeviceSession passes jobEntrant',s.includes('jobLinkEntrant: !!(jobEntrant || jobLinkSessionRef.current)'));
+t('confirmTestLock skips PIN for jobEntrant',s.includes('if (!handoverKind || jobEntrant || jobLinkSessionRef.current) { begin(); return; }'));
+t('no supervisor button for jobEntrant receipt',!s.includes("{!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12 }]} onPress={jobSupervisorExit}"));
+t('jobSafeExit no PIN',/const jobSafeExit = \(\) => \(async/.test(s));
+t('shared-device PIN still exists',s.includes("عيّن رقم المدير أولاً")&&s.includes('handoverKindFor'));
+console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
