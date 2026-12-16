@@ -4,6 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import RawAsyncStorage from '@react-native-async-storage/async-storage';
+import { isUuid, boundedText, invalidInput } from './src/inputValidation';
+import { REFERENCE_V114_HTML } from './src/referenceV114'; // phase 10: first extracted module (verbatim, contract-tested)
 // Guest full-access sandbox (Ahmed 2026-12-13): skip opens the whole app,
 // but every storage key is namespaced while guest mode is active, so guest
 // work can never read, overwrite, sync or export a registered account's
@@ -14,7 +16,7 @@ const GUEST_STORAGE = false; // Guest mode closed by Ahmed 2026-12-14: registrat
 const COMPANY_CREATION_DISABLED = true; // Ahmed 2026-12-14: temporarily disable new company creation for everyone.
 const STANDARD_QUESTION_SECONDS = 45;
 const monoNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()); // monotonic: wall-clock changes cannot extend timed questions // Ahmed-approved: one standard question time; document task excepted
-const APP_VERSION = 'v110'; // v110 (Ahmed phone find): published single-file bundle was corrupted by $-pattern expansion during inlining (SyntaxError, infinite loading screen); builder now inserts bundle via concatenation + byte-identity check, shell watchdog shows retry/safe-exit/clear-local after loading timeout or early JS error and sends scrubbed Sentry loading_timeout. NO-GO unchanged. // v109 (Ahmed phone find): every consent checkbox checks instantly on first tap — pending consent with an empty name binds to the name at start, a different name needs fresh consent (never another person's consent), 44pt tap targets + whole consent label tappable except terms/privacy links, start gate names exactly what is missing; employee name big on manager/employee report + explicit employee-name line in PDF body/fallback. Local only, NO-GO unchanged. // v108/v107 (Ahmed-approved employee report v2): simple employee-efficiency report — core solve-rate with denominator (diagnostic, calibration 10), question types separated (core/specialty/CV-claims/document-task/extra verification never in core-30), strongest/weakest names only, biggest-benefit departments from actual company departments only, not-fit-now with reason, fits-with-specific-training, evidence on tap only, big purple recommendation last + manager final decision; developmental employee version (no colleague ranking/coverage risk/manager decision); manager PDF same structure; mixed-total display fixed everywhere (30 core + separated extras, never one 39). NO-GO unchanged, internal dummy only. // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
+const APP_VERSION = 'v114'; // v114 (Ahmed: fix buttons + publish): approved reference interfaces wired end-to-end as opening screen, dummy/internal, NO-GO unchanged. // v112 // v112-local: natural design system on every screen + full journey (manager/employee/independent/candidate, CV claims, timed core, manager report, journal training), dummy local preview, NO-GO unchanged.  // v110 (Ahmed phone find): published single-file bundle was corrupted by $-pattern expansion during inlining (SyntaxError, infinite loading screen); builder now inserts bundle via concatenation + byte-identity check, shell watchdog shows retry/safe-exit/clear-local after loading timeout or early JS error and sends scrubbed Sentry loading_timeout. NO-GO unchanged. // v109 (Ahmed phone find): every consent checkbox checks instantly on first tap — pending consent with an empty name binds to the name at start, a different name needs fresh consent (never another person's consent), 44pt tap targets + whole consent label tappable except terms/privacy links, start gate names exactly what is missing; employee name big on manager/employee report + explicit employee-name line in PDF body/fallback. Local only, NO-GO unchanged. // v108/v107 (Ahmed-approved employee report v2): simple employee-efficiency report — core solve-rate with denominator (diagnostic, calibration 10), question types separated (core/specialty/CV-claims/document-task/extra verification never in core-30), strongest/weakest names only, biggest-benefit departments from actual company departments only, not-fit-now with reason, fits-with-specific-training, evidence on tap only, big purple recommendation last + manager final decision; developmental employee version (no colleague ranking/coverage risk/manager decision); manager PDF same structure; mixed-total display fixed everywhere (30 core + separated extras, never one 39). NO-GO unchanged, internal dummy only. // v106 (fault-finder fixes on v105): candidate exit is a closed neutral screen (job-link session can never set up a PIN or reach owner home; receipt back/safe-exit need supervisor PIN), hashchange rechecks the local link registry (known cancelled/invented links never open, title/role from registry, unknown-device title unverified + honest P0 cross-device cancellation limit), negation/aspiration stripped from systems/claims + candidate corrects systems, explicit non-accounting title beats accounting stuffing and mixed CVs queue for manager review, unique entered/finished counters per email+link, decision guards (meaningful reason, distinct second approver, invalid score = insufficient evidence, waitlist expiry shown/enforced, PIN on decision/cancel, conflict reset), OTP simulation named in title/button + candidate email saved for manager + resend keeps attempts and is capped, full role/years/country lists + implausible years need candidate confirmation, neutral candidate wording, double-issue guard. NO-GO unchanged, internal dummy only. // v105 (Ahmed approved one-link + candidate CV mockups): manager issues ONE job link (title only, copy/WhatsApp, entered/finished counters, cancel/reissue); candidate opens #job= link, simulated-labelled internal verification code (existing email OTP creates a client account, not candidate verification — no real send claimed), uploads/pastes full CV, strict existing domain gate stops non-accounting, extracted facts confirmed/corrected (missing = غير مذكورة, never invented), fixed-core + specialty/claim exam 45s/question with neutral receipt (no manager/result/score for candidate), manager examined list with one simple decision (next stage / not accepted / waitlist + reason + save, guarantees/audit behind a tap). Local/internal-dummy only: transport + company isolation need P0 server; NO-GO unchanged. // v104 (Ahmed phone finds): manager PIN is set inline where needed (field+confirm+save, then a clear enter-manager button) instead of sending him to settings; incident time is a simple hour/minute stepper with day chips and optional from-to range, no YYYY-MM-DD text format; field-to-field navigation is smooth (next/done keys, auto-advance on PIN completion, right keyboard per field, no focus loss); long CV-upload warning simplified to one truthful line. PIN stays a screen lock, not server permission; test entrant never sees manager UI or sets a PIN. // v103 (Ahmed phone find): exited pre-test screen is never a dead end — owner/developer gets home + retest-approval card, entrant gets neutral supervisor PIN exit, and stuck/navigation/dead-button/test-not-shown states send immediate scrubbed Sentry events (state+screen+version only). // v102: Sentry frontend-error monitoring enabled (EU, errors only, scrubbed, no replay/tracing/personal data). // v101 (Ahmed approved design principles + less inner filler): hero decision/fact + 3 secondary facts per screen, solid functional purple, radius 8, thin borders, shadow only floating, no colored icon squares, tabular numbers, written period; pre-test consent = one checkbox agreeing to terms+privacy with links opening full text only on tap, start locked until checked, ack recorded with name/time/text version. // v100 (Ahmed phone find): manager/developer stuck in blocked-retest candidate path — pre-test exit now goes straight home with a clear «رجوع للرئيسية» label for non-entrants, and the manager blocked-retest stop is an inline card (approve retest now via PIN/developer, or go home) instead of a web alert whose buttons vanish; candidate entrant protection unchanged. // v99 applicant journey (Ahmed phone find): clear safe back/exit on every pre-test screen + in blocked-retest alert, neutral exit screen for server entrant (no manager reveal, no retest bypass), receipt-return folded, short charter summary with full details on tap, second-person field labels. // v98 technical fixes: stable inner-component identity (no focus loss), neutral supervisor exit, invite cancel locks session, owner-wipe guard, corrupt-report guards+XSS escapes, CDN timeout, calibration actual-manager only, orphan keys, active-test incident/ack persistence, local invite expiry/consume, file limits+debounce, OTP network/cooldown, doc transposition truth, changed-only sync+fetch timeouts. // v97 QA: pendingInvite/testEntrant never manager; back/search/legal-data tabs hidden from entrant; manager word scrubbed from entrant setup/alerts; company gate named. // v96 (Ahmed): test entrant never sees manager word in charter/receipt; invite link honestly office-device only until server result submission (P0) — no sync claim. // v95 role separation (Ahmed): test entrant (invite link/candidate mode/handover/server candidate-employee) sees test-only interface — no bottom nav, no manager word/panel/results, tab guard forces test screens; manager enters only via own account/PIN/server role and panel stays results/decisions only. // v95 (Ahmed phone find): start gate never shows a generic procedural stop; missing role/years/country are named in the alert and in an inline readiness checklist above the start button with required markers; CV-domain/claims/blocked-exit gates name the exact next step. // v94-fix (review blockers A-F): help-without-category preserved as requested («مساعدة مطلوبة تنقص الفئة») + live press preview + local deadlines with remaining + manager incomplete/overdue-48h counters + incomplete-closure notification ack (disabled with reason before deadline) + one escalation only after 7d by non-person shown to person; snapshot stores full axes/sections/counters/plan-supervisor with tamper-evident fingerprints, decision/score change rejected at complete/assign/resolve; accepted remedy executed in gate for candidate+employee (cancel/correction/retest stop new final from same measurement, category-remedy linked); no audit washing (real requested/submitted chain, order, fingerprint/resolvedAt match, 600 cap even with help, late resolve needs recorded escalation, corrupt-original recovery reason); actor=actual writer, manager writing assisted+assistedBy or refused; no append past audit cap / no newest-event deletion — explicit recorded archive recovery, assign/escalate check auditCorrupt; bidi/format stripped from all names/actors/closeReason/reasonText; requested without event or future time corrupt-marked, resolve needs personName, no assign for corrupt-incomplete, corrupt submittedBy marked + reasoned correction, exact +48h (complete accepts, closure after only), closed-incomplete verifies closedBy/event reason. // v94 (amended): review request preserves the right + decision/evidence snapshot immediately even before the explanation; no substantive review, no freeze of effect, no reviewer capacity and no new final decision until classified reason + valid short explanation (<=600, numbers/question refs count) or documented help; one completion in 48h then explicit incomplete-closure; one appeal per decision; 7-day declared resolve deadline with explicit escalation; reviewer closed category + non-generic reason, remedy retest/data-correction/cancel only, never manual score raise; audit mandatory for closed, internal written-names; NO-GO unchanged. // v93 human decision guarantees merged into candidate/employee/team reports (charter, evidence-first, near-threshold unresolved, documented symmetric override, appeal freeze, employee safety, candidate dignity, burden/coverage; plan-risk number internal only, never displayed or used to sort people; NO-GO unchanged) over v92 reports honesty batch (QA final gate): legacy exited record fully emptied in normalize + expReport/employee builders guarded (no partial scores/counts, never 0%), CV claims evidence-or-reason + decision gate, zero banned term (suitable-department alternative), Arabic RTL PDF share manager-only, timeouts never flip decision, export/sync secrecy incl. correct_answer, AI polish dummy-provenance only, OR not saveable as decision with weights shown, calibration 7 diagnostic no projection/years/pass-threshold/fake weights. // v91 QA v88-rejection fixes: sync/export secrecy (apply-guard + server purge of pre-fix employee/calibration/team rows, calibration notes stripped, polish dummy-provenance only/local template for real), claim bank (longest-answer pattern broken, no literal duplicates incl. system ERP repeat, negated claims never positive, conflict needs >=3 resolved, unrelated Gemini question deleted), heatmap cells via axisEvidencePct + partial-coverage ranking, interview delta same documented-English basis, future date never freezes latest, candidate timeout never penalizes decision/depth/claim/fit, pct/correct consistency + counter caps in normalize. // // v90 manager panel results/decisions only: pending candidate+employee decisions first, no test start/questions/invites in manager area; company/calibration moved to settings. // v89 unified simple question UI on v88 (parallel v87 question UI was overwritten): question/options/time first in every test; company profile/scenario/document folded behind one tap; compact timer; active-test headers hidden. // v88 QA v86-rejection fixes (v87 was taken by a parallel question-UI publish whose pushed App.js was byte-identical to v86, so this bundle supersedes it; question-UI change must be re-applied on v88): KPI fallback never shows an unattributed/mixed/name-only result (attributed measured or nothing); isMeasured/normalize enforce evidence counters + minimum and overall/axes 0-100 (clamp in normalize/display, raw out-of-range unmeasured, never 150); latest/prev by date, not array order; legacyPreV83 flag on a v83+ result never attributes. v86: v85 QA v84-rejection fixes (shipped in v86 after parallel v85/v86 publish): team KPI is a real per-employee-latest average (or a clearly labelled last individual measurement), delta only vs the same employee; mixed employeeId/inviteCode/name identity is attributed to nobody (never two employees, never double measuredCount); insufficient-evidence results are unmeasured (not done/followup, heat cells unmeasured). v85: candidate/employee separation, coverage-risk, team aggregate fix, security highs (export/PIN/timer/error-boundary) // QA v83 rejection fixes: name-only results never attributed (legacy only if explicitly marked pre-v83 + unique roster name), join lock rechecked after RPC before setTab/local acceptance, exit result unmeasured (overall null, never 0%)
 
 // ---- Sentry (v102: enabled, frontend errors only) ----
 // Ahmed: frontend errors only, release = app version, screen + device
@@ -351,11 +353,11 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
 
 // Design tokens (designer review 2026-12-12): one palette, spacing, radius scale.
 const T = {
-  primary: '#7c3aed', primaryDark: '#4c1d95', navy: '#1e1b4b', navyDeep: '#0a1e5e',
-  ink: '#111827', body: '#1f2937', muted: '#5b6472', line: '#e7e2f7',
-  surface: '#ffffff', tint: '#ede9fe', tintSoft: '#f5f3ff', tintLine: '#ddd6fe',
-  success: '#16a34a', successBg: '#dcfce7', error: '#dc2626', errorBg: '#fee2e2',
-  warn: '#b45309', warnBg: '#fef3c7',
+  primary: '#0b7a6e', primaryDark: '#0d2f3f', navy: '#17242b', navyDeep: '#0d2f3f',
+  ink: '#111827', body: '#1f2937', muted: '#5b6472', line: '#d8e2df',
+  surface: '#ffffff', tint: '#e8f5f2', tintSoft: '#f7f9f8', tintLine: '#cfe3de',
+  success: '#15803d', successBg: '#f7f9f8', error: '#dc2626', errorBg: '#f7f9f8',
+  warn: '#9a6206', warnBg: '#f7f9f8',
   space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 },
   radius: { sm: 12, card: 16, hero: 22, pill: 999 },
   weight: { body: '400', sub: '600', title: '800' },
@@ -373,7 +375,7 @@ function NavIcon({ name, color }) {
     <View style={{ width: 13, height: 13, borderTopWidth: 2, borderLeftWidth: 2, borderColor: color, transform: [{ rotate: '45deg' }], marginTop: 2 }} />
     <View style={{ width: 14, height: 9, borderLeftWidth: 2, borderRightWidth: 2, borderBottomWidth: 2, borderColor: color, marginTop: -5 }} />
   </View>);
-  if (name === 'measure') return (<View style={{ width: 22, height: 22, borderRadius: 8, alignItems: 'center', justifyContent: 'center', ...line }}>
+  if (name === 'measure') return (<View style={{ width: 22, height: 22, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...line }}>
     <View style={{ width: 9, height: 9, borderRadius: 5, ...line }} />
   </View>);
   if (name === 'people') return (<View style={{ width: 18, height: 22, borderRadius: 2, paddingTop: 7, alignItems: 'center', ...line }}>
@@ -392,7 +394,7 @@ function NavIcon({ name, color }) {
 // Professional line icons (Ahmed 2026-12-13: no emoji anywhere in the UI).
 // Drawn with Views like NavIcon — no emoji, no new dependency.
 function LineIcon({ name, color, size }) {
-  const c = color || '#7c3aed'; const z = size || 22; const line = { borderColor: c, borderWidth: 1 };
+  const c = color || '#0b7a6e'; const z = size || 22; const line = { borderColor: c, borderWidth: 1 };
   const box = { width: z, height: z, alignItems: 'center', justifyContent: 'center' };
   if (name === 'clock') return (<View style={{ ...box, borderRadius: z / 2, ...line }}>
     <View style={{ width: 2, height: z * 0.32, backgroundColor: c, marginBottom: -2 }} />
@@ -451,15 +453,8 @@ const SUPABASE_SESSION_KEY = 'mohasabaSupabaseSession';
 // Identifiers (tables, columns, operators, RPC names, auth paths) come from
 // fixed allowlists; values are JSON bodies or URLSearchParams-encoded filter
 // values. Never concatenate a user value into SQL or a PostgREST filter.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
-const boundedText = (v, max, allowEmpty) => {
-  if (typeof v !== 'string') return null;
-  const t = v.trim();
-  if ((!allowEmpty && !t) || t.length > max || /[\u0000-\u001f\u007f]/.test(t)) return null;
-  return t;
-};
-const invalidInput = (code) => { const e = new Error(code || 'invalid-input'); e.code = code || 'invalid-input'; e.status = 400; return e; };
+// Phase 10: UUID_RE/isUuid/boundedText/invalidInput moved verbatim to
+// ./src/inputValidation (imported at top); contract tests pin behaviour.
 const AUTH_PATHS = new Set(['/otp', '/verify', '/token?grant_type=refresh_token', '/user', '/logout']);
 const REST_TABLES = {
   user_data: { columns: ['user_id', 'key', 'value', 'updated_at'], methods: ['GET', 'POST', 'DELETE'] },
@@ -550,7 +545,7 @@ async function supabaseAuth(path, opts) {
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) {
     const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
-    const err = new Error(msg); err.status = res.status; throw err;
+    const err = new Error(msg); err.status = res.status; err.code = (data && (data.code || data.error_code)) || ''; throw err;
   }
   return data;
 }
@@ -818,7 +813,8 @@ const CLAIM_TOPIC_DEFS = [
   ['costs', /تكاليف|انحراف|تكلفة|هامش|cost/i],
   ['tax', /ZATCA|فاتورة إلكترونية|ضريب|قيمة مضافة|زكاة|VAT|ETA/i],
   ['closing', /إقفال|قوائم مالية|قيود|ميزان مراجعة|دفتر أستاذ|closing|financial statements/i],
-  ['suppliers', /موردين|عملاء|ذمم|حسابات دائنة|حسابات مدينة|payable|receivable/i],
+  ['suppliers', /موردين|ذمم دائنة|حسابات دائنة|مشتريات آجلة|payable/i],
+  ['customers', /عملاء|ذمم مدينة|حسابات مدينة|تحصيل|receivable|collection/i],
   ['branches', /فروع|نقاط بيع|إيداعات|branches|POS/i],
   ['payroll', /رواتب|أجور|payroll/i],
   ['treasury', /خزينة|سيولة|تحصيل|treasury/i],
@@ -862,8 +858,12 @@ const CLAIM_Q_BANK = {
     ['تحقق ادعاء: إقفال وقيود', 'قيد مرحل في فترة مقفلة اكتُشف خطؤه لاحقاً. المعالجة الرقابية؟', 'قيد تصحيحي في فترة مفتوحة باعتماد وربط بالمستند', 'إعادة فتح الفترة وتعديل القيد الأصلي في مكانه ثم إعادة قفلها كما كانت', 'حذف القيد الخاطئ وإعادة إدخاله صحيحاً بنفس تاريخه', 'تركه دون تصحيح ما دام أثره الصافي على النتيجة صفراً', 'مسار التدقيق يمنع التعديل الصامت للمرحل.'],
   ],
   suppliers: [
-    ['تحقق ادعاء: مطابقة موردين وعملاء', 'كشف مورد يختلف عن رصيده بالدفاتر بفواتير لم تصل الشركة بعد. أول خطوة؟', 'مطابقة مفردة بالمستندات وتحديد الفروق قبل أي قيد', 'قيد فرق إجمالي على حساب وسيط مؤقت لتطابق الرصيدين فوراً دون مراجعة', 'اعتماد رصيد كشف المورد مرجعاً وتعديل الدفاتر به كاملاً', 'إيقاف السداد للمورد نهائياً حتى يصحح كشفه من طرفه', 'المطابقة بالمفردات والمستندات تسبق أي قيد تسوية.'],
-    ['تحقق ادعاء: مطابقة موردين وعملاء', 'سداد مورد سُجل مرتين في الدفاتر وظهر مرة في كشف البنك. المعالجة؟', 'عكس القيد المكرر في الدفاتر فيرتفع الرصيد الدفتري', 'تسجيل سداد ثانٍ فعلي في البنك ليتطابق الطرفان على ازدواج التسجيل نفسه', 'ترك القيدين واعتبار الفرق فرق توقيت طبيعياً في التسوية', 'تحميل المبلغ مصروفاً إضافياً وإغلاق حساب المورد به', 'ازدواج التسجيل يُعكس، لا يُبنى عليه سداد حقيقي ثانٍ.'],
+    ['تحقق ادعاء: مطابقة موردين', 'كشف مورد يختلف عن رصيده بالدفاتر بفواتير لم تصل الشركة بعد. أول خطوة؟', 'مطابقة مفردة بالمستندات وتحديد الفروق قبل أي قيد', 'قيد فرق إجمالي على حساب وسيط مؤقت لتطابق الرصيدين فوراً دون مراجعة', 'اعتماد رصيد كشف المورد مرجعاً وتعديل الدفاتر به كاملاً', 'إيقاف السداد للمورد نهائياً حتى يصحح كشفه من طرفه', 'المطابقة بالمفردات والمستندات تسبق أي قيد تسوية.'],
+    ['تحقق ادعاء: مطابقة موردين', 'سداد مورد سُجل مرتين في الدفاتر وظهر مرة في كشف البنك. المعالجة؟', 'عكس القيد المكرر في الدفاتر فيرتفع الرصيد الدفتري', 'تسجيل سداد ثانٍ فعلي في البنك ليتطابق الطرفان على ازدواج التسجيل نفسه', 'ترك القيدين واعتبار الفرق فرق توقيت طبيعياً في التسوية', 'تحميل المبلغ مصروفاً إضافياً وإغلاق حساب المورد به', 'ازدواج التسجيل يُعكس، لا يُبنى عليه سداد حقيقي ثانٍ.'],
+  ],
+  customers: [
+    ['تحقق ادعاء: عملاء وتحصيل', 'عميل كبير تأخر عن السداد 90 يوماً وينكر جزءاً من رصيده. أول خطوة مهنية؟', 'مطابقة مفردة بالمستندات وخطة سداد موثقة ومراجعة المخصص', 'إصدار إشعار دائن بكامل الفرق المنكر لتطابق رصيد العميل مع الدفاتر فوراً', 'منحه حد ائتمان أعلى حتى يطلب من الشركة ويستمر في السداد', 'شطب الرصيد كله كمصروف ديون معدومة دون مطالبة أو مراجعة مخصص', 'المطابقة والمطالبة الموثقة تسبقان أي إشعار أو شطب.'],
+    ['تحقق ادعاء: عملاء وتحصيل', 'تحصيل نقدي من عميل سُجل في الدفاتر ولم يظهر في كشف البنك. أول معالجة؟', 'تتبع الإيداع والمستند وتحديد موضعه قبل أي قيد تسوية', 'عكس قيد التحصيل فوراً وإعادة رصيد العميل كما كان قبل السداد', 'تسجيل التحصيل مرة ثانية عند ظهوره بالبنك دون ربط بالقيد الأول', 'اعتباره إيراداً إضافياً لأن النقدية لم تصل البنك بعد', 'التتبع بالمستند يسبق العكس أو التكرار.'],
   ],
   branches: [
     ['تحقق ادعاء: فروع وإيداعات', 'إيداعات فرع أقل من مبيعاته النقدية بفرق صغير متكرر. المعالجة الصحيحة؟', 'مطابقة يومية للمبيعات والإيداع والمرتجعات وتسجيل الفرق عجزاً', 'تخفيض مبيعات الفرع النقدية المسجلة لتطابق الإيداع البنكي كل يوم تلقائياً', 'ترحيل الفرق لإيداع الغد دون تسجيل حتى يتغطى تلقائياً', 'اعتباره عمولات بنكية دائماً دون مراجعة كشف تسوية البطاقات', 'فروق الفروع تُفكك وتوثق، لا تُخفى بتخفيض المبيعات.'],
@@ -2616,9 +2616,9 @@ function FloatCard({ emoji, label, color, rotate, delay }) {
     ])).start();
   }, []);
   return (
-    <Animated.View style={{ flex: 1, minWidth: 0, maxWidth: 110, height: 124, borderRadius: 8, backgroundColor: color, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, paddingHorizontal: 4, transform: [{ rotate }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
+    <Animated.View style={{ flex: 1, minWidth: 0, maxWidth: 110, height: 124, borderRadius: 12, backgroundColor: color, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, paddingHorizontal: 4, transform: [{ rotate }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }] }}>
       <Text style={{ fontSize: 48 }}>{emoji}</Text>
-      <Text numberOfLines={2} style={{ fontWeight: '900', color: '#1e1b4b', marginTop: 8, fontSize: 13, textAlign: 'center', paddingHorizontal: 2, flexShrink: 1 }}>{label}</Text>
+      <Text numberOfLines={2} style={{ fontWeight: '900', color: '#17242b', marginTop: 8, fontSize: 13, textAlign: 'center', paddingHorizontal: 2, flexShrink: 1 }}>{label}</Text>
     </Animated.View>
   );
 }
@@ -2802,7 +2802,7 @@ function lessonPdf(l) {
       + '</ol><p class="ans">✓ الإجابة: ' + esc(q.options[q.answer]) + '</p>'
       + (q.why ? '<p class="why"><b>الشرح:</b> ' + esc(q.why) + '</p>' : '') + '</div>').join('');
     const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
-      + '<style>@page{size:A4;margin:18mm 15mm 20mm}body{font-family:sans-serif;color:#111827;line-height:2.05;font-size:15.5px}h1{color:#0a1e5e;font-size:27px;margin:6px 0}h2{color:#4c1d95;font-size:20px;margin:0 0 12px;border-bottom:3px solid #ede9fe;padding-bottom:6px}ul,ol{padding-right:22px}li{margin:7px 0}.cover{text-align:center;padding:70px 10px 40px}.cover .logo{font-size:44px;font-weight:900;color:#0a1e5e}.cover .logo span{color:#7c3aed}.cover .tag{color:#6b7280}.page{page-break-before:always}.box{background:#f5f3ff;border-radius:8px;padding:16px 20px}.warn{background:#fef3c7;border-radius:8px;padding:14px 18px}.conc{background:#dcfce7;border-radius:8px;padding:14px 18px}.formula{background:#eef2ff;border:1px dashed #818cf8;border-radius:8px;padding:12px 18px;font-weight:bold}.q{border:1px solid #e5e7eb;border-radius:8px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}.ans{color:#16a34a;font-weight:bold}.why{color:#374151}.header{position:fixed;top:0;right:0;left:0;text-align:center;color:#7c3aed;font-weight:bold;font-size:13px;border-bottom:1px solid #ede9fe;padding-bottom:4px;background:#fff}.footer{position:fixed;bottom:0;right:0;left:0;text-align:center;color:#9ca3af;font-size:12px;border-top:1px solid #ede9fe;padding-top:4px;background:#fff}@media print{body{padding:26px 4px}}</style></head><body>'
+      + '<style>@page{size:A4;margin:18mm 15mm 20mm}body{font-family:sans-serif;color:#111827;line-height:2.05;font-size:15.5px}h1{color:#0d2f3f;font-size:27px;margin:6px 0}h2{color:#0d2f3f;font-size:20px;margin:0 0 12px;border-bottom:3px solid #e8f5f2;padding-bottom:6px}ul,ol{padding-right:22px}li{margin:7px 0}.cover{text-align:center;padding:70px 10px 40px}.cover .logo{font-size:44px;font-weight:900;color:#0d2f3f}.cover .logo span{color:#0b7a6e}.cover .tag{color:#6b7280}.page{page-break-before:always}.box{background:#f7f9f8;border-radius:12px;padding:16px 20px}.warn{background:#f7f9f8;border-radius:12px;padding:14px 18px}.conc{background:#f7f9f8;border-radius:12px;padding:14px 18px}.formula{background:#e8f5f2;border:1px dashed #0b7a6e;border-radius:12px;padding:12px 18px;font-weight:bold}.q{border:1px solid #dbe4e1;border-radius:12px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}.ans{color:#15803d;font-weight:bold}.why{color:#374151}.header{position:fixed;top:0;right:0;left:0;text-align:center;color:#0b7a6e;font-weight:bold;font-size:13px;border-bottom:1px solid #e8f5f2;padding-bottom:4px;background:#fff}.footer{position:fixed;bottom:0;right:0;left:0;text-align:center;color:#52666e;font-size:12px;border-top:1px solid #e8f5f2;padding-top:4px;background:#fff}@media print{body{padding:26px 4px}}</style></head><body>'
       + '<div class="header">محاسبك  — ' + esc(l.title) + '</div><div class="footer">ملخص فيديو الدرس المفصل — محاسبك</div>'
       + '<div class="cover"><div class="logo">محاسب<span>ك</span></div><p class="tag">مساحتك المهنية، كل يوم</p><h1> ' + esc(title) + '</h1><p>ملخص مفصل لشرح الفيديو: مقدمة وأهداف، شرح كامل بالنقاط، أمثلة محلولة، قوانين، غلطات شائعة، كلام المقابلة، و10 أسئلة بإجاباتها وشرحها.</p></div>'
       + '<h2>١) مقدمة الدرس وأهدافه</h2><div class="box">' + paras(d.intro) + '</div><h3>بعد الدرس ده هتقدر:</h3><ul>' + li(d.objectives) + '</ul>'
@@ -5220,8 +5220,9 @@ const readyPlanKeys=result=>result&&isFinitePct(result.overall)&&result.sortedKe
 // حدود NO-GO قائمة ومعلنة: مفاتيح إجابة التوظيف ما زالت في العميل، عزل
 // شركتين حياً غير مثبت، هجرات/دوال الخادم غير مطبقة — لذلك كل خطة هنا
 // تشخيصية مؤقتة على الجهاز، والقرار الرسمي يفشل مغلقاً بلا خادم.
+const CALIBRATION_APPROVED_CASES = 11; // Ahmed-approved known-level cases (2026-12-15); provisional/diagnostic only, target 15+; never approve/move/use a case without Ahmed
 const HG_INTERNAL_LABEL = 'نسخة داخلية تشخيصية ببيانات وهمية — لا قرار حقيقي ولا تجربة خارجية';
-const HG_NO_GO_NOTE = HG_INTERNAL_LABEL + '. تشخيص مؤقت على هذا الجهاز ببيانات القياس المحفوظة: مفاتيح إجابة التوظيف ما زالت في العميل، وعزل الشركات حياً غير مثبت، ودوال الخادم غير مطبقة — فلا تجربة حقيقية ولا قرار رسمي من هذه الخطة وحدها. معايرة مؤقتة 10 حالات؛ لا قرار مصيري من قياس واحد، ولا يمثل المدى قيمة الشخص ولا يحدد راتبه.';
+const HG_NO_GO_NOTE = HG_INTERNAL_LABEL + '. تشخيص مؤقت على هذا الجهاز ببيانات القياس المحفوظة: مفاتيح إجابة التوظيف ما زالت في العميل، وعزل الشركات حياً غير مثبت، ودوال الخادم غير مطبقة — فلا تجربة حقيقية ولا قرار رسمي من هذه الخطة وحدها. معايرة مؤقتة 11 حالة؛ لا قرار مصيري من قياس واحد، ولا يمثل المدى قيمة الشخص ولا يحدد راتبه.';
 const hgClamp01 = (v) => (typeof v !== 'number' || !isFinite(v) ? null : Math.min(1, Math.max(0, v)));
 const hgNum = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 const hgRound1 = (v) => Math.round(v * 10) / 10;
@@ -8741,7 +8742,7 @@ function hgManagerReviewQueue(candidateResults, employeeResults, axesDef) {
 // v98 corrupt-data guards (defined early: team KPI + report builders share them)
 const reportSafeObj = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
 const reportSafeArr = (v) => Array.isArray(v) ? v : [];
-const reportSafeColor = (v) => /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? v : '#6d28d9';
+const reportSafeColor = (v) => /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? v : '#075e54';
 // v98 QA blocker: stored/legacy/tampered records may carry STRING (or
 // otherwise corrupt) containers — subCounts/docTask/companyFit/profile/
 // flags/... as text crashed buildManagerReport/expReport. Normalize every
@@ -9070,9 +9071,9 @@ function teamEmployeeStatus(emp, history, nowMs, precomputedResults, roster) {
   return { key, label, measurements: measured.length, last, prev, latestAny, followUpDueAt: followUpDueAt ? new Date(followUpDueAt).toISOString().slice(0, 10) : null };
 }
 const heatCell = (pct) => !isFinitePct(pct)
-  ? { bg: '#e5e7eb', fg: '#6b7280' }
-  : pct >= 75 ? { bg: '#bbf7d0', fg: '#14532d' }
-  : pct >= 60 ? { bg: '#d9f99d', fg: '#365314' }
+  ? { bg: '#dbe4e1', fg: '#6b7280' }
+  : pct >= 75 ? { bg: '#cfe3de', fg: '#075e54' }
+  : pct >= 60 ? { bg: '#e8f5f2', fg: '#0b7a6e' }
   : pct >= 45 ? { bg: '#fde68a', fg: '#78350f' }
   : { bg: '#fecaca', fg: '#7f1d1d' };
 function teamHeatmap(roster, history, opts) {
@@ -11797,8 +11798,8 @@ function buildEmployeeReport(result, axesDef, opts) {
   const v2 = {
     status, contradictory, contradictionReasons, insufficient: status !== 'measured', insufficientMsg: status !== 'measured' ? insufficientMsg : '',
     core: status === 'measured'
-      ? { ...corePart, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 10 حالات', line: corePart.present ? corePart.pct + '٪ — ' + corePart.correct + ' من ' + corePart.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل' }
-      : { key: 'core', label: 'نسبة حل أسئلة النواة', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: true, calibration: 'تشخيصي — المعايرة الحالية 10 حالات', line: insufficientMsg, note: '' },
+      ? { ...corePart, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 11 حالة', line: corePart.present ? corePart.pct + '٪ — ' + corePart.correct + ' من ' + corePart.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل' }
+      : { key: 'core', label: 'نسبة حل أسئلة النواة', present: false, correct: null, resolved: null, planned: null, denominator: null, pct: null, entersCore: true, calibration: 'تشخيصي — المعايرة الحالية 11 حالة', line: insufficientMsg, note: '' },
     questionParts, compositionLabel: status === 'measured' ? questionPartsLabel(questionParts) : insufficientMsg,
     strongest: strongestAxis ? strongestAxis.name : 'غير مقاس — أدلة غير كافية',
     weakest: weakestAxis ? weakestAxis.name : 'غير مقاس — أدلة غير كافية',
@@ -11840,7 +11841,7 @@ function buildEmployeeReport(result, axesDef, opts) {
       note: result.employeeManagerNote || '',
       line: 'توصية البرنامج منفصلة عن قرار المدير النهائي؛ القرار يُحفظ باسم المدير ولا يغيّر الدرجة.',
     },
-    honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 10 حالات فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
+    honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 11 حالة فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
   };
 }
 // TRACK_SEPARATION_END
@@ -13302,6 +13303,19 @@ function intScore(answers,opts){
 
 // ===== اختبار التحقق من خبرة الدور (مؤقّت، تحت ضغط) =====
 // Tuple: [topic, question, correct, wrong1, wrong2, wrong3, why]
+// Six measurement specialties (Ahmed strategy 2026-12-16): one engine, six
+// separated specialties. This registry is the single mapping source; it does
+// NOT change exam composition or calibration — specialized roles are still
+// measured on the nearest calibrated base (see EXP_ROLES.base) until each
+// specialty has its own calibrated bank, and that limit stays disclosed.
+const SPECIALTY_DEFS = [
+  { key:'inventory_costs', name:'مخزون وتكاليف', roles:['inventory','stockController','cost'], claimTopics:['inventory','costs'], readyAxes:['cost'] },
+  { key:'suppliers_purchases', name:'موردون ومشتريات', roles:['ap'], claimTopics:['suppliers'], readyAxes:[] },
+  { key:'banks_treasury', name:'بنوك وخزينة', roles:['treasury','treasuryMgr'], claimTopics:['bank','treasury'], readyAxes:['basics'] },
+  { key:'general_closing', name:'عام وإقفال', roles:['general','fin','senior','chief','acctMgr'], claimTopics:['closing'], readyAxes:['basics','close'] },
+  { key:'tax_zakat', name:'ضرائب وزكاة', roles:['tax','taxMgr'], claimTopics:['tax'], readyAxes:['tax'] },
+  { key:'customers_collections', name:'عملاء وتحصيل', roles:['ar'], claimTopics:['customers'], readyAxes:[] },
+];
 const EXP_ROLES = [
   { key:'general', icon:'◆', name:'محاسب عام', base:'fin', lower:'أساسيات الدور الأدنى' },
   { key:'fin', icon:'◆', name:'محاسب مالي', base:'fin', lower:'أساسيات الدور الأدنى' },
@@ -15422,7 +15436,7 @@ function buildManagerReport(result) {
   lines.push('');
   lines.push('توصية الفرز التشخيصي: ' + hgMaskedDecisionLabel(result, result.decisionLabel || result.verdict || ''));
   if (result.gapLabel) lines.push(result.gapLabel);
-  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 10 حالات فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج تحقق مستندات وقرار مدير قبل أي اعتماد نهائي.');
+  lines.push('القرار النهائي للمدير وحده، ولا يُبنى قرار مصيري على درجة واحدة: المعايرة 11 حالة فقط على نموذج آخر، وحدود الفرز الداخلية غير معايرة، وهذا فرز تشخيصي من جلسة واحدة يحتاج تحقق مستندات وقرار مدير قبل أي اعتماد نهائي.');
   return lines.join('\n');
 }
 const EXPORT_SECRET_KEY = /code|pin|secret|password|passwd|api[-_]?key|authorization|auth|token|invite|join|session|credential|otp|dev/i;
@@ -15502,7 +15516,7 @@ function candidateReportHtml(result) {
   const doc = !result.exited && result.docTask ? pct(result.docTask.pct) : null;
   const hgPlan = hgCandidatePlan(result);
   const decisionWord = (hgAppealOpen(result) && result.decision !== 'accept' && result.decision !== 'conditional') ? 'موقوف بطعن — القرار السلبي النهائي مجمّد حتى حسم الطعن' : result.exited ? 'محاولة منتهية بالخروج' : result.decision === 'insufficient' || !isFinitePct(result.overall) ? 'غير مقاس — أدلة غير كافية، لا قرار' : hgPlan.nearThreshold.near ? 'قريب من الحد — غير محسوم' : (!hgPlan.supervision || !hgPlan.supervision.real) && result.decision !== 'reject' ? 'القسم المناسب مشروط بإشراف حقيقي' : result.decision === 'accept' ? 'مناسب مبدئياً' : result.decision === 'conditional' ? 'مناسب بشرط التدريب والإشراف' : 'غير مناسب حالياً';
-  const decisionColor = hgAppealOpen(result) ? '#b45309' : result.exited || result.decision === 'insufficient' || !isFinitePct(result.overall) ? '#b45309' : result.decision === 'accept' ? '#16a34a' : result.decision === 'conditional' ? '#d97706' : '#dc2626';
+  const decisionColor = hgAppealOpen(result) ? '#9a6206' : result.exited || result.decision === 'insufficient' || !isFinitePct(result.overall) ? '#9a6206' : result.decision === 'accept' ? '#15803d' : result.decision === 'conditional' ? '#b7791f' : '#dc2626';
   const bar = (v, color) => '<div class="track"><div class="fill" style="width:' + barWidth(v) + '%;background:' + color + '"></div></div>';
   const card = (title, value, sub, color) => '<div class="score"><div class="score-t">' + esc(title) + '</div><div class="score-v" style="color:' + color + '">' + pctText(value) + '</div>' + bar(value, color) + '<div class="score-s">' + esc(sub) + '</div></div>';
   const evidence = [];
@@ -15536,7 +15550,7 @@ function candidateReportHtml(result) {
     : result.decision === 'accept'
       ? 'متابعة أداء بعد التعيين (30/90 يوماً) للتحقق من صدق القياس، وإعادة قياس عند تغيير الدور.'
       : hgAppealOpen(result) ? 'موقوف بطعن — لا حسم ولا اعتماد ولا رفض حتى مراجعة مستقلة تحسم الطعن.' : 'لا اعتماد من هذه الجلسة؛ إعادة التقييم باعتماد لاحق فقط بعد فترة تطوير موثقة.';
-  const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:#4c1d95;color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:8px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:8px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:8px;padding:14px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:8px;padding:16px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#1e1b4b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #e5e7eb}.mgr{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:8px;padding:16px;line-height:1.9;font-size:14px}.note{background:#fef3c7;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:8px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
+  const css = '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6}.page{max-width:820px;margin:0 auto;background:#fff}header{background:#0d2f3f;color:#fff;padding:22px 28px;display:flex;align-items:center;gap:16px}header img{width:64px;height:64px;border-radius:12px;background:#fff}header h1{margin:0;font-size:30px}header .slogan{opacity:.9;font-size:14px;margin-top:2px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.92;line-height:1.7;max-width:300px}.wrap{padding:22px 28px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #dbe4e1;padding-bottom:14px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:18px 0;border-radius:12px;padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px}.decision .word{font-size:26px;font-weight:900}.decision .num{font-size:40px;font-weight:900}.decision small{display:block;font-size:12px;opacity:.92}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #dbe4e1;border-radius:12px;padding:14px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:34px;font-weight:900;margin:4px 0}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.6}.track{background:#dbe4e1;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.box{border-radius:12px;padding:16px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:17px}.ev{background:#f7f9f8;border:2px solid #8fd8cc}.risk{background:#f7f9f8;border:2px solid #b7791f}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:18px;color:#17242b;margin:22px 0 8px}table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:9px;border-bottom:1px solid #dbe4e1}.mgr{background:#f7f9f8;border:2px solid #8fd8cc;border-radius:12px;padding:16px;line-height:1.9;font-size:14px}.note{background:#f7f9f8;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-top:16px}footer{display:flex;align-items:center;gap:10px;padding:16px 28px;border-top:2px solid #dbe4e1;color:#6b7280;font-size:12px}footer img{width:34px;height:34px;border-radius:12px}@media print{body{background:#fff}.page{max-width:none}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}';
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مرشح — محاسبك</title><style>' + css + '</style></head><body><div class="page">'
     + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">تقرير مرشح — مسؤول التوظيف فقط<br>التاريخ: ' + esc(result.date || '') + '<br>مرجع معايير التقييم: ' + esc(hgMaskNegativeText(result, ref)) + '</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + esc(result.candidateName || 'مرشح بدون اسم') + '</b><br><span>' + esc(result.roleName || '') + ' • دولة الخبرة: ' + esc((result.profile && result.profile.country) || 'غير مذكورة') + ' • خبرة معلنة: ' + esc(result.claimedLabel || (result.profile && result.profile.years) || '—') + '</span></div><span>الشركة: ' + esc(company) + '<br>أداء شرائح الأسئلة: ' + esc(result.exited ? 'غير مقاس — خرج قبل الانتهاء' : (result.estimatedLabel || '—')) + '</span>'
@@ -15549,10 +15563,10 @@ function candidateReportHtml(result) {
     + '<li>مهمة مستندات: ' + esc(result.exited || !result.docTask ? 'غير مقاسة' : result.docTask.correct + ' من ' + (result.docTask.planned || result.docTask.total)) + '</li>'
     + '<li>تحقق إضافي عند الشك: لا يدخل درجة النواة أبداً.</li></ul></div>'
     + '<div class="scores">'
-    + card('درجة اتساق الخبرة (بعد النتيجة العملية)', expScore, 'درجة قياس واحد بمعايرة مؤقتة — لا تمثل قيمة الشخص ولا تحسم وحدها.', '#b45309')
-    + card('ملاءمة الشركة', fit, fit === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : ((result.companyFit && result.companyFit.label) || 'دعم أولي يحتاج تحققاً') + ' — منفصلة عن حكم الخبرة.', '#6d28d9')
-    + card('ادعاءات السيرة', ai, ai === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : aiCounts ? 'أسئلة التحقق غير محسومة (' + claimsCountsLabel(result) + ') — لا خطأ ولا ضعف' : 'لا أسئلة تحقق مرتبطة بادعاءات السيرة في هذه الجلسة') + '. غير مقاس ليس صفراً.' : 'أصاب ' + claimsCountsLabel(result) + ' — المقام مخطط شامل غير المحسوم كالنواة، ودعم أولي تشخيصي منفصل يحتاج تحققاً.', '#0f766e')
-    + card('مهمة المستندات العملية', doc, doc === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : 'تسوية بنكية: أصاب ' + result.docTask.correct + ' من ' + result.docTask.planned + ' فروق، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + ' — تشخيصية منفصلة.', '#b45309')
+    + card('درجة اتساق الخبرة (بعد النتيجة العملية)', expScore, 'درجة قياس واحد بمعايرة مؤقتة — لا تمثل قيمة الشخص ولا تحسم وحدها.', '#9a6206')
+    + card('ملاءمة الشركة', fit, fit === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.fitUnmeasuredReason || 'لا أسئلة قطاع/معايير محسومة في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : ((result.companyFit && result.companyFit.label) || 'دعم أولي يحتاج تحققاً') + ' — منفصلة عن حكم الخبرة.', '#075e54')
+    + card('ادعاءات السيرة', ai, ai === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : aiCounts ? 'أسئلة التحقق غير محسومة (' + claimsCountsLabel(result) + ') — لا خطأ ولا ضعف' : 'لا أسئلة تحقق مرتبطة بادعاءات السيرة في هذه الجلسة') + '. غير مقاس ليس صفراً.' : 'أصاب ' + claimsCountsLabel(result) + ' — المقام مخطط شامل غير المحسوم كالنواة، ودعم أولي تشخيصي منفصل يحتاج تحققاً.', '#0b7a6e')
+    + card('مهمة المستندات العملية', doc, doc === null ? 'غير مقاسة — ' + (result.exited ? 'المحاولة انتهت بالخروج قبل الانتهاء' : (result.docUnmeasuredReason || 'لا مهمة مستندات في هذه الجلسة')) + '. غير مقاس ليس صفراً.' : 'تسوية بنكية: أصاب ' + result.docTask.correct + ' من ' + result.docTask.planned + ' فروق، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + ' — تشخيصية منفصلة.', '#9a6206')
     + '</div>'
     + '<div class="cols"><div class="box ev"><h2>أدلة من الاختبار</h2>' + list(evidence, 'لا أدلة قوة بارزة في هذا القياس وحده.') + '</div>'
     + '<div class="box risk"><h2>المخاطر ونقاط تستحق السؤال</h2>' + list(risks, 'لم يظهر في هذه الجلسة ما يستدعي سؤالاً إضافياً — هذا لا يعني غياب المخاطر.') + '</div></div>'
@@ -15561,7 +15575,7 @@ function candidateReportHtml(result) {
     + hgOverrideLines(result).map(l => '<br>' + esc(l)).join('') + hgAppealLines(result).map(l => '<br>' + esc(l)).join('')
     + (result.managerNote ? '<br>ملاحظة: ' + esc(hgMaskNegativeText(result, result.managerNote)) : '')
     + '<br>' + esc(training) + '</div>'
-    + '<div class="note">تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
+    + '<div class="note">تشخيص مؤقت: المعايرة الحالية 11 حالة معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية: الدرجات منفصلة ولا يُبنى قرار مصيري على درجة واحدة. حدود القياس: أداء مقاس تحت ضغط في جلسة واحدة ونطاق خبرة تقريبي، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة. لا تُقارن النتائج إلا بين مرشحين بنفس مرجع معايير التقييم.</div>'
     + '</div><footer><img src="' + MOHASABAK_LOGO + '" alt=""><span><b>محاسبك</b> — اكتشاف الضعف قبل ما نقع فيه<br>سري — للاستخدام الداخلي لدى مسؤول التوظيف فقط، ولا يُعرض على المرشح.</span></footer>'
     + '</div></body></html>';
 }
@@ -15574,7 +15588,7 @@ function candidateReportHtml(result) {
 // across pages. Zero cost: browser print-to-PDF + Web Share on web phones,
 // expo-print file + native share sheet on native. Candidate/employee never
 // shares their own report — callers gate on manager authority first.
-const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
+const REPORT_CALIBRATION_NOTE = 'تشخيص مؤقت: المعايرة الحالية 11 حالة معروفة المستوى فقط، فلا ادعاء يتجاوزها ولا قرار مصيري من درجة واحدة. القرار النهائي للمدير، ويحتاج تحققاً بشرياً ومستندات قبل أي اعتماد نهائي.';
 // v107-fix23: pure-result memoization only (identical output, no recompute) —
 // department validity by name and per-token stem options across prints.
 const deptEntryValidPdfCache23 = new Map();
@@ -15583,12 +15597,12 @@ const stemDeptWordCache23 = new Map();
 const canonDeptWordCache23 = new Map();
 const dotFoldCache23 = new Map();
 const escReportHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:#4c1d95;color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:8px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:8px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #e5e7eb;border-radius:8px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#e5e7eb;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:8px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f0fdf4;border:2px solid #86efac}.risk{background:#fffbeb;border:2px solid #fcd34d}.info{background:#f5f3ff;border:2px solid #c4b5fd}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#1e1b4b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top}.note{background:#fef3c7;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #e5e7eb;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:8px}.toolbar{position:sticky;top:0;background:#1e1b4b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:8px;padding:12px 22px;background:#fff;color:#1e1b4b;cursor:pointer}.toolbar button.primary{background:#16a34a;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
+const REPORT_PDF_CSS = '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;margin:0;color:#111827;background:#f3f4f6;line-height:1.75}.page{max-width:820px;margin:0 auto;background:#fff}header{background:#0d2f3f;color:#fff;padding:20px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header img{width:58px;height:58px;border-radius:12px;background:#fff}header h1{margin:0;font-size:28px;line-height:1.3}header .slogan{opacity:.92;font-size:13.5px}header .ref{margin-inline-start:auto;text-align:left;font-size:12px;opacity:.95;line-height:1.8;max-width:320px}.wrap{padding:20px 26px 8px}.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #dbe4e1;padding-bottom:12px}.who b{font-size:20px}.who span{color:#4b5563;font-size:13px}.decision{margin:16px 0;border-radius:12px;padding:16px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:14px;break-inside:avoid;page-break-inside:avoid}.decision .word{font-size:23px;font-weight:900;line-height:1.5}.decision .num{font-size:38px;font-weight:900;line-height:1.2}.decision small{display:block;font-size:12px;opacity:.95}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.score{border:2px solid #dbe4e1;border-radius:12px;padding:13px;break-inside:avoid;page-break-inside:avoid}.score-t{font-size:13px;color:#4b5563;font-weight:700}.score-v{font-size:30px;font-weight:900;margin:3px 0;line-height:1.3}.score-s{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.65}.track{background:#dbe4e1;height:10px;border-radius:99px;overflow:hidden}.fill{height:10px;border-radius:99px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.box{border-radius:12px;padding:15px;break-inside:avoid;page-break-inside:avoid}.box h2{margin:0 0 8px;font-size:16.5px}.ev{background:#f7f9f8;border:2px solid #8fd8cc}.risk{background:#f7f9f8;border:2px solid #b7791f}.info{background:#f7f9f8;border:2px solid #8fd8cc}ul{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13.5px}h2.sec{font-size:17.5px;color:#17242b;margin:20px 0 8px;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:13.5px}tr{break-inside:avoid;page-break-inside:avoid}td,th{padding:9px;border-bottom:1px solid #dbe4e1;text-align:right;vertical-align:top}.note{background:#f7f9f8;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.85;margin:16px 0;break-inside:avoid;page-break-inside:avoid}footer{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:2px solid #dbe4e1;color:#6b7280;font-size:12px}footer img{width:32px;height:32px;border-radius:12px}.toolbar{position:sticky;top:0;background:#17242b;padding:12px;display:flex;gap:10px;justify-content:center}.toolbar button{font-family:inherit;font-size:16px;font-weight:800;border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#17242b;cursor:pointer}.toolbar button.primary{background:#15803d;color:#fff}@media print{body{background:#fff}.page{max-width:none}.toolbar{display:none!important}}@media(max-width:640px){.scores,.cols{grid-template-columns:1fr}.wrap{padding:16px}header{padding:16px}.decision .word{font-size:20px}}';
 function reportShellHtml(o) {
   o = reportSafeObj(o);
   const date = o.date || new Date().toISOString().slice(0, 10);
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escReportHtml(o.title) + '</title><style>' + REPORT_PDF_CSS + '</style></head><body><div class="page">'
-    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 10 حالات فقط</div></header>'
+    + '<header><img src="' + MOHASABAK_LOGO + '" alt="محاسبك"><div><h1>محاسبك</h1><div class="slogan">اكتشاف الضعف قبل ما نقع فيه</div></div><div class="ref">' + escReportHtml(o.kind) + ' — للمدير فقط<br>التاريخ: ' + escReportHtml(date) + '<br>تشخيص مؤقت — معايرة 11 حالة فقط</div></header>'
     + '<div class="wrap"><div class="who"><div><b>' + escReportHtml(o.who) + '</b><br><span>' + escReportHtml(o.meta || '') + '</span></div><span>' + escReportHtml(o.metaSide || '') + '</span></div>'
     + '<div class="decision" style="background:' + reportSafeColor(o.decisionColor) + '"><div><small>' + escReportHtml(o.decisionKicker || 'القرار أولاً — توصية تشخيصية، والقرار للمدير') + '</small><div class="word">' + escReportHtml(o.decision) + '</div><small>' + escReportHtml(o.decisionSub || '') + '</small></div>'
     + (o.decisionNum ? '<div style="text-align:center"><div class="num">' + escReportHtml(o.decisionNum) + '</div><small>' + escReportHtml(o.decisionNumLabel || '') + '</small></div>' : '') + '</div>'
@@ -18637,9 +18651,9 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
         note: capStr(result.employeeManagerNote, 300),
         line: 'توصية البرنامج منفصلة عن قرار المدير النهائي؛ القرار يُحفظ باسم المدير ولا يغيّر الدرجة.' },
       decisionFirst: {},
-      honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 10 حالات فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
+      honesty: 'مؤشر قدرة تشخيصي من قياس واحد (ليس نسبة صواب ولا إتقاناً مثبتاً) بمعايرة 11 حالة فقط على نموذج آخر — يوجّه الإشراف والتطوير، ولا يكفي وحده لقرار مصيري.',
       v2: { status: 'measured', contradictory: false, contradictionReasons: [], insufficient: false, insufficientMsg: '',
-        core: { ...corePartFb, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 10 حالات',
+        core: { ...corePartFb, label: 'نسبة حل أسئلة النواة', calibration: 'تشخيصي — المعايرة الحالية 11 حالة',
           line: coreOkFb ? corePctFb + '٪ — ' + derivedCorePdf.correct + ' من ' + derivedCoreDenominatorPdf + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل' },
         questionParts: partsFb,
         strongest: strongestFb ? strongestFb.name : 'غير مقاس — أدلة غير كافية',
@@ -18651,13 +18665,13 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
         trainingFit: trainingFb, recommendation: recommendationFb },
     };
   }
-  const recBox = (title, reason, condition, finalLine) => '<div style="background:#4c1d95;color:#fff;border-radius:8px;padding:20px;margin-top:18px;break-inside:avoid;page-break-inside:avoid"><small>التوصية</small><div style="font-size:30px;font-weight:900;line-height:1.5">' + escReportHtml(title) + '</div><div>' + escReportHtml((reason || '') + ' ' + (condition || '')) + '</div><b>' + escReportHtml(finalLine || 'القرار النهائي للمدير.') + '</b></div>';
+  const recBox = (title, reason, condition, finalLine) => '<div style="background:#0d2f3f;color:#fff;border-radius:12px;padding:20px;margin-top:18px;break-inside:avoid;page-break-inside:avoid"><small>التوصية</small><div style="font-size:30px;font-weight:900;line-height:1.5">' + escReportHtml(title) + '</div><div>' + escReportHtml((reason || '') + ' ' + (condition || '')) + '</div><b>' + escReportHtml(finalLine || 'القرار النهائي للمدير.') + '</b></div>';
   if (invalidPdf || coreEvidenceInvalidPdf || rebuiltInsufficient) {
     return reportShellHtml({
       kind: 'تقرير كفاءة موظف', title: 'تقرير كفاءة الموظف: ' + empNamePdf,
       who: empNamePdf,
       meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين)', metaSide: 'أدلة غير كافية — لا توصية', date: rep.date || result.date,
-      decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: insufficientMsg, decisionColor: '#b45309',
+      decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: insufficientMsg, decisionColor: '#9a6206',
       bodyHtml: '<div class="box info"><h2>الموظف: ' + escReportHtml(empNamePdf) + '</h2></div>' + '<div class="box risk"><h2>أدلة غير كافية</h2><div>' + escReportHtml(insufficientMsg) + '</div></div>'
         + recBox('لا توصية إسناد من هذا القياس', insufficientMsg, 'إعادة قياس كاملة باعتماد المدير أولاً.', 'القرار النهائي للمدير.'),
       noteExtra: 'سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على الموظف صاحب التقرير.',
@@ -18799,7 +18813,7 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
     return { name, timing };
   }).filter(d => d && d.name);
   const partRows = parts.map(part => '<tr><td><b>' + escReportHtml(part.label) + '</b></td><td><b>' + (part.present ? escReportHtml(part.denominator ? part.correct + ' من ' + part.denominator + '، ' + part.pct + '٪' : part.pct + '٪ — درجة منفصلة بلا مقام محفوظ') : 'لم تُسأل في هذا القياس — لا درجة') + '</b></td><td>' + escReportHtml(part.note) + '</td></tr>').join('');
-  const v2Html = '<div class="box info"><h2>نسبة حل أسئلة النواة</h2><div style="font-size:44px;font-weight:900;color:#4c1d95;line-height:1.3">' + escReportHtml(core.present ? core.pct + '٪' : 'غير مقاسة') + '</div><div>' + escReportHtml(core.present ? core.pct + '٪ — ' + core.correct + ' من ' + core.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل') + '</div><div>الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي — المعايرة الحالية 10 حالات.</div></div>'
+  const v2Html = '<div class="box info"><h2>نسبة حل أسئلة النواة</h2><div style="font-size:44px;font-weight:900;color:#0d2f3f;line-height:1.3">' + escReportHtml(core.present ? core.pct + '٪' : 'غير مقاسة') + '</div><div>' + escReportHtml(core.present ? core.pct + '٪ — ' + core.correct + ' من ' + core.denominator + ' سؤال نواة' : 'غير مقاسة — لا نسبة نواة صالحة في هذا السجل') + '</div><div>الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي — المعايرة الحالية 11 حالة.</div></div>'
     + '<h2 class="sec">نوع الأسئلة اللي اتسألها — كل جزء بدرجته ومقامه</h2><table><tr><th>النوع</th><th>الدرجة</th><th>الحد</th></tr>' + (partRows || '<tr><td colspan="3">لا أنواع مسجلة في هذا السجل — غير مقاسة.</td></tr>') + '</table>'
     + '<div class="cols"><div class="box ev"><h2>أقوى في</h2><b>' + escReportHtml(strongestPdf) + '</b></div><div class="box risk"><h2>أضعف في</h2><b>' + escReportHtml(weakestPdf) + '</b></div></div>'
     + '<h2 class="sec">أقسام يقدم فيها أكبر استفادة</h2>' + reportListHtml(departmentsPdf.map(d => d.name + ' — ' + d.timing), capStr(v2raw.departmentsLine, 200) || 'لا أقسام فعلية مسجلة للشركة بعد — لا قسم يُخترع.')
@@ -18844,9 +18858,9 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
     : guaranteesPlanRaw;
   const body = '<div class="box info"><h2>الموظف: ' + escReportHtml(empNamePdf) + '</h2></div>' + v2Html + '<div class="box info"><h2>ضمانات القرار — النتيجة العملية قبل الدرجة</h2>' + reportListHtml(hgPracticalLines(guaranteesPlan, 'employee').slice(1).map((line) => scrubPdfText(line)), '') + '</div>'
     + '<div class="scores">'
-    + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined && pctOk(rep.mastery.prevOverall) ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + capStr(rep.mastery.prevDate, 20) + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + Math.max(-100, Math.min(100, Number(rep.mastery.delta) || 0)) + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (capStr(rep.mastery.deltaNote, 240) || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0f766e')
-    + reportScoreCard('محاور مقاسة', axes.length ? Math.round(100 * axes.filter(a => pctOk(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => pctOk(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#6d28d9')
-    + reportScoreCard('قابلية النقل', rep.transferability.level === 'high' ? 'عالية' : rep.transferability.level === 'conditional' ? 'مشروطة بإشراف' : rep.transferability.level === 'low' ? 'منخفضة حالياً' : 'غير مقاس', capStr(rep.transferability.label, 240), '#b45309')
+    + reportScoreCard('مؤشر القدرة التشخيصي', overallHtml, rep.mastery.delta !== null && rep.mastery.delta !== undefined && pctOk(rep.mastery.prevOverall) ? 'السابق ' + pctText(rep.mastery.prevOverall) + ' (' + capStr(rep.mastery.prevDate, 20) + ')، التغيير ' + (rep.mastery.delta >= 0 ? '+' : '') + Math.max(-100, Math.min(100, Number(rep.mastery.delta) || 0)) + ' نقطة (نفس الموظف ونفس أساس القياس) — فرق صغير قد يكون من اختلاف الأسئلة' : (capStr(rep.mastery.deltaNote, 240) || 'قياس واحد تشخيصي — لا مقارنة سابقة بنفس الأساس لنفس الموظف'), '#0b7a6e')
+    + reportScoreCard('محاور مقاسة', axes.length ? Math.round(100 * axes.filter(a => pctOk(a.pct)).length / axes.length) : null, 'مقاس ' + axes.filter(a => pctOk(a.pct)).length + ' من ' + axes.length + ' محاور — غير المقاس ليس صفراً ولا يدخل الحكم', '#075e54')
+    + reportScoreCard('قابلية النقل', rep.transferability.level === 'high' ? 'عالية' : rep.transferability.level === 'conditional' ? 'مشروطة بإشراف' : rep.transferability.level === 'low' ? 'منخفضة حالياً' : 'غير مقاس', capStr(rep.transferability.label, 240), '#9a6206')
     + '</div>'
     + '<h2 class="sec">المحاور بالأدلة والمقامات</h2><table><tr><th>المحور</th><th>الدرجة</th><th>الحالة</th><th>الدليل</th></tr>' + axisRows + '</table>'
     + '<div class="cols"><div class="box ev"><h2>نقاط القوة (بأدلة)</h2>' + reportListHtml(rep.strengths.map(finding), 'لا قوة مثبتة في هذا القياس وحده.') + '</div>'
@@ -18861,7 +18875,7 @@ m20 = t.match(/^([+-]?\d+)(?:st|nd|rd|th)$/);
     meta: 'موظف حالي — الكفاءة والتطوير (منفصل عن المرشحين) • ' + scrubPdfText(capStr(result.employeeRole || 'الدور غير مذكور', 80)) + (result.branch ? ' • فرع ' + scrubPdfText(capStr(result.branch, 80)) : ''),
     metaSide: 'تقرير بسيط — التوصية في النهاية', date: rep.date,
     decisionKicker: 'نسخة المدير', decision: 'تقرير كفاءة موظف بسيط', decisionSub: 'نسبة حل النواة أولاً بمقامها، وكل نوع أسئلة منفصل — التوصية في النهاية.', // v93-fix2 (M2): no numeric score in report header/banner
-    decisionColor: '#4c1d95',
+    decisionColor: '#0d2f3f',
     bodyHtml: body, noteExtra: capStr(rep.honesty, 400) + ' سري — للاستخدام الداخلي لدى المدير فقط، ولا يُعرض على الموظف صاحب التقرير.',
     noteBeforeBody: true, hideFooter: true, // v107-fix: recommendation is the last content element
   });
@@ -18882,9 +18896,9 @@ function teamReportHtml(heat, axesDef, englishRequired) {
   const hgBalance = hgTeamBalance(heat, axesDef, englishRequired);
   const body = '<div class="box info"><h2>ميزان الشغل والإشراف — عبء وتغطية قبل المتوسط</h2>' + reportListHtml(hgBalance.lines.concat([hgBalance.nextStep]), '') + '</div>'
     + '<div class="scores">'
-    + reportScoreCard('متوسط مؤشر الفريق التشخيصي', avg, 'مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ' موظفين، والمتوسط من ' + (heat.overallAverageCount !== undefined ? heat.overallAverageCount : heat.measuredCount) + (englishRequired ? ' بنفس أساس الإنجليزية' : ' بنفس أساس القياس') + ' — غير المقاس لا يدخل المتوسط وليس صفراً' + (heat.oldestMeasuredDate ? '؛ القياسات من ' + heat.oldestMeasuredDate + ' إلى ' + heat.newestMeasuredDate : ''), '#0f766e')
+    + reportScoreCard('متوسط مؤشر الفريق التشخيصي', avg, 'مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ' موظفين، والمتوسط من ' + (heat.overallAverageCount !== undefined ? heat.overallAverageCount : heat.measuredCount) + (englishRequired ? ' بنفس أساس الإنجليزية' : ' بنفس أساس القياس') + ' — غير المقاس لا يدخل المتوسط وليس صفراً' + (heat.oldestMeasuredDate ? '؛ القياسات من ' + heat.oldestMeasuredDate + ' إلى ' + heat.newestMeasuredDate : ''), '#0b7a6e')
     + reportScoreCard('أضعف محور مقاس', heat.weakestAxis ? reportSafeObj(heat.axisAverages)[reportSafeObj(heat.weakestAxis).key] : null, heat.weakestAxis ? reportSafeObj(heat.weakestAxis).name + ' (مقاس ' + (reportSafeObj(heat.axisCounts)[reportSafeObj(heat.weakestAxis).key] || 0) + ' في المحور)' : 'لا محور مقاس بعد — لا حكم', '#dc2626')
-    + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + reportSafeObj(reportSafeObj(heat.worstCoverage).axis).name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#b45309')
+    + reportScoreCard('تغطية', null, heat.worstCoverage ? 'أخطر محور: ' + reportSafeObj(reportSafeObj(heat.worstCoverage).axis).name + ' — مقاس ' + heat.worstCoverage.measuredAxis + ' في المحور' : 'لا تغطية مقاسة بعد', '#9a6206')
     + '</div>'
     + '<h2 class="sec">المحاور بالمقامات والتغطية</h2><table><tr><th>المحور</th><th>المتوسط</th><th>الأساس</th><th>التغطية</th></tr>' + axisRows + '</table>'
     + '<div class="cols"><div class="box risk"><h2>فجوات مشتركة</h2>' + reportListHtml(gaps, 'لا فجوة مشتركة واضحة تحت 60% في آخر قياس.') + '</div>'
@@ -18896,7 +18910,7 @@ function teamReportHtml(heat, axesDef, englishRequired) {
     metaSide: heat.measuredCount ? 'عبء وتغطية أولاً — المتوسط بعد الميزان' : 'لم يُقَس الفريق بعد',
     decision: heat.measuredCount ? 'ميزان الشغل والإشراف أولاً — عبء وتغطية قبل أي متوسط (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')' : 'لسه ما اتقاستش كفاءة الفريق بنفس الأساس — لا قرار',
     decisionSub: hgBalance.nextStep + (heat.weakestAxis ? ' أضعف محور مقاس: ' + reportSafeObj(heat.weakestAxis).name : ''),
-    decisionColor: heat.measuredCount ? '#0f766e' : '#b45309',
+    decisionColor: heat.measuredCount ? '#0b7a6e' : '#9a6206',
     bodyHtml: body,
   });
 }
@@ -18918,7 +18932,7 @@ function orReportHtml(best, lines, sourceLabel) {
     meta: 'موظفون حاليون فقط — منفصل عن المرشحين',
     metaSide: feasible ? 'خطة وإشراف أولاً — مؤشر النموذج بعد الأدلة' : 'لا حل آمن بالقيود المعلنة',
     decision: lines.title, decisionSub: lines.work,
-    decisionColor: feasible ? '#0f766e' : '#dc2626',
+    decisionColor: feasible ? '#0b7a6e' : '#dc2626',
     bodyHtml: body, noteExtra: '«الأمثل» يعني الأفضل وفق النموذج والدرجات والأوزان المعلنة فقط؛ الدرجات تشخيصية والأوزان أحكام إدارية.',
   });
 }
@@ -19551,8 +19565,151 @@ function jobSimpleDecisionApply(result, decision, reason, opts) {
 }
 // JOB_LINK_END
 
+// v112-local (Ahmed: complete the new natural design on every screen, local only, dummy data, NO-GO unchanged):
+// Full journey preview inside the app: manager / company accountant / independent / candidate,
+// CV claims confirmation, timed core exam, manager report (recommendation last), journal-entry training.
+// Role switching here is a LOCAL DUMMY PREVIEW only; real role comes from link/account/server permissions (P0).
+// Approved design system (Ahmed, 2026-12-16): journey board + role-separation
+// + Gemini v111 board (26 screens organized into 12 main screens; dark green,
+// light mint cards in moderation, clear «م» logo) merged as official reference.
+// interfaces are the official reference for every screen; missing screens
+// follow the same system. Navy #0d2f3f header, bg #f7f9f8, white cards
+// border #dbe4e1 radius 14, functional green #0b7a6e, light-green chips
+// #e8f5f2, amber only semantic, navy recommendation last, touch >= 48.
+function Journey112({ styles, dark, onExit, onNavigate, onLegal }) {
+  const [screen, setScreen] = React.useState('roles'); // always start at roles: no persisted screen can bypass consent/claims or reset the exam timer
+  const go = (next) => { setScreen(next); if (onNavigate) onNavigate(); };
+  React.useEffect(() => { if (onNavigate) onNavigate(); }, []);
+  const [consent, setConsent] = React.useState(false);
+  const [claims, setClaims] = React.useState([false, false, false]);
+  const [picked, setPicked] = React.useState(-1);
+  const [seconds, setSeconds] = React.useState(45);
+  const [tasks, setTasks] = React.useState([true, false, false]);
+  const [decision, setDecision] = React.useState('');
+  const [reason, setReason] = React.useState('');
+  const [debit, setDebit] = React.useState('');
+  const [credit, setCredit] = React.useState('');
+  const [amount, setAmount] = React.useState('');
+  const [journalMsg, setJournalMsg] = React.useState('');
+  const [notice, setNotice] = React.useState('');
+  const [savedDecision, setSavedDecision] = React.useState('');
+  const [examMode, setExamMode] = React.useState('candidate');
+  const examDeadline = React.useRef(0);
+  React.useEffect(() => {
+    if (screen !== 'exam') return undefined;
+    if (!examDeadline.current) examDeadline.current = Date.now() + 45000;
+    const tick = () => { const left = Math.max(0, Math.ceil((examDeadline.current - Date.now()) / 1000)); setSeconds(left); if (left <= 0) { clearInterval(t); go(examMode === 'independent' ? 'independent' : 'receipt'); } };
+    const t = setInterval(tick, 250); tick();
+    return () => clearInterval(t);
+  }, [screen]);
+  const ink = dark ? '#f7f9f8' : '#17242b';
+  const muted = dark ? '#a9c6cb' : '#52666e';
+  const card = [styles.card, { borderRadius: 14 }];
+  const H = ({ title, sub }) => (<View style={{ backgroundColor: '#0d2f3f', borderRadius: 14, paddingVertical: 16, paddingHorizontal: 18, marginBottom: 14 }}><View style={{ alignSelf: 'flex-start', width: 40, height: 40, borderRadius: 12, backgroundColor: '#0b7a6e', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}><Text style={{ color: '#fff', fontSize: 22, fontWeight: '900', lineHeight: 28 }}>{'م'}</Text></View><Text style={{ fontSize: 23, fontWeight: '900', color: '#ffffff', textAlign: 'right', writingDirection: 'rtl', lineHeight: 32 }}>{title}</Text>{!!sub && <Text style={{ fontSize: 13.5, color: '#c7d8dc', textAlign: 'right', writingDirection: 'rtl', lineHeight: 21, marginTop: 4 }}>{sub}</Text>}</View>);
+  const Row = ({ k, v }) => (<View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: dark ? '#23404d' : '#edf1f0' }}><Text style={{ color: muted, fontSize: 14, writingDirection: 'rtl' }}>{k}</Text><Text style={{ color: ink, fontWeight: '800', fontSize: 15, writingDirection: 'rtl', fontVariant: ['tabular-nums'], flex: 1, textAlign: 'left', lineHeight: 23, marginStart: 14 }}>{v}</Text></View>);
+  const Btn = ({ label, go, ghost, disabled }) => (<TouchableOpacity disabled={!!disabled} style={[ghost ? styles.btnGhost : styles.btn, disabled && { opacity: 0.45 }, { minHeight: 48, justifyContent: 'center' }]} onPress={go} accessibilityRole='button' accessibilityState={{ disabled: !!disabled }}><Text style={ghost ? styles.btnGhostTxt : styles.btnTxt}>{label}</Text></TouchableOpacity>);
+  const Nav = ({ back, hideRoles }) => (<View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>{!hideRoles && (<TouchableOpacity style={[styles.chip, { minHeight: 48 }]} onPress={() => setScreen(back || 'roles')} accessibilityRole='button'><Text style={styles.chipTxt}>{'رجوع →'}</Text></TouchableOpacity>)}<TouchableOpacity style={[styles.chip, { minHeight: 48 }]} onPress={onExit} accessibilityRole='button'><Text style={styles.chipTxt}>{'خروج من المعاينة'}</Text></TouchableOpacity></View>);
+  const RoleCard = ({ title, sees, never, go }) => (<TouchableOpacity style={card} onPress={go} accessibilityRole='button'><Text style={styles.cardTitle}>{title}</Text><Text style={styles.body}>{'يشوف: ' + sees}</Text><Text style={[styles.meta, { marginTop: 6 }]}>{'لا يشوف أبداً: ' + never}</Text></TouchableOpacity>);
+  const Check = ({ on, label, toggle }) => (<TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 6 }} onPress={toggle} accessibilityRole='checkbox' accessibilityState={{ checked: !!on }}><View style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: on ? '#0b7a6e' : '#cfe3de', backgroundColor: on ? '#0b7a6e' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontWeight: '900' }}>{on ? '✓' : ''}</Text></View><Text style={{ flex: 1, color: ink, fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text></TouchableOpacity>);
+  const Bar = ({ label, pct, note }) => (<View style={{ marginTop: 12 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: ink, fontWeight: '700', writingDirection: 'rtl' }}>{label}</Text><Text style={{ color: muted, fontVariant: ['tabular-nums'] }}>{pct + '٪ • ' + note}</Text></View><View style={styles.barBg}><View style={[styles.barFill, { width: pct + '%' }, pct < 60 && { backgroundColor: '#c07a12' }]} /></View></View>);
+
+  if (screen === 'manager') return (<View><Nav /><H title={'لوحة المدير'} sub={'نتائج وقرارات فقط — لا اختبار في هذه اللوحة'} />
+    <View style={styles.hero}><Text style={styles.heroSmall}>{'محتاج قرارك'}</Text><Text style={styles.heroBig}>{'7 قرارات منتظرة'}</Text><Text style={styles.heroSub}>{'مرشحون 5 • موظفون 2'}</Text></View>
+    <View style={card}><Row k={'مرشحون قُيّموا'} v={'12'} /><Row k={'موظفون حاليون'} v={'95'} /><Row k={'قياسات هذا الأسبوع'} v={'18'} /></View>
+    <TouchableOpacity style={card} onPress={() => go('report')} accessibilityRole='button'><Text style={styles.cardTitle}>{'محمد عبد الله السعيد — محاسب مخزون'}</Text><Text style={styles.meta}>{'نواة القياس 25 من 30 • تشخيصي، وليس شهادة مهنية'}</Text><Text style={styles.body}>{'القسم المناسب: المخزون والتكاليف، بإشراف قبل الترحيل'}</Text></TouchableOpacity>
+    {!!notice && <Text accessibilityLiveRegion='polite' style={styles.body}>{notice}</Text>}
+    <Btn label={'إصدار رابط توظيف — رابط واحد للوظيفة'} go={() => setNotice('معاينة محلية: إصدار الرابط الحقيقي يتم من شاشة رابط التوظيف للمدير، ولا يُنشأ رابط هنا.')} /></View>);
+
+  if (screen === 'employee') return (<View><Nav /><H title={'محاسب شركة — مساحتك'} sub={'خطتك ومهامك والممنوعات فقط، بلا نتائج زملاء'} />
+    <View style={card}><Text style={styles.cardTitle}>{'خطة التحسين — 30 يوماً'}</Text><Bar label={'إنجاز الخطة'} pct={40} note={'مستمر'} />
+      {['مراجعة معالجة ضريبة القيمة المضافة', 'سيناريوهات فروق الجرد والمخزون', 'دورة الإقفال ومطابقة الحسابات'].map((t, i) => (<Check key={t} on={tasks[i]} label={t} toggle={() => setTasks(tasks.map((x, j) => (j === i ? !x : x)))} />))}</View>
+    <View style={card}><Text style={styles.cardTitle}>{'المهام والضوابط'}</Text><Text style={styles.body}>{'تحت الإشراف: مطابقة كشوف البنك الأسبوعية'}</Text><Text style={styles.body}>{'ممنوع مؤقتاً: اعتماد تسويات فوق 10,000 ريال منفرداً'}</Text><Row k={'موعد إعادة القياس'} v={'بعد 27 يوماً'} /></View>
+    <Btn label={'تدريب القيود العملي'} go={() => go('journal')} /></View>);
+
+  if (screen === 'independent') return (<View><Nav /><H title={'مساحة التعلم الفردي'} sub={'حساب فردي مستقل — نتيجتك لا تصل لأي شركة إلا بموافقتك'} />
+    <View style={card}><Row k={'التقدم'} v={'68٪'} /><Row k={'نقاط التعلم'} v={'145'} /><Row k={'آخر تقييم'} v={'82٪'} /></View>
+    <View style={card}><Text style={styles.cardTitle}>{'مساراتك'}</Text><Text style={styles.body}>{'القيود والإقفال المحاسبي — 85٪ مكتمل'}</Text><Text style={styles.body}>{'المخزون والتكاليف — 50٪ مستمر'}</Text><Text style={styles.body}>{'ضريبة القيمة المضافة — 40٪'}</Text></View>
+    <Btn label={'ابدأ قياس مستوى سريع — 30 سؤالاً'} go={() => { setExamMode('independent'); examDeadline.current = 0; setPicked(-1); go('exam'); }} />
+    <Btn ghost label={'تدريب القيود العملي'} go={() => go('journal')} /></View>);
+
+  if (screen === 'candidate') return (<View><Nav hideRoles /><H title={'قياس كفاءة — محاسب مخزون'} sub={'مرحلة قياس ضمن مراحل الاختيار، وليست وعداً بالقبول أو التعيين'} />
+    <View style={card}><Text style={styles.cardTitle}>{'قبل أن تبدأ'}</Text><Text style={styles.body}>{'ستؤكد بيانات سيرتك كما وردت، ثم قياس مؤقت 45 ثانية للسؤال. لن تظهر نتيجة فورية؛ سيصلك إشعار لاحق خلال 3 إلى 5 أيام عمل.'}</Text>
+      <Check on={consent} label={'أوافق على شروط الاستخدام وسياسة الخصوصية'} toggle={() => setConsent(!consent)} />
+      <View style={{ flexDirection: 'row', gap: 16 }}><TouchableOpacity onPress={() => onLegal && onLegal('terms')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: '#075e54', fontWeight: '800', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text></TouchableOpacity><TouchableOpacity onPress={() => onLegal && onLegal('privacy')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: '#075e54', fontWeight: '800', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text></TouchableOpacity></View></View>
+    <Btn label={'تأكيد بيانات السيرة والانتقال للقياس'} disabled={!consent} go={() => go('cv')} /></View>);
+
+  if (screen === 'cv') return (<View><Nav back={'candidate'} /><H title={'تحليل السيرة الذاتية'} sub={'الادعاءات كما وردت في سيرتك — أكدها أو صححها قبل القياس'} />
+    <View style={card}><Row k={'سنوات الخبرة المدعاة'} v={'4 سنوات'} /><Row k={'الأنظمة والبرامج'} v={'Odoo • Excel'} /><Row k={'البيئة الضريبية'} v={'ضريبة القيمة المضافة السعودية'} /><Row k={'الشهادة المهنية'} v={'غير مذكورة'} />
+      {['أؤكد سنوات الخبرة كما وردت', 'أؤكد الأنظمة التي عملت عليها فعلياً', 'أؤكد معرفتي بضريبة القيمة المضافة السعودية'].map((t, i) => (<Check key={t} on={claims[i]} label={t} toggle={() => setClaims(claims.map((x, j) => (j === i ? !x : x)))} />))}</View>
+    <Text style={styles.meta}>{'ما هو خارج سيرتك والوظيفة لا يُسأل عنه ولا يُحسب ضعفاً.'}</Text>
+    <Btn label={'بدء اختبار نواة القياس المؤقت'} disabled={!claims.every(Boolean)} go={() => go('exam')} /></View>);
+
+  if (screen === 'exam') { const opts = ['مدين: تكلفة البضاعة المباعة / دائن: المخزون', 'مدين: خسائر عجز المخزون / دائن: المخزون', 'مدين: المخزون / دائن: مبيعات مؤجلة', 'مدين: ذمم المورد / دائن: تكلفة المخزون'];
+    return (<View><Nav hideRoles /><H title={'نواة القياس'} sub={'اختر إجابة واحدة'} /><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}><Text style={{ color: ink, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{examMode === 'independent' ? 'سؤال نموذجي من قياسك الذاتي' : 'سؤال نموذجي من نواة القياس'}</Text><View style={{ backgroundColor: '#e8f5f2', borderWidth: 1, borderColor: '#0b7a6e', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' }}><Text style={{ color: seconds <= 10 ? '#b91c1c' : '#075e54', fontWeight: '900', fontVariant: ['tabular-nums'] }}>{'متبقٍّ: ' + seconds + ' ثانية'}</Text></View></View>
+    <View style={[styles.barBg, { marginTop: 0, marginBottom: 12 }]}><View style={[styles.barFill, { width: Math.max(0, Math.min(100, seconds / 45 * 100)) + '%' }]} /></View>
+    <View style={card}><View style={{ alignSelf: 'flex-start', backgroundColor: '#e8f5f2', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, marginBottom: 10 }}><Text style={{ fontSize: 13, fontWeight: '900', color: '#075e54' }}>{'المخزون والتكاليف ومحاسبة المواد'}</Text></View><Text style={styles.q}>{'بعد التحقيق، ثبت عجز جرد فعلي غير مبرر بقيمة 5,000 ريال، ولم يثبت سبب أو مسؤول، واعتُمد العجز خسارة للفترة. ما القيد المحاسبي السليم لتسوية العجز؟'}</Text>
+      {opts.map((o, i) => (<TouchableOpacity key={o} style={[styles.opt, picked === i && { borderColor: '#0d2f3f', borderWidth: 2, backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => setPicked(i)} accessibilityRole='radio' accessibilityState={{ selected: picked === i }}><Text style={styles.optTxt}>{o}</Text></TouchableOpacity>))}</View>
+    <Btn label={'تأكيد وإرسال الإجابة'} disabled={picked < 0} go={() => go(examMode === 'independent' ? 'independent' : 'receipt')} /></View>); }
+
+  if (screen === 'receipt') return (<View><Nav hideRoles /><H title={'تم استلام قياسك'} sub={'شكراً لوقتك'} />
+    <View style={card}><Text style={styles.body}>{'هذا إيصال نموذجي في معاينة محلية بسؤال واحد، وليس قياساً مكتملاً. في التشغيل الحقيقي: إشعار موحد خلال 3 إلى 5 أيام عمل، بلا نتيجة فورية.'}</Text></View>
+    <Btn label={'إنهاء المعاينة والعودة'} go={onExit} /></View>);
+
+  if (screen === 'report') return (<View><Nav back={'manager'} /><H title={'تقرير كفاءة — محمد عبد الله السعيد'} sub={'للمدير فقط • نواة القياس منفصلة عن أي أسئلة إضافية'} />
+    <View style={card}><Row k={'نواة القياس'} v={'25 من 30'} /><Text style={styles.meta}>{'تشخيصي بمعايرة محدودة، وليس شهادة مهنية ولا قراراً نهائياً.'}</Text>
+      <Bar label={'القيود واليومية'} pct={88} note={'متقدم'} /><Bar label={'المخزون والتكاليف'} pct={75} note={'جيد'} /><Bar label={'المطابقات والتسويات'} pct={82} note={'جيد'} /><Bar label={'الضريبة والزكاة'} pct={54} note={'يحتاج إشرافاً'} /></View>
+    <View style={card}><Text style={styles.cardTitle}>{'القسم المناسب'}</Text><Text style={styles.body}>{'المخزون والتكاليف والمطابقات'}</Text><Text style={styles.cardTitle}>{'الإشراف المطلوب'}</Text><Text style={styles.body}>{'مراجعة أسبوعية من رئيس الحسابات قبل الترحيل'}</Text><Text style={styles.cardTitle}>{'المهام الممنوعة حالياً'}</Text><Text style={styles.body}>{'يُمنع من اعتماد تسويات فروق الجرد منفرداً، ولا يُسند إليه البنوك أو الضريبة حالياً'}</Text></View>
+    <View style={card}><Text style={styles.cardTitle}>{'قرارك النهائي'}</Text>
+      {['مقبول للمرحلة التالية', 'قائمة انتظار', 'غير مقبول'].map((d) => (<TouchableOpacity key={d} style={[styles.opt, decision === d && { borderColor: '#0d2f3f', borderWidth: 2 }]} onPress={() => setDecision(d)} accessibilityRole='radio' accessibilityState={{ selected: decision === d }}><Text style={styles.optTxt}>{d}</Text></TouchableOpacity>))}
+      <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder={'سبب القرار'} placeholderTextColor={muted} />
+      <Btn label={'حفظ القرار'} disabled={!decision || reason.trim().replace(/[^\p{L}\p{N}]/gu, '').length < 5} go={() => setSavedDecision(decision)} />
+      {!!savedDecision && <Text accessibilityLiveRegion='polite' style={[styles.body, { color: '#075e54', fontWeight: '800' }]}>{'حُفظ القرار في المعاينة المحلية فقط: ' + savedDecision + ' — لا يُرسل ولا يُحفظ على خادم.'}</Text>}</View>
+    <View style={{ backgroundColor: '#0d2f3f', borderRadius: 14, padding: 18, marginBottom: 14 }}><Text style={{ fontSize: 13, fontWeight: '900', color: '#8fd8cc', textAlign: 'right', writingDirection: 'rtl' }}>{'التوصية'}</Text><Text style={{ fontSize: 21, fontWeight: '900', color: '#ffffff', lineHeight: 32, textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{'يصلح لقسم المخزون الآن بإشراف قبل الترحيل، ويُعاد قياسه بعد 30 يوماً.'}</Text></View></View>);
+
+  if (screen === 'journal') { const accounts = ['خسائر عجز المخزون', 'المخزون', 'تكلفة البضاعة المباعة', 'ذمم المورد'];
+    const check = () => { const norm = String(amount).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g, ''); const amt = /^\d+(\.\d+)?$/.test(norm) ? Number(norm) : NaN; if (!debit || !credit) setJournalMsg('اختر الحساب المدين والحساب الدائن أولاً.'); else if (debit === credit) setJournalMsg('لا يصح أن يكون الحساب نفسه مديناً ودائناً في هذا القيد.'); else if (!(amt > 0)) setJournalMsg('اكتب مبلغاً صحيحاً أكبر من صفر بالأرقام.'); else if (debit === 'خسائر عجز المخزون' && credit === 'المخزون' && amt === 5000) setJournalMsg('قيد متوازن وسليم في هذا السيناريو: مدين = دائن = 5,000 ريال. تتغير المعالجة إن ثبت نقص توريد من مورد أو مسؤولية شخص.'); else setJournalMsg('الحسابات أو المبلغ لا تطابق السيناريو. راجع: العجز المعتمد خسارة يخفض المخزون.'); };
+    return (<View><Nav /><H title={'مهمة عملية — قيد تسوية عجز المخزون'} sub={'تدريب محلي ببيانات وهمية، لا يغير أي حسابات حقيقية'} />
+    <View style={card}><Text style={styles.body}>{'سجل قيد عجز الجرد بمبلغ 5,000 ريال يخصم من المخزون، بعد التحقيق واعتماد العجز خسارة للفترة.'}</Text>
+      <Text style={styles.stepTitle}>{'الحساب المدين'}</Text>{accounts.map((a) => (<TouchableOpacity key={'d' + a} style={[styles.opt, debit === a && { borderWidth: 2, borderColor: '#0d2f3f' }]} onPress={() => setDebit(a)} accessibilityRole='radio' accessibilityState={{ selected: debit === a }}><Text style={styles.optTxt}>{a}</Text></TouchableOpacity>))}
+      <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'الحساب الدائن'}</Text>{accounts.map((a) => (<TouchableOpacity key={'c' + a} style={[styles.opt, credit === a && { borderWidth: 2, borderColor: '#0d2f3f' }]} onPress={() => setCredit(a)} accessibilityRole='radio' accessibilityState={{ selected: credit === a }}><Text style={styles.optTxt}>{a}</Text></TouchableOpacity>))}
+      <TextInput style={styles.input} value={amount} onChangeText={setAmount} keyboardType='numeric' placeholder={'المبلغ بالريال'} placeholderTextColor={muted} />
+      {!!journalMsg && <Text accessibilityLiveRegion='polite' style={[styles.body, { color: journalMsg.startsWith('قيد متوازن وسليم') ? '#075e54' : '#92400e' }]}>{journalMsg}</Text>}</View>
+    <Btn label={'تحقق من القيد'} go={check} /></View>); }
+
+  return (<View><Nav /><H title={'محاسبك — الواجهات الجديدة'} sub={'معاينة محلية ببيانات وهمية. الدور الحقيقي يأتي من الرابط والحساب وصلاحيات الخادم، لا من اختيار داخل التطبيق.'} />
+    <RoleCard title={'مدير شركة'} sees={'قرارات وفريق وروابط وتقارير'} never={'اختبار في لوحته أو نتيجة مرشح بلا قراره'} go={() => go('manager')} />
+    <RoleCard title={'محاسب شركة'} sees={'خطته ومهامه والممنوعات وموعد إعادة القياس'} never={'نتائج زملائه أو قرارات التوظيف'} go={() => go('employee')} />
+    <RoleCard title={'محاسب مستقل'} sees={'قياسه الذاتي وتعلمه وأدواته'} never={'بيانات أي شركة، ونتيجته لا تصل لشركة إلا بموافقته'} go={() => go('independent')} />
+    <RoleCard title={'مرشح من رابط وظيفة'} sees={'تأكيد سيرته وقياساً مؤقتاً وإيصالاً محايداً'} never={'درجة أو قبولاً أو رفضاً فورياً أو أي لوحة داخلية'} go={() => go('candidate')} />
+    <View style={[card, !dark && { backgroundColor: '#eef6f3' }]}><Text style={styles.cardTitle}>{'حالات الشاشة — بنفس النظام المعتمد'}</Text>{[['تحميل', 'هيكل رمادي وحارس 12 ثانية ثم إعادة محاولة أو خروج آمن'], ['فراغ', 'رسالة سطر واحد وفعل أول واضح، بلا أصفار مضللة'], ['خطأ', 'سبب محدد بالعربية وفعل واحد، ولا يضيع ما كُتب'], ['أوفلاين', 'حفظ محلي وإرسال عند عودة النت بلا فقدان ولا تكرار'], ['نجاح', 'يؤكد ما حدث والخطوة التالية، بلا درجة أو وعد قبول'], ['رابط منتهٍ أو ملغي', 'رسالة صريحة ومخرج آمن، ولا يفتح أي لوحة أو نتيجة']].map((r) => (<View key={r[0]} style={{ paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: dark ? '#23404d' : '#dbe4e1' }}><Text style={{ color: ink, fontWeight: '900', fontSize: 15, textAlign: 'right', writingDirection: 'rtl' }}>{r[0]}</Text><Text style={{ color: muted, fontSize: 13.5, lineHeight: 21, textAlign: 'right', writingDirection: 'rtl', marginTop: 2 }}>{r[1]}</Text></View>))}<Text style={[styles.meta, { marginTop: 10 }]}>{'وصف معتمد للتنفيذ مع ربط الخادم — ليست حالات حية بعد في هذه المعاينة.'}</Text></View></View>);
+}
+
+
+
+// v114 (Ahmed: fix the buttons and publish): approved reference interfaces as
+// the opening screen for non-entrants, every control wired locally (dummy
+// data, NO-GO unchanged). Job-link entrants never see this screen; the real
+// program login stays reachable from inside via the bridge link.
+function Reference114({ onRealLogin }) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+    const onMsg = (e) => { const f = typeof document !== 'undefined' ? document.querySelector('iframe[title="محاسبك v114"]') : null; if (e && e.data && e.data.type === 'mohasabak:real-login' && f && e.source === f.contentWindow) onRealLogin(); };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [onRealLogin]);
+  if (Platform.OS === 'web') {
+    return React.createElement('iframe', {
+      title: 'محاسبك v114', srcDoc: REFERENCE_V114_HTML, allow: 'clipboard-write',
+      style: { border: 0, width: '100%', height: '100dvh', display: 'block', backgroundColor: '#F5F7F9' },
+    });
+  }
+  return (<WebView originWhitelist={['*']} source={{ html: REFERENCE_V114_HTML }}
+    onMessage={(e) => { try { const d = JSON.parse(e.nativeEvent.data); if (d && d.type === 'mohasabak:real-login') onRealLogin(); } catch (err) {} }}
+    style={{ flex: 1, backgroundColor: '#F5F7F9' }} />);
+}
+
 function AppInner() {
-  const [tab, setTab] = useState('welcome');
+  const [tab, setTab] = useState(() => { try { const h = (typeof window !== 'undefined' && window.location && window.location.hash) || ''; const q=(typeof window!=='undefined'&&window.location&&window.location.search)||''; return /#job=|#join=|#invite=/.test(h)||/[?&](job|invite)=/.test(q) ? 'welcome' : 'reference114'; } catch (e) { return 'reference114'; } });
   const scrollRef = useRef(null);
   const scrollPos = useRef({});
   const screenRef = useRef('welcome');
@@ -20173,11 +20330,11 @@ function AppInner() {
 
   // بوابة التسجيل: بلا حساب مسجل لا تُفتح أي شاشة غير الترحيب/التسجيل، ولا تنقل سفلي ولا بحث.
   useEffect(() => { try { globalThis.__mohasabakScreen = tab; } catch (e) {} }, [tab]);
-  useEffect(() => { if (authReady && !user && !jobEntrant && !['welcome','login','legal','jobApply'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
+  useEffect(() => { if (tab === 'reference114' && (pendingInvite || jobEntrant || handoverLock)) { setTab('login'); return; } if (authReady && !user && !jobEntrant && !['welcome','login','legal','jobApply','reference114'].includes(tab)) { setSearchOpen(false); setTab('welcome'); } }, [authReady, user, tab]);
   // تعريف الشركة عند بداية دخول البرنامج أول مرة فقط؛ بعدها التعديل من الإعدادات فقط.
-  useEffect(() => { if (user && !user.developer && !pendingInvite && !jobEntrant && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
+  useEffect(() => { if (user && !user.developer && !pendingInvite && !jobEntrant && !pendingJoin && !(companyCtx.status === 'server' && companyCtx.membership && ['employee', 'candidate'].includes(companyCtx.membership.role)) && companyReady && !companyProfile.onboarded && tab !== 'companySetup' && tab !== 'legal' && tab !== 'dataPrivacy' && tab !== 'reference114') { setSearchOpen(false); setTab('companySetup'); } else if (user && companyReady && companyProfile.onboarded && tab === 'companySetup') setTab('home'); }, [user, companyReady, companyProfile.onboarded, tab, pendingInvite, pendingJoin, companyCtx.status, companyCtx.membership && companyCtx.membership.role]);
   // التقارير للمدير فقط: بلا فتح برقم المدير في الجلسة دي، شاشات التقارير وملف المرشح مقفولة وترجع للرئيسية.
-  useEffect(() => { if (user && ['people', 'candidates', 'candidateDetail', 'employees', 'employeeDetail', 'calibration', 'team', 'company', 'jobLink'].includes(tab) && !(!handoverLock && !candidateCvMode && ((appRole === 'manager' && managerUnlocked) || user.developer || ['manager', 'reviewer'].includes(serverRole)))) setTab(handoverLock ? (handoverLock.kind === 'employee' ? 'ready' : 'expVerify') : 'home'); }, [user, tab, appRole, managerUnlocked, handoverLock, candidateCvMode, serverRole]);
+  useEffect(() => { if (user && ['people', 'candidates', 'candidateDetail', 'employees', 'employeeDetail', 'calibration', 'team', 'company', 'jobLink', 'journey112'].includes(tab) && !(!handoverLock && !candidateCvMode && ((appRole === 'manager' && managerUnlocked) || user.developer || ['manager', 'reviewer'].includes(serverRole)))) setTab(handoverLock ? (handoverLock.kind === 'employee' ? 'ready' : 'expVerify') : 'home'); }, [user, tab, appRole, managerUnlocked, handoverLock, candidateCvMode, serverRole]);
   useEffect(() => { if (handoverLock && !['expVerify', 'ready', 'aiCandidate', 'legal', 'jobApply'].includes(tab)) { setSearchOpen(false); setTab(handoverLock.kind === 'employee' ? 'ready' : 'expVerify'); } }, [handoverLock, tab]);
   // Test entrant: no home/manager/settings/learning — test screens only.
   useEffect(() => { if (user && testEntrant && !preTestExited && !['expVerify', 'ready', 'aiCandidate', 'legal', 'jobApply'].includes(tab)) { setSearchOpen(false); setTab(jobEntrant ? 'jobApply' : ((pendingInvite || serverRole === 'employee' || (handoverLock && handoverLock.kind === 'employee')) ? 'ready' : 'expVerify')); } }, [user, testEntrant, preTestExited, tab, pendingInvite, serverRole, handoverLock, jobEntrant]);
@@ -20353,8 +20510,10 @@ function AppInner() {
       setOtpMsg(isResend ? 'بعتنا كوداً جديداً على ' + email + '. استخدم أحدث كود بس؛ أي كود قبله ما تعتمدش عليه.' : 'بعتنا كود التفعيل على ' + email + '. افتح إيميلك واكتب الستة أرقام هنا.');
       return true;
     } catch (e) {
-      const rate = e && (e.status === 429 || /rate|too many|seconds/i.test(String(e.message || '')));
-      setOtpMsg(authMode === 'login' && e && (e.status === 400 || e.status === 422) ? 'الإيميل ده مش مسجل عندنا، أو مكتوب غلط. راجعه، أو اختار «عميل جديد» لإنشاء حساب.' : rate ? 'طلبت أكواد كتير في وقت قصير. استنى دقيقة، وبعدين دوس «ابعت كود جديد». لو وصلك كود قبل كده جرّب أحدث واحد.' : 'ما قدرناش نبعت الكود دلوقتي. راجع الإيميل والنت، وبعدين دوس «ابعت كود التفعيل» تاني. حسابك وبياناتك مش هيضيعوا.');
+      const rate = e && (e.status === 429 || e.code === 'over_email_send_rate_limit' || /rate|too many|seconds/i.test(String(e.message || '')));
+      const senderBlocked = e && (e.code === 'email_address_not_authorized' || /not authorized|email.*not.*authorized/i.test(String(e.message || '')));
+      const signupClosed = e && (e.code === 'signup_disabled' || /signup.*disabled|signups.*disabled/i.test(String(e.message || '')));
+      setOtpMsg(senderBlocked ? 'خدمة إرسال الإيميل الحالية لا ترسل لهذا العنوان بعد. التسجيل لم يكتمل، ولا تكرر الطلب الآن؛ جرّب لاحقاً بعد تفعيل الإرسال.' : signupClosed ? 'التسجيل الجديد مقفول مؤقتاً. لو عندك حساب، اختار تسجيل الدخول؛ ولو عميل جديد، جرّب بعد فتح التسجيل.' : authMode === 'login' && e && (e.status === 400 || e.status === 422) ? 'الإيميل ده مش مسجل عندنا، أو مكتوب غلط. راجعه، أو اختار «عميل جديد» لإنشاء حساب.' : rate ? 'طلبت أكواد كتير في وقت قصير، أو حد إرسال الإيميلات اكتمل مؤقتاً. استنى شوية، وبعدين دوس «ابعت كود جديد». لو وصلك كود قبل كده جرّب أحدث واحد.' : 'ما قدرناش نبعت الكود دلوقتي. راجع الإيميل والنت، وبعدين دوس «ابعت كود التفعيل» تاني. حسابك وبياناتك مش هيضيعوا.');
       return false;
     } finally { setOtpBusy(false); }
   };
@@ -20875,15 +21034,26 @@ function AppInner() {
 
 
   // ---- مرشح الذكاء الاصطناعي: إدراج ملف السيرة (PDF/DOCX/TXT) واستخراج نصه على الجهاز ----
-  // v98 CDN loader: hard 15s timeout + retryable message. No SRI hash
-  // is invented here — hashes must be verified against the exact CDN
-  // bytes before pinning (see v98 report); CSP in docs/index.html
-  // restricts script origins to self + jsDelivr meanwhile.
+  // v98 CDN loader: hard 15s timeout + retryable message.
+  // SRI (2026-12-16): sha384 hashes below were computed from the exact
+  // pinned jsDelivr bytes fetched that day (immutable, CORS *); the
+  // loader fails closed for any src without a pinned hash. Residual:
+  // pdf.worker.min.js (workerSrc) and Tesseract worker/core/lang data
+  // load inside those libraries with no SRI hook — CSP in
+  // docs/index.html still restricts origins to self + jsDelivr.
+  const CDN_SRI = {
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js': 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e',
+    'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js': 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F',
+  };
   const loadCdnScript = (src) => new Promise((resolve, reject) => {
     const sc = document.createElement('script');
     let settled = false;
     const fail = () => { if (settled) return; settled = true; try { sc.remove(); } catch (e) {} reject(new Error('تعذر تحميل أداة قراءة الملف من الشبكة (مهلة أو انقطاع) — اتأكد من النت ودوس اختيار الملف تاني للمحاولة من جديد، أو الصق النص يدوياً.')); };
     const timer = setTimeout(fail, 15000);
+    if (!CDN_SRI[src]) { clearTimeout(timer); fail(); return; }
+    sc.integrity = CDN_SRI[src];
+    sc.crossOrigin = 'anonymous';
     sc.src = src;
     sc.onload = () => { if (settled) return; settled = true; clearTimeout(timer); resolve(); };
     sc.onerror = () => { clearTimeout(timer); fail(); };
@@ -21105,7 +21275,7 @@ function AppInner() {
   };
 
   // ---- مصاريفي: متتبع الدخل والمصاريف الشهري ----
-  const EXP_CATS = [['أكل', '', '#f97316'], ['مواصلات', '', '#3b82f6'], ['سكن', '', '#8b5cf6'], ['فواتير', '', '#eab308'], ['تسوق', '', '#ec4899'], ['صحة', '', '#22c55e'], ['ترفيه', '', '#06b6d4'], ['أخرى', '', '#6b7280']];
+  const EXP_CATS = [['أكل', '', '#0b7a6e'], ['مواصلات', '', '#0d2f3f'], ['سكن', '', '#0d2f3f'], ['فواتير', '', '#b7791f'], ['تسوق', '', '#9a6206'], ['صحة', '', '#15803d'], ['ترفيه', '', '#0b7a6e'], ['أخرى', '', '#6b7280']];
   const fmtMoney = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const saveExpenses = (next) => { setExpenses(next); AsyncStorage.setItem('mohasabaExpenses', JSON.stringify(next)); };
   const addExpense = () => {
@@ -21148,11 +21318,11 @@ function AppInner() {
     const summary = 'تقرير مصاريفي — شهر ' + expMonth + '\nإجمالي الدخل: ' + fmtMoney(totalIncome) + '\nإجمالي المصاريف: ' + fmtMoney(totalExpenses) + '\nالمتبقي: ' + fmtMoney(remaining) + '\n\nأكبر البنود:\n' + catTotals.map(c => c.name + ': ' + fmtMoney(c.total) + ' (' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%)').join('\n') + '\n\nنصايح التوفير:\n' + savingTips.join('\n') + '\n\nالحركات:\n' + lines.join('\n');
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      const rows = monthEntries.map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.type === 'income' ? 'دخل' : e.category) + '</td><td>' + esc(e.note || '-') + '</td><td style="color:' + (e.type === 'income' ? '#16a34a' : '#dc2626') + '">' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount) + '</td></tr>').join('');
+      const rows = monthEntries.map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.type === 'income' ? 'دخل' : e.category) + '</td><td>' + esc(e.note || '-') + '</td><td style="color:' + (e.type === 'income' ? '#15803d' : '#dc2626') + '">' + (e.type === 'income' ? '+' : '-') + fmtMoney(e.amount) + '</td></tr>').join('');
       const cats = catTotals.map(c => '<tr><td>' + esc(c.name) + '</td><td>' + fmtMoney(c.total) + '</td><td>' + (totalExpenses ? Math.round((c.total / totalExpenses) * 100) : 0) + '%</td></tr>').join('');
-      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مصاريفي ' + esc(expMonth) + '</title><style>body{font-family:sans-serif;padding:24px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#ede9fe}.sum{display:flex;gap:16px}.box{flex:1;background:#f5f3ff;border-radius:8px;padding:16px;text-align:center}.box b{font-size:22px}</style></head><body>'
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير مصاريفي ' + esc(expMonth) + '</title><style>body{font-family:sans-serif;padding:24px;color:#111827}h1{color:#0d2f3f}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#e8f5f2}.sum{display:flex;gap:16px}.box{flex:1;background:#f7f9f8;border-radius:12px;padding:16px;text-align:center}.box b{font-size:22px}</style></head><body>'
         + '<h1> تقرير مصاريفي — شهر ' + esc(expMonth) + '</h1>'
-        + '<div class="sum"><div class="box">إجمالي الدخل<br><b style="color:#16a34a">' + fmtMoney(totalIncome) + '</b></div><div class="box">إجمالي المصاريف<br><b style="color:#dc2626">' + fmtMoney(totalExpenses) + '</b></div><div class="box">المتبقي<br><b>' + fmtMoney(remaining) + '</b></div></div>'
+        + '<div class="sum"><div class="box">إجمالي الدخل<br><b style="color:#15803d">' + fmtMoney(totalIncome) + '</b></div><div class="box">إجمالي المصاريف<br><b style="color:#dc2626">' + fmtMoney(totalExpenses) + '</b></div><div class="box">المتبقي<br><b>' + fmtMoney(remaining) + '</b></div></div>'
         + '<h2>المصاريف حسب البند</h2><table><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr>' + cats + '</table>'
         + '<h2>نصايح التوفير</h2><ul>' + savingTips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
         + '<h2>كل الحركات</h2><table><tr><th>التاريخ</th><th>البند</th><th>ملحوظة</th><th>المبلغ</th></tr>' + rows + '</table>'
@@ -21418,7 +21588,7 @@ function AppInner() {
     const findingLines = (list) => list.length ? list.map(f => '- ' + f.axisName + ' (' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ') — ' + f.evidenceLine + (f.evidence.length ? ' | ' + f.evidence.map(e => e.skill + ' ' + e.correct + '/' + e.total).join('، ') : '') + (f.note ? ' — ' + f.note : '')).join('\n') : '- لا شيء مثبت في هذا القياس';
     const planLines = (title, lines) => title + ':\n' + (lines.length ? lines.map(l => '- ' + l).join('\n') : '- لا خطوة من هذا القياس');
     const summary = 'تقرير كفاءة الموظف: ' + employeeReportName(result, rep) + ' — محاسبك (قسم الموظفين الحاليين)\nالموظف: ' + employeeReportName(result, rep) + '\nالتاريخ: ' + rep.date
-      + '\n\nنسبة حل أسئلة النواة: ' + rep.v2.core.line + ' — تشخيصي، المعايرة الحالية 10 حالات'
+      + '\n\nنسبة حل أسئلة النواة: ' + rep.v2.core.line + ' — تشخيصي، المعايرة الحالية 11 حالة'
       + '\nنوع الأسئلة: ' + rep.v2.questionParts.map(part => part.label + ' ' + (part.present ? (part.denominator ? part.correct + ' من ' + part.denominator + ' (' + part.pct + '٪)' : part.pct + '٪ منفصلة بلا مقام محفوظ') : 'لم تُسأل هنا')).join('؛ ')
       + '\nأقوى في: ' + rep.v2.strongest + ' • أضعف في: ' + rep.v2.weakest
       + '\nأقسام أكبر استفادة: ' + (rep.v2.departments.length ? rep.v2.departments.map(d => d.name + ' (' + d.timing + ')').join('؛ ') : rep.v2.departmentsLine)
@@ -21521,7 +21691,7 @@ function AppInner() {
     if(Platform.OS==='web'&&typeof window!=='undefined'){
       const esc=t=>String(t===null||t===undefined?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       const rows=INT_AXES.map(a=>'<tr><td>'+esc(a.icon||'')+' '+esc(a.name)+'</td><td><b>'+(axisPct(a.key)===null?'غير مقاس':pctText(axisPct(a.key)))+'</b></td></tr>').join('');
-      const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#4c1d95}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e5e7eb}.big{font-size:44px;color:#7c3aed;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
+      const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جاهزية المقابلة</title><style>body{font-family:sans-serif;padding:28px;color:#111827}h1{color:#0d2f3f}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #dbe4e1}.big{font-size:44px;color:#0b7a6e;font-weight:900}pre{white-space:pre-wrap;font-family:sans-serif;line-height:1.8}</style></head><body>'
        +'<h1> تقرير جاهزية المقابلة — محاسبك</h1><p>'+esc(result.date||'')+' • '+esc(result.verdict||'')+'</p><div class="big">'+pctText(result.overall)+'</div><p>جاهزية المقابلة'+esc(delta)+'</p>'
        +'<table>'+rows+'</table><h2>فجوات تحتاج تجهيزاً</h2><pre>'+esc(weakLines)+'</pre><h2>خطة 14 يوماً</h2><pre>'+esc(plan)+'</pre><p>تدرب بصوت عالٍ، فالمقابلة أداء لا قراءة فقط. — محاسبك</p></body></html>';
       const w=window.open('','_blank'); if(w){w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),400);} else Alert.alert('تقرير جاهزية المقابلة',summary);
@@ -21637,7 +21807,7 @@ function AppInner() {
   // التقييم القبلي يُقفل وقت الحفظ ولا يُعدَّل بعد ظهور النتيجة؛ النتيجة تُسجَّل بعده.
   // No level classification from a percentage: calibration is 7 cases on
   // an external 30-question form; a % here is a different scale.
-  const calibMeasuredLevel = (score) => (score === null || score === undefined || isNaN(score)) ? null : 'غير مصنف — المعايرة 10 حالات على نموذج 30 سؤالاً، ولا تصنيف مستوى من نسبة واحدة';
+  const calibMeasuredLevel = (score) => (score === null || score === undefined || isNaN(score)) ? null : 'غير مصنف — المعايرة 11 حالة على نموذج 30 سؤالاً، ولا تصنيف مستوى من نسبة واحدة';
   const calibCompare = (r) => {
     if (!r || r.programScore === null || r.programScore === undefined) return null;
     const score = Number(r.programScore);
@@ -21969,7 +22139,7 @@ function AppInner() {
     clearAllCharterAcks(); setBlockedRetestCard(null); setTab('home'); // v100 manager home exit; v109-fix3: pending+bound consent never survives it
   };
   const PreTestExitButton = () => testLocked ? null : (
-    <TouchableOpacity style={[styles.btnGhost, { marginTop: 10, marginBottom: 6, borderWidth: 1, borderColor: '#0f766e' }]} onPress={exitPreTest} accessibilityRole='button' accessibilityLabel='رجوع أو خروج آمن قبل بدء الاختبار'>
+    <TouchableOpacity style={[styles.btnGhost, { marginTop: 10, marginBottom: 6, borderWidth: 1, borderColor: '#0b7a6e' }]} onPress={exitPreTest} accessibilityRole='button' accessibilityLabel='رجوع أو خروج آمن قبل بدء الاختبار'>
       <Text style={[styles.btnGhostTxt, { fontSize: 17 }]}>{handoverLock ? 'تسليم الجهاز للمشرف' : testEntrant ? 'رجوع →' : 'رجوع للرئيسية'}</Text>
     </TouchableOpacity>
   );
@@ -22077,7 +22247,7 @@ function AppInner() {
       + (result.managerDecision ? '\n قرار مسؤول التوظيف النهائي: ' + hgMaskedManagerDecision(result, MANAGER_DECISION_LABEL(result.managerDecision)) + (result.managerNote ? ' — ' + hgMaskNegativeText(result, result.managerNote) : '') : '\n قرار مسؤول التوظيف النهائي: لم يُحفظ بعد')
       + (result.docTask && !result.exited ? '\n مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة): أصاب ' + result.docTask.correct + ' من ' + result.docTask.resolved + ' محسوم من أصل ' + result.docTask.planned + '، نقاط ' + result.docTask.earned + ' من مقام كامل ' + result.docTask.max + (result.docTask.timeouts ? '، و' + result.docTask.timeouts + ' غير محسوم لا خطأ فلا نسبة حتى تكتمل' : ' (' + pctText(result.docTask.pct) + ')') + '\n' + result.docTask.evidence.map(e => (e.timedOut ? '- غير محسوم (انتهى الوقت): ' : e.correct ? '- أصاب: ' : '- لم يُصب: ') + e.evidence + (e.timedOut ? '' : ' (' + e.points + '/' + e.maxPoints + ')')).join('\n') : '')
       + '\n\n' + (result.exited ? buildManagerReport(result) : hgMaskNegativeText(result, result.managerReport || buildManagerReport(result)))
-      + '\n\n تشخيص مؤقت: المعايرة الحالية 10 حالات معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية' + (hgAppealOpen(result) ? ' — والحكم السلبي موقوف بطعن حتى الحسم' : ': مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً') + ' — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.'), 'تقرير التحقق من خبرة الدور — محاسبك');
+      + '\n\n تشخيص مؤقت: المعايرة الحالية 11 حالة معروفة المستوى فقط، فلا ادعاء يتجاوزها. هذا تقرير فرز تشخيصي قبل المعايرة الميدانية' + (hgAppealOpen(result) ? ' — والحكم السلبي موقوف بطعن حتى الحسم' : ': مناسب مبدئياً، أو مناسب بشرط التدريب والإشراف، أو غير مناسب حالياً') + ' — ويحتاج تحققاً بشرياً قبل قرار نهائي. حدود القياس بصراحة: حكم على أداء مقاس تحت ضغط في جلسة واحدة فقط، لا اتهام بالكذب ولا سجل عمل موثق؛ إثبات الهوية والمستندات الرسمية إجراءات إدارية منفصلة لا تغيّر حكم الكفاءة.'), 'تقرير التحقق من خبرة الدور — محاسبك');
     shareReportPdf(safeReportHtml(() => candidateReportHtml(result), 'تقرير مرشح'), 'تقرير مرشح — ' + (result.candidateName || 'مرشح'), summary);
   };
 
@@ -22086,7 +22256,7 @@ function AppInner() {
     if (!result || result.exited) return null;
     if (serverRole === 'reviewer') { // reviewer: view only — never write/save/share/polish a manager report
       const t = hgMaskNegativeText(result, result.managerReport || '');
-      return (<View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+      return (<View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0b7a6e' : '#0b7a6e' }]}>
         <Text style={styles.cardTitle}>{'تقرير المدير المكتوب — عرض فقط'}</Text>
         <Text style={styles.meta}>{'دورك مراجع: تقدر تشوف التقرير المحفوظ بس، من غير كتابة أو حفظ أو مشاركة أو تحسين صياغة.'}</Text>
         {!!t && <Text selectable style={[styles.body, { marginTop: 10 }]}>{t}</Text>}
@@ -22113,12 +22283,12 @@ function AppInner() {
       }
     };
     return (
-      <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+      <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0b7a6e' : '#0b7a6e' }]}>
         <Text style={styles.cardTitle}>{'تقرير المدير المكتوب'}</Text>
         <Text style={styles.meta}>{'نص عربي يتولد من الدرجات والادعاءات المقاسة فقط، ويربط كل ضعف بادعاء السيرة الذي كشفه. القرار النهائي للمدير وحده.'}</Text>
         {!!text && <Text selectable style={[styles.body, { marginTop: 10 }]}>{text}</Text>}
         {!!(draft && draft.msg) && <Text style={[styles.meta, { marginTop: 8, fontWeight: '800' }]}>{draft.msg}</Text>}
-        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={generate}><Text style={styles.btnTxt}>{text ? 'إعادة توليد التقرير من الدرجات' : 'اكتب تقرير المدير'}</Text></TouchableOpacity>
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={generate}><Text style={styles.btnTxt}>{text ? 'إعادة توليد التقرير من الدرجات' : 'اكتب تقرير المدير'}</Text></TouchableOpacity>
         {!!text && <TouchableOpacity style={styles.btnGhost} onPress={() => Share.share({ title: 'تقرير مدير — محاسبك', message: text })}><Text style={styles.btnGhostTxt}>{'مشاركة / نسخ التقرير'}</Text></TouchableOpacity>}
         {isDummyReportCandidate(result)
           ? <TouchableOpacity style={styles.btnGhost} disabled={!!(draft && draft.busy)} onPress={polish}><Text style={styles.btnGhostTxt}>{draft && draft.busy ? 'بنحسّن الصياغة…' : 'تحسين الصياغة بالذكاء الاصطناعي — للمرشح الوهمي فقط على الباقة المجانية'}</Text></TouchableOpacity>
@@ -22130,9 +22300,9 @@ function AppInner() {
     if (!result || !result.docTask) return null;
     const d = result.docTask;
     return (
-      <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0f766e' : '#14b8a6' }]}>
+      <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0b7a6e' : '#0b7a6e' }]}>
         <Text style={styles.cardTitle}>{'مهمة المستندات العملية — تسوية بنكية (تشخيصية منفصلة)'}</Text>
-        <Text style={{ fontSize: 34, fontWeight: '900', color: d.pct === null || d.pct === undefined ? '#b45309' : d.pct >= 75 ? '#16a34a' : d.pct >= 50 ? '#d97706' : '#dc2626' }}>{d.pct === null || d.pct === undefined ? 'غير محسوم بالكامل' : pctText(d.pct) + ' (' + d.earned + '/' + d.max + ' نقطة من مقام كامل)'}</Text>
+        <Text style={{ fontSize: 34, fontWeight: '900', color: d.pct === null || d.pct === undefined ? '#9a6206' : d.pct >= 75 ? '#15803d' : d.pct >= 50 ? '#b7791f' : '#dc2626' }}>{d.pct === null || d.pct === undefined ? 'غير محسوم بالكامل' : pctText(d.pct) + ' (' + d.earned + '/' + d.max + ' نقطة من مقام كامل)'}</Text>
         <Text style={styles.body}>{'أصاب ' + d.correct + ' من ' + (d.resolved !== undefined ? d.resolved : d.total) + ' فرقاً محسوماً من أصل ' + (d.planned || d.total) + ' فروق مخططة، نقاط ' + d.earned + ' من مقام كامل ' + d.max + (d.timeouts ? '، وبقي ' + d.timeouts + ' غير محسوم (انتهى الوقت) لا خطأ ولا ضعف فلا نسبة إجمالية حتى تكتمل' : '') + '. الدرجة بسلم ثابت في الكود، لا تدخل حكم الخبرة ولا مقارنة المرشحين، وحدودها غير معايرة بعد.'}</Text>
         {d.evidence.map((e, i) => (
           <Text key={i} style={styles.body}>{(e.correct ? '✓ ' : e.timedOut ? 'انتهى الوقت — ' : '✕ ') + e.evidence + ' (' + e.points + '/' + e.maxPoints + ' نقطة)' + (e.correct ? '' : ' — ' + e.why)}</Text>
@@ -22164,8 +22334,8 @@ function AppInner() {
   const nextLesson = L.find(l => !done[l.id]) || L[0];
   const Ring = stableComp('Ring', ({ value, label }) => (
     <View style={{ alignItems: 'center' }}>
-      <View style={{ width: 132, height: 132, borderRadius: 66, borderWidth: 12, borderColor: value === null ? (dark ? '#312e81' : '#e5e7eb') : value >= 70 ? '#16a34a' : value >= 45 ? '#d97706' : '#dc2626', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#151038' : '#fff' }}>
-        <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{pctText(value)}</Text>
+      <View style={{ width: 132, height: 132, borderRadius: 12, borderWidth: 12, borderColor: value === null ? (dark ? '#23404d' : '#dbe4e1') : value >= 70 ? '#15803d' : value >= 45 ? '#b7791f' : '#dc2626', alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? '#0d2f3f' : '#fff' }}>
+        <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b' }}>{pctText(value)}</Text>
       </View>
       <Text style={[styles.meta, { marginTop: 8, fontWeight: '800' }]}>{label}</Text>
     </View>
@@ -22177,25 +22347,25 @@ function AppInner() {
           <Text style={styles.cardTitle}>{title}</Text>
           {!!sub && <Text style={[styles.meta, { marginBottom: 0 }]}>{sub}</Text>}
         </View>
-        <Text style={{ fontSize: 22, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{'‹'}</Text>
+        <Text style={{ fontSize: 22, fontWeight: '900', color: dark ? '#8fd8cc' : '#075e54' }}>{'‹'}</Text>
       </View>
     </TouchableOpacity>
   ));
   // تبسيط: اختيار كبير واحد = فعل واحد، بلا مصطلحات
   const ChoiceCard = stableComp('ChoiceCard', ({ num, title, sub, onPress }) => (
-    <TouchableOpacity style={[styles.card, { borderWidth: 0, backgroundColor: '#4c1d95', paddingVertical: 20 }]} onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>
+    <TouchableOpacity style={[styles.card, { borderWidth: 0, backgroundColor: '#0d2f3f', paddingVertical: 20 }]} onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Text style={{ color: '#c4b5fd', fontSize: 22, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{num}</Text>
+        <Text style={{ color: '#8fd8cc', fontSize: 22, fontWeight: '900', fontVariant: ['tabular-nums'], minWidth: 30, textAlign: 'center', paddingHorizontal: 4 }}>{num}</Text>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 20, fontWeight: '900', color: '#fff', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
-          <Text style={{ color: '#ede9fe', marginTop: 4, fontSize: 14, lineHeight: 21, textAlign: 'right', writingDirection: 'rtl' }}>{sub}</Text>
+          <Text style={{ color: '#e8f5f2', marginTop: 4, fontSize: 14, lineHeight: 21, textAlign: 'right', writingDirection: 'rtl' }}>{sub}</Text>
         </View>
         <Text style={{ fontSize: 22, fontWeight: '900', color: '#fff' }}>{'‹'}</Text>
       </View>
     </TouchableOpacity>
   ));
   const MoreToggle = stableComp('MoreToggle', ({ open, onPress }) => (
-    <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', paddingVertical: 16 }]} onPress={onPress} accessibilityRole='button'>
+    <TouchableOpacity style={[styles.btn, { backgroundColor: '#17242b', paddingVertical: 16 }]} onPress={onPress} accessibilityRole='button'>
       <Text style={[styles.btnTxt, { fontSize: 17 }]}>{open ? 'إخفاء الخيارات الإضافية ▲' : 'خيارات إضافية ▼'}</Text>
     </TouchableOpacity>
   ));
@@ -22204,16 +22374,16 @@ function AppInner() {
   const DecisionCard = stableComp('DecisionCard', ({ card, decideKey, evidenceKey, decideLabel }) => {
     if (!card) return null;
     const fact = (label, value, last) => (
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#26215c' : '#eeeef6' }}>
-        <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
-        <Text style={{ flex: 1, fontSize: 15, fontWeight: '800', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'left', writingDirection: 'rtl', lineHeight: 22 }}>{value}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#23404d' : '#edf1f0' }}>
+        <Text style={{ fontSize: 13.5, color: dark ? '#a9c6cb' : '#52666e', fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
+        <Text style={{ flex: 1, fontSize: 15, fontWeight: '800', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'left', writingDirection: 'rtl', lineHeight: 22 }}>{value}</Text>
       </View>
     );
     return (
       <View>
-        <View style={[styles.card, { borderStartWidth: 4, borderStartColor: '#6d28d9', marginBottom: 10 }]}>
-          <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9', textAlign: 'right', writingDirection: 'rtl' }}>{'القرار المقترح'}</Text>
-          <Text style={{ fontSize: 27, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', lineHeight: 38, marginTop: 4 }}>{card.title}</Text>
+        <View style={[styles.card, { borderStartWidth: 4, borderStartColor: '#075e54', marginBottom: 10 }]}>
+          <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#8fd8cc' : '#075e54', textAlign: 'right', writingDirection: 'rtl' }}>{'القرار المقترح'}</Text>
+          <Text style={{ fontSize: 27, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl', lineHeight: 38, marginTop: 4 }}>{card.title}</Text>
           {!!card.nextStep && <Text style={[styles.meta, { marginBottom: 0, marginTop: 4 }]}>{'الخطوة الجاية: ' + card.nextStep}</Text>}
         </View>
         <View style={[styles.card, { paddingVertical: 4 }]}>
@@ -22421,7 +22591,7 @@ function AppInner() {
     const otherName = !!(ack && !pending && consentValidPersonName(personName) && !consentSameName(ack.name, personName)); // v109-fix2 strict
     const toggleConsent = () => setHgCharterAck((p) => ({ ...p, [who]: consentAckToggle(p[who], personName) }));
     const link = (doc, label) => (
-      <Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal(doc, tab); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{label}</Text>
+      <Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal(doc, tab); }} accessibilityRole='link' style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '900', textDecorationLine: 'underline' }}>{label}</Text>
     );
     return (
     <View style={styles.card}>
@@ -22431,20 +22601,20 @@ function AppInner() {
       <Text style={styles.body}>{who === 'employee'
         ? 'نتيجتك خاصة بك وتظهر بعد إشعار خاص، لا فوراً.'
         : 'إشعار موحد خلال 3–5 أيام عمل بلا درجة، ومراجعة اختيارية خلال 7 أيام بعد الإشعار.'}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 }}>
-        <TouchableOpacity onPress={toggleConsent} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: checked ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 48 }}>
+        <TouchableOpacity onPress={toggleConsent} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#075e54', backgroundColor: checked ? '#075e54' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 20 }}>{checked ? '✓' : ''}</Text>
         </TouchableOpacity>
-        <Text onPress={toggleConsent} accessibilityRole='checkbox' accessibilityState={{ checked }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 44, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
+        <Text onPress={toggleConsent} accessibilityRole='checkbox' accessibilityState={{ checked }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 48, color: dark ? '#dbe4e1' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
           {'أوافق على '}{link('terms', 'شروط الاستخدام')}{' و'}{link('privacy', 'سياسة الخصوصية')}
         </Text>
       </View>
       {!!checked && pending && !(personName && personName.trim()) && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#15803d', fontWeight: '900' }]}>{'✓ الموافقة معلّمة — اكتب الاسم وهتتربط بيه تلقائياً قبل البدء.'}</Text>}
       {!!checked && pending && !!(personName && personName.trim()) && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#15803d', fontWeight: '900' }]}>{'✓ الموافقة معلّمة وهتتربط باسم: ' + personName.trim() + ' عند البدء.'}</Text>}
       {!!bound && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0 }]}>{'موافقة مسجلة: ' + ack.name + ' • ' + hgAppealLocalTime(ack.at)}</Text>}
-      {!!otherName && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#b45309', fontWeight: '900' }]}>{'الموافقة المسجلة باسم مختلف: ' + ack.name + ' — دوس على الموافقة لإلغائها ثم وافق من جديد باسمك الحالي قبل البدء.'}</Text>}
-      <TouchableOpacity onPress={() => toggleDetails('charter-' + who)} accessibilityRole='button' style={{ marginTop: 10, minHeight: 44, justifyContent: 'center' }}>
-        <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['charter-' + who] ? 'إخفاء التفاصيل ▲' : 'كل التفاصيل قبل الإقرار ‹'}</Text>
+      {!!otherName && <Text style={[styles.meta, { marginTop: 8, marginBottom: 0, color: '#9a6206', fontWeight: '900' }]}>{'الموافقة المسجلة باسم مختلف: ' + ack.name + ' — دوس على الموافقة لإلغائها ثم وافق من جديد باسمك الحالي قبل البدء.'}</Text>}
+      <TouchableOpacity onPress={() => toggleDetails('charter-' + who)} accessibilityRole='button' style={{ marginTop: 10, minHeight: 48, justifyContent: 'center' }}>
+        <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['charter-' + who] ? 'إخفاء التفاصيل ▲' : 'كل التفاصيل قبل الإقرار ‹'}</Text>
       </TouchableOpacity>
       {!!detailsOpen['charter-' + who] && (<View>
       <Text style={styles.body}>{who === 'employee'
@@ -22467,11 +22637,11 @@ function AppInner() {
     const lines = hgPracticalLines(plan, kind);
     const detailKey = 'hg-plan-' + recordKey;
     return (
-      <View style={[styles.card, { borderWidth: 1, borderColor: plan.supervision && plan.supervision.real ? '#0f766e' : '#d97706' }]}>
+      <View style={[styles.card, { borderWidth: 1, borderColor: plan.supervision && plan.supervision.real ? '#0b7a6e' : '#b7791f' }]}>
         <Text style={[styles.cardTitle, { fontSize: 20 }]}>{'ضمانات القرار — ميزان الشغل والإشراف'}</Text>
-        <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
+        <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
         {lines.slice(1, 6).map((l, i) => <Text key={i} style={[styles.body, i === 0 && { fontWeight: '900' }]}>{l}</Text>)}
-        {!!plan.nearThreshold.near && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{'قريب من الحد — غير محسوم: تحقق إضافي قبل أي حسم، ولا وسم يتغير بنقطة.'}</Text>}
+        {!!plan.nearThreshold.near && <Text style={[styles.body, { color: '#9a6206', fontWeight: '900' }]}>{'قريب من الحد — غير محسوم: تحقق إضافي قبل أي حسم، ولا وسم يتغير بنقطة.'}</Text>}
         <TouchableOpacity style={styles.btnGhost} onPress={() => toggleDetails(detailKey)} accessibilityRole='button'>
           <Text style={styles.btnGhostTxt}>{detailsOpen[detailKey] ? 'إخفاء الأدلة والقيود ▲' : 'الأدلة والقيود والحساسية ‹'}</Text>
         </TouchableOpacity>
@@ -22483,16 +22653,16 @@ function AppInner() {
           </View>
         )}
         <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{kind === 'employee' ? 'خطة الإشراف الحقيقي (للمدير): قسمه الحالي ومشرف وبديل' : 'خطة الإشراف الحقيقي (للمدير): قسم فعلي وشاغر ومشرف وبديل'}</Text>
-        <TextInput style={styles.input} placeholder={kind === 'employee' ? 'القسم الحالي الفعلي' : 'القسم الفعلي صاحب الشاغر'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.departmentName || ''} onChangeText={(t) => set({ departmentName: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المشرف المؤهل المستقل (كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.supervisorName || ''} onChangeText={(t) => set({ supervisorName: t })} />
+        <TextInput style={styles.input} placeholder={kind === 'employee' ? 'القسم الحالي الفعلي' : 'القسم الفعلي صاحب الشاغر'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.departmentName || ''} onChangeText={(t) => set({ departmentName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المشرف المؤهل المستقل (كلمتان فأكثر)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.supervisorName || ''} onChangeText={(t) => set({ supervisorName: t })} />
         <View>
-          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'ساعات إشراف مطلوبة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.requiredHours === undefined || draft.requiredHours === null ? '' : String(draft.requiredHours)} onChangeText={(t) => set({ requiredHours: t })} />
-          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة المشرف المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.capacityHours === undefined || draft.capacityHours === null ? '' : String(draft.capacityHours)} onChangeText={(t) => set({ capacityHours: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'ساعات إشراف مطلوبة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.requiredHours === undefined || draft.requiredHours === null ? '' : String(draft.requiredHours)} onChangeText={(t) => set({ requiredHours: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة المشرف المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.capacityHours === undefined || draft.capacityHours === null ? '' : String(draft.capacityHours)} onChangeText={(t) => set({ capacityHours: t })} />
         </View>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم البديل عند غياب المشرف (مختلف عن الشخص والمشرف)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.backupName || ''} onChangeText={(t) => set({ backupName: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة البديل المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.backupCapacityHours === undefined || draft.backupCapacityHours === null ? '' : String(draft.backupCapacityHours)} onChangeText={(t) => set({ backupCapacityHours: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير، كلمتان فأكثر) — المشرف والبديل مختلفان عنه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'عبء المشرف الحالي (أقل من 0.99 — 0.99 فأكثر ممتلئ ويوقف الخطة؛ غيابه = غير مؤكد)'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.supervisorLoadRatio === undefined || draft.supervisorLoadRatio === null ? '' : String(draft.supervisorLoadRatio)} onChangeText={(t) => set({ supervisorLoadRatio: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم البديل عند غياب المشرف (مختلف عن الشخص والمشرف)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.backupName || ''} onChangeText={(t) => set({ backupName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سعة البديل المتاحة/أسبوع'} keyboardType='numeric' placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.backupCapacityHours === undefined || draft.backupCapacityHours === null ? '' : String(draft.backupCapacityHours)} onChangeText={(t) => set({ backupCapacityHours: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير، كلمتان فأكثر) — المشرف والبديل مختلفان عنه'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'عبء المشرف الحالي (أقل من 0.99 — 0.99 فأكثر ممتلئ ويوقف الخطة؛ غيابه = غير مؤكد)'} keyboardType='numeric' placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.supervisorLoadRatio === undefined || draft.supervisorLoadRatio === null ? '' : String(draft.supervisorLoadRatio)} onChangeText={(t) => set({ supervisorLoadRatio: t })} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           {kind === 'candidate' && toggle('شاغر فعلي مؤكد', 'vacancyConfirmed')}
           {toggle('المشرف مؤهل', 'supervisorQualified')}
@@ -22510,7 +22680,7 @@ function AppInner() {
             <Text style={styles.chipTxt}>{'راجعت كل مفاتيح الأعلام أعلاه وصحّحتها — إزالة علامة فساد الحاوية صراحة ثم حفظ الخطة'}</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onSave(hgSanitizePlan(draft))} accessibilityRole='button'>
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => onSave(hgSanitizePlan(draft))} accessibilityRole='button'>
           <Text style={styles.btnTxt}>{'حفظ خطة الإشراف وإعادة حساب التوصية'}</Text>
         </TouchableOpacity>
         {!!hgMsg && hgMsg.key === recordKey && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{hgMsg.text}</Text>}
@@ -22526,8 +22696,8 @@ function AppInner() {
     return (
       <View style={{ marginTop: 10 }}>
         <Text style={styles.meta}>{'بلاغ الحادثة يوثق الوقت والواقعة فقط، ولا يجمّد قراراً ولا يمنعه ولا يستهلك حق مراجعة إجراء القياس؛ يتحول لمراجعة بعد الإشعار دون إعادة شرح.'}</Text>
-        <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'ماذا حدث ومتى؟ مثال: انقطع الاتصال عند السؤال 10 الساعة كذا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.fact || ''} onChangeText={(t) => set({ fact: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المبلّغ/المشرف الحقيقي (إلزامي — كلمتان فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reporter || ''} onChangeText={(t) => set({ reporter: t })} returnKeyType='done' />
+        <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'ماذا حدث ومتى؟ مثال: انقطع الاتصال عند السؤال 10 الساعة كذا'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.fact || ''} onChangeText={(t) => set({ fact: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم المبلّغ/المشرف الحقيقي (إلزامي — كلمتان فأكثر)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.reporter || ''} onChangeText={(t) => set({ reporter: t })} returnKeyType='done' />
         {(() => { const nowD = new Date(); const defT = { day: 0, hour: nowD.getHours(), minute: Math.floor(nowD.getMinutes() / 5) * 5 };
           const fromT = draft.fromTime && typeof draft.fromTime === 'object' ? draft.fromTime : defT;
           const toT = draft.toTime && typeof draft.toTime === 'object' ? draft.toTime : fromT;
@@ -22544,7 +22714,7 @@ function AppInner() {
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8 }}>
                 <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, hour: ((t.hour || 0) + 23) % 24 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' ساعة أقل'}><Text style={styles.chipTxt}>{'− ساعة'}</Text></TouchableOpacity>
-                <Text style={{ fontSize: 26, fontWeight: '900', fontVariant: ['tabular-nums'], color: dark ? '#f5f3ff' : '#19193d' }}>{pad2(t.hour || 0) + ':' + pad2(t.minute || 0)}</Text>
+                <Text style={{ fontSize: 26, fontWeight: '900', fontVariant: ['tabular-nums'], color: dark ? '#f7f9f8' : '#17242b' }}>{pad2(t.hour || 0) + ':' + pad2(t.minute || 0)}</Text>
                 <TouchableOpacity style={styles.chip} onPress={() => set({ [key]: { ...t, hour: ((t.hour || 0) + 1) % 24 }, occurredAtError: '' })} accessibilityRole='button' accessibilityLabel={label + ' ساعة أكثر'}><Text style={styles.chipTxt}>{'+ ساعة'}</Text></TouchableOpacity>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 6 }}>
@@ -22563,7 +22733,7 @@ function AppInner() {
               {stepper(range ? 'من' : 'الوقت', fromT, 'fromTime')}
               {!!range && stepper('إلى', toT, 'toTime')}
               {!!draft.occurredAtError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.occurredAtError}</Text>}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const fromIso = toIso(fromT); const untilIso = range ? toIso(toT) : '';
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { const fromIso = toIso(fromT); const untilIso = range ? toIso(toT) : '';
                 if (Date.parse(fromIso) > Date.now()) { set({ occurredAtError: 'الوقت المختار في المستقبل — اختر وقتاً فات، أو غيّر اليوم لأمس.' }); return; }
                 if (range && Date.parse(untilIso) > Date.now()) { set({ occurredAtError: 'نهاية النطاق في المستقبل — اختر وقتاً فات.' }); return; }
                 if (range && Date.parse(untilIso) < Date.parse(fromIso)) { set({ occurredAtError: 'نهاية النطاق قبل بدايته — اختر «إلى» بعد «من» (لو عبرت منتصف الليل غيّر يوم البداية لأمس).' }); return; }
@@ -22585,7 +22755,7 @@ function AppInner() {
     const set = (patch) => setHgAppealDraft({ key: selfKey, values: { ...draft, ...patch } });
     return (
       <View style={[styles.card, { borderWidth: 1, borderColor: '#6b7280' }]}>
-        <Text style={[styles.meta, { textAlign: 'center', color: '#b45309', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
+        <Text style={[styles.meta, { textAlign: 'center', color: '#9a6206', fontWeight: '900' }]}>{HG_INTERNAL_LABEL}</Text>
         <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم الاستلام — شكراً لوقتك'}</Text>
         <Text style={[styles.body, { textAlign: 'center' }]}>{kind === 'employee' ? HG_EMPLOYEE_RECEIPT_AR : HG_CANDIDATE_RECEIPT_AR}</Text>
         {!!showReceiptCode && <Text style={[styles.meta, { textAlign: 'center', fontWeight: '900' }]}>{'رقم الإيصال (يظهر مرة واحدة الآن — احتفظ به): ' + info.receiptNumber}</Text>}
@@ -22595,19 +22765,19 @@ function AppInner() {
         {!!(info.notified && !info.receipted && onReceipt) && (
           <View style={{ marginTop: 10 }}>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{HG_NOTIFICATION_UNIFIED_AR}</Text>
-            <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رمز الإيصال كما وصلك'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.receiptCode || ''} onChangeText={(t) => set({ receiptCode: t })} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onReceipt({ action: 'phase-receipt-self', receiptCode: (draft.receiptCode || '').trim() })} accessibilityRole='button'><Text style={styles.btnTxt}>{'أقر باستلام الإشعار الموحد برمز الإيصال'}</Text></TouchableOpacity>
+            <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رمز الإيصال كما وصلك'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.receiptCode || ''} onChangeText={(t) => set({ receiptCode: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => onReceipt({ action: 'phase-receipt-self', receiptCode: (draft.receiptCode || '').trim() })} accessibilityRole='button'><Text style={styles.btnTxt}>{'أقر باستلام الإشعار الموحد برمز الإيصال'}</Text></TouchableOpacity>
             <Text style={[styles.meta, { textAlign: 'center' }]}>{'إقرارك الاختياري داخل التطبيق يفتح نافذة مراجعة إجراء القياس 7 أيام ويظهر زرها الاختياري هنا — لا في التفاصيل الداخلية فقط.'}</Text>
           </View>
         )}
         {!!(info.receipted && onAppeal) && <HumanAppealCard record={record} kind={kind} selfMode={true} recordKey={selfKey + '-appeal'} onSave={onAppeal} />}
         {!!onIncident && <IncidentReportBox recordKey={'receipt-' + (record && record.id)} onSave={onIncident} />}
         {!!handoverLock && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12 }]} onPress={supervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
-        {!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0f766e' }]} onPress={jobReceiptExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
+        {!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0b7a6e' }]} onPress={jobReceiptExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
         {!!jobEntrant && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12 }]} onPress={jobSupervisorExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
         {!!jobEntrant && <TouchableOpacity style={styles.btnGhost} onPress={jobSafeExit} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>}
         {!!(!jobEntrant && !handoverLock) && <TouchableOpacity style={styles.btnGhost} onPress={() => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearAllCharterAcks(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>}
-        {!!(!jobEntrant && !handoverLock && candidateCvMode) && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0f766e' }]} onPress={() => setPreTestExited(true)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
+        {!!(!jobEntrant && !handoverLock && candidateCvMode) && <TouchableOpacity style={[styles.btnGhost, { marginTop: 12, borderWidth: 1, borderColor: '#0b7a6e' }]} onPress={() => setPreTestExited(true)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع →'}</Text></TouchableOpacity>}
       </View>
     );
   });
@@ -22629,8 +22799,8 @@ function AppInner() {
         </View>
         <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثانياً: اكتب شرحاً قصيراً محدداً (حتى 600 حرف)'}</Text>
         <Text style={styles.meta}>{'ماذا حدث ومتى وأثره — رقم سؤال أو وقت يفيد. حد أدنى للشرح فقط، لا حكم على صدقه. الشرح خاص: للمدير والمراجع فقط، لا يظهر في تقارير مشتركة.'}</Text>
-        <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'مثال: انقطع الاتصال عند السؤال 10 ولم تظهر بقية الأسئلة حتى انتهى الوقت'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
-        <Text style={[styles.meta, { color: check.ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{check.length + '/600 حرف — ' + (check.ok ? '✓ الشرح محدد بما يكفي لإرسال المراجعة' : 'ينقص: ' + check.missing.join('؛ '))}</Text>
+        <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'مثال: انقطع الاتصال عند السؤال 10 ولم تظهر بقية الأسئلة حتى انتهى الوقت'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
+        <Text style={[styles.meta, { color: check.ok ? '#15803d' : '#9a6206', fontWeight: '900' }]}>{check.length + '/600 حرف — ' + (check.ok ? '✓ الشرح محدد بما يكفي لإرسال المراجعة' : 'ينقص: ' + check.missing.join('؛ '))}</Text>
         <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'ثالثاً: أو اطلب مساعدة موثقة لكتابة الشرح'}</Text>
         <TouchableOpacity style={[styles.chip, draft.helpRequested === true && styles.chipActive, { marginTop: 6, alignSelf: 'flex-start' }]} onPress={() => set({ helpRequested: draft.helpRequested !== true })} accessibilityRole='checkbox' accessibilityState={{ checked: draft.helpRequested === true }}>
           <Text style={[styles.chipTxt, draft.helpRequested === true && styles.chipTxtActive]}>{(draft.helpRequested === true ? '✓ ' : '') + 'أطلب مساعدة موثقة — يُملى الشرح ويُسجل قبل الحسم'}</Text>
@@ -22651,16 +22821,16 @@ function AppInner() {
                 <TouchableOpacity key={k} style={[styles.chip, draft.submittedBy === k && styles.chipActive]} onPress={() => set({ submittedBy: k })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.submittedBy === k && styles.chipTxtActive]}>{(draft.submittedBy === k ? '✓ ' : '') + label}</Text></TouchableOpacity>
               ))}
             </View>
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصحيح مصدر التقديم المكتوب غير العام (إلزامي)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.correctionReason || ''} onChangeText={(t) => set({ correctionReason: t })} />
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصحح المصدر (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.correctionActor || ''} onChangeText={(t) => set({ correctionActor: t })} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => onSave({ ...draft, action: 'correct-submitted', actor: draft.correctionActor })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تصحيح مصدر التقديم بسبب مسجل'}</Text></TouchableOpacity>
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصحيح مصدر التقديم المكتوب غير العام (إلزامي)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.correctionReason || ''} onChangeText={(t) => set({ correctionReason: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصحح المصدر (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.correctionActor || ''} onChangeText={(t) => set({ correctionActor: t })} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#9a6206' }]} onPress={() => onSave({ ...draft, action: 'correct-submitted', actor: draft.correctionActor })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تصحيح مصدر التقديم بسبب مسجل'}</Text></TouchableOpacity>
           </View>
         )}
         {!!(appeal.auditCorrupt || (Array.isArray(appeal.auditTrail) && appeal.auditTrail.length >= 38)) && (appeal.status === 'requested' || appeal.status === 'open') && (
           <View>
             <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'استرداد سجل التدقيق الصريح — أرشفة محفوظة لا حذف ولا إضافة فوق السقف ولا جمود'}</Text>
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يسترد التدقيق (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد التدقيق المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.auditRecoveryReason || ''} onChangeText={(t) => set({ auditRecoveryReason: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يسترد التدقيق (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد التدقيق المكتوب غير العام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.auditRecoveryReason || ''} onChangeText={(t) => set({ auditRecoveryReason: t })} />
             <TouchableOpacity style={[styles.btn, { backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'audit-recover', actor: draft.recoveryActor, reasonText: draft.auditRecoveryReason })} accessibilityRole='button'><Text style={styles.btnTxt}>{'استرداد التدقيق صراحة وأرشفته'}</Text></TouchableOpacity>
           </View>
         )}
@@ -22669,10 +22839,10 @@ function AppInner() {
     const reviewerForm = (
       <View>
         <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'رابعاً: المراجع المستقل وصاحب القرار (للمدير)'}</Text>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الكاتب الفعلي إن سجّلت عن الشخص (فاعل التدقيق هو الكاتب)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.actor || ''} onChangeText={(t) => set({ actor: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في كتابة الشرح عن الشخص (إلزامي عند الكتابة عنه — يُوسم مساعَداً)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مراجع مستقل مسمى (مختلف عن صاحب القرار والشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.reviewer || ''} onChangeText={(t) => set({ reviewer: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.decisionMakerName || ''} onChangeText={(t) => set({ decisionMakerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الكاتب الفعلي إن سجّلت عن الشخص (فاعل التدقيق هو الكاتب)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.actor || ''} onChangeText={(t) => set({ actor: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في كتابة الشرح عن الشخص (إلزامي عند الكتابة عنه — يُوسم مساعَداً)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
         {!!appeal && appeal.status === 'open' && !!appeal.reviewer && (
           <View>
             <Text style={styles.meta}>{'المراجع الحالي: ' + hgSafePersonDisplay(appeal.reviewer) + ' — تبديله لتعارض/تعذر موثق فقط ويُسجل قبل/بعد.'}</Text>
@@ -22684,7 +22854,7 @@ function AppInner() {
                 <TouchableOpacity key={k} style={[styles.chip, draft.submittedBy === k && styles.chipActive]} onPress={() => set({ submittedBy: k })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.submittedBy === k && styles.chipTxtActive]}>{(draft.submittedBy === k ? '✓ ' : '') + label}</Text></TouchableOpacity>
               ))}
             </View>
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تبديل المراجع/تصحيح صاحب القرار أو مصدر التقديم (مكتوب غير عام)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.swapReason || ''} onChangeText={(t) => set({ swapReason: t })} />
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تبديل المراجع/تصحيح صاحب القرار أو مصدر التقديم (مكتوب غير عام)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.swapReason || ''} onChangeText={(t) => set({ swapReason: t })} />
           </View>
         )}
       </View>
@@ -22699,7 +22869,7 @@ function AppInner() {
     const retention = hgRetentionInfo(record, appealNowIso);
     const waitInfo = hgWaitExpiryInfo(record, appealNowIso);
     const phasePanel = !selfMode && (
-      <View style={{ marginTop: 10, borderWidth: 1, borderColor: phaseInfo.notificationOverdue || phaseInfo.reminderDue || waitInfo.expired ? '#b91c1c' : '#6d28d9', borderRadius: 8, padding: 12 }}>
+      <View style={{ marginTop: 10, borderWidth: 1, borderColor: phaseInfo.notificationOverdue || phaseInfo.reminderDue || waitInfo.expired ? '#b91c1c' : '#075e54', borderRadius: 12, padding: 12 }}>
         <Text style={[styles.body, { fontWeight: '900' }]}>{'مراحل الإشعار ومراجعة إجراء القياس (للمدير فقط)'}</Text>
         <Text style={styles.meta}>{'المرحلة: ' + phaseInfo.phaseAr + ' • رمز الإيصال سر إقرار الشخص لا يظهر للمدير/المراجع • القناة: ' + phaseInfo.notificationChannel + (phaseInfo.notificationDueAt ? ' • ' + hgAppealDeadlineText('موعد الإشعار المستهدف', phaseInfo.notificationDueAt, appealNowIso) : '') + (phaseInfo.notificationMaxAt ? ' • ' + hgAppealDeadlineText('حد الإشعار الأقصى', phaseInfo.notificationMaxAt, appealNowIso) : '') + (phaseInfo.reviewWindowEndsAt ? ' • ' + hgAppealDeadlineText('نهاية نافذة المراجعة', phaseInfo.reviewWindowEndsAt, appealNowIso) : ' • نافذة المراجعة تبدأ من الاستلام الموثق لا من الإرسال') + '.'}</Text>
         {!!phaseInfo.corrupt && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'مرحلة إشعار مخزنة فاسدة مجمدة: ' + phaseInfo.corruptReasons.join('؛ ') + ' — حذف لقطة لا يفك التجميد؛ إعادة إشعار موثقة بسبب تصفّر الاستلام والنافذة.'}</Text>}
@@ -22709,29 +22879,29 @@ function AppInner() {
         {!!waitInfo.expired && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{waitInfo.label}</Text>}
         <Text style={styles.meta}>{retention.label}</Text>
         <Text style={styles.meta}>{HG_LEGAL_REVIEW_NOTE}</Text>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصدر الإشعار/يوثق الاستلام/التأخير (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseActor || ''} onChangeText={(t) => set({ phaseActor: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'قناة الإشعار/الاستلام المسجلة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseChannel || ''} onChangeText={(t) => set({ phaseChannel: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مرجع رسالة إقرار استلام الشخص الخارجية (إلزامي لفتح العدّاد — رمز الإيصال سر الشخص لا يكتبه مدير)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseAckRef || ''} onChangeText={(t) => set({ phaseAckRef: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصعيد إصدار متأخر بعد الحد (إلزامي عند تجاوز حد الإشعار/التأخير فقط)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseLateReason || ''} onChangeText={(t) => set({ phaseLateReason: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم مصعّد الإصدار المتأخر (مختلف عن المُصدر والشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseLateBy || ''} onChangeText={(t) => set({ phaseLateBy: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصدر الإشعار/يوثق الاستلام/التأخير (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseActor || ''} onChangeText={(t) => set({ phaseActor: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'قناة الإشعار/الاستلام المسجلة'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseChannel || ''} onChangeText={(t) => set({ phaseChannel: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'مرجع رسالة إقرار استلام الشخص الخارجية (إلزامي لفتح العدّاد — رمز الإيصال سر الشخص لا يكتبه مدير)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseAckRef || ''} onChangeText={(t) => set({ phaseAckRef: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تصعيد إصدار متأخر بعد الحد (إلزامي عند تجاوز حد الإشعار/التأخير فقط)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseLateReason || ''} onChangeText={(t) => set({ phaseLateReason: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم مصعّد الإصدار المتأخر (مختلف عن المُصدر والشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseLateBy || ''} onChangeText={(t) => set({ phaseLateBy: t })} />
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'phase-notify', actor: draft.phaseActor, channel: draft.phaseChannel, reasonText: draft.phaseReason, lateEscalationReason: draft.phaseLateReason, lateEscalatedBy: draft.phaseLateBy })} accessibilityRole='button'><Text style={styles.btnTxt}>{'إصدار الإشعار الموحد وتجميد النسخة'}</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => onSave({ ...draft, action: 'phase-receipt', actor: draft.phaseActor, channel: draft.phaseChannel, ackRef: draft.phaseAckRef })} accessibilityRole='button'><Text style={styles.btnTxt}>{'توثيق الاستلام وفتح النافذة'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: 'phase-notify', actor: draft.phaseActor, channel: draft.phaseChannel, reasonText: draft.phaseReason, lateEscalationReason: draft.phaseLateReason, lateEscalatedBy: draft.phaseLateBy })} accessibilityRole='button'><Text style={styles.btnTxt}>{'إصدار الإشعار الموحد وتجميد النسخة'}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0b7a6e' }]} onPress={() => onSave({ ...draft, action: 'phase-receipt', actor: draft.phaseActor, channel: draft.phaseChannel, ackRef: draft.phaseAckRef })} accessibilityRole='button'><Text style={styles.btnTxt}>{'توثيق الاستلام وفتح النافذة'}</Text></TouchableOpacity>
         </View>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تأخير الإشعار الداخلي/سبب إعادة إشعار بعد تغير قرار'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseReason || ''} onChangeText={(t) => set({ phaseReason: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موعد الإشعار الجديد عند التأخير YYYY-MM-DD (بعد حد الإشعار الأقصى وضمن سقف +5 أيام عمل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.phaseNewDue || ''} onChangeText={(t) => set({ phaseNewDue: t, phaseNewDueError: '' })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب تأخير الإشعار الداخلي/سبب إعادة إشعار بعد تغير قرار'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseReason || ''} onChangeText={(t) => set({ phaseReason: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موعد الإشعار الجديد عند التأخير YYYY-MM-DD (بعد حد الإشعار الأقصى وضمن سقف +5 أيام عمل)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.phaseNewDue || ''} onChangeText={(t) => set({ phaseNewDue: t, phaseNewDueError: '' })} />
         {!!draft.phaseNewDueError && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{draft.phaseNewDueError}</Text>}
         <TouchableOpacity style={[styles.btnGhost, { marginTop: 8 }]} onPress={() => { const parsedDue = hgParseUserDateTimeIso(draft.phaseNewDue, true); if (parsedDue === null) { set({ phaseNewDueError: 'موعد التأخير غير صالح — اكتبه YYYY-MM-DD بتاريخ حقيقي، ولم يُرسل تأخير.' }); return; } onSave({ ...draft, action: 'phase-delay', actor: draft.phaseActor, reasonText: draft.phaseReason, newDueAt: parsedDue }); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إشعار تأخير محايد واحد قبل خرق الحد — انتظار لا إغلاق، بموعد ضمن سقف +5 أيام عمل'}</Text></TouchableOpacity>
         {!!(record && Array.isArray(record.incidentReports) && record.incidentReports.length) && <Text style={styles.meta}>{'بلاغات حادثة موثقة: ' + record.incidentReports.map((x) => x.id + ' — ' + hgAppealLocalTime(x.at)).join('؛ ') + ' — تتحول لمراجعة بعد الإشعار دون إعادة شرح ولا استهلاك سابق للحق.'}</Text>}
       </View>
     );
     return (
-      <View style={[styles.card, { borderWidth: incompleteOverdue ? 3 : 2, borderColor: incompleteOverdue ? '#b91c1c' : appeal && appeal.status === 'open' ? '#d97706' : '#6d28d9' }]}>
+      <View style={[styles.card, { borderWidth: incompleteOverdue ? 3 : 2, borderColor: incompleteOverdue ? '#b91c1c' : appeal && appeal.status === 'open' ? '#b7791f' : '#075e54' }]}>
         <Text style={styles.cardTitle}>{selfMode ? 'مراجعة إجراء القياس' : 'للمدير/المراجع — مراحل الإشعار ومراجعة إجراء القياس'}</Text>
         <Text style={styles.body}>{selfMode
           ? 'يمكنك اختيارياً طلب مراجعة إجراء القياس خلال نافذة الإشعار الموثق، ثم استكمال سبب مصنف وشرح قصير أو مساعدة موثقة خلال 72 ساعة من ضغط الزر.'
           : 'مخاطبة المدير منفصلة عن الشخص: شرح المراجعة وسجل التدقيق وسبب القرار الداخلي هنا للمدير والمراجع فقط ولا تظهر للمرشح/الموظف على جهازه. السجل داخلي بأسماء مكتوبة — لا هوية خادم بعد، والحد الأدنى للشرح لا يحكم على صدقه.'}</Text>
-        {!!appeal && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{hgAppealLines(record, appealNowIso, selfMode ? 'person' : 'manager').join(' ')}</Text>}
+        {!!appeal && <Text style={[styles.body, { color: '#9a6206', fontWeight: '900' }]}>{hgAppealLines(record, appealNowIso, selfMode ? 'person' : 'manager').join(' ')}</Text>}
         {phasePanel}
         {managerAudit}
         {closed ? (
@@ -22740,27 +22910,27 @@ function AppInner() {
           <View>
             <Text style={[styles.body, { fontWeight: '900' }]}>{selfMode ? 'حقك محفوظ. أكمل مرة واحدة قبل انتهاء المهلة:' : 'الطلب ناقص: لا مراجعة موضوعية ولا حجز سعة مراجع ولا قرار نهائي جديد حتى الاستكمال/المساعدة. الاستكمال للشخص، أو بمساعدة موثقة موسومة:'}</Text>
             {reasonChips}
-            {!selfMode && <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة إن كتبت عنه (إلزامي عند الكتابة عنه — يُوسم الشرح مساعَداً ويحفظ الأصل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />}
+            {!selfMode && <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة إن كتبت عنه (إلزامي عند الكتابة عنه — يُوسم الشرح مساعَداً ويحفظ الأصل)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />}
             {!!(appeal.corruptStored || appeal.invalidStored || appeal.chainMissing) && (
               <View>
                 <Text style={styles.meta}>{'أصل فاسد/بلا سلسلة موثقة: إن غاب وقت طلب موثق أو فاتت مهلته يلزم سبب استرداد وفاعل مسجلان قبل الاستكمال.'}</Text>
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل المكتوب غير العام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.recoveryActor || ''} onChangeText={(t) => set({ recoveryActor: t })} />
               </View>
             )}
-            <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview({ ...draft, helpRequested: draft.helpRequested === true || appeal.helpRequested === true }, 'complete')}</Text>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: !selfMode })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال الواحد وإرسال المراجعة'}</Text></TouchableOpacity>
+            <Text style={[styles.body, { color: '#075e54', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview({ ...draft, helpRequested: draft.helpRequested === true || appeal.helpRequested === true }, 'complete')}</Text>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: !selfMode })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال الواحد وإرسال المراجعة'}</Text></TouchableOpacity>
             {!selfMode && appeal.status === 'requested' && (
               <View>
                 <Text style={[styles.body, { fontWeight: '900', marginTop: 12, color: incompleteOverdue ? '#b91c1c' : undefined }]}>{'إغلاق نقص صريح (بعد 72 ساعة فقط، لا تلقائي) — ' + hgAppealDeadlineText('آخر موعد للاستكمال', appeal.completeDeadline, appealNowIso)}</Text>
-                {!incompleteOverdue && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'إغلاق النقص معطل قبل انتهاء المهلة: حق الشخص في الاستكمال قائم حتى الموعد أعلاه، ولا يُغلق عند حد المهلة بالضبط بل بعدها فقط.'}</Text>}
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يغلق لنقص'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.closedBy || ''} onChangeText={(t) => set({ closedBy: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب إغلاق النقص المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.closeReason || ''} onChangeText={(t) => set({ closeReason: t })} />
+                {!incompleteOverdue && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900' }]}>{'إغلاق النقص معطل قبل انتهاء المهلة: حق الشخص في الاستكمال قائم حتى الموعد أعلاه، ولا يُغلق عند حد المهلة بالضبط بل بعدها فقط.'}</Text>}
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يغلق لنقص'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.closedBy || ''} onChangeText={(t) => set({ closedBy: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب إغلاق النقص المكتوب غير العام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.closeReason || ''} onChangeText={(t) => set({ closeReason: t })} />
                 <TouchableOpacity style={[styles.chip, draft.notificationAck === true && styles.chipActive, { marginTop: 8, alignSelf: 'flex-start' }]} onPress={() => set({ notificationAck: draft.notificationAck !== true })} accessibilityRole='checkbox' accessibilityState={{ checked: draft.notificationAck === true }}>
                   <Text style={[styles.chipTxt, draft.notificationAck === true && styles.chipTxtActive]}>{(draft.notificationAck === true ? '✓ ' : '') + 'إقرار إبلاغ مسجل: أُبلغ الشخص بمهلة الاستكمال وبإغلاق النقص'}</Text>
                 </TouchableOpacity>
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من أبلغ الشخص (افتراضياً من يغلق)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.notifiedBy || ''} onChangeText={(t) => set({ notifiedBy: t })} />
-                <TouchableOpacity style={[styles.btn, { backgroundColor: incompleteOverdue ? '#b45309' : '#9ca3af', opacity: incompleteOverdue ? 1 : 0.55 }]} disabled={!incompleteOverdue} onPress={() => onSave({ ...draft, action: 'close-incomplete' })} accessibilityRole='button' accessibilityState={{ disabled: !incompleteOverdue }}><Text style={styles.btnTxt}>{incompleteOverdue ? 'إغلاق نقص صريح مسجل بإقرار إبلاغ' : 'إغلاق النقص معطل — المهلة لم تنتهِ بعد'}</Text></TouchableOpacity>
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من أبلغ الشخص (افتراضياً من يغلق)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.notifiedBy || ''} onChangeText={(t) => set({ notifiedBy: t })} />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: incompleteOverdue ? '#9a6206' : '#52666e', opacity: incompleteOverdue ? 1 : 0.55 }]} disabled={!incompleteOverdue} onPress={() => onSave({ ...draft, action: 'close-incomplete' })} accessibilityRole='button' accessibilityState={{ disabled: !incompleteOverdue }}><Text style={styles.btnTxt}>{incompleteOverdue ? 'إغلاق نقص صريح مسجل بإقرار إبلاغ' : 'إغلاق النقص معطل — المهلة لم تنتهِ بعد'}</Text></TouchableOpacity>
               </View>
             )}
           </View>
@@ -22772,8 +22942,8 @@ function AppInner() {
                 <View>
                   <Text style={[styles.body, { fontWeight: '900', marginTop: 10 }]}>{'سلسلة إرسال طعنك غير موثقة في التدقيق — أكّد سببك وشرحك مرة واحدة لبناء سلسلة حقيقية الآن قبل الحسم:'}</Text>
                   {reasonChips}
-                  <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: false })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تأكيد الطعن وبناء سلسلة الإرسال'}</Text></TouchableOpacity>
+                  <Text style={[styles.body, { color: '#075e54', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: false })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تأكيد الطعن وبناء سلسلة الإرسال'}</Text></TouchableOpacity>
                 </View>
               )}
             </View>
@@ -22783,21 +22953,21 @@ function AppInner() {
                 <View>
                   <Text style={[styles.body, { fontWeight: '900' }]}>{'سلسلة إرسال غير موثقة — لا حسم قبل استكمال/تأكيد مسجل (الشخص، أو بمساعدة موثقة موسومة):'}</Text>
                   {reasonChips}
-                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل إن غاب وقت طلب موثق'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
-                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد/المساعد في الكتابة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.recoveryActor || draft.assistedBy || ''} onChangeText={(t) => set({ recoveryActor: t, assistedBy: t })} />
-                  <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: true })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال/التأكيد المسجل وبناء السلسلة'}</Text></TouchableOpacity>
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد الأصل إن غاب وقت طلب موثق'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.recoveryReason || ''} onChangeText={(t) => set({ recoveryReason: t })} />
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل الاسترداد/المساعد في الكتابة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.recoveryActor || draft.assistedBy || ''} onChangeText={(t) => set({ recoveryActor: t, assistedBy: t })} />
+                  <Text style={[styles.body, { color: '#075e54', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'complete')}</Text>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: 'complete', byManager: true })} accessibilityRole='button'><Text style={styles.btnTxt}>{'الاستكمال/التأكيد المسجل وبناء السلسلة'}</Text></TouchableOpacity>
                 </View>
               )}
               {reviewerForm}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: 'assign' })} accessibilityRole='button'><Text style={styles.btnTxt}>{appeal.reviewer ? 'حفظ المراجع/التصحيح المسجل' : 'تسمية المراجع المستقل'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: 'assign' })} accessibilityRole='button'><Text style={styles.btnTxt}>{appeal.reviewer ? 'حفظ المراجع/التصحيح المسجل' : 'تسمية المراجع المستقل'}</Text></TouchableOpacity>
               {!!appeal.helpRequested && !appeal.assistedExplanation && (
                 <View>
                   <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'تسجيل الشرح المُملَى/المساعَد قبل الحسم — كما قاله الشخص، لا إعادة صياغة من المدير'}</Text>
-                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'شرح الشخص المُملَى حرفياً قدر الإمكان'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedText || ''} onChangeText={(t) => set({ assistedText: t })} />
-                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.assistedText || '').ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{hgAppealTextCheck(draft.assistedText || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.assistedText || '').ok ? '✓ محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.assistedText || '').missing.join('؛ '))}</Text>
-                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => onSave({ ...draft, action: 'assisted', reasonText: draft.assistedText })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل الشرح المساعَد موثقاً'}</Text></TouchableOpacity>
+                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 76, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'شرح الشخص المُملَى حرفياً قدر الإمكان'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.assistedText || ''} onChangeText={(t) => set({ assistedText: t })} />
+                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.assistedText || '').ok ? '#15803d' : '#9a6206', fontWeight: '900' }]}>{hgAppealTextCheck(draft.assistedText || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.assistedText || '').ok ? '✓ محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.assistedText || '').missing.join('؛ '))}</Text>
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من ساعد في الكتابة'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.assistedBy || ''} onChangeText={(t) => set({ assistedBy: t })} />
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => onSave({ ...draft, action: 'assisted', reasonText: draft.assistedText })} accessibilityRole='button'><Text style={styles.btnTxt}>{'تسجيل الشرح المساعَد موثقاً'}</Text></TouchableOpacity>
                 </View>
               )}
               {!!appeal.reviewer && !appeal.reviewerInvalid && (
@@ -22818,9 +22988,9 @@ function AppInner() {
                     <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === false && styles.chipActive]} onPress={() => set({ conflictDisclosure: false })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === false && styles.chipTxtActive]}>{(draft.conflictDisclosure === false ? '✓ ' : '') + 'إقرار المراجع: لا تعارض مصالح'}</Text></TouchableOpacity>
                     <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === true && styles.chipActive]} onPress={() => set({ conflictDisclosure: true })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === true && styles.chipTxtActive]}>{(draft.conflictDisclosure === true ? '✓ ' : '') + 'يوجد تعارض مُفصح — لا أحسم'}</Text></TouchableOpacity>
                   </View>
-                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الحاسم — يجب أن يكون المراجع المستقل المسمى نفسه'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolvedBy || ''} onChangeText={(t) => set({ resolvedBy: t })} />
-                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'سبب الحسم المكتوب غير العام (ماذا راجعت وماذا وجدت)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.resolutionReason || ''} onChangeText={(t) => set({ resolutionReason: t })} />
-                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.resolutionReason || '').ok ? '#15803d' : '#b45309', fontWeight: '900' }]}>{hgAppealTextCheck(draft.resolutionReason || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.resolutionReason || '').ok ? '✓ سبب محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.resolutionReason || '').missing.join('؛ '))}</Text>
+                  <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم الحاسم — يجب أن يكون المراجع المستقل المسمى نفسه'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.resolvedBy || ''} onChangeText={(t) => set({ resolvedBy: t })} />
+                  <TextInput style={[styles.input, { marginTop: 8, minHeight: 64, textAlignVertical: 'top' }]} multiline maxLength={650} placeholder={'سبب الحسم المكتوب غير العام (ماذا راجعت وماذا وجدت)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.resolutionReason || ''} onChangeText={(t) => set({ resolutionReason: t })} />
+                  <Text style={[styles.meta, { color: hgAppealTextCheck(draft.resolutionReason || '').ok ? '#15803d' : '#9a6206', fontWeight: '900' }]}>{hgAppealTextCheck(draft.resolutionReason || '').length + '/600 حرف — ' + (hgAppealTextCheck(draft.resolutionReason || '').ok ? '✓ سبب محدد بما يكفي' : 'ينقص: ' + hgAppealTextCheck(draft.resolutionReason || '').missing.join('؛ '))}</Text>
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                     <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#15803d' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'accepted' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'حسم لصالح سبب المراجعة بالأثر المختار'}</Text></TouchableOpacity>
                     <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#b91c1c' }]} onPress={() => onSave({ ...draft, action: 'resolve', outcome: 'rejected', remedy: '' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'حسم بعدم ثبوت السبب بفئة وسبب'}</Text></TouchableOpacity>
@@ -22830,11 +23000,11 @@ function AppInner() {
               <View>
                 <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'تصعيد واحد صريح بعد تجاوز مهلة الحسم المعلنة (7 أيام) فقط — لا فك صامت ولا تمديد ثانٍ' + (appeal.resolveDeadline ? ' — ' + hgAppealDeadlineText('مهلة الحسم', appeal.resolveDeadline, appealNowIso) : '')}</Text>
                 {escalationUsed
-                  ? <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'استُخدم التصعيد الواحد بسبب يظهر للشخص: ' + (appeal.escalationReason || '') + ' — ' + hgAppealDeadlineText('الموعد الجديد للحسم', appeal.resolveDeadline, appealNowIso)}</Text>
-                  : !escalationDue && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'التصعيد معطل قبل تجاوز مهلة 7 أيام — احسم في المهلة، والتصعيد الواحد بعد تجاوزها فقط بفاعل ليس الشخص.'}</Text>}
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصعّد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.escalateActor || ''} onChangeText={(t) => set({ escalateActor: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب التصعيد المكتوب غير العام (يظهر للشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.escalateReason || ''} onChangeText={(t) => set({ escalateReason: t })} />
-                <TouchableOpacity style={[styles.btn, { backgroundColor: escalationDue ? '#b45309' : '#9ca3af', opacity: escalationDue ? 1 : 0.55 }]} disabled={!escalationDue} onPress={() => onSave({ ...draft, action: 'escalate', actor: draft.escalateActor, reasonText: draft.escalateReason })} accessibilityRole='button' accessibilityState={{ disabled: !escalationDue }}><Text style={styles.btnTxt}>{escalationUsed ? 'التصعيد الواحد مستخدم — لا تمديد ثانٍ' : escalationDue ? 'تصعيد صريح مسجل وتمديد واحد' : 'التصعيد معطل — مهلة 7 أيام لم تتجاوز بعد'}</Text></TouchableOpacity>
+                  ? <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900' }]}>{'استُخدم التصعيد الواحد بسبب يظهر للشخص: ' + (appeal.escalationReason || '') + ' — ' + hgAppealDeadlineText('الموعد الجديد للحسم', appeal.resolveDeadline, appealNowIso)}</Text>
+                  : !escalationDue && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900' }]}>{'التصعيد معطل قبل تجاوز مهلة 7 أيام — احسم في المهلة، والتصعيد الواحد بعد تجاوزها فقط بفاعل ليس الشخص.'}</Text>}
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم من يصعّد (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.escalateActor || ''} onChangeText={(t) => set({ escalateActor: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب التصعيد المكتوب غير العام (يظهر للشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.escalateReason || ''} onChangeText={(t) => set({ escalateReason: t })} />
+                <TouchableOpacity style={[styles.btn, { backgroundColor: escalationDue ? '#9a6206' : '#52666e', opacity: escalationDue ? 1 : 0.55 }]} disabled={!escalationDue} onPress={() => onSave({ ...draft, action: 'escalate', actor: draft.escalateActor, reasonText: draft.escalateReason })} accessibilityRole='button' accessibilityState={{ disabled: !escalationDue }}><Text style={styles.btnTxt}>{escalationUsed ? 'التصعيد الواحد مستخدم — لا تمديد ثانٍ' : escalationDue ? 'تصعيد صريح مسجل وتمديد واحد' : 'التصعيد معطل — مهلة 7 أيام لم تتجاوز بعد'}</Text></TouchableOpacity>
               </View>
             </View>
           )
@@ -22856,15 +23026,15 @@ function AppInner() {
             {!!phaseInfo.expired && (
               <View>
                 <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'نافذة المراجعة منتهية — الطلب بعدها باسترداد موثق فقط وبحد أقصى 7 أيام تقويمية بعد نهايتها لا بعدها.'}</Text>
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد النافذة المكتوب غير العام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.windowRecoveryReason || ''} onChangeText={(t) => set({ windowRecoveryReason: t })} />
-                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل استرداد النافذة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.windowRecoveryActor || ''} onChangeText={(t) => set({ windowRecoveryActor: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'سبب استرداد النافذة المكتوب غير العام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.windowRecoveryReason || ''} onChangeText={(t) => set({ windowRecoveryReason: t })} />
+                <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم فاعل استرداد النافذة (مختلف عن الشخص)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.windowRecoveryActor || ''} onChangeText={(t) => set({ windowRecoveryActor: t })} />
               </View>
             )}
             {!!appeal && appeal.corruptStored && <Text style={[styles.body, { color: '#b91c1c', fontWeight: '900' }]}>{'الأصل المخزن فاسد ومجمّد موسوماً — نسخته تُحفظ قبل أي استكمال، ولا يُمحى.'}</Text>}
             {reasonChips}
             {!selfMode && reviewerForm}
-            <Text style={[styles.body, { color: '#6d28d9', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'request')}</Text>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#6d28d9' }]} onPress={() => onSave({ ...draft, action: selfMode ? 'self' : 'register' })} accessibilityRole='button'><Text style={styles.btnTxt}>{selfMode ? HG_REVIEW_BUTTON_AR : 'تسجيل طلب مراجعة إجراء القياس'}</Text></TouchableOpacity>
+            <Text style={[styles.body, { color: '#075e54', fontWeight: '900', marginTop: 10 }]}>{hgAppealPressPreview(draft, 'request')}</Text>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#075e54' }]} onPress={() => onSave({ ...draft, action: selfMode ? 'self' : 'register' })} accessibilityRole='button'><Text style={styles.btnTxt}>{selfMode ? HG_REVIEW_BUTTON_AR : 'تسجيل طلب مراجعة إجراء القياس'}</Text></TouchableOpacity>
           </View>
         )}
         {!!hgMsg && hgMsg.key === recordKey + '-appeal' && <Text style={[styles.body, { color: hgMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{hgMsg.text}</Text>}
@@ -22877,7 +23047,7 @@ function AppInner() {
     const draft = (hgOverrideDraft && hgOverrideDraft.key === recordKey) ? hgOverrideDraft.values : {};
     const set = (patch) => setHgOverrideDraft({ key: recordKey, values: { ...draft, ...patch } });
     return (
-      <View style={{ marginTop: 10, borderWidth: 1, borderColor: '#d97706', borderRadius: 8, padding: 12 }}>
+      <View style={{ marginTop: 10, borderWidth: 1, borderColor: '#b7791f', borderRadius: 12, padding: 12 }}>
         <Text style={[styles.body, { fontWeight: '900' }]}>{'تجاوز موثق — نفس التوثيق صعوداً وهبوطاً، ولا يلغي غياب إشراف'}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {HG_OVERRIDE_REASONS.map((r) => (
@@ -22892,15 +23062,15 @@ function AppInner() {
             <TouchableOpacity key={r} style={[styles.chip, draft.internalReasonCategory === r && styles.chipActive]} onPress={() => set({ internalReasonCategory: r })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.internalReasonCategory === r && styles.chipTxtActive]}>{(draft.internalReasonCategory === r ? '✓ ' : '') + r}</Text></TouchableOpacity>
           ))}
         </View>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'تاريخ انتهاء الانتظار/إعادة القياس YYYY-MM-DD (إلزامي عند الانتظار — بعده إغلاق مشعر أو قرار معلل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.waitUntil || ''} onChangeText={(t) => set({ waitUntil: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'شرح السبب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'الدليل البديل'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.evidence || ''} onChangeText={(t) => set({ evidence: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'تاريخ انتهاء الانتظار/إعادة القياس YYYY-MM-DD (إلزامي عند الانتظار — بعده إغلاق مشعر أو قرار معلل)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.waitUntil || ''} onChangeText={(t) => set({ waitUntil: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'شرح السبب (4 كلمات فأكثر)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.reasonText || ''} onChangeText={(t) => set({ reasonText: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'الدليل البديل'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.evidence || ''} onChangeText={(t) => set({ evidence: t })} />
         <View>
-          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'نطاق التجاوز'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.scope || ''} onChangeText={(t) => set({ scope: t })} />
-          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'المدة بالأيام'} keyboardType='numeric' placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.durationDays === undefined || draft.durationDays === null ? '' : String(draft.durationDays)} onChangeText={(t) => set({ durationDays: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'نطاق التجاوز'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.scope || ''} onChangeText={(t) => set({ scope: t })} />
+          <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'المدة بالأيام'} keyboardType='numeric' placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.durationDays === undefined || draft.durationDays === null ? '' : String(draft.durationDays)} onChangeText={(t) => set({ durationDays: t })} />
         </View>
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
-        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موافق ثانٍ مختلف عن المدير (لقرب الحد/الحساس في الاتجاهين)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.secondApprover || ''} onChangeText={(t) => set({ secondApprover: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'اسم صاحب القرار (المدير)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.managerName || ''} onChangeText={(t) => set({ managerName: t })} />
+        <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={'موافق ثانٍ مختلف عن المدير (لقرب الحد/الحساس في الاتجاهين)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.secondApprover || ''} onChangeText={(t) => set({ secondApprover: t })} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === false && styles.chipActive]} onPress={() => set({ conflictDisclosure: false })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === false && styles.chipTxtActive]}>{'لا تعارض مصالح'}</Text></TouchableOpacity>
           <TouchableOpacity style={[styles.chip, draft.conflictDisclosure === true && styles.chipActive]} onPress={() => set({ conflictDisclosure: true })} accessibilityRole='button'><Text style={[styles.chipTxt, draft.conflictDisclosure === true && styles.chipTxtActive]}>{'يوجد تعارض — مُفصح عنه'}</Text></TouchableOpacity>
@@ -22922,10 +23092,10 @@ function AppInner() {
   const EmpRecommendation = stableComp('EmpRecommendation', ({ rep, self }) => {
     const rec = self ? rep.v2.employee.recommendation : rep.v2.recommendation;
     return (
-      <View style={{ backgroundColor: '#4c1d95', borderRadius: 8, borderWidth: 1, borderColor: '#4c1d95', padding: 18, marginBottom: 14 }}>
-        <Text style={{ color: '#ddd6fe', fontSize: 13, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{'التوصية'}</Text>
+      <View style={{ backgroundColor: '#0d2f3f', borderRadius: 12, borderWidth: 1, borderColor: '#0d2f3f', padding: 18, marginBottom: 14 }}>
+        <Text style={{ color: '#cfe3de', fontSize: 13, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{'التوصية'}</Text>
         <Text style={{ color: '#ffffff', fontSize: 30, fontWeight: '900', lineHeight: 42, textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{rec.title}</Text>
-        <Text style={{ color: '#ede9fe', fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{rec.reason + (rec.condition ? ' ' + rec.condition : '')}</Text>
+        <Text style={{ color: '#e8f5f2', fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{rec.reason + (rec.condition ? ' ' + rec.condition : '')}</Text>
         {!self && <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', marginTop: 8 }}>{rep.v2.recommendation.finalLine}</Text>}
       </View>
     );
@@ -22933,7 +23103,7 @@ function AppInner() {
   const EmpReportV2View = stableComp('EmpReportV2View', ({ rep, self }) => {
     const v2 = rep.v2;
     const row = (label, value, bold) => (
-      <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: dark ? '#312e81' : '#ececf4' }}>
+      <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: dark ? '#23404d' : '#edf1f0' }}>
         <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{label}</Text>
         <Text style={[styles.body, { marginTop: 0, fontWeight: bold ? '900' : '700', fontVariant: ['tabular-nums'] }]}>{value}</Text>
       </View>
@@ -22951,11 +23121,11 @@ function AppInner() {
         <View style={styles.card}>
           <Text style={styles.meta}>{'نسبة حل أسئلة النواة، للمقارنة والمعايرة'}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 }}>
-            <Text style={{ fontSize: 52, fontWeight: '900', color: '#4c1d95', fontVariant: ['tabular-nums'], lineHeight: 60 }}>{v2.core.present ? v2.core.pct + '٪' : 'غير مقاسة'}</Text>
+            <Text style={{ fontSize: 52, fontWeight: '900', color: '#0d2f3f', fontVariant: ['tabular-nums'], lineHeight: 60 }}>{v2.core.present ? v2.core.pct + '٪' : 'غير مقاسة'}</Text>
             <Text style={[styles.body, { fontWeight: '800', fontVariant: ['tabular-nums'] }]}>{v2.core.present ? v2.core.correct + ' من ' + v2.core.denominator + ' سؤال نواة' : 'لا نسبة من قياس غير مكتمل'}</Text>
           </View>
-          <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#ede9fe', borderRadius: 8, overflow: 'hidden', marginTop: 6 }}><View style={{ height: 10, width: barWidth(v2.core.pct) + '%', backgroundColor: '#6d28d9', borderRadius: 8 }} /></View>
-          <Text style={styles.meta}>{'الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي، المعايرة الحالية 10 حالات.'}</Text>
+          <View style={{ height: 10, backgroundColor: dark ? '#23404d' : '#e8f5f2', borderRadius: 12, overflow: 'hidden', marginTop: 6 }}><View style={{ height: 10, width: barWidth(v2.core.pct) + '%', backgroundColor: '#075e54', borderRadius: 12 }} /></View>
+          <Text style={styles.meta}>{'الثلاثون وحدها درجة المقارنة، والإضافي منفصل لا يدخلها. تشخيصي، المعايرة الحالية 11 حالة.'}</Text>
         </View>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{self ? 'نوع الأسئلة اللي اتسألتها' : 'نوع الأسئلة اللي اتسألها'}</Text>
@@ -22969,7 +23139,7 @@ function AppInner() {
           </View>
           <View style={[styles.card, { flex: 1 }]}>
             <Text style={styles.meta}>{self ? 'محتاج تقوية في' : 'أضعف في'}</Text>
-            <Text style={{ fontSize: 19, fontWeight: '900', color: '#b45309', textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{v2.weakest}</Text>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: '#9a6206', textAlign: 'right', writingDirection: 'rtl', marginTop: 4 }}>{v2.weakest}</Text>
           </View>
         </View>
         <View style={styles.card}>
@@ -23000,8 +23170,8 @@ function AppInner() {
         <Text style={[styles.cardTitle, { fontSize: 26, marginBottom: 6 }]}>{'تقرير كفاءة الموظف: ' + employeeReportName(result, rep)}</Text>
         <Text style={[styles.cardTitle, { fontSize: 20, marginBottom: 10 }]}>{rep.v2.employee.title}</Text>
         <EmpReportV2View rep={rep} self={true} />
-        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء دليلك ▲' : 'شوف دليلك ‹'}</Text>
+        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+          <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء دليلك ▲' : 'شوف دليلك ‹'}</Text>
         </TouchableOpacity>
         {!!detailsOpen[evKey] && (
           <View style={styles.card}>
@@ -23025,8 +23195,8 @@ function AppInner() {
     const evKey = 'emp-evidence-v2-' + (result.id || result.employeeName);
     const Finding = stableComp('Finding', ({ f }) => (
       <View style={{ marginBottom: 6 }}>
-        <TouchableOpacity onPress={() => toggleDetails(f.evidenceId)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={[styles.body, { fontWeight: '900', color: f.kind === 'strength' ? '#15803d' : f.kind === 'weakness' ? '#dc2626' : '#b45309' }]}>{f.axisName + ' — ' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ' • ' + f.state + (detailsOpen[f.evidenceId] ? ' ▲' : ' ‹ شوف الدليل')}</Text>
+        <TouchableOpacity onPress={() => toggleDetails(f.evidenceId)} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+          <Text style={[styles.body, { fontWeight: '900', color: f.kind === 'strength' ? '#15803d' : f.kind === 'weakness' ? '#dc2626' : '#9a6206' }]}>{f.axisName + ' — ' + (f.pct === null ? 'غير مقاس' : pctText(f.pct)) + ' • ' + f.state + (detailsOpen[f.evidenceId] ? ' ▲' : ' ‹ شوف الدليل')}</Text>
         </TouchableOpacity>
         {!!detailsOpen[f.evidenceId] && (
           <View style={{ paddingStart: 10 }}>
@@ -23044,8 +23214,8 @@ function AppInner() {
         <Text style={[styles.meta, { marginBottom: 10 }]}>{(result.employeeRole || 'محاسب') + (rep.date ? ' • قياس ' + rep.date : '')}</Text>
         <EmpReportV2View rep={rep} self={false} />
         {!!canPrintManagerReport && (<View>
-          <TouchableOpacity onPress={() => toggleDetails('emp-tools-' + (result.id || result.employeeName))} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['emp-tools-' + (result.id || result.employeeName)] ? 'إخفاء خطة الإشراف والمراجعة ▲' : 'خطة الإشراف ومراجعة الإجراء ‹'}</Text>
+          <TouchableOpacity onPress={() => toggleDetails('emp-tools-' + (result.id || result.employeeName))} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['emp-tools-' + (result.id || result.employeeName)] ? 'إخفاء خطة الإشراف والمراجعة ▲' : 'خطة الإشراف ومراجعة الإجراء ‹'}</Text>
           </TouchableOpacity>
           {!!detailsOpen['emp-tools-' + (result.id || result.employeeName)] && (<View>
           <HumanPlanCard plan={rep.humanPlan} kind='employee' recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => requireManagerPin(() => { updateEmployeeResult(resolveEmployeeResultId(result), { humanPlan: draft }); setHgMsg({ key: 'emp-' + (result.id || result.employeeName), ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />
@@ -23053,8 +23223,8 @@ function AppInner() {
           </View>)}
         </View>)}
         {!canPrintManagerReport && <HumanAppealCard record={result} kind='employee' selfMode={true} recordKey={'emp-' + (result.id || result.employeeName)} onSave={(draft) => hgAppealAction('employee', result, resolveEmployeeResultId(result), draft, 'emp-' + (result.id || result.employeeName) + '-appeal')} />}
-        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء الدليل والتفاصيل ▲' : 'الدليل والتفاصيل ‹'}</Text>
+        <TouchableOpacity onPress={() => toggleDetails(evKey)} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+          <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '900', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen[evKey] ? 'إخفاء الدليل والتفاصيل ▲' : 'الدليل والتفاصيل ‹'}</Text>
         </TouchableOpacity>
         {!!detailsOpen[evKey] && (<View>
         <View style={styles.card}>
@@ -23064,7 +23234,7 @@ function AppInner() {
           {rep.mastery.axes.map(a => (
             <View key={a.key} style={{ marginTop: 8 }}>
               <Text style={styles.body}>{a.name + ' — ' + (a.pct === null ? 'غير مقاس' : pctText(a.pct)) + ' • ' + a.state.label + (a.total ? ' (صح ' + a.correct + '/' + a.total + ')' : '')}</Text>
-              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth(a.pct) + '%', backgroundColor: a.pct === null ? '#9ca3af' : a.pct >= 75 ? '#16a34a' : a.pct >= 60 ? '#d97706' : '#dc2626' }} /></View>
+              <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth(a.pct) + '%', backgroundColor: a.pct === null ? '#52666e' : a.pct >= 75 ? '#15803d' : a.pct >= 60 ? '#b7791f' : '#dc2626' }} /></View>
             </View>
           ))}
           <Text style={[styles.cardTitle, { marginTop: 14 }]}>{rep.transferability.label}</Text>
@@ -23109,12 +23279,12 @@ function AppInner() {
             </View>
             <HumanOverrideFields recordKey={'emp-' + (result.id || result.employeeName)} needed={true} />
             {hgOverrideLines(result).map((l, i) => <Text key={i} style={[styles.body, { fontWeight: '900' }]}>{l}</Text>)}
-            <TextInput style={[styles.input, { marginTop: 10 }]} placeholder={'ملحوظة المدير (اختيارية)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={empNoteDraft} onChangeText={setEmpNoteDraft} />
+            <TextInput style={[styles.input, { marginTop: 10 }]} placeholder={'ملحوظة المدير (اختيارية)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={empNoteDraft} onChangeText={setEmpNoteDraft} />
             <TouchableOpacity style={styles.btn} onPress={() => requireManagerPin(() => { updateEmployeeResult(resolveEmployeeResultId(result), { employeeManagerNote: empNoteDraft.trim(), employeeManagerDecisionAt: new Date().toISOString() }); setEmpDecisionMsg('اتحفظت الملحوظة'); })}>
               <Text style={styles.btnTxt}>{'حفظ ملحوظة المدير'}</Text>
             </TouchableOpacity>
             {!!empDecisionMsg && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{empDecisionMsg}</Text>}
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => readyReport(result)}>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => readyReport(result)}>
               <Text style={styles.btnTxt}>{'تقرير كفاءة الموظف — طباعة / مشاركة'}</Text>
             </TouchableOpacity>
           </View>
@@ -23127,92 +23297,92 @@ function AppInner() {
   // ---- مكتبة مكونات محاسبك (12 مكوّناً، RTL أولاً) — معتمدة 2026-12-12 ----
   // قاعدة واضحة لأحمد: اللي عليه سهم ‹ يتداس، وكارت الأرقام للقراءة فقط بلا سهم.
   const Chevron = stableComp('Chevron', ({ warn }) => (
-    <Text style={{ fontSize: 24, fontWeight: '900', color: warn ? '#b45309' : (dark ? '#c4b5fd' : '#6d28d9'), lineHeight: 26 }}>{'‹'}</Text>
+    <Text style={{ fontSize: 24, fontWeight: '900', color: warn ? '#9a6206' : (dark ? '#8fd8cc' : '#075e54'), lineHeight: 26 }}>{'‹'}</Text>
   ));
   const Tag = stableComp('Tag', ({ children }) => (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: dark ? '#3b2a7a' : '#efeaff', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 11 }}>
-      <Text style={{ fontSize: 12, fontWeight: '900', color: dark ? '#ddd6fe' : '#5b21b6' }}>{children}</Text>
+    <View style={{ alignSelf: 'flex-start', backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 999, paddingVertical: 5, paddingHorizontal: 11 }}>
+      <Text style={{ fontSize: 12, fontWeight: '900', color: dark ? '#cfe3de' : '#075e54' }}>{children}</Text>
     </View>
   ));
   const SectionTitle = stableComp('SectionTitle', ({ title, actionLabel, onAction }) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 9 }}>
-      <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+      <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
       {!!actionLabel && (
-        <TouchableOpacity onPress={onAction} accessibilityRole='button' accessibilityLabel={actionLabel} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
-          <Text style={{ fontSize: 13.5, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{actionLabel}</Text>
+        <TouchableOpacity onPress={onAction} accessibilityRole='button' accessibilityLabel={actionLabel} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 }}>
+          <Text style={{ fontSize: 13.5, fontWeight: '900', color: dark ? '#8fd8cc' : '#075e54' }}>{actionLabel}</Text>
         </TouchableOpacity>
       )}
     </View>
   ));
   const SettingsGroup = stableComp('SettingsGroup', ({ title, sub, children }) => (
     <View style={{ marginTop: 22 }}>
-      <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', marginBottom: 4 }}>{title}</Text>
-      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#8b8fc7' : '#8a8aa3', textAlign: 'right', writingDirection: 'rtl', marginBottom: 9 }}>{sub}</Text>}
-      <View style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 8, overflow: 'hidden' }}>{children}</View>
+      <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', marginBottom: 4 }}>{title}</Text>
+      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', marginBottom: 9 }}>{sub}</Text>}
+      <View style={{ backgroundColor: dark ? '#102a36' : '#fff', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 12, overflow: 'hidden' }}>{children}</View>
     </View>
   ));
   const SettingsRow = stableComp('SettingsRow', ({ icon, title, sub, value, onPress, last, children }) => {
     const inner = (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, paddingHorizontal: 16, minHeight: 68, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#26215c' : '#eeeef6' }}>
-        <LineIcon name={icon} color={dark ? '#c4b5fd' : '#6d28d9'} size={21} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, paddingHorizontal: 16, minHeight: 68, borderBottomWidth: last ? 0 : 1, borderBottomColor: dark ? '#23404d' : '#edf1f0' }}>
+        <LineIcon name={icon} color={dark ? '#8fd8cc' : '#075e54'} size={21} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
-          {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18, marginTop: 2 }}>{sub}</Text>}
+          <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+          {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18, marginTop: 2 }}>{sub}</Text>}
         </View>
-        {children || (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{!!value && <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#77778f' }}>{value}</Text>}<Text style={{ fontSize: 22, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9' }}>{'‹'}</Text></View>)}
+        {children || (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{!!value && <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a9c6cb' : '#52666e' }}>{value}</Text>}<Text style={{ fontSize: 22, fontWeight: '900', color: dark ? '#8fd8cc' : '#075e54' }}>{'‹'}</Text></View>)}
       </View>
     );
     return onPress ? <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title}>{inner}</TouchableOpacity> : inner;
   });
   const TogglePill = stableComp('TogglePill', ({ on, onPress, label }) => (
-    <TouchableOpacity onPress={onPress} accessibilityRole='switch' accessibilityLabel={label} accessibilityState={{ checked: !!on }} style={{ width: 54, height: 32, borderRadius: 8, padding: 3, backgroundColor: on ? '#6d28d9' : (dark ? '#312e81' : '#d9d9e8'), alignItems: on ? 'flex-start' : 'flex-end', justifyContent: 'center' }}>
-      <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: '#fff' }} />
+    <TouchableOpacity onPress={onPress} accessibilityRole='switch' accessibilityLabel={label} accessibilityState={{ checked: !!on }} hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} style={{ width: 54, height: 32, borderRadius: 12, padding: 3, backgroundColor: on ? '#075e54' : (dark ? '#23404d' : '#dfe8e5'), alignItems: on ? 'flex-start' : 'flex-end', justifyContent: 'center' }}>
+      <View style={{ width: 26, height: 26, borderRadius: 12, backgroundColor: '#fff' }} />
     </TouchableOpacity>
   ));
   const CalcMini = stableComp('CalcMini', ({ title, sub, calcKey }) => (
-    <TouchableOpacity onPress={() => { setCalc(calcKey); setTab('calc'); }} accessibilityRole='button' accessibilityLabel={title} style={{ width: '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 8, padding: 14, minHeight: 104 }}>
-      <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title + ' ‹'}</Text>
-      <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 }}>{sub}</Text>
+    <TouchableOpacity onPress={() => { setCalc(calcKey); setTab('calc'); }} accessibilityRole='button' accessibilityLabel={title} style={{ width: '48%', backgroundColor: dark ? '#102a36' : '#fff', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 12, padding: 14, minHeight: 104 }}>
+      <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' }}>{title + ' ‹'}</Text>
+      <Text style={{ fontSize: 12.5, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 18 }}>{sub}</Text>
     </TouchableOpacity>
   ));
   const KpiCard = stableComp('KpiCard', ({ label, value, sub, wide, children }) => (
-    <View style={{ width: wide ? '100%' : '48%', backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#312e81' : '#e3e3f0', borderRadius: 8, padding: 14, minHeight: wide ? undefined : 104 }}>
-      <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
-      <Text style={{ fontSize: wide ? 25 : 29, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', marginTop: 3, fontVariant: ['tabular-nums'] }}>{value}</Text>
-      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a5b4fc' : '#77778f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 19 }}>{sub}</Text>}
+    <View style={{ width: wide ? '100%' : '48%', backgroundColor: dark ? '#102a36' : '#fff', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 12, padding: 14, minHeight: wide ? undefined : 104 }}>
+      <Text style={{ fontSize: 13, fontWeight: '800', color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl' }}>{label}</Text>
+      <Text style={{ fontSize: wide ? 25 : 29, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', marginTop: 3, fontVariant: ['tabular-nums'] }}>{value}</Text>
+      {!!sub && <Text style={{ fontSize: 12.5, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 19 }}>{sub}</Text>}
       {children}
     </View>
   ));
   // v101: hero fact + secondary fact rows (one primary, three secondary)
   const HeroFact = stableComp('HeroFact', ({ kicker, hero, sub }) => (
-    <View style={[styles.card, { borderStartWidth: 4, borderStartColor: '#6d28d9', marginTop: 12, marginBottom: 10 }]}>
-      <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#c4b5fd' : '#6d28d9', textAlign: 'right', writingDirection: 'rtl' }}>{kicker}</Text>
-      <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl', lineHeight: 44, marginTop: 2, fontVariant: ['tabular-nums'] }}>{hero}</Text>
+    <View style={[styles.card, { borderStartWidth: 4, borderStartColor: '#075e54', marginTop: 12, marginBottom: 10 }, !dark && { backgroundColor: '#eef6f3' }]}>
+      <Text style={{ fontSize: 13, fontWeight: '900', color: dark ? '#8fd8cc' : '#075e54', textAlign: 'right', writingDirection: 'rtl' }}>{kicker}</Text>
+      <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl', lineHeight: 44, marginTop: 2, fontVariant: ['tabular-nums'] }}>{hero}</Text>
       {!!sub && <Text style={[styles.meta, { marginBottom: 0 }]}>{sub}</Text>}
     </View>
   ));
   const FactRows = stableComp('FactRows', ({ rows }) => (
     <View style={[styles.card, { paddingVertical: 4 }]}>
       {(rows || []).filter(Boolean).map((r, i, arr) => (
-        <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: dark ? '#26215c' : '#eeeef6' }}>
-          <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#66667f', fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{r[0]}</Text>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', fontVariant: ['tabular-nums'] }}>{r[1]}</Text>
+        <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: i === arr.length - 1 ? 0 : 1, borderBottomColor: dark ? '#23404d' : '#edf1f0' }}>
+          <Text style={{ fontSize: 13.5, color: dark ? '#a9c6cb' : '#52666e', fontWeight: '700', textAlign: 'right', writingDirection: 'rtl' }}>{r[0]}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', fontVariant: ['tabular-nums'] }}>{r[1]}</Text>
         </View>
       ))}
     </View>
   ));
   const ActionCard = stableComp('ActionCard', ({ title, sub, onPress, tag }) => (
-    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#17123d' : '#fff', borderWidth: 1, borderColor: dark ? '#4c1d95' : '#ddd3ff', borderRadius: 8, padding: 16, marginTop: 11, minHeight: 76, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#102a36' : '#fff', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 14, padding: 16, marginTop: 11, minHeight: 76, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>
         {!!tag && <View style={{ marginBottom: 8 }}><Tag>{tag}</Tag></View>}
-        <Text style={{ fontSize: 18, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
-        {!!sub && <Text style={{ fontSize: 13.5, color: dark ? '#a5b4fc' : '#6b6b85', textAlign: 'right', writingDirection: 'rtl', lineHeight: 20, marginTop: 3 }}>{sub}</Text>}
+        <Text style={{ fontSize: 18, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
+        {!!sub && <Text style={{ fontSize: 13.5, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 20, marginTop: 3 }}>{sub}</Text>}
       </View>
       <Chevron />
     </TouchableOpacity>
   ));
   const AlertBanner = stableComp('AlertBanner', ({ title, sub, onPress }) => (
-    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#2a1a05' : '#fffbeb', borderWidth: 1, borderColor: '#f59e0b', borderRadius: 8, padding: 15, minHeight: 72, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} style={{ backgroundColor: dark ? '#2a1a05' : '#f7f9f8', borderWidth: 1, borderColor: '#92400e', borderRadius: 12, padding: 15, minHeight: 72, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#fde68a' : '#92400e', textAlign: 'right', writingDirection: 'rtl' }}>{title}</Text>
         {!!sub && <Text style={{ fontSize: 13.5, color: dark ? '#fcd34d' : '#92400e', textAlign: 'right', writingDirection: 'rtl', lineHeight: 20, marginTop: 2 }}>{sub}</Text>}
@@ -23221,8 +23391,8 @@ function AppInner() {
     </TouchableOpacity>
   ));
   const ProgressBar = stableComp('ProgressBar', ({ value, color }) => (
-    <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e8e5ff', borderRadius: 999, overflow: 'hidden', marginTop: 10 }}>
-      <View style={{ height: 10, width: barWidth(value) + '%', backgroundColor: color || '#7c3aed', borderRadius: 999 }} />
+    <View style={{ height: 10, backgroundColor: dark ? '#23404d' : '#dfe8e5', borderRadius: 999, overflow: 'hidden', marginTop: 10 }}>
+      <View style={{ height: 10, width: barWidth(value) + '%', backgroundColor: color || '#0b7a6e', borderRadius: 999 }} />
     </View>
   ));
   const PrimaryButton = stableComp('PrimaryButton', ({ title, onPress, disabled, color }) => (
@@ -23241,14 +23411,14 @@ function AppInner() {
     </TouchableOpacity>
   ));
   const Chip = stableComp('Chip', ({ title, on, onPress }) => (
-    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ selected: !!on }} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, borderWidth: 1, borderColor: '#7c3aed', backgroundColor: on ? '#1e1b4b' : (dark ? '#1e1b4b' : '#fff') }}>
-      <Text style={{ fontWeight: on ? '900' : '600', color: on ? '#fff' : (dark ? '#cbd5e1' : '#374151') }}>{(on ? '✓ ' : '') + title}</Text>
+    <TouchableOpacity onPress={onPress} accessibilityRole='button' accessibilityLabel={title} accessibilityState={{ selected: !!on }} style={{ minHeight: 48, justifyContent: 'center', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, borderWidth: 1, borderColor: on ? '#0b7a6e' : '#cfe3de', backgroundColor: on ? '#0b7a6e' : (dark ? '#173f4d' : '#e8f5f2') }}>
+      <Text style={{ fontWeight: on ? '900' : '600', color: on ? '#fff' : (dark ? '#cfe3de' : '#075e54') }}>{(on ? '✓ ' : '') + title}</Text>
     </TouchableOpacity>
   ));
   const TextField = stableComp('TextField', ({ label, value, onChangeText, placeholder, error, secureTextEntry, keyboardType }) => (
     <View>
       {!!label && <Text style={[styles.body, { fontWeight: '900' }]}>{label}</Text>}
-      <TextInput style={[styles.input, !!error && { borderColor: '#dc2626', borderStyle: 'solid' }]} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} secureTextEntry={!!secureTextEntry} keyboardType={keyboardType} accessibilityLabel={label || placeholder} />
+      <TextInput style={[styles.input, !!error && { borderColor: '#dc2626', borderStyle: 'solid' }]} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} secureTextEntry={!!secureTextEntry} keyboardType={keyboardType} accessibilityLabel={label || placeholder} />
       {!!error && <Text style={{ color: '#dc2626', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', marginTop: 6 }}>{error}</Text>}
     </View>
   ));
@@ -23260,18 +23430,18 @@ function AppInner() {
     </View>
   ));
   const AppHeader = stableComp('AppHeader', ({ onToggleDark }) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#0d2f3f', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-        <View accessibilityLabel='شعار محاسبك المؤقت' style={{ width: 46, height: 46, borderRadius: 8, backgroundColor: '#4c1d95', alignItems: 'center', justifyContent: 'center' }}>
+        <View accessibilityLabel='شعار محاسبك المؤقت' style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: '#0b7a6e', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff', fontSize: 25, fontWeight: '900', lineHeight: 30, paddingBottom: 5 }}>{'م'}</Text>
         </View>
         <View>
-          <Text style={{ fontSize: 23, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'محاسبك'}</Text>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: dark ? '#a5b4fc' : '#6b6b85', textAlign: 'right' }}>{'اكتشاف الضعف قبل ما نقع فيه'}</Text>
+          <Text style={{ fontSize: 23, fontWeight: '900', color: '#ffffff', textAlign: 'right' }}>{'محاسبك'}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: '#c7d8dc', textAlign: 'right' }}>{'اكتشاف الضعف قبل ما نقع فيه'}</Text>
         </View>
       </View>
-      <TouchableOpacity style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: dark ? '#241b52' : '#ece9ff', alignItems: 'center', justifyContent: 'center' }} onPress={onToggleDark} accessibilityRole='button' accessibilityLabel='الوضع الليلي'>
-        <Text style={{ fontSize: 19, color: dark ? '#fde68a' : '#5b21b6' }}>{dark ? '' : ''}</Text>
+      <TouchableOpacity style={{ width: 48, height: 48, borderRadius: 12, backgroundColor: '#e8f5f2', alignItems: 'center', justifyContent: 'center' }} onPress={onToggleDark} accessibilityRole='button' accessibilityLabel='الوضع الليلي'>
+        <Text style={{ fontSize: 12, fontWeight: '800', color: '#075e54' }}>{dark ? 'نهاري' : 'ليلي'}</Text>
       </TouchableOpacity>
     </View>
   ));
@@ -23290,26 +23460,26 @@ function AppInner() {
         {acts.length > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
             {acts.map(a => (
-              <TouchableOpacity key={a.industry} style={{ backgroundColor: '#4f46e5', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 }} onPress={() => toggle({ name: a.industry, sector: a.sector })} accessibilityRole='button'>
+              <TouchableOpacity key={a.industry} style={{ backgroundColor: '#0b7a6e', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 }} onPress={() => toggle({ name: a.industry, sector: a.sector })} accessibilityRole='button'>
                 <Text style={{ color: '#fff', fontWeight: '900', fontSize: 14 }}>{companySector(a.sector).icon + ' ' + a.industry + '✕'}</Text>
               </TouchableOpacity>
             ))}
           </View>
         )}
-        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#4f46e5' }]} onPress={() => setCompanyDrop(open ? null : dropKey)} accessibilityRole='button'>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{acts.length ? 'مجالات نشاط الشركة (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'اختر مجال نشاط شركتك أو مجالاتها'}</Text>
-          <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
+        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#0b7a6e' }]} onPress={() => setCompanyDrop(open ? null : dropKey)} accessibilityRole='button'>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f7f9f8' : '#111827', flex: 1 }}>{acts.length ? 'مجالات نشاط الشركة (' + acts.length + '): ' + acts.map(a => a.industry).join(' + ') : 'اختر مجال نشاط شركتك أو مجالاتها'}</Text>
+          <Text style={{ fontSize: 18, color: '#0b7a6e', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
         </TouchableOpacity>
         <Text style={styles.meta}>{'دي فئات عامة واسعة — اختار الأقرب لشغل شركتك، والشركة ممكن تشتغل في كذا فئة سوا فاختارهم كلهم (لحد ' + COMPANY_MAX_ACTIVITIES + '). أسئلة الاختبار هتتوزع عليهم، وكل فئة هيطلع لها درجة ملاءمة لوحدها.'}</Text>
         {open && (
-          <ScrollView nestedScrollEnabled style={{ maxHeight: 360, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8 }} contentContainerStyle={{ padding: 6 }}>
+          <ScrollView nestedScrollEnabled style={{ maxHeight: 360, marginTop: 6, borderWidth: 1, borderColor: '#cfe3de', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
             {COMPANY_ACTIVITY_GROUPS.map(g => (
               <View key={g.group}>
-                <Text style={{ fontSize: 13, fontWeight: '900', color: '#7c3aed', paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{g.group}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '900', color: '#0b7a6e', paddingHorizontal: 12, paddingTop: 12, paddingBottom: 4 }}>{g.group}</Text>
                 {g.items.map(it => { const x = { name: it[0], sector: it[1] }; const on = acts.some(a => a.industry === x.name); return (
-                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => toggle(x)} accessibilityRole='button'>
-                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
-                    <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
+                  <TouchableOpacity key={x.name} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 48, borderRadius: 12, backgroundColor: on ? '#e8f5f2' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => toggle(x)} accessibilityRole='button'>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f7f9f8' : '#111827' }}>{companySector(x.sector).icon + ' ' + x.name}</Text>
+                    <Text style={{ color: '#0b7a6e', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
                   </TouchableOpacity>); })}
               </View>
             ))}
@@ -23326,19 +23496,19 @@ function AppInner() {
     const shown = q ? options.filter(o => o.label.indexOf(q) >= 0) : options;
     return (
       <View>
-        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#4f46e5', borderStyle: 'solid', marginTop: 4 }]} onPress={() => setExpDrop(open ? null : dropKey)} accessibilityRole='button'>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{value}</Text>
-          <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
+        <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#0b7a6e', borderStyle: 'solid', marginTop: 4 }]} onPress={() => setExpDrop(open ? null : dropKey)} accessibilityRole='button'>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: dark ? '#f7f9f8' : '#111827', flex: 1 }}>{value}</Text>
+          <Text style={{ fontSize: 18, color: '#0b7a6e', fontWeight: '900' }}>{open ? '▲' : '▼'}</Text>
         </TouchableOpacity>
         {open && (
           <View>
             {searchable && <TextInput style={styles.input} value={expCountrySearch} onChangeText={setExpCountrySearch} placeholder={'ابحث باسم الدولة'} />}
-            <ScrollView nestedScrollEnabled style={{ maxHeight: 320, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8 }} contentContainerStyle={{ padding: 6 }}>
+            <ScrollView nestedScrollEnabled style={{ maxHeight: 320, marginTop: 6, borderWidth: 1, borderColor: '#cfe3de', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
               {shown.length === 0 && <Text style={[styles.meta, { padding: 12 }]}>{'لا دولة بهذا الاسم — جرّب كتابة مختلفة.'}</Text>}
               {shown.map(o => { const on = o.label === value; return (
-                <TouchableOpacity key={o.value} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { onPick(o.value); setExpDrop(null); setExpCountrySearch(''); }} accessibilityRole='button'>
-                  <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{o.label}</Text>
-                  <Text style={{ color: '#4f46e5', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
+                <TouchableOpacity key={o.value} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 48, borderRadius: 12, backgroundColor: on ? '#e8f5f2' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { onPick(o.value); setExpDrop(null); setExpCountrySearch(''); }} accessibilityRole='button'>
+                  <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f7f9f8' : '#111827' }}>{o.label}</Text>
+                  <Text style={{ color: '#0b7a6e', fontWeight: '900', fontSize: 16 }}>{on ? '✓' : '○'}</Text>
                 </TouchableOpacity>); })}
             </ScrollView>
           </View>
@@ -23351,22 +23521,27 @@ function AppInner() {
   // saved-session check finishes, so no account screen can flash before we
   // know who (if anyone) is signed in on this device.
   if (!authReady) return (
-    <View style={[styles.container, { direction: 'rtl', alignItems: 'center', justifyContent: 'center' }, dark && { backgroundColor: '#0b1026' }]}>
-      <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f5f3ff' : '#0a1e5e' }}>{'محاسبك'}</Text>
-      <Text style={[styles.meta, { marginTop: 10 }]}>{'بنجهّز جلستك على الجهاز…'}</Text>
+    <View style={[styles.container, { direction: 'rtl', alignItems: 'center', justifyContent: 'center' }, dark && { backgroundColor: '#0a1f29' }]}>
+      <Text style={{ fontSize: 34, fontWeight: '900', color: dark ? '#f7f9f8' : '#0d2f3f' }}>{'محاسبك'}</Text>
+      <Text accessibilityLiveRegion='polite' style={[styles.meta, { marginTop: 10 }]}>{'بنجهّز جلستك على الجهاز…'}</Text>
+    </View>
+  );
+  if (tab === 'reference114' && !jobEntrant && !handoverLock && !testEntrant) return (
+    <View style={{ flex: 1, height: '100%', backgroundColor: '#F5F7F9' }}>
+      <Reference114 onRealLogin={() => { setAuthMode('login'); setTab(user ? 'home' : 'login'); }} />
     </View>
   );
   return (
-    <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0b1026' }]}>
+    <View style={[styles.container, { direction: lang === 'ar' ? 'rtl' : 'ltr' }, dark && { backgroundColor: '#0a1f29' }]}>
       <ScrollView key={isListScreen ? 'main' : 'detail-' + screenKey} ref={scrollRef} onScroll={(e) => { if (Date.now() > scrollLock.current && LIST_SCREENS.includes(screenRef.current)) scrollPos.current[screenRef.current] = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} style={{ flex: 1, overflowY: 'auto', zIndex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 176 }}>
       {tab === 'home' && (
         <FadeIn><View style={{ paddingTop: 6, paddingBottom: 2 }}>
           <AppHeader onToggleDark={() => saveSettings({ dark: !dark })} />
-          <Text style={{ fontSize: 14, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right', writingDirection: 'rtl', marginTop: 10, fontVariant: ['tabular-nums'] }}>{(() => { const now = new Date(); const dow = (now.getDay() + 6) % 7; const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow); const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6); const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']; return 'الأسبوع الحالي: ' + mon.getDate() + (mon.getMonth() !== sun.getMonth() ? ' ' + months[mon.getMonth()] : '') + ' – ' + sun.getDate() + ' ' + months[sun.getMonth()] + ' ' + sun.getFullYear(); })()}</Text>
+          <Text style={{ fontSize: 14, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right', writingDirection: 'rtl', marginTop: 10, fontVariant: ['tabular-nums'] }}>{(() => { const now = new Date(); const dow = (now.getDay() + 6) % 7; const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow); const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6); const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']; return 'الأسبوع الحالي: ' + mon.getDate() + (mon.getMonth() !== sun.getMonth() ? ' ' + months[mon.getMonth()] : '') + ' – ' + sun.getDate() + ' ' + months[sun.getMonth()] + ' ' + sun.getFullYear(); })()}</Text>
         </View></FadeIn>
       )}
 
-      {!testLocked && !handoverLock && !testEntrant && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy', 'ready', 'expVerify', 'aiCandidate'].includes(tab) && !(tab === 'calc' && calc) && (
+      {!testLocked && !handoverLock && !testEntrant && !['home', 'measure', 'people', 'edu', 'account', 'lesson', 'lessonex', 'welcome', 'login', 'companySetup', 'legal', 'dataPrivacy', 'ready', 'expVerify', 'aiCandidate', 'journey112'].includes(tab) && !(tab === 'calc' && calc) && (
         <TouchableOpacity style={styles.backBtn} onPress={() => setTab(tab === 'course' ? 'lessons' : ['lessons', 'exam', 'cma', 'dict', 'english', 'interview'].includes(tab) ? 'edu' : ['ready', 'expVerify', 'aiCandidate'].includes(tab) ? 'measure' : tab === 'interviewReady' ? 'edu' : tab === 'candidateDetail' ? 'candidates' : ['employeeDetail', 'team'].includes(tab) ? 'employees' : ['candidates', 'employees', 'calibration'].includes(tab) ? 'people' : ['company', 'companyAdmin'].includes(tab) ? 'settings' : tab === 'calc' ? 'home' : 'account')}>
           <Text style={styles.backTxt}>{'رجوع →'}</Text>
         </TouchableOpacity>
@@ -23387,16 +23562,19 @@ function AppInner() {
         return (
         <FadeIn delay={80}><View>
           {isManager ? (<View>
-            <HeroFact kicker={'محتاج قرارك'} hero={pendingTotal === 1 ? 'قرار واحد منتظر' : pendingTotal + ' قرارات منتظرة'} sub={pendingTotal ? 'مرشحون ' + pendingDecisions + ' • موظفون ' + pendingEmployeeDecisions : 'كل القرارات محفوظة'} />
+            <HeroFact kicker={'لوحة المدير — محتاج قرارك'} hero={pendingTotal === 1 ? 'قرار واحد منتظر' : pendingTotal + ' قرارات منتظرة'} sub={pendingTotal ? 'مرشحون ' + pendingDecisions + ' • موظفون ' + pendingEmployeeDecisions : 'كل القرارات محفوظة'} />
             <FactRows rows={[['مرشحون قُيّموا', String(activeCandidates.length)], ['موظفون حاليون', String(teamRoster.length)], ['قياسات هذا الأسبوع', String(weekMeasures)]]} />
             <TouchableOpacity style={styles.btn} onPress={() => openManagerArea('people')} accessibilityRole='button'><Text style={styles.btnTxt}>{'شوف القرارات المنتظرة'}</Text></TouchableOpacity>
           </View>) : (<View>
-            <HeroFact kicker={'تقدم التعلّم'} hero={pctText(pct)} sub={doneCount + ' من ' + L.length + ' درساً — الدرس الجاي: ' + nextLesson.title} />
+            <HeroFact kicker={'مساحتك الفردية — تقدم التعلّم'} hero={pctText(pct)} sub={doneCount + ' من ' + L.length + ' درساً — الدرس الجاي: ' + nextLesson.title} />
             <FactRows rows={[['جاهزية المقابلة', lastInt ? pctText(lastInt.overall) : '—'], ['دروس متبقية', String(Math.max(0, L.length - doneCount))], ['قياسات هذا الأسبوع', String(weekMeasures)]]} />
             <TouchableOpacity style={styles.btn} onPress={() => setTab('measure')} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ قياساً جديداً'}</Text></TouchableOpacity>
           </View>)}
-          <ActionCard title={'تقييم مرشح للتوظيف'} sub={'من السيرة الذاتية لاختبار اتساق الخبرة'} onPress={() => { saveSettings({ role: 'manager' }); resetCandidateForm(); requireCompany('aiCandidate'); }} />
+          {isManager && (<View>
+          <Text style={styles.sectionTitle}>{'للشركات — توظيف وفريق'}</Text>
+          <ActionCard title={'تقييم مرشح للتوظيف'} sub={'من السيرة الذاتية لاختبار اتساق الخبرة'} onPress={() => { resetCandidateForm(); requireCompany('aiCandidate'); }} />
           <ActionCard title={'قياس كفاءة الفريق'} sub={'قياس، خطة تطوير، ثم قياس متابعة'} onPress={() => setTab('ready')} />
+          </View>)}
           <ActionCard tag={'درس اليوم'} title={nextLesson.title} sub={'مع أسئلة تطبيقية — خطوة النهاردة في المسار التعليمي'} onPress={() => { setOpenLesson(nextLesson); setTab('lesson'); }} />
 
           {isManager && <Text style={styles.sectionTitle}>{'أحدث توصيات التوظيف'}</Text>}
@@ -23406,7 +23584,7 @@ function AppInner() {
               <Text style={styles.meta}>{'حط سيرة أول مرشح، اختبره بأسئلة على مجالات نشاط شركتك، والتوصية هتظهر هنا وتتحفظ في التقارير.'}</Text>
               <TouchableOpacity style={styles.btn} onPress={() => { saveSettings({ role: 'manager' }); resetCandidateForm(); requireCompany('aiCandidate'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'＋ مرشح جديد من السيرة الذاتية'}</Text></TouchableOpacity>
             </View>
-          ) : recentVerdicts.map(({ h, i }) => { const id = candidateIdOf(h, i); const dc = h.exited ? '#dc2626' : h.decision === 'accept' ? '#16a34a' : h.decision === 'conditional' ? '#d97706' : '#dc2626'; return (
+          ) : recentVerdicts.map(({ h, i }) => { const id = candidateIdOf(h, i); const dc = h.exited ? '#dc2626' : h.decision === 'accept' ? '#15803d' : h.decision === 'conditional' ? '#b7791f' : '#dc2626'; return (
             <TouchableOpacity key={id} style={[styles.card, { borderWidth: 1, borderColor: dc, paddingVertical: 14 }]} onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); openManagerArea('candidateDetail'); }} accessibilityRole='button'>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: dc }} />
@@ -23432,8 +23610,8 @@ function AppInner() {
           <MoreToggle open={showMoreHome} onPress={() => setShowMoreHome(!showMoreHome)} />
           {showMoreHome && (
             <View style={{ marginTop: 14 }}>
-              <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
-              <HubCard icon={'user'} title={'حسابي'} sub={'ملفك الشخصي ودورك وتقدمك'} onPress={() => setTab('account')} accent={'#0f766e'} />
+              <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#9a6206'} />
+              <HubCard icon={'user'} title={'حسابي'} sub={'ملفك الشخصي ودورك وتقدمك'} onPress={() => setTab('account')} accent={'#0b7a6e'} />
               <HubCard icon={'gear'} title={'الإعدادات'} sub={'ملف الشركة واللغة والمظهر والإشعارات'} onPress={() => setTab('settings')} />
             </View>
           )}
@@ -23444,21 +23622,28 @@ function AppInner() {
       {tab === 'measure' && (
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'التقييم'}</Text>
-          {!companyReady ? (<View style={styles.card}><Text style={styles.body}>{'بنجهّز ملف شركتك…'}</Text></View>) : (
+          {!companyReady ? (<View style={styles.card}><Text accessibilityLiveRegion='polite' style={styles.body}>{'بنجهّز ملف شركتك…'}</Text></View>) : (
             <View>
               <Text style={[styles.meta, { marginTop: 6 }]}>{(companyProfile.name || 'شركتي') + ' • ' + companyIndustryLabel(companyProfile)}</Text>
-              <ChoiceCard num={'١'} icon={'briefcase'} title={'تقييم مرشح جديد للتوظيف'} sub={'سيرة + اختبار + توصية قرار'} color={'#7c3aed'} onPress={() => setTab('aiCandidate')} />
-              <ChoiceCard num={'٢'} icon={'users'} title={'قياس كفاءة الموظفين الحاليين'} sub={'مستوى وإشراف وخطة تطوير لكل واحد'} color={'#4f46e5'} onPress={() => setTab('ready')} />
-              {(isManager || appRole === 'manager') && <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية — للمدير فقط'} sub={'قائمة موظفين، رابط دعوة لكل واحد، وحالة كل قياس وخريطة المحاور الستة'} onPress={() => { setTeamResultsOnly(false); openManagerArea('team'); }} accent={'#0f766e'} />}
+              {isManager && (<TouchableOpacity style={[styles.card, { borderColor: '#0b7a6e', borderWidth: 2 }]} onPress={() => setTab('journey112')} accessibilityRole='button'><Text style={styles.cardTitle}>{'الواجهات الجديدة — رحلة القياس الكاملة'}</Text><Text style={styles.meta}>{'معاينة محلية ببيانات وهمية: مدير وموظف ومستقل ومرشح — للمدير فقط'}</Text></TouchableOpacity>)}
+              {isManager ? (<View>
+              <Text style={styles.sectionTitle}>{'للشركات — توظيف وفريق'}</Text>
+              <ChoiceCard num={'1'} icon={'briefcase'} title={'تقييم مرشح جديد للتوظيف'} sub={'سيرة + اختبار + توصية قرار'} color={'#0b7a6e'} onPress={() => setTab('aiCandidate')} />
+              <ChoiceCard num={'2'} icon={'users'} title={'قياس كفاءة الموظفين الحاليين'} sub={'مستوى وإشراف وخطة تطوير لكل واحد'} color={'#0b7a6e'} onPress={() => setTab('ready')} />
+              </View>) : (<View>
+              <Text style={styles.sectionTitle}>{'مساحتك الفردية'}</Text>
+              <ChoiceCard num={'1'} icon={'mic'} title={'قياس ذاتي ومحاكاة مقابلة'} sub={'نتيجتك لك وحدك، ولا تصل لشركة إلا بموافقتك'} color={'#0b7a6e'} onPress={() => setTab('interviewReady')} />
+              </View>)}
+              {(isManager || appRole === 'manager') && <HubCard icon={'users'} title={'دعوات الفريق والخريطة الحرارية — للمدير فقط'} sub={'قائمة موظفين، رابط دعوة لكل واحد، وحالة كل قياس وخريطة المحاور الستة'} onPress={() => { setTeamResultsOnly(false); openManagerArea('team'); }} accent={'#0b7a6e'} />}
               <MoreToggle open={showMoreMeasure} onPress={() => setShowMoreMeasure(!showMoreMeasure)} />
               {showMoreMeasure && (
                 <View style={{ marginTop: 14 }}>
-                  <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#b45309'} />
-                  <HubCard icon={'mic'} title={'محاكاة مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+                  <HubCard icon={'clock'} title={'تقييم مباشر بلا سيرة'} sub={'20 سؤالاً بوقت (30 لرئيس الحسابات فأعلى) • توصية فرز تشخيصي'} onPress={() => { resetCandidateForm(); requireCompany('expVerify'); }} accent={'#9a6206'} />
+                  <HubCard icon={'mic'} title={'محاكاة مقابلة'} sub={'أنا جاهز ولا محتاج أجهّز إيه؟'} onPress={() => setTab('interviewReady')} accent={'#0b7a6e'} />
                   <View style={styles.card}>
                     <Text style={styles.cardTitle}>{'التقارير المحفوظة — منفصلة'}</Text>
-                    <Text style={styles.body}>{'قسم المرشحين: ' + candidateResults.length + ' قرار توظيف محفوظ'}</Text>
-                    <Text style={styles.body}>{'قسم الموظفين الحاليين: ' + employeeResults.length + ' قياس كفاءة محفوظ'}</Text>
+                    {isManager && <Text style={styles.body}>{'قسم المرشحين: ' + candidateResults.length + ' قرار توظيف محفوظ'}</Text>}
+                    {isManager && <Text style={styles.body}>{'قسم الموظفين الحاليين: ' + employeeResults.length + ' قياس كفاءة محفوظ'}</Text>}
                     <Text style={styles.body}>{'تطوير فردي: ' + intHistory.length + ' تدريب مقابلة'}</Text>
                   </View>
                 </View>
@@ -23467,6 +23652,8 @@ function AppInner() {
           )}
         </View></FadeIn>
       )}
+
+      {tab === 'journey112' && isManager && !testEntrant && (<FadeIn><Journey112 styles={styles} dark={dark} onExit={() => setTab('measure')} onNavigate={() => jumpTo(0)} onLegal={(doc) => openLegal(doc, 'journey112')} /></FadeIn>)}
 
       {tab === 'people' && isManager && (() => {
         const pendingCandidateRows = candidateRows.filter(({ h }) => h.archived !== true && !h.managerDecision);
@@ -23482,33 +23669,33 @@ function AppInner() {
               <FactRows rows={[['مرشحون بلا قرار', String(pendingCandidateRows.length)], ['موظفون بلا قرار', String(pendingEmployeeRows.length)], ['تحتاج مراجعة بشرية', String(hgQueue.total)]]} />
               <TouchableOpacity style={styles.btn} onPress={() => setTab('jobLink')} accessibilityRole='button'><Text style={styles.btnTxt}>{'إصدار لينك الاختبار — لينك واحد للوظيفة'}</Text></TouchableOpacity>
               {!!hgQueue.overdueIncomplete48 && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{'متجاوزة مهلة الاستكمال 72 ساعة: ' + hgQueue.overdueIncomplete48 + ' — إغلاق نقص صريح بإقرار إبلاغ أو استكمال، لا إهمال صامت'}</Text>}
-              <TouchableOpacity onPress={() => toggleDetails('people-guarantees')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['people-guarantees'] ? 'إخفاء ضمانات القرار ▲' : 'ضمانات القرار وعبء المشرفين ‹'}</Text>
+              <TouchableOpacity onPress={() => toggleDetails('people-guarantees')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+                <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['people-guarantees'] ? 'إخفاء ضمانات القرار ▲' : 'ضمانات القرار وعبء المشرفين ‹'}</Text>
               </TouchableOpacity>
               {!!detailsOpen['people-guarantees'] && (
               <View style={styles.card}>
                 <Text style={styles.body}>{'تحقق مطلوب (تعارض أدلة): ' + hgQueue.verification + ' • موقوف/غير مقاس: ' + hgQueue.blocked + ' • إشراف غير مؤكد: ' + hgQueue.supervision + ' • طعن مفتوح: ' + hgQueue.appeals + ' • مشرف فوق سعته عبر الخطط: ' + hgQueue.overCapacity}</Text>
-                <Text style={[styles.body, { fontWeight: '900', color: hgQueue.overdueIncomplete48 ? '#b91c1c' : '#b45309' }]}>{'طلبات مراجعة ناقصة محفوظة الحق: ' + hgQueue.incompleteAppeals + ' (مساعدة تنقصها الفئة: ' + hgQueue.helpMissingCategory + ') • متجاوزة مهلة الاستكمال 72 ساعة: ' + hgQueue.overdueIncomplete48 + (hgQueue.overdueIncomplete48 ? ' — مبرزة: إغلاق نقص صريح بإقرار إبلاغ أو استكمال، لا إهمال صامت' : '') + ' • طعن مفتوح متجاوز مهلة الحسم 7 أيام بلا تصعيد: ' + hgQueue.overdueResolve}</Text>
+                <Text style={[styles.body, { fontWeight: '900', color: hgQueue.overdueIncomplete48 ? '#b91c1c' : '#9a6206' }]}>{'طلبات مراجعة ناقصة محفوظة الحق: ' + hgQueue.incompleteAppeals + ' (مساعدة تنقصها الفئة: ' + hgQueue.helpMissingCategory + ') • متجاوزة مهلة الاستكمال 72 ساعة: ' + hgQueue.overdueIncomplete48 + (hgQueue.overdueIncomplete48 ? ' — مبرزة: إغلاق نقص صريح بإقرار إبلاغ أو استكمال، لا إهمال صامت' : '') + ' • طعن مفتوح متجاوز مهلة الحسم 7 أيام بلا تصعيد: ' + hgQueue.overdueResolve}</Text>
                 {hgQueue.ledger.map((e, i) => <Text key={'ledger' + i} style={[styles.meta, e.overCapacity ? { color: '#b91c1c', fontWeight: '900' } : null]}>{'عبء المشرف/البديل الكلي — ' + e.personName + ' (' + e.roles.join('/') + '): مطلوب ' + e.requiredHours + ' ساعة أسبوعياً (إشراف ' + e.supervisorHours + ' + بدالة ' + e.backupHours + ') في ' + e.plans + ' خطة مقابل سعة معلنة ' + (e.capacityHours === null ? 'غير معلنة' : e.capacityHours + ' ساعة') + (e.overCapacity ? ' — فوق السعة بـ' + e.overBy + ' ساعة: لا اعتماد توسيع جديد قبل إعادة توزيع' : ' — داخل السعة') + (e.releasedPlans ? ' • خطط محررة معلنة لا تستهلك سعة: ' + e.releasedPlans + ' (' + (e.releaseReasons || []).join('، ') + ')' : '') + (e.appealHeldPlans ? ' • حمل محفوظ مشروط بطعن مفتوح لا يحرر للآخرين حتى حسم الطعن: ' + e.appealHeldPlans + ' خطة' : '')}</Text>)}
                 <Text style={styles.meta}>{HG_INTERNAL_LABEL + '. عدّ للمراجعة فقط — لا فرز ولا ترتيب بين الأشخاص، ولا رقم مخاطرة خطة يُعرض، ولا وسم قرب حد للنسبة المركبة قبل دراسة ربط. افتح ملف صاحب القرار لترى القسم المناسب والإشراف والممنوع والخطوة الجاية قبل الدرجة.'}</Text>
               </View>)}
               {pendingCandidateRows.length > 0 && <Text style={styles.sectionTitle}>{'قرارات مرشحين معلقة'}</Text>}
               {pendingCandidateRows.slice().reverse().map(({ h, i }) => { const id = candidateIdOf(h, i); return (
-                <TouchableOpacity key={id} style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]} onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); openManagerArea('candidateDetail'); }} accessibilityRole='button'>
+                <TouchableOpacity key={id} style={[styles.card, { borderWidth: 1, borderColor: '#b7791f' }]} onPress={() => { setSelectedCandidateId(id); setManagerNoteDraft(h.managerNote || ''); openManagerArea('candidateDetail'); }} accessibilityRole='button'>
                   <Text style={styles.cardTitle}>{(h.candidateName || 'مرشح بدون اسم') + ' — ' + candidateDecisionLabel(h)}</Text>
                   <Text style={styles.meta}>{(h.roleName || '') + ' • ' + (h.date || '') + ' • قرارك لسه ما اتحفظش'}</Text>
-                  <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'راجع النتيجة واحفظ القرار ‹'}</Text>
+                  <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '900' }]}>{'راجع النتيجة واحفظ القرار ‹'}</Text>
                 </TouchableOpacity>); })}
               {pendingEmployeeRows.length > 0 && <Text style={styles.sectionTitle}>{'قرارات موظفين معلقة'}</Text>}
               {pendingEmployeeRows.slice().reverse().map(({ h, i }) => { const id = employeeResultIdOf(h, i); return (
-                <TouchableOpacity key={id} style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]} onPress={() => { setSelectedEmployeeResultId(id); setEmpNoteDraft(h.employeeManagerNote || ''); setEmpDecisionMsg(null); openManagerArea('employeeDetail'); }} accessibilityRole='button'>
+                <TouchableOpacity key={id} style={[styles.card, { borderWidth: 1, borderColor: '#b7791f' }]} onPress={() => { setSelectedEmployeeResultId(id); setEmpNoteDraft(h.employeeManagerNote || ''); setEmpDecisionMsg(null); openManagerArea('employeeDetail'); }} accessibilityRole='button'>
                   <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h)}</Text>
                   <Text style={styles.meta}>{(h.date || '') + ' • قرار الإشراف/التطوير لسه ما اتحفظش'}</Text>
-                  <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'راجع النتيجة واحفظ القرار ‹'}</Text>
+                  <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '900' }]}>{'راجع النتيجة واحفظ القرار ‹'}</Text>
                 </TouchableOpacity>); })}
               <Text style={styles.sectionTitle}>{'كل النتائج المحفوظة'}</Text>
-              <HubCard icon={'briefcase'} title={'نتائج المرشحين الجدد'} sub={candidateResults.length + ' نتيجة محفوظة • ' + pendingCandidateRows.length + ' قرار معلق • قرارات توظيف فقط'} onPress={() => openManagerArea('candidates')} accent={'#7c3aed'} />
-              <HubCard icon={'users'} title={'نتائج الموظفين الحاليين'} sub={employeeResults.length + ' نتيجة كفاءة محفوظة • ' + pendingEmployeeRows.length + ' قرار معلق • إشراف وخطة تطوير فقط'} onPress={() => openManagerArea('employees')} accent={'#0f766e'} />
+              <HubCard icon={'briefcase'} title={'نتائج المرشحين الجدد'} sub={candidateResults.length + ' نتيجة محفوظة • ' + pendingCandidateRows.length + ' قرار معلق • قرارات توظيف فقط'} onPress={() => openManagerArea('candidates')} accent={'#0b7a6e'} />
+              <HubCard icon={'users'} title={'نتائج الموظفين الحاليين'} sub={employeeResults.length + ' نتيجة كفاءة محفوظة • ' + pendingEmployeeRows.length + ' قرار معلق • إشراف وخطة تطوير فقط'} onPress={() => openManagerArea('employees')} accent={'#0b7a6e'} />
               {(candidatePartition.quarantined.length + employeePartition.quarantined.length) > 0 && (
                 <View style={[styles.card, { borderWidth: 1, borderColor: '#dc2626' }]}>
                   <Text style={styles.cardTitle}>{'سجلات محجوبة للمراجعة: ' + (candidatePartition.quarantined.length + employeePartition.quarantined.length)}</Text>
@@ -23525,7 +23712,7 @@ function AppInner() {
                 <Text style={styles.body}>{teamKpi.kind === 'team' ? 'متوسط كفاءة الفريق: ' + pctText(teamOverall) + ' (' + teamMeasuredLabel + ')' : teamKpi.kind === 'last' ? 'آخر قياس فردي: ' + pctText(teamOverall) + ' — مش متوسط فريق' : 'جاهزية الفريق/التشخيص: لم تُقَس بعد'}</Text>
                 <Text style={styles.body}>{'قياسات التحقق من الخبرة: ' + expHistory.length}</Text>
               </View>
-              <HubCard icon={'mic'} title={'قياس متابعة — محاكاة مقابلة'} sub={'قارن خط الأساس بقياس المتابعة وشوف تقدمك'} onPress={() => setTab('interviewReady')} accent={'#db2777'} />
+              <HubCard icon={'mic'} title={'قياس متابعة — محاكاة مقابلة'} sub={'قارن خط الأساس بقياس المتابعة وشوف تقدمك'} onPress={() => setTab('interviewReady')} accent={'#0b7a6e'} />
               <HubCard icon={'book'} title={'متابعة التعلّم'} sub={'خطوة النهاردة: ' + nextLesson.title} onPress={() => setTab('edu')} />
             </View>
           )}
@@ -23558,7 +23745,7 @@ function AppInner() {
               <Text style={styles.sectionTitle}>{'المسار الأول — مرشحون جدد'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => setShowArchivedCandidates(!showArchivedCandidates)}><Text style={styles.btnGhostTxt}>{showArchivedCandidates ? 'إخفاء المؤرشفين' : 'إظهار المؤرشفين'}</Text></TouchableOpacity>
               {compareIds.length === 2 && (() => { const pair = compareIds.map(id => expHistory.find((x, xi) => candidateIdOf(x, xi) === id)).filter(Boolean); return pair.length === 2 ? (
-                <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                   <Text style={styles.cardTitle}>{'مقارنة جاهزية خطة وأدلة — نفس مرجع معايير التقييم ' + hgFingerprintCode(pair[0].fingerprint)}</Text>
                   <Text style={styles.meta}>{'لا فرز بشر برقم: لا درجات ولا ترتيب ولا فائز هنا — فقط هل خطة كل شخص جاهزة بأدلة وإشراف حقيقي، والقرار للمدير لكل ملف على حدة.'}</Text>
                   {pair.map((h, i) => { const p = hgCandidatePlan(h); return <Text key={i} style={styles.body}>{(h.candidateName || 'مرشح') + ': القسم المناسب ' + p.departmentName + (p.recommendedDepartment ? ' (خطة جاهزة بالقيود الصلبة)' : ' (مشروط — لم يثبت آمناً بعد)') + ' • إشراف حقيقي: ' + (p.supervision && p.supervision.real ? 'نعم — ' + p.supervision.supervisorName : 'لا — لا يبدأ قبل إشراف حقيقي') + ' • حالة الخطة: ' + p.statusAr + ' • طعن: ' + (p.appealOpen ? 'مفتوح — السلبي النهائي موقوف بطعن' : 'لا طعن مفتوح') + ' • أدلة مكتملة: ' + (candidateMeasurementComplete(h) ? 'نعم' : 'لا — قياس ناقص') + ' • الخطوة الجاية: ' + p.nextStepAr}</Text>; })}
@@ -23571,13 +23758,13 @@ function AppInner() {
                       <Text style={styles.cardTitle}>{candidateDecisionLabel(h) + ' — ' + (h.candidateName ? h.candidateName + ' • ' : '') + h.roleName + (h.archived === true ? ' (مؤرشف)' : '')}</Text>
                       {h.exited && <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'خرج قبل الإكمال — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم')}</Text>}
                       <Text style={styles.meta}>{h.date + ' • اتساق ' + pctText(h.overall) + '' + (h.estimatedLabel ? ' • مُقاس: ' + h.estimatedLabel + ' / معلنة: ' + (h.claimedLabel || '') : '') + (h.companyFit ? ' • ملاءمة الشركة: ' + pctText(h.companyFit.fit) + '' : '') + (hgFingerprintCode(h.fingerprint) ? ' • ' + hgFingerprintCode(h.fingerprint) : '') + (h.managerDecision ? ' • قرار مسؤول التوظيف: ' + hgMaskedManagerDecision(h, MANAGER_DECISION_LABEL(h.managerDecision)) : ' • قرار مسؤول التوظيف: لم يُحفظ')}</Text>
-                      <Text style={[styles.body, { color: '#7c3aed', fontWeight: '900' }]}>{'افتح ملف المرشح ‹'}</Text>
+                      <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '900' }]}>{'افتح ملف المرشح ‹'}</Text>
                     </TouchableOpacity>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                       <TouchableOpacity style={[styles.chip, compareIds.includes(id) && styles.chipActive]} onPress={() => toggleCompareCandidate(h, i)}><Text style={[styles.chipTxt, compareIds.includes(id) && styles.chipTxtActive]}>{compareIds.includes(id) ? '✓ في المقارنة' : 'قارن'}</Text></TouchableOpacity>
                       <TouchableOpacity style={styles.chip} onPress={() => requireManagerPin(() => updateCandidate(id, { archived: h.archived !== true }))}><Text style={styles.chipTxt}>{h.archived === true ? 'إلغاء الأرشفة' : 'أرشفة'}</Text></TouchableOpacity>
-                      {h.exited && !h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => allowCandidateRetest(h, id)}><Text style={[styles.chipTxt, { color: '#d97706' }]}>{'أذن بالإعادة'}</Text></TouchableOpacity>}
-                      {h.exited && h.retestAllowed && <Text style={[styles.meta, { fontWeight: '900', color: '#16a34a' }]}>{'الإعادة معتمدة — بدءها من تبويب «التقييم»'}</Text>}
+                      {h.exited && !h.retestAllowed && <TouchableOpacity style={styles.chip} onPress={() => allowCandidateRetest(h, id)}><Text style={[styles.chipTxt, { color: '#b7791f' }]}>{'أذن بالإعادة'}</Text></TouchableOpacity>}
+                      {h.exited && h.retestAllowed && <Text style={[styles.meta, { fontWeight: '900', color: '#15803d' }]}>{'الإعادة معتمدة — بدءها من تبويب «التقييم»'}</Text>}
                       <TouchableOpacity style={styles.chip} onPress={() => deleteCandidate(id)}><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
                     </View>
                   </View>); })}
@@ -23594,14 +23781,14 @@ function AppInner() {
                   {employeePartition.quarantined.map((q, i) => <Text key={i} style={styles.meta}>{q.reason}</Text>)}
                 </View>
               )}
-              <HubCard icon={'users'} title={'نتائج الفريق والقسم المناسب'} sub={'خريطة النتائج وخطر التغطية وقرار القسم المناسب وPDF فقط — بلا دعوات وبلا بدء قياس'} onPress={() => { setTeamResultsOnly(true); openManagerArea('team'); }} accent={'#0f766e'} />
+              <HubCard icon={'users'} title={'نتائج الفريق والقسم المناسب'} sub={'خريطة النتائج وخطر التغطية وقرار القسم المناسب وPDF فقط — بلا دعوات وبلا بدء قياس'} onPress={() => { setTeamResultsOnly(true); openManagerArea('team'); }} accent={'#0b7a6e'} />
               <Text style={styles.sectionTitle}>{'تقارير كفاءة الموظفين المحفوظة'}</Text>
               {employeeRows.length === 0 ? <View style={styles.card}><Text style={styles.body}>{'لا نتائج كفاءة موظفين محفوظة بعد. لما يخلص قياس من تبويب «التقييم» هتظهر النتيجة والقرار هنا.'}</Text></View>
                 : employeeRows.slice().reverse().map(({ h, i }) => { const id = employeeResultIdOf(h, i); return (
                   <TouchableOpacity key={id} style={styles.card} onPress={() => { setSelectedEmployeeResultId(id); setEmpNoteDraft(h.employeeManagerNote || ''); setEmpDecisionMsg(null); setTab('employeeDetail'); }} accessibilityRole='button'>
                     <Text style={styles.cardTitle}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h)}</Text>
                     <Text style={styles.meta}>{'قرار المدير: ' + (decisionAllowed('employee', h.employeeManagerDecision) ? hgMaskedManagerDecision(h, h.employeeManagerDecision) : 'لم يُحفظ بعد') + ' • ' + (h.date || '') + (h.exited || !isFinitePct(h.overall) ? '' : ' • مؤشر قدرة تشخيصي (بعد القرار): ' + pctText(h.overall))}</Text>
-                    <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'افتح تقرير كفاءة الموظف ‹'}</Text>
+                    <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '900' }]}>{'افتح تقرير كفاءة الموظف ‹'}</Text>
                   </TouchableOpacity>); })}
         </View></FadeIn>
       )}
@@ -23620,7 +23807,7 @@ function AppInner() {
 
       {tab === 'team' && isManager && (() => {
         const heat = teamHeatmap(teamRoster, employeeResults, { englishRequired: englishRequiredEffective(companyProfile) });
-        const statusColor = { not_started: '#6b7280', in_progress: '#d97706', done: '#16a34a', followup_due: '#dc2626', unmeasured: '#b45309' };
+        const statusColor = { not_started: '#6b7280', in_progress: '#b7791f', done: '#15803d', followup_due: '#dc2626', unmeasured: '#9a6206' };
         const counts = { not_started: 0, in_progress: 0, done: 0, followup_due: 0, unmeasured: 0 };
         heat.rows.forEach(r => { counts[r.status.key] = (counts[r.status.key] || 0) + 1; });
         const beforeAfter = heat.rows.filter(r => r.status.measurements >= 2 && r.status.prev && r.status.last && isFinitePct(r.status.prev.overall) && isFinitePct(r.status.last.overall));
@@ -23634,8 +23821,8 @@ function AppInner() {
               <FactRows rows={[['محاور مغطاة ببديل', covered + ' من ' + (heat.coverage || []).length], ['موظفون مقاسون', heat.measuredCount + ' من ' + heat.rosterCount], ['فجوات تحتاج تطوير', String(bal.gapCount)]]} />
               <Text style={[styles.body, { fontWeight: '900' }]}>{bal.nextStep}</Text>
               <Text style={styles.meta}>{'بلا ترتيب عام للموظفين — كل موظف يشوف خطته بس.'}</Text>
-              <TouchableOpacity onPress={() => toggleDetails('team-balance')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['team-balance'] ? 'إخفاء تفاصيل التغطية ▲' : 'تفاصيل التغطية والعبء ‹'}</Text>
+              <TouchableOpacity onPress={() => toggleDetails('team-balance')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+                <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['team-balance'] ? 'إخفاء تفاصيل التغطية ▲' : 'تفاصيل التغطية والعبء ‹'}</Text>
               </TouchableOpacity>
               {!!detailsOpen['team-balance'] && (
               <View style={styles.card}>
@@ -23643,8 +23830,8 @@ function AppInner() {
                 <Text style={styles.meta}>{'أمان الموظف: لا ترتيب علني ولا عقاب من أول قياس؛ المدير يرى فجوة تغطية وعبء مراجعة، لا ترتيب أشخاص.'}</Text>
               </View>)}
             </View> ); })()}
-          <TouchableOpacity onPress={() => toggleDetails('team-or')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['team-or'] ? 'إخفاء القسم المناسب لكل موظف ▲' : 'القسم المناسب لكل موظف ‹'}</Text>
+          <TouchableOpacity onPress={() => toggleDetails('team-or')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['team-or'] ? 'إخفاء القسم المناسب لكل موظف ▲' : 'القسم المناسب لكل موظف ‹'}</Text>
           </TouchableOpacity>
           {!!detailsOpen['team-or'] && (() => {
             const analysis = orAnalysis;
@@ -23689,9 +23876,9 @@ function AppInner() {
               setOrDecisionMsg('اتحفظ قرارك منفصلاً عن توصية النموذج على الجهاز ده.');
             };
             return (
-            <View style={[styles.card, { borderWidth: 1, borderColor: feasible ? '#0f766e' : '#dc2626' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: feasible ? '#0b7a6e' : '#dc2626' }]}>
               <Text style={styles.cardTitle}>{'القسم المناسب لكل موظف — Operations Research'}</Text>
-              <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>
+              <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>
                 {orSource === 'measured'
                   ? 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريقك المقاسة على الجهاز ده محلياً، بمقابلة تقريبية معلنة (مخزون←تكاليف، موردون←قوائم وإقفال، بنوك←أساسيات، ضرائب←ضرائب؛ العملاء مستبعد لعدم وجود محور مستقل له، وإكسل لا يدخل). الاحتياج والمخاطر والإشراف قيم سيناريو — لا أقسام شركة مخزنة ولا عزل شركات مثبت، فلا حفظ قرار «أمثل» منها.'
                   : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك، ولا ادعاء عزل شركات حتى يثبت العزل حياً.'}
@@ -23704,13 +23891,13 @@ function AppInner() {
                   <Text style={[styles.chipTxt, orSource === 'measured' && styles.chipTxtActive]}>{'درجات الفريق المقاسة (' + heat.measuredCount + ')'}</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={[styles.cardTitle, { color: feasible ? '#0f766e' : '#dc2626' }]}>{lines.title}</Text>
+              <Text style={[styles.cardTitle, { color: feasible ? '#0b7a6e' : '#dc2626' }]}>{lines.title}</Text>
               <Text style={styles.body}><Text style={{ fontWeight: '900' }}>{'يشتغل فين: '}</Text>{lines.work}</Text>
               <Text style={styles.body}><Text style={{ fontWeight: '900' }}>{'إشراف: '}</Text>{lines.supervision}</Text>
               <Text style={styles.body}><Text style={{ fontWeight: '900' }}>{'ممنوع: '}</Text>{lines.forbidden}</Text>
               {!!lines.weights && <Text style={styles.meta}>{lines.weights}</Text>}
               {!!analysis && !!analysis.sensitivity && (
-                <Text style={[styles.body, { fontWeight: '900', color: analysis.sensitivity.stable ? '#0f766e' : '#b45309' }]}>{analysis.sensitivity.stableLabel}</Text>
+                <Text style={[styles.body, { fontWeight: '900', color: analysis.sensitivity.stable ? '#0b7a6e' : '#9a6206' }]}>{analysis.sensitivity.stableLabel}</Text>
               )}
               {!!orDecision && (
                 <Text style={[styles.body, { fontWeight: '800' }]}>
@@ -23719,12 +23906,12 @@ function AppInner() {
                     + (orDecision.source !== orSource ? ' • (اتحفظ على مصدر مختلف عن المعروض دلوقتي)' : '')}
                 </Text>
               )}
-              {!!orDecisionMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0f766e' }]}>{orDecisionMsg}</Text>}
-              {orReviewerOnly && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'مراجع — عرض فقط: تقدر تشوف توصية القسم المناسب ودليلها، لكن اعتمادها أو مخالفتها وحفظ قرار المدير للمدير فقط.'}</Text>}
-              {orSource === 'measured' && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'هذا السيناريو للعرض والمناقشة فقط — لا زر حفظ قرار منه حتى تُدخل أقسام الشركة الفعلية ويُثبت العزل.'}</Text>}
+              {!!orDecisionMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0b7a6e' }]}>{orDecisionMsg}</Text>}
+              {orReviewerOnly && <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>{'مراجع — عرض فقط: تقدر تشوف توصية القسم المناسب ودليلها، لكن اعتمادها أو مخالفتها وحفظ قرار المدير للمدير فقط.'}</Text>}
+              {orSource === 'measured' && <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>{'هذا السيناريو للعرض والمناقشة فقط — لا زر حفظ قرار منه حتى تُدخل أقسام الشركة الفعلية ويُثبت العزل.'}</Text>}
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                 {!orReviewerOnly && orSource !== 'measured' && (
-                <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0f766e' }]} onPress={() => toggleDetails(orKey + '-decide')} accessibilityRole='button'>
+                <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0b7a6e' }]} onPress={() => toggleDetails(orKey + '-decide')} accessibilityRole='button'>
                   <Text style={styles.btnTxt}>{'قرر'}</Text>
                 </TouchableOpacity>)}
                 <TouchableOpacity style={[styles.btnGhost, { flex: 1 }]} onPress={() => toggleDetails(orKey + '-evidence')} accessibilityRole='button'>
@@ -23732,7 +23919,7 @@ function AppInner() {
                 </TouchableOpacity>
               </View>
               {!orReviewerOnly && (
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b', marginTop: 8 }]} onPress={() => shareReportPdf(safeReportHtml(() => orReportHtml(best, lines, orSource === 'measured' ? 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريق مقاسة على جهاز المدير محلياً بمقابلة تقريبية معلنة للمحاور (العملاء مستبعد لعدم وجود محور مستقل، وإكسل لا يدخل) — الاحتياج والمخاطر والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت.' : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك.'), 'تقرير القسم المناسب'), 'تقرير القسم المناسب — محاسبك', lines.title + '\n' + lines.work + '\n' + (lines.weights || ''))} accessibilityRole='button'>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#17242b', marginTop: 8 }]} onPress={() => shareReportPdf(safeReportHtml(() => orReportHtml(best, lines, orSource === 'measured' ? 'سيناريو معلن غير قابل للحفظ كقرار: درجات فريق مقاسة على جهاز المدير محلياً بمقابلة تقريبية معلنة للمحاور (العملاء مستبعد لعدم وجود محور مستقل، وإكسل لا يدخل) — الاحتياج والمخاطر والإشراف قيم سيناريو، لا أقسام شركة مخزنة ولا عزل شركات مثبت.' : 'سيناريو تجريبي ببيانات وهمية معلنة (8 موظفين وهميين) — ليست بيانات شركتك.'), 'تقرير القسم المناسب'), 'تقرير القسم المناسب — محاسبك', lines.title + '\n' + lines.work + '\n' + (lines.weights || ''))} accessibilityRole='button'>
                 <Text style={styles.btnTxt}>{'مشاركة تقرير القسم المناسب PDF'}</Text>
               </TouchableOpacity>)}
               {!orReviewerOnly && orSource !== 'measured' && !!detailsOpen[orKey + '-decide'] && (
@@ -23744,8 +23931,8 @@ function AppInner() {
                         <Text style={[styles.chipTxt, orDecisionDraft.choice === c.key && styles.chipTxtActive]}>{c.label}</Text>
                       </TouchableOpacity>))}
                   </View>
-                  <TextInput style={styles.input} value={orDecisionDraft.reason} onChangeText={(t) => setOrDecisionDraft({ ...orDecisionDraft, reason: t })} placeholder={best && !best.optimalProven ? 'سبب التأجيل/الرفض (إلزامي لهما — مخالفة غير المثبت لبديل أعلى مؤشراً بلا سبب إلزامي)' : 'سبب المخالفة/التأجيل (إلزامي لو مش هتعتمد الحل الأمثل)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={saveOrDecision} accessibilityRole='button'>
+                  <TextInput style={styles.input} value={orDecisionDraft.reason} onChangeText={(t) => setOrDecisionDraft({ ...orDecisionDraft, reason: t })} placeholder={best && !best.optimalProven ? 'سبب التأجيل/الرفض (إلزامي لهما — مخالفة غير المثبت لبديل أعلى مؤشراً بلا سبب إلزامي)' : 'سبب المخالفة/التأجيل (إلزامي لو مش هتعتمد الحل الأمثل)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={saveOrDecision} accessibilityRole='button'>
                     <Text style={styles.btnTxt}>{'احفظ قرار المدير'}</Text>
                   </TouchableOpacity>
                 </View>
@@ -23793,21 +23980,21 @@ function AppInner() {
             );
           })()}
           <Text style={styles.meta}>{teamResultsOnly ? 'نتائج وقرارات فقط — لا دعوات ولا بدء قياس هنا.' : 'للمدير فقط برقمه السري. الدورة الأولى للتطوير فقط، والقياس في المكتب فقط. الموظف بيشوف نتيجته وخطته هو بس — مفيش ترتيب علني، وترتيب القائمة هنا بترتيب الإضافة لا بالدرجة.'}</Text>
-          {!teamResultsOnly && (<View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+          {!teamResultsOnly && (<View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={styles.cardTitle}>{'إزاي تشتغلها؟'}</Text>
             <Text style={styles.body}>{'1) أضف الموظف (الاسم مطلوب، الكود والفرع اختياري) وهيتولد له كود ورابط دعوة خاص. 2) انسخ الرابط أو شاركه — هيفتح له التسجيل ثم قياس الفريق باسمه مباشرة. 3) أو قيسه هنا على جهاز المكتب بزر «قيسه هنا». ابدأ بتجربة 3–5 معروف مستواهم، وبعدها كمل باقي الفريق.'}</Text>
             <Text style={styles.meta}>{'تنبيه بصراحة: الخريطة دي بتجمع القياسات المسجلة على حساب/جهاز المدير ده. نتيجة الموظف على جهازه بتتزامن مع حسابه هو؛ تجميع كل الأجهزة تلقائياً عند المدير هييجي مع خطوة حسابات الشركات وجداول الخادم (آخر خطوة).'}</Text>
           </View>)}
 
           {serverRole !== 'reviewer' && (
-          <TouchableOpacity style={[styles.btn, { backgroundColor: '#1e1b4b' }]} onPress={() => shareReportPdf(safeReportHtml(() => teamReportHtml(heat, READY_AXES, englishRequiredEffective(companyProfile)), 'تقرير كفاءة فريق'), 'تقرير كفاءة فريق — محاسبك', 'تقرير كفاءة فريق — مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount)} accessibilityRole='button'>
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#17242b' }]} onPress={() => shareReportPdf(safeReportHtml(() => teamReportHtml(heat, READY_AXES, englishRequiredEffective(companyProfile)), 'تقرير كفاءة فريق'), 'تقرير كفاءة فريق — محاسبك', 'تقرير كفاءة فريق — مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount)} accessibilityRole='button'>
             <Text style={styles.btnTxt}>{'مشاركة تقرير كفاءة الفريق PDF'}</Text>
           </TouchableOpacity>)}
           <Text style={styles.sectionTitle}>{'خريطة الفريق المبسطة'}</Text>
-          <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+          <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={styles.cardTitle}>{heat.measuredCount === 0 ? 'لسه مفيش قياس مكتمل' : 'حالة الفريق في سطور (مقاس ' + heat.measuredCount + ' من ' + heat.rosterCount + ')'}</Text>
             {heat.worstCoverage && heat.measuredCount > 0 && (
-              <Text style={[styles.body, { fontWeight: '900', color: heat.worstCoverage.level === 'safe' ? '#0f766e' : '#dc2626' }]}>
+              <Text style={[styles.body, { fontWeight: '900', color: heat.worstCoverage.level === 'safe' ? '#0b7a6e' : '#dc2626' }]}>
                 {'مؤشر خطر التغطية: أخطر محور ' + reportSafeObj(reportSafeObj(heat.worstCoverage).axis).name + ' — ' + (heat.worstCoverage.level === 'none' ? 'لا تغطية قوية مقاسة' : heat.worstCoverage.level === 'single' ? 'تغطية بشخص واحد فقط (' + heat.worstCoverage.strongNames[0] + ')، لو غاب يقف الشغل' : heat.worstCoverage.level === 'fragile' ? 'تغطية هشة بشخصين أقوياء' : heat.worstCoverage.level === 'partial' ? 'تغطية جزئية: ' + heat.worstCoverage.strongCount + ' أقوياء و' + heat.worstCoverage.unmeasuredCount + ' غير مقاس — لا تُسمى آمنة' : 'تغطية آمنة وكل القائمة مقاسة في المحور') + ' (مقاس ' + heat.worstCoverage.measuredAxis + ' من قائمة ' + heat.worstCoverage.rosterCount + ' في المحور). الإجراء: درّب بديلاً وقِس غير المقاسين وأعد القياس.'}
               </Text>
             )}
@@ -23839,34 +24026,34 @@ function AppInner() {
               <ScrollView horizontal showsHorizontalScrollIndicator={true}>
                 <View>
                   <View style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
-                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'الموظف'}</Text></View>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right' }}>{'الموظف'}</Text></View>
                     {READY_AXES.filter(a => a.key !== 'english' || englishRequiredEffective(companyProfile)).map(a => (
-                      <View key={a.key} style={{ width: 72, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}>
-                        <Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{a.name}</Text>
+                      <View key={a.key} style={{ width: 72, padding: 6, backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 12 }}>
+                        <Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#e8f5f2' : '#0d2f3f', textAlign: 'center' }}>{a.name}</Text>
                       </View>))}
-                    <View style={{ width: 62, padding: 6, backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8 }}><Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#ede9fe' : '#4c1d95', textAlign: 'center' }}>{'الإجمالي'}</Text></View>
+                    <View style={{ width: 62, padding: 6, backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 12 }}><Text style={{ fontWeight: '900', fontSize: 11, color: dark ? '#e8f5f2' : '#0d2f3f', textAlign: 'center' }}>{'الإجمالي'}</Text></View>
                   </View>
                   {heat.rows.map(({ emp, status, cells }) => (
                     <View key={emp.id} style={{ flexDirection: 'row', gap: 4, marginBottom: 4 }}>
                       <View style={{ width: 110, padding: 6, justifyContent: 'center' }}>
-                        <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{emp.name}</Text>
-                        {!!emp.branch && <Text style={{ fontSize: 11, color: dark ? '#a5b4fc' : '#66667f', textAlign: 'right' }}>{emp.branch}</Text>}
+                        <Text style={{ fontWeight: '800', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right' }}>{emp.name}</Text>
+                        {!!emp.branch && <Text style={{ fontSize: 11, color: dark ? '#a9c6cb' : '#52666e', textAlign: 'right' }}>{emp.branch}</Text>}
                       </View>
                       {READY_AXES.filter(a => a.key !== 'english' || englishRequiredEffective(companyProfile)).map(a => { const c = heatCell(cells[a.key]); return (
-                        <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center' }}>
+                        <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 12, alignItems: 'center' }}>
                           <Text style={{ fontWeight: '900', color: c.fg }}>{pctText(cells[a.key])}</Text>
                         </View>); })}
-                      <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 8, alignItems: 'center' }}>
+                      <View style={{ width: 62, padding: 8, backgroundColor: heatCell(status.last ? status.last.overall : null).bg, borderRadius: 12, alignItems: 'center' }}>
                         <Text style={{ fontWeight: '900', fontSize: status.last ? 14 : 11, color: heatCell(status.last ? status.last.overall : null).fg }}>{status.last ? pctText(status.last.overall) + '' : 'غير مقاس'}</Text>
                       </View>
                     </View>))}
                   <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
-                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right' }}>{'متوسط الفريق'}</Text></View>
+                    <View style={{ width: 110, padding: 6 }}><Text style={{ fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right' }}>{'متوسط الفريق'}</Text></View>
                     {READY_AXES.filter(a => a.key !== 'english' || englishRequiredEffective(companyProfile)).map(a => { const c = heatCell(heat.axisAverages[a.key]); return (
-                      <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
+                      <View key={a.key} style={{ width: 72, padding: 8, backgroundColor: c.bg, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: heat.weakestAxis && a.key === heat.weakestAxis.key ? '#dc2626' : 'transparent' }}>
                         <Text style={{ fontWeight: '900', color: c.fg }}>{pctText(heat.axisAverages[a.key])}</Text>
                       </View>); })}
-                    <View style={{ width: 62, padding: 8, backgroundColor: heatCell(heat.overallAverage).bg, borderRadius: 8, alignItems: 'center' }}><Text style={{ fontWeight: '900', color: heatCell(heat.overallAverage).fg }}>{pctText(heat.overallAverage)}</Text></View>
+                    <View style={{ width: 62, padding: 8, backgroundColor: heatCell(heat.overallAverage).bg, borderRadius: 12, alignItems: 'center' }}><Text style={{ fontWeight: '900', color: heatCell(heat.overallAverage).fg }}>{pctText(heat.overallAverage)}</Text></View>
                   </View>
                 </View>
               </ScrollView>
@@ -23908,9 +24095,9 @@ function AppInner() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'إضافة موظف'}</Text>
             <Text style={styles.meta}>{'اسم الموظف — مطلوب'}</Text>
-            <TextInput style={styles.input} value={teamForm.name} onChangeText={(t) => setTeamForm({ ...teamForm, name: t })} placeholder={'مثال: محمد أحمد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamCode')} />
+            <TextInput style={styles.input} value={teamForm.name} onChangeText={(t) => setTeamForm({ ...teamForm, name: t })} placeholder={'مثال: محمد أحمد'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamCode')} />
             <Text style={styles.meta}>{'كود الموظف — اختياري'}</Text>
-            <TextInput ref={(el) => { fieldRefs.current.teamCode = el; }} style={styles.input} value={teamForm.code} onChangeText={(t) => setTeamForm({ ...teamForm, code: t })} placeholder={'مثال: ACC-014'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} autoCapitalize='characters' returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamBranch')} />
+            <TextInput ref={(el) => { fieldRefs.current.teamCode = el; }} style={styles.input} value={teamForm.code} onChangeText={(t) => setTeamForm({ ...teamForm, code: t })} placeholder={'مثال: ACC-014'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} autoCapitalize='characters' returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('teamBranch')} />
             <Text style={styles.meta}>{'الدور'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
               {TEAM_ROLES.map(r => (
@@ -23919,9 +24106,9 @@ function AppInner() {
                 </TouchableOpacity>))}
             </View>
             <Text style={styles.meta}>{'الفرع — اختياري'}</Text>
-            <TextInput ref={(el) => { fieldRefs.current.teamBranch = el; }} style={styles.input} value={teamForm.branch} onChangeText={(t) => setTeamForm({ ...teamForm, branch: t })} placeholder={'مثال: فرع الدمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} returnKeyType='done' onSubmitEditing={addTeamEmployee} />
-            {!!teamMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0f766e' }]}>{teamMsg}</Text>}
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addTeamEmployee} accessibilityRole='button'><Text style={styles.btnTxt}>{'أضف الموظف وولّد دعوته'}</Text></TouchableOpacity>
+            <TextInput ref={(el) => { fieldRefs.current.teamBranch = el; }} style={styles.input} value={teamForm.branch} onChangeText={(t) => setTeamForm({ ...teamForm, branch: t })} placeholder={'مثال: فرع الدمام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} returnKeyType='done' onSubmitEditing={addTeamEmployee} />
+            {!!teamMsg && <Text style={[styles.body, { fontWeight: '800', color: '#0b7a6e' }]}>{teamMsg}</Text>}
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={addTeamEmployee} accessibilityRole='button'><Text style={styles.btnTxt}>{'أضف الموظف وولّد دعوته'}</Text></TouchableOpacity>
           </View>
 
           <Text style={styles.sectionTitle}>{'قائمة الفريق (' + teamRoster.length + ')'}</Text>
@@ -23944,8 +24131,8 @@ function AppInner() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
                 <TouchableOpacity style={styles.chip} onPress={() => copyInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'انسخ رابط الدعوة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={styles.chip} onPress={() => shareInvite(emp)} accessibilityRole='button'><Text style={styles.chipTxt}>{'شارك الدعوة'}</Text></TouchableOpacity>
-                <TouchableOpacity style={styles.chip} onPress={() => startInviteHere(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#0f766e', fontWeight: '900' }]}>{'قيسه هنا في المكتب'}</Text></TouchableOpacity>
-                {localInviteState(emp) !== 'active' && <TouchableOpacity style={styles.chip} onPress={() => reissueInvite(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#b45309', fontWeight: '900' }]}>{'جدّد الدعوة'}</Text></TouchableOpacity>}
+                <TouchableOpacity style={styles.chip} onPress={() => startInviteHere(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#0b7a6e', fontWeight: '900' }]}>{'قيسه هنا في المكتب'}</Text></TouchableOpacity>
+                {localInviteState(emp) !== 'active' && <TouchableOpacity style={styles.chip} onPress={() => reissueInvite(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#9a6206', fontWeight: '900' }]}>{'جدّد الدعوة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={styles.chip} onPress={() => removeTeamEmployee(emp)} accessibilityRole='button'><Text style={[styles.chipTxt, { color: '#dc2626' }]}>{'حذف من القائمة'}</Text></TouchableOpacity>
               </View>
             </View>
@@ -23983,15 +24170,15 @@ function AppInner() {
             </View>) : <Text style={styles.meta}>{'مراجع — عرض فقط: الإضافة والحفظ والتصدير للمدير الفعلي فقط.'}</Text>}
           </View>
           {!!calibMsg && (
-            <View style={{ marginTop: 10, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#ccfbf1' }}>
+            <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#0b7a6e', backgroundColor: dark ? '#042f2e' : '#ccfbf1' }}>
               <Text style={{ fontSize: 15, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#5eead4' : '#134e4a' }}>{calibMsg}</Text>
             </View>
           )}
-          {isActualManager && (<View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+          {isActualManager && (<View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={styles.cardTitle}>{'١ — قبل الاختبار: ضيف محاسب وقيّمه باستقلال'}</Text>
             <Text style={styles.meta}>{'من عمله الفعلي لا من انطباع عام، وقبل ما تشوف أي درجة. بعد الحفظ التقييم ده بيتقفل ومش بيتعدل.'}</Text>
-            <TextInput style={styles.input} value={calibForm.code} onChangeText={(t) => setCalibForm({ ...calibForm, code: t })} placeholder={'رمز المحاسب — مثال A01 (الاسم مش مطلوب)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-            <TextInput style={styles.input} value={calibForm.years} onChangeText={(t) => setCalibForm({ ...calibForm, years: t })} placeholder={'سنوات الخبرة المعلنة — مثال 6'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+            <TextInput style={styles.input} value={calibForm.code} onChangeText={(t) => setCalibForm({ ...calibForm, code: t })} placeholder={'رمز المحاسب — مثال A01 (الاسم مش مطلوب)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
+            <TextInput style={styles.input} value={calibForm.years} onChangeText={(t) => setCalibForm({ ...calibForm, years: t })} placeholder={'سنوات الخبرة المعلنة — مثال 6'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} keyboardType='numeric' />
             <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'الدور'}</Text>
             {chipRow(['محاسب مالي', 'محاسب تكاليف', 'محاسب عام', 'رئيس حسابات', 'مدير مالي'], calibForm.role, (v) => setCalibForm({ ...calibForm, role: v }))}
             <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'دولة الخبرة الأساسية'}</Text>
@@ -24000,11 +24187,11 @@ function AppInner() {
             {chipRow(['ضعيف', 'متوسط', 'قوي'], calibForm.preLevel, (v) => setCalibForm({ ...calibForm, preLevel: v }))}
             <Text style={[styles.body, { fontWeight: '900', marginTop: 12 }]}>{'النطاق اللي تتوقع درجته فيه (٪)'}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandLow} onChangeText={(t) => setCalibForm({ ...calibForm, bandLow: t })} placeholder={'من — مثال 60'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
-              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandHigh} onChangeText={(t) => setCalibForm({ ...calibForm, bandHigh: t })} placeholder={'إلى — مثال 75'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
+              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandLow} onChangeText={(t) => setCalibForm({ ...calibForm, bandLow: t })} placeholder={'من — مثال 60'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} keyboardType='numeric' />
+              <TextInput style={[styles.input, { flex: 1 }]} value={calibForm.bandHigh} onChangeText={(t) => setCalibForm({ ...calibForm, bandHigh: t })} placeholder={'إلى — مثال 75'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} keyboardType='numeric' />
             </View>
-            <TextInput style={styles.input} value={calibForm.preNote} onChangeText={(t) => setCalibForm({ ...calibForm, preNote: t })} placeholder={'دليل من عمله الفعلي (اختياري) — أقوى وأضعف نقطة تتوقعها'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={addCalibRecord} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ التقييم القبلي وقفله'}</Text></TouchableOpacity>
+            <TextInput style={styles.input} value={calibForm.preNote} onChangeText={(t) => setCalibForm({ ...calibForm, preNote: t })} placeholder={'دليل من عمله الفعلي (اختياري) — أقوى وأضعف نقطة تتوقعها'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={addCalibRecord} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ التقييم القبلي وقفله'}</Text></TouchableOpacity>
           </View>)}
           <Text style={styles.sectionTitle}>{'٢ — بعد الاختبار: سجّل درجة البرنامج وقارن'}</Text>
           {calibRegister.length === 0 ? (
@@ -24020,18 +24207,18 @@ function AppInner() {
               {!!r.preNote && <Text style={styles.meta}>{'ملاحظتك: ' + r.preNote}</Text>}
               {c ? (
                 <View>
-                  <Text style={[styles.body, { fontWeight: '900', color: c.inBand ? '#16a34a' : '#d97706' }]}>{'درجة البرنامج: ' + pctText(c.score) + ' — ' + c.bandLabel}</Text>
+                  <Text style={[styles.body, { fontWeight: '900', color: c.inBand ? '#15803d' : '#b7791f' }]}>{'درجة البرنامج: ' + pctText(c.score) + ' — ' + c.bandLabel}</Text>
                   <Text style={styles.body}>{'الفرق عن منتصف نطاقك: ' + (c.gap > 0 ? '+' : '') + c.gap + ' نقطة • تصنيف المستوى: ' + c.measured + ' • ' + c.levelLabel}</Text>
                   {!!r.programAxes && <Text style={styles.body}>{'المحاور: ' + r.programAxes}</Text>}
                   {!!r.resultNote && <Text style={styles.meta}>{'ملاحظة النتيجة: ' + r.resultNote}</Text>}
                   <Text style={styles.meta}>{'اتسجلت ' + String(r.resultAt || '').slice(0, 10) + ' — لتعديل الدرجة أو المحاور اكتب القيم الجديدة واحفظ تاني؛ التقييم القبلي ثابت.'}</Text>
                 </View>
-              ) : <Text style={[styles.body, { fontWeight: '900', color: '#d97706' }]}>{'بانتظار الاختبار في المكتب ثم تسجيل الدرجة.'}</Text>}
-              <TextInput editable={isActualManager} style={styles.input} value={d.score !== undefined ? d.score : (c ? String(c.score) : '')} onChangeText={(t) => setDraft({ score: t })} placeholder={'درجة البرنامج ٪ — مثال 68'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} keyboardType='numeric' />
-              <TextInput editable={isActualManager} style={styles.input} value={d.axes !== undefined ? d.axes : (r.programAxes || '')} onChangeText={(t) => setDraft({ axes: t })} placeholder={'المحاور (اختياري) — مثال: قيود 80٪، تكاليف 55٪، ضرائب 70٪'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-              <TextInput editable={isActualManager} style={styles.input} value={d.note !== undefined ? d.note : (r.resultNote || '')} onChangeText={(t) => setDraft({ note: t })} placeholder={'ظروف الاختبار أو ملاحظة (اختياري)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+              ) : <Text style={[styles.body, { fontWeight: '900', color: '#b7791f' }]}>{'بانتظار الاختبار في المكتب ثم تسجيل الدرجة.'}</Text>}
+              <TextInput editable={isActualManager} style={styles.input} value={d.score !== undefined ? d.score : (c ? String(c.score) : '')} onChangeText={(t) => setDraft({ score: t })} placeholder={'درجة البرنامج ٪ — مثال 68'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} keyboardType='numeric' />
+              <TextInput editable={isActualManager} style={styles.input} value={d.axes !== undefined ? d.axes : (r.programAxes || '')} onChangeText={(t) => setDraft({ axes: t })} placeholder={'المحاور (اختياري) — مثال: قيود 80٪، تكاليف 55٪، ضرائب 70٪'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
+              <TextInput editable={isActualManager} style={styles.input} value={d.note !== undefined ? d.note : (r.resultNote || '')} onChangeText={(t) => setDraft({ note: t })} placeholder={'ظروف الاختبار أو ملاحظة (اختياري)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
               {isActualManager && (<View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0f766e' }]} onPress={() => saveCalibResult({ ...r, programAxes: d.axes !== undefined ? d.axes : r.programAxes, resultNote: d.note !== undefined ? d.note : r.resultNote })} accessibilityRole='button'><Text style={styles.btnTxt}>{c ? 'حفظ تعديل النتيجة' : 'حفظ النتيجة والمقارنة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { flex: 1, marginTop: 0, backgroundColor: '#0b7a6e' }]} onPress={() => saveCalibResult({ ...r, programAxes: d.axes !== undefined ? d.axes : r.programAxes, resultNote: d.note !== undefined ? d.note : r.resultNote })} accessibilityRole='button'><Text style={styles.btnTxt}>{c ? 'حفظ تعديل النتيجة' : 'حفظ النتيجة والمقارنة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.btnGhost, { marginTop: 0 }]} onPress={() => deleteCalibRecord(r)} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'حذف'}</Text></TouchableOpacity>
               </View>)}
             </View>); })}
@@ -24043,8 +24230,8 @@ function AppInner() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{' ' + (h.candidateName || 'مرشح بدون اسم')}</Text>
           <Text style={styles.meta}>{h.date + ' • ' + h.roleName + (hgFingerprintCode(h.fingerprint) ? ' • بصمة ' + hgFingerprintCode(h.fingerprint) : '') + (h.archived === true ? ' • مؤرشف' : '')}</Text>
           <DecisionCard card={expDecisionCard(h)} decideKey={'cand-decide-' + id} evidenceKey={'cand-evidence-' + id} />
-          <TouchableOpacity onPress={() => toggleDetails('cand-tools-' + id)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['cand-tools-' + id] ? 'إخفاء خطة الإشراف والمراجعة ▲' : 'خطة الإشراف ومراجعة الإجراء ‹'}</Text>
+          <TouchableOpacity onPress={() => toggleDetails('cand-tools-' + id)} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['cand-tools-' + id] ? 'إخفاء خطة الإشراف والمراجعة ▲' : 'خطة الإشراف ومراجعة الإجراء ‹'}</Text>
           </TouchableOpacity>
           {!!detailsOpen['cand-tools-' + id] && (<View>
           <HumanPlanCard plan={hgCandidatePlan(h)} kind='candidate' recordKey={'cand-' + id} onSave={(draft) => requireManagerPin(() => { updateCandidate(id, { humanPlan: draft }); setHgMsg({ key: 'cand-' + id, ok: true, text: 'اتحفظت خطة الإشراف وأعيد حساب التوصية والقسم المناسب والممنوع والخطوة الجاية.' }); })} />
@@ -24063,12 +24250,12 @@ function AppInner() {
             <HumanOverrideFields recordKey={'cand-' + id} needed={true} />
             {hgOverrideLines(h).map((l, i) => <Text key={i} style={[styles.body, { fontWeight: '900' }]}>{l}</Text>)}
             <TextInput style={[styles.input, { marginTop: 12 }]} editable={serverRole !== 'reviewer'} value={managerNoteDraft} onChangeText={(t) => { if (serverRole === 'reviewer') return; setManagerNoteDraft(t); setDecisionSaveMsg(null); }} placeholder={serverRole === 'reviewer' ? 'مراجع — عرض فقط، لا ملاحظات' : 'ملاحظة مسؤول التوظيف (اختياري)'} />
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} accessibilityRole='button' onPress={() => {
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#15803d' }]} accessibilityRole='button' onPress={() => {
               if (!h.managerDecision) { setDecisionSaveMsg({ id, ok: false, text: 'اختار القرار الأول من الاختيارات اللي فوق — الحفظ يمر بفحص الضمانات قبل أي حفظ.' }); return; }
               hgSaveCandidateDecision(h, id, MANAGER_DECISION_LABEL(h.managerDecision), (t, ok) => setDecisionSaveMsg({ id, ok, text: t }), { managerNote: managerNoteDraft.trim() });
             }}><Text style={styles.btnTxt}>{decisionSaveMsg && decisionSaveMsg.id === id && decisionSaveMsg.ok ? '✓ اتحفظ — دوس تاني لو عدّلت حاجة' : 'حفظ قرار مسؤول التوظيف'}</Text></TouchableOpacity>
             {decisionSaveMsg && decisionSaveMsg.id === id && (
-              <View style={{ marginTop: 10, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: decisionSaveMsg.ok ? '#16a34a' : '#d97706', backgroundColor: decisionSaveMsg.ok ? '#dcfce7' : '#fef3c7' }}>
+              <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: decisionSaveMsg.ok ? '#15803d' : '#b7791f', backgroundColor: decisionSaveMsg.ok ? '#f7f9f8' : '#f7f9f8' }}>
                 <Text style={{ fontSize: 15, fontWeight: '900', textAlign: 'center', color: decisionSaveMsg.ok ? '#14532d' : '#78350f' }}>{decisionSaveMsg.text}</Text>
               </View>
             )}
@@ -24076,7 +24263,7 @@ function AppInner() {
           </View>)}
           {!!detailsOpen['cand-evidence-' + id] && (<View>
           <View style={[styles.card, { alignItems: 'center' }]}>
-            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#b45309' }}>{h.exited ? ' خروج' : pctText(h.overall) + ''}</Text>
+            <Text style={{ fontSize: 48, fontWeight: '900', color: h.exited ? '#dc2626' : '#9a6206' }}>{h.exited ? ' خروج' : pctText(h.overall) + ''}</Text>
             {h.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج قبل الإكمال — ' + h.exitInfo.reason + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • إعادة التقييم باعتماد لاحق فقط')}</Text>}
             <Text style={styles.cardTitle}>{'① درجة اتساق الخبرة'}</Text>
             <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{hgMaskedDecisionLabel(h, h.decisionLabel || h.verdict || '')}</Text>
@@ -24099,10 +24286,10 @@ function AppInner() {
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'ملف الشركة'}</Text>
 
           {!setupWiz && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
               <Text style={styles.cardTitle}>{'مساعد إعداد الشركة والوظيفة'}</Text>
               <Text style={styles.body}>{'جاوب عن القطاع والحجم والأنظمة وأكبر ألم عندك، وهنقترح الأنشطة والدور وسنوات الخبرة ومعايير المدير ومخطط الاختبار. تراجع وتعدّل وتعتمد بنفسك — لا شيء يُحفظ قبل اعتمادك.'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={openSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ مساعد الإعداد'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={openSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ مساعد الإعداد'}</Text></TouchableOpacity>
             </View>
           )}
           {setupWiz && (() => {
@@ -24118,7 +24305,7 @@ function AppInner() {
               </View>
             );
             return (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
               <Text style={styles.cardTitle}>{'مساعد إعداد الشركة والوظيفة — خطوة ' + setupWiz.step + ' من 3'}</Text>
               <Text style={styles.meta}>{'إجاباتك هنا مؤقتة. الحفظ بيحصل بس لما تدوس «اعتماد وحفظ الإعداد» في آخر خطوة.'}</Text>
               {setupWiz.step === 1 && (
@@ -24134,7 +24321,7 @@ function AppInner() {
                   <Text style={[styles.stepTitle, { marginTop: 14 }]}>{'حجم الشركة والفروع'}</Text>
                   {chipRow(COMPANY_SIZE_RANGES.map(v => ({ value: v, label: v })), o => a.size === o.value, o => setAns({ size: o.value }))}
                   {chipRow(COMPANY_BRANCH_RANGES.map(v => ({ value: v, label: v })), o => a.branches === o.value, o => setAns({ branches: o.value }))}
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: a.activities.length ? '#0f766e' : '#9ca3af' }]} onPress={() => { if (!a.activities.length) { Alert.alert('اختر نشاطاً', 'اختر نشاطاً واحداً على الأقل عشان نكمل.'); return; } setSetupWiz({ ...setupWiz, step: 2 }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'التالي: الأنظمة والألم'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: a.activities.length ? '#0b7a6e' : '#52666e' }]} onPress={() => { if (!a.activities.length) { Alert.alert('اختر نشاطاً', 'اختر نشاطاً واحداً على الأقل عشان نكمل.'); return; } setSetupWiz({ ...setupWiz, step: 2 }); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'التالي: الأنظمة والألم'}</Text></TouchableOpacity>
                 </View>
               )}
               {setupWiz.step === 2 && (
@@ -24150,7 +24337,7 @@ function AppInner() {
                   })}
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                     <TouchableOpacity style={[styles.btnGhost, { flex: 1 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 1 })}><Text style={styles.btnGhostTxt}>{'رجوع'}</Text></TouchableOpacity>
-                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#0f766e', marginTop: 0 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 3, suggestion: setupSuggest(a), aiNote: '', msg: '' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعرض الاقتراح للمراجعة'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#0b7a6e', marginTop: 0 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 3, suggestion: setupSuggest(a), aiNote: '', msg: '' })} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعرض الاقتراح للمراجعة'}</Text></TouchableOpacity>
                   </View>
                 </View>
               )}
@@ -24177,18 +24364,18 @@ function AppInner() {
                   })}
                   <Text style={[styles.stepTitle, { marginTop: 12 }]}>{'مهمة المستندات العملية'}</Text>
                   {chipRow([{ value: 'off', label: 'مقفولة' }, { value: 'on', label: 'مفعّلة — تسوية بنكية بأخطاء مزروعة' }], o => (s.docTask ? 'on' : 'off') === o.value, o => setSug({ docTask: o.value === 'on' }))}
-                  <View style={{ marginTop: 12, borderWidth: 1, borderColor: dark ? '#312e81' : '#ddd6fe', borderRadius: 8, padding: 12 }}>
+                  <View style={{ marginTop: 12, borderWidth: 1, borderColor: dark ? '#23404d' : '#cfe3de', borderRadius: 12, padding: 12 }}>
                     <Text style={styles.cardTitle}>{'مخطط الاختبار'}</Text>
                     <Text style={styles.body}>{s.blueprint}</Text>
                     <Text style={styles.meta}>{'المعايير تُقفل ببصمة عند بدء الاختبار، والمقارنة العادلة بين مرشحي نفس الدور ونفس البصمة. حدود الدرجات تشخيصية غير معايرة بشرياً بعد.'}</Text>
                   </View>
                   {!!setupWiz.aiNote && <View style={{ marginTop: 10 }}><Text style={styles.body}>{setupWiz.aiNote}</Text><Text style={styles.meta}>{'ملاحظة ذكاء اصطناعي عبر الخادم الوسيط — استشارية بس، والاقتراح الثابت أعلاه هو اللي هيتحفظ لو اعتمدته.'}</Text></View>}
-                  {!!setupWiz.msg && <Text style={[styles.body, { color: '#b45309', fontWeight: '700' }]}>{setupWiz.msg}</Text>}
+                  {!!setupWiz.msg && <Text style={[styles.body, { color: '#9a6206', fontWeight: '700' }]}>{setupWiz.msg}</Text>}
                   <TouchableOpacity style={styles.btnGhost} disabled={setupWiz.aiBusy} onPress={setupAiNote}><Text style={styles.btnGhostTxt}>{setupWiz.aiBusy ? 'بنطلب ملاحظة…' : 'ملاحظة ذكاء اصطناعي اختيارية على الاقتراح'}</Text></TouchableOpacity>
                   <Text style={styles.meta}>{'الملاحظة الاختيارية بتبعت القطاع والحجم والأنظمة والألم بس، من غير اسم الشركة أو أي بيانات شخصية.'}</Text>
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                     <TouchableOpacity style={[styles.btnGhost, { flex: 1 }]} onPress={() => setSetupWiz({ ...setupWiz, step: 2 })}><Text style={styles.btnGhostTxt}>{'رجوع للإجابات'}</Text></TouchableOpacity>
-                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#16a34a', marginTop: 0 }]} onPress={approveSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعتماد وحفظ الإعداد'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { flex: 2, backgroundColor: '#15803d', marginTop: 0 }]} onPress={approveSetupWizard} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعتماد وحفظ الإعداد'}</Text></TouchableOpacity>
                   </View>
                   <TouchableOpacity style={styles.btnGhost} onPress={() => setSetupWiz(null)}><Text style={styles.btnGhostTxt}>{'إلغاء من غير حفظ'}</Text></TouchableOpacity>
                 </View>
@@ -24205,20 +24392,20 @@ function AppInner() {
           <View style={styles.card}>
             <Text style={styles.stepTitle}>{'الخطوة الأولى — أنشطة الشركة (واحد أو أكتر)'}</Text>
             <ActivityPicker dropKey={'companyActivities'} markOnboarded />
-            {companyActivities(companyProfile).map(a => <Text key={a.industry} style={[styles.body, { color: '#4f46e5', fontWeight: '700' }]}>{companySector(a.sector).icon + ' ' + a.industry + ': ' + companySector(a.sector).desc}</Text>)}
+            {companyActivities(companyProfile).map(a => <Text key={a.industry} style={[styles.body, { color: '#0b7a6e', fontWeight: '700' }]}>{companySector(a.sector).icon + ' ' + a.industry + ': ' + companySector(a.sector).desc}</Text>)}
             </View>
           <View style={styles.card}>
             <Text style={styles.stepTitle}>{'الخطوة الثانية — حجم الشركة (عدد الموظفين)'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'size' ? null : 'size')}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companySizeRange(companyProfile.size)}</Text>
-              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'size' ? '▲' : '▼'}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f7f9f8' : '#111827' }}>{companySizeRange(companyProfile.size)}</Text>
+              <Text style={{ fontSize: 18, color: '#0b7a6e', fontWeight: '900' }}>{companyDrop === 'size' ? '▲' : '▼'}</Text>
             </TouchableOpacity>
             {companyDrop === 'size' && (
-              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8, padding: 6 }}>
+              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#cfe3de', borderRadius: 12, padding: 6 }}>
                 {COMPANY_SIZE_RANGES.map(v => { const on = companySizeRange(companyProfile.size) === v; return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ size: v }); setCompanyDrop(null); }}>
-                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
-                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 48, borderRadius: 12, backgroundColor: on ? '#e8f5f2' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ size: v }); setCompanyDrop(null); }}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f7f9f8' : '#111827' }}>{v}</Text>
+                    {on ? <Text style={{ color: '#0b7a6e', fontWeight: '900' }}>{'✓'}</Text> : null}
                   </TouchableOpacity>); })}
               </View>
             )}
@@ -24226,15 +24413,15 @@ function AppInner() {
           <View style={styles.card}>
             <Text style={styles.stepTitle}>{'الخطوة الثالثة — عدد الفروع / المواقع'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'branches' ? null : 'branches')}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827' }}>{companyBranchesRange(companyProfile.branches)}</Text>
-              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'branches' ? '▲' : '▼'}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: dark ? '#f7f9f8' : '#111827' }}>{companyBranchesRange(companyProfile.branches)}</Text>
+              <Text style={{ fontSize: 18, color: '#0b7a6e', fontWeight: '900' }}>{companyDrop === 'branches' ? '▲' : '▼'}</Text>
             </TouchableOpacity>
             {companyDrop === 'branches' && (
-              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8, padding: 6 }}>
+              <View style={{ marginTop: 6, borderWidth: 1, borderColor: '#cfe3de', borderRadius: 12, padding: 6 }}>
                 {COMPANY_BRANCH_RANGES.map(v => { const on = companyBranchesRange(companyProfile.branches) === v; return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ branches: v }); setCompanyDrop(null); }}>
-                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
-                    {on ? <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{'✓'}</Text> : null}
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 48, borderRadius: 12, backgroundColor: on ? '#e8f5f2' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => { saveCompanyProfile({ branches: v }); setCompanyDrop(null); }}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f7f9f8' : '#111827' }}>{v}</Text>
+                    {on ? <Text style={{ color: '#0b7a6e', fontWeight: '900' }}>{'✓'}</Text> : null}
                   </TouchableOpacity>); })}
               </View>
             )}
@@ -24243,19 +24430,19 @@ function AppInner() {
             <Text style={styles.stepTitle}>{'الخطوة الرابعة — أنظمة الشركة'}</Text>
             <Text style={styles.meta}>{'اختار كل الأنظمة المستخدمة فعلاً من القائمة — وإكسل أساسي مفترض عند أي محاسب، فمش محتاج يتحط في القائمة.'}</Text>
             <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setCompanyDrop(companyDrop === 'systems' ? null : 'systems')}>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: dark ? '#f5f3ff' : '#111827', flex: 1 }}>{((companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') || 'اختار أنظمة الشركة')}</Text>
-              <Text style={{ fontSize: 18, color: '#4f46e5', fontWeight: '900' }}>{companyDrop === 'systems' ? '▲' : '▼'}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: dark ? '#f7f9f8' : '#111827', flex: 1 }}>{((companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') || 'اختار أنظمة الشركة')}</Text>
+              <Text style={{ fontSize: 18, color: '#0b7a6e', fontWeight: '900' }}>{companyDrop === 'systems' ? '▲' : '▼'}</Text>
             </TouchableOpacity>
             {companyDrop === 'systems' && (
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#ddd6fe', borderRadius: 8 }} contentContainerStyle={{ padding: 6 }}>
+              <ScrollView nestedScrollEnabled style={{ maxHeight: 340, marginTop: 6, borderWidth: 1, borderColor: '#cfe3de', borderRadius: 12 }} contentContainerStyle={{ padding: 6 }}>
                 {COMPANY_SYSTEMS.concat((companyProfile.systems || []).filter(x => x !== 'Excel' && !COMPANY_SYSTEMS.includes(x))).map(v => { const on = (companyProfile.systems || []).includes(v); return (
-                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, borderRadius: 8, backgroundColor: on ? '#ede9fe' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => saveCompanyProfile({ systems: (on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).filter(x => x !== 'Excel').concat([v])), erp: !on && ['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','ERPNext'].includes(v) ? v : companyProfile.erp })}>
-                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f5f3ff' : '#111827' }}>{v}</Text>
-                    <Text style={{ color: '#4f46e5', fontWeight: '900' }}>{on ? '✓' : '○'}</Text>
+                  <TouchableOpacity key={v} style={{ paddingVertical: 11, paddingHorizontal: 12, minHeight: 48, borderRadius: 12, backgroundColor: on ? '#e8f5f2' : 'transparent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }} onPress={() => saveCompanyProfile({ systems: (on ? companyProfile.systems.filter(x => x !== v) : (companyProfile.systems || []).filter(x => x !== 'Excel').concat([v])), erp: !on && ['SAP','Oracle','Odoo','Microsoft Dynamics 365','NetSuite','ERPNext'].includes(v) ? v : companyProfile.erp })}>
+                    <Text style={{ fontSize: 15, fontWeight: on ? '900' : '600', color: dark ? '#f7f9f8' : '#111827' }}>{v}</Text>
+                    <Text style={{ color: '#0b7a6e', fontWeight: '900' }}>{on ? '✓' : '○'}</Text>
                   </TouchableOpacity>); })}
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', padding: 6 }}>
                   <TextInput style={[styles.input, { flex: 1, marginTop: 0 }]} value={customSystem} onChangeText={setCustomSystem} placeholder={'نظام تاني مش في القائمة؟ اكتبه هنا'} />
-                  <TouchableOpacity style={[styles.btn, { marginTop: 0, paddingHorizontal: 18, backgroundColor: '#4f46e5' }]} onPress={() => { const v = customSystem.trim(); if (v && v.toLowerCase() !== 'excel') saveCompanyProfile({ systems: Array.from(new Set((companyProfile.systems || []).filter(x => x !== 'Excel').concat([v]))) }); setCustomSystem(''); }}>
+                  <TouchableOpacity style={[styles.btn, { marginTop: 0, paddingHorizontal: 18, backgroundColor: '#0b7a6e' }]} onPress={() => { const v = customSystem.trim(); if (v && v.toLowerCase() !== 'excel') saveCompanyProfile({ systems: Array.from(new Set((companyProfile.systems || []).filter(x => x !== 'Excel').concat([v]))) }); setCustomSystem(''); }}>
                     <Text style={styles.btnTxt}>{'＋ إضافة'}</Text>
                   </TouchableOpacity>
                 </View>
@@ -24272,22 +24459,22 @@ function AppInner() {
             {!!companyProfile.englishRequired && (
               <View>
                 <Text style={styles.meta}>{'سبب الطلب الموثق — مطلوب عشان تدخل الإنجليزية الدرجة'}</Text>
-                <TextInput style={styles.input} editable={isActualManager} value={companyProfile.englishRequirementNote || ''} onChangeText={(t) => { if (isActualManager) saveCompanyProfile({ englishRequirementNote: t }); }} placeholder={'مثال: الوصف الوظيفي المعتمد يشترط مراسلات إنجليزية مع موردين'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
-                {!englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#b45309', fontWeight: '900' }]}>{'لسه ما دخلتش الدرجة: اكتب سبباً موثقاً حقيقياً (24 حرفاً و4 كلمات على الأقل مع مصدره: وصف وظيفي/متطلب عميل/عقد/سياسة معتمدة). كلمة أو حروف قليلة لا تكفي.'}</Text>}
-                {englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#0f766e', fontWeight: '900' }]}>{'مفعّلة وموثقة: هتدخل اختبارات الجاهزية/المقابلة ودرجتها من القياس الجاي.'}</Text>}
+                <TextInput style={styles.input} editable={isActualManager} value={companyProfile.englishRequirementNote || ''} onChangeText={(t) => { if (isActualManager) saveCompanyProfile({ englishRequirementNote: t }); }} placeholder={'مثال: الوصف الوظيفي المعتمد يشترط مراسلات إنجليزية مع موردين'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
+                {!englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#9a6206', fontWeight: '900' }]}>{'لسه ما دخلتش الدرجة: اكتب سبباً موثقاً حقيقياً (24 حرفاً و4 كلمات على الأقل مع مصدره: وصف وظيفي/متطلب عميل/عقد/سياسة معتمدة). كلمة أو حروف قليلة لا تكفي.'}</Text>}
+                {englishRequiredEffective(companyProfile) && <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '900' }]}>{'مفعّلة وموثقة: هتدخل اختبارات الجاهزية/المقابلة ودرجتها من القياس الجاي.'}</Text>}
               </View>
             )}
           </View>
-          <View style={[styles.card, { borderWidth: 1, borderColor: '#4f46e5' }]}>
+          <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={styles.cardTitle}>{'الملف المهني الأنسب لشركتك'}</Text>
-            <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#c7d2fe' : '#3730a3', marginTop: 8 }}>{rec.roleName + ' • خبرة ' + rec.years + (rec.team !== 'لا فريق' ? ' • فريق ' + rec.team : '')}</Text>
+            <Text style={{ fontSize: 19, fontWeight: '900', color: dark ? '#cfe3de' : '#0d2f3f', marginTop: 8 }}>{rec.roleName + ' • خبرة ' + rec.years + (rec.team !== 'لا فريق' ? ' • فريق ' + rec.team : '')}</Text>
             <Text style={styles.body}>{rec.profileText}</Text>
             <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مهارات لا غنى عنها في مجالات نشاط شركتك'}</Text>
             {rec.skills.map((x, i) => <Text key={i} style={styles.body}>{'• ' + x}</Text>)}
             <Text style={[styles.cardTitle, { marginTop: 12 }]}>{'مخاطر القطاع اللي الاختبار بيركز عليها'}</Text>
             {rec.risks.map((x, i) => <Text key={i} style={styles.body}>{'• ' + x}</Text>)}
-            <Text style={[styles.body, { fontWeight: '800', color: '#4f46e5' }]}>{rec.weighting}</Text>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: ['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(companySizeRange(companyProfile.size)) || ['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(companyBranchesRange(companyProfile.branches)) ? 'كبيرة / فروع متعددة' : ['1–10 موظفين','11–50 موظفاً'].includes(companySizeRange(companyProfile.size)) ? 'صغيرة' : 'متوسطة', team: rec.team, erp: ['SAP','Oracle','Odoo'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
+            <Text style={[styles.body, { fontWeight: '800', color: '#0b7a6e' }]}>{rec.weighting}</Text>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { setExpRole(rec.roleKey); setExpProfile({ ...expProfile, years: rec.years, size: ['201–500 موظف','501–1,000 موظف','أكثر من 1,000 موظف'].includes(companySizeRange(companyProfile.size)) || ['11–25 فرعاً','26–50 فرعاً','51–100 فرع','أكثر من 100 فرع'].includes(companyBranchesRange(companyProfile.branches)) ? 'كبيرة / فروع متعددة' : ['1–10 موظفين','11–50 موظفاً'].includes(companySizeRange(companyProfile.size)) ? 'صغيرة' : 'متوسطة', team: rec.team, erp: ['SAP','Oracle','Odoo'].find(x => (companyProfile.systems || []).includes(x)) || expProfile.erp }); setTab('expVerify'); }}>
               <Text style={styles.btnTxt}>{'اختبر مرشحاً بأسئلة مجالات نشاط الشركة'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={() => { resetCandidateForm(); requireCompany('aiCandidate'); }}><Text style={styles.btnGhostTxt}>{'مرشح جديد من السيرة الذاتية'}</Text></TouchableOpacity>
@@ -24301,7 +24488,7 @@ function AppInner() {
           <Text style={styles.meta}>{'مش هتسجل أسماء مرشحين يدوياً: اصدر لينكاً واحداً للوظيفة وابعته لكل المتقدمين، وكل واحد يدخل بسيرته.'}</Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{'إصدار لينك الاختبار'}</Text>
-            <TextInput style={styles.input} placeholder={'اسم الوظيفة / الشاغر — مثال: محاسب مخزون — الدمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobLinkForm.title} onChangeText={(t) => { setJobLinkForm({ ...jobLinkForm, title: t }); setJobMsg(''); }} returnKeyType='done' accessibilityLabel='اسم الوظيفة' />
+            <TextInput style={styles.input} placeholder={'اسم الوظيفة / الشاغر — مثال: محاسب مخزون — الدمام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={jobLinkForm.title} onChangeText={(t) => { setJobLinkForm({ ...jobLinkForm, title: t }); setJobMsg(''); }} returnKeyType='done' accessibilityLabel='اسم الوظيفة' />
             <Text style={[styles.meta, { marginTop: 12 }]}>{'تخصص الاختبار (نواة ثابتة + جزء من التخصص وادعاءات السيرة):'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
               {EXP_ROLES.map(r => (
@@ -24311,14 +24498,15 @@ function AppInner() {
               ))}
             </View>
             <TouchableOpacity style={styles.btn} onPress={issueJobLink} accessibilityRole='button'><Text style={styles.btnTxt}>{'إصدار لينك الاختبار'}</Text></TouchableOpacity>
-            {!!jobMsg && <Text style={[styles.body, { fontWeight: '900' }]}>{jobMsg}</Text>}
+            {!!jobMsg && <Text accessibilityLiveRegion='polite' style={[styles.body, { fontWeight: '900' }]}>{jobMsg}</Text>}
             <Text style={styles.meta}>{'تجريبي داخلي على هذا الجهاز: العدادات والنتائج محلية، والنقل الرسمي بين الأجهزة وعزل الشركات يحتاج خادم P0 — لا تجربة حقيقية بعد. إلغاء اللينك هنا يسري على هذا الجهاز، والإلغاء الرسمي عبر أجهزة المرشحين يحتاج خادم P0.'}</Text>
           </View>
+          {jobLinks.length === 0 && (<View style={styles.card}><Text style={styles.cardTitle}>{'لسه ما صدرش لينك وظيفة'}</Text><Text style={styles.meta}>{'اكتب اسم الوظيفة واختار التخصص واضغط «إصدار لينك الاختبار» — اللينك وعدادات الدخول والإنهاء هتظهر هنا.'}</Text></View>)}
           {jobLinks.slice().reverse().map(link => { const counters = jobLinkCounters(link, expHistory); const url = buildJobLink(link, jobLinkBase(), APP_VERSION.slice(1)); return (
             <View key={link.code} style={[styles.card, link.status !== 'active' && { opacity: 0.65 }]}>
               <Text style={styles.cardTitle}>{link.title}</Text>
               <Text style={styles.meta}>{(EXP_ROLES.find(r => r.key === link.roleKey) || {}).name || 'تخصص من السيرة'} {' • '}{link.status === 'active' ? 'ساري' : 'ملغي'}</Text>
-              <Text selectable style={{ fontSize: 13, color: dark ? '#c4b5fd' : '#4c1d95', borderWidth: 1, borderStyle: 'dashed', borderColor: '#7c3aed', borderRadius: 8, padding: 10, writingDirection: 'ltr', textAlign: 'left' }}>{url}</Text>
+              <Text selectable style={{ fontSize: 13, color: dark ? '#8fd8cc' : '#0d2f3f', borderWidth: 1, borderStyle: 'dashed', borderColor: '#0b7a6e', borderRadius: 12, padding: 10, writingDirection: 'ltr', textAlign: 'left' }}>{url}</Text>
               <FactRows rows={[['دخل اللينك', String(counters.entered)], ['أنهى الاختبار', String(counters.finished)]]} />
               {link.status === 'active' && (<View>
                 <TouchableOpacity style={styles.btnGhost} onPress={() => copyJobLink(url)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'نسخ اللينك'}</Text></TouchableOpacity>
@@ -24338,7 +24526,7 @@ function AppInner() {
               <Text style={styles.cardTitle}>{r.name}</Text>
               <Text style={styles.meta}>{(r.title || 'وظيفة') + ' • ' + String(r.at || '').slice(0, 10) + (r.email ? ' • ' + r.email : '')}</Text>
               <Text style={styles.body}>{r.reason}</Text>
-              <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'الحالة: بانتظار مراجعة — لم يبدأ اختبار ولا توجد نتيجة لهذا التقديم.'}</Text>
+              <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>{'الحالة: بانتظار مراجعة — لم يبدأ اختبار ولا توجد نتيجة لهذا التقديم.'}</Text>
             </View>
           ))}
           <Text style={styles.sectionTitle}>{'الممتحنون من لينك الوظيفة'}</Text>
@@ -24360,11 +24548,11 @@ function AppInner() {
                     <Text style={styles.meta}>{(h.profile.jobLink.title || h.roleName || '') + ' • ' + ((h.profile.cvExtracted && h.profile.cvExtracted.roleLabel) || h.roleName || 'غير مذكورة') + ' • ' + ((h.profile.cvExtracted && h.profile.cvExtracted.yearsLabel) || h.profile.years || 'غير مذكورة') + ' • ' + ((h.profile.cvExtracted && h.profile.cvExtracted.systemsLabel) || 'غير مذكورة')}</Text>
                     {!!(h.profile.candidateEmail || h.profile.jobLink.email) && <Text style={styles.meta}>{'بريد المرشح (داخلي وهمي): ' + (h.profile.candidateEmail || h.profile.jobLink.email)}</Text>}
                   </View>
-                  <Text style={{ fontSize: 22, fontWeight: '900', color: '#4c1d95', fontVariant: ['tabular-nums'] }}>{typeof h.overall === 'number' ? h.overall + '%' : 'غير مقاس'}</Text>
+                  <Text style={{ fontSize: 22, fontWeight: '900', color: '#0d2f3f', fontVariant: ['tabular-nums'] }}>{typeof h.overall === 'number' ? h.overall + '%' : 'غير مقاس'}</Text>
                 </View>
                 <Text style={styles.body}>{practical[1] || practical[0] || 'قرار عملي غير متاح من هذا القياس وحده.'}</Text>
-                {!!h.simpleDecision && wl.state !== 'expired' && <Text style={[styles.body, { fontWeight: '900', color: '#0f766e' }]}>{'الحالة: ' + h.simpleDecision + (h.simpleDecisionReason ? ' — ' + h.simpleDecisionReason : '')}</Text>}
-                {wl.state === 'active' && <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'تنتهي قائمة الانتظار في ' + String(wl.expiresAt).slice(0, 10)}</Text>}
+                {!!h.simpleDecision && wl.state !== 'expired' && <Text style={[styles.body, { fontWeight: '900', color: '#0b7a6e' }]}>{'الحالة: ' + h.simpleDecision + (h.simpleDecisionReason ? ' — ' + h.simpleDecisionReason : '')}</Text>}
+                {wl.state === 'active' && <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>{'تنتهي قائمة الانتظار في ' + String(wl.expiresAt).slice(0, 10)}</Text>}
                 {wl.state === 'expired' && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{'انتهت قائمة الانتظار في ' + String(wl.expiresAt).slice(0, 10) + ' — محتاج قراراً جديداً بسبب مكتوب.'}</Text>}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   {JOB_SIMPLE_DECISIONS.map(d => (
@@ -24373,15 +24561,15 @@ function AppInner() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <TextInput style={[styles.input, { minHeight: 56, textAlignVertical: 'top' }]} placeholder={'سبب القرار (وصف قصير)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.reason} onChangeText={(t) => setDraft({ reason: t })} multiline accessibilityLabel='سبب القرار' />
-                <TouchableOpacity onPress={() => toggleDetails('job-guarantees-' + id)} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-                  <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['job-guarantees-' + id] ? 'إخفاء ضمانات القرار ▲' : 'ضمانات القرار ‹'}</Text>
+                <TextInput style={[styles.input, { minHeight: 56, textAlignVertical: 'top' }]} placeholder={'سبب القرار (وصف قصير)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.reason} onChangeText={(t) => setDraft({ reason: t })} multiline accessibilityLabel='سبب القرار' />
+                <TouchableOpacity onPress={() => toggleDetails('job-guarantees-' + id)} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+                  <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['job-guarantees-' + id] ? 'إخفاء ضمانات القرار ▲' : 'ضمانات القرار ‹'}</Text>
                 </TouchableOpacity>
                 {!!detailsOpen['job-guarantees-' + id] && (<View>
                   <Text style={styles.meta}>{'تصنيف داخلي تشخيصي قبل المعايرة — لا قرار مصيري من درجة واحدة. تجاوز حساس لاتجاه الدرجة يحتاج موافقاً ثانياً، وقائمة الانتظار تنتهي بعد 30 يوماً، وكل حفظ يدخل سجل تدقيق داخلي.'}</Text>
-                  <TextInput style={styles.input} placeholder={'الموافق الثاني (الاسم كاملاً — عند التجاوز الحساس فقط)'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={draft.secondApprover} onChangeText={(t) => setDraft({ secondApprover: t })} accessibilityLabel='الموافق الثاني' />
-                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: 44 }} onPress={() => setDraft({ conflict: !draft.conflict })} accessibilityRole='checkbox' accessibilityLabel='أؤكد عدم وجود تعارض مصالح مع هذا المرشح' accessibilityState={{ checked: !!draft.conflict }}>
-                    <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: draft.conflict ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: '#fff', fontWeight: '900' }}>{draft.conflict ? '✓' : ''}</Text></View>
+                  <TextInput style={styles.input} placeholder={'الموافق الثاني (الاسم كاملاً — عند التجاوز الحساس فقط)'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={draft.secondApprover} onChangeText={(t) => setDraft({ secondApprover: t })} accessibilityLabel='الموافق الثاني' />
+                  <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: 48 }} onPress={() => setDraft({ conflict: !draft.conflict })} accessibilityRole='checkbox' accessibilityLabel='أؤكد عدم وجود تعارض مصالح مع هذا المرشح' accessibilityState={{ checked: !!draft.conflict }}>
+                    <View style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#075e54', backgroundColor: draft.conflict ? '#075e54' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: '#fff', fontWeight: '900' }}>{draft.conflict ? '✓' : ''}</Text></View>
                     <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{'أؤكد عدم وجود تعارض مصالح مع هذا المرشح.'}</Text>
                   </TouchableOpacity>
                   {!!(h.simpleDecisionAudit && h.simpleDecisionAudit.length) && <Text style={styles.meta}>{'سجل التدقيق: ' + h.simpleDecisionAudit.map(a => a.decision + ' (' + String(a.at || '').slice(0, 10) + ')').join(' • ')}</Text>}
@@ -24399,7 +24587,7 @@ function AppInner() {
         <FadeIn><View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{jobEntrant.title || 'تقديم للوظيفة'}</Text>
           <Text style={styles.meta}>{'تقديم للوظيفة — خطوات قصيرة: تحقق، سيرة، تأكيد بيانات، اختبار.'}</Text>
-          {!!jobEntrant.unverified && jobStage !== 'exited' && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900' }]}>{'عنوان الوظيفة من اللينك غير موثق على هذا الجهاز — التحقق الرسمي من اللينك وإلغائه عبر الأجهزة يحتاج خادم P0.'}</Text>}
+          {!!jobEntrant.unverified && jobStage !== 'exited' && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900' }]}>{'عنوان الوظيفة من اللينك غير موثق على هذا الجهاز — التحقق الرسمي من اللينك وإلغائه عبر الأجهزة يحتاج خادم P0.'}</Text>}
           {jobStage === 'exited' && (<View style={styles.card}>
             <Text style={styles.cardTitle}>{'خرجت من خطوات التقديم'}</Text>
             <Text style={styles.body}>{'التقديم متوقف هنا. تقدر ترجع لخطوات التقديم وقت ما تكون جاهز، أو تقفل الصفحة.'}</Text>
@@ -24414,11 +24602,11 @@ function AppInner() {
           {jobStage === 'otp' && (<View style={styles.card}>
             <Text style={styles.cardTitle}>{'الخطوة 1 — كود تجريبي داخلي'}</Text>
             <Text style={styles.body}>{'محاكاة داخلية للتجربة: اكتب بريدك وهنعرض كوداً تجريبياً هنا — مش هيتبعت بريد حقيقي.'}</Text>
-            <TextInput style={styles.input} placeholder={'بريدك الإلكتروني'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobEmail} onChangeText={(t) => { if (t !== jobEmail) setJobConsent(false); setJobEmail(t); setJobOtpMsg(''); }} keyboardType='email-address' autoCapitalize='none' returnKeyType='next' onSubmitEditing={sendJobOtp} accessibilityLabel='البريد الإلكتروني' />
+            <TextInput style={styles.input} placeholder={'بريدك الإلكتروني'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={jobEmail} onChangeText={(t) => { if (t !== jobEmail) setJobConsent(false); setJobEmail(t); setJobOtpMsg(''); }} keyboardType='email-address' autoCapitalize='none' returnKeyType='next' onSubmitEditing={sendJobOtp} accessibilityLabel='البريد الإلكتروني' />
             <TouchableOpacity style={styles.btn} onPress={sendJobOtp} accessibilityRole='button'><Text style={styles.btnTxt}>{jobOtp ? 'اعرض كوداً تجريبياً جديداً' : 'اعرض الكود التجريبي الداخلي'}</Text></TouchableOpacity>
             {!!jobOtp && (<View>
-              <Text style={[styles.body, { fontWeight: '900', color: '#b45309' }]}>{'محاكاة داخلية للتجربة — لم يُرسل بريد حقيقي. الكود التجريبي: ' + jobOtp.code}</Text>
-              <TextInput style={[styles.input, { textAlign: 'center', fontSize: 22, fontVariant: ['tabular-nums'] }]} placeholder={'كود من 6 أرقام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobOtpInput} onChangeText={(t) => { const clean = String(t || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').slice(0, 6); setJobOtpInput(clean); setJobOtpMsg(''); if (clean.length === 6) verifyJobOtp(clean); }} keyboardType='number-pad' maxLength={6} returnKeyType='done' onSubmitEditing={() => verifyJobOtp()} accessibilityLabel='كود التحقق' />
+              <Text style={[styles.body, { fontWeight: '900', color: '#9a6206' }]}>{'محاكاة داخلية للتجربة — لم يُرسل بريد حقيقي. الكود التجريبي: ' + jobOtp.code}</Text>
+              <TextInput style={[styles.input, { textAlign: 'center', fontSize: 22, fontVariant: ['tabular-nums'] }]} placeholder={'كود من 6 أرقام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={jobOtpInput} onChangeText={(t) => { const clean = String(t || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').slice(0, 6); setJobOtpInput(clean); setJobOtpMsg(''); if (clean.length === 6) verifyJobOtp(clean); }} keyboardType='number-pad' maxLength={6} returnKeyType='done' onSubmitEditing={() => verifyJobOtp()} accessibilityLabel='كود التحقق' />
               <TouchableOpacity style={styles.btn} onPress={() => verifyJobOtp()} accessibilityRole='button'><Text style={styles.btnTxt}>{'تأكيد الكود والمتابعة'}</Text></TouchableOpacity>
             </View>)}
             {!!jobOtpMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobOtpMsg}</Text>}
@@ -24433,14 +24621,14 @@ function AppInner() {
               <TouchableOpacity style={[styles.btn, { opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile} accessibilityRole='button'><Text style={styles.btnTxt}>{aiFileBusy ? 'بنقرأ الملف…' : 'رفع ملف السيرة PDF'}</Text></TouchableOpacity>
               {!!aiFileMsg && <Text style={styles.body}>{aiFileMsg}</Text>}
               <Text style={[styles.meta, { marginTop: 12 }]}>{'أو الصق نص السيرة كاملاً:'}</Text>
-              <TextInput style={[styles.input, { minHeight: 150, textAlignVertical: 'top' }]} placeholder={'الصق نص سيرتك الذاتية كاملاً هنا'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={aiCv} maxLength={60000} onChangeText={(t) => { const nt = String(t || '').slice(0, 60000); if (nt !== aiCv) { clearCandidateCharterAck(); setJobConsent(false); } setAiCv(nt); setJobCvMsg(''); }} multiline accessibilityLabel='نص السيرة الذاتية' />
+              <TextInput style={[styles.input, { minHeight: 150, textAlignVertical: 'top' }]} placeholder={'الصق نص سيرتك الذاتية كاملاً هنا'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={aiCv} maxLength={60000} onChangeText={(t) => { const nt = String(t || '').slice(0, 60000); if (nt !== aiCv) { clearCandidateCharterAck(); setJobConsent(false); } setAiCv(nt); setJobCvMsg(''); }} multiline accessibilityLabel='نص السيرة الذاتية' />
               <FactRows rows={[['الخطوة 1', 'رفع السيرة'], ['الخطوة 2', 'تأكيد بياناتك'], ['الخطوة 3', 'الاختبار']]} />
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 }}>
-                <TouchableOpacity onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked: !!jobConsent }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 2, borderColor: '#7c3aed', backgroundColor: jobConsent ? '#7c3aed' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 48 }}>
+                <TouchableOpacity onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityLabel='أوافق على شروط الاستخدام وسياسة الخصوصية' accessibilityState={{ checked: !!jobConsent }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 2, borderColor: '#0b7a6e', backgroundColor: jobConsent ? '#0b7a6e' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: '#fff', fontWeight: '900', fontSize: 20 }}>{jobConsent ? '✓' : ''}</Text>
                 </TouchableOpacity>
-                <Text onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityState={{ checked: !!jobConsent }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 44, color: dark ? '#e5e7eb' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
-                  {'أوافق على '}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('terms', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text>{' و'}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('privacy', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '900', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text>
+                <Text onPress={() => setJobConsent(!jobConsent)} accessibilityRole='checkbox' accessibilityState={{ checked: !!jobConsent }} style={{ flex: 1, fontSize: 15, lineHeight: 24, minHeight: 48, color: dark ? '#dbe4e1' : '#1f2937', textAlign: 'right', writingDirection: 'rtl' }}>
+                  {'أوافق على '}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('terms', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '900', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text>{' و'}<Text onPress={(e) => { if (e && e.stopPropagation) e.stopPropagation(); openLegal('privacy', 'jobApply'); }} accessibilityRole='link' style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '900', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text>
                 </Text>
               </View>
               {!!jobCvMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobCvMsg}</Text>}
@@ -24458,7 +24646,7 @@ function AppInner() {
             <Text style={styles.cardTitle}>{'الخطوة 3 — أكّد بياناتك قبل الاختبار'}</Text>
             <Text style={styles.meta}>{'دي البيانات المستخرجة من سيرتك. الناقص مكتوب «غير مذكورة» — صحّحه بنفسك لو غلط، ومش هنخترع حاجة عنك.'}</Text>
             <Text style={[styles.meta, { marginTop: 10 }]}>{'الاسم'}</Text>
-            <TextInput style={styles.input} placeholder={'اسمك كما في السيرة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobConfirm.name} onChangeText={(t) => { if (t !== jobConfirm.name) { clearCandidateCharterAck(); setJobConsent(false); } setJobConfirm({ ...jobConfirm, name: t }); }} returnKeyType='next' accessibilityLabel='الاسم' />
+            <TextInput style={styles.input} placeholder={'اسمك كما في السيرة'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={jobConfirm.name} onChangeText={(t) => { if (t !== jobConfirm.name) { clearCandidateCharterAck(); setJobConsent(false); } setJobConfirm({ ...jobConfirm, name: t }); }} returnKeyType='next' accessibilityLabel='الاسم' />
             <FactRows rows={[['التخصص المستخرج', jobExtracted.roleLabel], ['سنوات الخبرة', jobExtracted.yearsLabel], ['بلد الخبرة', jobExtracted.country], ['الأنظمة', jobExtracted.systemsLabel]]} />
             <Text style={[styles.meta, { marginTop: 10 }]}>{'الأنظمة (صحّح الأنظمة أو احذفها — دوس على النظام لإضافته أو حذفه)'}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -24477,7 +24665,7 @@ function AppInner() {
               ))}
             </View>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'بلد الخبرة (أكّده أو صحّحه — ابحث في كل الدول)'}</Text>
-            <TextInput style={styles.input} placeholder={'ابحث عن بلد الخبرة'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={jobCountrySearch} onChangeText={setJobCountrySearch} returnKeyType='done' accessibilityLabel='بحث بلد الخبرة' />
+            <TextInput style={styles.input} placeholder={'ابحث عن بلد الخبرة'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={jobCountrySearch} onChangeText={setJobCountrySearch} returnKeyType='done' accessibilityLabel='بحث بلد الخبرة' />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {(jobCountrySearch.trim() ? EXP_COUNTRIES.filter(c => c.includes(jobCountrySearch.trim())).slice(0, 12) : ['السعودية', 'مصر'].concat(EXP_COUNTRIES.filter(c => c !== 'السعودية' && c !== 'مصر').slice(0, 10))).map(c => (
                 <TouchableOpacity key={c} style={[styles.chip, jobConfirm.country === c && styles.chipActive]} onPress={() => setJobConfirm({ ...jobConfirm, country: c })} accessibilityRole='button' accessibilityState={{ selected: jobConfirm.country === c }}>
@@ -24497,7 +24685,7 @@ function AppInner() {
             <Text style={styles.body}>{'الاختبار مقفل حتى الانتهاء، والخروج منه ينهي المحاولة. ابدأ لما تكون جاهزاً في مكان هادئ.'}</Text>
             <Text style={[styles.body, { fontWeight: '900' }]}>{'الاسم المؤكد للاختبار: ' + (candidateName || aiName || '')}</Text>
             <HumanCharterCard who='candidate' personName={(candidateName || aiName || '').trim()} />
-            {(() => { const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); return !gate.ok ? <Text style={[styles.meta, { color: '#b45309', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text> : null; })()}
+            {(() => { const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); return !gate.ok ? <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text> : null; })()}
             {!!jobCvMsg && <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{jobCvMsg}</Text>}
             <TouchableOpacity style={styles.btn} onPress={startJobExam} accessibilityRole='button'><Text style={styles.btnTxt}>{'ابدأ الاختبار'}</Text></TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={() => setJobStage('confirm')} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'رجوع لتأكيد البيانات'}</Text></TouchableOpacity>
@@ -24523,7 +24711,7 @@ function AppInner() {
           </View>); })()}
           <View style={[styles.card, !(isManager && !candidateCvMode) && Array.isArray(aiClaims) && { display: 'none' }]}>
             {(isManager && !candidateCvMode) && aiDetected && (aiDetected.name || aiDetected.roleLabel || aiDetected.yearsNum !== null) && (
-              <View style={{ backgroundColor: dark ? '#241b52' : '#ede9fe', borderRadius: 8, padding: 12, marginTop: 10 }}>
+              <View style={{ backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 12, padding: 12, marginTop: 10 }}>
                 <Text style={[styles.body, { fontWeight: '800' }]}>{'المستخرج من السيرة تلقائياً'}</Text>
                 {!!aiDetected.name && <Text style={styles.body}>{'الاسم: ' + aiDetected.name}</Text>}
                 {!!aiDetected.roleLabel && <Text style={styles.body}>{'الدور: ' + aiDetected.roleLabel}</Text>}
@@ -24532,7 +24720,7 @@ function AppInner() {
               </View>
             )}
             {aiDetected && aiDetected.domainGate && aiDetected.domainGate.status !== 'accounting' && (
-              <View style={{ backgroundColor: dark ? '#450a0a' : '#fef2f2', borderWidth: 1, borderColor: '#dc2626', borderRadius: 8, padding: 12, marginTop: 10 }}>
+              <View style={{ backgroundColor: dark ? '#450a0a' : '#f7f9f8', borderWidth: 1, borderColor: '#dc2626', borderRadius: 12, padding: 12, marginTop: 10 }}>
                 <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{(isManager && !candidateCvMode) ? (aiDetected.domainGate.status === 'non_accounting' ? 'السيرة ليست محاسبية — توقفنا' : aiDetected.domainGate.status === 'unreadable' ? 'السيرة غير مقروءة — توقفنا' : 'السيرة تحتاج مراجعة مدير — توقفنا') : 'تم الاستلام'}</Text>
                 <Text style={styles.body}>{(isManager && !candidateCvMode) ? aiDetected.domainGate.message : 'السيرة لم تُعتمد محاسبية بعد، فلم يبدأ التقييم. راجع نص السيرة أو ارفع نسخة أوضح تظهر خبرتك المحاسبية ثم قدّمها من جديد. ده مش قرار توظيف.'}</Text>
                 {(isManager && !candidateCvMode) && <Text style={styles.meta}>{'أدلة مكتوبة: محاسبة [' + (aiDetected.domainGate.facts.accountingEvidence.join('، ') || 'لا دليل كافٍ') + '] • مجال آخر [' + (aiDetected.domainGate.facts.otherEvidence.join('، ') || 'لا دليل') + '] • الاستنتاج منفصل: ' + aiDetected.domainGate.inference.reason}</Text>}
@@ -24547,7 +24735,7 @@ function AppInner() {
             <Text style={[styles.meta, { marginTop: 12 }]}>{'سيرتك الحقيقية تُحلَّل على هذا الجهاز ولا تُرسل خارجياً.'}</Text>
             <Text style={[styles.meta, { marginTop: 12 }]}>{'ملف السيرة'}</Text>
             {Platform.OS === 'web' && React.createElement('input', { ref: aiCvFileRef, type: 'file', accept: '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain', style: { display: 'none' }, onChange: (e) => handleAiCvFile(e.target.files, e.target) })}
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#12275a', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0d2f3f', opacity: aiFileBusy ? 0.55 : 1 }]} disabled={aiFileBusy} onPress={pickAiCvFile}>
               <Text style={styles.btnTxt}>{aiFileBusy ? ' بنقرأ الملف…' : ' اختر ملف السيرة (PDF / DOCX / TXT)'}</Text>
             </TouchableOpacity>
             {!!aiFileMsg && <Text style={[styles.body, { marginTop: 8 }]}>{aiFileMsg}</Text>}
@@ -24557,8 +24745,8 @@ function AppInner() {
               <TouchableOpacity style={[styles.chip, aiFocus === '' && styles.chipActive]} onPress={() => setAiFocus('')}><Text style={[styles.chipTxt, aiFocus === '' && styles.chipTxtActive]}>{'بدون تركيز'}</Text></TouchableOpacity>
               {AI_FOCUS_OPTIONS.map(o => (<TouchableOpacity key={o.key} style={[styles.chip, aiFocus === o.key && styles.chipActive]} onPress={() => setAiFocus(o.key)}><Text style={[styles.chipTxt, aiFocus === o.key && styles.chipTxtActive]}>{o.label}</Text></TouchableOpacity>))}
             </View></View>)}
-            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, minHeight: 44 }} onPress={() => setAiConsent(!aiConsent)} accessibilityRole='checkbox' accessibilityLabel='موافقة تحليل السيرة' accessibilityState={{ checked: !!aiConsent }}>
-              <View style={{ width: 44, height: 44, borderRadius: 8, borderWidth: 1, borderColor: '#6d28d9', backgroundColor: aiConsent ? '#6d28d9' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: aiConsent ? '#fff' : (dark ? '#c4b5fd' : '#6d28d9'), fontWeight: '900' }}>{aiConsent ? '✓' : ''}</Text></View>
+            <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, minHeight: 48 }} onPress={() => setAiConsent(!aiConsent)} accessibilityRole='checkbox' accessibilityLabel='موافقة تحليل السيرة' accessibilityState={{ checked: !!aiConsent }}>
+              <View style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: '#075e54', backgroundColor: aiConsent ? '#075e54' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: aiConsent ? '#fff' : (dark ? '#8fd8cc' : '#075e54'), fontWeight: '900' }}>{aiConsent ? '✓' : ''}</Text></View>
               <Text style={[styles.body, { flex: 1, marginTop: 0 }]}>{(isManager && !candidateCvMode) ? 'موافق إن السيرة تتحلل بالذكاء الاصطناعي عبر وسيط آمن عشان نجهز التقييم.' : 'موافق إن سيرتي تتحلل عشان يتجهز تقييمي.'}</Text>
             </TouchableOpacity>
             <TouchableOpacity disabled={aiBusy} style={[styles.btn, { opacity: aiCv.trim().length >= 80 && aiConsent && !aiBusy ? 1 : 0.45 }]} onPress={async () => {
@@ -24622,7 +24810,7 @@ function AppInner() {
             </TouchableOpacity>
           </View>
           {(isManager && !candidateCvMode) && Array.isArray(aiClaims) && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#16a34a' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#15803d' }]}>
               <Text style={styles.cardTitle}>{'✓ نقاط التحقق المستخرجة من السيرة — الاختبار جاهز (للمدير/المراجع فقط)'}</Text>
               <Text style={styles.meta}>{aiSource === 'gemini' ? 'المصدر: Gemini عبر وسيط Supabase الآمن. راجع واحذف أي نقطة مش مظبوطة قبل البدء.' : aiSource === 'local-only-real-cv' ? 'المصدر: تحليل محلي على الجهاز فقط — السيرة الحقيقية لا تُرسل إلى Gemini في المرحلة المجانية. الاختبار الجاهز شغال عادي.' : 'المصدر: تحليل محلي احتياطي — تعذر الوصول لوسيط Gemini. الاختبار الجاهز شغال عادي.'}</Text>
               {aiClaims.map((c, i) => (
@@ -24642,15 +24830,15 @@ function AppInner() {
                 ))}
               </View>
               <Text style={styles.meta}>{'مهمة تسوية بنكية عملية بعد الأسئلة بدرجة تشخيصية منفصلة للمدير — النسخة حسب دولة خبرة المرشح (السعودية 15% ZATCA / مصر 14% ETA).'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#15803d' }]} onPress={() => requireCompany('expVerify')}><Text style={styles.btnTxt}>{'ابدأ تقييم المرشح ‹'}</Text></TouchableOpacity>
             </View>
           )}
           {!(isManager && !candidateCvMode) && Array.isArray(aiClaims) && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#16a34a', alignItems: 'center' }]}>
-              <Text style={{ fontSize: 44, fontWeight: '900', color: '#16a34a' }}>{'✓'}</Text>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#15803d', alignItems: 'center' }]}>
+              <Text style={{ fontSize: 44, fontWeight: '900', color: '#15803d' }}>{'✓'}</Text>
               <Text style={[styles.cardTitle, { textAlign: 'center' }]}>{'تم استلام سيرتك بنجاح'}</Text>
               <Text style={[styles.body, { textAlign: 'center' }]}>{'الخطوة الجاية: اختبار بوقت — نواة وتخصص منفصلان، وزائد ادعاءات سيرتك ومهمة مستندات منفصلة إن وُجدت، بلا تصحيح أثناءه. نتيجتك هتوصل لمسؤول التوظيف.'}</Text>
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a', alignSelf: 'stretch' }]} onPress={() => { setCandidateCvMode(true); if (requireCompany('expVerify')) startExp(true); }}><Text style={styles.btnTxt}>{'ابدأ الاختبار ‹'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#15803d', alignSelf: 'stretch' }]} onPress={() => { setCandidateCvMode(true); if (requireCompany('expVerify')) startExp(true); }}><Text style={styles.btnTxt}>{'ابدأ الاختبار ‹'}</Text></TouchableOpacity>
             </View>
           )}
         </View></FadeIn>
@@ -24665,7 +24853,7 @@ function AppInner() {
           <FactRows rows={[['الإشعار بعد الإتمام', 'إشعار خاص لاحق'], ['مراجعة الإجراء', 'اختيارية بعد الإشعار'], ['المحاور', englishRequiredEffective(companyProfile) ? '6 محاور' : '5 محاور محاسبية']]} />
           </View>)}
           {!!pendingInvite && !readyTest && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e', backgroundColor: dark ? '#042f2e' : '#f0fdfa' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e', backgroundColor: dark ? '#042f2e' : '#f0fdfa' }]}>
               <Text style={styles.cardTitle}>{'دعوة قياس باسمك: ' + pendingInvite.name}</Text>
               <Text style={styles.body}>{[pendingInvite.role, pendingInvite.branch, pendingInvite.code ? 'كود: ' + pendingInvite.code : '', 'دعوة قياس واحدة سارية'].filter(Boolean).join(' • ')}</Text>
               <Text style={styles.body}>{'الدورة الأولى للتطوير فقط. هتشوف نتيجتك وخطتك إنت بس، ومفيش ترتيب علني بين الزملاء. القياس في المكتب فقط وبحضور المشرف.'}</Text>
@@ -24674,8 +24862,8 @@ function AppInner() {
           )}
           {!readyTest && (
             <View>
-              <TouchableOpacity onPress={() => toggleDetails('ready-how')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['ready-how'] ? 'إخفاء إزاي بيشتغل ▲' : 'إزاي بيشتغل؟ ‹'}</Text>
+              <TouchableOpacity onPress={() => toggleDetails('ready-how')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+                <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['ready-how'] ? 'إخفاء إزاي بيشتغل ▲' : 'إزاي بيشتغل؟ ‹'}</Text>
               </TouchableOpacity>
               {!!detailsOpen['ready-how'] && (
               <View style={styles.card}>
@@ -24689,26 +24877,26 @@ function AppInner() {
                   <Text style={styles.cardTitle}>{'خط الأساس ← قياس المتابعة'}</Text>
                   {readyHistory.slice(-4).map((h, i) => <Text key={i} style={[styles.body, h.exited && { color: '#dc2626', fontWeight: '900' }]}>{(h.employeeName || 'موظف بدون اسم') + ' — ' + employeeDecisionLabel(h) + ' • ' + h.date + (h.exited ? ' — محاولة منتهية بالخروج قبل الإكمال' + (h.retestAllowed ? ' • مسؤول التوظيف اعتمد الإعادة' : ' • بانتظار اعتماد إعادة التقييم') : ' • الجاهزية (بعد القرار): ' + pctText(h.overall) + '')}</Text>)}
                   {readyHistory.map((h, hi) => h.exited && !h.retestAllowed ? (
-                    <TouchableOpacity key={'retest-' + hi} style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((x, i) => i === hi ? { ...x, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : x); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة قياس ' + (h.employeeName || 'الموظف') + '. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة قياس ' + (h.employeeName || 'الموظف')}</Text></TouchableOpacity>
+                    <TouchableOpacity key={'retest-' + hi} style={[styles.btn, { backgroundColor: '#b7791f' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map((x, i) => i === hi ? { ...x, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : x); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة قياس ' + (h.employeeName || 'الموظف') + '. محاولة الخروج فضلت مسجلة.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة قياس ' + (h.employeeName || 'الموظف')}</Text></TouchableOpacity>
                   ) : null)}
-                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = latestByDate(done, h => teamResultOwnerIndex(h, teamRoster) >= 0); const prevSame = last ? pickLatestByDate(done, h => h !== last && sameEmployeeResults(h, last, teamRoster), { time: teamResultTime(last), index: done.indexOf(last) }) : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#16a34a' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
+                   {(() => { const done = readyDone.filter(h => (h.scoreVersion || 1) === READY_SCORE_VERSION); const last = latestByDate(done, h => teamResultOwnerIndex(h, teamRoster) >= 0); const prevSame = last ? pickLatestByDate(done, h => h !== last && sameEmployeeResults(h, last, teamRoster), { time: teamResultTime(last), index: done.indexOf(last) }) : null; return prevSame ? <Text style={[styles.body, { fontWeight: '800', color: last.overall >= prevSame.overall ? '#15803d' : '#dc2626' }]}>{'آخر تغيير لنفس الموظف (' + (last.employeeName || '') + '): ' + (last.overall - prevSame.overall >= 0 ? '+' : '') + (last.overall - prevSame.overall) + ' نقطة'}</Text> : null; })()}
                   {canPrintManagerReport && <TouchableOpacity style={styles.btn} onPress={() => readyReport(readyHistory[readyHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير كفاءة الموظف — قرار أولاً وخطة 30/60/90'}</Text></TouchableOpacity>}
                 </View>
               )}
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'اسم الموظف اللي هيتقاس'}</Text>
-                <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} editable={!pendingInvite} returnKeyType='done' />
+                <TextInput style={[styles.input, { backgroundColor: dark ? '#17242b' : '#ffffff', borderStyle: 'dashed' }]} placeholder={'اكتب اسم الموظف هنا — مطلوب قبل البدء'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={readyEmployeeName} onChangeText={setReadyEmployeeName} editable={!pendingInvite} returnKeyType='done' />
                 <Text style={styles.meta}>{pendingInvite ? 'الاسم من رابط دعوتك ومقفول. لو مش إنت، ألغِ الدعوة من فوق.' : 'كل موظف يقاس لوحده باسمه.'}</Text>
               </View>
               <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{'الاختبار مقفل حتى الانتهاء — أغلق الإشعارات والمكالمات.'}</Text>
-              <TouchableOpacity onPress={() => toggleDetails('ready-lock')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['ready-lock'] ? 'إخفاء تنبيه القفل ▲' : 'تنبيه قفل الاختبار كاملاً ‹'}</Text>
+              <TouchableOpacity onPress={() => toggleDetails('ready-lock')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+                <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['ready-lock'] ? 'إخفاء تنبيه القفل ▲' : 'تنبيه قفل الاختبار كاملاً ‹'}</Text>
               </TouchableOpacity>
               {!!detailsOpen['ready-lock'] && <View style={[styles.card, { borderWidth: 1, borderColor: '#dc2626' }]}><Text style={[styles.body, { marginTop: 0, fontWeight: '900', color: '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
               <HumanCharterCard who='employee' personName={readyEmployeeName.trim()} />
               {(() => { const gate = consentStartGate(hgCharterAck.employee, readyEmployeeName.trim()); const ackOk = gate.ok; return (<View>
               <TouchableOpacity accessibilityState={{ disabled: !ackOk }} style={[styles.btn, { opacity: ackOk ? 1 : 0.45 }]} onPress={startReady}><Text style={styles.btnTxt}>{readyHistory.length ? 'أعد القياس الآن' : 'ابدأ القياس'}</Text></TouchableOpacity>
-              {!ackOk && <Text style={[styles.meta, { color: '#b45309', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text>}
+              {!ackOk && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '900', textAlign: 'center' }]}>{gate.message}</Text>}
               </View> ); })()}
             </View>
           )}
@@ -24716,16 +24904,16 @@ function AppInner() {
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (readyTest.idx + 1) + ' — ' + examCompositionLabel(readyTest.order)}</Text>
-                <View style={{ backgroundColor: readyTest.timeLeft <= 10 ? '#dc2626' : '#7c3aed', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{readyTest.timeLeft + ' ثانية'}</Text></View>
+                <View style={{ backgroundColor: readyTest.timeLeft <= 10 ? '#dc2626' : '#0b7a6e', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{readyTest.timeLeft + ' ثانية'}</Text></View>
               </View>
-              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(readyTest.order.length ? readyTest.idx / readyTest.order.length * 100 : null) + '%', backgroundColor: '#7c3aed' }} /></View>
+              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(readyTest.order.length ? readyTest.idx / readyTest.order.length * 100 : null) + '%', backgroundColor: '#0b7a6e' }} /></View>
               <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{readyTest.current.q}</Text></View>
               {readyTest.current.options.map((op, i) => (
-                <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: readyTest.picked === i ? '#7c3aed' : (dark ? '#241b52' : '#ede9fe'), marginBottom: 8 }]} onPress={() => { if (readyTest.deadlineAt && Date.now() >= readyTest.deadlineAt) answerReady(true); else setReadyTest({ ...readyTest, picked: i, pickedAt: Date.now() }); }}>
-                  <Text style={[styles.btnTxt, { color: readyTest.picked === i ? '#fff' : (dark ? '#ede9fe' : '#4c1d95') }]}>{op}</Text>
+                <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: readyTest.picked === i ? '#0b7a6e' : (dark ? '#173f4d' : '#e8f5f2'), marginBottom: 8 }]} onPress={() => { if (readyTest.deadlineAt && Date.now() >= readyTest.deadlineAt) answerReady(true); else setReadyTest({ ...readyTest, picked: i, pickedAt: Date.now() }); }}>
+                  <Text style={[styles.btnTxt, { color: readyTest.picked === i ? '#fff' : (dark ? '#e8f5f2' : '#0d2f3f') }]}>{op}</Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerReady(false)}><Text style={styles.btnTxt}>{readyTest.idx === readyTest.order.length - 1 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: readyTest.picked === null ? '#52666e' : '#15803d' }]} onPress={() => answerReady(false)}><Text style={styles.btnTxt}>{readyTest.idx === readyTest.order.length - 1 ? '✓ شوف النتيجة' : 'اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد لاحق فقط.')) failReadyExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد لاحق فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failReadyExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
               <IncidentReportBox recordKey='ready-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ employeeName: readyTest.employeeName, incidentReports: readyTest.incidentReports || [] }, d, { personName: readyTest.employeeName }); if (v.ok) { setReadyTest({ ...readyTest, incidentReports: v.incidentReports }); persistActiveTestPatch({ incidentReports: v.incidentReports, humanCharterAck: readyTest.humanCharterAck || null }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
@@ -24742,13 +24930,13 @@ function AppInner() {
               <Text style={[styles.cardTitle, { fontSize: 22 }]}>{'جاهزية ' + (readyTest.result.employeeName || 'الموظف')}</Text>
               <EmployeeReportView result={readyTest.result} />
               {readyTest.result.exited && !readyTest.result.retestAllowed && (
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#b7791f' }]} onPress={() => requireManagerPin(() => { const hist = readyHistory.map(h => h === readyHistory[readyHistory.length - 1] || (h.exited && h.exitInfo && readyTest.result.exitInfo && h.exitInfo.at === readyTest.result.exitInfo.at) ? { ...h, retestAllowed: true, retestAllowedAt: new Date().toISOString() } : h); setReadyHistory(hist); AsyncStorage.setItem('mohasabaReadiness', JSON.stringify(hist)); setReadyTest({ ...readyTest, result: { ...readyTest.result, retestAllowed: true } }); Alert.alert('اتأذن بالإعادة', 'المدير أذن بإعادة القياس.'); })}><Text style={styles.btnTxt}>{'أنا المدير — أذن بإعادة القياس'}</Text></TouchableOpacity>
               )}
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'أبرز فجوات الكفاءة (ابدأ من هنا)'}</Text>
                 {readyTest.result.weak.length ? readyTest.result.weak.map((w, i) => (
                   <TouchableOpacity key={i} onPress={() => { const les = L.find(x => x.id === w.lesson); if (les) { setOpenLesson(les); setTab('lesson'); } }}>
-                    <Text style={[styles.body, { color: '#7c3aed', fontWeight: '700' }]}>{'• ' + w.skill + (w.explain ? ' — ' + w.explain : '') + ' ← افتح الدرس المرتبط'}</Text>
+                    <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '700' }]}>{'• ' + w.skill + (w.explain ? ' — ' + w.explain : '') + ' ← افتح الدرس المرتبط'}</Text>
                   </TouchableOpacity>
                 )) : <Text style={styles.body}>{isFinitePct(readyTest.result.overall) ? 'لا فجوات كفاءة ظاهرة، حافظ على المستوى وأعد القياس بعد شهر.' : 'غير مقاس — أدلة غير كافية، فلا فجوات ولا حكم من هذه الجلسة.'}</Text>}
               </View>
@@ -24781,32 +24969,32 @@ function AppInner() {
                   <TouchableOpacity style={styles.btn} onPress={() => intReport(intHistory[intHistory.length - 1])}><Text style={styles.btnTxt}>{'تقرير جاهزية المقابلة'}</Text></TouchableOpacity>
                 </View>
               )}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#db2777' }]} onPress={startInt}><Text style={styles.btnTxt}>{intHistory.length ? ' أعد المحاكاة' : ' ابدأ محاكاة المقابلة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={startInt}><Text style={styles.btnTxt}>{intHistory.length ? ' أعد المحاكاة' : ' ابدأ محاكاة المقابلة'}</Text></TouchableOpacity>
             </View>
           )}
           {intTest && !intTest.done && (
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (intTest.idx + 1) + ' — ' + examCompositionLabel(intTest.order)}</Text>
-                {!intTest.feedback && <View style={{ backgroundColor: intTest.timeLeft <= 10 ? '#dc2626' : '#db2777', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{intTest.timeLeft + ' ثانية'}</Text></View>}
+                {!intTest.feedback && <View style={{ backgroundColor: intTest.timeLeft <= 10 ? '#dc2626' : '#0b7a6e', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{intTest.timeLeft + ' ثانية'}</Text></View>}
               </View>
-              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(intTest.order.length ? intTest.idx / intTest.order.length * 100 : null) + '%', backgroundColor: '#db2777' }} /></View>
+              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(intTest.order.length ? intTest.idx / intTest.order.length * 100 : null) + '%', backgroundColor: '#0b7a6e' }} /></View>
               <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{intTest.current.q}</Text></View>
               {intTest.current.options.map((op, i) => {
                 const isAnswer = intTest.feedback && i === intTest.current.answer;
                 const isWrongPick = intTest.feedback && intTest.picked === i && i !== intTest.current.answer;
                 return (
-                <TouchableOpacity key={i} disabled={!!intTest.feedback} style={[styles.btn, { backgroundColor: isAnswer ? '#16a34a' : isWrongPick ? '#dc2626' : intTest.picked === i ? '#db2777' : (dark ? '#241b52' : '#fdf2f8'), marginBottom: 8 }]} onPress={() => { if (intTest.deadlineAt && Date.now() >= intTest.deadlineAt) answerInt(true); else setIntTest({ ...intTest, picked: i, pickedAt: Date.now() }); }}>
-                  <Text style={[styles.btnTxt, { color: (intTest.picked === i || isAnswer) ? '#fff' : (dark ? '#fce7f3' : '#831843') }]}>{op}</Text>
+                <TouchableOpacity key={i} disabled={!!intTest.feedback} style={[styles.btn, { backgroundColor: isAnswer ? '#15803d' : isWrongPick ? '#dc2626' : intTest.picked === i ? '#0b7a6e' : (dark ? '#173f4d' : '#ffffff'), marginBottom: 8 }]} onPress={() => { if (intTest.deadlineAt && Date.now() >= intTest.deadlineAt) answerInt(true); else setIntTest({ ...intTest, picked: i, pickedAt: Date.now() }); }}>
+                  <Text style={[styles.btnTxt, { color: (intTest.picked === i || isAnswer) ? '#fff' : (dark ? '#e8f5f2' : '#17242b') }]}>{op}</Text>
                 </TouchableOpacity>);
               })}
               {intTest.feedback && (
-                <View style={[styles.card, { borderWidth: 1, borderColor: intTest.feedback.correct ? '#16a34a' : '#dc2626' }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: intTest.feedback.correct ? '#15803d' : '#dc2626' }]}>
                   <Text style={styles.cardTitle}>{intTest.feedback.timedOut ? 'انتهى الوقت — السؤال غير محسوم ولم يدخل الدرجة. الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer] : intTest.feedback.correct ? '✓ إجابة قوية' : '✕ الإجابة الأقوى: ' + intTest.current.options[intTest.current.answer]}</Text>
                   <Text style={styles.body}>{'إرشاد الإجابة النموذجية: ' + intTest.current.model}</Text>
                 </View>
               )}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: intTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerInt(false)}><Text style={styles.btnTxt}>{intTest.feedback ? (intTest.idx === intTest.order.length - 1 ? '✓ شوف نتيجة الجاهزية' : 'السؤال اللي بعده ←') : 'تأكيد الإجابة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: intTest.picked === null ? '#52666e' : '#15803d' }]} onPress={() => answerInt(false)}><Text style={styles.btnTxt}>{intTest.feedback ? (intTest.idx === intTest.order.length - 1 ? '✓ شوف نتيجة الجاهزية' : 'السؤال اللي بعده ←') : 'تأكيد الإجابة'}</Text></TouchableOpacity>
             </View>
           )}
           {intTest && intTest.done && intTest.result && (
@@ -24822,7 +25010,7 @@ function AppInner() {
               </View>)}
               {!!detailsOpen['int-evidence-' + (intTest.result.id || (intTest.result.date + '-' + intTest.result.totalQuestions))] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: '#db2777' }}>{intTest.result.overall === null || intTest.result.overall === undefined ? 'غير مقاس' : pctText(intTest.result.overall) + ''}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: '#0b7a6e' }}>{intTest.result.overall === null || intTest.result.overall === undefined ? 'غير مقاس' : pctText(intTest.result.overall) + ''}</Text>
                 <Text style={styles.cardTitle}>{'جاهزية المقابلة'}</Text>
                 <Text style={styles.body}>{intTest.result.verdict}</Text><Text style={styles.meta}>{'تشخيص أولي من محاكاة واحدة — الأداء الحقيقي يثبت بالتدريب بصوت عالٍ ومقابلات فعلية.'}</Text>
                 {intHistory.length > 1 && isFinitePct(intHistory[intHistory.length - 2].overall) && isFinitePct(intTest.result.overall) && <Text style={[styles.body, { fontWeight: '800' }]}>{'قبل: ' + pctText(intHistory[intHistory.length - 2].overall) + ' ← بعد: ' + pctText(intTest.result.overall) + ''}</Text>}
@@ -24830,7 +25018,7 @@ function AppInner() {
               {INT_AXES.map(a => (
                 <View key={a.key} style={styles.card}>
                   <Text style={styles.cardTitle}>{a.icon + ' ' + a.name + ' — ' + (intTest.result.axes[a.key].pct === null ? 'غير مقاس' : pctText(intTest.result.axes[a.key].pct) + '')}</Text>
-                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: barWidth(intTest.result.axes[a.key].pct) + '%', backgroundColor: intTest.result.axes[a.key].pct >= 70 ? '#16a34a' : intTest.result.axes[a.key].pct >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: barWidth(intTest.result.axes[a.key].pct) + '%', backgroundColor: intTest.result.axes[a.key].pct >= 70 ? '#15803d' : intTest.result.axes[a.key].pct >= 45 ? '#92400e' : '#dc2626' }} /></View>
                 </View>
               ))}
               <View style={styles.card}>
@@ -24846,11 +25034,11 @@ function AppInner() {
 
 
       {!!preTestExited && !testLocked && ['expVerify','aiCandidate','ready'].includes(tab) && (
-        <FadeIn><View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e', marginTop: 20 }]}>
+        <FadeIn><View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e', marginTop: 20 }]}>
           <Text style={styles.cardTitle}>{'خرجت من شاشة الاختبار'}</Text>
           <Text style={styles.body}>{'لم يبدأ اختبار جديد، ولم يتغير أي اعتماد إعادة تقييم. تقدر ترجع لشاشة الاختبار وقت ما تكون جاهز، أو تقفل الصفحة.'}</Text>
-          <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { setPreTestExited(false); setTimeout(() => { try { if (typeof document !== 'undefined' && document.body && document.body.innerText && document.body.innerText.includes('خرجت من شاشة الاختبار')) reportStuckState('dead_button_no_result', tab); } catch (e) {} }, 1500); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع لشاشة الاختبار'}</Text></TouchableOpacity>
-          {!!(user && user.developer && !jobEntrant && !jobLinkSessionRef.current) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { clearCandidateCharterAck(); setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية واعتماد إعادة التقييم'}</Text></TouchableOpacity>}
+          <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { setPreTestExited(false); setTimeout(() => { try { if (typeof document !== 'undefined' && document.body && document.body.innerText && document.body.innerText.includes('خرجت من شاشة الاختبار')) reportStuckState('dead_button_no_result', tab); } catch (e) {} }, 1500); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع لشاشة الاختبار'}</Text></TouchableOpacity>
+          {!!(user && user.developer && !jobEntrant && !jobLinkSessionRef.current) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0d2f3f' }]} onPress={() => { clearHandover(); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { clearCandidateCharterAck(); setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية واعتماد إعادة التقييم'}</Text></TouchableOpacity>}
           {!!(!(user && user.developer) || jobEntrant) && <TouchableOpacity style={styles.btnGhost} onPress={() => requireManagerPin(() => { clearJobLinkSession(); setJobEntrant(null); setCandidateCvMode(false); setPreTestExited(false); const __rec = expHistory.slice().reverse().find(h => h.exited && !h.retestAllowed); if (__rec) { clearCandidateCharterAck(); setCandidateName(__rec.candidateName || ''); setBlockedRetestCard({ id: candidateIdOf(__rec, expHistory.indexOf(__rec)), name: __rec.candidateName || '' }); setTab('expVerify'); } else setTab('home'); }, { neutral: true })} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'تسليم الجهاز للمشرف'}</Text></TouchableOpacity>}
           <TouchableOpacity style={styles.btnGhost} onPress={jobEntrant || handoverLock ? jobSafeExit : () => Alert.alert('خروج آمن وإغلاق الجلسة؟', 'هيتقفل حسابك على الجهاز ده وهتحتاج تسجل دخولك من جديد.', [{ text: 'إلغاء', style: 'cancel' }, { text: 'خروج آمن', style: 'destructive', onPress: async () => { clearAllCharterAcks(); clearHandover(); setCandidateCvMode(false); setPreTestExited(false); setManagerUnlocked(false); setSearchOpen(false); setUser(null); setTab('welcome'); try { await AsyncStorage.multiRemove(['user', SUPABASE_SESSION_KEY, DEV_ACCESS_KEY, 'mohasabaActiveTest', 'mohasabaHandoverLock']); } catch (e) {} } }])} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'خروج آمن وإغلاق الجلسة'}</Text></TouchableOpacity>
         </View></FadeIn>
@@ -24859,21 +25047,21 @@ function AppInner() {
         <FadeIn><View>
 {!expTest && <PreTestExitButton />}
 {!expTest && blockedRetestCard && isManager && !candidateCvMode && (() => { const recIdx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === blockedRetestCard.id); const rec = recIdx >= 0 ? expHistory[recIdx] : null; return (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#b7791f' }]}>
               <Text style={styles.cardTitle}>{'فيه اختبار باسمك بالفعل — إعادة التقييم محظورة'}</Text>
               <Text style={styles.body}>{'آخر محاولة باسم «' + blockedRetestCard.name + '» انتهت بالخروج قبل الإكمال، فلا تبدأ إعادة تقييم بلا اعتماد. انت داخل كمدير/مطوّر: اعتمد الإعادة من هنا، أو ارجع للرئيسية. محاولة الخروج تفضل مسجلة للمراجعة.'}</Text>
               {rec && rec.retestAllowed ? <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{'اتعتمدت إعادة التقييم خلاص — اضغط «ابدأ الاختبار» تحت لبدء محاولة جديدة كاملة.'}</Text> : (
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => { if (rec) allowCandidateRetest(rec, blockedRetestCard.id); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعتماد إعادة التقييم الآن'}</Text></TouchableOpacity>)}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { setBlockedRetestCard(null); setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b7791f' }]} onPress={() => { if (rec) allowCandidateRetest(rec, blockedRetestCard.id); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'اعتماد إعادة التقييم الآن'}</Text></TouchableOpacity>)}
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { setBlockedRetestCard(null); setTab('home'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'رجوع للرئيسية'}</Text></TouchableOpacity>
               <TouchableOpacity style={styles.btnGhost} onPress={() => setBlockedRetestCard(null)} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إغلاق البطاقة والبقاء هنا'}</Text></TouchableOpacity>
             </View> ); })()}
 {!expTest && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
               <TouchableOpacity onPress={() => { if (detailsOpen['receipt-return']) { setHgReturnId(null); setHgReturnCode(''); setHgReturnMsg(''); } toggleDetails('receipt-return'); }} accessibilityRole='button'><Text style={styles.cardTitle}>{detailsOpen['receipt-return'] ? 'عودة مرشح برقم الإيصال ▲' : 'أنهيت قياساً من قبل؟ عودة برقم الإيصال ‹'}</Text></TouchableOpacity>
               {!!detailsOpen['receipt-return'] && (<View>
               <Text style={styles.meta}>{'اكتب رقم الإيصال كما ظهر عند الإتمام لفتح بطاقة الإيصال المحايدة — بلا درجة وبلا قرار.'}</Text>
-              <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رقم الإيصال كما وصلك عند الإتمام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={hgReturnCode} onChangeText={(t) => { setHgReturnCode(t); setHgReturnMsg(''); }} />
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => { const found = hgFindCandidateByReceiptCode(expHistory, hgReturnCode); if (!found) { setHgReturnId(null); setHgReturnMsg('لم نجد سجلاً بهذا الرقم على هذا الجهاز — العودة حالياً من جهاز الاختبار/المكتب نفسه فقط حتى يتوفر خادم النتائج، فراجع الرقم أو جرّب من جهاز الاختبار.'); return; } const idx = expHistory.indexOf(found); setHgReturnId(candidateIdOf(found, idx)); setHgReturnMsg(''); setHgReturnCode(''); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'فتح بطاقة الإيصال المحايدة'}</Text></TouchableOpacity>
+              <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center' }]} placeholder={'رقم الإيصال كما وصلك عند الإتمام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={hgReturnCode} onChangeText={(t) => { setHgReturnCode(t); setHgReturnMsg(''); }} />
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { const found = hgFindCandidateByReceiptCode(expHistory, hgReturnCode); if (!found) { setHgReturnId(null); setHgReturnMsg('لم نجد سجلاً بهذا الرقم على هذا الجهاز — العودة حالياً من جهاز الاختبار/المكتب نفسه فقط حتى يتوفر خادم النتائج، فراجع الرقم أو جرّب من جهاز الاختبار.'); return; } const idx = expHistory.indexOf(found); setHgReturnId(candidateIdOf(found, idx)); setHgReturnMsg(''); setHgReturnCode(''); }} accessibilityRole='button'><Text style={styles.btnTxt}>{'فتح بطاقة الإيصال المحايدة'}</Text></TouchableOpacity>
               {!!hgReturnMsg && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{hgReturnMsg}</Text>}
               {!!hgReturnId && (() => { const idx = expHistory.findIndex((h, i) => candidateIdOf(h, i) === hgReturnId); const rec = idx >= 0 ? expHistory[idx] : null; if (!rec) return <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{'السجل لم يعد موجوداً على هذا الجهاز.'}</Text>; return (
                 <View>
@@ -24892,8 +25080,8 @@ function AppInner() {
           </View>)}
           {!expTest && (<View>
             <Text style={[styles.body, { fontWeight: '900', color: '#b91c1c' }]}>{'الاختبار مقفل حتى الانتهاء — أغلق الإشعارات والمكالمات.'}</Text>
-            <TouchableOpacity onPress={() => toggleDetails('exp-lock')} accessibilityRole='button' style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['exp-lock'] ? 'إخفاء تنبيه القفل ▲' : 'تنبيه قفل الاختبار كاملاً ‹'}</Text>
+            <TouchableOpacity onPress={() => toggleDetails('exp-lock')} accessibilityRole='button' style={{ minHeight: 48, justifyContent: 'center' }}>
+              <Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl' }}>{detailsOpen['exp-lock'] ? 'إخفاء تنبيه القفل ▲' : 'تنبيه قفل الاختبار كاملاً ‹'}</Text>
             </TouchableOpacity>
             {!!detailsOpen['exp-lock'] && <View style={[styles.card, { borderWidth: 1, borderColor: '#dc2626' }]}><Text style={[styles.body, { marginTop: 0, fontWeight: '900', color: '#991b1b' }]}>{TEST_LOCK_WARNING}</Text></View>}
           </View>)}
@@ -24907,9 +25095,9 @@ function AppInner() {
               </View>
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>{'سنوات الخبرة بتفرق إزاي؟'}</Text>
-                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 10 حالات على نموذج آخر. القرار للشركة بعد تحقق مستندات.'}</Text>
+                <Text style={styles.body}>{'نفس الأسئلة للجميع مهما ادّعيت، حتى لا يسهل الاختبار بادعاء أقل. الأسئلة مصنفة شرائح صعوبة داخلية، والنتيجة توصية فرز أولية بحد داخلي غير معاير: لا تقيس سنوات خبرة ولا تصنف مستوى، والمعايرة الحالية 11 حالة على نموذج آخر. القرار للشركة بعد تحقق مستندات.'}</Text>
               </View>
-              <View style={[styles.card, { borderWidth: 1, borderColor: '#4f46e5' }]}>
+              <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                 <Text style={styles.cardTitle}>{'الاختبار مترجح لشركتك: ' + (companyProfile.name || companyIndustryLabel(companyProfile))}</Text>
                 <Text style={styles.meta}>{'أنشطة: ' + companyIndustryLabel(companyProfile) + ' • ' + companySizeRange(companyProfile.size) + ' • ' + companyBranchesRange(companyProfile.branches) + ' • ' + (companyProfile.systems || []).filter(x => x !== 'Excel').join(' + ') + ' — التعديل من الإعدادات فقط'}</Text>
                 <Text style={styles.body}>{companyRecommendation(companyProfile).weighting}</Text>
@@ -24985,7 +25173,7 @@ function AppInner() {
                       <Text style={[styles.chipTxt, on && styles.chipTxtActive]}>{(on ? '● ' : '○ ') + t.name}</Text>
                     </TouchableOpacity>); })}
                 </View>
-                <Text style={[styles.body, { color: '#4f46e5', fontWeight: '800' }]}>{'المقفل عند البدء: ' + (selectedSystems.concat(selectedTopics.map(k => (EXP_CRITERIA_TOPICS.find(t => t.key === k) || {}).name)).join(' + ') || 'لا معايير إضافية — أسئلتها تعود للنواة الإلزامية فلا يسهل الاختبار')}</Text>
+                <Text style={[styles.body, { color: '#0b7a6e', fontWeight: '800' }]}>{'المقفل عند البدء: ' + (selectedSystems.concat(selectedTopics.map(k => (EXP_CRITERIA_TOPICS.find(t => t.key === k) || {}).name)).join(' + ') || 'لا معايير إضافية — أسئلتها تعود للنواة الإلزامية فلا يسهل الاختبار')}</Text>
                 <Text style={styles.meta}>{'موضوعات النواة الإلزامية ثابتة دائماً: أساسيات الدور، ضرائب الدولة، فرضيات خاطئة، اتساق، ومهام رقمية — لا تُطفأ من الإعداد.'}</Text>
                 <TouchableOpacity style={styles.btnGhost} onPress={openSetupWizard}><Text style={styles.btnGhostTxt}>{'مش متأكد؟ مساعد إعداد الشركة والوظيفة يقترح الدور والمعايير'}</Text></TouchableOpacity>
                 </View>); })()}
@@ -24999,7 +25187,7 @@ function AppInner() {
               )}
               </View>)}
               {(() => { const gate = consentStartGate(hgCharterAck.candidate, (candidateName || aiName || '').trim()); const items = [['اسم المرشح', consentValidPersonName((candidateName || aiName || '').trim())], ['الموافقة على الشروط والخصوصية (تتعلم فوراً وتُربط بالاسم)', !!hgCharterAck.candidate && !gate.missing.some((m) => m.includes('موافقة جديدة'))], ['دولة الخبرة', !!expProfile.country], ['الوظيفة المتقدم لها', !!expRole], ['سنوات الخبرة', !!expProfile.years]].concat(aiCv.trim().length >= 80 ? [['تحليل السيرة ونقاط التحقق (قدّم السيرة أولاً)', Array.isArray(aiClaims) && aiClaims.length > 0]] : []); const missing = items.filter(x => !x[1]); return (
-                <View style={[styles.card, { borderWidth: 1, borderColor: missing.length ? '#dc2626' : '#16a34a', backgroundColor: dark ? (missing.length ? '#450a0a' : '#052e16') : (missing.length ? '#fef2f2' : '#f0fdf4') }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: missing.length ? '#dc2626' : '#15803d', backgroundColor: dark ? (missing.length ? '#450a0a' : '#052e16') : (missing.length ? '#f7f9f8' : '#f7f9f8') }]}>
                   <Text style={styles.cardTitle}>{missing.length ? 'ناقص قبل البدء (' + missing.length + '):' : 'جاهز للبدء'}</Text>
                   {items.map(([label, ok]) => <Text key={label} style={[styles.body, { fontWeight: ok ? '400' : '900', color: ok ? undefined : '#dc2626' }]}>{(ok ? '✓ ' : '○ ') + label}</Text>)}
                 </View> ); })()}
@@ -25020,9 +25208,9 @@ function AppInner() {
             <View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <Text style={[styles.meta, { marginBottom: 0, fontWeight: '800' }]}>{'السؤال ' + (expTest.idx + 1) + ' — ' + examCompositionLabel(expTest.qs)}</Text>
-                <View style={{ backgroundColor: danger ? '#dc2626' : '#b45309', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{expTest.timeLeft + ' ثانية'}</Text></View>
+                <View style={{ backgroundColor: danger ? '#dc2626' : '#9a6206', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 }}><Text style={{ color: '#fff', fontWeight: '900', fontSize: 17 }}>{expTest.timeLeft + ' ثانية'}</Text></View>
               </View>
-              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(expTest.qs.length ? expTest.idx / expTest.qs.length * 100 : null) + '%', backgroundColor: '#b45309' }} /></View>
+              <View style={{ height: 6, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, marginBottom: 12, overflow: 'hidden' }}><View style={{ height: 6, width: barWidth(expTest.qs.length ? expTest.idx / expTest.qs.length * 100 : null) + '%', backgroundColor: '#9a6206' }} /></View>
               {(cur.introProfile || cur.introScenario || cur.docData) && (
                 <TouchableOpacity style={[styles.btnGhost, { marginTop: 0, marginBottom: 12, paddingVertical: 10 }]} onPress={() => toggleDetails(ctxKey)} accessibilityRole='button'>
                   <Text style={[styles.btnGhostTxt, { fontSize: 15 }]}>{(ctxSummary ? ctxSummary + ' — ' : '') + (ctxOpen ? 'إخفاء البيانات ▲' : (cur.docData ? 'شوف المستندين ‹' : 'بيانات الشركة والسيناريو ‹'))}</Text>
@@ -25030,7 +25218,7 @@ function AppInner() {
               )}
               {ctxOpen && (<View>
               {cur.introProfile && (
-                <View style={[styles.card, { backgroundColor: dark ? '#1e1b4b' : '#eef2ff', borderColor: dark ? '#4338ca' : '#c7d2fe', padding: 14 }]}>
+                <View style={[styles.card, { backgroundColor: dark ? '#17242b' : '#e8f5f2', borderColor: dark ? '#0b7a6e' : '#cfe3de', padding: 14 }]}>
                   <Text style={[styles.stepTitle, { marginBottom: 6 }]}>{'ملف الشركة' + (cur.introProfile.name ? ' — ' + cur.introProfile.name : '')}</Text>
                   <Text style={[styles.meta, { marginBottom: 4 }]}>{'الأنشطة: ' + cur.introProfile.activities}</Text>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 }}><Text style={styles.meta}>{'حجم الشركة'}</Text><Text style={[styles.meta, { writingDirection: 'ltr', textAlign: 'left', fontWeight: '700' }]}>{cur.introProfile.size}</Text></View>
@@ -25043,11 +25231,11 @@ function AppInner() {
                 </View>
               )}
               {cur.introScenario && (
-                <View style={[styles.card, { backgroundColor: dark ? '#451a03' : '#fffbeb', borderColor: dark ? '#92400e' : '#fde68a', padding: 14 }]}>
+                <View style={[styles.card, { backgroundColor: dark ? '#451a03' : '#f7f9f8', borderColor: dark ? '#92400e' : '#fde68a', padding: 14 }]}>
                   <Text style={[styles.stepTitle, { color: dark ? '#fcd34d' : '#92400e', marginBottom: 4 }]}>{'سيناريو الشركة المترابط'}</Text>
                   <Text style={[styles.meta, { marginBottom: 8 }]}>{'شركة واحدة ستتابعها طوال الاختبار، وأسئلته مترابطة. تذكّر هذه الأرقام؛ مهام لاحقة تعتمد عليها. المبالغ بـ' + cur.introScenario.currency + '.'}</Text>
                   {cur.introScenario.stats.map((st, si) => (
-                    <View key={si} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: si < cur.introScenario.stats.length - 1 ? 1 : 0, borderBottomColor: dark ? '#78350f' : '#fef3c7' }}>
+                    <View key={si} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: si < cur.introScenario.stats.length - 1 ? 1 : 0, borderBottomColor: dark ? '#78350f' : '#f7f9f8' }}>
                       <Text style={[styles.meta, { marginBottom: 0 }]}>{st[0]}</Text>
                       <Text style={[styles.meta, { marginBottom: 0, writingDirection: 'ltr', textAlign: 'left', fontWeight: '900', color: dark ? '#fde68a' : '#92400e' }]}>{st[1]}</Text>
                     </View>
@@ -25055,7 +25243,7 @@ function AppInner() {
                 </View>
               )}
                {cur.docData && (
-                <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0f766e' : '#14b8a6', padding: 14 }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: dark ? '#0b7a6e' : '#0b7a6e', padding: 14 }]}>
                   <Text style={[styles.stepTitle, { marginBottom: 4 }]}>{cur.docData.title}</Text>
                   <Text style={[styles.meta, { marginBottom: 8 }]}>{cur.docData.intro}</Text>
                   <Text style={[styles.body, { fontWeight: '900' }]}>{'كشف البنك'}</Text>
@@ -25078,11 +25266,11 @@ function AppInner() {
               </View>)}
               <View style={styles.card}><Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 30 }]}>{cur.q}</Text></View>
               {cur.options.map((op, i) => (
-                <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: expTest.picked === i ? '#b45309' : (dark ? '#241b52' : '#fef3c7'), marginBottom: 8 }]} onPress={() => { if (expTest.deadlineAt && Date.now() >= expTest.deadlineAt) answerExp(true); else setExpTest({ ...expTest, picked: i, pickedAt: Date.now() }); }}>
+                <TouchableOpacity key={i} style={[styles.btn, { backgroundColor: expTest.picked === i ? '#9a6206' : (dark ? '#173f4d' : '#f7f9f8'), marginBottom: 8 }]} onPress={() => { if (expTest.deadlineAt && Date.now() >= expTest.deadlineAt) answerExp(true); else setExpTest({ ...expTest, picked: i, pickedAt: Date.now() }); }}>
                   <Text style={[styles.btnTxt, { color: expTest.picked === i ? '#fff' : (dark ? '#fde68a' : '#92400e') }]}>{op}</Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#9ca3af' : '#16a34a' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء الاختبار' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: expTest.picked === null ? '#52666e' : '#15803d' }]} onPress={() => answerExp(false)}><Text style={styles.btnTxt}>{expTest.idx === expTest.qs.length - 1 ? '✓ إنهاء الاختبار' : 'تأكيد — اللي بعده ←'}</Text></TouchableOpacity>
               <Text style={[styles.meta, { color: '#dc2626', fontWeight: '900' }]}>{'الاختبار مقفل حتى الانتهاء.'}</Text>
               <TouchableOpacity style={styles.btnGhost} onPress={() => { if (Platform.OS === 'web' && typeof window !== 'undefined' && window.confirm) { if (window.confirm('انسحاب نهائي؟ ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد لاحق فقط.')) failExpExit('انسحب بنفسه قبل الانتهاء'); } else Alert.alert('انسحاب؟', 'ستُسجل المحاولة منتهية بالخروج، وإعادة التقييم باعتماد لاحق فقط.', [{ text: 'أكمل الاختبار', style: 'cancel' }, { text: 'انسحاب — إنهاء بالخروج', style: 'destructive', onPress: () => failExpExit('انسحب بنفسه قبل الانتهاء') }]); }}><Text style={[styles.btnGhostTxt, { color: '#dc2626' }]}>{'انسحاب وإنهاء كمحاولة منتهية بالخروج'}</Text></TouchableOpacity>
               <IncidentReportBox recordKey='exp-test-incident' supervisor={true} onSave={(d) => { const v = hgIncidentReportState({ candidateName: expTest.candidateName, incidentReports: expTest.incidentReports || [] }, d, { personName: expTest.candidateName }); if (v.ok) { setExpTest({ ...expTest, incidentReports: v.incidentReports }); persistActiveTestPatch({ incidentReports: v.incidentReports }); Alert.alert('بلاغ حادثة', v.label); } else Alert.alert('بلاغ حادثة', v.errors.join('، ')); }} />
@@ -25110,21 +25298,21 @@ function AppInner() {
                 <HumanOverrideFields recordKey={'cand-' + expTest.result.id} needed={true} />
                 {decisionSaveMsg && decisionSaveMsg.id === expTest.result.id && <Text style={[styles.body, { color: decisionSaveMsg.ok ? '#15803d' : '#dc2626', fontWeight: '900' }]}>{decisionSaveMsg.text}</Text>}
                 {expTest.result.exited && !expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#d97706' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#b7791f' }]} onPress={() => allowCandidateRetest(expTest.result, expTest.result.id)}><Text style={styles.btnTxt}>{'أنا مسؤول التوظيف — اعتماد إعادة التقييم'}</Text></TouchableOpacity>
                 )}
                 {expTest.result.exited && expTest.result.retestAllowed && (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#15803d' }]} onPress={() => startCandidateRetest(expTest.result)}><Text style={styles.btnTxt}>{'ابدأ إعادة التقييم (باعتماد مسؤول التوظيف)'}</Text></TouchableOpacity>
                 )}
                 <TouchableOpacity style={styles.btnGhost} onPress={() => { setSelectedCandidateId(expTest.result.id); setManagerNoteDraft(expTest.result.managerNote || ''); openManagerArea('candidateDetail'); }}><Text style={styles.btnGhostTxt}>{'افتح ملف المرشح في التقارير'}</Text></TouchableOpacity>
               </View>
               )}
               {!!detailsOpen['exp-evidence-' + expTest.result.id] && (<View>
               <View style={[styles.card, { alignItems: 'center' }]}>
-                <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#b45309' }}>{expTest.result.exited ? ' خروج' : pctText(expTest.result.overall) + ''}</Text>
+                <Text style={{ fontSize: 52, fontWeight: '900', color: expTest.result.exited ? '#dc2626' : '#9a6206' }}>{expTest.result.exited ? ' خروج' : pctText(expTest.result.overall) + ''}</Text>
                 {expTest.result.exited && <Text style={[styles.body, { color: '#dc2626', fontWeight: '900', textAlign: 'center' }]}>{'خروج قبل الإكمال — ' + expTest.result.exitInfo.reason + '. إعادة التقييم باعتماد لاحق فقط.'}</Text>}
                 <Text style={styles.cardTitle}>{'درجة اتساق الخبرة — ' + (expTest.result.candidateName ? expTest.result.candidateName + ' • ' : '') + expTest.result.roleName}</Text>
                 <Text style={styles.body}>{hgMaskedDecisionLabel(expTest.result, expTest.result.verdict || '')}</Text>
-                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:hgAppealOpen(expTest.result)?'#b45309':expTest.result.decision==='accept'?'#16a34a':expTest.result.decision==='conditional'?'#d97706':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + hgMaskedDecisionLabel(expTest.result, expTest.result.decisionLabel || expTest.result.verdict || '')}</Text>
+                <Text style={{fontSize:19,fontWeight:'900',textAlign:'center',marginTop:8,color:hgAppealOpen(expTest.result)?'#9a6206':expTest.result.decision==='accept'?'#15803d':expTest.result.decision==='conditional'?'#b7791f':'#dc2626'}}>{'توصية فرز تشخيصية (ليست قراراً نهائياً): ' + hgMaskedDecisionLabel(expTest.result, expTest.result.decisionLabel || expTest.result.verdict || '')}</Text>
                 <Text style={styles.meta}>{'هذا فرز تشخيصي قبل المعايرة الميدانية — تحقق بشرياً قبل أي قرار نهائي.'}</Text>
                 <Text style={[styles.body, { fontWeight: '900', textAlign: 'center' }]}>{'① درجة النواة (منفصلة، لا وزن مركب): ' + (expTest.result.exited ? 'غير مقاس' : pctText(expTest.result.experienceScore !== undefined ? expTest.result.experienceScore : expTest.result.overall) + (expTest.result.coreCorrect !== undefined ? ' (أصاب ' + expTest.result.coreCorrect + ' من ' + expTest.result.coreResolved + ' محسوم)' : '')) + (expTest.result.fitScore !== null && expTest.result.fitScore !== undefined && !expTest.result.exited ? ' ② ملاءمة الشركة: ' + pctText(expTest.result.fitScore) + ' (دعم أولي يحتاج تحققاً)' : ' ② ملاءمة الشركة: غير مقاس')}</Text>
                 {!!hgFingerprintText(expTest.result.fingerprint) && <Text style={styles.meta}>{'مرجع معايير التقييم المقفل: ' + hgMaskNegativeText(expTest.result, hgFingerprintText(expTest.result.fingerprint))}</Text>}
@@ -25132,18 +25320,18 @@ function AppInner() {
               </View>
               <Text style={styles.sectionTitle}>{'درجات منفصلة'}</Text>
               {expTest.result.aiTotal > 0 && (
-                <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                   <Text style={styles.cardTitle}>{' ③ أسئلة ادعاءات السيرة (تشخيصية منفصلة)'}</Text>
-                  <Text style={{ fontSize: 34, fontWeight: '900', color: ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 65 ? '#16a34a' : ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 45 ? '#d97706' : '#dc2626' }}>{pctText((claimsPlannedCounts(expTest.result) || {}).pct) + ' (' + claimsCountsLabel(expTest.result) + ')'}</Text>
+                  <Text style={{ fontSize: 34, fontWeight: '900', color: ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 65 ? '#15803d' : ((claimsPlannedCounts(expTest.result) || {}).pct || 0) >= 45 ? '#b7791f' : '#dc2626' }}>{pctText((claimsPlannedCounts(expTest.result) || {}).pct) + ' (' + claimsCountsLabel(expTest.result) + ')'}</Text>
                   <Text style={styles.body}>{'دعم أولي تشخيصي منفصل يحتاج تحققاً: لا يدخل حكم الخبرة ولا مقارنة المرشحين، لأن أسئلته تختلف من سيرة لأخرى.' + (expTest.result.aiTimeouts ? ' بقي ' + expTest.result.aiTimeouts + ' سؤالاً غير محسوم (انتهى الوقت) لا خطأ ولا ضعف.' : '')}</Text>
                   {Object.keys(expTest.result.aiByClaim || {}).map(k => <Text key={k} style={styles.body}>{'• ' + k + ': ' + pctText(expTest.result.aiByClaim[k].pct) + ' (' + expTest.result.aiByClaim[k].correct + '/' + expTest.result.aiByClaim[k].total + ')'}</Text>)}
                 </View>
               )}
               {expTest.result.companyFit && (
-                <View style={[styles.card, { borderWidth: 1, borderColor: '#4f46e5' }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                   <Text style={styles.cardTitle}>{' ② درجة الملاءمة للشركة (قطاع + معايير مقفلة)'}</Text>
-                  <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.companyFit.fit >= 60 ? '#16a34a' : expTest.result.companyFit.fit >= 45 ? '#d97706' : '#dc2626' }}>{pctText(expTest.result.companyFit.fit) + ''}</Text>
-                  <Text style={{ fontSize: 18, fontWeight: '800', color: dark ? '#c7d2fe' : '#3730a3' }}>{expTest.result.companyFit.label}</Text>
+                  <Text style={{ fontSize: 34, fontWeight: '900', color: expTest.result.companyFit.fit >= 60 ? '#15803d' : expTest.result.companyFit.fit >= 45 ? '#b7791f' : '#dc2626' }}>{pctText(expTest.result.companyFit.fit) + ''}</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '800', color: dark ? '#cfe3de' : '#0d2f3f' }}>{expTest.result.companyFit.label}</Text>
                   <Text style={styles.body}>{expTest.result.companyFit.label}</Text>
                   {expTest.result.companyFit.perActivity && expTest.result.companyFit.perActivity.length > 0 && (
                     <View style={{ marginTop: 10 }}>
@@ -25151,7 +25339,7 @@ function AppInner() {
                       {expTest.result.companyFit.perActivity.map(a => (
                         <View key={a.industry} style={{ marginTop: 8 }}>
                           <Text style={styles.body}>{companySector(a.sector).icon + ' ' + a.industry + ' — ' + (a.pct === null ? 'غير مقاس (أصاب ' + a.correct + ' من ' + a.total + ' — عدد صغير)' : 'أصاب ' + a.correct + ' من ' + a.total + ' سؤالاً — دعم أولي يحتاج تحققاً')}</Text>
-                          <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth(a.pct) + '%', backgroundColor: a.pct === null ? '#9ca3af' : a.pct >= 60 ? '#16a34a' : a.pct >= 40 ? '#f59e0b' : '#dc2626' }} /></View>
+                          <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth(a.pct) + '%', backgroundColor: a.pct === null ? '#52666e' : a.pct >= 60 ? '#15803d' : a.pct >= 40 ? '#92400e' : '#dc2626' }} /></View>
                         </View>
                       ))}
                     </View>
@@ -25161,7 +25349,7 @@ function AppInner() {
                 </View>
               )}
               <Text style={styles.sectionTitle}>{'الخبرة المعلنة مقابل أداء شرائح الأسئلة'}</Text>
-              <View style={[styles.card, { borderWidth: 1, borderColor: '#b45309' }]}>
+              <View style={[styles.card, { borderWidth: 1, borderColor: '#9a6206' }]}>
                 <Text style={styles.cardTitle}>{'الخبرة المعلنة مقابل أداء شرائح الأسئلة'}</Text>
                 <Text style={{fontSize:19,fontWeight:'800',color:dark?'#fde68a':'#92400e'}}>{expTest.result.estimatedLabel}</Text>
                 <Text style={styles.body}>{'مقابل خبرة معلنة: ' + expTest.result.claimedLabel + ' — لا سنوات خبرة مقاسة ولا حد نجاح معاير'}</Text>
@@ -25169,15 +25357,15 @@ function AppInner() {
                 {[1,3,5,10].map(b => (
                   <View key={b} style={{ marginTop: 8 }}>
                     <Text style={styles.body}>{'شريحة أسئلة ' + b + ': أصاب ' + ((expTest.result.bandCorrect || {})[b] || 0) + ' من ' + expTest.result.bandCount[b] + ' محسوم' + ((expTest.result.bandTimeouts || {})[b] ? ' و' + expTest.result.bandTimeouts[b] + ' غير محسوم' : '')}</Text>
-                    <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth((expTest.result.bandPct || {})[b]) + '%', backgroundColor: (expTest.result.bandPct || {})[b] >= 60 ? '#16a34a' : (expTest.result.bandPct || {})[b] >= 40 ? '#f59e0b' : '#dc2626' }} /></View>
+                    <View style={{ height: 10, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 10, width: barWidth((expTest.result.bandPct || {})[b]) + '%', backgroundColor: (expTest.result.bandPct || {})[b] >= 60 ? '#15803d' : (expTest.result.bandPct || {})[b] >= 40 ? '#92400e' : '#dc2626' }} /></View>
                   </View>
                 ))}
-                <Text style={styles.meta}>{'شرائح أسئلة داخلية غير معايرة بسنوات خبرة حقيقية؛ المعايرة الحالية 10 حالات على نموذج آخر، فلا تصنيف مستوى ولا سنوات مقاسة من هنا.'}</Text>
+                <Text style={styles.meta}>{'شرائح أسئلة داخلية غير معايرة بسنوات خبرة حقيقية؛ المعايرة الحالية 11 حالة على نموذج آخر، فلا تصنيف مستوى ولا سنوات مقاسة من هنا.'}</Text>
               </View>
               {[[' عمق السلاسل' + (expTest.result.depth === null ? ' (غير محسوم)' : ' (أ: ' + expTest.result.depthA + '/4 • ب: ' + expTest.result.depthB + '/4)'), expTest.result.depth], [' الاتساق الداخلي والفرضيات' + (expTest.result.subCounts ? ' (' + expTest.result.subCounts.consistency.correct + '/' + expTest.result.subCounts.consistency.total + ')' : ''), expTest.result.consistency], [' الأداء العملي الرقمي' + (expTest.result.subCounts ? ' (' + expTest.result.subCounts.practical.correct + '/' + expTest.result.subCounts.practical.total + ')' : ''), expTest.result.practical]].map(r => (
                 <View key={r[0]} style={styles.card}>
                   <Text style={styles.cardTitle}>{r[0] + ' — ' + pctText(r[1])}</Text>
-                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#e5e7eb', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: barWidth(r[1]) + '%', backgroundColor: r[1] >= 70 ? '#16a34a' : r[1] >= 45 ? '#f59e0b' : '#dc2626' }} /></View>
+                  <View style={{ height: 12, backgroundColor: dark ? '#374151' : '#dbe4e1', borderRadius: 999, overflow: 'hidden' }}><View style={{ height: 12, width: barWidth(r[1]) + '%', backgroundColor: r[1] >= 70 ? '#15803d' : r[1] >= 45 ? '#92400e' : '#dc2626' }} /></View>
                 </View>
               ))}
               <View style={styles.card}>
@@ -25195,7 +25383,7 @@ function AppInner() {
               </View>
               {renderDocTaskResult(expTest.result)}
               {renderManagerReportWriter(expTest.result, expTest.result.id)}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#b45309' }]} onPress={() => requireManagerPin(() => expReport(expTest.result))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#9a6206' }]} onPress={() => requireManagerPin(() => expReport(expTest.result))}><Text style={styles.btnTxt}>{'تقرير مسؤول التوظيف — طباعة / مشاركة'}</Text></TouchableOpacity>
               </View>)}
               <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => setExpTest(null)}><Text style={styles.btnTxt}>{'رجوع لاختبار التحقق'}</Text></TouchableOpacity>
             </View>
@@ -25214,11 +25402,11 @@ function AppInner() {
 {!coachPractice && (<View>
           <Text style={[styles.cardTitle, { fontSize: 24, marginTop: 10 }]}>{'المدرب الشخصي من أخطائك'}</Text>
           <Text style={styles.meta}>{'بيجمع غلطاتك من تمارين الدروس وقياس المستوى العام وقياس الإنجليزية بس، ويحوّلها لخطة قصيرة. اختبار التوظيف المؤقت لا يدخل هنا أبداً ولا تُكشف إجاباته. تشخيص تطويري، وليس حكماً على مستواك.'}</Text>
-          <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+          <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={styles.cardTitle}>{'تقدمك'}</Text>
             <Text style={styles.body}>{'غلطات محفوظة: ' + prog.total + ' • لسه بتتعالج: ' + prog.active + ' • أتقنتها: ' + prog.mastered}</Text>
             {prog.remeasureDue
-              ? <Text style={[styles.body, { fontWeight: '800', color: '#b45309' }]}>{'عدّى أسبوع على آخر غلطة محفوظة — وقت إعادة القياس: حل قياس مستوى عام أو إنجليزية جديد وقارن أضعف موضوعاتك.'}</Text>
+              ? <Text style={[styles.body, { fontWeight: '800', color: '#9a6206' }]}>{'عدّى أسبوع على آخر غلطة محفوظة — وقت إعادة القياس: حل قياس مستوى عام أو إنجليزية جديد وقارن أضعف موضوعاتك.'}</Text>
               : <Text style={styles.meta}>{prog.total ? 'بعد ما تخلص خطة النهاردة، أعد القياس بعد أسبوع وقارن نفس الموضوعات.' : 'لسه مفيش غلطات محفوظة. حل تمرين درس أو قياساً عاماً وستظهر غلطاتك هنا مصنفة بالموضوع.'}</Text>}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               <TouchableOpacity style={styles.chip} onPress={() => setTab('exam')}><Text style={styles.chipTxt}>{'قياس مستوى عام جديد'}</Text></TouchableOpacity>
@@ -25228,7 +25416,7 @@ function AppInner() {
           </View>
           </View>)}
           {coachPractice && (
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
               <Text style={styles.cardTitle}>{'تدريب مشابه — ' + (groups.find(g => g.key === coachPractice.topicKey) ? groups.find(g => g.key === coachPractice.topicKey).label : 'موضوعك الأضعف')}</Text>
               {coachPractice.done ? (
                 <View>
@@ -25269,11 +25457,11 @@ function AppInner() {
             <View key={g.key} style={styles.card}>
               <Text style={styles.cardTitle}>{g.label + ' (' + g.items.length + ' غلطة، تكررت ' + g.wrongs + ' مرة)'}</Text>
               {g.items.slice(0, 6).map(m => (
-                <View key={m.id} style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: dark ? '#312e81' : '#ede9fe', paddingTop: 10 }}>
+                <View key={m.id} style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: dark ? '#23404d' : '#e8f5f2', paddingTop: 10 }}>
                   <Text style={styles.meta}>{(COACH_SOURCE_AR[m.source] || m.source) + (m.level ? ' • ' + m.level : '') + ' • تكررت ' + (m.count || 1) + ' مرة'}</Text>
                   <Text style={[styles.body, { fontWeight: '800' }]}>{m.q}</Text>
                   <Text style={[styles.body, { color: '#dc2626' }]}>{'إجابتك: ' + m.chosen}</Text>
-                  <Text style={[styles.body, { color: '#16a34a', fontWeight: '800' }]}>{'الصحيحة: ' + m.right}</Text>
+                  <Text style={[styles.body, { color: '#15803d', fontWeight: '800' }]}>{'الصحيحة: ' + m.right}</Text>
                   {!!m.why && <Text style={styles.body}>{'ليه؟ ' + m.why}</Text>}
                   {coachAi[m.id] && coachAi[m.id].text && <View style={{ marginTop: 6 }}><Text style={styles.body}>{coachAi[m.id].text}</Text><Text style={styles.meta}>{coachAi[m.id].source}</Text></View>}
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
@@ -25283,7 +25471,7 @@ function AppInner() {
                   </View>
                 </View>
               ))}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => startCoachPractice(g.key)}><Text style={styles.btnTxt}>{'تدريب مشابه في ' + g.label}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => startCoachPractice(g.key)}><Text style={styles.btnTxt}>{'تدريب مشابه في ' + g.label}</Text></TouchableOpacity>
             </View>
           )) : <View style={styles.card}><Text style={styles.body}>{'بنك الأخطاء فاضي. ده معناه إنك لسه ما حلتش، مش إنك متقن كل حاجة.'}</Text></View>}
           {mistakes.some(m => m.mastered) && (
@@ -25321,28 +25509,28 @@ function AppInner() {
               <Text style={styles.homeIcon}>{''}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'مراجعة CMA بالعربية' : 'CMA Review in Arabic'}</Text>
               <Text style={styles.homeSub}>{CL.length}{'درس • شرح كامل'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff', borderWidth: 0 }]} onPress={() => setTab('dict')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderWidth: 0 }]} onPress={() => setTab('dict')}>
               <Text style={styles.homeIcon}>{''}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'المعجم المحاسبي' : 'Accounting Glossary'}</Text>
               <Text style={styles.homeSub}>{'عربي • English'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.homeCard]} onPress={() => setTab('interview')}>
               <Text style={styles.homeIcon}>{''}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'أسئلة المقابلات' : 'Interview Questions'}</Text>
               <Text style={styles.homeSub}>{INTERVIEW.length}{'سؤال وإجابة'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fee2e2', borderWidth: 0 }]} onPress={() => setTab('english')}>
+            <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#f7f9f8', borderWidth: 0 }]} onPress={() => setTab('english')}>
               <Text style={styles.homeIcon}>{''}</Text>
               <Text style={styles.homeTxt}>{lang === 'ar' ? 'قياس مستوى الإنجليزية المهنية' : 'English Level Test'}</Text>
               <Text style={styles.homeSub}>{engLast ? 'مستواك: ' + engLast.level + ' • ' + engLast.score + '/' + engLast.total : '30 سؤال • A1–C1'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
             </TouchableOpacity>
           </View>
-          <HubCard icon={'target'} title={'المدرب الشخصي من أخطائك'} sub={mistakes.filter(m => !m.mastered).length ? 'عندك ' + mistakes.filter(m => !m.mastered).length + ' غلطة بتتعالج — خطة النهاردة وبنك أخطاء مصنف بالموضوع' : 'غلطاتك من التمارين والقياس العام والإنجليزية تتحول لخطة قصيرة وتدريب مشابه'} onPress={() => setTab('coach')} accent={'#0f766e'} />
+          <HubCard icon={'target'} title={'المدرب الشخصي من أخطائك'} sub={mistakes.filter(m => !m.mastered).length ? 'عندك ' + mistakes.filter(m => !m.mastered).length + ' غلطة بتتعالج — خطة النهاردة وبنك أخطاء مصنف بالموضوع' : 'غلطاتك من التمارين والقياس العام والإنجليزية تتحول لخطة قصيرة وتدريب مشابه'} onPress={() => setTab('coach')} accent={'#0b7a6e'} />
         </View></FadeIn>
       )}
 
@@ -25361,14 +25549,14 @@ function AppInner() {
           </ScrollView>
         )}
         {tab === 'lessons' && L.filter(l => (cat === 'الكل' || lessonCat(l.id) === cat) && (lessonSearch === '' || l.title.includes(lessonSearch) || l.body.includes(lessonSearch))).map(l => (
-          <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: dark ? '#1e1b4b' : '#f3f4f6' }]}>
+          <View key={l.id} style={[styles.card, done[l.id] && { opacity: 0.55, backgroundColor: dark ? '#17242b' : '#f3f4f6' }]}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }} onLongPress={() => Alert.alert(l.title, done[l.id] ? 'الدرس ده خلصان' : 'لسه ما خلصش', [
               { text: 'فتح للمراجعة', onPress: () => { setOpenLesson(l); setTab('lesson'); } },
               { text: 'لسه مخلصش', onPress: () => { const next = { ...done }; delete next[l.id]; setDone(next); AsyncStorage.setItem(dataKey('mohasabaDone'), JSON.stringify(next)); } },
               { text: 'إلغاء', style: 'cancel' },
             ])}>
               <Text style={styles.cardTitle}>{l.title}</Text>
-              {done[l.id] && <Text style={{ color: '#16a34a', fontWeight: '700', marginTop: 4 }}>{'✓ اكتمل • دوسة طويلة للخيارات'}</Text>}
+              {done[l.id] && <Text style={{ color: '#15803d', fontWeight: '700', marginTop: 4 }}>{'✓ اكتمل • دوسة طويلة للخيارات'}</Text>}
             </TouchableOpacity>
           </View>
         ))}
@@ -25377,47 +25565,47 @@ function AppInner() {
           <View>
             {calc === null ? (
             <View style={styles.grid}>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe' }]} onPress={() => setCalc('vat')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => setCalc('vat')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'ضريبة القيمة المضافة'}</Text>
                 <Text style={styles.homeSub}>{'مصر 14% • السعودية 15%'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#dcfce7' }]} onPress={() => setCalc('zakat')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#f7f9f8' }]} onPress={() => setCalc('zakat')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'حاسبة الزكاة'}</Text>
                 <Text style={styles.homeSub}>{'2.5% من المال'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('pct')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => setCalc('pct')}>
                 <Text style={styles.homeIcon}>{'٪'}</Text>
                 <Text style={styles.homeTxt}>{'النسبة المئوية'}</Text>
                 <Text style={styles.homeSub}>{'زيادة وخصم'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('salary')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#f7f9f8' }]} onPress={() => setCalc('salary')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'صافي الراتب'}</Text>
                 <Text style={styles.homeSub}>{'بعد التأمينات'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#ede9fe' }]} onPress={() => setCalc('depr')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => setCalc('depr')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'الإهلاك'}</Text>
                 <Text style={styles.homeSub}>{'قسط ثابت'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#fef3c7' }]} onPress={() => setCalc('be')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#f7f9f8' }]} onPress={() => setCalc('be')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'نقطة التعادل'}</Text>
                 <Text style={styles.homeSub}>{'وحدات البيع'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#241b52' : '#e0e7ff' }]} onPress={() => setCalc('margin')}>
+              <TouchableOpacity style={[styles.homeCard, { backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => setCalc('margin')}>
                 <Text style={styles.homeIcon}>{''}</Text>
                 <Text style={styles.homeTxt}>{'هامش الربح'}</Text>
                 <Text style={styles.homeSub}>{'ربحك من البيع'}</Text>
-              <Text style={{ marginTop: 8, backgroundColor: '#7c3aed', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
+              <Text style={{ marginTop: 8, backgroundColor: '#0b7a6e', color: '#fff', fontWeight: '900', fontSize: 13, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12, overflow: 'hidden' }}>{'‹'}</Text>
               </TouchableOpacity>
             </View>
             ) : (
@@ -25518,39 +25706,41 @@ function AppInner() {
         ))}
 
         {tab === 'welcome' && (
-          <View style={{ backgroundColor: '#ffffff', borderRadius: 8, padding: 18, paddingVertical: 32, marginTop: 8, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', top: -70, left: -70, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#ddd6fe' }} />
-            <View style={{ position: 'absolute', top: 26, left: 26, width: 8, height: 8, borderRadius: 4, backgroundColor: '#c4b5fd' }} />
-            <View style={{ position: 'absolute', bottom: -80, right: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: '#f5f3ff', borderWidth: 1, borderColor: '#ede9fe' }} />
-            <View style={{ position: 'absolute', bottom: 40, left: 30, width: 6, height: 6, borderRadius: 3, backgroundColor: '#a78bfa' }} />
-            <FadeIn><View style={{ alignItems: 'center', marginTop: 90 }}>
-              <Text style={{ fontSize: 54, fontWeight: '900', textAlign: 'center', color: '#0a1e5e' }}>{lang === 'ar' ? 'محاسب' : 'Mohasab'}<Text style={{ color: '#7c3aed' }}>{lang === 'ar' ? 'ك' : 'ak'}</Text></Text>
+          <View style={{ backgroundColor: '#ffffff', borderRadius: 12, padding: 18, paddingVertical: 14, marginTop: 54, overflow: 'hidden' }}>
+            <View style={{ alignItems: 'center', marginTop: 2 }}>
+              <Text style={{ fontSize: 42, lineHeight: 78, paddingTop: 18, fontWeight: '900', textAlign: 'center', color: '#0d2f3f' }}>{lang === 'ar' ? 'محاسب' : 'Mohasab'}<Text style={{ color: '#0b7a6e' }}>{lang === 'ar' ? 'ك' : 'ak'}</Text></Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 18 }}>
                 <View style={{ width: 36, height: 1, backgroundColor: '#d1d5db' }} />
-                <Text style={{ color: '#6b7280', fontSize: 16, marginHorizontal: 12 }}>{lang === 'ar' ? 'مساحتك المهنية، كل يوم' : 'Your professional space, every day'}</Text>
+                <Text style={{ color: '#6b7280', fontSize: 16, marginHorizontal: 12 }}>{lang === 'ar' ? 'اكتشاف الضعف قبل ما نقع فيه' : 'Discover weakness before it costs you'}</Text>
                 <View style={{ width: 36, height: 1, backgroundColor: '#d1d5db' }} />
               </View>
-            </View></FadeIn>
-            <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 44, marginBottom: 6, width: '100%', paddingHorizontal: 6 }}>
-              <FloatCard emoji={''} label={lang === 'ar' ? 'دروس' : 'Lessons'} color={'#ede9fe'} rotate={'-4deg'} delay={0} />
-              <FloatCard emoji={''} label={lang === 'ar' ? 'اختبار' : 'Exam'} color={'#fef3c7'} rotate={'3deg'} delay={350} />
-              <FloatCard emoji={''} label={lang === 'ar' ? 'الأدوات الحسابية' : 'Tools'} color={'#e0e7ff'} rotate={'4deg'} delay={700} />
             </View>
-            <View style={{ height: 5, borderRadius: 3, backgroundColor: '#e5e7eb', marginTop: 44, overflow: 'hidden' }}>
-              <View style={{ width: '62%', height: 5, borderRadius: 3, backgroundColor: '#7c3aed' }} />
+            <View style={{ marginTop: 18, width: '100%' }}>
+              <Text style={{ fontSize: 22, fontWeight: '900', color: '#0d2f3f', textAlign: 'right', writingDirection: 'rtl', lineHeight: 32 }}>{lang === 'ar' ? 'قياس كفاءة المحاسبين — قرار أوضح، وإشراف على قد الحاجة' : 'Accountant competency measurement — clearer decisions, right-sized supervision'}</Text>
+              {[
+                [lang === 'ar' ? 'مدير شركة' : 'Company manager', lang === 'ar' ? 'قرارات وفريق وروابط توظيف — لا اختبار في لوحتك' : 'Decisions, team and hiring links — no test in your panel'],
+                [lang === 'ar' ? 'محاسب شركة' : 'Company accountant', lang === 'ar' ? 'خطتك ومهامك والممنوعات — لا نتائج زملاء' : 'Your plan, tasks and limits — no colleague results'],
+                [lang === 'ar' ? 'محاسب مستقل' : 'Independent accountant', lang === 'ar' ? 'قياس ذاتي وتعلّم — نتيجتك لا تصل لشركة إلا بموافقتك' : 'Self-measurement and learning — shared only with your consent'],
+              ].map(([t, d]) => (
+                <View key={t} style={{ borderWidth: 1, borderColor: '#d8e2df', borderRadius: 12, padding: 14, marginTop: 10, backgroundColor: '#f7f9f8' }}>
+                  <Text style={{ fontSize: 16, fontWeight: '900', color: '#075e54', textAlign: 'right', writingDirection: 'rtl' }}>{t}</Text>
+                  <Text style={{ fontSize: 14, color: '#52666e', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, lineHeight: 21 }}>{d}</Text>
+                </View>
+              ))}
+              <Text style={{ fontSize: 13, color: '#64777e', textAlign: 'right', writingDirection: 'rtl', marginTop: 12, lineHeight: 20 }}>{lang === 'ar' ? 'المرشح يدخل من رابط وظيفة الشركة فقط، ويصله إيصال محايد بلا نتيجة فورية.' : 'Candidates enter only through a company job link and receive a neutral receipt.'}</Text>
             </View>
-            <TouchableOpacity style={{ backgroundColor: '#0a1e5e', borderRadius: 999, padding: 17, alignItems: 'center', marginTop: 30 }} onPress={() => { setAuthMode('register'); setTab('login'); }} accessibilityRole='button'>
+            <TouchableOpacity style={{ backgroundColor: '#0b7a6e', borderRadius: 12, padding: 17, alignItems: 'center', marginTop: 30 }} onPress={() => { setAuthMode('register'); setTab('login'); }} accessibilityRole='button'>
               <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'إنشاء حساب جديد' : 'Create a new account'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={{ backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#7c3aed', borderRadius: 999, padding: 15, alignItems: 'center', marginTop: 12 }} onPress={() => { setAuthMode('login'); setTab('login'); }} accessibilityRole='button'>
-              <Text style={{ color: '#7c3aed', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
+            <TouchableOpacity style={{ backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#0b7a6e', borderRadius: 12, padding: 15, alignItems: 'center', marginTop: 12 }} onPress={() => { setAuthMode('login'); setTab('login'); }} accessibilityRole='button'>
+              <Text style={{ color: '#0b7a6e', fontWeight: '900', fontSize: 16 }}>{lang === 'ar' ? 'عندي حساب — تسجيل الدخول' : 'I have an account — Log in'}</Text>
             </TouchableOpacity>
-            {!!pendingJoin && <Text style={{ color: '#0f766e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
+            {!!pendingJoin && <Text style={{ color: '#0b7a6e', textAlign: 'center', marginTop: 14, fontSize: 14, fontWeight: '900', lineHeight: 22 }}>{'وصلتك دعوة انضمام لشركة على محاسبك — سجل حسابك أو ادخل، وهتنضم لشركتك بدورك تلقائياً. الانضمام مجاني للموظفين والمرشحين.'}</Text>}
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, flexWrap: 'wrap' }}>
-              <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
-              <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
-              <Text style={{ color: '#9ca3af', fontSize: 12 }}>{lang === 'ar' ? ' و' : ' and '}</Text>
-              <TouchableOpacity onPress={() => openLegal('privacy', 'welcome')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Text></TouchableOpacity>
+              <Text style={{ color: '#52666e', fontSize: 12 }}>{lang === 'ar' ? 'بالتسجيل أنت توافق على ' : 'By registering you agree to the '}</Text>
+              <TouchableOpacity onPress={() => openLegal('terms', 'welcome')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: '#0b7a6e', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms'}</Text></TouchableOpacity>
+              <Text style={{ color: '#52666e', fontSize: 12 }}>{lang === 'ar' ? ' و' : ' and '}</Text>
+              <TouchableOpacity onPress={() => openLegal('privacy', 'welcome')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: '#0b7a6e', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline' }}>{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Text></TouchableOpacity>
             </View>
           </View>
         )}
@@ -25575,12 +25765,12 @@ function AppInner() {
                 <Text style={styles.meta}>{'1) افتح الإيميل  2) انسخ أحدث كود  3) الصقه أو اكتبه هنا. لو ما وصلش خلال دقيقة، شوف «غير مرغوب فيها / Spam» و«العروض / Promotions»، واتأكد إن الإيميل مكتوب صح.'}</Text>
                 <Text style={styles.meta}>{'كود التفعيل (6 أرقام)'}</Text>
                 <TextInput style={[styles.input, { textAlign: 'center', fontSize: 28, letterSpacing: 8 }]} value={otpCode} onChangeText={(t) => { const c = t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '').slice(0, 6); setOtpCode(c); if (c.length === 6 && !otpBusy) verifyEmailCode(c); }} placeholder="------" keyboardType="number-pad" maxLength={6} autoComplete="one-time-code" textContentType="oneTimeCode" autoFocus />
-                {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
+                {!!otpMsg && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '700' }]}>{otpMsg}</Text>}
                 <TouchableOpacity style={[styles.btn, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => verifyEmailCode()} accessibilityRole='button'>
                   <Text style={styles.btnTxt}>{otpBusy ? 'لحظة…' : 'تفعيل الحساب والدخول'}</Text>
                 </TouchableOpacity>
                 {(() => { const waitSec = Math.max(0, Math.ceil((otpSentAt + 60000 - otpNow) / 1000)); return (
-                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#4f46e5' }, (otpBusy || waitSec > 0) && { opacity: 0.55 }]} disabled={otpBusy || waitSec > 0} onPress={() => sendEmailCode(true)} accessibilityRole='button'>
+                  <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }, (otpBusy || waitSec > 0) && { opacity: 0.55 }]} disabled={otpBusy || waitSec > 0} onPress={() => sendEmailCode(true)} accessibilityRole='button'>
                     <Text style={styles.btnTxt}>{waitSec > 0 ? ('ابعت كود جديد بعد ' + waitSec + ' ثانية') : 'ما وصلش؟ ابعت كود جديد'}</Text>
                   </TouchableOpacity>); })()}
                 <Text style={styles.meta}>{'الكود مرتبط بالإيميل ده بس، ولا يصلح لحساب تاني. بعد التفعيل مرة واحدة، هتدخل مباشرة على نفس الجهاز من غير ما نطلب الكود كل مرة.'}</Text>
@@ -25601,17 +25791,17 @@ function AppInner() {
                 </>)}
                 <Text style={styles.meta}>{'البريد الإلكتروني'}</Text>
                 <TextInput ref={(el) => { fieldRefs.current.loginEmail = el; }} style={styles.input} value={loginEmail} onChangeText={(t) => { setLoginEmail(t); setOtpMsg(''); }} placeholder="name@email.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" returnKeyType='done' onSubmitEditing={() => sendEmailCode(false)} />
-                {!!otpMsg && <Text style={[styles.meta, { color: '#b45309', fontWeight: '700' }]}>{otpMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#16a34a' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => sendEmailCode(false)} accessibilityRole='button'>
+                {!!otpMsg && <Text style={[styles.meta, { color: '#9a6206', fontWeight: '700' }]}>{otpMsg}</Text>}
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#15803d' }, otpBusy && { opacity: 0.6 }]} disabled={otpBusy} onPress={() => sendEmailCode(false)} accessibilityRole='button'>
                   <Text style={styles.btnTxt}>{otpBusy ? 'بنبعت الكود…' : authMode === 'register' ? 'ابعت كود التفعيل على إيميلي' : 'ابعت كود الدخول على إيميلي'}</Text>
                 </TouchableOpacity>
                 <Text style={styles.meta}>{'مفيش وضع ضيف. الكود للتفعيل والدخول الآمن، وبعدها جلستك محفوظة على جهازك.'}</Text>
               </View>
             )}
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 16, flexWrap: 'wrap' }}>
-              <TouchableOpacity onPress={() => openLegal('privacy', 'login')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text></TouchableOpacity>
-              <Text style={{ color: '#9ca3af', fontSize: 13 }}>{'  •  '}</Text>
-              <TouchableOpacity onPress={() => openLegal('terms', 'login')} accessibilityRole='link'><Text style={{ color: '#7c3aed', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => openLegal('privacy', 'login')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: '#0b7a6e', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'سياسة الخصوصية'}</Text></TouchableOpacity>
+              <Text style={{ color: '#52666e', fontSize: 13 }}>{'  •  '}</Text>
+              <TouchableOpacity onPress={() => openLegal('terms', 'login')} accessibilityRole='link' style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 }}><Text style={{ color: '#0b7a6e', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline' }}>{'شروط الاستخدام'}</Text></TouchableOpacity>
             </View>
           </View>
         )}
@@ -25624,11 +25814,11 @@ function AppInner() {
               <Text style={styles.stepTitle}>{'اسم الشركة'}</Text>
               <TextInput style={styles.input} value={companyProfile.name} onChangeText={(t) => saveCompanyProfile({ name: t })} placeholder={'مثال: شركة النور'} />
             </View>
-            <View style={[styles.card, { borderWidth: 1, borderColor: '#4f46e5' }]}>
+            <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
               <Text style={styles.stepTitle}>{'نشاط الشركة — اختار واحد أو أكتر'}</Text>
               <ActivityPicker dropKey={'onboardActivities'} />
             </View>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: companyActivities(companyProfile).length ? '#16a34a' : '#9ca3af', paddingVertical: 18 }]} onPress={() => { if (!companyActivities(companyProfile).length) { Alert.alert('اختار نشاطاً', 'اختار مجال نشاط شركتك أو مجالاتها الأول، وبعدين كمّل.'); return; } saveCompanyProfile({ onboarded: true }); setCompanyDrop(null); setTab('home'); }} accessibilityRole='button'>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: companyActivities(companyProfile).length ? '#15803d' : '#52666e', paddingVertical: 18 }]} onPress={() => { if (!companyActivities(companyProfile).length) { Alert.alert('اختار نشاطاً', 'اختار مجال نشاط شركتك أو مجالاتها الأول، وبعدين كمّل.'); return; } saveCompanyProfile({ onboarded: true }); setCompanyDrop(null); setTab('home'); }} accessibilityRole='button'>
               <Text style={[styles.btnTxt, { fontSize: 18 }]}>{'حفظ والدخول للبرنامج ‹'}</Text>
             </TouchableOpacity>
             <Text style={styles.meta}>{'بعد كده تعديل ملف الشركة من «الإعدادات» فقط، والتعديل بيغيّر أسئلة الاختبارات اللي جاية بس.'}</Text>
@@ -25659,7 +25849,7 @@ function AppInner() {
                 <Text style={styles.btnTxt}>{lang === 'ar' ? 'تصفير التقدم' : 'Reset progress'}</Text>
               </TouchableOpacity>
             </View>
-            <HubCard icon={'gear'} title={'الإعدادات'} sub={'ملف الشركة واللغة والمظهر والإشعارات وعن محاسبك'} onPress={() => setTab('settings')} accent={'#4f46e5'} />
+            <HubCard icon={'gear'} title={'الإعدادات'} sub={'ملف الشركة واللغة والمظهر والإشعارات وعن محاسبك'} onPress={() => setTab('settings')} accent={'#0b7a6e'} />
           </View>
         )}
 
@@ -25672,9 +25862,9 @@ function AppInner() {
           <View>
             <Text style={[styles.cardTitle, { fontSize: 28, marginTop: 10 }]}>{'الشركة والاشتراك'}</Text>
             <Text style={styles.meta}>{'خادم واحد وشركات كتير معزولة: كل شركة بتشوف بياناتها بس، ومفيش شركة تانية بتظهر لأي حد. اشتراك المدير هو الجزء المدفوع مستقبلاً، والموظفون والمرشحون بينضموا مجاناً تحت الشركة.'}</Text>
-            {!!companyMsg && <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}><Text style={[styles.body, { fontWeight: '700' }]}>{companyMsg}</Text></View>}
+            {!!companyMsg && <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}><Text style={[styles.body, { fontWeight: '700' }]}>{companyMsg}</Text></View>}
             {!!pendingJoin && (
-              <View style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]}>
+              <View style={[styles.card, { borderWidth: 1, borderColor: '#b7791f' }]}>
                 <Text style={styles.cardTitle}>{'عندك دعوة انضمام معلقة'}</Text>
                 <Text style={styles.body}>{user && !user.developer ? 'بنفعّل دعوتك على الخادم… لو ما كملتش، دوس الزر تحت.' : 'سجل دخولك الأول، والدعوة هتتفعل تلقائياً وتنضم لشركتك بدورك.'}</Text>
                 {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={() => { joinAcceptRef.current = pendingJoin.token; acceptJoinToken(pendingJoin.token); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري التفعيل…' : 'فعّل دعوة الانضمام'}</Text></TouchableOpacity>}
@@ -25683,7 +25873,7 @@ function AppInner() {
             )}
             {companyCtx.status === 'unknown' && !!user && !user.developer && <View style={styles.card}><Text style={styles.body}>{'بنراجع عضويتك على الخادم…'}</Text></View>}
             {(companyCtx.status === 'local' || (companyCtx.status === 'unknown' && (!user || user.developer))) && (
-              <View style={[styles.card, { borderWidth: 1, borderColor: '#d97706' }]}>
+              <View style={[styles.card, { borderWidth: 1, borderColor: '#b7791f' }]}>
                 <Text style={styles.cardTitle}>{'الوضع المحلي الحالي — بصراحة'}</Text>
                 <Text style={styles.body}>{user && user.developer ? 'دي نسخة المطوّر المحلية: مفيش عضوية خادم ولا اشتراك، والدور شغال برقم المدير على الجهاز ده بس.' : !user ? 'سجل دخولك الأول عشان تظهر عضويتك على الخادم واشتراك شركتك؛ لحد وقتها البرنامج شغال بالوضع المحلي على الجهاز ده بس.' : 'جداول الشركات والأدوار لسه ما اتطبقتش على الخادم (أو مفيش اتصال)، فالبرنامج شغال بالوضع الحالي: دور محلي ورقم مدير سري على جهازك، وبياناتك بتتزامن تحت حسابك إنت بس. أول ما تتفعل جداول الخادم، دورك هييجي من عضويتك في شركتك بدل الرقم السري، من غير ما تعمل حاجة.'}</Text>
                 {!!user && !user.developer && <TouchableOpacity style={[styles.btn, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={async () => { const ctx = await loadCompanyContext(); if (ctx && ctx.status === 'none') setCompanyMsg(COMPANY_CREATION_DISABLED_MSG); else if (ctx && ctx.status === 'local') setCompanyMsg('لسه الوضع المحلي — جداول الشركات ما اتفعلتش على الخادم بعد.'); }} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري المراجعة…' : 'راجع حالة عضويتي على الخادم'}</Text></TouchableOpacity>}
@@ -25698,7 +25888,7 @@ function AppInner() {
             )}
             {companyCtx.status === 'server' && companyCtx.company && (
               <View>
-                <View style={[styles.card, { borderWidth: 1, borderColor: '#4f46e5' }]}>
+                <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                   <Text style={styles.cardTitle}>{companyCtx.company.name}</Text>
                   <Text style={styles.body}>{'دورك: ' + (COMPANY_ROLE_LABELS[serverRole] || serverRole) + ' — جاي من عضويتك على الخادم، مش من رقم سري. بيانات شركتك بس هي الظاهرة ليك؛ أي شركة تانية على نفس الخادم مش بتظهر أبداً.'}</Text>
                   {serverRole === 'reviewer' && <Text style={styles.meta}>{'المراجع بيشوف تقارير شركته بس، من غير قرارات ولا حذف ولا دعوات ولا اشتراك.'}</Text>}
@@ -25711,7 +25901,7 @@ function AppInner() {
                     <Text style={styles.body}>{'المقاعد: ' + seatsUsed + ' مستخدمة من ' + sub.seats + ' (المقعد = موظف أو مرشح أو مراجع؛ المدير مش بيتحسب)'}</Text>
                     {!!sub.trial_ends_at && sub.plan === 'trial' && <Text style={styles.meta}>{'نهاية الفترة التجريبية: ' + String(sub.trial_ends_at).slice(0, 10)}</Text>}
                     {!!sub.current_period_end && <Text style={styles.meta}>{'نهاية الفترة الحالية: ' + String(sub.current_period_end).slice(0, 10)}</Text>}
-                    {!!sub.upgrade_interest_at && <Text style={[styles.meta, { color: '#0f766e', fontWeight: '900' }]}>{'طلب اهتمام بالترقية متسجل من ' + String(sub.upgrade_interest_at).slice(0, 10) + ' — التفعيل يدوي بعد التواصل.'}</Text>}
+                    {!!sub.upgrade_interest_at && <Text style={[styles.meta, { color: '#0b7a6e', fontWeight: '900' }]}>{'طلب اهتمام بالترقية متسجل من ' + String(sub.upgrade_interest_at).slice(0, 10) + ' — التفعيل يدوي بعد التواصل.'}</Text>}
                   </View>) : <Text style={styles.body}>{'مفيش سجل اشتراك ظاهر لشركتك لسه — تواصل مع إدارة محاسبك.'}</Text>}
                   <Text style={[styles.meta, { marginTop: 8 }]}>{'كل شيء مجاني في المرحلة الحالية: مفيش دفع ولا بطاقة ولا خصم داخل البرنامج. التفعيل أو الترقية بيتموا يدوياً بعد اتفاق صريح، لما يبقى فيه دخل.'}</Text>
                   {serverRole === 'manager' && (<View>
@@ -25729,7 +25919,7 @@ function AppInner() {
                   </View>
                 )}
                 {serverRole === 'manager' && (
-                  <View style={[styles.card, { borderWidth: 1, borderColor: '#0f766e' }]}>
+                  <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
                     <Text style={styles.cardTitle}>{'دعوة انضمام للشركة'}</Text>
                     <Text style={styles.body}>{'ولّد رابط دعوة وابعتُه (واتساب أو أي وسيلة). اللي يفتحه ويسجل دخوله بينضم لشركتك بالدور المحدد تلقائياً ومجاناً. كل رابط لمرة واحدة وبيخزن على الخادم بصورة مشفرة (بصمة) بس.'}</Text>
                     <Text style={[styles.meta, { fontWeight: '900', marginTop: 8 }]}>{'الدور'}</Text>
@@ -25745,7 +25935,7 @@ function AppInner() {
                         <TouchableOpacity key={d} style={[styles.chip, inviteForm.days === d && styles.chipOn]} onPress={() => setInviteForm({ ...inviteForm, days: d })} accessibilityRole='button'><Text style={[styles.chipTxt, inviteForm.days === d && styles.chipTxtOn]}>{d + ' أيام'}</Text></TouchableOpacity>
                       ))}
                     </View>
-                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={generateCompanyInvite} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري التوليد…' : 'ولّد رابط الدعوة'}</Text></TouchableOpacity>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }, companyBusy && { opacity: 0.6 }]} disabled={companyBusy} onPress={generateCompanyInvite} accessibilityRole='button'><Text style={styles.btnTxt}>{companyBusy ? 'جاري التوليد…' : 'ولّد رابط الدعوة'}</Text></TouchableOpacity>
                     {!!lastJoinLink && (<View>
                       <Text style={[styles.meta, { marginTop: 10, fontWeight: '900' }]}>{'رابط الدعوة (لمرة واحدة — ما تنشرهوش علناً):'}</Text>
                       <Text selectable style={[styles.body, { fontSize: 13 }]}>{lastJoinLink}</Text>
@@ -25818,7 +26008,7 @@ function AppInner() {
 
             <SettingsGroup title={'عن محاسبك'} sub={'الإصدار وحدود القياس بصراحة'}>
               <View style={{ padding: 16 }}>
-                <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f5f3ff' : '#19193d', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0 (' + APP_VERSION + ')'}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '900', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' }}>{'محاسبك • الإصدار 1.0 (' + APP_VERSION + ')'}</Text>
                 <Text style={[styles.body, { marginTop: 8 }]}>{'تقييم كفاءات المرشحين والفريق • مسار تعليمي • مراجعة CMA بالعربية • أدوات حسابية في الرئيسية'}</Text>
                 <Text style={[styles.body, { marginTop: 10, fontWeight: '900' }]}>{'حدود القياس'}</Text>
                 <Text style={styles.body}>{'• فرز تشخيصي قبل المعايرة الميدانية، مش حكم نهائي على شخص.'}</Text>
@@ -25863,7 +26053,7 @@ function AppInner() {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>{'رقم المدير السري'}</Text>
               <Text style={styles.body}>{canSetupManagerPin ? 'عيّن رقم المدير هنا أو في نفس المكان وقت ما تحتاجه. الرقم قفل شاشة لجهازك يفتح التقارير المحلية، وهو مش صلاحية خادم ولا إثبات سلطة شركة. من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.' : 'تعيين رقم المدير معطّل في وضعك الحالي (مرشح/موظف/مراجع أو تسليم جهاز). من غير رقم مُعدّ، نتائج المرشحين والتقارير تفضل مخفية ومقفولة.'}</Text>
-              <TouchableOpacity disabled={!canSetupManagerPin} style={[styles.btn, { backgroundColor: '#12275a', opacity: canSetupManagerPin ? 1 : 0.45 }]} onPress={setupManagerPinInitial} accessibilityRole='button'>
+              <TouchableOpacity disabled={!canSetupManagerPin} style={[styles.btn, { backgroundColor: '#0d2f3f', opacity: canSetupManagerPin ? 1 : 0.45 }]} onPress={setupManagerPinInitial} accessibilityRole='button'>
                 <Text style={styles.btnTxt}>{'تعيين رقم المدير لأول مرة'}</Text>
               </TouchableOpacity>
             </View>
@@ -25871,7 +26061,7 @@ function AppInner() {
               <Text style={styles.cardTitle}>{'تصدير بياناتي'}</Text>
               <Text style={styles.body}>{'نسخة كاملة من بياناتك على الجهاز ده في ملف JSON تقدر تحفظه أو تشاركه. اعمل التصدير قبل الحذف لو عايز تحتفظ بنسخة.'}</Text>
               {!!dataMsg && <Text style={[styles.meta, { marginTop: 8, fontWeight: '700' }]}>{dataMsg}</Text>}
-              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={exportMyData} accessibilityRole='button'>
+              <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={exportMyData} accessibilityRole='button'>
                 <Text style={styles.btnTxt}>{'صدّر بياناتي (JSON)'}</Text>
               </TouchableOpacity>
             </View>
@@ -25900,8 +26090,8 @@ function AppInner() {
               <Text style={styles.body}>{'دليل تطبيقي مباشر لفهم '}{cat}{'وتأثيرها على ربحية المنشآت، بأسلوب يربط المفاهيم المحاسبية بالتطبيق الفعلي على الأنظمة المحاسبية، مع أمثلة رقمية وتمارين بعد كل درس.'}</Text>
               <Text style={styles.body}>{'محاسبك'}</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <View style={[styles.chip, { backgroundColor: dark ? '#14532d' : '#dcfce7' }]}><Text style={{ color: dark ? '#86efac' : '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
-                <View style={[styles.chip, { backgroundColor: dark ? '#3b2a7a' : '#ede9fe' }]}><Text style={{ color: dark ? '#c4b5fd' : '#6d28d9', fontWeight: '700' }}>{'مبتدئ'}</Text></View>
+                <View style={[styles.chip, { backgroundColor: dark ? '#14532d' : '#f7f9f8' }]}><Text style={{ color: dark ? '#86efac' : '#15803d', fontWeight: '700' }}>{'مجاني'}</Text></View>
+                <View style={[styles.chip, { backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]}><Text style={{ color: dark ? '#8fd8cc' : '#075e54', fontWeight: '700' }}>{'مبتدئ'}</Text></View>
               </View>
               <TouchableOpacity style={[styles.btn, { marginTop: 16 }]} onPress={() => setTab('lessons')}>
                 <Text style={styles.btnTxt}>{'ابدأ الدورة الآن ←'}</Text>
@@ -25928,7 +26118,7 @@ function AppInner() {
 
         {tab === 'dict' && (
           <View>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: dictMode === 'cma' ? '#059669' : '#6b7280' }]} onPress={() => setDictMode(dictMode === 'cma' ? 'all' : 'cma')}>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: dictMode === 'cma' ? '#0b7a6e' : '#6b7280' }]} onPress={() => setDictMode(dictMode === 'cma' ? 'all' : 'cma')}>
               <Text style={styles.btnTxt}>{dictMode === 'cma' ? ' مصطلحات قبل دراسة CMA' : ' مصطلحات قبل دراسة CMA'}</Text>
             </TouchableOpacity>
             <TextInput style={styles.input} placeholder={'ابحث عن مصطلح...'} value={dictSearch} onChangeText={setDictSearch} />
@@ -25970,7 +26160,7 @@ function AppInner() {
                     ))}
                     <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'✕ أخطاؤك بالتفصيل'}</Text>
                     {exam.results.filter(r => !r.correct).map((r, i) => (
-                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#fef2f2' }]}>
+                      <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#f7f9f8' }]}>
                         <Text style={[styles.resultLabel, { color: dark ? '#fca5a5' : '#991b1b' }]}>{r.q}</Text>
                         <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
                         <Text style={styles.body}>{r.why}</Text>
@@ -25984,7 +26174,7 @@ function AppInner() {
                 <TouchableOpacity style={styles.btn} onPress={startExam}>
                   <Text style={styles.btnTxt}>{'اختبار جديد'}</Text>
                 </TouchableOpacity>
-                {exam.source !== 'server' && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>}
+                {exam.source !== 'server' && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setExam(null); setTab('home'); }}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -25994,13 +26184,13 @@ function AppInner() {
                 <Text style={styles.meta}>{'سؤال '}{exam.idx + 1}{'من '}{exam.qs.length}{' • الوقت المتبقي '}{Math.floor(exam.left / 60)}{':'}{String(exam.left % 60).padStart(2, '0')}</Text>
                 <Text style={styles.q}>{exam.qs[exam.idx].q}</Text>
                 {exam.qs[exam.idx].options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, exam.source === 'server' && examPicked === i && { borderWidth: 1, borderColor: '#7c3aed' }, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 1, borderColor: '#16a34a', backgroundColor: dark ? '#14532d' : '#dcfce7' }, exam.source !== 'server' && examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 1, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => answerExam(i)}>
+                  <TouchableOpacity key={i} style={[styles.opt, exam.source === 'server' && examPicked === i && { borderWidth: 1, borderColor: '#0b7a6e' }, examPicked !== null && i === exam.qs[exam.idx].answer && { borderWidth: 1, borderColor: '#15803d', backgroundColor: dark ? '#14532d' : '#f7f9f8' }, exam.source !== 'server' && examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer && { borderWidth: 1, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#f7f9f8' }]} onPress={() => answerExam(i)}>
                     <Text style={styles.optTxt}>{o}{examPicked !== null && i === exam.qs[exam.idx].answer ? ' ✓' : ''}{exam.source !== 'server' && examPicked !== null && i === examPicked && i !== exam.qs[exam.idx].answer ? ' ✕' : ''}</Text>
                   </TouchableOpacity>
                 ))}
                 {examPicked !== null && (
                   <View>
-                    <View style={{ backgroundColor: exam.source === 'server' ? (dark ? '#2e1065' : '#ede9fe') : examPicked === exam.qs[exam.idx].answer ? (dark ? '#14532d' : '#dcfce7') : (dark ? '#7f1d1d' : '#fee2e2'), borderRadius: 8, padding: 12, marginTop: 10 }}>
+                    <View style={{ backgroundColor: exam.source === 'server' ? (dark ? '#12333f' : '#e8f5f2') : examPicked === exam.qs[exam.idx].answer ? (dark ? '#14532d' : '#f7f9f8') : (dark ? '#7f1d1d' : '#f7f9f8'), borderRadius: 12, padding: 12, marginTop: 10 }}>
                       <Text style={styles.body}>{exam.source === 'server' ? 'اتسجلت إجابتك، والتصحيح على السيرفر بعد آخر سؤال.' : examPicked === exam.qs[exam.idx].answer ? '✓ إجابة صح' : '✕ غلط، الصح: ' + exam.qs[exam.idx].options[exam.qs[exam.idx].answer]}</Text>
                       <Text style={styles.body}>{exam.qs[exam.idx].why || ''}</Text>
                     </View>
@@ -26022,8 +26212,8 @@ function AppInner() {
               <View>
                 <Text style={styles.q}>{'قياس مستوى الإنجليزية المهنية'}</Text>
                 <Text style={styles.body}>{'اختبار من 30 سؤال من بنك 180 سؤال لتحديد مستواك من A1 لحد C1، من غير وقت محدد ومن غير تحدث. كل مرة أسئلة مختلفة قدر الإمكان.'}</Text>
-                <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 14, marginTop: 10 }}>
-                  <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
+                <View style={{ backgroundColor: dark ? '#173f4d' : '#f7f9f8', borderRadius: 12, padding: 14, marginTop: 10 }}>
+                  <Text style={{ fontWeight: '900', color: dark ? '#8fd8cc' : '#0d2f3f', textAlign: 'right', writingDirection: 'rtl', marginBottom: 8 }}>{'أقسام الاختبار'}</Text>
                   {ENG_SECTIONS.map(sec => (
                     <Text key={sec} style={[styles.body, { marginTop: 4 }]}>{ENG_SECTION_ICON[sec] + ' ' + ENG_SECTION_AR[sec] + ' — 5 أسئلة'}</Text>
                   ))}
@@ -26032,11 +26222,11 @@ function AppInner() {
                 {!!engLast && <View style={styles.resultBox}><Text style={styles.resultLabel}>{'آخر نتيجة'}</Text><Text style={styles.resultValue}>{engLast.level}{' • '}{engLast.score}{'/'}{engLast.total}</Text></View>}
                 {!!engSaved && (
                   <View>
-                    <View style={[styles.resultBox, { backgroundColor: dark ? '#451a03' : '#fef3c7' }]}>
+                    <View style={[styles.resultBox, { backgroundColor: dark ? '#451a03' : '#f7f9f8' }]}>
                       <Text style={[styles.resultLabel, { color: dark ? '#fcd34d' : '#92400e' }]}>{'عندك اختبار محفوظ'}</Text>
                       <Text style={styles.resultValue}>{(engSaved.answers || []).filter(a => a !== null).length}{'/'}{engSaved.qs.length}</Text>
                     </View>
-                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={resumeEngTest}>
+                    <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={resumeEngTest}>
                       <Text style={styles.btnTxt}>{'▶ كمّل الاختبار المحفوظ'}</Text>
                     </TouchableOpacity>
                   </View>
@@ -26057,19 +26247,19 @@ function AppInner() {
               return (
               <View>
                 <Text style={styles.q}>{'نتيجتك في الإنجليزي'}</Text>
-                <View style={{ backgroundColor: '#4c1d95', borderRadius: 8, padding: 22, alignItems: 'center', marginTop: 10 }}>
-                  <Text style={{ color: '#ddd6fe', fontWeight: '700' }}>{'تقدير داخلي تقريبي على سلم CEFR — غير معاير ولا شهادة'}</Text>
+                <View style={{ backgroundColor: '#0d2f3f', borderRadius: 12, padding: 22, alignItems: 'center', marginTop: 10 }}>
+                  <Text style={{ color: '#cfe3de', fontWeight: '700' }}>{'تقدير داخلي تقريبي على سلم CEFR — غير معاير ولا شهادة'}</Text>
                   <Text style={{ color: '#fff', fontSize: 56, fontWeight: '900' }}>{engTest.cefr}</Text>
                   <Text style={{ color: '#fff', fontWeight: '700' }}>{engTest.score}{'من '}{engTest.qs.length}{' • '}{Math.round(engTest.score / engTest.qs.length * 100)}{'%'}</Text>
                 </View>
                 {sections.map(x => (
                   <View key={x.sec} style={{ marginTop: 14 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b' }}>{ENG_SECTION_ICON[x.sec] + ' ' + ENG_SECTION_AR[x.sec]}</Text>
-                      <Text style={{ fontWeight: '800', color: dark ? '#c4b5fd' : '#4c1d95' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
+                      <Text style={{ fontWeight: '800', color: dark ? '#f7f9f8' : '#17242b' }}>{ENG_SECTION_ICON[x.sec] + ' ' + ENG_SECTION_AR[x.sec]}</Text>
+                      <Text style={{ fontWeight: '800', color: dark ? '#8fd8cc' : '#0d2f3f' }}>{x.ok}{'/'}{x.total}{' • '}{x.pct}{'%'}</Text>
                     </View>
-                    <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
-                      <View style={{ height: 10, width: barWidth(x.pct) + '%', backgroundColor: x.pct >= 70 ? '#16a34a' : x.pct >= 40 ? '#f59e0b' : '#dc2626', borderRadius: 999 }} />
+                    <View style={{ height: 10, backgroundColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
+                      <View style={{ height: 10, width: barWidth(x.pct) + '%', backgroundColor: x.pct >= 70 ? '#15803d' : x.pct >= 40 ? '#92400e' : '#dc2626', borderRadius: 999 }} />
                     </View>
                   </View>
                 ))}
@@ -26077,14 +26267,14 @@ function AppInner() {
                 <Text style={styles.body}>{strengths.length ? strengths.map(x => ENG_SECTION_AR[x.sec] + ' (' + pctText(x.pct) + ')').join(' • ') : 'لسه مفيش قسم وصل 70%، وده طبيعي في البداية.'}</Text>
                 <Text style={[styles.cardTitle, { marginTop: 14 }]}>{'فجوات تحتاج تطويراً'}</Text>
                 <Text style={styles.body}>{weaknesses.length ? weaknesses.map(x => ENG_SECTION_AR[x.sec] + ' (' + pctText(x.pct) + ')').join(' • ') : 'ممتاز، كل الأقسام فوق 70%.'}</Text>
-                <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 14, marginTop: 14 }}>
-                  <Text style={{ fontWeight: '900', color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'خطة المذاكرة'}</Text>
+                <View style={{ backgroundColor: dark ? '#173f4d' : '#f7f9f8', borderRadius: 12, padding: 14, marginTop: 14 }}>
+                  <Text style={{ fontWeight: '900', color: dark ? '#8fd8cc' : '#0d2f3f', textAlign: 'right', writingDirection: 'rtl' }}>{'خطة المذاكرة'}</Text>
                   <Text style={styles.body}>{ENG_RECOMMEND[engTest.cefr]}</Text>
                   <Text style={styles.body}>{'ابدأ بأضعف قسم عندك: ' + ENG_SECTION_AR[weakest.sec] + '، وخصص له أول أسبوع.'}</Text>
                 </View>
                 <Text style={[styles.cardTitle, { marginTop: 16 }]}>{'مراجعة كل الأسئلة'}</Text>
                 {engTest.results.map((r, i) => (
-                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: r.correct ? (dark ? '#052e16' : '#f0fdf4') : (dark ? '#450a0a' : '#fef2f2') }]}>
+                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: r.correct ? (dark ? '#052e16' : '#f7f9f8') : (dark ? '#450a0a' : '#f7f9f8') }]}>
                     <Text style={[styles.resultLabel, { color: r.correct ? (dark ? '#86efac' : '#166534') : (dark ? '#fca5a5' : '#991b1b'), textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{(i + 1) + '. ' + (r.correct ? '✓ ' : '✕ ') + r.q}</Text>
                     {!!r.audio && <Text style={[styles.body, { textAlign: 'left', writingDirection: 'ltr', alignSelf: 'stretch' }]}>{' ' + r.audio}</Text>}
                     <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
@@ -26094,7 +26284,7 @@ function AppInner() {
                 <TouchableOpacity style={styles.btn} onPress={startEngTest}>
                   <Text style={styles.btnTxt}>{'اختبار جديد بأسئلة مختلفة'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'شوف غلطاتك في المدرب الشخصي وخطة النهاردة'}</Text></TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: '#6b7280' }]} onPress={() => { setEngTest(null); setTab('edu'); }}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -26107,19 +26297,19 @@ function AppInner() {
               return (
               <View>
                 <Text style={styles.meta}>{'سؤال '}{engTest.idx + 1}{'من '}{engTest.qs.length}{' • '}{ENG_SECTION_ICON[cur.section] + ' ' + ENG_SECTION_AR[cur.section]}{' • أجبت عن '}{answered}</Text>
-                <View style={{ height: 10, backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, overflow: 'hidden', marginBottom: 12 }}>
-                  <View style={{ height: 10, width: barWidth(engTest.qs.length ? answered / engTest.qs.length * 100 : null) + '%', backgroundColor: '#7c3aed', borderRadius: 999 }} />
+                <View style={{ height: 10, backgroundColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 999, overflow: 'hidden', marginBottom: 12 }}>
+                  <View style={{ height: 10, width: barWidth(engTest.qs.length ? answered / engTest.qs.length * 100 : null) + '%', backgroundColor: '#0b7a6e', borderRadius: 999 }} />
                 </View>
                 <TouchableOpacity style={[styles.btnGhost, { marginTop: 0, marginBottom: 12, paddingVertical: 10 }]} onPress={() => toggleDetails('eng-nav')} accessibilityRole='button'><Text style={[styles.btnGhostTxt, { fontSize: 15 }]}>{detailsOpen['eng-nav'] ? 'إخفاء أرقام الأسئلة ▲' : 'أرقام الأسئلة ‹'}</Text></TouchableOpacity>
                 {!!detailsOpen['eng-nav'] && (<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
                   {engTest.qs.map((q, i) => (
-                    <TouchableOpacity key={i} onPress={() => goEng(i)} style={{ width: 34, height: 34, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: i === engTest.idx ? '#4c1d95' : (engTest.answers[i] !== null ? (dark ? '#5b21b6' : '#ddd6fe') : (dark ? '#1e1b4b' : '#f3f4f6')), borderWidth: 1, borderColor: '#e7e2f7' }}>
-                      <Text style={{ fontWeight: '800', color: i === engTest.idx ? '#fff' : (dark ? '#ede9fe' : '#4c1d95') }}>{i + 1}</Text>
+                    <TouchableOpacity key={i} onPress={() => goEng(i)} style={{ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: i === engTest.idx ? '#0d2f3f' : (engTest.answers[i] !== null ? (dark ? '#0d2f3f' : '#cfe3de') : (dark ? '#17242b' : '#f3f4f6')), borderWidth: 1, borderColor: '#d8e2df' }}>
+                      <Text style={{ fontWeight: '800', color: i === engTest.idx ? '#fff' : (dark ? '#e8f5f2' : '#0d2f3f') }}>{i + 1}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>)}
                 {cur.section === 'listening' && (
-                  <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 14, marginBottom: 12, alignItems: 'center' }}>
+                  <View style={{ backgroundColor: dark ? '#173f4d' : '#f7f9f8', borderRadius: 12, padding: 14, marginBottom: 12, alignItems: 'center' }}>
                     <TouchableOpacity style={[styles.btn, { alignSelf: 'stretch', marginTop: 0 }]} onPress={() => speakEng(cur.audio)}>
                       <Text style={styles.btnTxt}>{'شغّل الصوت / إعادة'}</Text>
                     </TouchableOpacity>
@@ -26127,12 +26317,12 @@ function AppInner() {
                 )}
                 <Text style={[styles.q, { textAlign: 'left', writingDirection: 'ltr' }]}>{cur.q}</Text>
                 {cur.options.map((o, i) => (
-                  <TouchableOpacity key={i} style={[styles.opt, engTest.answers[engTest.idx] === i && { borderWidth: 1, borderColor: '#7c3aed', backgroundColor: dark ? '#3b2a7a' : '#ede9fe' }]} onPress={() => answerEng(i)}>
+                  <TouchableOpacity key={i} style={[styles.opt, engTest.answers[engTest.idx] === i && { borderWidth: 1, borderColor: '#0b7a6e', backgroundColor: dark ? '#173f4d' : '#e8f5f2' }]} onPress={() => answerEng(i)}>
                     <Text style={styles.optTxt}>{o}</Text>
                   </TouchableOpacity>
                 ))}
                 {engFinishWarn && (
-                  <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 8, padding: 12, marginTop: 12 }}>
+                  <View style={{ backgroundColor: dark ? '#451a03' : '#f7f9f8', borderRadius: 12, padding: 12, marginTop: 12 }}>
                     <Text style={[styles.body, { marginTop: 0 }]}>{'لسه فيه ' + unanswered + ' سؤال من غير إجابة. راجعهم من أرقام الأسئلة فوق، أو انهي الاختبار رغم كده.'}</Text>
                     <TouchableOpacity style={[styles.btn, { backgroundColor: '#dc2626' }]} onPress={() => finishEng(true)}>
                       <Text style={styles.btnTxt}>{'إنهاء رغم الأسئلة الناقصة'}</Text>
@@ -26148,7 +26338,7 @@ function AppInner() {
                       <Text style={styles.btnTxt}>{'اللي بعده'}</Text>
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#059669' }]} onPress={() => finishEng(false)}>
+                    <TouchableOpacity style={[styles.btn, { flex: 1, backgroundColor: '#0b7a6e' }]} onPress={() => finishEng(false)}>
                       <Text style={styles.btnTxt}>{'إنهاء وشوف نتيجتك'}</Text>
                     </TouchableOpacity>
                   )}
@@ -26156,7 +26346,7 @@ function AppInner() {
                 {engTest.idx + 1 === engTest.qs.length && unanswered === 0 && (
                   <Text style={[styles.body, { textAlign: 'center' }]}>{'جاوبت على كل الأسئلة ✓'}</Text>
                 )}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#f59e0b' }]} onPress={saveExitEng}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#92400e' }]} onPress={saveExitEng}>
                   <Text style={styles.btnTxt}>{'حفظ وخروج — كمّل بعدين'}</Text>
                 </TouchableOpacity>
               </View>
@@ -26167,10 +26357,10 @@ function AppInner() {
 
         {tab === 'cma' && (
           <View>
-            <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={() => { setLessonEx({ title: 'CMA Question Bank', qs: Array.from({length: 20}, () => genCmaQuestion()), idx: 0, score: 0, results: [], done: false, picked: null }); setTab('lessonex'); }}>
+            <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => { setLessonEx({ title: 'CMA Question Bank', qs: Array.from({length: 20}, () => genCmaQuestion()), idx: 0, score: 0, results: [], done: false, picked: null }); setTab('lessonex'); }}>
               <Text style={styles.btnTxt}>{'بنك أسئلة CMA بالإنجليزي: 20 سؤال'}</Text>
             </TouchableOpacity>
-            <View style={[styles.card, { backgroundColor: '#1e3a8a' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 1: Financial Planning, Performance and Analytics'}</Text><Text style={{ color: '#e0e7ff' }}>{'التخطيط المالي والأداء والتحليلات'}</Text></View>
+            <View style={[styles.card, { backgroundColor: '#0d2f3f' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 1: Financial Planning, Performance and Analytics'}</Text><Text style={{ color: '#e8f5f2' }}>{'التخطيط المالي والأداء والتحليلات'}</Text></View>
             {CL.slice(0, 12).map(l => (
           <View key={l.id} style={styles.card}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }}>
@@ -26178,7 +26368,7 @@ function AppInner() {
             </TouchableOpacity>
           </View>
             ))}
-            <View style={[styles.card, { backgroundColor: '#065f46' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 2: Strategic Financial Management'}</Text><Text style={{ color: '#d1fae5' }}>{'الإدارة المالية الاستراتيجية'}</Text></View>
+            <View style={[styles.card, { backgroundColor: '#075e54' }]}><Text style={[styles.cardTitle, { color: '#fff' }]}>{'Part 2: Strategic Financial Management'}</Text><Text style={{ color: '#e8f5f2' }}>{'الإدارة المالية الاستراتيجية'}</Text></View>
             {CL.slice(12).map(l => (
           <View key={l.id} style={styles.card}>
             <TouchableOpacity onPress={() => { setOpenLesson(l); setTab('lesson'); }}>
@@ -26193,7 +26383,7 @@ function AppInner() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{l.title}</Text>
             {VIDEO_IDS[l.id] && (
-              <View style={{ height: 220, borderRadius: 8, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
+              <View style={{ height: 220, borderRadius: 12, overflow: 'hidden', marginVertical: 10, backgroundColor: '#000' }}>
                 {Platform.OS === 'web'
                   ? React.createElement('iframe', { src: (VIDEO_IDS[l.id].startsWith('PL:') ? 'https://www.youtube.com/embed/videoseries?list=' + VIDEO_IDS[l.id].split(':')[1] + '&index=' + VIDEO_IDS[l.id].split(':')[2] : 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id]), style: { width: '100%', height: '100%', border: 0 }, allowFullScreen: true })
                   : <WebView source={{ uri: (VIDEO_IDS[l.id].startsWith('PL:') ? 'https://www.youtube.com/embed/videoseries?list=' + VIDEO_IDS[l.id].split(':')[1] + '&index=' + VIDEO_IDS[l.id].split(':')[2] : 'https://www.youtube.com/embed/' + VIDEO_IDS[l.id]) }} allowsFullscreenVideo javaScriptEnabled domStorageEnabled />}
@@ -26204,22 +26394,22 @@ function AppInner() {
               <View>
                 {(() => { const sum = lessonSummary(l); return (
                   <View>
-                    <View style={{ backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 14, marginTop: 6 }}>
-                      <Text style={{ fontWeight: '900', fontSize: 17, color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'right', writingDirection: 'rtl' }}>{'أهم ما جاء في الفيديو'}</Text>
+                    <View style={{ backgroundColor: dark ? '#173f4d' : '#f7f9f8', borderRadius: 12, padding: 14, marginTop: 6 }}>
+                      <Text style={{ fontWeight: '900', fontSize: 17, color: dark ? '#8fd8cc' : '#0d2f3f', textAlign: 'right', writingDirection: 'rtl' }}>{'أهم ما جاء في الفيديو'}</Text>
                       <Text style={styles.body}>{sum.intro}</Text>
                     </View>
-                    {sum.points.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a5b4fc' : '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'نقاط رئيسية'}</Text>}
+                    {sum.points.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a9c6cb' : '#0d2f3f', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'نقاط رئيسية'}</Text>}
                     {sum.points.map((x, i) => <Text key={'p' + i} style={styles.body}>{'• ' + x}</Text>)}
-                    {sum.examples.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a5b4fc' : '#3730a3', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'أمثلة / قوانين'}</Text>}
+                    {sum.examples.length > 0 && <Text style={{ fontWeight: '900', fontSize: 16, color: dark ? '#a9c6cb' : '#0d2f3f', textAlign: 'right', writingDirection: 'rtl', marginTop: 16 }}>{'أمثلة / قوانين'}</Text>}
                     {sum.examples.map((x, i) => <Text key={'e' + i} style={styles.body}>{' ' + x}</Text>)}
-                    {!!sum.mistake && <View style={{ backgroundColor: dark ? '#451a03' : '#fef3c7', borderRadius: 8, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0 }]}>{'• ' + sum.mistake}</Text></View>}
-                    {!!sum.conclusion && <View style={{ backgroundColor: dark ? '#14532d' : '#dcfce7', borderRadius: 8, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0, fontWeight: 'bold' }]}>{'✓ الخلاصة: ' + sum.conclusion}</Text></View>}
+                    {!!sum.mistake && <View style={{ backgroundColor: dark ? '#451a03' : '#f7f9f8', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0 }]}>{'• ' + sum.mistake}</Text></View>}
+                    {!!sum.conclusion && <View style={{ backgroundColor: dark ? '#14532d' : '#f7f9f8', borderRadius: 12, padding: 12, marginTop: 14 }}><Text style={[styles.body, { marginTop: 0, fontWeight: 'bold' }]}>{'✓ الخلاصة: ' + sum.conclusion}</Text></View>}
                   </View>
                 ); })()}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#4c1d95' }]} onPress={() => lessonPdf(l)}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0d2f3f' }]} onPress={() => lessonPdf(l)}>
                   <Text style={styles.btnTxt}>{'ملخص الدرس PDF'}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#059669' }]} onPress={() => startLessonEx(l)}>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => startLessonEx(l)}>
                   <Text style={styles.btnTxt}>{'الأسئلة التطبيقية للدرس: 10 أسئلة'}</Text>
                 </TouchableOpacity>
               </View>
@@ -26236,13 +26426,13 @@ function AppInner() {
                 <Text style={styles.meta}>{lessonEx.title}{' • سؤال '}{lessonEx.idx + 1}{'من '}{lessonEx.qs.length}</Text>
                 <Text style={styles.q}>{lessonEx.qs[lessonEx.idx].q}</Text>
                 {lessonEx.qs[lessonEx.idx].options.map((o, i) => (
-                  <TouchableOpacity key={i} disabled={lessonEx.picked !== null && lessonEx.picked !== undefined} style={[styles.opt, lessonEx.picked !== null && lessonEx.picked !== undefined && i === lessonEx.qs[lessonEx.idx].answer && { borderWidth: 1, borderColor: '#16a34a', backgroundColor: dark ? '#14532d' : '#dcfce7' }, lessonEx.picked === i && i !== lessonEx.qs[lessonEx.idx].answer && { borderWidth: 1, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#fee2e2' }]} onPress={() => answerLessonEx(i)}>
+                  <TouchableOpacity key={i} disabled={lessonEx.picked !== null && lessonEx.picked !== undefined} style={[styles.opt, lessonEx.picked !== null && lessonEx.picked !== undefined && i === lessonEx.qs[lessonEx.idx].answer && { borderWidth: 1, borderColor: '#15803d', backgroundColor: dark ? '#14532d' : '#f7f9f8' }, lessonEx.picked === i && i !== lessonEx.qs[lessonEx.idx].answer && { borderWidth: 1, borderColor: '#dc2626', backgroundColor: dark ? '#7f1d1d' : '#f7f9f8' }]} onPress={() => answerLessonEx(i)}>
                     <Text style={styles.optTxt}>{o}{lessonEx.picked !== null && lessonEx.picked !== undefined && i === lessonEx.qs[lessonEx.idx].answer ? ' ✓' : ''}{lessonEx.picked === i && i !== lessonEx.qs[lessonEx.idx].answer ? ' ✕' : ''}</Text>
                   </TouchableOpacity>
                 ))}
                 {lessonEx.picked !== null && lessonEx.picked !== undefined && (
                   <View>
-                    <View style={{ backgroundColor: lessonEx.picked === lessonEx.qs[lessonEx.idx].answer ? (dark ? '#14532d' : '#dcfce7') : (dark ? '#7f1d1d' : '#fee2e2'), borderRadius: 8, padding: 12, marginTop: 10 }}>
+                    <View style={{ backgroundColor: lessonEx.picked === lessonEx.qs[lessonEx.idx].answer ? (dark ? '#14532d' : '#f7f9f8') : (dark ? '#7f1d1d' : '#f7f9f8'), borderRadius: 12, padding: 12, marginTop: 10 }}>
                       <Text style={styles.body}>{lessonEx.picked === lessonEx.qs[lessonEx.idx].answer ? '✓ إجابة صح' : '✕ غلط، الصح: ' + lessonEx.qs[lessonEx.idx].options[lessonEx.qs[lessonEx.idx].answer]}</Text>
                       {!!lessonEx.qs[lessonEx.idx].why && <Text style={styles.body}>{lessonEx.qs[lessonEx.idx].why}</Text>}
                     </View>
@@ -26256,14 +26446,14 @@ function AppInner() {
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'النتيجة'}</Text><Text style={styles.resultValue}>{lessonEx.score}{'من '}{lessonEx.qs.length}</Text></View>
                 <View style={styles.resultBox}><Text style={styles.resultLabel}>{'نسبتك'}</Text><Text style={styles.resultValue}>{Math.round(lessonEx.score / lessonEx.qs.length * 100)}{'%'}</Text></View>
                 {lessonEx.results.filter(r => !r.correct).map((r, i) => (
-                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#fef2f2' }]}>
+                  <View key={i} style={[styles.resultBox, { flexDirection: 'column', alignItems: 'flex-end', backgroundColor: dark ? '#450a0a' : '#f7f9f8' }]}>
                     <Text style={[styles.resultLabel, { color: dark ? '#fca5a5' : '#991b1b' }]}>{r.q}</Text>
                     <Text style={styles.body}>{'إجابتك: '}{r.chosen}{' • الصح: '}{r.right}</Text>
                     <Text style={styles.body}>{r.why}</Text>
                   </View>
                 ))}
                 {lessonEx.score === lessonEx.qs.length && <Text style={styles.body}>{'علامة كاملة '}</Text>}
-                {lessonEx.results.some(r => !r.correct) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'غلطاتك اتحفظت في المدرب الشخصي — شوف خطة النهاردة'}</Text></TouchableOpacity>}
+                {lessonEx.results.some(r => !r.correct) && <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={() => setTab('coach')}><Text style={styles.btnTxt}>{'غلطاتك اتحفظت في المدرب الشخصي — شوف خطة النهاردة'}</Text></TouchableOpacity>}
                 <TouchableOpacity style={styles.btn} onPress={() => setTab(lessonEx.lessonId && lessonEx.lessonId.startsWith('c') ? 'cma' : 'lessons')}>
                   <Text style={styles.btnTxt}>{'→'}</Text>
                 </TouchableOpacity>
@@ -26276,20 +26466,20 @@ function AppInner() {
 
       {!!pinSetup && !testEntrant && !handoverLock && (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10,8,30,0.55)', justifyContent: 'center', padding: 18, zIndex: 60 }}>
-          <View style={[styles.card, { borderWidth: 1, borderColor: '#7c3aed' }]}>
+          <View style={[styles.card, { borderWidth: 1, borderColor: '#0b7a6e' }]}>
             <Text style={[styles.cardTitle, { fontSize: 22 }]}>{pinSetup.stage === 'done' ? 'اتعيّن رقم المدير' : 'عيّن رقم المدير هنا'}</Text>
             <Text style={styles.body}>{pinSetup.context === 'handover' ? 'قبل تسليم الجهاز للمرشح أو الموظف لازم رقم مدير يقفل التقارير أثناء الاختبار وبعده. عيّنه هنا دلوقتي، وبعدها ابدأ.' : 'رقم المدير قفل شاشة لجهازك يفتح لوحة النتائج والقرارات المحلية. هو مش صلاحية خادم ولا إثبات سلطة شركة.'}</Text>
             {pinSetup.stage !== 'done' ? (
               <View>
-                <TextInput style={[styles.input, { marginTop: 10, textAlign: 'center', fontSize: 20 }]} placeholder={'رقم سري 4-6 أرقام'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} value={pinDraft} onChangeText={(t) => { setPinDraft(t); setPinMsg(''); if (String(t).replace(/\D/g, '').length >= 6) focusField('pinConfirm'); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('pinConfirm')} autoFocus accessibilityLabel='رقم المدير الجديد' />
-                <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center', fontSize: 20 }]} placeholder={'اكتب الرقم تاني للتأكيد'} placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} ref={(el) => { fieldRefs.current.pinConfirm = el; }} value={pinConfirm} onChangeText={(t) => { setPinConfirm(t); setPinMsg(''); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='done' onSubmitEditing={savePinInline} accessibilityLabel='تأكيد رقم المدير' />
+                <TextInput style={[styles.input, { marginTop: 10, textAlign: 'center', fontSize: 20 }]} placeholder={'رقم سري 4-6 أرقام'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} value={pinDraft} onChangeText={(t) => { setPinDraft(t); setPinMsg(''); if (String(t).replace(/\D/g, '').length >= 6) focusField('pinConfirm'); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='next' blurOnSubmit={false} onSubmitEditing={() => focusField('pinConfirm')} autoFocus accessibilityLabel='رقم المدير الجديد' />
+                <TextInput style={[styles.input, { marginTop: 8, textAlign: 'center', fontSize: 20 }]} placeholder={'اكتب الرقم تاني للتأكيد'} placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} ref={(el) => { fieldRefs.current.pinConfirm = el; }} value={pinConfirm} onChangeText={(t) => { setPinConfirm(t); setPinMsg(''); }} keyboardType='number-pad' secureTextEntry maxLength={6} returnKeyType='done' onSubmitEditing={savePinInline} accessibilityLabel='تأكيد رقم المدير' />
                 {!!pinMsg && <Text style={[styles.meta, { color: '#b91c1c', fontWeight: '900' }]}>{pinMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#7c3aed' }]} onPress={savePinInline} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ رقم المدير'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={savePinInline} accessibilityRole='button'><Text style={styles.btnTxt}>{'حفظ رقم المدير'}</Text></TouchableOpacity>
               </View>
             ) : (
               <View>
                 {!!pinMsg && <Text style={[styles.body, { color: '#15803d', fontWeight: '900' }]}>{pinMsg}</Text>}
-                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0f766e' }]} onPress={finishPinSetup} accessibilityRole='button'><Text style={styles.btnTxt}>{pinSetup.doneLabel || 'دخول وضع المدير'}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.btn, { backgroundColor: '#0b7a6e' }]} onPress={finishPinSetup} accessibilityRole='button'><Text style={styles.btnTxt}>{pinSetup.doneLabel || 'دخول وضع المدير'}</Text></TouchableOpacity>
               </View>
             )}
             <TouchableOpacity style={styles.btnGhost} onPress={() => { pinSetupActionRef.current = null; setPinSetup(null); setPinDraft(''); setPinConfirm(''); setTab('home'); }} accessibilityRole='button'><Text style={styles.btnGhostTxt}>{'إلغاء ورجوع للرئيسية'}</Text></TouchableOpacity>
@@ -26297,24 +26487,24 @@ function AppInner() {
         </View>
       )}
 
-      {!!user && tab !== 'companySetup' && !handoverLock && !testLocked && !testEntrant && !preTestExited && (<View style={styles.bottomNav}>
+      {!!user && tab !== 'journey112' && tab !== 'companySetup' && !handoverLock && !testLocked && !testEntrant && !preTestExited && !candidateCvMode && !jobEntrant && (<View style={styles.bottomNav}>
         {[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'لوحة المدير'], ['edu', 'التعلّم'], ['account', 'حسابي']].filter(([k]) => k !== 'people' || appRole === 'manager' || (user && user.developer)).map(([k, label]) => { const navOn = tab === k || (k === 'measure' && ['ready', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['candidates', 'candidateDetail', 'employees', 'employeeDetail', 'team', 'calibration'].includes(tab)) || (k === 'account' && ['settings', 'company', 'login'].includes(tab)) || (k === 'home' && tab === 'calc') || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'interviewReady', 'course', 'coach'].includes(tab)); return (
           <TouchableOpacity key={k} accessibilityRole='button' accessibilityLabel={label} disabled={testLocked} style={[styles.navItem, testLocked && { opacity: 0.35 }, (tab === k || (k === 'measure' && ['ready', 'expVerify', 'aiCandidate'].includes(tab)) || (k === 'people' && ['candidates', 'candidateDetail', 'employees', 'employeeDetail', 'team', 'calibration'].includes(tab)) || (k === 'account' && ['settings', 'company'].includes(tab)) || (k === 'edu' && ['lessons', 'lesson', 'lessonex', 'exam', 'cma', 'dict', 'english', 'interview', 'interviewReady', 'course', 'coach'].includes(tab)) || (k === 'account' && ['login'].includes(tab)) || (k === 'home' && tab === 'calc')) && styles.navActive]} onPress={() => { if (testLocked) return; if (tab === k) { scrollPos.current[screenKey] = 0; scrollLock.current = Date.now() + 350; jumpTo(0); } else if (k === 'people') openManagerArea('people'); else setTab(k); }}>
-            <NavIcon name={k} color={navOn ? '#7c3aed' : (dark ? '#a5b4fc' : '#77778f')} />
+            <NavIcon name={k} color={navOn ? '#0b7a6e' : (dark ? '#a9c6cb' : '#52666e')} />
             <Text style={[styles.navTxt, navOn && styles.navTxtActive]}>{label}</Text>
           </TouchableOpacity>
         ); })}
       </View>)}
 
-      {!!user && searchOpen && !handoverLock && !testLocked && !testEntrant && !preTestExited && (
+      {!!user && searchOpen && !handoverLock && !testLocked && !testEntrant && !preTestExited && !candidateCvMode && !jobEntrant && (
         <View style={styles.searchOverlay}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)}>
+            <TouchableOpacity style={styles.searchClose} onPress={() => setSearchOpen(false)} accessibilityRole='button' accessibilityLabel='إغلاق البحث'>
               <Text style={{ fontSize: 20, fontWeight: '900', color: dark ? '#cbd5e1' : '#374151' }}>{'✕'}</Text>
             </TouchableOpacity>
             <Text style={[styles.cardTitle, { flex: 1, fontSize: 20 }]}>{'ابحث في محاسبك'}</Text>
           </View>
-          <TextInput style={[styles.input, { backgroundColor: dark ? '#1e1b4b' : '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus placeholderTextColor={dark ? '#a5b4fc' : '#9ca3af'} />
+          <TextInput style={[styles.input, { backgroundColor: dark ? '#17242b' : '#fff', fontSize: 17 }]} placeholder={'اكتب سؤالك أو كلمة… مثال: ازاي احسب الاهلاك؟'} value={searchQ} onChangeText={setSearchQ} autoFocus placeholderTextColor={dark ? '#a9c6cb' : '#52666e'} />
           <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled' contentContainerStyle={{ paddingBottom: 30 }}>
             {debouncedSearchQ.trim() === '' ? (
               <View>
@@ -26326,7 +26516,7 @@ function AppInner() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text style={[styles.body, { color: dark ? '#9ca3af' : '#6b7280' }]}>{'البحث بيدور في 50 درساً + 24 درس CMA + المعجم المحاسبي + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
+                <Text style={[styles.body, { color: dark ? '#52666e' : '#6b7280' }]}>{'البحث بيدور في 50 درساً + 24 درس CMA + المعجم المحاسبي + أسئلة المقابلات، وبيفهم اختلافات الكتابة زي ة/ه و ي/ى.'}</Text>
               </View>
             ) : searchResults.length === 0 ? (
               <View>
@@ -26358,8 +26548,8 @@ function AppInner() {
         </View>
       )}
 
-      {!!user && !searchOpen && !testLocked && !handoverLock && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail','jobApply','jobLink'].includes(tab) && (
-        <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityLabel='بحث'>
+      {!!user && !searchOpen && !testLocked && !handoverLock && !['expVerify','aiCandidate','company','companySetup','ready','interviewReady','candidateDetail','jobApply','jobLink','journey112'].includes(tab) && (
+        <TouchableOpacity style={styles.searchFab} onPress={() => setSearchOpen(true)} accessibilityRole='button' accessibilityLabel='بحث'>
           <LineIcon name={'search'} color={'#fff'} size={24} />
         </TouchableOpacity>
       )}
@@ -26368,73 +26558,73 @@ function AppInner() {
 }
 
 const makeStyles = (dark) => StyleSheet.create({
-  container: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0b1026' : '#f4f4f8', padding: 16, paddingTop: 54, width: '100%', maxWidth: 860, alignSelf: 'center', marginHorizontal: 'auto' },
+  container: { flex: 1, height: '100%', maxHeight: '100%', position: 'relative', overflow: 'hidden', backgroundColor: dark ? '#0a1f29' : '#f7f9f8', padding: 16, paddingTop: 54, width: '100%', maxWidth: 860, alignSelf: 'center', marginHorizontal: 'auto' },
   bgDecor: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 },
   bgCircle: { position: 'absolute' },
-  title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f5f3ff' : '#1e1b4b' },
-  sub: { textAlign: 'center', color: dark ? '#a5b4fc' : '#5b6472', marginTop: 6, fontSize: 15, fontWeight: '400', lineHeight: 24 },
-  barBg: { height: 10, backgroundColor: dark ? '#312e81' : '#e3def5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
-  barFill: { height: 10, backgroundColor: '#7c3aed', borderRadius: 6 },
+  title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: dark ? '#f7f9f8' : '#17242b' },
+  sub: { textAlign: 'center', color: dark ? '#a9c6cb' : '#52666e', marginTop: 6, fontSize: 15, fontWeight: '400', lineHeight: 24 },
+  barBg: { height: 10, backgroundColor: dark ? '#23404d' : '#dfe8e5', borderRadius: 6, marginTop: 10, overflow: 'hidden' },
+  barFill: { height: 10, backgroundColor: '#0b7a6e', borderRadius: 6 },
   tabs: { flexDirection: 'row', gap: 8, marginVertical: 14 },
-  tab: { flex: 1, backgroundColor: dark ? '#1e1b4b' : '#e5e7eb', borderRadius: 8, padding: 12 },
-  tabActive: { backgroundColor: '#7c3aed' },
+  tab: { flex: 1, backgroundColor: dark ? '#17242b' : '#ffffff', borderRadius: 12, padding: 12, minHeight: 48, justifyContent: 'center', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1' },
+  tabActive: { backgroundColor: '#0b7a6e' },
   tabTxt: { textAlign: 'center', fontWeight: '600', color: dark ? '#cbd5e1' : '#374151', fontSize: 16 },
   tabTxtActive: { color: '#fff' },
-  card: { backgroundColor: dark ? '#17123d' : '#ffffff', borderRadius: 8, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: dark ? '#312e81' : '#e5e7eb' },
-  sectionTitle: { fontSize: 20, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#1e1b4b', marginTop: 22, marginBottom: 10 },
-  stepTitle: { fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 10 },
-  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f5f3ff' : '#111827' },
-  body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#e5e7eb' : '#1f2937' },
-  meta: { color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
-  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: dark ? '#f5f3ff' : '#111827' },
-  opt: { backgroundColor: dark ? '#2e1065' : '#ffffff', borderRadius: 8, padding: 15, marginTop: 8, borderWidth: 1, borderColor: '#7c3aed' },
-  optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: dark ? '#ede9fe' : '#1e1b4b' },
-  btn: { backgroundColor: '#7c3aed', borderRadius: 8, padding: 16, marginTop: 14 },
+  card: { backgroundColor: dark ? '#102a36' : '#ffffff', borderRadius: 14, padding: 18, marginBottom: 14, borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1' },
+  sectionTitle: { fontSize: 20, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f7f9f8' : '#17242b', marginTop: 22, marginBottom: 10 },
+  stepTitle: { fontSize: 16, fontWeight: '900', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#8fd8cc' : '#0d2f3f', marginBottom: 10 },
+  cardTitle: { fontSize: 17, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#f7f9f8' : '#111827' },
+  body: { marginTop: 10, fontSize: 15, lineHeight: 27, fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#dbe4e1' : '#1f2937' },
+  meta: { color: dark ? '#a9c6cb' : '#52666e', fontWeight: '400', lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', marginBottom: 10, fontSize: 14 },
+  q: { fontSize: 18, fontWeight: '700', textAlign: 'right', writingDirection: 'rtl', marginBottom: 14, lineHeight: 28, color: dark ? '#f7f9f8' : '#111827' },
+  opt: { backgroundColor: dark ? '#12333f' : '#ffffff', borderRadius: 13, padding: 15, marginTop: 8, borderWidth: 1, borderColor: dark ? '#23404d' : '#cfdcd8', minHeight: 56, justifyContent: 'center' },
+  optTxt: { textAlign: 'center', fontSize: 16, fontWeight: '600', color: dark ? '#e8f5f2' : '#17242b' },
+  btn: { backgroundColor: '#0b7a6e', borderRadius: 12, padding: 16, marginTop: 14, minHeight: 56, justifyContent: 'center' },
   btnTxt: { color: '#fff', textAlign: 'center', fontWeight: '900', fontSize: 17 },
-  dailyCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 16, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
-  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#c4b5fd' : '#4c1d95', marginBottom: 8 },
+  dailyCard: { backgroundColor: dark ? '#173f4d' : '#ffffff', borderRadius: 14, padding: 16, marginTop: 14, borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1' },
+  dailyTitle: { fontSize: 17, fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', color: dark ? '#8fd8cc' : '#0d2f3f', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
-  homeCard: { width: '48%', borderRadius: 8, padding: 18, alignItems: 'center', backgroundColor: dark ? '#1e1b4b' : '#fff', borderWidth: 1, borderColor: '#7c3aed' },
+  homeCard: { width: '48%', borderRadius: 14, padding: 18, alignItems: 'center', backgroundColor: dark ? '#17242b' : '#fff', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1', minHeight: 104, justifyContent: 'center' },
   homeHero: { width: '100%', paddingVertical: 26 },
   homeIcon: { fontSize: 34, marginBottom: 6 , textAlign: 'center', alignSelf: 'center' },
-  homeTxt: { color: dark ? '#f5f3ff' : '#1e1b4b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
-  homeSub: { color: dark ? '#a5b4fc' : '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
-  backBtn: { alignSelf: 'flex-start', backgroundColor: '#4c1d95', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18, marginTop: 14, marginBottom: 4 },
+  homeTxt: { color: dark ? '#f7f9f8' : '#17242b', fontSize: 18, fontWeight: '800' , textAlign: 'center', alignSelf: 'center' },
+  homeSub: { color: dark ? '#a9c6cb' : '#5b6472', fontSize: 14, fontWeight: '400', lineHeight: 20, marginTop: 4 , textAlign: 'center', alignSelf: 'center' },
+  backBtn: { alignSelf: 'flex-start', backgroundColor: '#0d2f3f', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 18, marginTop: 14, marginBottom: 4, minHeight: 48, justifyContent: 'center' },
   backTxt: { fontWeight: '900', color: '#fff', fontSize: 16 },
-  chip: { backgroundColor: dark ? '#1e1b4b' : '#ffffff', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: '#7c3aed', minHeight: 44, justifyContent: 'center' },
-  chipActive: { backgroundColor: '#1e1b4b' },
-  chipTxt: { fontWeight: '600', color: dark ? '#cbd5e1' : '#374151' },
+  chip: { backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: '#cfe3de', minHeight: 48, justifyContent: 'center' },
+  chipActive: { backgroundColor: '#0b7a6e', borderColor: '#0b7a6e' },
+  chipTxt: { fontWeight: '800', color: dark ? '#cfe3de' : '#075e54' },
   chipTxtActive: { color: '#fff' },
-  chipOn: { backgroundColor: '#1e1b4b' },
+  chipOn: { backgroundColor: '#0b7a6e', borderColor: '#0b7a6e' },
   chipTxtOn: { color: '#fff' },
-  btnGhost: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 8, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#ddd6fe' },
-  btnGhostTxt: { color: dark ? '#c4b5fd' : '#4c1d95', textAlign: 'center', fontWeight: '800', fontSize: 16 },
+  btnGhost: { backgroundColor: dark ? '#173f4d' : '#ffffff', borderRadius: 12, padding: 13, marginTop: 14, borderWidth: 1, borderColor: '#0b7a6e', minHeight: 52, justifyContent: 'center' },
+  btnGhostTxt: { color: dark ? '#8fd8cc' : '#075e54', textAlign: 'center', fontWeight: '800', fontSize: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  logo: { fontSize: 24, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  logoSub: { fontSize: 13, color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
-  bell: { backgroundColor: dark ? '#1e1b4b' : '#fff', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: '#e7e2f7' },
-  greet: { fontSize: 28, fontWeight: '800', color: dark ? '#f5f3ff' : '#1e1b4b', textAlign: 'right', writingDirection: 'rtl' },
-  greetSub: { fontSize: 14, color: dark ? '#a5b4fc' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
-  hero: { backgroundColor: '#4c1d95', borderRadius: 8, padding: 20, marginTop: 14 },
-  heroSmall: { color: '#c4b5fd', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
+  logo: { fontSize: 24, fontWeight: '800', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' },
+  logoSub: { fontSize: 13, color: dark ? '#a9c6cb' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 2 },
+  bell: { backgroundColor: dark ? '#17242b' : '#fff', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#d8e2df' },
+  greet: { fontSize: 28, fontWeight: '800', color: dark ? '#f7f9f8' : '#17242b', textAlign: 'right', writingDirection: 'rtl' },
+  greetSub: { fontSize: 14, color: dark ? '#a9c6cb' : '#5b6472', fontWeight: '400', textAlign: 'right', writingDirection: 'rtl', marginTop: 4, marginBottom: 8 },
+  hero: { backgroundColor: '#0d2f3f', borderRadius: 14, padding: 20, marginTop: 14, marginBottom: 14 },
+  heroSmall: { color: '#8fd8cc', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 14 },
   heroBig: { color: '#fff', fontWeight: '800', textAlign: 'right', writingDirection: 'rtl', fontSize: 24, marginTop: 6, lineHeight: 34 },
-  heroSub: { color: '#e0e7ff', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
-  bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#151038' : '#fff', borderRadius: 8, padding: 8, marginTop: 8, marginBottom: 4, zIndex: 40, elevation: 6, borderWidth: 1, borderColor: dark ? '#312e81' : '#e7e2f7' },
-  navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-  navActive: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe' },
-  navTxt: { fontSize: 12, fontWeight: '600', color: dark ? '#a5b4fc' : '#5b6472', marginTop: 2 },
-  navTxtActive: { color: '#7c3aed' },
-  resultBox: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', borderRadius: 8, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  resultLabel: { fontSize: 15, fontWeight: '600', color: dark ? '#c4b5fd' : '#4c1d95' },
-  resultValue: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], color: dark ? '#f5f3ff' : '#1e1b4b' },
-  input: { backgroundColor: dark ? '#1e1b4b' : '#fffbeb', color: dark ? '#f5f3ff' : '#111827', borderRadius: 8, padding: 13, marginTop: 10, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: '#d97706' },
-  flashCard: { backgroundColor: dark ? '#241b52' : '#f5f3ff', borderRadius: 8, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 1, borderColor: '#c4b5fd' },
-  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95' },
-  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#c4b5fd' : '#4c1d95', lineHeight: 32 },
-  searchFab: { position: 'absolute', left: 16, bottom: 118, width: 48, height: 48, borderRadius: 8, backgroundColor: '#7c3aed', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
-  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', maxWidth: 860, marginHorizontal: 'auto', backgroundColor: dark ? '#0b1026' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
-  searchClose: { backgroundColor: dark ? '#312e81' : '#e5e7eb', borderRadius: 999, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  searchBadge: { backgroundColor: dark ? '#3b2a7a' : '#ede9fe', color: dark ? '#c4b5fd' : '#4c1d95', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
+  heroSub: { color: '#e8f5f2', textAlign: 'right', writingDirection: 'rtl', fontSize: 14, marginTop: 8, lineHeight: 22 },
+  bottomNav: { flexDirection: 'row', backgroundColor: dark ? '#0d2f3f' : '#fff', borderRadius: 14, padding: 8, marginTop: 8, marginBottom: 4, zIndex: 40, elevation: 6, borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1' },
+  navItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, minHeight: 48, justifyContent: 'center' },
+  navActive: { backgroundColor: dark ? '#173f4d' : '#e8f5f2' },
+  navTxt: { fontSize: 12, fontWeight: '600', color: dark ? '#a9c6cb' : '#5b6472', marginTop: 2 },
+  navTxtActive: { color: '#0b7a6e' },
+  resultBox: { backgroundColor: dark ? '#173f4d' : '#e8f5f2', borderRadius: 12, padding: 14, marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  resultLabel: { fontSize: 15, fontWeight: '600', color: dark ? '#8fd8cc' : '#0d2f3f' },
+  resultValue: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], color: dark ? '#f7f9f8' : '#17242b' },
+  input: { backgroundColor: dark ? '#17242b' : '#ffffff', color: dark ? '#f7f9f8' : '#111827', borderRadius: 12, padding: 13, marginTop: 10, minHeight: 52, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, borderWidth: 1, borderStyle: 'solid', borderColor: dark ? '#23404d' : '#b9c8c4' },
+  flashCard: { backgroundColor: dark ? '#173f4d' : '#ffffff', borderRadius: 14, padding: 28, minHeight: 240, justifyContent: 'center', borderWidth: 1, borderColor: dark ? '#23404d' : '#dbe4e1' },
+  flashFront: { fontSize: 30, fontWeight: '800', textAlign: 'center', color: dark ? '#8fd8cc' : '#0d2f3f' },
+  flashBack: { fontSize: 20, fontWeight: '600', textAlign: 'center', color: dark ? '#8fd8cc' : '#0d2f3f', lineHeight: 32 },
+  searchFab: { position: 'absolute', left: 16, bottom: 118, width: 48, height: 48, borderRadius: 12, backgroundColor: '#0b7a6e', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 8, zIndex: 50 },
+  searchOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', maxWidth: 860, marginHorizontal: 'auto', backgroundColor: dark ? '#0a1f29' : '#ffffff', padding: 16, paddingTop: 54, zIndex: 60 },
+  searchClose: { backgroundColor: dark ? '#23404d' : '#dbe4e1', borderRadius: 999, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  searchBadge: { backgroundColor: dark ? '#173f4d' : '#e8f5f2', color: dark ? '#8fd8cc' : '#0d2f3f', fontWeight: '800', fontSize: 12, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, overflow: 'hidden', marginStart: 8 },
 });
 
 class AppErrorBoundary extends React.Component {
@@ -26445,9 +26635,9 @@ class AppErrorBoundary extends React.Component {
     if (!this.state.failed) return this.props.children;
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, direction: 'rtl', backgroundColor: '#ffffff' }}>
-        <Text style={{ fontSize: 30, fontWeight: '900', color: '#0a1e5e', textAlign: 'center' }}>{'محاسبك'}</Text>
-        <Text style={{ fontSize: 16, color: '#44445e', textAlign: 'center', lineHeight: 26, marginTop: 12 }}>{'حصلت مشكلة في عرض الشاشة — بياناتك محفوظة على الجهاز. حدّث الصفحة، ولو استمرت المشكلة تواصل مع إدارة محاسبك.'}</Text>
-        <TouchableOpacity style={{ marginTop: 20, backgroundColor: '#4f46e5', borderRadius: 8, paddingVertical: 13, paddingHorizontal: 28 }} onPress={() => { if (typeof window !== 'undefined' && window.location) window.location.reload(); else this.setState({ failed: false }); }} accessibilityRole='button'>
+        <Text style={{ fontSize: 30, fontWeight: '900', color: '#0d2f3f', textAlign: 'center' }}>{'محاسبك'}</Text>
+        <Text accessibilityLiveRegion='assertive' style={{ fontSize: 16, color: '#52666e', textAlign: 'center', lineHeight: 26, marginTop: 12 }}>{'حصلت مشكلة في عرض الشاشة — بياناتك محفوظة على الجهاز. حدّث الصفحة، ولو استمرت المشكلة تواصل مع إدارة محاسبك.'}</Text>
+        <TouchableOpacity style={{ marginTop: 20, backgroundColor: '#0b7a6e', borderRadius: 12, paddingVertical: 13, paddingHorizontal: 28, minHeight: 48, justifyContent: 'center' }} onPress={() => { if (typeof window !== 'undefined' && window.location) window.location.reload(); else this.setState({ failed: false }); }} accessibilityRole='button'>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{'حدّث الصفحة'}</Text>
         </TouchableOpacity>
       </View>
