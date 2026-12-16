@@ -59,11 +59,52 @@ const watchdog = `<script>
       fetch('https://'+m[2]+'/api/'+m[3]+'/envelope/',{method:'POST',headers:{'Content-Type':'application/x-sentry-envelope','X-Sentry-Auth':'Sentry sentry_version=7, sentry_key='+m[1]},body:body,keepalive:true}).catch(function(){});
     }catch(e){}
   }
+  function appMounted(){try{return !!window.__mohasabakMounted;}catch(e){return false;}}
+  function heuristicMounted(){
+    try{
+      var root=document.getElementById('root');if(!root)return false;
+      var kids=root.children;
+      for(var i=0;i<kids.length;i++){
+        if(kids[i].id==='mohasabak-loading')continue;
+        var t=(kids[i].innerText||kids[i].textContent||'').trim();
+        if(t.length>20||kids[i].querySelector('button,input,[role="button"]'))return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function clearLoading(){
+    try{var el=document.getElementById('mohasabak-loading');if(el)el.remove();}catch(e){}
+  }
+  // v120: Safari may parse the large bundle slower than the 12s watchdog.
+  // If the fallback fired first and the app mounts afterwards, remove the
+  // fallback immediately; never stack it under a details sheet or live UI.
+  var heuristicAt=0;
+  var mountWatch=setInterval(function(){
+    if(appMounted()){clearLoading();clearInterval(mountWatch);return;}
+    if(heuristicMounted()){
+      if(!heuristicAt)heuristicAt=Date.now();
+      clearLoading();
+      if(Date.now()-heuristicAt>15000&&!document.getElementById('mohasabak-loading'))showFallback('partial_mount_stuck');
+    }
+  },250);
+  try{
+    var rootEl=document.getElementById('root');
+    if(rootEl&&window.MutationObserver){
+      var mo=new MutationObserver(function(){if(appMounted()){clearLoading();clearInterval(mountWatch);mo.disconnect();}else if(heuristicMounted()){if(!heuristicAt)heuristicAt=Date.now();clearLoading();}});
+      mo.observe(rootEl,{childList:true,subtree:true});
+    }
+  }catch(e){}
   function showFallback(reason){
+    var rootNow=document.getElementById('root');
+    var rootBlank=!rootNow||!(rootNow.innerText||rootNow.textContent||'').trim();
+    if(reason==='blank_after_mount'&&!rootBlank)return;
+    if(appMounted()&&reason!=='blank_after_mount'){clearLoading();return;}
+    if(!appMounted()&&heuristicMounted()&&reason!=='blank_after_mount'&&reason!=='partial_mount_stuck'){clearLoading();return;}
     var el=document.getElementById('mohasabak-loading');
     if(!el){var root=document.getElementById('root');if(!root)return;el=document.createElement('div');el.id='mohasabak-loading';root.appendChild(el);}
     if(el.getAttribute('data-fallback'))return;
     el.setAttribute('data-fallback','1');
+    el.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:2147483647;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch';
     reportTimeout();
     el.innerHTML='';
     var box=document.createElement('div');
@@ -103,7 +144,14 @@ const watchdog = `<script>
     setTimeout(function(){if(document.getElementById('mohasabak-loading'))showFallback('js_error');},800);
   },true);
   setTimeout(function(){if(document.getElementById('mohasabak-loading'))showFallback('timeout');},12000);
-  setInterval(function(){var root=document.getElementById('root');if(root&&!document.getElementById('mohasabak-loading')&&!(root.innerText||'').trim())showFallback('blank_after_mount');},5000);
+  var blankSince=0;
+  setInterval(function(){
+    var root=document.getElementById('root');
+    var blank=root&&!document.getElementById('mohasabak-loading')&&!(root.innerText||root.textContent||'').trim()&&!document.querySelector('button,input,[role="button"]');
+    if(!blank){blankSince=0;return;}
+    if(!blankSince)blankSince=Date.now();
+    if(Date.now()-blankSince>=20000)showFallback('blank_after_mount');
+  },5000);
 })();
 </script>`;
 
