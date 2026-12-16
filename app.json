@@ -1,13 +1,31 @@
 {
   "expo": {
-    "name": "محاسبك",
-    "slug": "mohasaba-ala-addi",
-    "version": "1.0.0",
-    "orientation": "portrait",
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#f5f3ff",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "package": "com.ahmed.mohasaba"
+    },
     "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.ahmed.mohasaba",
+      "supportsTablet": true
+    },
+    "name": "محاسبك",
+    "orientation": "portrait",
+    "slug": "mohasaba-ala-addi",
+    "splash": {
+      "backgroundColor": "#f5f3ff",
+      "image": "./assets/splash.png",
+      "resizeMode": "contain"
+    },
     "userInterfaceStyle": "automatic",
-    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#f5f3ff" },
-    "android": { "package": "com.ahmed.mohasaba", "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#f5f3ff" } },
-    "ios": { "bundleIdentifier": "com.ahmed.mohasaba", "supportsTablet": true }
+    "version": "1.0.0",
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png",
+      "output": "single"
+    }
   }
 }

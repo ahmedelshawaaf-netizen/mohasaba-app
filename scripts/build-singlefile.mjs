@@ -11,7 +11,17 @@ import path from 'node:path';
 const ROOT = process.env.HOME + '/workspace/goals/mobile-accounting-learning-app/files';
 const distDir = process.argv[2] || (ROOT + '/mohasaba-web/dist-v110');
 const outFile = process.argv[3] || (ROOT + '/mohasaba-repo/docs/index.html');
-const VERSION = process.argv[4] || 'v110';
+// Version comes from App.js APP_VERSION unless explicitly passed, so CI/Pages
+// builds never stamp a stale version into the watchdog/Sentry release.
+function detectVersion() {
+  try {
+    const appJs = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'App.js'), 'utf8');
+    const m = appJs.match(/APP_VERSION\s*=\s*'(v\d+)'/);
+    if (m) return m[1];
+  } catch (e) { /* fall through */ }
+  return 'v110';
+}
+const VERSION = process.argv[4] || detectVersion();
 
 const jsDir = path.join(distDir, '_expo/static/js/web');
 const jsFiles = fs.readdirSync(jsDir).filter(f => f.endsWith('.js'));
@@ -113,6 +123,7 @@ if (embedded !== bundle) {
 }
 if (!html.includes('mohasabak@' + VERSION)) { console.error('FAIL version marker missing'); process.exit(1); }
 if (!html.includes('loading_timeout')) { console.error('FAIL loading_timeout missing'); process.exit(1); }
+fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, html);
 const sha = crypto.createHash('sha256').update(html).digest('hex');
 console.log('OK', outFile, html.length, 'bytes sha256=' + sha, 'bundle=' + bundleName);
