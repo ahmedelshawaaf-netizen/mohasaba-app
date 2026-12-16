@@ -1,0 +1,20 @@
+// v114 reference interfaces: integrated, wired, entrant-safe, dummy/NO-GO.
+const fs = require('fs');
+const app = fs.readFileSync(__dirname + '/../App.js', 'utf8');
+const mod = fs.readFileSync(__dirname + '/../src/referenceV114.js', 'utf8');
+let pass = 0, fail = 0;
+const t = (n, c) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n); };
+t('version v114', /APP_VERSION\s*=\s*'v114'/.test(app));
+t('module imported', app.includes("from './src/referenceV114'"));
+t('20 screens in module', (mod.match(/app-screen/g) || []).length >= 20);
+t('opening screen for non-entrants', app.includes("'reference114'") && app.includes('#job=|#join='));
+t('entrant never sees reference', app.includes("tab === 'reference114' && !jobEntrant && !handoverLock && !testEntrant"));
+t('real-login bridge', app.includes('mohasabak:real-login') && mod.includes('عندي حساب فعلي'));
+t('otp labelled simulation', mod.includes('محاكاة داخلية') && mod.includes('لم يُرسل بريد فعلي'));
+t('candidate receipt neutral', mod.includes('أنهيت القياس') && mod.includes('لا تظهر نتيجة فورية'));
+t('recommendation present, suitable department term', mod.includes('توصية البرنامج') && mod.includes('القسم المناسب') && !mod.includes('تسكين'));
+t('no dead href placeholders unhandled', mod.includes('a[href=\\"#\\"]') || mod.includes('a[href="#"]'));
+t('journal validation', mod.includes('نفس الحساب مديناً ودائناً') && mod.includes('قيد متوازن'));
+t('calculators wired', mod.includes('openCalc') && mod.includes('نقطة التعادل'));
+console.log(pass + '/' + (pass + fail));
+process.exit(fail ? 1 : 0);
