@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(__dirname+'/../App.js','utf8');
 let pass=0,fail=0;const t=(n,c)=>{c?pass++:fail++;console.log((c?'PASS':'FAIL'),n)};
-t('version v116+',/APP_VERSION = 'v11[67]'/.test(s));
+t('version v118',/APP_VERSION = 'v118'/.test(s));
 t('short decision title no-dept',s.includes("'لا قسم مناسب بعد'"));
 t('no long no-dept title',!s.includes('لا قسم فعلي مختار من أقسام الشركة بعد — لا قسم من اسم الدور'));
 t('decision rows work/supervision/prohibited/next',s.includes("{fact('يشتغل فين'")&&s.includes("{fact('بإشراف مين'")&&s.includes("{fact('ممنوع إيه'")&&s.includes("{fact('الخطوة الجاية'"));

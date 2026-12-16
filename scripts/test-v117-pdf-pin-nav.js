@@ -3,7 +3,7 @@ const s = fs.readFileSync(__dirname + '/../App.js', 'utf8');
 let pass = 0, fail = 0;
 const t = (n, c) => { c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n); };
 
-t('version v117', s.includes("APP_VERSION = 'v117'"));
+t('version v118', s.includes("APP_VERSION = 'v118'"));
 // 1) PDF button prominent + clear label in manager reports
 t('PDF label clear', (s.match(/تنزيل تقرير PDF/g) || []).length >= 5);
 t('employeeDetail PDF button top', /تقرير كفاءة:[\s\S]{0,400}تنزيل تقرير PDF[\s\S]{0,200}EmployeeReportView/.test(s));
@@ -28,7 +28,7 @@ t('gemini5 independent tabs exact', s.includes("[['edu', 'التعلّم'], ['me
 t('manager tabs kept for manager workspace', s.includes("[['home', 'الرئيسية'], ['measure', 'التقييم'], ['people', 'لوحة المدير'], ['edu', 'التعلّم'], ['account', 'حسابي']]"));
 t('pin length metadata stored', s.includes("setItem('mohasabaPinLength'"));
 t('wrong short code submits at expected length', s.includes('next.length === pinEntry.expectedLength'));
-t('unknown-length backspace wrong counts attempt', s.includes('pinEntry.onFailedAttempt'));
+t('provisional attempt on abandoned legacy guess', s.includes('mohasabaPinProvisional'));
 t('header on main tabs incl edu', s.includes("['home', 'edu', 'measure', 'calc', 'account', 'people']"));
 t('legacy wrong entry auto-submits after pause', s.includes('left untouched for 2s submits and counts'));
 console.log(pass + '/' + (pass + fail));
